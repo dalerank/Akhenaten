@@ -105,11 +105,6 @@ std::optional<bvariant> __city_get_rating_property(pcstr property) {
 }
 ANK_FUNCTION_1(__city_get_rating_property)
 
-std::optional<bvariant> __city_rating_prosperity_explanation_now(pcstr property) {
-    return archive_helper::get(city_ratings().prosperity_explanation_now(), property, true);
-}
-ANK_FUNCTION_1(__city_rating_prosperity_explanation_now)
-
 int __city_rating_culture_now() {
     return city_ratings().culture_rating_now().rating;
 }

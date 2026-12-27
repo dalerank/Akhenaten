@@ -90,31 +90,6 @@ void __empire_markers_clear_selection() {
 }
 ANK_FUNCTION(__empire_markers_clear_selection)
 
-int __empire_luxury_goods_traded_sum() {
-    int sum = 0;
-    for (const auto& route : empire().get_routes()) {
-        sum += route.traded(RESOURCE_LUXURY_GOODS);
-    }
-    return sum;
-}
-ANK_FUNCTION(__empire_luxury_goods_traded_sum)
-
-std::optional<bvariant> __empire_trader_get_property(int index, pcstr property) {
-    if (index < 0 || index >= empire_traders().traders.size()) {
-        return {};
-    }
-    return archive_helper::get(empire_traders().traders[index], property, true);
-}
-ANK_FUNCTION_2(__empire_trader_get_property)
-
-bool __empire_trader_faces_left(int index) {
-    if (index < 0 || index >= (int)empire_traders().traders.size()) {
-        return false;
-    }
-    return empire_traders().traders[index].faces_left();
-}
-ANK_FUNCTION_1(__empire_trader_faces_left)
-
 vec2i __empire_map_get_scroll() {
     return empire_map().get_scroll();
 }
@@ -165,35 +140,15 @@ int __imperial_distant_battle_city_name_id() {
 }
 ANK_FUNCTION(__imperial_distant_battle_city_name_id)
 
-int __empire_get_id() {
-    return scenario().empire.id;
-}
-ANK_FUNCTION(__empire_get_id)
-
 void __empire_set_id(int id) {
     scenario().empire.id = id;
 }
 ANK_FUNCTION_1(__empire_set_id)
 
-bool __empire_is_expanded() {
-    return scenario().empire.is_expanded != 0;
-}
-ANK_FUNCTION(__empire_is_expanded)
-
 void __empire_set_expanded(bool expanded) {
     scenario().empire.is_expanded = expanded ? 1 : 0;
 }
 ANK_FUNCTION_1(__empire_set_expanded)
-
-void __empire_expand() {
-    if (scenario().empire.is_expanded) {
-        return;
-    }
-    empire().expand();
-    scenario().empire.is_expanded = 1;
-    messages::popup("message_empire_has_expanded", 0, 0);
-}
-ANK_FUNCTION(__empire_expand)
 
 int __empire_update_map_animation(int object_index, int image_id) {
     const empire_object* obj = empire().get_object(object_index);
@@ -217,7 +172,5 @@ vec2i __empire_region_label_pos(int object_index, vec2i draw_pos, float scale, i
 ANK_FUNCTION_4(__empire_region_label_pos)
 
 void js_register_empire_objects(js_State *J) {
-    js_register_empire_object_proto(J);
     js_register_empire_city_proto(J);
-    js_register_empire_trader_proto(J);
 }

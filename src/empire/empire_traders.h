@@ -39,7 +39,6 @@ struct empire_trader {
     void complete_trade();
     bool faces_left() const;
 };
-ANK_CONFIG_PROPERTY(empire_trader, current_position, is_ship, is_active, id, trade_route_id, destination_city_id)
 
 struct empire_trader_delays_t {
     vec2i ship;

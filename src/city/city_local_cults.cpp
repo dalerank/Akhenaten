@@ -175,15 +175,6 @@ void city_local_cults_t::apply_cult_festival(e_local_cult cult, e_festival_theme
     apply_theme(theme, 2);
 }
 
-e_festival_theme city_local_cults_t::next_calendar_theme(int month) const {
-    for (const auto &rite : g_calendar_rites) {
-        if ((int)rite.month == month) {
-            return rite.theme;
-        }
-    }
-    return FESTIVAL_THEME_NONE;
-}
-
 pcstr city_local_cults_t::next_calendar_rite_id(int month) const {
     for (const auto &rite : g_calendar_rites) {
         if ((int)rite.month == month) {

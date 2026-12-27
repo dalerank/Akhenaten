@@ -98,37 +98,20 @@ calls `p.update_land_routing()`. Between the hooks the path is kept in the plann
 Fill a row of a config list through a reference: `var row & = unsafe(list.add())`. `with (list.add())` adds a
 new row for every field it writes.
 
-### JS `ghost_preview` / placement draw APIs
+### Ghost previews in das
 
-When moving building placement preview from C++ `preview::ghost_preview` into MuJS
-(`[es=(building_*, ghost_preview)]` in `src/scripts/building/*.js`):
+The preview logic (offsets, image ids, blocked tiles) is das code that draws with the primitives of `PlannerPreview`:
+`draw_ghost`, `draw_from_below`, `draw_flat_tile`, `draw_ghost_overlay`.
 
-1. **Color masks.** Full masks like `COLOR_MASK_GREEN` (`0xff18ff18`) exceed `INT_MAX`.
-   Passing them through JS as `int` via `js_tointeger` corrupts the value (sprites vanish
-   or look wrong). **Resolved (J1):** bind color params as `color` (== `uint32_t`), which
-   routes through `js_to_value<unsigned int>` → `js_touint32` and preserves the full mask.
-   `draw_flat_tile` (`src/js/city_planner_js.cpp`) takes `color`, so
-   you may now pass full `COLOR_MASK_*` from JS (regression test: `tests/319_color_mask_passing.js`).
-   Use `color` — not `int` — for any new color parameter; the `_30` masks are no longer a
-   required workaround.
+1. **No thin wrappers.** Do not bind a function that only calls one C++ draw helper. Add a new C++ primitive only when no
+   existing draw command type fits (`ert_from_below`, `ert_drawtile_full`, …).
+2. **Draw order.** First the parent command (`draw_ghost`), then its overlays (`draw_from_below` / `draw_ghost_overlay`
+   use `push_sub`); the wrong order breaks their attachment to the ghost tile. Reference: `ghost_preview` in
+   `src/scripts/das/buildings/farm.das`.
+3. **Color masks.** Full masks like `COLOR_MASK_GREEN` (`0xff18ff18`) exceed `INT_MAX`: a JS binding takes a color as
+   `color` (== `uint32_t`), never as `int` (`tests/319_color_mask_passing.js`).
 
-2. **No thin `__foo_draw_*` wrappers.** Do not bind a one-liner that only calls a single
-   C++ helper (e.g. former `__farm_draw_crops` → `building_farm::draw_crops`). Port the
-   algorithm to JS (offsets, image ids, loops) and draw with shared planner primitives:
-   `draw_ghost`, `draw_from_below`, `draw_flat_tile`, `draw_ghost_overlay`, etc.
-   (`src/scripts/city/planner.js`). Add a new C++ primitive only when no existing draw
-   command type fits (`ert_from_below`, `ert_drawtile_full`, …).
-
-3. **Draw order.** Match the old C++ sequence: first a parent command (`draw_ghost` /
-   `render_queue().push`), then overlays as subcommands (`draw_from_below` /
-   `draw_ghost_overlay` use `push_sub`). Wrong order breaks attachment to the
-   ghost tile. Reference: farm preview in `src/scripts/das/buildings/farm.das`
-   (`ghost_preview`, `draw_crops`; das has the same primitives on `PlannerPreview`).
-
-4. **Logic vs paint.** Prefer computing image ids / blocked tiles in JS
-   (`params.first_img`, terrain helpers), then paint. Keep C++ copies only where placed
-   buildings still need them (e.g. `building_farm::draw_crops` for ornaments) until a
-   dedicated unify pass (FP1).
+`src/scripts/city/planner.js` keeps only what the integral tests call (`construction_start`, `update`, …).
 
 For per-building quantities that behave like an inventory count but aren't a real
 traded resource (e.g. brewery water), prefer a **pseudo-resource**: add an id past

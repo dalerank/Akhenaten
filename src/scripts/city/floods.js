@@ -1,12 +1,7 @@
 log_info("akhenaten: city floods started")
 
 city.floods = extend(__city_floods, {
-    state_is: function(state) {
-        return this.state == state
-    },
-
-    expected_quality: __city_floods_expected_quality,
-    expected_month: __city_floods_expected_month,
+    expected_month: __city_floods_expected_month
 })
 
 // Shared nilometer / flood UI formatters (NU0). Quality tiers match Chief Advisor
@@ -44,16 +39,6 @@ function floods_ui_quality_text_id(q) {
 
 function floods_ui_quality_font(q) {
     return (q > 0) ? FONT_NORMAL_BLACK_ON_DARK : FONT_NORMAL_YELLOW
-}
-
-function floods_ui_format_next_line(quality, month) {
-    var q = (quality !== undefined && quality !== null) ? quality : city.floods.expected_quality()
-    var text = __loc(61, floods_ui_quality_text_id(q))
-    if (q > 0) {
-        var m = (month !== undefined && month !== null) ? month : city.floods.expected_month()
-        text += " " + __loc(61, 204 + m)
-    }
-    return text
 }
 
 // Nilometer expected_month is early/late Jun–Sep half-index (0–7).

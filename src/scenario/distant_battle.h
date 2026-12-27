@@ -41,8 +41,6 @@ struct dispatched_army_t {
 
     void clear();
 };
-ANK_CONFIG_PROPERTY(dispatched_army_t,
-    state, pos)
 
 struct distant_battles_t {
     struct battle_state_t {
@@ -90,12 +88,5 @@ struct distant_battles_t {
 
     void process_distant_battle_impl();
 };
-ANK_CONFIG_PROPERTY(distant_battles_t::battle_state_t,
-    egyptian_months_to_travel_forth,
-    egyptian_months_to_travel_back,
-    months_until_battle,
-    city,
-    enemy_months_traveled,
-    egyptian_months_traveled)
 
 distant_battles_t& distant_battles();

@@ -71,16 +71,6 @@ int __map_tiles_set_canal(tile2i tile) {
 }
 ANK_FUNCTION_1(__map_tiles_set_canal)
 
-bool __map_terrain_exists_in_area(tile2i tile, int size, int terrain) {
-    return map_terrain_exists_tile_in_area_with_type(tile, size, terrain);
-}
-ANK_FUNCTION_3(__map_terrain_exists_in_area)
-
-bool __map_terrain_exists_in_radius(tile2i tile, int size, int radius, int terrain) {
-    return map_terrain_exists_tile_in_radius_with_type(tile, size, radius, terrain);
-}
-ANK_FUNCTION_4(__map_terrain_exists_in_radius)
-
 int __terrain_canal_image_begin() {
     return building_irrigation_ditch::images().begin;
 }

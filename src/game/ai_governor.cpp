@@ -983,19 +983,3 @@ void ai_governor_t::after_tick() {
     }
 }
 
-std::optional<bvariant> __ai_governor_get(pcstr property) {
-    if (xstring(property) == "active") {
-        return bvariant(ai_governor().active());
-    }
-    return archive_helper::get(ai_governor().settings(), property, true);
-}
-ANK_FUNCTION_1(__ai_governor_get)
-
-void __ai_governor_set(pcstr property, bvariant value) {
-    if (xstring(property) == "active") {
-        ai_governor().set_active(value.to_bool());
-        return;
-    }
-    archive_helper::set(ai_governor().settings(), property, value, true);
-}
-ANK_FUNCTION_2(__ai_governor_set)

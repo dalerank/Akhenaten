@@ -33,7 +33,4 @@ import figure_names_en
 import music
 import speech
 import empire
-import empire_city_prototype
-import player
 import mods
-import empire_map

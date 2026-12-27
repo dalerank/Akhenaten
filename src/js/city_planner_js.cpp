@@ -76,27 +76,6 @@ bool __city_planner_auto_cycle_next_type() {
 }
 ANK_FUNCTION(__city_planner_auto_cycle_next_type);
 
-void __city_planner_set_tiles_building(int image_id, int size) {
-    city_planner().set_tiles_building(image_id, size);
-}
-ANK_FUNCTION_2(__city_planner_set_tiles_building);
-
-void __city_planner_init_tiles(int size_x, int size_y) {
-    city_planner().init_tiles(size_x, size_y);
-}
-ANK_FUNCTION_2(__city_planner_init_tiles);
-
-void __city_planner_update_tiles_building(int image_id) {
-    city_planner().update_tiles_building(image_id);
-}
-ANK_FUNCTION_1(__city_planner_update_tiles_building);
-
-void __city_planner_draw_tile_graphics_array(tile2i start, tile2i end, vec2i pixel) {
-    painter ctx = planner_painter();
-    ghost_draw::draw_tile_graphics_array(city_planner(), ctx);
-}
-ANK_FUNCTION_3(__city_planner_draw_tile_graphics_array);
-
 int __city_planner_last_created_building_id() {
     return city_planner().last_created_building_id();
 }
@@ -106,24 +85,6 @@ void __city_planner_validate_last_created() {
     city_planner().validate_last_created();
 }
 ANK_FUNCTION(__city_planner_validate_last_created);
-
-void __city_planner_draw_blocked(vec2i pixel) {
-    painter ctx = planner_painter();
-    ghost_draw::draw_ground_tile(ctx, pixel, COLOR_MASK_RED);
-}
-ANK_FUNCTION_1(__city_planner_draw_blocked);
-
-void __city_planner_draw_ghost(vec2i pixel, int image_id) {
-    painter ctx = planner_painter();
-    ghost_draw::draw_building_ghost(ctx, image_id, pixel);
-}
-ANK_FUNCTION_2(__city_planner_draw_ghost);
-
-void __city_planner_draw_ghost_overlay(vec2i pixel, int image_id) {
-    painter ctx = planner_painter();
-    ghost_draw::draw_ghost_overlay(ctx, image_id, pixel);
-}
-ANK_FUNCTION_2(__city_planner_draw_ghost_overlay);
 
 void __city_planner_draw_from_below(vec2i pixel, int image_id) {
     painter ctx = planner_painter();
@@ -140,20 +101,6 @@ int __map_venue_build_orientation(tile2i tile, int mode) {
 }
 ANK_FUNCTION_2(__map_venue_build_orientation);
 
-void __city_planner_draw_flat_tiles(vec2i pixel, int count) {
-    painter ctx = planner_painter();
-    for (int i = 0; i < count; i++) {
-        ghost_draw::draw_ground_tile(ctx, pixel + VIEW_OFFSETS[i], COLOR_MASK_RED);
-    }
-}
-ANK_FUNCTION_2(__city_planner_draw_flat_tiles);
-
-void __city_planner_draw_isometric_ghost(vec2i pixel, int image_id, color color_mask) {
-    painter ctx = planner_painter();
-    ghost_draw::draw_ground_isometric(ctx, image_id, pixel, color_mask);
-}
-ANK_FUNCTION_3(__city_planner_draw_isometric_ghost);
-
 void __city_planner_draw_flat_tile(vec2i pixel, color color_mask) {
     painter ctx = planner_painter();
     ghost_draw::draw_ground_tile(ctx, pixel, color_mask);
@@ -164,29 +111,6 @@ int __city_planner_tile_grid_offset(int orientation, int index) {
     return build_planner::tile_grid_offset(orientation, index);
 }
 ANK_FUNCTION_2(__city_planner_tile_grid_offset);
-
-void __city_planner_set_warning(xstring warning) {
-    city_planner().set_warning(warning);
-}
-ANK_FUNCTION_1(__city_planner_set_warning);
-
-bool __city_planner_is_blocked_for_building(tile2i tile, int size, unsigned int restricted_terrain) {
-    blocked_tile_vec blocked_tiles;
-    return !!build_planner::is_blocked_for_building(tile, size, blocked_tiles, restricted_terrain);
-}
-ANK_FUNCTION_3(__city_planner_is_blocked_for_building);
-
-int __map_orientation_for_gatehouse(tile2i tile) {
-    return map_orientation_for_gatehouse(tile.x(), tile.y());
-}
-ANK_FUNCTION_1(__map_orientation_for_gatehouse);
-
-int __map_adjust_building_determine_orientation(tile2i tile, int size, int adjust_xy, int adjacent, int btype) {
-    const adjust_orientation result = map_adjust_building_determine_orientation(
-        tile, size, !!adjust_xy, !!adjacent, (e_building_type)btype);
-    return result.match ? result.orientation : -1;
-}
-ANK_FUNCTION_5(__map_adjust_building_determine_orientation);
 
 tile2i __map_tile_shift_offset(tile2i tile, int offset) {
     return tile.shifted(offset);
@@ -202,11 +126,6 @@ vec2i __lookup_tile_to_pixel(tile2i t) {
     return camera().lookup_tile_to_pixel(t);
 }
 ANK_FUNCTION_1(__lookup_tile_to_pixel);
-
-int __map_routing_distance(tile2i tile) {
-    return routing().distance(tile);
-}
-ANK_FUNCTION_1(__map_routing_distance);
 
 int __map_citizen_grid(tile2i tile) {
     return tile.valid() ? grids().get(e_grid_id::routing_land_citizen).get(tile.grid_offset()) : -1;
@@ -239,7 +158,3 @@ void __map_image_set(tile2i tile, int image_id) {
 }
 ANK_FUNCTION_2(__map_image_set);
 
-void __map_building_tiles_add(int building_id, tile2i tile, int size, int image_id, int terrain) {
-    map_building_tiles_add(building_id, tile, size, image_id, terrain);
-}
-ANK_FUNCTION_5(__map_building_tiles_add);

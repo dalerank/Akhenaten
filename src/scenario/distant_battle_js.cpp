@@ -74,12 +74,3 @@ int __distant_battle_enemy_strength() {
 }
 ANK_FUNCTION(__distant_battle_enemy_strength)
 
-std::optional<bvariant> __game_get_active_battle_property(pcstr property) {
-    return archive_helper::get(distant_battles().battle, property, true);
-}
-ANK_FUNCTION_1(__game_get_active_battle_property)
-
-std::optional<bvariant> __empire_get_dispatched_army_property(pcstr property) {
-    return archive_helper::get(distant_battles().dispatched_army, property, true);
-}
-ANK_FUNCTION_1(__empire_get_dispatched_army_property)

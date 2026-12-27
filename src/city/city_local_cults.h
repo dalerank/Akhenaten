@@ -36,7 +36,6 @@ struct city_local_cults_t {
     bool is_unlocked(e_local_cult id) const;
     bool is_active(e_local_cult id) const;
     int appeased_months(e_local_cult id) const;
-    e_festival_theme next_calendar_theme(int month) const;
     pcstr next_calendar_rite_id(int month) const;
 
     void reset();

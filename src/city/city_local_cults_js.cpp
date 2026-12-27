@@ -42,16 +42,6 @@ xstring __city_local_cults_name(int cult_id) {
 }
 ANK_FUNCTION_1(__city_local_cults_name)
 
-int __city_local_cults_host_god(int cult_id) {
-    return (int)local_cult_static((e_local_cult)cult_id).host_major_god;
-}
-ANK_FUNCTION_1(__city_local_cults_host_god)
-
-int __city_local_cults_building_type(int cult_id) {
-    return (int)local_cult_static((e_local_cult)cult_id).building_type;
-}
-ANK_FUNCTION_1(__city_local_cults_building_type)
-
 int __city_local_cults_count() {
     return LOCAL_CULT_REGISTRY_COUNT;
 }
@@ -77,7 +67,3 @@ xstring __city_local_cults_next_rite_id(int month) {
 }
 ANK_FUNCTION_1(__city_local_cults_next_rite_id)
 
-int __city_local_cults_next_rite_theme(int month) {
-    return (int)city_local_cults().next_calendar_theme(month);
-}
-ANK_FUNCTION_1(__city_local_cults_next_rite_theme)
