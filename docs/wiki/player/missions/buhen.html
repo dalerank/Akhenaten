@@ -176,7 +176,7 @@
       </div>
 
       <h2 id="events">Scripted events</h2>
-      <p>Full empire redefine + event schedule verified against original campaign scenario 13 (2026-07-26 dump). Empire id <strong>13</strong>. Scenario enemy is <strong>Nubian</strong> (<code>ENEMY_6_NUBIAN</code>). Pharaoh's favour chains <strong>three</strong> waves if kingdom rating hits 0: size <strong>22 → 21 → 28</strong> (<code>BY_FAVOUR</code> events in <code>events[]</code>, pak i=48→49→50). At Kingdom rating 0 the engine sends the <code>BY_FAVOUR</code> invasion from <code>events[]</code> (OG <code>city/kingdom.c</code>): warnings over its <code>months_initial</code>, then the attack; the chained waves attack together with it. It is called off if the rating reaches 15 before the attack, and can come again 12 months later. Timed raids are still proxied in JS until B2-migrate.</p>
+      <p>Full empire redefine + event schedule verified against original campaign scenario 13 (2026-07-26 dump). Empire id <strong>13</strong>. Scenario enemy is <strong>Nubian</strong> (<code>ENEMY_6_NUBIAN</code>). Pharaoh's favour chains <strong>three</strong> waves if kingdom rating hits 0: size <strong>22 → 21 → 28</strong> (<code>BY_FAVOUR</code> events in <code>t.scenario_events</code>, pak i=48→49→50). At Kingdom rating 0 the engine sends the <code>BY_FAVOUR</code> invasion from <code>t.scenario_events</code> (OG <code>city/kingdom.c</code>): warnings over its <code>months</code>, then the attack; the chained waves attack together with it. It is called off if the rating reaches 15 before the attack, and can come again 12 months later. Timed raids are the <code>t.raids</code> rows of the mission script.</p>
 
       <div class="tutorial-step">
         <span class="step-tag">Year 1 · month 6</span>
@@ -263,67 +263,64 @@
         <p style="color:var(--text-muted);font-size:0.85rem">Collapsed sections below show exactly where each part of this mission lives in the source tree. All paths are relative to the repository root.</p>
 
         <details>
-          <summary>Mission script — <code>src/scripts/mission/m_013_buhen.js</code></summary>
+          <summary>Mission script — <code>src/scripts/das/missions/m_013_buhen.das</code></summary>
           <div class="details-body">
-            <p>The entire mission — configuration block, variables, and all event handlers — lives in one file, imported by <span class="file-ref">src/scripts/missions.js</span>. Key parts of the <code>mission13 { … }</code> block (verified vs original campaign scenario 13, 2026-07-26 dump):</p>
-            <pre><code><span class="kw">mission13</span> { <span class="cmt">// Buhen — Expansion to Nubia</span>
-  <span class="kw">player_rank</span> : <span class="num">5</span>
-  <span class="kw">next_mission</span> : <span class="num">15</span>          <span class="cmt">// converges on North Dahshur</span>
+            <p>The game finds the file by the number in its name; what all missions share (start message, empire access, calendar, raids) is in <span class="file-ref">src/scripts/das/missions/mission_base.das</span>. Key parts of <code>config</code> (verified vs original campaign scenario 13, 2026-07-26 dump):</p>
+            <pre><code><span class="kw">struct</span> Buhen : MissionBase {
+    <span class="kw">function</span> config(<span class="kw">var</span> m : mission_config_t) {
+        m.next_mission = <span class="num">15</span>
 
-  <span class="cmt">// pak Normal funds=10000 loan=5000 debt_interest=20 → int_dcy row (verified)</span>
-  <span class="kw">initial_funds</span> [<span class="num">20000</span>, <span class="num">10000</span>, <span class="num">10000</span>, <span class="num">10000</span>, <span class="num">7500</span>]
-  <span class="kw">debt_interest</span> [<span class="num">10</span>, <span class="num">15</span>, <span class="num">20</span>, <span class="num">25</span>, <span class="num">30</span>]
+        m.player_rank = <span class="num">5</span>
+        m.initial_funds.set(<span class="num">20000</span>, <span class="num">10000</span>, <span class="num">10000</span>, <span class="num">10000</span>, <span class="num">7500</span>)
+        m.rescue_loans.set(<span class="num">10000</span>, <span class="num">6700</span>, <span class="num">5000</span>, <span class="num">3300</span>, <span class="num">2700</span>)
+        m.debt_interest.set(<span class="num">10</span>, <span class="num">15</span>, <span class="num">20</span>, <span class="num">25</span>, <span class="num">30</span>)
 
-  <span class="cmt">// Gods fixed to Ptah + Seth per pak (GOD_PTAH:1, GOD_SETH:2) — Osiris/Ra removed</span>
-  <span class="cmt">// pop 3000, culture 25, prosperity 25, monuments 6 (pak; small obelisk weight 1), kingdom 75, housing 10</span>
-  <span class="kw">win_criteria</span> {
-    <span class="kw">population</span>    { enabled : <span class="num">true</span>, goal : <span class="num">3000</span> }
-    <span class="kw">culture</span>       { enabled : <span class="num">true</span>, goal : <span class="num">25</span> }
-    <span class="kw">prosperity</span>    { enabled : <span class="num">true</span>, goal : <span class="num">25</span> }
-    <span class="kw">monuments</span>     { enabled : <span class="num">true</span>, goal : <span class="num">6</span> }
-    <span class="kw">kingdom</span>       { enabled : <span class="num">true</span>, goal : <span class="num">75</span> }
-    <span class="kw">housing_level</span> { enabled : <span class="num">true</span>, goal : <span class="num">10</span> }
-  }
-}</code></pre>
-            <p>There is no <code>choice[]</code>: Buhen and South Dahshur are the two arms of a fork the player picks at the end of mission 11/12; both set <code>next_mission : 15</code>. Empire id is set to <strong>13</strong> via <code>empire.set_id(13)</code> in <code>mission13_on_start</code> (<span class="file-ref">m_013_buhen.js:630</span>) together with a full <code>hide_pak_*</code> cities/routes/ornaments/texts redefine (six openable trading partners — Men-nefer, Selima Oasis, Abu, Meidum, Enkomi, Serabit Khadim — plus seven display-only cities).</p>
-            <p>Raids: <code>mission13_raid_list</code> runs through <code>mission_raids_month</code> (<span class="file-ref">src/scripts/missions.js</span>) on the OG invasion cycle: the OG warnings with the invader&rsquo;s phrases from the event&rsquo;s month, the attack <code>months_initial</code> months later, the point rolled from the event&rsquo;s <code>location_fields</code>, its <code>on_completed</code> chain as it attacks; a recurring raid comes back its year plus the years since start later. i=9 ×8 announced y6m5 &rarr; attacks y8m5 · i=14 ×16 announced y10m6 &rarr; attacks y12m6 · i=16 ×16 announced y12m8 &rarr; attacks y14m8 · i=17 ×24 announced y13m3 &rarr; attacks y15m3 · i=18 ×24 announced y15m5 &rarr; attacks y17m5 · i=19 ×32 announced y17m1 &rarr; attacks y19m1 · i=20 ×32 announced y18m1 &rarr; attacks y20m1 · i=21 ×36 announced y20m8 &rarr; attacks y22m2.</p>
+        m.goals.population = <span class="num">3000</span>
+        m.goals.culture = <span class="num">25</span>
+        m.goals.prosperity = <span class="num">25</span>
+        m.goals.monuments = <span class="num">6</span>
+        m.goals.kingdom = <span class="num">75</span>
+        m.goals.housing_level = <span class="num">10</span>
+    }</code></pre>
+            <p>There is no <code>m.choice</code>: Buhen and South Dahshur are the two arms of a fork the player picks at the end of mission 11/12; both set <code>m.next_mission = 15</code>. Empire id is set to <strong>13</strong> by <code>t.empire_map</code> (<span class="file-ref">m_013_buhen.das:150</span>); <code>empire</code> (line 69) holds the cities, routes, ornaments and labels (six openable trading partners — Men-nefer, Selima Oasis, Abu, Meidum, Enkomi, Serabit Khadim — plus seven display-only cities).</p>
+            <p>Raids: the <code>t.raids</code> rows run through <code>raids_month</code> (<span class="file-ref">src/scripts/das/missions/mission_base.das</span>) on the OG invasion cycle: the OG warnings with the invader&rsquo;s phrases from the event&rsquo;s month, the attack <code>months</code> months later, the point rolled from <code>point_range</code>, its <code>fires</code> chain as it attacks; a recurring raid comes back its year plus the years since start later. i=9 ×8 announced y6m5 &rarr; attacks y8m5 · i=14 ×16 announced y10m6 &rarr; attacks y12m6 · i=16 ×16 announced y12m8 &rarr; attacks y14m8 · i=17 ×24 announced y13m3 &rarr; attacks y15m3 · i=18 ×24 announced y15m5 &rarr; attacks y17m5 · i=19 ×32 announced y17m1 &rarr; attacks y19m1 · i=20 ×32 announced y18m1 &rarr; attacks y20m1 · i=21 ×36 announced y20m8 &rarr; attacks y22m2.</p>
           </div>
         </details>
 
         <details>
-          <summary>Event handlers — all functions in <code>m_013_buhen.js</code></summary>
+          <summary>Events — <code>timeline</code> and the methods in <code>m_013_buhen.das</code></summary>
           <div class="details-body">
-            <p>Handlers fire only while <code>mission=mission13</code> is active. Raids use the JS API <code>city.start_foreign_army_invasion</code> with <code>ENEMY_6_NUBIAN</code>; native <code>EVENT_TYPE_INVASION</code> binds exist (B2), but this mission still uses JS poll until <strong>B2-migrate</strong>. Every pak event index that isn't skipped junk gets its own <code>event_advance_month</code> handler, gated by a once-flag or a per-year "last fired" guard for recurring roots:</p>
+            <p>The rows of <code>timeline</code> are the events: <code>t.chained</code> wait for another event, <code>t.calendar</code> come at their date, <code>t.raids</code> are the invasions of the scenario enemy (Nubian). <code>done</code> names the variable that keeps a row from coming twice.</p>
             <ul class="event-list">
               <li>
                 <span class="ev-name">event_mission_start</span>
-                <span class="ev-line">line 630</span>
-                <span class="ev-desc">Start message; <code>empire.set_id(13)</code>; <code>city.set_scenario_enemy_id(ENEMY_6_NUBIAN)</code>; wires every dormant chain leaf up front.</span>
-                <span class="ev-fn">mission13_on_start</span>
+                <span class="ev-line">line 144</span>
+                <span class="ev-desc">Start message, empire map 13, open empire, enemy Nubian; <code>mission_base.das</code> creates the events of every <code>t.chained_group</code> up front.</span>
+                <span class="ev-fn">timeline</span>
               </li>
               <li>
-                <span class="ev-name">Shared helper builders</span>
-                <span class="ev-line">lines 544–616</span>
+                <span class="ev-name">Chained events</span>
+                <span class="ev-line">lines 173–205</span>
                 <span class="ev-desc">Dormant <code>ONLY_VIA_EVENT</code> chain leaves reused by most requests: the three shared KR leaves (+6 / −8 / −4), the granite gift chain kicked off by the year-7 beer festival, and the troops chain kicked off by the year-4 troops request (message → KR+30 → 400-troop re-arm, or refuse/late → status/KR/price cascade).</span>
-                <span class="ev-fn">mission13_ensure_shared_kr_leaves / mission13_ensure_granite_gift_leaves / mission13_ensure_troops_chain_leaves</span>
+                <span class="ev-fn">shared_kr_leaves_wired / granite_gift_leaves_wired / troops_chain_leaves_wired</span>
               </li>
               <li>
                 <span class="ev-name">Once calendar roots</span>
-                <span class="ev-line">lines 664–867</span>
+                <span class="ev-line">lines 209–243</span>
                 <span class="ev-desc">Limestone ladder y1m6 / y3m2 / y4m10 / y7m2 / y9m11 / y11m7; troops y4m7; granite demand y5m1 / y10m0; oil y6m1; beer festival y7m4 (granite gift chain).</span>
-                <span class="ev-fn">mission13_event_i&lt;n&gt;_*</span>
+                <span class="ev-fn">t.calendar</span>
               </li>
               <li>
                 <span class="ev-name">Recurring calendar roots</span>
-                <span class="ev-line">lines 678 / 954</span>
+                <span class="ev-line">lines 212 / 244 / 263</span>
                 <span class="ev-desc">Beer y2m9+, idle-gated so a fresh request never stacks on an unresolved one; clay pit floods every year from y1m0, hitting up to 8 working pits per year.</span>
-                <span class="ev-fn">mission13_event_i3_beer_recurring / mission13_clay_pit_flood_recurring</span>
+                <span class="ev-fn">t.calendar / on_due</span>
               </li>
               <li>
                 <span class="ev-name">Nubian raids; Pharaoh favour</span>
-                <span class="ev-line">lines 769–950 / ~82 (events[])</span>
-                <span class="ev-desc">Eight one-shot <code>ENEMY_6_NUBIAN</code> invasions (size 8→36, years 6–20, attack targets vary); the pak's three-wave <code>BY_FAVOUR</code> chain (22 → 21 → 28) is in <code>events[]</code> and sent by the engine at Kingdom rating 0.</span>
-                <span class="ev-fn">mission13_event_i&lt;n&gt;_kushite_invasion</span>
+                <span class="ev-line">lines 247–260 / 154</span>
+                <span class="ev-desc">Eight one-shot Nubian invasions (size 8→36, years 6–20, attack targets vary); the pak's three-wave <code>BY_FAVOUR</code> chain (22 → 21 → 28) is in <code>t.scenario_events</code> and sent by the engine at Kingdom rating 0.</span>
+                <span class="ev-fn">t.raids / t.scenario_events</span>
               </li>
             </ul>
           </div>
@@ -354,8 +351,8 @@
               <li><strong>Troops MESSAGE / CITY_STATUS subtypes:</strong> i=33 MESSAGE subtype 0 = city saved (already handled). i=34/36 CITY_STATUS subtype 0 = Egyptian city falls — as in OG the city turns foreign (a trading one stays trading, the route stays open) and the "city falls" message (MM 338) is posted; a city that is not Egyptian is left alone.</li>
               <li><strong>Empire routes 8/9/10 skipped:</strong> the pak polylines exist but no map object references them — orphan data, the same pattern seen in earlier missions.</li>
               <li><strong>Oil×2000:</strong> the year-6 request amount is unusually large but matches the pak value exactly — not a transcription error.</li>
-              <li><strong>Invasions</strong> are proxied in JS (<code>city.start_foreign_army_invasion</code>) rather than the native <code>EVENT_TYPE_INVASION</code> — same pattern as every mission before B2-migrate. <strong>Pharaoh's favour</strong> is native (<code>events[]</code>, <code>event_manager_t::update_kingdom_favour</code>).</li>
-              <li><strong>Next mission 15</strong> (North Dahshur) is scripted (<code>m_015_north_dahshur.js</code>); both Buhen and South Dahshur set <code>next_mission : 15</code>.</li>
+              <li><strong>Invasions</strong> are <code>t.raids</code> rows run by <code>mission_base.das</code> rather than the native <code>EVENT_TYPE_INVASION</code>. <strong>Pharaoh's favour</strong> is native (<code>t.scenario_events</code>, <code>event_manager_t::update_kingdom_favour</code>).</li>
+              <li><strong>Next mission 15</strong> (North Dahshur) is scripted (<code>m_015_north_dahshur.das</code>); both Buhen and South Dahshur set <code>next_mission = 15</code>.</li>
             </ul>
           </div>
         </details>
@@ -364,8 +361,8 @@
           <summary>Save file and map data</summary>
           <div class="details-body">
             <p>The map layout, terrain, and the kingdom road entry point come from the shipped campaign map:</p>
-            <p><span class="file-ref">data/maps/m_013_buhen.map</span> (<code>map_file</code> in <span class="file-ref">src/scripts/mission/m_013_buhen.js</span>)</p>
-            <p>The binary map is loaded by the engine before the JS script runs. The scripting system is loaded from <span class="file-ref">src/scripts/missions.js</span>, which imports <code>mission/m_013_buhen.js</code> by path. If you rename or move the file, update the import there.</p>
+            <p><span class="file-ref">data/maps/m_013_buhen.map</span> (<code>map_file</code> in <span class="file-ref">src/scripts/das/missions/m_013_buhen.das</span>)</p>
+            <p>The binary map is loaded by the engine before the mission script runs. The mission script is found by the number in its file name, <code>m_013_</code>; the rest of the name is free.</p>
           </div>
         </details>
       </div>
