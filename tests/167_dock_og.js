@@ -1,8 +1,7 @@
-// BUILDING_DOCK: native Dock proto, trade_ship_moored, workers→play_animation,
+// BUILDING_DOCK: trade ship slot, workers→play_animation,
 // wait/work ambient switch (OG draw_dock_anim).
 // Markers:
-//   [test-marker] dock_og_proto_ok
-//   [test-marker] dock_og_moored_ok
+//   [test-marker] dock_og_trade_ship_ok
 //   [test-marker] dock_og_anim_workers_ok
 //   [test-marker] dock_og_anim_wait_work_ok
 
@@ -30,7 +29,7 @@ function test167_anim_kind(key) {
 }
 
 function run_test() {
-    __log_info_native('[test:167] dock og proto / moored / ambient')
+    __log_info_native('[test:167] dock og trade ship / ambient')
     test_ensure_city_session('data/default.map')
     __test_set_treasury(500000)
 
@@ -43,19 +42,7 @@ function run_test() {
         return test167_fail('dock create failed')
     }
 
-    var dock = city.get_dock(bid)
-    if (!dock) {
-        return test167_fail('get_dock failed')
-    }
-    if (('' + dock).indexOf('Dock') < 0) {
-        return test167_fail('toString want Dock(...), got ' + dock)
-    }
-    if (city.get_dock(0) != null) {
-        return test167_fail('get_dock(0) should be null')
-    }
-    __log_marker('dock_og_proto_ok')
-
-    if (dock.trade_ship || dock.has_trade_ship() || dock.trade_ship_moored()) {
+    if (__test_dock_trade_ship(bid) != 0) {
         return test167_fail('fresh dock should have no trade ship')
     }
 
@@ -63,59 +50,41 @@ function run_test() {
     if (!ship) {
         return test167_fail('trade ship create failed')
     }
-    dock.trade_ship = ship
-    if (!dock.has_trade_ship() || dock.trade_ship != ship) {
-        return test167_fail('trade_ship assign failed got ' + dock.trade_ship)
+    __test_dock_set_trade_ship(bid, ship)
+    if (__test_dock_trade_ship(bid) != ship) {
+        return test167_fail('trade_ship assign failed got ' + __test_dock_trade_ship(bid))
     }
+    __log_marker('dock_og_trade_ship_ok')
 
-    __test_figure_set_action(ship, ACTION_112_TRADE_SHIP_MOORED)
-    dock = city.get_dock(bid)
-    if (!dock.trade_ship_moored()) {
-        return test167_fail('moored ship should report trade_ship_moored')
-    }
-
-    __test_figure_set_action(ship, ACTION_115_TRADE_SHIP_LEAVING)
-    dock = city.get_dock(bid)
-    if (dock.trade_ship_moored()) {
-        return test167_fail('leaving ship must not be moored')
-    }
-    __log_marker('dock_og_moored_ok')
-
-    var ev = { bid: bid }
+    var dock = city.get_building(bid)
     __test_building_set_workers(bid, 0)
-    dock = city.get_dock(bid)
     dock.play_animation = true
-    __test_building_call(ev.bid, 'update_animation')
-    dock = city.get_dock(bid)
+    __test_building_call(bid, 'update_animation')
     if (dock.play_animation) {
         return test167_fail('0 workers should clear play_animation')
     }
 
     __test_building_set_workers(bid, 12)
-    dock = city.get_dock(bid)
     dock.play_animation = false
-    __test_building_call(ev.bid, 'update_animation')
-    dock = city.get_dock(bid)
+    __test_building_call(bid, 'update_animation')
     if (!dock.play_animation) {
         return test167_fail('staffed dock should set play_animation')
     }
     __log_marker('dock_og_anim_workers_ok')
 
     // Ambient: no moored ship → wait_*; moored → work_*
-    __test_figure_set_action(ship, ACTION_111_TRADE_SHIP_GOING_TO_DOCK)
-    dock = city.get_dock(bid)
-    __test_building_call(ev.bid, 'update_graphic')
-    var wait_key = __test_building_anim_key(bid)
-    if (test167_anim_kind(wait_key) != 'wait') {
-        return test167_fail('unmoored ambient want wait_*, got ' + wait_key)
-    }
-
-    __test_figure_set_action(ship, ACTION_112_TRADE_SHIP_MOORED)
-    dock = city.get_dock(bid)
-    __test_building_call(ev.bid, 'update_graphic')
-    var work_key = __test_building_anim_key(bid)
-    if (test167_anim_kind(work_key) != 'work') {
-        return test167_fail('moored ambient want work_*, got ' + work_key)
+    var states = [
+        [ACTION_111_TRADE_SHIP_GOING_TO_DOCK, 'wait'],
+        [ACTION_112_TRADE_SHIP_MOORED, 'work'],
+        [ACTION_115_TRADE_SHIP_LEAVING, 'wait']
+    ]
+    for (var i = 0; i < states.length; i++) {
+        __test_figure_set_action(ship, states[i][0])
+        __test_building_call(bid, 'update_graphic')
+        var key = __test_building_anim_key(bid)
+        if (test167_anim_kind(key) != states[i][1]) {
+            return test167_fail('ship action ' + states[i][0] + ' want ' + states[i][1] + '_*, got ' + key)
+        }
     }
     __log_marker('dock_og_anim_wait_work_ok')
 
@@ -125,8 +94,7 @@ function run_test() {
 
 function check_valid() {
     return __test167_ok
-        && __test_find_inlog('[test-marker] dock_og_proto_ok')
-        && __test_find_inlog('[test-marker] dock_og_moored_ok')
+        && __test_find_inlog('[test-marker] dock_og_trade_ship_ok')
         && __test_find_inlog('[test-marker] dock_og_anim_workers_ok')
         && __test_find_inlog('[test-marker] dock_og_anim_wait_work_ok')
 }

@@ -38,9 +38,8 @@ function run_test() {
     __log_marker('dock_up_create_ok')
     __test238_ok.create = true
 
-    var dock = city.get_dock(bid)
-    if (!dock) {
-        __log_info_native('[test:238] get_dock / dcast failed')
+    if (!__test_dock_accepts_any_goods(bid)) {
+        __log_info_native('[test:238] dcast failed')
         __test_signal_ready()
         return
     }
@@ -60,7 +59,7 @@ function run_test() {
         __test_signal_ready()
         return
     }
-    if (!city.get_dock(place_bid)) {
+    if (!__test_dock_accepts_any_goods(place_bid)) {
         __log_info_native('[test:238] placed dock_up not dcastable')
         __test_signal_ready()
         return

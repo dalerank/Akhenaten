@@ -9,6 +9,19 @@
 //   [test-marker] dock_orders_weight_ok
 //   [test-marker] dock_orders_ship_ok
 
+function test517_accept_all(bid) {
+    emit event_player_dock_accept_all{ bid: bid }
+    __test_process_events()
+}
+
+function test517_accept_only(bid, goods) {
+    emit event_player_dock_accept_none{ bid: bid }
+    for (var i = 0; i < goods.length; i++) {
+        emit event_player_dock_toggle_good{ bid: bid, resource: goods[i] }
+    }
+    __test_process_events()
+}
+
 function run_test() {
     __log_info_native('[test:517] dock orders any-match')
 
@@ -26,13 +39,6 @@ function run_test() {
         return
     }
 
-    var dock = city.get_dock(bid)
-    if (!dock) {
-        __log_info_native('[test:517] get_dock failed')
-        __test_signal_ready()
-        return
-    }
-
     // Fresh dock = accept all → matches pottery+beer
     if (!__test_dock_any_match(bid, RESOURCE_POTTERY, RESOURCE_BEER, 0)) {
         __log_info_native('[test:517] accept-all should match partner goods')
@@ -46,8 +52,8 @@ function run_test() {
     }
     __log_marker('dock_orders_accept_all_ok')
 
-    dock.unaccept_all_goods()
-    if (dock.accepts_any_goods()) {
+    test517_accept_only(bid, [])
+    if (__test_dock_accepts_any_goods(bid)) {
         __log_info_native('[test:517] accept-none should clear accepts_any_goods')
         __test_signal_ready()
         return
@@ -64,8 +70,8 @@ function run_test() {
     }
     __log_marker('dock_orders_none_ok')
 
-    dock.accept_all_goods()
-    if (!dock.accepts_any_goods()) {
+    test517_accept_all(bid)
+    if (!__test_dock_accepts_any_goods(bid)) {
         __log_info_native('[test:517] accept_all_goods should restore accepts_any_goods')
         __test_signal_ready()
         return
@@ -77,8 +83,7 @@ function run_test() {
     }
     __log_marker('dock_orders_restore_ok')
 
-    dock.unaccept_all_goods()
-    dock.toggle_good_accepted(RESOURCE_POTTERY)
+    test517_accept_only(bid, [RESOURCE_POTTERY])
     if (!__test_dock_any_match(bid, RESOURCE_POTTERY, RESOURCE_BEER, 0)) {
         __log_info_native('[test:517] pottery-only should any-match partner pottery+beer')
         __test_signal_ready()
@@ -96,7 +101,7 @@ function run_test() {
         __test_signal_ready()
         return
     }
-    dock.toggle_good_accepted(RESOURCE_BEER)
+    test517_accept_only(bid, [RESOURCE_POTTERY, RESOURCE_BEER])
     if (__test_dock_match_score(bid, RESOURCE_POTTERY, RESOURCE_BEER, 0) !== 2) {
         __log_info_native('[test:517] pottery+beer score expected 2')
         __test_signal_ready()
@@ -131,12 +136,8 @@ function run_test() {
         __test_signal_ready()
         return
     }
-    var dock2 = city.get_dock(bid2)
-    dock2.unaccept_all_goods()
-    dock2.toggle_good_accepted(RESOURCE_BEER)
-
-    dock.unaccept_all_goods()
-    dock.toggle_good_accepted(RESOURCE_POTTERY)
+    test517_accept_only(bid2, [RESOURCE_BEER])
+    test517_accept_only(bid, [RESOURCE_POTTERY])
 
     var pottery_dock = __test_dock_trade_score(bid, RESOURCE_POTTERY, 0, 0, RESOURCE_BEER, 0, 0)
     var beer_dock = __test_dock_trade_score(bid2, RESOURCE_POTTERY, 0, 0, RESOURCE_BEER, 0, 0)
@@ -154,8 +155,8 @@ function run_test() {
         __test_signal_ready()
         return
     }
-    dock.accept_all_goods()
-    dock2.unaccept_all_goods()
+    test517_accept_all(bid)
+    test517_accept_only(bid2, [])
     var ship_score = __test_dock_match_score_for_ship(bid, ship)
     if (ship_score < 0) {
         __log_info_native('[test:517] match_score_for_ship failed')
@@ -168,8 +169,8 @@ function run_test() {
 
     var prev_smart = game_features.get('gameplay_change_dock_smart_routing')
     game_features.set('gameplay_change_dock_smart_routing', true)
-    dock.unaccept_all_goods()
-    dock2.unaccept_all_goods()
+    test517_accept_only(bid, [])
+    test517_accept_only(bid2, [])
     if (__test_map_get_free_dock(ship) !== 0) {
         __log_info_native('[test:517] smart: accept-none dock must not be chosen as free destination')
         game_features.set('gameplay_change_dock_smart_routing', prev_smart)

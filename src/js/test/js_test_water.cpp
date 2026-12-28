@@ -267,6 +267,25 @@ static building_dock* dock_from_bid(int bid) {
     return b ? b->dcast_dock() : nullptr;
 }
 
+static int __test_dock_trade_ship(int bid) {
+    auto* dock = dock_from_bid(bid);
+    return dock ? dock->runtime_data().trade_ship : -1;
+}
+ANK_FUNCTION_1(__test_dock_trade_ship);
+
+static void __test_dock_set_trade_ship(int bid, int ship_id) {
+    if (auto* dock = dock_from_bid(bid)) {
+        dock->runtime_data().trade_ship = (figure_id)ship_id;
+    }
+}
+ANK_FUNCTION_2(__test_dock_set_trade_ship);
+
+static bool __test_dock_accepts_any_goods(int bid) {
+    auto* dock = dock_from_bid(bid);
+    return dock && dock->accepts_any_goods();
+}
+ANK_FUNCTION_1(__test_dock_accepts_any_goods);
+
 /** Test/helper: unweighted any-match count for up to 3 partner goods (0 = unused). */
 static void __test_fill_resource_list(resource_list& out, int r0, int r1, int r2) {
     const int rs[3] = {r0, r1, r2};
