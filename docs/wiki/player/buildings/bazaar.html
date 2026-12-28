@@ -446,15 +446,11 @@
     }
 
     bazaar {
-        max_search_distance = <span class="num">40</span>                  <span class="cmt">// tiles buyer will travel</span>
-        max_buyers = <span class="num">2</span>                            <span class="cmt">// Enhanced multi-buyer cap (flag OFF = still 1)</span>
         fancy_treshold_desirability = uint8(settings.fancy_desirability)   <span class="cmt">// upgrade threshold, 30</span>
-        minimal_pick_food_amount = <span class="num">1</span>              <span class="cmt">// a granary is a food source while it holds any of that food</span>
-        pick_food_below = (<span class="num">600</span>, <span class="num">400</span>, <span class="num">200</span>, <span class="num">100</span>)    <span class="cmt">// buyer fetches food when stock drops below these levels</span>
-        pick_good_below = (<span class="num">150</span>, <span class="num">100</span>, <span class="num">50</span>, <span class="num">25</span>)
+        food_variety_target = <span class="num">2</span>                   <span class="cmt">// with the Food Mill: kinds of food a new bazaar tries to stock</span>
     }
 }</code></pre>
-            <p>To change the buyer's maximum travel distance, edit <code>max_search_distance</code>. To adjust the upgrade threshold, edit <code>fancy_desirability</code> in <code>settings</code>. The <code>pick_food_below</code> array controls at what stock level (per slot) the food buyer makes a new trip — lower values mean less frequent restocking.</p>
+            <p>To adjust the upgrade threshold, edit <code>fancy_desirability</code> in <code>settings</code>.</p>
           </div>
         </details>
 
@@ -464,25 +460,32 @@
             <p><span class="file-ref">src/building/building_bazaar.h</span> declares <code>building_bazaar</code> (inherits <code>building_impl</code>). Key runtime data:</p>
             <pre><code><span class="kw">struct</span> runtime_data_t {
     resource_value inventory[<span class="num">8</span>];   <span class="cmt">// slots 0–3 food, 4–7 goods</span>
-    <span class="ty">short</span> pottery_demand;
-    <span class="ty">short</span> luxurygoods_demand;
-    <span class="ty">short</span> linen_demand;
-    <span class="ty">short</span> beer_demand;
+    std::array&lt;int16_t, <span class="num">4</span>&gt; good_demands;   <span class="cmt">// days the houses still ask for pottery, luxury goods, linen, beer</span>
     <span class="ty">short</span> fetch_inventory_id;
     sbitarray16 market_goods;       <span class="cmt">// bitmask of toggled-on goods</span>
 };</code></pre>
             <p>Key methods:</p>
             <ul style="font-size:0.82rem;line-height:1.9;padding-left:1.2rem">
-              <li><code>send_og_buyer(slot, food)</code> — sends a buyer with a shopping list to one store; <code>send_buyer()</code> is the Enhanced one for a single product</li>
-              <li><code>pick_next_buyer_destination()</code> — Enhanced complementary / same-group fallback pick</li>
-              <li><code>get_storage_destination()</code> — returns the Granary or Storage Yard the buyer should walk to</li>
               <li><code>update_graphic()</code> — switches between <code>base</code> / <code>fancy</code> animation based on current desirability</li>
               <li><code>idx_accepted(index)</code> — returns true if slot <em>index</em> is toggled on in Special Orders</li>
-              <li><code>toggle_idx_accepted(index)</code> — flips the Buy/Don't Buy state for a slot</li>
+              <li><code>toggle_res_accepted(resource)</code> — flips the Buy/Don't Buy state for a slot</li>
               <li><code>max_food_stock() / max_goods_stock()</code> — maximum inventory per category</li>
             </ul>
             <p>The scripts read the bazaar through <code>b.bazaar_stock(resource)</code>, <code>b.bazaar_slot_stock(slot)</code>, <code>b.bazaar_accepts(resource)</code>, <code>b.bazaar_desired_variety</code> and the like (<span class="file-ref">src/das/das_module_building_info.cpp</span>) and change its orders through <code>b.bazaar_toggle_good(resource)</code> and <code>b.bazaar_accept_none()</code> (<span class="file-ref">src/das/das_module_orders.cpp</span>).</p>
-            <p>Who goes out and when is decided in <span class="file-ref">src/scripts/das/buildings/bazaar.das</span>: <code>spawn_figure()</code> sends the trader, <code>keep_second_trader()</code> the second one of a fancy bazaar, <code>send_buyers()</code> the food and the goods buyer. The numbers are in <code>settings</code>: the desirability of a fancy bazaar, the days between two shopping trips and the radius in which houses are asked what they need.</p>
+            <p>Who goes out and when is decided in <span class="file-ref">src/scripts/das/buildings/bazaar.das</span>: <code>spawn_figure()</code> sends the trader, <code>keep_second_trader()</code> the second one of a fancy bazaar, <code>send_buyers()</code> the food and the goods buyer. <code>note_house_demands()</code> asks the houses around which goods they need. The numbers are in <code>settings</code>: the desirability of a fancy bazaar, the days between two shopping trips, the radius in which houses are asked and for how many days their answer holds.</p>
+          </div>
+        </details>
+
+        <details>
+          <summary>What the buyers buy and where — <code>src/scripts/das/buildings/bazaar_shopping.das</code></summary>
+          <div class="details-body">
+            <ul style="font-size:0.82rem;line-height:1.9;padding-left:1.2rem">
+              <li><code>can_shop_at(bazaar, store)</code> — which store fits: road access, the same road network, permission for bazaars, distance below <code>search_distance</code>, a mill with workers</li>
+              <li><code>find_stores(bazaar, food, goods)</code> — the nearest store for every slot; a food mill goes before a granary or a yard, a yard gives food only while that food is imported, goods only when a house asks for them</li>
+              <li><code>first_errand()</code>, <code>plan_trip()</code>, <code>next_store()</code> — the original buyers: the first store, the shopping list and the next store on the way</li>
+              <li><code>next_errand(bazaar)</code> — the buyer of the multi buyers option, for one product; <code>needs_food_variety()</code> and <code>waits_for_mill()</code> belong to the Food Mill option</li>
+            </ul>
+            <p>The numbers are in <code>shopping</code>: how far a buyer goes (<code>search_distance</code>, 40 tiles), below which stock a slot is put on the list (<code>low_food</code> 600, <code>low_goods</code> 100), which food is fetched first (<code>nearly_out_of_food</code>, 50) and how full the shelves are made (800 of the first food, 600 of the others, 400 of goods). <code>top_up_at</code> holds the stock levels per slot of the multi buyers option.</p>
           </div>
         </details>
 

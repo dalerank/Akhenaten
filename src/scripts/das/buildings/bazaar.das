@@ -2,15 +2,126 @@ module bazaar
 
 require building_base
 require building_config
+require bazaar_shopping
 require ../figures/walker_actions.das
 
 struct Config {
     fancy_desirability : int = 30
     buyer_days : int = 8
     demand_radius : int = 10
+    demand_days : int = 10
 }
 
 let settings = Config()
+
+function note_house_demands(var bazaar : Building) {
+    each_house_near(bazaar.tile, settings.demand_radius, $(var house : Building) {
+        if (house.hsize == 0 || house.house_population <= 0) {
+            return
+        }
+        for (slot, need in goods_slots, goods_needs(next_level(house))) {
+            if (need != 0) {
+                bazaar.set_bazaar_demand(slot, settings.demand_days)
+            }
+        }
+    })
+}
+
+function clear_buyer_slot(var bazaar : Building; place : BuildingSlot) {
+    var holder & = unsafe(bazaar.get_figure(place))
+    if (is_working(holder)) {
+        return
+    }
+    if (int(holder.id) != 0) {
+        holder.poof()
+    }
+    bazaar.clear_slot(place)
+}
+
+function send_buyer(var bazaar : Building; place : BuildingSlot; errand : Errand) : Figure? {
+    bazaar.bazaar_fetch_slot = errand.slot
+    return bazaar.create_figure_with_destination(FigureType.market_buyer, get_building(errand.store_id),
+        int(MarketBuyerAction.going_to_storage), place)
+}
+
+function send_shopper(var bazaar : Building; place : BuildingSlot; food : bool) {
+    if (is_buyer(bazaar.get_figure(place))) {
+        return
+    }
+    bazaar.clear_buyer_slot(place)
+    let offers = find_shopper_stores(bazaar, food)
+    let errand = offers.first_errand(bazaar, shelf_of(food))
+    if (errand.slot == -1) {
+        return
+    }
+    var buyer = bazaar.send_buyer(place, errand)
+    if (buyer != null) {
+        let trip = offers.plan_trip(bazaar, food)
+        *buyer.data(type<BuyerTrip>) = trip
+        buyer.collecting_item_id = int(trip.slots[0])
+    }
+}
+
+function send_next_buyer(var bazaar : Building) {
+    if (buyers_out(bazaar).count >= shopping.max_buyers) {
+        return
+    }
+    for (place in buyer_slots) {
+        if (is_buyer(bazaar.get_figure(place))) {
+            continue
+        }
+        bazaar.clear_buyer_slot(place)
+        let errand = next_errand(bazaar)
+        if (errand.slot != -1) {
+            var buyer = bazaar.send_buyer(place, errand)
+            if (buyer != null) {
+                buyer.collecting_item_id = errand.slot
+            }
+        }
+        return
+    }
+}
+
+[script_call]
+function bazaar_shopper_store(id : int; food : bool) : int {
+    var bazaar & = unsafe(get_building(id))
+    return find_shopper_stores(bazaar, food).first_errand(bazaar, shelf_of(food)).store_id
+}
+
+[script_call]
+function bazaar_next_item(id : int) : int {
+    return next_errand(get_building(id)).slot
+}
+
+[script_call]
+function bazaar_next_store(id : int) : int {
+    return next_errand(get_building(id)).store_id
+}
+
+[script_call]
+function bazaar_buyers(id : int) : int {
+    return buyers_out(get_building(id)).count
+}
+
+[script_call]
+function bazaar_max_buyers() : int {
+    return shopping.max_buyers
+}
+
+[script_call]
+function bazaar_item_is_fetched(id, slot : int) : bool {
+    return buyers_out(get_building(id)).fetched[slot]
+}
+
+[script_call]
+function bazaar_waits_for_mill(id : int) : bool {
+    return waits_for_mill(get_building(id))
+}
+
+[script_call]
+function clear_bazaar_slot(id, place : int) {
+    clear_buyer_slot(get_building(id), unsafe(reinterpret<BuildingSlot>(place)))
+}
 
 [building(type=bazaar)]
 struct Bazaar : BuildingBase {
@@ -40,20 +151,17 @@ struct Bazaar : BuildingBase {
             }
 
             bazaar {
-                max_search_distance = 40
-                max_buyers = 2
                 fancy_treshold_desirability = uint8(settings.fancy_desirability)
                 food_variety_target = 2
-                minimal_pick_food_amount = 1
+                minimal_pick_food_amount = uint8(shopping.least_stock)
                 pick_food_below = (600, 400, 200, 100)
-                pick_good_below = (150, 100, 50, 25)
             }
         }
     }
 
     function total_stock() : int {
         var total = 0
-        for (slot in 0..8) {
+        for (slot in all_slots) {
             total += b.bazaar_slot_stock(slot)
         }
         return total
@@ -85,11 +193,11 @@ struct Bazaar : BuildingBase {
 
     function send_buyers() {
         if (game_feature("gameplay_change_bazaar_multi_buyers")) {
-            b.send_bazaar_buyer()
+            send_next_buyer(*b)
             return
         }
-        b.send_bazaar_shopper(BuildingSlot.market_buyer, true)
-        b.send_bazaar_shopper(BuildingSlot.market_buyer_2, false)
+        send_shopper(*b, BuildingSlot.market_buyer, true)
+        send_shopper(*b, BuildingSlot.market_buyer_2, false)
     }
 
     function spawn_figure() {
@@ -112,7 +220,7 @@ struct Bazaar : BuildingBase {
         }
         if (!game_feature("gameplay_change_bazaar_demand_from_trader")
             && (stock == 0 || self.has_trader() || self.has_second_trader())) {
-            b.note_house_demands(settings.demand_radius)
+            note_house_demands(*b)
         }
         let buyers_due = (game_feature("gameplay_change_bazaar_buyer_spawn_timer") ? trader_due
             : game_day() % settings.buyer_days == turn % settings.buyer_days)

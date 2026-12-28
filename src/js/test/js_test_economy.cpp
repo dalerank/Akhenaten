@@ -28,6 +28,7 @@
 #include "city/object_info.h"
 #include "core/bstring.h"
 #include "core/xstring.h"
+#include "das/das_vm.h"
 #include "empire/empire.h"
 #include "empire/empire_traders.h"
 #include "empire/trader_handler.h"
@@ -513,9 +514,7 @@ static int __test_bazaar_og_food_destination(int bid) {
     if (!bazaar) {
         return -1;
     }
-    int8_t items[4] = {-1, -1, -1, -1};
-    building* dest = bazaar->get_og_food_destination(items);
-    return (dest && dest->id) ? dest->id : 0;
+    return das_vm().script_call("bazaar_shopper_store", {bvariant((int32_t)bid), bvariant(true)}).as_int32();
 }
 ANK_FUNCTION_1(__test_bazaar_og_food_destination);
 
@@ -524,15 +523,12 @@ static int __test_bazaar_og_goods_destination(int bid) {
     if (!bazaar) {
         return -1;
     }
-    int8_t items[4] = {-1, -1, -1, -1};
-    building* dest = bazaar->get_og_goods_destination(items);
-    return (dest && dest->id) ? dest->id : 0;
+    return das_vm().script_call("bazaar_shopper_store", {bvariant((int32_t)bid), bvariant(false)}).as_int32();
 }
 ANK_FUNCTION_1(__test_bazaar_og_goods_destination);
 
 static int __test_bazaar_max_buyers_param() {
-    const auto& p = (const building_bazaar::static_params&)building_static_params::get(BUILDING_BAZAAR);
-    return p.max_buyers;
+    return das_vm().script_call("bazaar_max_buyers").as_int32();
 }
 ANK_FUNCTION(__test_bazaar_max_buyers_param);
 
@@ -544,7 +540,7 @@ ANK_FUNCTION(__test_bazaar_food_variety_target_param);
 
 static int __test_bazaar_count_buyers(int bid) {
     auto* bazaar = building_get(bid)->dcast_bazaar();
-    return bazaar ? bazaar->count_market_buyers() : -1;
+    return bazaar ? das_vm().script_call("bazaar_buyers", {bvariant((int32_t)bid)}).as_int32() : -1;
 }
 ANK_FUNCTION_1(__test_bazaar_count_buyers);
 
@@ -567,49 +563,29 @@ static int __test_bazaar_pick_next_inventory(int bid) {
     if (!bazaar) {
         return -1;
     }
-    building* dest = bazaar->pick_next_buyer_destination();
-    if (!dest || !dest->id) {
-        return -1;
-    }
-    return bazaar->runtime_data().fetch_inventory_id;
+    return das_vm().script_call("bazaar_next_item", {bvariant((int32_t)bid)}).as_int32();
 }
 ANK_FUNCTION_1(__test_bazaar_pick_next_inventory);
 
 static int __test_bazaar_get_storage_inventory(int bid) {
-    auto* bazaar = building_get(bid)->dcast_bazaar();
-    if (!bazaar) {
-        return -1;
-    }
-    building* dest = bazaar->get_storage_destination();
-    if (!dest || !dest->id) {
-        return -1;
-    }
-    return bazaar->runtime_data().fetch_inventory_id;
+    return __test_bazaar_pick_next_inventory(bid);
 }
 ANK_FUNCTION_1(__test_bazaar_get_storage_inventory);
-
-static int __test_bazaar_get_storage_destination_type(int bid) {
-    auto* bazaar = building_get(bid)->dcast_bazaar();
-    if (!bazaar) {
-        return -1;
-    }
-    building* dest = bazaar->get_storage_destination();
-    if (!dest || !dest->id) {
-        return 0;
-    }
-    return dest->type;
-}
-ANK_FUNCTION_1(__test_bazaar_get_storage_destination_type);
 
 static int __test_bazaar_get_storage_destination_id(int bid) {
     auto* bazaar = building_get(bid)->dcast_bazaar();
     if (!bazaar) {
         return -1;
     }
-    building* dest = bazaar->get_storage_destination();
-    return (dest && dest->id) ? dest->id : 0;
+    return das_vm().script_call("bazaar_next_store", {bvariant((int32_t)bid)}).as_int32();
 }
 ANK_FUNCTION_1(__test_bazaar_get_storage_destination_id);
+
+static int __test_bazaar_get_storage_destination_type(int bid) {
+    const int store = __test_bazaar_get_storage_destination_id(bid);
+    return store > 0 ? building_get(store)->type : store;
+}
+ANK_FUNCTION_1(__test_bazaar_get_storage_destination_type);
 
 static int __test_bazaar_set_desired_variety(int bid, int value) {
     auto* bazaar = building_get(bid)->dcast_bazaar();
@@ -645,7 +621,7 @@ ANK_FUNCTION_1(__test_bazaar_min_variety);
 
 static int __test_bazaar_waiting_for_mill(int bid) {
     auto* bazaar = building_get(bid)->dcast_bazaar();
-    return bazaar ? (bazaar->waiting_for_mill_variety() ? 1 : 0) : -1;
+    return bazaar ? das_vm().script_call("bazaar_waits_for_mill", {bvariant((int32_t)bid)}).as_bool() : -1;
 }
 ANK_FUNCTION_1(__test_bazaar_waiting_for_mill);
 
@@ -695,10 +671,7 @@ static void __test_bazaar_set_good_demands(int bid, int pottery, int luxury, int
         return;
     }
     auto& d = bazaar->runtime_data();
-    d.pottery_demand = (short)pottery;
-    d.luxurygoods_demand = (short)luxury;
-    d.linen_demand = (short)linen;
-    d.beer_demand = (short)beer;
+    d.good_demands = {(int16_t)pottery, (int16_t)luxury, (int16_t)linen, (int16_t)beer};
 }
 ANK_FUNCTION_5(__test_bazaar_set_good_demands);
 
@@ -727,7 +700,7 @@ static int __test_bazaar_reclaim_slot(int bid, int slot) {
     if (!bazaar) {
         return -1;
     }
-    bazaar->reclaim_inactive_buyer_slot((e_building_slot)slot);
+    das_vm().script_call("clear_bazaar_slot", {bvariant((int32_t)bid), bvariant((int32_t)slot)});
     return bazaar->base.get_figure_id(slot);
 }
 ANK_FUNCTION_2(__test_bazaar_reclaim_slot);
@@ -737,17 +710,13 @@ static int __test_bazaar_busy_excludes(int bid, int inv) {
     if (!bazaar || inv < 0 || inv >= INVENTORY_MAX) {
         return -1;
     }
-    bool exclude[INVENTORY_MAX];
-    bool has_food = false;
-    bool has_good = false;
-    bazaar->collect_buyer_busy_state(exclude, &has_food, &has_good);
-    return exclude[inv] ? 1 : 0;
+    return das_vm().script_call("bazaar_item_is_fetched", {bvariant((int32_t)bid), bvariant((int32_t)inv)}).as_bool();
 }
 ANK_FUNCTION_2(__test_bazaar_busy_excludes);
 
 static int __test_bazaar_pottery_demand(int bid) {
     auto* bazaar = building_get(bid)->dcast_bazaar();
-    return bazaar ? bazaar->runtime_data().pottery_demand : -1;
+    return bazaar ? bazaar->runtime_data().good_demands[0] : -1;
 }
 ANK_FUNCTION_1(__test_bazaar_pottery_demand);
 

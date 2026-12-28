@@ -56,15 +56,15 @@ function to_yard(var s : Shipment) : int {
 }
 
 struct StoreSearch {
-    distance : int = 10000
+    distance : int
     building_id : int
+}
 
-    function consider(store : Building; store_distance : int) {
-        let id = int(store.id)
-        if (store_distance < distance || (store_distance == distance && id < building_id)) {
-            distance = store_distance
-            building_id = id
-        }
+function consider(var search : StoreSearch; store : Building; distance : int) {
+    let id = int(store.id)
+    if (search.building_id == 0 || distance < search.distance || (distance == search.distance && id < search.building_id)) {
+        search.distance = distance
+        search.building_id = id
     }
 }
 

@@ -225,10 +225,8 @@ namespace og {
         void load_bazaar(::building_bazaar& bazaar, const building& og) {
             const building_market& m = og.data.market;
             auto& d = bazaar.runtime_data();
-            d.pottery_demand = m.good_demands[OG_DEMAND_POTTERY];
-            d.luxurygoods_demand = m.good_demands[OG_DEMAND_JEWELRY];
-            d.linen_demand = m.good_demands[OG_DEMAND_LINEN];
-            d.beer_demand = m.good_demands[OG_DEMAND_BEER];
+            d.good_demands = {m.good_demands[OG_DEMAND_POTTERY], m.good_demands[OG_DEMAND_JEWELRY],
+              m.good_demands[OG_DEMAND_LINEN], m.good_demands[OG_DEMAND_BEER]};
             d.inventory[INVENTORY_GOOD1].value = m.inventory[OG_INVENTORY_POTTERY];
             d.inventory[INVENTORY_GOOD2].value = m.inventory[OG_INVENTORY_JEWELRY];
             d.inventory[INVENTORY_GOOD3].value = m.inventory[OG_INVENTORY_LINEN];

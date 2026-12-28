@@ -24,6 +24,7 @@ namespace {
         static int32_t leading_figure_id(const figure& f) { return f.leading_figure_id; }
         static void set_leading_figure_id(figure& f, int32_t id) { f.leading_figure_id = (short)id; }
         static int32_t collecting_item_id(const figure& f) { return f.collecting_item_id; }
+        static void set_collecting_item_id(figure& f, int32_t id) { f.collecting_item_id = (uint8_t)id; }
         static int32_t cart_image_id(const figure& f) { return f.cart_image_id; }
         static void set_cart_image_id(figure& f, int32_t image) { f.cart_image_id = (uint16_t)image; }
         static bool is_visible(const figure& f) { return f.is_visible(); }
@@ -204,20 +205,28 @@ namespace {
             }
         }
         static int32_t next_bazaar_turn() { return ++city_figures().bazaar_figure_pass_index; }
-        static void note_house_demands(building& b, int32_t radius) {
-            if (building_bazaar* bazaar = b.dcast_bazaar()) {
-                bazaar->update_good_demands_from_houses(radius);
+        static int16_t* demand_of(const building& b, int32_t slot) {
+            building_bazaar* bazaar = const_cast<building&>(b).dcast_bazaar();
+            const bool known = bazaar && slot >= INVENTORY_MIN_GOOD && slot < INVENTORY_MAX_GOOD;
+            return known ? &bazaar->runtime_data().good_demands[slot - INVENTORY_MIN_GOOD] : nullptr;
+        }
+        static int32_t bazaar_demand(const building& b, int32_t slot) {
+            const int16_t* demand = demand_of(b, slot);
+            return demand ? *demand : 0;
+        }
+        static void set_bazaar_demand(building& b, int32_t slot, int32_t days) {
+            if (int16_t* demand = demand_of(b, slot)) {
+                *demand = (int16_t)days;
             }
         }
-        static void send_bazaar_buyer(building& b) {
+        static void set_bazaar_fetch_slot(building& b, int32_t slot) {
             if (building_bazaar* bazaar = b.dcast_bazaar()) {
-                bazaar->send_buyer();
+                bazaar->runtime_data().fetch_inventory_id = (int16_t)slot;
             }
         }
-        static void send_bazaar_shopper(building& b, e_building_slot slot, bool food) {
-            if (building_bazaar* bazaar = b.dcast_bazaar()) {
-                bazaar->send_og_buyer(slot, food);
-            }
+        static bool serves_bazaars(const building& b) {
+            building_storage* store = const_cast<building&>(b).dcast_storage();
+            return store && store->get_permission(BUILDING_STORAGE_PERMISSION_MARKET);
         }
 
         static void add_market_goods(building& b, int32_t item, int32_t amount) {
@@ -244,6 +253,9 @@ void das_bind_stores(das::Module& module, das::ModuleLibrary& lib) {
       ->args({"f", "id"});
     addExtern<DAS_BIND_FUN(B::collecting_item_id)>(module, lib, ".`collecting_item_id", read, "B::collecting_item_id")
       ->args({"f"});
+    addExtern<DAS_BIND_FUN(B::set_collecting_item_id)>(module, lib, ".`collecting_item_id`clone", modify,
+      "B::set_collecting_item_id")
+      ->args({"f", "id"});
     addExtern<DAS_BIND_FUN(B::cart_image_id)>(module, lib, ".`cart_image_id", read, "B::cart_image_id")->args({"f"});
     addExtern<DAS_BIND_FUN(B::set_cart_image_id)>(module, lib, ".`cart_image_id`clone", modify, "B::set_cart_image_id")
       ->args({"f", "image"});
@@ -333,13 +345,14 @@ void das_bind_stores(das::Module& module, das::ModuleLibrary& lib) {
       ->args({"b", "id"});
     addExtern<DAS_BIND_FUN(B::next_bazaar_turn)>(module, lib, "next_bazaar_turn", SideEffects::modifyExternal,
       "B::next_bazaar_turn");
-    addExtern<DAS_BIND_FUN(B::note_house_demands)>(module, lib, "note_house_demands", change, "B::note_house_demands")
-      ->args({"b", "radius"});
-    addExtern<DAS_BIND_FUN(B::send_bazaar_buyer)>(module, lib, "send_bazaar_buyer", change, "B::send_bazaar_buyer")
-      ->args({"b"});
-    addExtern<DAS_BIND_FUN(B::send_bazaar_shopper)>(module, lib, "send_bazaar_shopper", change,
-      "B::send_bazaar_shopper")
-      ->args({"b", "slot", "food"});
+    addExtern<DAS_BIND_FUN(B::bazaar_demand)>(module, lib, "bazaar_demand", read, "B::bazaar_demand")
+      ->args({"b", "slot"});
+    addExtern<DAS_BIND_FUN(B::set_bazaar_demand)>(module, lib, "set_bazaar_demand", change, "B::set_bazaar_demand")
+      ->args({"b", "slot", "days"});
+    addExtern<DAS_BIND_FUN(B::set_bazaar_fetch_slot)>(module, lib, ".`bazaar_fetch_slot`clone", change,
+      "B::set_bazaar_fetch_slot")
+      ->args({"b", "slot"});
+    addExtern<DAS_BIND_FUN(B::serves_bazaars)>(module, lib, ".`serves_bazaars", read, "B::serves_bazaars")->args({"b"});
     addExtern<DAS_BIND_FUN(B::add_market_goods)>(module, lib, "add_market_goods", change, "B::add_market_goods")
       ->args({"b", "item", "amount"});
 }

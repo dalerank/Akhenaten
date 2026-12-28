@@ -327,6 +327,10 @@ namespace {
             const building_bazaar* bazaar = bazaar_of(b);
             return bazaar ? bazaar->get_idx_amount((uint8_t)slot) : 0;
         }
+        static int32_t bazaar_food_types(const building& b) {
+            const building_bazaar* bazaar = bazaar_of(b);
+            return bazaar ? bazaar->food_types_in_inventory() : 0;
+        }
         static int32_t bazaar_desired_variety(const building& b) {
             const building_bazaar* bazaar = bazaar_of(b);
             return bazaar ? bazaar->desired_variety() : 0;
@@ -334,10 +338,6 @@ namespace {
         static int32_t bazaar_min_variety(const building& b) {
             const building_bazaar* bazaar = bazaar_of(b);
             return bazaar ? bazaar->min_variety() : 0;
-        }
-        static bool bazaar_waits_for_mill(const building& b) {
-            const building_bazaar* bazaar = bazaar_of(b);
-            return bazaar && bazaar->waiting_for_mill_variety();
         }
         static bool dock_accepts(const building& b, int32_t resource) {
             const building_dock* dock = const_cast<building&>(b).dcast_dock();
@@ -467,8 +467,8 @@ void das_bind_building_info(das::Module& module, das::ModuleLibrary& lib) {
     add_building_info<DAS_BIND_FUN(B::bazaar_accepts_slot)>(module, lib, "bazaar_accepts_slot", {"b", "slot"});
     add_building_info<DAS_BIND_FUN(B::bazaar_stock)>(module, lib, "bazaar_stock", {"b", "resource"});
     add_building_info<DAS_BIND_FUN(B::bazaar_slot_stock)>(module, lib, "bazaar_slot_stock", {"b", "slot"});
+    add_building_info<DAS_BIND_FUN(B::bazaar_food_types)>(module, lib, ".`bazaar_food_types", {"b"});
     add_building_info<DAS_BIND_FUN(B::bazaar_desired_variety)>(module, lib, ".`bazaar_desired_variety", {"b"});
     add_building_info<DAS_BIND_FUN(B::bazaar_min_variety)>(module, lib, ".`bazaar_min_variety", {"b"});
-    add_building_info<DAS_BIND_FUN(B::bazaar_waits_for_mill)>(module, lib, ".`bazaar_waits_for_mill", {"b"});
     add_building_info<DAS_BIND_FUN(B::dock_accepts)>(module, lib, "dock_accepts", {"b", "resource"});
 }

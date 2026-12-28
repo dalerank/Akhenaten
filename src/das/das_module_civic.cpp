@@ -78,6 +78,15 @@ namespace {
             });
         }
 
+        static void each_house_near(const tile2i& tile, int32_t radius, const das::TBlock<void, building&>& block,
+          das::Context* context, das::LineInfoArg* at) {
+            buildings_house_do([&](building_house* house) {
+                if (calc_maximum_distance(tile, house->base.tile) <= radius) {
+                    das::das_invoke<void>::invoke<building&>(context, at, block, house->base);
+                }
+            });
+        }
+
         static bool building_has_nobles(building& b) {
             const auto* house = b.dcast_house();
             return house && house->is_nobles();
@@ -150,6 +159,9 @@ void das_bind_civic(das::Module& module, das::ModuleLibrary& lib) {
       ->args({"b", "type"});
     addExtern<DAS_BIND_FUN(B::each_house)>(module, lib, "each_house", SideEffects::modifyExternal, "B::each_house")
       ->args({"block", "context", "at"});
+    addExtern<DAS_BIND_FUN(B::each_house_near)>(module, lib, "each_house_near", SideEffects::modifyExternal,
+      "B::each_house_near")
+      ->args({"tile", "radius", "block", "context", "at"});
     addExtern<DAS_BIND_FUN(B::building_has_nobles)>(module, lib, ".`has_nobles", read, "B::building_has_nobles")
       ->args({"b"});
     addExtern<DAS_BIND_FUN(B::building_bad_noble_teeth)>(module, lib, ".`nobles_with_bad_teeth", read,

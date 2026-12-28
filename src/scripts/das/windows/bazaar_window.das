@@ -1,6 +1,7 @@
 module bazaar_window
 
 require building_info_window
+require ../buildings/bazaar_shopping.das
 
 let ROAMER_RETURNING = 126
 
@@ -121,7 +122,7 @@ struct BazaarInfoWindow : BuildingInfoWindow {
 
     function trade_note(b : Building) : string {
         let group = b.meta_text_id
-        if (b.bazaar_waits_for_mill) {
+        if (waits_for_mill(b)) {
             return loc("#bazaar_waiting_mill_variety")
         }
         if (!self.has_food(b)) {

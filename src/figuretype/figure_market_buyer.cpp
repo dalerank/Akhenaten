@@ -17,6 +17,7 @@
 #include "grid/building.h"
 #include "city/city.h"
 #include "core/object_property.h"
+#include "das/das_vm.h"
 #include "js/js_register.h"
 
 #include <algorithm>
@@ -243,7 +244,8 @@ void distribute_good_remake(building *b, building *market, int stock_wanted, int
 }
 
 // OG deliver_good: up to need*2 - have (need×4 first if house size > 1); sets demand flag to 10.
-void distribute_good_og(building_bazaar &bazaar, building_house &house, int need, short &demand_flag, int inventory_resource) {
+void distribute_good_og(building_bazaar& bazaar, building_house& house, int need, int16_t& demand_flag,
+  int inventory_resource) {
     if (house.base.size > 1) {
         need <<= 2;
     }
@@ -335,28 +337,28 @@ void distribute_market_resources_remake(building *b, building *market) {
     const bool demand_on_visit = game_features::gameplay_change_bazaar_demand_from_trader.to_bool();
     if (model.pottery) {
         if (demand_on_visit) {
-            marketd.pottery_demand = 10;
+            marketd.good_demands[0] = 10;
         }
         distribute_good_remake(b, market, goods_no * aproximated_level * model.pottery, INVENTORY_GOOD1);
     }
 
     if (model.jewelry) {
         if (demand_on_visit) {
-            marketd.luxurygoods_demand = 10;
+            marketd.good_demands[1] = 10;
         }
         distribute_good_remake(b, market, goods_no * aproximated_level * model.jewelry, INVENTORY_GOOD2);
     }
 
     if (model.linen) {
         if (demand_on_visit) {
-            marketd.linen_demand = 10;
+            marketd.good_demands[2] = 10;
         }
         distribute_good_remake(b, market, goods_no * aproximated_level * model.linen, INVENTORY_GOOD3);
     }
 
     if (model.beer) {
         if (demand_on_visit) {
-            marketd.beer_demand = 10;
+            marketd.good_demands[3] = 10;
         }
         distribute_good_remake(b, market, goods_no * aproximated_level * model.beer, INVENTORY_GOOD4);
     }
@@ -426,10 +428,10 @@ void distribute_market_resources_og(building *b, building *market) {
         types_left--;
     }
 
-    distribute_good_og(*bazaar, *house, model.pottery, marketd.pottery_demand, INVENTORY_GOOD1);
-    distribute_good_og(*bazaar, *house, model.jewelry, marketd.luxurygoods_demand, INVENTORY_GOOD2);
-    distribute_good_og(*bazaar, *house, model.linen, marketd.linen_demand, INVENTORY_GOOD3);
-    distribute_good_og(*bazaar, *house, model.beer, marketd.beer_demand, INVENTORY_GOOD4);
+    distribute_good_og(*bazaar, *house, model.pottery, marketd.good_demands[0], INVENTORY_GOOD1);
+    distribute_good_og(*bazaar, *house, model.jewelry, marketd.good_demands[1], INVENTORY_GOOD2);
+    distribute_good_og(*bazaar, *house, model.linen, marketd.good_demands[2], INVENTORY_GOOD3);
+    distribute_good_og(*bazaar, *house, model.beer, marketd.good_demands[3], INVENTORY_GOOD4);
 }
 
 } // namespace
@@ -517,55 +519,7 @@ int figure_market_buyer::og_buy_goods_slot(int index, building *storage_b) {
 }
 
 void figure_market_buyer::og_next_storage() {
-    auto &d = runtime_data();
-    if (d.storages_visited >= 3) {
-        og_return_or_die();
-        return;
-    }
-
-    building_bazaar *bazaar = home()->dcast_bazaar();
-    if (!bazaar) {
-        og_return_or_die();
-        return;
-    }
-
-    int wants[4] = {};
-    for (int i = 0; i < 4; i++) {
-        const int item = d.resources[i];
-        wants[i] = 0;
-        if (item < 0) {
-            continue;
-        }
-        const int max = d.is_food_trip ? (item == INVENTORY_FOOD1 ? 800 : 600) : 400;
-        wants[i] = max - bazaar->runtime_data().inventory[item].value - d.amounts_bought[i];
-    }
-
-    auto best_slot = [&]() -> int {
-        int best = -1;
-        int max_loads = 0;
-        for (int i = 0; i < 4; i++) {
-            if (wants[i] / 100 > max_loads) {
-                best = i;
-                max_loads = wants[i] / 100;
-            }
-        }
-        return best;
-    };
-
-    int nearest[INVENTORY_MAX] = {};
-    bazaar->update_og_buyer_storages(nearest);
-
-    int index = best_slot();
-    while (index != -1) {
-        const int item = d.resources[index];
-        if (item >= 0 && item < INVENTORY_MAX && nearest[item] > 0) {
-            og_go_to_storage(nearest[item]);
-            return;
-        }
-        wants[index] = 0;
-        index = best_slot();
-    }
-    og_return_or_die();
+    og_go_to_storage(das_vm().script_call("next_buyer_store", {bvariant((int32_t)id())}).as_int32());
 }
 
 void figure_market_buyer::og_at_storage() {
