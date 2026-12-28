@@ -210,28 +210,11 @@ void invasions_t::fire_chain_by_tag(uint16_t tag) {
     if (!tag) {
         return;
     }
-    event_ph_t *only_via = nullptr;
-    event_ph_t *burned = nullptr;
-    for (int i = 0; i < scenario().events.events_count(); ++i) {
-        event_ph_t* e = scenario().events.at(i);
-        if (!e || e->tag_id != tag) {
-            continue;
-        }
-        if (e->event_trigger_type == EVENT_TRIGGER_ONLY_VIA_EVENT) {
-            only_via = e;
-            break;
-        }
-        if (e->event_trigger_type == EVENT_TRIGGER_ALREADY_FIRED && !burned) {
-            burned = e;
-        }
-    }
-    event_ph_t *e = only_via ? only_via : burned;
-    if (!e) {
+    const int before = scenario().events.events_count();
+    if (!scenario().events.fire_chain(tag)) {
         logs::warn("invasion bind: chain tag %u not found", tag);
         return;
     }
-    const int before = scenario().events.events_count();
-    scenario().events.process_event(e->event_id, true, EVENT_ACTION_COMPLETED, 0);
     drain_activated_events(before);
 }
 

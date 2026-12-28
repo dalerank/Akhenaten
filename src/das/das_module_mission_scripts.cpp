@@ -7,6 +7,7 @@
 #include "das/das_types.h"
 #include "game/game_events.h"
 #include "graphics/imagepak_holder.h"
+#include "scenario/event_reasons.h"
 #include "scenario/mission_config.h"
 #include "scenario/mission_timeline.h"
 #include "scenario/scenario.h"
@@ -21,6 +22,8 @@ MAKE_TYPE_FACTORY(mission_timeline_t, mission_timeline_t);
 
 DAS_BASE_BIND_ENUM_FACTORY(e_pack, "Pack")
 DAS_BASE_BIND_ENUM_CAST(e_pack, "Pack")
+DAS_BASE_BIND_ENUM_FACTORY(e_event_action, "EventAction")
+DAS_BASE_BIND_ENUM_CAST(e_event_action, "EventAction")
 
 namespace {
 
@@ -99,13 +102,26 @@ namespace {
             scenario().vars.set_bool(t.chained_groups[group].done, true);
         }
         static int32_t raid_index(const mission_timeline_t& t, const char* key) { return t.raid_index(name_of(key)); }
+        static int32_t own_index(const mission_timeline_t& t, const mission_raid_t& raid) {
+            return t.raid_index(raid.key);
+        }
         static bool starts_at(const mission_raid_t& raid, int32_t now) { return raid.starts_at(now); }
-        static int32_t warn(const mission_raid_t& raid, int32_t point, int32_t months_since) {
-            return raid.warn(point, months_since);
+        static int32_t warn(const mission_raid_t& raid, const mission_raid_state_t& state, int32_t months_since) {
+            return raid.warn(state, months_since);
         }
-        static int32_t attack(const mission_timeline_t& t, const mission_raid_t& raid, int32_t point) {
-            return t.attack(raid, point);
+        static int32_t attack(const mission_timeline_t& t, const mission_raid_t& raid,
+          const mission_raid_state_t& state) {
+            return t.attack(raid, state);
         }
+        static void set_request_cause(int32_t tag, e_event_action outcome) {
+            if (const event_ph_t* event = event_manager_t::find_event_by_tag(tag)) {
+                event_reasons().set_cause(*event, outcome);
+            }
+        }
+        static void set_raid_cause(const mission_raid_t& raid) {
+            event_reasons().set_cause(raid.event(raid_state(raid)), EVENT_ACTION_COMPLETED);
+        }
+        static void clear_cause() { event_reasons().clear_cause(); }
         static void show_start_message(const mission_timeline_t& timeline) { timeline.show_start_message(); }
         static bool is_due(const mission_event_t& row, int32_t year, int32_t month) { return row.is_due(year, month); }
         static void mark_done(const mission_event_t& row, int32_t year) { row.mark_done(year); }
@@ -245,6 +261,7 @@ void das_bind_mission_scripts(das::Module& module, das::ModuleLibrary& lib) {
     add_mission_script_call<DAS_BIND_FUN(B::has_next)>(module, lib, "has_next", {"raid"});
     add_mission_script_call<DAS_BIND_FUN(B::next_index)>(module, lib, "next_index", {"timeline", "raid"});
     add_mission_script_call<DAS_BIND_FUN(B::raid_index)>(module, lib, "raid_index", {"timeline", "key"});
+    add_mission_script_call<DAS_BIND_FUN(B::own_index)>(module, lib, "raid_index", {"timeline", "raid"});
     add_mission_script_call<DAS_BIND_FUN(B::show_start_message)>(module, lib, "show_start_message", {"timeline"});
     add_mission_script_call<DAS_BIND_FUN(B::chained_group)>(module, lib, "chained_group", {"timeline", "done"});
     add_mission_script_call<DAS_BIND_FUN(B::first_grouped)>(module, lib, "first_grouped", {"timeline"});
@@ -257,6 +274,11 @@ void das_bind_mission_scripts(das::Module& module, das::ModuleLibrary& lib) {
     add_mission_script_call<DAS_BIND_FUN(B::update_gate)>(module, lib, "update", {"gate", "now"});
     add_mission_script_call<DAS_BIND_FUN(B::use_building)>(module, lib, "use_building", {"type"});
     add_mission_script_call<DAS_BIND_FUN(B::victory_reason)>(module, lib, "victory_reason", {"name", "met"});
-    add_mission_script_call<DAS_BIND_FUN(B::warn)>(module, lib, "warn", {"raid", "point", "months_since"});
-    add_mission_script_call<DAS_BIND_FUN(B::attack)>(module, lib, "attack", {"timeline", "raid", "point"});
+    add_mission_script_call<DAS_BIND_FUN(B::warn)>(module, lib, "warn", {"raid", "state", "months_since"});
+    add_mission_script_call<DAS_BIND_FUN(B::attack)>(module, lib, "attack", {"timeline", "raid", "state"});
+    addExtern<DAS_BIND_FUN(B::set_request_cause)>(module, lib, "set_event_cause", write, "B::set_request_cause")
+      ->args({"tag", "outcome"});
+    addExtern<DAS_BIND_FUN(B::set_raid_cause)>(module, lib, "set_event_cause", write, "B::set_raid_cause")
+      ->args({"raid"});
+    addExtern<DAS_BIND_FUN(B::clear_cause)>(module, lib, "clear_event_cause", write, "B::clear_cause");
 }

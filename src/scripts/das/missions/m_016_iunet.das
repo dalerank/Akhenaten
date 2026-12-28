@@ -242,7 +242,7 @@ struct Iunet : MissionBase {
 
     function on_request_cleared(tag : int; outcome : RequestOutcome) {
         if (tag == 2014 && outcome == RequestOutcome.refused) {
-            self.schedule_raid("i16", 2)
+            self.schedule_raid("i16", 2, 1018)
         }
     }
 }

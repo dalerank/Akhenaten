@@ -228,15 +228,22 @@ static void fill_from_event(city_message &msg, const event_ph_t *event, int pare
         msg.req_months_left = event->months_initial;
     }
 
-    const event_ph_t* parent_event = parent_event_id >= 0 ? scenario().events.at(parent_event_id) : nullptr;
-    if (parent_event) {
+    msg.req_resource_past = msg.req_resource;
+    msg.req_amount_past = msg.req_amount;
+    msg.req_city_past = msg.req_city;
+    if (event->parent_phrase) {
+        msg.eventmsg_phrase_id = event->parent_phrase;
+        parent_event_id = event->parent_id;
+    }
+    const event_ph_t* parent_event = scenario().events.at(parent_event_id);
+    if (parent_event && parent_event->type != EVENT_TYPE_NONE) {
+        const int city = event_manager_t::event_city(*parent_event);
         msg.req_resource_past = parent_event->item.value;
         msg.req_amount_past = parent_event->amount.value;
-        msg.req_city_past = parent_event->location_fields[0] - 1;
-    } else {
-        msg.req_resource_past = -1;
-        msg.req_amount_past = -1;
-        msg.req_city_past = -1;
+        if (msg.req_amount_past < 100) {
+            msg.req_amount_past *= 100;
+        }
+        msg.req_city_past = city >= 0 ? city : msg.req_city;
     }
 
     if (event->image.valid()) {

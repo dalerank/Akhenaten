@@ -329,7 +329,7 @@ struct Sumur : MissionBase {
     function lose_qadesh() {
         if (!inv_lost_qadesh_done) {
             inv_lost_qadesh_done = true
-            self.schedule_raid("i11", 0)
+            self.schedule_raid("i11", 0, 1012)
         }
     }
 }

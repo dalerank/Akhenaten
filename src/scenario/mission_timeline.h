@@ -86,14 +86,19 @@ struct mission_scenario_event_t {
     int city = 0;
     e_event_sender sender = EVENT_SENDER_USUAL;
     int ok = no_action;
+    e_event_reason ok_reason = EVENT_REASON_AUTOMATIC;
     int refused = no_action;
+    e_event_reason refused_reason = EVENT_REASON_AUTOMATIC;
     int late = no_action;
+    e_event_reason late_reason = EVENT_REASON_AUTOMATIC;
     int defeat = no_action;
+    e_event_reason defeat_reason = EVENT_REASON_AUTOMATIC;
 
     event_ph_t build() const;
 };
 ANK_CONFIG_REFLECT(mission_scenario_event_t, tag, event, trigger, year, month, resource, invader, amount, amount_range,
-  months, point, point_range, target, warships, subtype, city, sender, ok, refused, late, defeat)
+  months, point, point_range, target, warships, subtype, city, sender, ok, ok_reason, refused, refused_reason, late,
+  late_reason, defeat, defeat_reason)
 
 struct mission_event_t {
     static constexpr int not_set = -1;
@@ -112,9 +117,13 @@ struct mission_event_t {
     xstring city;
     e_event_sender sender = EVENT_SENDER_USUAL;
     int ok = 0;
+    e_event_reason ok_reason = EVENT_REASON_AUTOMATIC;
     int refused = 0;
+    e_event_reason refused_reason = EVENT_REASON_AUTOMATIC;
     int late = 0;
+    e_event_reason late_reason = EVENT_REASON_AUTOMATIC;
     int defeat = 0;
+    e_event_reason defeat_reason = EVENT_REASON_AUTOMATIC;
     int fires = 0;
     bool queued = false;
     xstring gate;
@@ -129,7 +138,8 @@ private:
     bool gate_open(int now) const;
 };
 ANK_CONFIG_REFLECT(mission_event_t, tag, event, trigger, year, month, every_year, or_later, resource, amount, months,
-  subtype, city, sender, ok, refused, late, defeat, fires, queued, gate, done)
+  subtype, city, sender, ok, ok_reason, refused, refused_reason, late, late_reason, defeat, defeat_reason, fires,
+  queued, gate, done)
 
 struct mission_chained_group_t {
     xstring done;
@@ -152,6 +162,17 @@ private:
 };
 ANK_CONFIG_REFLECT(mission_gate_t, name, resource)
 
+struct mission_raid_state_t {
+    xstring key;
+    int date = 0;
+    int point = 0;
+    int seq = 0;
+    bool done = false;
+    int reason = 0;
+    int cause = 0;
+};
+ANK_CONFIG_REFLECT(mission_raid_state_t, key, date, point, seq, done, reason, cause)
+
 struct mission_raid_t {
     xstring key;
     int id = 0;
@@ -169,18 +190,19 @@ struct mission_raid_t {
     int fires = 0;
     xstring next;
     int next_delay = 0;
+    e_event_reason ok_reason = EVENT_REASON_AUTOMATIC;
 
     bool starts_at(int now) const { return year != mission_event_t::not_set && now == year * 12 + month; }
     int roll_point() const;
-    int warn(int from_point, int months_since) const;
-    int attack(int from_point, tile2i land_tile) const;
+    event_ph_t event(const mission_raid_state_t& state) const;
+    int warn(const mission_raid_state_t& state, int months_since) const;
+    int attack(const mission_raid_state_t& state, tile2i land_tile) const;
 
 private:
     e_enemy_type army() const;
-    event_ph_t event(int from_point) const;
 };
 ANK_CONFIG_REFLECT(mission_raid_t, key, id, year, month, invader, enemy, size, months, point, point_range, target,
-  warships, recurring, fires, next, next_delay)
+  warships, recurring, fires, next, next_delay, ok_reason)
 
 struct mission_timeline_t {
     static constexpr e_climate climate_of_map = (e_climate)-1;
@@ -209,7 +231,7 @@ struct mission_timeline_t {
     void apply_settings() const;
     void show_start_message() const;
     int raid_index(const xstring& key) const;
-    int attack(const mission_raid_t& raid, int from_point) const;
+    int attack(const mission_raid_t& raid, const mission_raid_state_t& state) const;
     bool links_valid() const;
     int first_grouped() const { return chained_groups.empty() ? (int)chained.size() : chained_groups.front().first; }
     int group_end(int group) const;
@@ -220,15 +242,6 @@ private:
 };
 ANK_CONFIG_REFLECT(mission_timeline_t, start_message, image_packs, start_year, climate, monuments, alt_predator_type,
   empire_map, empire_access, enemy, empty_event_list, scenario_events, chained, chained_groups, calendar, gates, raids)
-
-struct mission_raid_state_t {
-    xstring key;
-    int date = 0;
-    int point = 0;
-    int seq = 0;
-    bool done = false;
-};
-ANK_CONFIG_REFLECT(mission_raid_state_t, key, date, point, seq, done)
 
 struct mission_raid_states_t {
     svector<mission_raid_state_t, 48> rows;

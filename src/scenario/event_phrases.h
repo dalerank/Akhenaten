@@ -1,5 +1,7 @@
 #pragma once
 
+#include "core/tokenum.h"
+
 #include <cstdint>
 
 enum e_phrase_message : uint16_t {
@@ -952,3 +954,6 @@ enum e_phrase_message : uint16_t {
 
     PHRASE_END_OF_EVENT_PHRASES
 };
+using e_phrase_message_tokens_t
+  = token_holder<e_phrase_message, PHRASE_egyptian_city_attacked_title_P, PHRASE_END_OF_EVENT_PHRASES>;
+extern const e_phrase_message_tokens_t e_phrase_message_tokens;

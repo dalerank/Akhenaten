@@ -259,11 +259,11 @@ struct Khmun : MissionBase {
             if (outcome == RequestOutcome.ok) {
                 self.fire(1003)
             }
-            self.schedule_raid("i4", 12)
+            self.schedule_raid("i4", 12, outcome == RequestOutcome.ok ? 1003 : 0)
         } elif (tag == 1008 && outcome == RequestOutcome.refused) {
             self.schedule_raid("i10", 5)
         } elif (tag == 1008 && outcome == RequestOutcome.ok) {
-            self.schedule_raid("i13", 8)
+            self.schedule_raid("i13", 8, 1012)
         } elif (tag == 1017 && outcome == RequestOutcome.ok) {
             self.schedule_raid("i18", 11)
         }

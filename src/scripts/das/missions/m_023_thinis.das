@@ -438,7 +438,7 @@ struct Thinis : MissionBase {
     function on_request_cleared(tag : int; outcome : RequestOutcome) {
         let copper_tag = COPPER_REQUEST & 0xffff
         if ((tag == 2007 && outcome == RequestOutcome.refused) || (tag == 1014 && outcome == RequestOutcome.ok)) {
-            self.schedule_raid("i19", 1)
+            self.schedule_raid("i19", 1, tag == 2007 ? 1010 : 1017)
         } elif (tag == 1035) {
             self.on_troops_cleared(outcome)
         } elif (tag == 2046) {
@@ -450,9 +450,9 @@ struct Thinis : MissionBase {
 
     function on_troops_cleared(outcome : RequestOutcome) {
         if (outcome == RequestOutcome.ok) {
-            self.schedule_raid("i38", 1)
+            self.schedule_raid("i38", 1, 1037)
         } elif (outcome == RequestOutcome.refused) {
-            self.schedule_raid("i40", 3)
+            self.schedule_raid("i40", 3, 1039)
         }
     }
 
@@ -470,7 +470,7 @@ struct Thinis : MissionBase {
         if (outcome == RequestOutcome.ok) {
             self.schedule_raid("i47", 4)
         } elif (outcome == RequestOutcome.refused) {
-            self.schedule_raid("i51", 1)
+            self.schedule_raid("i51", 1, 1050)
         } else {
             troops_recurring_unlocked = true
         }

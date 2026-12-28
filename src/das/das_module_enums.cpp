@@ -246,6 +246,8 @@ namespace {
             add_range<e_updater_state, UPDATER_OFF, UPDATER_FAILED>("e_updater_state");
             add_range<e_goal_monument, GOAL_MONUMENT_NONE, GOAL_MONUMENT_ABU_SIMBEL>("e_goal_monument");
             add_range<e_event_sender, EVENT_SENDER_USUAL, EVENT_SENDER_PHARAOH>("e_event_sender");
+            add_range<e_event_reason, EVENT_REASON_AUTOMATIC, EVENT_REASON_SPECIFIC>("e_event_reason");
+            add_range<e_event_action, EVENT_ACTION_COMPLETED, EVENT_ACTION_DEFEAT>("e_event_action");
             add_range<e_empire_access, EMPIRE_ACCESS_UNCHANGED, EMPIRE_ACCESS_OPEN>("e_empire_access");
             add_range<e_labor_state, LABOR_STATE_NONE, LABOR_STATE_JUST_ENTERED>("e_labor_state");
             add_range<e_flood_state, FLOOD_STATE_IMMINENT, FLOOD_STATE_FARMABLE>("e_flood_state");

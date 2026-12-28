@@ -66,11 +66,10 @@ static void bind_event_ph(io_buffer* iob, event_ph_t& event) {
     iob->bind(BIND_SIGNATURE_INT16, &event.image.pack);
     iob->bind(BIND_SIGNATURE_INT16, &event.image.id);
     iob->bind(BIND_SIGNATURE_INT16, &event.image.offset);
-    iob->bind(BIND_SIGNATURE_INT8, &event.on_completed_msgAlt);
-    iob->bind(BIND_SIGNATURE_INT8, &event.on_refusal_msgAlt);
-    iob->bind(BIND_SIGNATURE_INT8, &event.on_tooLate_msgAlt);
-    iob->bind(BIND_SIGNATURE_INT8, &event.on_defeat_msgAlt);
-    iob->bind(BIND_SIGNATURE_INT16, &event.reserved_1);
+    for (e_event_reason& reason : event.outcome_reasons) {
+        iob->bind(BIND_SIGNATURE_UINT8, &reason);
+    }
+    iob->bind(BIND_SIGNATURE_UINT16, &event.parent_phrase);
     iob->bind(BIND_SIGNATURE_RAW, event.reasons.data(), sizeof(event.reasons));
 }
 

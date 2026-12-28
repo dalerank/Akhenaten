@@ -22,6 +22,7 @@
 #include "core/variant.h"
 #include "das/das_vm.h"
 #include "event_phrases.h"
+#include "event_reasons.h"
 #include "io/gamefiles/lang.h"
 #include "empire/empire.h"
 #include "empire/empire_city.h"
@@ -63,8 +64,6 @@
 static bool is_favour_trigger(e_event_trigger_type t) {
     return t == EVENT_TRIGGER_BY_FAVOUR || t == EVENT_TRIGGER_BY_FAVOUR_IN_USE;
 }
-constexpr int NUM_AUTO_PHRASE_VARIANTS = 54;
-constexpr int NUM_AUTO_PHRASES = 36;
 
 const e_event_type_tokens_t ANK_CONFIG_ENUM(e_event_type_tokens);
 const e_event_state_tokens_t e_event_state_tokens;
@@ -92,10 +91,6 @@ void register_event_subtype_aliases(config::type_enum e) {
     js_register_token(EVENT_SUBTYPE_LOST_TRADE_ROUTE, "EVENT_SUBTYPE_LOST_TRADE_ROUTE");
     js_register_token(EVENT_SUBTYPE_CONSTRUCTION_PROJECT, "EVENT_SUBTYPE_CONSTRUCTION_PROJECT");
 }
-
-static std::array<std::array<uint8_t, NUM_AUTO_PHRASES>, NUM_AUTO_PHRASE_VARIANTS> auto_phrases;
-
-static das_table_reset reset_auto_phrases([] { auto_phrases = {}; });
 
 struct invader_phrases_t {
     e_phrase_message title;
@@ -314,11 +309,11 @@ event_ph_t* event_manager_t::add_event(int keep_id) {
     return &event;
 }
 
-void event_manager_t::create_good_request(int tag, e_resource r, int amount, int months_initial, int8_t subtype,
-                                          e_event_trigger_type trigger, int8_t city_id) {
+event_ph_t* event_manager_t::create_good_request(int tag, e_resource r, int amount, int months_initial, int8_t subtype,
+  e_event_trigger_type trigger, int8_t city_id) {
     event_ph_t* added = add_event();
     if (!added) {
-        return;
+        return nullptr;
     }
     event_ph_t& request = *added;
     request.type = EVENT_TYPE_REQUEST;
@@ -337,6 +332,7 @@ void event_manager_t::create_good_request(int tag, e_resource r, int amount, int
     request.on_refusal_action = -1;
     request.on_too_late_action = -1;
     request.on_defeat_action = -1;
+    return added;
 }
 
 void event_manager_t::create_pharaoh_gift(int tag, e_resource r, int amount) {
@@ -414,11 +410,11 @@ void event_manager_t::win_distant_battle(int tag, pcstr city, vec2i pos) {
     event.event_state = e_event_state_initial;
 }
 
-void event_manager_t::create_chain_event(int tag, e_event_type type, int amount, e_resource resource,
-                                         int8_t subtype, int8_t city_id, e_event_trigger_type trigger) {
+event_ph_t* event_manager_t::create_chain_event(int tag, e_event_type type, int amount, e_resource resource,
+  int8_t subtype, int8_t city_id, e_event_trigger_type trigger) {
     event_ph_t* added = add_event();
     if (!added) {
-        return;
+        return nullptr;
     }
     event_ph_t& event = *added;
     event.type = type;
@@ -440,6 +436,7 @@ void event_manager_t::create_chain_event(int tag, e_event_type type, int amount,
     event.on_too_late_action = -1;
     event.on_defeat_action = -1;
     event.reasons = {0xffff, 0xffff, 0xffff, 0xffff};
+    return added;
 }
 
 int event_manager_t::create_invasion(const invasion_event_desc &desc) {
@@ -776,17 +773,11 @@ bool event_manager_t::is_valid_event_index(int id) {
     return true;
 }
 
-int event_manager_t::get_auto_reason_phrase_id(int param_1, int param_2) {
-    return auto_phrases[param_1][param_2];
-}
-
-void event_manager_t::add_auto_phrases(int id, const xstring& hint, const std::vector<int>& phrases) {
-    if (id < 0 || id >= NUM_AUTO_PHRASE_VARIANTS || phrases.size() != NUM_AUTO_PHRASES) {
-        logs::warn("[events] auto phrases %d \"%s\" ignored: ids are 0..%d, %d phrases each", id, hint.c_str(),
-          NUM_AUTO_PHRASE_VARIANTS - 1, NUM_AUTO_PHRASES);
-        return;
+int event_manager_t::event_city(const event_ph_t& event) {
+    if (event.type == EVENT_TYPE_CITY_STATUS_CHANGE) {
+        return city_status_event_city(event);
     }
-    std::copy(phrases.begin(), phrases.end(), auto_phrases[id].begin());
+    return event.city_id > 0 || event.type == EVENT_TYPE_INVASION ? event.city_id : event.location_fields[0] - 1;
 }
 
 xstring event_manager_t::msg_text(int group_id, int index) {
@@ -1004,8 +995,7 @@ event_ph_t event_manager_t::city_message_event(const event_ph_t& event, int city
     return message_event;
 }
 
-void event_manager_t::process_event_distant_battle(const event_ph_t& event, bool via_event_trigger,
-  int chain_action_parent, int caller_event_id, int caller_event_var) {
+void event_manager_t::process_event_distant_battle(const event_ph_t& event, int caller_event_id) {
     const int template_str = event.reasons[0];
     const int reason = event.reasons[1];
     message_manager().post_full(true, "message_distant_battle", &event, caller_event_id, PHRASE_distant_battle_title_P,
@@ -1015,7 +1005,7 @@ void event_manager_t::process_event_distant_battle(const event_ph_t& event, bool
     distant_battles().battle.city = event.city_id;
 }
 
-void event_manager_t::process_event_city_under_siege(const event_ph_t& event, bool via_event_trigger, int chain_action_parent, int caller_event_id, int caller_event_var) {
+void event_manager_t::process_event_city_under_siege(const event_ph_t& event, int caller_event_id) {
     // Prefer explicit location, then city_id from create_chain_event({ city: "…" }).
     int8_t cityid = event.location_fields[0];
     if (cityid < 0 && event.city_id >= 0) {
@@ -1230,7 +1220,25 @@ bool event_manager_t::gift_reply(int event_id, e_gift_button button) {
     return true;
 }
 
-void event_manager_t::process_event(int id, bool via_event_trigger, int chain_action_parent, int caller_event_id, int caller_event_var) {
+bool event_manager_t::fire_chain(int tag) {
+    const auto& list = scenario_events_data().event_list;
+    const auto find = [&](e_event_trigger_type trigger) {
+        return std::find_if(list.begin(), list.end(),
+          [&](const event_ph_t& e) { return e.tag_id == tag && e.event_trigger_type == trigger; });
+    };
+    auto it = find(EVENT_TRIGGER_ONLY_VIA_EVENT);
+    if (it == list.end()) {
+        it = find(EVENT_TRIGGER_ALREADY_FIRED);
+    }
+    if (it == list.end()) {
+        return false;
+    }
+    // caller_event_id=0: header slot (always valid); used only for activation date math.
+    process_event(it->event_id, true, EVENT_ACTION_NONE, 0);
+    return true;
+}
+
+void event_manager_t::process_event(int id, bool via_event_trigger, int chain_action_parent, int caller_event_id) {
     if (id < 0) {
         return;
     }
@@ -1268,17 +1276,24 @@ void event_manager_t::process_event(int id, bool via_event_trigger, int chain_ac
     }
 
     if (event.event_trigger_type == EVENT_TRIGGER_ONLY_VIA_EVENT) {
-        if (!is_valid_event_index(caller_event_id)) {
+        const event_ph_t* caller = at(caller_event_id);
+        if (!caller) {
             return;
         }
 
-        if (event.type == EVENT_TYPE_REQUEST) {
-            create(&event, at(caller_event_id), EVENT_TRIGGER_ACTIVATED_8);
-        } else if (event_ph_t* child = create(&event, at(caller_event_id), EVENT_TRIGGER_ACTIVATED_12)) {
-            if (child->type == EVENT_TYPE_INVASION && invasion_runs_og(*child) && child->quest_months_left == 0) {
-                // OG scenario_event_chain: an undelayed invasion child is processed at once.
-                process_invasion(*child);
-            }
+        const bool is_request = event.type == EVENT_TYPE_REQUEST;
+        event_ph_t* child = create(&event, caller, is_request ? EVENT_TRIGGER_ACTIVATED_8 : EVENT_TRIGGER_ACTIVATED_12);
+        if (!child) {
+            return;
+        }
+        if (chain_action_parent == EVENT_ACTION_NONE) {
+            event_reasons().explain(*child);
+        } else {
+            child->parent_phrase = event_reasons().phrase(*caller, (e_event_action)chain_action_parent, *child);
+        }
+        if (child->type == EVENT_TYPE_INVASION && invasion_runs_og(*child) && child->quest_months_left == 0) {
+            // OG scenario_event_chain: an undelayed invasion child is processed at once.
+            process_invasion(*child);
         }
         // Clone-on-fire: keep the ONLY_VIA master as a reusable template (Iunet 1011 etc.).
         return;
@@ -1485,7 +1500,7 @@ void event_manager_t::process_event(int id, bool via_event_trigger, int chain_ac
         break;
 
     case EVENT_TYPE_DISTANT_BATTLE:{
-            process_event_distant_battle(event, via_event_trigger, chain_action_parent, caller_event_id, caller_event_var);
+        process_event_distant_battle(event, caller_event_id);
         }
         break;
 
@@ -1559,8 +1574,7 @@ void event_manager_t::process_event(int id, bool via_event_trigger, int chain_ac
             break;
 
         case EVENT_SUBTYPE_CITY_UNDER_SIEGE:
-            process_event_city_under_siege(event, via_event_trigger, chain_action_parent, caller_event_id,
-              caller_event_var);
+            process_event_city_under_siege(event, caller_event_id);
             break;
 
         default:
@@ -1578,7 +1592,7 @@ void event_manager_t::process_event(int id, bool via_event_trigger, int chain_ac
         };
         switch (event.subtype) {
         case EVENT_SUBTYPE_CITY_UNDER_SIEGE:
-            process_event_city_under_siege(event, via_event_trigger, chain_action_parent, caller_event_id, caller_event_var);
+            process_event_city_under_siege(event, caller_event_id);
             break;
 
         case EVENT_SUBTYPE_MSG_CITY_SAVED:

@@ -141,14 +141,14 @@ enum e_event_attack : uint8_t {
 using e_event_attack_tokens_t = token_holder<e_event_attack, EVENT_ATTACK_TARGET_FOOD, EVENT_ATTACK_TARGET_MAX>;
 extern const e_event_attack_tokens_t e_event_attack_tokens;
 
-enum e_event_var : uint8_t {
-    EVENT_VAR_DIRECT_RESULT = 0, // because
-    EVENT_VAR_INCIDENTALLY = 1,  // (no conjunction)
-    EVENT_VAR_IN_SPITE_OF = 2,   // even though...
-    EVENT_VAR_NO_CAUSE = 3,      // (depends on the message?)
-    EVENT_VAR_CYCLICAL = 4,
-    EVENT_VAR_SPECIFIC_AS_NEEDED = 5,
-    EVENT_VAR_AUTO = 6, // (automatically set)
+enum e_event_reason : uint8_t {
+    EVENT_REASON_AUTOMATIC = 0,
+    EVENT_REASON_DIRECT_RESULT = 1, // because
+    EVENT_REASON_INCIDENTALLY = 2,  // (no conjunction)
+    EVENT_REASON_IN_SPITE_OF = 3,   // even though...
+    EVENT_REASON_NO_CAUSE = 4,
+    EVENT_REASON_CYCLICAL = 5,
+    EVENT_REASON_SPECIFIC = 6,
 };
 
 // OG scenario_internal.h gift_state, kept in event_state of EVENT_TYPE_GIFT_FROM_PHARAOH.
@@ -178,6 +178,7 @@ enum e_event_action : int8_t {
     EVENT_ACTION_REFUSED = 1,
     EVENT_ACTION_TOOLATE = 2,
     EVENT_ACTION_DEFEAT = 3,
+    EVENT_ACTION_MAX = 4,
 };
 
 struct event_ph_value {
@@ -250,11 +251,8 @@ struct event_ph_t {
     uint8_t coin; // troop request: which month the last reminder comes
     uint8_t parent_city;
     image_desc image;
-    int8_t on_completed_msgAlt;
-    int8_t on_refusal_msgAlt;
-    int8_t on_tooLate_msgAlt;
-    int8_t on_defeat_msgAlt;
-    int16_t reserved_1;
+    std::array<e_event_reason, EVENT_ACTION_MAX> outcome_reasons;
+    uint16_t parent_phrase;
     std::array<uint16_t, 4> reasons;
     uint16_t first_reason() const;
 
@@ -299,9 +297,10 @@ struct event_manager_t {
     // OG gift_buttons.c: the reply to a gift message; false when the gift no longer takes it.
     bool gift_reply(int event_id, e_gift_button button);
 
-    void process_event(int id, bool via_event_trigger, int chain_action_parent, int caller_event_id = -1, int caller_event_var = EVENT_VAR_AUTO);
-    void process_event_city_under_siege(const event_ph_t &event, bool via_event_trigger, int chain_action_parent, int caller_event_id, int caller_event_var);
-    void process_event_distant_battle(const event_ph_t &event, bool via_event_trigger, int chain_action_parent, int caller_event_id, int caller_event_var);
+    void process_event(int id, bool via_event_trigger, int chain_action_parent, int caller_event_id = -1);
+    bool fire_chain(int tag);
+    void process_event_city_under_siege(const event_ph_t& event, int caller_event_id);
+    void process_event_distant_battle(const event_ph_t& event, int caller_event_id);
     void process_events();
     void process_random_events();
     void process_invasions();
@@ -325,15 +324,14 @@ struct event_manager_t {
     event_ph_t* add_event(int keep_id = -1);
     event_ph_t* create(const event_ph_t* master, const event_ph_t* parent, e_event_trigger_type trigger_type);
     bool is_valid_event_index(int id);
-    int get_auto_reason_phrase_id(int param_1, int param_2);
-    static void add_auto_phrases(int id, const xstring& hint, const std::vector<int>& phrases);
+    static int event_city(const event_ph_t& event);
 
     xstring msg_text(int group_id, int index);
     void load_mission_metadata(const mission_id_t &missionid);
     void load_custom_map_events(const mission_id_t& missionid);
 
-    void create_good_request(int tag, e_resource r, int amount, int months_initial, int8_t subtype = 0,
-                             e_event_trigger_type trigger = EVENT_TRIGGER_ONCE, int8_t city_id = -1);
+    event_ph_t* create_good_request(int tag, e_resource r, int amount, int months_initial, int8_t subtype = 0,
+      e_event_trigger_type trigger = EVENT_TRIGGER_ONCE, int8_t city_id = -1);
     void create_pharaoh_gift(int tag, e_resource r, int amount);
     void create_foreign_army_attack_warning(int tag, int8_t sender_faction, int months_initial = 0,
                                             int invader = 0);
@@ -353,9 +351,8 @@ struct event_manager_t {
     int create_invasion(const invasion_event_desc &desc);
     void create_distant_battle(int tag, pcstr city, vec2i pos);
     void win_distant_battle(int tag, pcstr city, vec2i pos);
-    void create_chain_event(int tag, e_event_type type, int amount, e_resource resource = RESOURCE_NONE,
-                            int8_t subtype = 0, int8_t city_id = -1,
-                            e_event_trigger_type trigger = EVENT_TRIGGER_ONLY_VIA_EVENT);
+    event_ph_t* create_chain_event(int tag, e_event_type type, int amount, e_resource resource = RESOURCE_NONE,
+      int8_t subtype = 0, int8_t city_id = -1, e_event_trigger_type trigger = EVENT_TRIGGER_ONLY_VIA_EVENT);
 
     void set_request_location_fields(int tag, int16_t l1, int16_t l2, int16_t l3, int16_t l4);
     void set_request_reasons(int tag, uint16_t r1, uint16_t r2, uint16_t r3, uint16_t r4);

@@ -272,9 +272,9 @@ struct PiYer : MissionBase {
     function on_request_cleared(tag : int; outcome : RequestOutcome) {
         let refused = outcome == RequestOutcome.refused
         if (tag == 2005 && refused || tag == 1006 && outcome != RequestOutcome.ok || tag == 1007) {
-            self.schedule_raid("i4", 1)
+            self.schedule_raid("i4", 1, 1011)
         } elif (tag == 2027 && refused) {
-            self.schedule_raid("i29", 4)
+            self.schedule_raid("i29", 4, 1028)
         } elif (tag == 2037 && refused) {
             self.schedule_raid("i39", 11)
         }

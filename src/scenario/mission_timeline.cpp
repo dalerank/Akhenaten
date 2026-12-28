@@ -6,6 +6,7 @@
 #include "core/random.h"
 #include "empire/empire.h"
 #include "game/session.h"
+#include "scenario/event_reasons.h"
 #include "scenario/scenario_invasion.h"
 
 #include <algorithm>
@@ -43,22 +44,32 @@ event_ph_t mission_scenario_event_t::build() const {
     e.on_refusal_action = refused;
     e.on_too_late_action = late;
     e.on_defeat_action = defeat;
+    e.outcome_reasons = {ok_reason, refused_reason, late_reason, defeat_reason};
     return e;
 }
 
 void mission_event_t::create(int with_tag, e_event_trigger_type trigger) const {
     event_manager_t& events = scenario().events;
     const int8_t city_id = city.empty() ? -1 : (int8_t)empire().find_city_name_id(city.c_str());
+    event_ph_t* created = nullptr;
     if (event == EVENT_TYPE_REQUEST) {
-        events.create_good_request(with_tag, resource, amount, std::max(months, 0), subtype, trigger, city_id);
+        created
+          = events.create_good_request(with_tag, resource, amount, std::max(months, 0), subtype, trigger, city_id);
     } else {
-        events.create_chain_event(with_tag, event, amount, resource, subtype, city_id, trigger);
+        created = events.create_chain_event(with_tag, event, amount, resource, subtype, city_id, trigger);
         if (months != not_set) {
             events.set_request_param(with_tag, "months_initial", months);
         }
     }
     if (sender != EVENT_SENDER_USUAL) {
         events.set_request_sender_faction(with_tag, sender == EVENT_SENDER_PHARAOH);
+    }
+    if (!created) {
+        return;
+    }
+    created->outcome_reasons = {ok_reason, refused_reason, late_reason, defeat_reason};
+    if (trigger == EVENT_TRIGGER_ONCE) {
+        event_reasons().explain(*created);
     }
 }
 
@@ -165,25 +176,29 @@ e_enemy_type mission_raid_t::army() const {
     }
 }
 
-event_ph_t mission_raid_t::event(int from_point) const {
+event_ph_t mission_raid_t::event(const mission_raid_state_t& state) const {
     event_ph_t e = {};
     e.type = EVENT_TYPE_INVASION;
     e.event_id = id;
-    e.parent_id = -1;
+    const event_ph_t* cause = state.cause ? event_manager_t::find_event_by_tag(state.cause) : nullptr;
+    e.parent_id = cause ? cause->event_id : -1;
+    e.parent_phrase = (uint16_t)state.reason;
+    e.outcome_reasons[EVENT_ACTION_COMPLETED] = ok_reason;
     e.item.value = invader;
     e.amount.value = size;
     e.months_initial = months;
     e.city_id = -1;
-    e.location_fields = {(int16_t)from_point, -1, -1, -1};
+    e.location_fields = {(int16_t)state.point, -1, -1, -1};
     return e;
 }
 
-int mission_raid_t::warn(int from_point, int months_since) const {
-    return scenario_invasion_post_warning(event(from_point), months_since);
+int mission_raid_t::warn(const mission_raid_state_t& state, int months_since) const {
+    return scenario_invasion_post_warning(event(state), months_since);
 }
 
-int mission_raid_t::attack(int from_point, tile2i land_tile) const {
+int mission_raid_t::attack(const mission_raid_state_t& state, tile2i land_tile) const {
     static constexpr int first_sea_point = 9;
+    const int from_point = state.point;
     invasion_opts_t opts;
     opts.enemy_type = army();
     opts.size = size;
@@ -200,7 +215,7 @@ int mission_raid_t::attack(int from_point, tile2i land_tile) const {
     }
     const int seq = invasions().start(opts);
     if (seq) {
-        scenario_invasion_post_attack_alert(event(from_point), seq);
+        scenario_invasion_post_attack_alert(event(state), seq);
     }
     logs::info("akhenaten: mission raid %s id=%d enemy=%d size=%d location=%d warships=%d seq=%d", key.c_str(), id,
       opts.enemy_type, size, from_point, opts.warships, seq);
@@ -290,8 +305,8 @@ tile2i mission_timeline_t::land_tile(int from_point) const {
     return scenario().map.exit_point;
 }
 
-int mission_timeline_t::attack(const mission_raid_t& raid, int from_point) const {
-    return raid.attack(from_point, land_tile(from_point));
+int mission_timeline_t::attack(const mission_raid_t& raid, const mission_raid_state_t& state) const {
+    return raid.attack(state, land_tile(state.point));
 }
 
 bool mission_timeline_t::has_event(int tag) const {
@@ -338,6 +353,10 @@ void mission_raid_states_t::arm(const mission_raid_t& raid, int date) {
         state = &rows.emplace_back();
     }
     *state = {raid.key, date, raid.roll_point(), 0, false};
+    event_ph_t event = raid.event(*state);
+    event_reasons().explain(event);
+    state->reason = event.parent_phrase;
+    state->cause = event.parent_phrase ? event_reasons().cause_tag() : 0;
     logs::info("akhenaten: mission raid %s due m%d location %d", raid.key.c_str(), date, state->point);
 }
 
@@ -349,16 +368,20 @@ void mission_raid_states_t::read(const xstring& text) {
         char done[8] = "";
         int used = 0;
         mission_raid_state_t row;
-        const int fields = sscanf(at, "\"%63[^\"]\":{\"date\":%d,\"loc\":%d,\"seq\":%d,\"done\":%7[a-z]}%n", key,
+        const int fields = sscanf(at, "\"%63[^\"]\":{\"date\":%d,\"loc\":%d,\"seq\":%d,\"done\":%7[a-z]%n", key,
           &row.date, &row.point, &row.seq, done, &used);
         if (fields != 5 || !used) {
             logs::error("[mission] unknown raid state: %s", at);
             return;
         }
+        sscanf(at + used, ",\"reason\":%d,\"cause\":%d", &row.reason, &row.cause);
         row.key = key;
         row.done = !strcmp(done, "true");
         rows.push_back(row);
-        at += used;
+        at = strchr(at + used, '}');
+        if (!at) {
+            return;
+        }
     }
 }
 
@@ -366,8 +389,9 @@ xstring mission_raid_states_t::text() const {
     std::string result = "{";
     for (const mission_raid_state_t& row : rows) {
         bstring256 item;
-        item.printf("%s\"%s\":{\"date\":%d,\"loc\":%d,\"seq\":%d,\"done\":%s}", result.size() > 1 ? "," : "",
-          row.key.c_str(), row.date, row.point, row.seq, row.done ? "true" : "false");
+        item.printf("%s\"%s\":{\"date\":%d,\"loc\":%d,\"seq\":%d,\"done\":%s,\"reason\":%d,\"cause\":%d}",
+          result.size() > 1 ? "," : "", row.key.c_str(), row.date, row.point, row.seq, row.done ? "true" : "false",
+          row.reason, row.cause);
         result += item.c_str();
     }
     result += "}";

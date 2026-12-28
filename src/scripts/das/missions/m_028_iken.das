@@ -306,7 +306,7 @@ struct Iken : MissionBase {
         if (tag == 2003 && outcome == RequestOutcome.refused) {
             self.schedule_raid("i5", 6)
         } elif (tag == 2016) {
-            self.schedule_raid("i18", 6)
+            self.schedule_raid("i18", 6, outcome == RequestOutcome.refused ? 1020 : 1017)
         }
     }
 

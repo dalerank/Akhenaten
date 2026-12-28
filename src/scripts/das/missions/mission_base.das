@@ -14,6 +14,7 @@ enum RequestOutcome {
 struct ChainedRaid {
     index : int
     delay : int
+    cause : int
 }
 
 struct MissionBase {
@@ -101,8 +102,19 @@ struct MissionBase {
     }
 
     function on_event_request_cleared(tag_id, fulfilled, was_overdue : int) {
-        self.on_request_cleared(tag_id, fulfilled == 0 ? RequestOutcome.refused
-            : was_overdue != 0 ? RequestOutcome.late : RequestOutcome.ok)
+        if (fulfilled == 0) {
+            self.request_cleared(tag_id, RequestOutcome.refused, EventAction.refused)
+        } elif (was_overdue != 0) {
+            self.request_cleared(tag_id, RequestOutcome.late, EventAction.toolate)
+        } else {
+            self.request_cleared(tag_id, RequestOutcome.ok, EventAction.completed)
+        }
+    }
+
+    function request_cleared(tag : int; outcome : RequestOutcome; action : EventAction) {
+        set_event_cause(tag, action)
+        self.on_request_cleared(tag, outcome)
+        clear_event_cause()
     }
 
     function on_event_update_victory_state() {
@@ -161,7 +173,10 @@ struct MissionBase {
         city_event_fire_chain(tag)
     }
 
-    function schedule_raid(key : string; delay : int) {
+    function schedule_raid(key : string; delay : int; cause : int = 0) {
+        if (cause != 0) {
+            set_event_cause(cause, EventAction.completed)
+        }
         load_mission_raids()
         plan.raids[plan.raid_index(key)].arm(months_since_start() + delay)
         save_mission_raids()
@@ -189,7 +204,9 @@ struct MissionBase {
             let next = chained[0]
             chained.erase(0)
             let raid & = unsafe(plan.raids[next.index])
+            set_event_cause(plan.raids[next.cause])
             raid.arm(now + next.delay)
+            clear_event_cause()
             if (next.delay == 0) {
                 self.raid_month(raid, now, chained)
             }
@@ -204,21 +221,24 @@ struct MissionBase {
             return
         }
         if (since < raid.months) {
-            raid.warn(state.point, since)
+            raid.warn(state, since)
             return
         }
         state.done = true
         if (since > raid.months) {
             return
         }
-        state.seq = plan.attack(raid, state.point)
+        state.seq = plan.attack(raid, state)
         save_mission_raids()
+        set_event_cause(raid)
         if (raid.fires != 0) {
             self.fire(raid.fires)
         }
         self.on_raid(raid.id, state.seq)
+        clear_event_cause()
         if (raid.has_next()) {
-            chained.push(ChainedRaid(index = plan.next_index(raid), delay = raid.next_delay))
+            chained.push(ChainedRaid(index = plan.next_index(raid), delay = raid.next_delay,
+                cause = plan.raid_index(raid)))
         }
     }
 }

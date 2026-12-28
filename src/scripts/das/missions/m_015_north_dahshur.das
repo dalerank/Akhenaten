@@ -235,7 +235,7 @@ struct NorthDahshur : MissionBase {
 
     function on_request_cleared(tag : int; outcome : RequestOutcome) {
         if (tag / 100 == 41 && outcome != RequestOutcome.ok) {
-            self.schedule_raid("i30", 36)
+            self.schedule_raid("i30", 36, outcome == RequestOutcome.refused ? 1013 : 1014)
         }
     }
 
