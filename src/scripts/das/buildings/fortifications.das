@@ -4,11 +4,66 @@ require building_base
 require building_config
 require ../figures/walker_actions.das
 
+let WALL_BLOCKERS = (TERRAIN_TREE | TERRAIN_ROCK | TERRAIN_WATER | TERRAIN_BUILDING | TERRAIN_SHRUB | TERRAIN_GARDEN
+    | TERRAIN_ROAD | TERRAIN_CANAL | TERRAIN_ELEVATION | TERRAIN_ACCESS_RAMP | TERRAIN_RUBBLE | TERRAIN_FLOODPLAIN
+    | TERRAIN_MARSHLAND | TERRAIN_DIKE | TERRAIN_ORE | TERRAIN_DUNE | TERRAIN_DEEPWATER | TERRAIN_ROCK_NEAR_MONUMENT)
+
 struct Config {
+    empty_land_border : int = 4
     joined_walls_size : int = 5
 }
 
 let settings = Config()
+
+function can_take_wall(tile : Tile) : bool {
+    return (tile.inside() && !tile.has_terrain(WALL_BLOCKERS) && tile.figure_id() == 0
+        && !tile.is_breeding_ground() && tile.is_explored())
+}
+
+function wall_end(start, pointed : Tile) : Tile {
+    let dx = pointed.x - start.x
+    let dy = pointed.y - start.y
+    return (abs(dx) > abs(dy)
+        ? Tile(pointed.x, start.y + clamp(dy, -1, 1))
+        : Tile(start.x + clamp(dx, -1, 1), pointed.y))
+}
+
+function add_wall(tile : Tile; wall : BuildingType; is_planned : bool) : bool {
+    let is_new = !tile.has_terrain(TERRAIN_WALL)
+    tile.lay_wall()
+    if (is_planned) {
+        tile.paint_walls(wall)
+        return is_new
+    }
+    if (is_new || tile.wall_type == BuildingType.none) {
+        tile.set_wall_type(wall)
+    }
+    tile.paint_walls(BuildingType.none)
+    return is_new
+}
+
+function build_walls(var p : PlannerPreview; is_planned : bool) {
+    restore_map_before_build(false)
+    let start = p.drag_start
+    let end = start.wall_end(p.tile)
+    let first = Tile(min(start.x, end.x), min(start.y, end.y))
+    let last = Tile(max(start.x, end.x), max(start.y, end.y))
+    var built = 0
+    for (y in range(first.y, last.y + 1)) {
+        for (x in range(first.x, last.x + 1)) {
+            let tile = Tile(x, y)
+            if (tile.can_take_wall() && tile.add_wall(p.building_type, is_planned)) {
+                built++
+            }
+        }
+    }
+    let border = settings.empty_land_border
+    update_empty_land_images(Tile(first.x - border, first.y - border), Tile(last.x + border, last.y + border))
+    if (built > 0 && !is_planned) {
+        update_land_and_wall_routes()
+    }
+    p.items = built
+}
 
 struct Wall : BuildingBase {
     function wall_config(var p : building_static_params) {
@@ -25,6 +80,14 @@ struct Wall : BuildingBase {
                 Anim base { pack = Pack.general; id = 138 }
             }
         }
+    }
+
+    function construction_update(var p : PlannerPreview) {
+        p.build_walls(true)
+    }
+
+    function construction_place(var p : PlannerPreview) {
+        p.build_walls(false)
     }
 }
 

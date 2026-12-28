@@ -6,7 +6,9 @@
 #include "building/construction/build_planner.h"
 #include "building/planner_preview.h"
 #include "city/campaign_carry.h"
+#include "city/city_animals.h"
 #include "city/city_buildings.h"
+#include "city/city_fog_of_war.h"
 #include "city/military.h"
 #include "das/das_types.h"
 #include "figure/combat.h"
@@ -19,7 +21,11 @@
 #include "grid/building_tiles.h"
 #include "grid/grid.h"
 #include "grid/image.h"
+#include "grid/property.h"
 #include "grid/routing/routing.h"
+#include "grid/terrain.h"
+#include "grid/tiles.h"
+#include "grid/wall_material.h"
 
 MAKE_TYPE_FACTORY(figure_static_params, figure_static_params);
 MAKE_TYPE_FACTORY(PlannerPreview, das_planner_preview);
@@ -143,6 +149,27 @@ namespace {
             routing().update_land();
             routing().update_walls();
         }
+
+        static bool is_breeding_ground(const tile2i& tile) { return city_animals().breeding_ground_at(tile, 1); }
+        static bool is_explored(const tile2i& tile) { return city_fog_of_war().is_explored(tile); }
+        static void update_empty_land_images(const tile2i& tmin, const tile2i& tmax) {
+            map_tiles_update_region_empty_land(false, tmin, tmax);
+        }
+
+        static void lay_wall(const tile2i& tile) {
+            map_terrain_add(tile, TERRAIN_WALL);
+            map_property_clear_constructing(tile);
+        }
+        static e_building_type wall_type(const tile2i& tile) {
+            const e_wall_material material = map_wall_material_at(tile);
+            return material == WALL_MATERIAL_NONE ? BUILDING_NONE : wall_building_type_from_material(material);
+        }
+        static void set_wall_type(const tile2i& tile, e_building_type type) {
+            map_wall_material_set(tile, wall_material_from_building_type(type));
+        }
+        static void paint_walls(const tile2i& tile, e_building_type unknown_type) {
+            building_mud_wall::update_area_walls(tile, 1, unknown_type);
+        }
     };
 
 } // namespace
@@ -238,4 +265,19 @@ void das_bind_military(das::Module& module, das::ModuleLibrary& lib) {
       ->args({"b", "tile", "image", "terrain"});
     addExtern<DAS_BIND_FUN(B::update_land_and_wall_routes)>(module, lib, "update_land_and_wall_routes",
       SideEffects::modifyExternal, "B::update_land_and_wall_routes");
+
+    addExtern<DAS_BIND_FUN(B::is_breeding_ground)>(module, lib, "is_breeding_ground", read, "B::is_breeding_ground")
+      ->args({"tile"});
+    addExtern<DAS_BIND_FUN(B::is_explored)>(module, lib, "is_explored", read, "B::is_explored")->args({"tile"});
+    addExtern<DAS_BIND_FUN(B::update_empty_land_images)>(module, lib, "update_empty_land_images",
+      SideEffects::modifyExternal, "B::update_empty_land_images")
+      ->args({"tmin", "tmax"});
+    addExtern<DAS_BIND_FUN(B::lay_wall)>(module, lib, "lay_wall", SideEffects::modifyExternal, "B::lay_wall")
+      ->args({"tile"});
+    addExtern<DAS_BIND_FUN(B::wall_type)>(module, lib, ".`wall_type", read, "B::wall_type")->args({"tile"});
+    addExtern<DAS_BIND_FUN(B::set_wall_type)>(module, lib, "set_wall_type", SideEffects::modifyExternal,
+      "B::set_wall_type")
+      ->args({"tile", "wall"});
+    addExtern<DAS_BIND_FUN(B::paint_walls)>(module, lib, "paint_walls", SideEffects::modifyExternal, "B::paint_walls")
+      ->args({"tile", "unknown_type"});
 }

@@ -9,40 +9,9 @@ class building_mud_wall : public building_impl {
 public:
     BUILDING_METAINFO(BUILDING_MUD_WALL, building_mud_wall, building_impl)
 
-    struct preview : building_planer_renderer {
-        virtual int construction_update(build_planner &p, tile2i start, tile2i end) const override;
-        virtual int construction_place(build_planner &planer, tile2i start, tile2i end, int orientation, int variant) const override;
-    };
-
-
-    static grid_area drag_area(tile2i start, tile2i end);
-    static bool can_place_on_tile(tile2i tile);
-    static int place_wall(bool measure_only, tile2i start, tile2i end, e_building_type wall_type = BUILDING_MUD_WALL);
-    static bool set_wall(tile2i tile, e_building_type wall_type, bool write_material);
-    static void set_image(tile2i tile);
-    static void set_image(tile2i tile, e_building_type paint_fallback);
+    static void set_image(tile2i tile, e_building_type paint_fallback = BUILDING_NONE);
     static void update_all_walls();
-    static void update_area_walls(tile2i tile, int size);
+    static void update_area_walls(tile2i tile, int size, e_building_type paint_fallback = BUILDING_NONE);
 
     static terrain_image get_terrain_image(tile2i tile);
-};
-
-class building_brick_wall : public building_impl {
-public:
-    BUILDING_METAINFO(BUILDING_BRICK_WALL, building_brick_wall, building_impl)
-
-    struct preview : building_planer_renderer {
-        virtual int construction_update(build_planner &p, tile2i start, tile2i end) const override;
-        virtual int construction_place(build_planner &planer, tile2i start, tile2i end, int orientation, int variant) const override;
-    };
-};
-
-class building_wall : public building_impl {
-public:
-    BUILDING_METAINFO(BUILDING_WALL, building_wall, building_impl)
-
-    struct preview : building_planer_renderer {
-        virtual int construction_update(build_planner &p, tile2i start, tile2i end) const override;
-        virtual int construction_place(build_planner &planer, tile2i start, tile2i end, int orientation, int variant) const override;
-    };
 };
