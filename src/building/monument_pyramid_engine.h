@@ -173,7 +173,7 @@ monument_pyramid_engine& pyramid_engine();
 void pyramid_engine_clear_all();
 void pyramid_engine_init(building *main);
 
-void pyramid_engine_start_block_phase(building *main);
+void pyramid_engine_start_block_phase(building* main);
 
 int pyramid_engine_try_assign_bricklayer(building *main, figure_id fid);
 bool pyramid_engine_part_has_active_worker(building_id part_id);

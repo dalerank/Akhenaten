@@ -66,4 +66,3 @@ xstring __city_local_cults_next_rite_id(int month) {
     return city_local_cults().next_calendar_rite_id(month);
 }
 ANK_FUNCTION_1(__city_local_cults_next_rite_id)
-

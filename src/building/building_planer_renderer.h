@@ -14,7 +14,7 @@ struct building_planer_renderer : placement_rules, ghost_painter {
     static const building_planer_renderer dummy;
     virtual bool ghost_allow_tile(build_planner &p, tile2i tile) const;
     virtual uint32_t ghost_ignore_terrain(build_planner &p, tile2i tile) const { return 0; }
-    virtual bool can_construction_start(build_planner &p, tile2i start) const;
+    virtual bool can_construction_start(build_planner& p, tile2i start) const;
     virtual void setup_build(build_planner &planer) const {}
     virtual void setup_preview_graphics(build_planner &planer) const;
     virtual int setup_building_variant(e_building_type type, tile2i tile, int variant) const;

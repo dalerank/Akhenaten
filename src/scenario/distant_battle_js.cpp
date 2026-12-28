@@ -73,4 +73,3 @@ int __distant_battle_enemy_strength() {
     return distant_battles().enemy_strength();
 }
 ANK_FUNCTION(__distant_battle_enemy_strength)
-

@@ -39,7 +39,7 @@ public:
     virtual void on_post_load() override;
     virtual bool force_draw_flat_tile(painter &ctx, tile2i tile, vec2i pixel, color mask) override;
     virtual bool draw_ornaments_and_animations_height(painter &ctx, vec2i point, tile2i tile, color mask) override;
-    virtual void draw_normal_anim(painter &ctx, vec2i point, tile2i tile, color mask) override;
+    virtual void draw_normal_anim(painter& ctx, vec2i point, tile2i tile, color mask) override;
     virtual void on_undo() override;
     virtual void on_tick(bool refresh) override;
     virtual bool allow_demolish() const override;

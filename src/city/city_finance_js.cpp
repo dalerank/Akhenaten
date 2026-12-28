@@ -63,4 +63,3 @@ std::optional<bvariant> __city_get_taxes_property(pcstr property) {
     return archive_helper::get(city_taxes(), property, true);
 }
 ANK_FUNCTION_1(__city_get_taxes_property)
-

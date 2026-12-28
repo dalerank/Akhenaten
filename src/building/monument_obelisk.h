@@ -61,7 +61,7 @@ public:
     void stonemason_complete_work();
     int current_work_ticks() const;
     const obelisk_stage *stage_at(int phase) const;
-    const obelisk_stage *current_stage() const;
+    const obelisk_stage* current_stage() const;
     void set_carpenter_works(figure_id fid);
     void set_stonemason_works(figure_id fid);
     figure_id carpenter_works() const;

@@ -171,6 +171,6 @@ vec2i __empire_region_label_pos(int object_index, vec2i draw_pos, float scale, i
 }
 ANK_FUNCTION_4(__empire_region_label_pos)
 
-void js_register_empire_objects(js_State *J) {
+void js_register_empire_objects(js_State* J) {
     js_register_empire_city_proto(J);
 }

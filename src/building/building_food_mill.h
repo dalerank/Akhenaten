@@ -44,7 +44,7 @@ public:
     bool is_not_accepting(e_resource resource) const;
 
 private:
-    void draw_placeholder(painter &ctx, color color_mask) const;
+    void draw_placeholder(painter& ctx, color color_mask) const;
 };
 
 ANK_CONFIG_STRUCT(building_food_mill::static_params, max_capacity_stored, max_per_type, max_search_distance)

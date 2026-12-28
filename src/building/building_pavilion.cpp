@@ -95,4 +95,3 @@ bool building_pavilion::draw_ornaments_and_animations_height(painter &ctx, vec2i
 
     return true;
 }
-

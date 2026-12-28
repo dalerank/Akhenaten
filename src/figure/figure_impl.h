@@ -70,7 +70,10 @@ public:
     virtual void on_action_changed(int saved_action) {}
     virtual void on_config_reload() {}
     virtual void on_update_home() {}
-    virtual xstring action_tip() const { static xstring tip(""); return tip; }
+    virtual xstring action_tip() const {
+        static xstring tip("");
+        return tip;
+    }
     virtual bool is_destination(const building *b) const;
     virtual empire_city_handle empire_city() const { return empire_city_handle{}; }
     virtual void formation_reset_to_initial(const formation *m) {}
@@ -80,7 +83,8 @@ public:
     static void acquire(e_figure_type e, figure &b);
     virtual bvariant get_property(const xstring &domain, const xstring &name) const;
 
-    #define ALLOW_SMART_CAST_FIGURE_I(type) virtual figure_##type *dcast_##type() { return nullptr; }
+#define ALLOW_SMART_CAST_FIGURE_I(type)                       \
+    virtual figure_##type* dcast_##type() { return nullptr; }
     ALLOW_SMART_CAST_FIGURE_I(cartpusher)
     ALLOW_SMART_CAST_FIGURE_I(trade_ship)
     ALLOW_SMART_CAST_FIGURE_I(sled)

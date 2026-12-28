@@ -6,7 +6,7 @@ class building_mansion : public building_impl {
 public:
     using inherited = building_impl;
 
-    building_mansion(building &b) : building_impl(b) {}
+    building_mansion(building& b) : building_impl(b) {}
 
     struct runtime_data_t {
         int32_t personal_savings_storage;

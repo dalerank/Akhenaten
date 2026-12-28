@@ -11,7 +11,7 @@ public:
     virtual void update_sprite_anims() override;
     virtual e_overlay get_overlay() const override { return OVERLAY_BOOTH; }
     virtual bool force_draw_flat_tile(painter &ctx, tile2i tile, vec2i pixel, color mask) override;
-    virtual bool force_draw_height_tile(painter &ctx, tile2i tile, vec2i pixel, color mask) override;
+    virtual bool force_draw_height_tile(painter& ctx, tile2i tile, vec2i pixel, color mask) override;
     virtual bool get_route_citizen_land_type(int grid_offset, int &land_result) const override;
     virtual bool target_route_tile_blocked(int grid_offset) const override;
 };

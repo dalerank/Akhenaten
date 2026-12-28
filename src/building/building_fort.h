@@ -14,7 +14,8 @@ public:
         e_figure_type figure_type;
     } BUILDING_RUNTIME_DATA_T;
 
-    virtual bool draw_ornaments_and_animations_height(painter &ctx, vec2i point, tile2i tile, color color_mask) override;
+    virtual bool draw_ornaments_and_animations_height(painter& ctx, vec2i point, tile2i tile,
+      color color_mask) override;
     virtual void bind_dynamic(io_buffer* iob) override;
 };
 ANK_CONFIG_PROPERTY(building_fort::runtime_data_t, fid)

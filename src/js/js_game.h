@@ -72,7 +72,7 @@ namespace js_helpers {
         js_pushnumber(J, a.tmax_x); js_setproperty(J, -2, property_maxx);
         js_pushnumber(J, a.tmax_y); js_setproperty(J, -2, property_maxy);
     }
-}
+} // namespace js_helpers
 
 template<>
 struct js_convert<xstring> {
@@ -759,7 +759,7 @@ inline void ank_register_callback_unified(js_State *J, pcstr name) {
 
 void js_register_game_functions(js_State *J);
 void js_register_sound_object(js_State* J);
-void js_register_empire_objects(js_State *J);
+void js_register_empire_objects(js_State* J);
 void js_register_empire_city_proto(js_State* J);
 void js_register_mission_objects(js_State *J);
 void js_register_city_objects(js_State *J);
@@ -771,11 +771,11 @@ void js_register_figure_params(js_State *J);
 void js_register_building(js_State *J);
 void js_register_building_params(js_State *J);
 void js_register_imperial_visible_request(js_State *J);
-void js_register_house(js_State *J);
+void js_register_house(js_State* J);
 void js_register_temple_complex_building(js_State *J);
 void js_register_storage_yard(js_State *J);
 void js_register_dock(js_State *J);
-void js_register_monument(js_State *J);
+void js_register_monument(js_State* J);
 js_Object *js_get_building_prototype(void);
 void js_register_ui_objects(js_State* J);
 int js_game_emit(js_State* J, pcstr event_name);

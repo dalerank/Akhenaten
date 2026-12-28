@@ -163,7 +163,7 @@ public:
 
     virtual tile2i center_point() const = 0;
     virtual tile2i access_point() const = 0;
-    virtual const monument &config() const = 0;
+    virtual const monument& config() const = 0;
     virtual bool need_stonemason();
     // The current stage has a work spot for this figure type that nobody holds.
     virtual bool has_free_spot(e_figure_type /*type*/) const { return false; }
@@ -223,7 +223,6 @@ inline bool building_monument_is_alive(const building &b) {
     return b.type != BUILDING_NONE
         && (b.state == BUILDING_STATE_VALID || b.state == BUILDING_STATE_MOTHBALLED);
 }
-
 
 
 int building_monument_workers_onsite(building *b, e_figure_type figure_type);

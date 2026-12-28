@@ -26,11 +26,11 @@ bool building_food_mill::set_property(const xstring &domain, const xstring &name
 }
 
 namespace {
-constexpr int k_size = 3;
-constexpr int FULL_ORDER = 3200;
-constexpr int THREEQUARTERS_ORDER = 2400;
-constexpr int HALF_ORDER = 1600;
-constexpr int QUARTER_ORDER = 800;
+    constexpr int k_size = 3;
+    constexpr int FULL_ORDER = 3200;
+    constexpr int THREEQUARTERS_ORDER = 2400;
+    constexpr int HALF_ORDER = 1600;
+    constexpr int QUARTER_ORDER = 800;
 } // namespace
 
 void building_food_mill::on_create(int orientation) {

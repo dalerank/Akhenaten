@@ -47,7 +47,7 @@ static void js_sound_play_intro(js_State *J) {
     J->pushundefined();
 }
 
-void js_register_sound_object(js_State *J) {
+void js_register_sound_object(js_State* J) {
     js_getglobal(J, "__game_sound");
     if (J->isobject(-1)) {
         js_pop(J, 1);

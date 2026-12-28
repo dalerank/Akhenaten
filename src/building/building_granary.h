@@ -46,7 +46,7 @@ public:
     bool is_not_accepting(e_resource resource);
     int total_stored() const override;
 
-    void draw_stores(vec2i point, color color_mask, painter &ctx);
+    void draw_stores(vec2i point, color color_mask, painter& ctx);
 };
 
 ANK_CONFIG_PROPERTY(building_granary::runtime_data_t, reserved)

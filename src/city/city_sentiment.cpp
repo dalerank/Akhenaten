@@ -409,9 +409,7 @@ void city_sentiment_t::reset() {
 class sentiment_sim_system : public sim_system {
 public:
     const char* name() const override { return "sentiment"; }
-    void on_reset() override {
-        city_sentiment().reset();
-    }
+    void on_reset() override { city_sentiment().reset(); }
     void push_save_sections() override {
         g_chunk_io.push_chunk<city_sentiment_chunk>(city_sentiment_chunk::size, false);
     }

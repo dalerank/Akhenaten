@@ -33,7 +33,7 @@ REPLICATE_STATIC_PARAMS_FROM_CONFIG(figure_docker);
 
 const figure_docker_action_tokens_t ANK_CONFIG_ENUM(figure_docker_action_tokens)
 
-namespace {
+  namespace {
     const figure_docker::static_params &docker_params() {
         return figure_docker::current_params();
     }

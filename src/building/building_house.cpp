@@ -299,7 +299,7 @@ void building_house::spawn_figure() {
     city_figures().house_noble_spawned_this_tick = true;
 
     tile2i spawn_tile = base.road_access.valid() ? base.road_access : base.tile;
-    figure *f = figure_create(FIGURE_NOBLES, spawn_tile, DIR_4_BOTTOM_LEFT);
+    figure* f = figure_create(FIGURE_NOBLES, spawn_tile, DIR_4_BOTTOM_LEFT);
     f->set_home(base.id);
     f->init_roaming_from_building(DIR_4_BOTTOM_LEFT);
 }

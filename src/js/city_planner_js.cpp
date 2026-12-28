@@ -157,4 +157,3 @@ void __map_image_set(tile2i tile, int image_id) {
     map_image_set(tile, image_id);
 }
 ANK_FUNCTION_2(__map_image_set);
-

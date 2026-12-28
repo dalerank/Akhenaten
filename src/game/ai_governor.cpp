@@ -982,4 +982,3 @@ void ai_governor_t::after_tick() {
         enter_build_mode(player_mode);
     }
 }
-

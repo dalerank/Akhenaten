@@ -204,7 +204,7 @@ private:
     figure_id worker_figure_id() const;
     void set_worker_figure(figure_id fid);
     void clear_worker_figure();
-    void send_to_part(figure &f) const;
+    void send_to_part(figure& f) const;
     bool check_work(e_figure_type type, figure *f, bool assign);
     bool laborer_tick(figure &f);
     bool block_tick(figure &f);

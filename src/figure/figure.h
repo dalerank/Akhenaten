@@ -200,7 +200,8 @@ public:
         return smart_cast<T *>(dcast());
     }
 
-    #define ALLOW_SMART_CAST_FIGURE(type) figure_##type *dcast_##type() { return dcast<figure_##type>(); }
+#define ALLOW_SMART_CAST_FIGURE(type)                                \
+    figure_##type* dcast_##type() { return dcast<figure_##type>(); }
     ALLOW_SMART_CAST_FIGURE(enemy_spearman)
     ALLOW_SMART_CAST_FIGURE(animal)
     ALLOW_SMART_CAST_FIGURE(market_buyer)
