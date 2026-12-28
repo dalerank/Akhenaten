@@ -1742,6 +1742,7 @@ public:
         das_bind_venues(*this, lib);
         das_bind_ferries(*this, lib);
         das_bind_fishing(*this, lib);
+        das_bind_stores(*this, lib);
         das_bind_debug(*this, lib);
         das_bind_hooks(*this);
     }

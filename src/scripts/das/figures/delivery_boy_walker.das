@@ -5,9 +5,15 @@ require figure_config
 
 struct Config {
     work_phrase_percent : int = 45
+    max_chain_length : int = 8
+    basket_load : int = 100
 }
 
 let settings = Config()
+
+function returns_alone() : bool {
+    return game_feature("gameplay_change_delivery_boy_goes_to_market_alone")
+}
 
 [figure(type=delivery_boy)]
 struct DeliveryBoyWalker : ServiceWalker {
@@ -40,6 +46,106 @@ struct DeliveryBoyWalker : ServiceWalker {
                 Sound marketboy_city_is_good { file = "marketboy_city_is_good.wav"; text = "#marketboy_city_is_good" }
                 Sound marketboy_city_is_amazing { file = "marketboy_city_is_amazing.wav"; text = "#marketboy_city_is_amazing" }
             }
+        }
+    }
+
+    function before_action() {
+        if (int(f.action_state) == ACTION_FOLLOWER_RUNAWAY) {
+            return
+        }
+        if (f.leading_figure_id <= 0) {
+            if (!returns_alone()) {
+                f.start_follower_runaway()
+            }
+            return
+        }
+        if (int(get_figure(f.leading_figure_id).action_state) == ACTION_CORPSE) {
+            f.start_follower_runaway()
+        }
+    }
+
+    function find_buyer() : int {
+        var id = f.leading_figure_id
+        for (_step in range(settings.max_chain_length)) {
+            if (get_figure(id).figure_type == FigureType.market_buyer) {
+                return id
+            }
+            id = get_figure(id).leading_figure_id
+        }
+        return 0
+    }
+
+    function unload_or_return() {
+        var bazaar = f.home
+        if (bazaar.building_type != BuildingType.bazaar) {
+            f.poof()
+            return
+        }
+        if (returns_alone()) {
+            f.leading_figure_id = 0
+            if (!f.return_home(TerrainUsage.roads, -1)) {
+                return
+            }
+        }
+        bazaar.add_market_goods(f.collecting_item_id, settings.basket_load)
+        f.poof()
+    }
+
+    function hide() {
+        f.set_flag(FIGURE_FLAG_INVISIBLE, true)
+        f.main_image_id = uint16(0)
+    }
+
+    function follow(leader : Figure) {
+        let buyer = self.find_buyer()
+        let buyer_waits = buyer > 0 && int(get_figure(buyer).action_state) == get_figure(buyer).ferry_wait_action
+        let buyer_rides = buyer > 0 && int(get_figure(buyer).action_state) == get_figure(buyer).ferry_ride_action
+        if (!buyer_waits && !buyer_rides) {
+            f.follow_leader(int(f.speed_multiplier))
+        }
+        if (buyer_rides) {
+            self.hide()
+            return
+        }
+        if (buyer_waits) {
+            f.set_animation_frame(0)
+        }
+        if (!leader.is_visible) {
+            self.hide()
+        }
+    }
+
+    function action() {
+        if (int(f.action_state) == ACTION_FOLLOWER_RUNAWAY) {
+            f.follower_runaway_tick()
+            return
+        }
+        f.set_flag(FIGURE_FLAG_INVISIBLE, false)
+        f.cart_image_id = 0
+        if (f.leading_figure_id <= 0) {
+            if (returns_alone()) {
+                self.unload_or_return()
+            } else {
+                f.start_follower_runaway()
+            }
+            return
+        }
+        let leader & = unsafe(get_figure(f.leading_figure_id))
+        let leader_action = int(leader.action_state)
+        if (leader_action == ACTION_CORPSE || leader_action == ACTION_FOLLOWER_RUNAWAY) {
+            f.start_follower_runaway()
+        } elif (!leader.alive) {
+            self.unload_or_return()
+        } elif (leader.figure_type == FigureType.market_buyer || leader.figure_type == FigureType.delivery_boy) {
+            self.follow(leader)
+        } else {
+            f.poof()
+        }
+    }
+
+    function animation() {
+        if (f.is_visible) {
+            f.set_default_animation()
         }
     }
 
