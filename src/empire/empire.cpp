@@ -100,6 +100,7 @@ declare_console_command_p(save_empire_routes) {
 
 void empire_t::load_mission_metadata(const mission_id_t &missionid, bool preserve_runtime) {
     std::array<uint8_t, MAX_CITIES> saved_open{};
+    std::array<e_empire_city, MAX_CITIES> saved_type{};
     std::array<bool, MAX_CITIES> had_city{};
     if (preserve_runtime) {
         for (int i = 0; i < MAX_CITIES; ++i) {
@@ -108,6 +109,7 @@ void empire_t::load_mission_metadata(const mission_id_t &missionid, bool preserv
             }
             had_city[i] = true;
             saved_open[i] = cities[i].is_open ? 1 : 0;
+            saved_type[i] = cities[i].type;
         }
     }
 
@@ -120,7 +122,7 @@ void empire_t::load_mission_metadata(const mission_id_t &missionid, bool preserv
             }
         }
         for (const mission_city_t& city : config.cities) {
-            load_mission_city(city, preserve_runtime);
+            load_mission_city(city, had_city);
         }
         if (hide_pak) {
             hide_unused_city_objects();
@@ -150,6 +152,13 @@ void empire_t::load_mission_metadata(const mission_id_t &missionid, bool preserv
             full_empire_object* full = ref_full_object(cities[i].empire_object_id);
             if (full && (full->trade_route_open != 0) != (saved_open[i] != 0)) {
                 full->trade_route_open = saved_open[i];
+            }
+            if (cities[i].type != saved_type[i]) {
+                cities[i].type = saved_type[i];
+                if (full) {
+                    full->city_type = saved_type[i];
+                    sync_city_object_size(full, saved_type[i]);
+                }
             }
         }
     }

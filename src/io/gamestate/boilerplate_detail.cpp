@@ -105,7 +105,7 @@ void GamestateLoadDetail::post_load() {
     }
     js_register_mission_vars(scenario().vars);
 
-    empire().load_mission_metadata(missionid, /*preserve_runtime=*/!is_new_mission);
+    empire().load_mission_metadata(missionid, /*preserve_runtime=*/game_session().last_loaded == e_session_save);
     empire().init_mission_resources(scenario().init_resources);
     js_register_game_handlers(missionid.value());
     das_vm().start_mission(missionid._id);

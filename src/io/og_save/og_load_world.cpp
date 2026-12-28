@@ -117,6 +117,7 @@ namespace og {
             for (auto& city : cities) {
                 if (city.in_use && city.name_id == og_city.name_id) {
                     city.is_open = og_city.is_open != 0;
+                    city.type = (e_empire_city)og_city.type;
                     matched = true;
                 }
             }

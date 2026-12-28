@@ -177,7 +177,7 @@ void empire_t::sync_city_object_size(full_empire_object* full, e_empire_city cit
     }
 }
 
-void empire_t::apply_mission_trade_limits(empire_city& city, const mission_city_t& config, bool preserve_runtime) {
+void empire_t::apply_mission_trade_limits(empire_city& city, const mission_city_t& config) {
     trade_route& route = city.get_route();
     for (const auto* goods : {&config.sells, &config.buys, &config.other_limits}) {
         for (const mission_goods_t& item : *goods) {
@@ -185,14 +185,12 @@ void empire_t::apply_mission_trade_limits(empire_city& city, const mission_city_
                 continue;
             }
             route.set_limit(item.resource, item.amount);
-            if (!preserve_runtime) {
-                route.set_traded(item.resource, 0);
-            }
+            route.set_traded(item.resource, 0);
         }
     }
 }
 
-void empire_t::load_mission_city(const mission_city_t& config, bool preserve_runtime) {
+void empire_t::load_mission_city(const mission_city_t& config, const std::array<bool, MAX_CITIES>& had_city) {
     const int name_id = find_city_name_id(config.name.c_str());
     if (name_id < 0 || name_id >= MAX_CITIES) {
         logs::info("empire: unknown city name '%s'", config.name.empty() ? "" : config.name.c_str());
@@ -230,7 +228,9 @@ void empire_t::load_mission_city(const mission_city_t& config, bool preserve_run
 
     if (city.can_trade()) {
         set_trade_route_type(city.route_id, city.is_sea_trade);
-        apply_mission_trade_limits(city, config, preserve_runtime);
+        if (!had_city[name_id]) {
+            apply_mission_trade_limits(city, config);
+        }
     }
 }
 

@@ -7,6 +7,8 @@
 #include "core/svector.h"
 #include "building/building_type.h"
 
+#include <array>
+
 struct mission_id_t;
 struct mission_label_t;
 struct mission_ornament_t;
@@ -163,14 +165,14 @@ public:
     map_route_object &ref_route_object(int id);
 
 private:
-    void load_mission_city(const mission_city_t& config, bool preserve_runtime);
+    void load_mission_city(const mission_city_t& config, const std::array<bool, MAX_CITIES>& had_city);
     void load_mission_route(const mission_route_t& config);
     void load_mission_label(const mission_label_t& config);
     void load_mission_ornament(const mission_ornament_t& config);
 
     static int find_city_object_index(int city_name_id);
     static void sync_city_object_size(full_empire_object* full, e_empire_city city_type);
-    static void apply_mission_trade_limits(empire_city& city, const mission_city_t& config, bool preserve_runtime);
+    static void apply_mission_trade_limits(empire_city& city, const mission_city_t& config);
     full_empire_object* place_map_object(e_empire_object type, vec2i pos, int image_id, int expanded_image_id);
     static bool is_trade_city(int index);
     static int get_trade_amount_code(int index, int resource);
