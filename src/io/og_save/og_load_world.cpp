@@ -21,6 +21,7 @@
 #include "grid/grid.h"
 #include "grid/moisture.h"
 #include "grid/random.h"
+#include "grid/terrain.h"
 
 #include <algorithm>
 
@@ -35,6 +36,17 @@ namespace og {
             const T* cells = s.array<T>(c);
             for (int i = 0; i < GRID_CELLS; ++i) {
                 grid.set(i, cells[i]);
+            }
+        }
+
+        void copy_terrain(const savegame& s) {
+            const uint32_t* terrain = s.array<uint32_t>(CHUNK_GRID_TERRAIN);
+            const uint8_t* sprite = s.array<uint8_t>(CHUNK_GRID_SPRITE);
+            auto& grid = grids().get(e_grid_id::terrain);
+            for (int i = 0; i < GRID_CELLS; ++i) {
+                const uint32_t lane = terrain[i] & (TERRAIN_FLOODPLAIN | TERRAIN_ROAD | TERRAIN_WATER);
+                const bool is_lane = lane == (TERRAIN_ROAD | TERRAIN_WATER) && sprite[i] == 0;
+                grid.set(i, is_lane ? terrain[i] & ~TERRAIN_ROAD : terrain[i]);
             }
         }
 
@@ -56,7 +68,7 @@ namespace og {
         copy_grid<uint32_t>(s, CHUNK_GRID_IMAGES, grids().get(e_grid_id::image));
         copy_grid<uint8_t>(s, CHUNK_GRID_EDGE, grids().get(e_grid_id::edge));
         copy_grid<uint16_t>(s, CHUNK_GRID_BUILDING_IDS, grids().get(e_grid_id::building));
-        copy_grid<uint32_t>(s, CHUNK_GRID_TERRAIN, grids().get(e_grid_id::terrain));
+        copy_terrain(s);
         copy_grid<uint8_t>(s, CHUNK_GRID_CANALS, grids().get(e_grid_id::aqueduct));
         copy_grid<uint8_t>(s, CHUNK_GRID_CANALS_BACKUP, grids().get(e_grid_id::aqueduct_backup));
         copy_grid<uint8_t>(s, CHUNK_GRID_BITFIELDS, grids().get(e_grid_id::bitfields));

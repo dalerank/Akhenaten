@@ -16,6 +16,7 @@
 #include "city/city.h"
 #include "core/log.h"
 #include "grid/building.h"
+#include "grid/terrain.h"
 #include "game/resource.h"
 
 #include <algorithm>
@@ -179,6 +180,14 @@ namespace og {
             d.inventory[INVENTORY_GOOD4].value = m.inventory[OG_INVENTORY_BEER];
         }
 
+        void mark_ferry_landing(::building& b) {
+            for (int dy = 0; dy < b.size; ++dy) {
+                for (int dx = 0; dx < b.size; ++dx) {
+                    map_terrain_add(b.tile.shifted(dx, dy), TERRAIN_ROAD | TERRAIN_FERRY_ROUTE);
+                }
+            }
+        }
+
         // Returns false when the OG per-type data was not carried over.
         bool load_runtime(::building& b, const building& og) {
             if (auto* house = b.dcast_house()) {
@@ -225,6 +234,7 @@ namespace og {
             }
             if (auto* ferry = b.dcast_ferry()) {
                 ferry->set_linked_building_id(og.linked_building_id);
+                mark_ferry_landing(b);
                 return true;
             }
             return b.type == BUILDING_WATER_LIFT;
