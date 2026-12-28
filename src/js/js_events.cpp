@@ -12,7 +12,7 @@
 #include "building/building_storage_yard.h"
 #include "building/building_dock.h"
 #include "empire/empire.h"
-#include "figuretype/figure_rioter.h"
+#include "city/city_crime.h"
 #include "city/city_migration.h"
 #include "city/city_health.h"
 #include "city/city_festival.h"

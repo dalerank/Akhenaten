@@ -1720,6 +1720,7 @@ public:
         das_bind_mission_scripts(*this, lib);
         das_bind_nature(*this, lib);
         das_bind_ceremonies(*this, lib);
+        das_bind_crime(*this, lib);
         das_bind_debug(*this, lib);
         das_bind_hooks(*this);
     }

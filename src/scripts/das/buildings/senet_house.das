@@ -2,6 +2,7 @@ module senet_house
 
 require entertainment
 require building_config
+require ../figures/walker_actions.das
 
 struct Config {
     beer_per_trip : int[5] = fixed_array(5, 10, 20, 40, 60)
@@ -74,7 +75,7 @@ struct SenetHouse : Entertainment {
             return
         }
         if (b.common_spawn_figure_trigger(settings.min_houses, BuildingSlot.drunkard)) {
-            b.create_roaming_figure(FigureType.drunkard, int(FigureDrunkardAction.created), BuildingSlot.drunkard)
+            b.create_roaming_figure(FigureType.drunkard, int(DrunkardAction.created), BuildingSlot.drunkard)
         }
     }
 }

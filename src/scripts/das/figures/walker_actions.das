@@ -77,3 +77,12 @@ enum NobleAction {
     roaming = 0
     returning = 1
 }
+
+enum DrunkardAction {
+    goto_senet_house = 9
+    womit = 10
+    return_home = 11
+    created_sober = 12
+    enter_senet_house = 13
+    created = 14
+}

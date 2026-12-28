@@ -20,8 +20,6 @@
 
 DAS_BASE_BIND_ENUM_FACTORY(e_house_coverage, "HouseCoverage")
 DAS_BASE_BIND_ENUM_CAST(e_house_coverage, "HouseCoverage")
-DAS_BASE_BIND_ENUM_FACTORY(e_terrain_usage, "TerrainUsage")
-DAS_BASE_BIND_ENUM_CAST(e_terrain_usage, "TerrainUsage")
 
 namespace {
 

@@ -37,6 +37,8 @@ DAS_BASE_BIND_ENUM_FACTORY(e_resource, "Resource")
 DAS_BASE_BIND_ENUM_CAST(e_resource, "Resource")
 DAS_BASE_BIND_ENUM_FACTORY(e_month, "Month")
 DAS_BASE_BIND_ENUM_CAST(e_month, "Month")
+DAS_BASE_BIND_ENUM_FACTORY(e_terrain_usage, "TerrainUsage")
+DAS_BASE_BIND_ENUM_CAST(e_terrain_usage, "TerrainUsage")
 
 struct das_hook_spec {
     pcstr name;
@@ -132,5 +134,6 @@ void das_bind_missions(das::Module& module, das::ModuleLibrary& lib);
 void das_bind_mission_scripts(das::Module& module, das::ModuleLibrary& lib);
 void das_bind_nature(das::Module& module, das::ModuleLibrary& lib);
 void das_bind_ceremonies(das::Module& module, das::ModuleLibrary& lib);
+void das_bind_crime(das::Module& module, das::ModuleLibrary& lib);
 void das_bind_hooks(das::Module& module);
 const das::Function* das_window_method(const das::Structure& st, const das::Structure::FieldDeclaration& field);

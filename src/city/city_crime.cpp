@@ -14,10 +14,8 @@
 #include "city/city_message.h"
 #include "grid/road_access.h"
 #include "figuretype/figure_robber.h"
-#include "figuretype/figure_protestor.h"
 #include "building/building_house.h"
 #include "building/building_mansion.h"
-#include "figuretype/figure_rioter.h"
 #include "core/random.h"
 #include "game/game_config.h"
 

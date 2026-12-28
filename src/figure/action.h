@@ -52,6 +52,11 @@ enum e_reed_gatherer_action {
     ACTION_14_REED_GATHERER_CREATED = 14,
 };
 
+enum e_crime_action {
+    ACTION_8_PROTESTOR_WAITING = 8,
+    ACTION_120_RIOTER_CREATED = 120,
+};
+
 enum e_ostrich_hunter_action : uint16_t {
     ACTION_0_OSTRICH_HUNTER_NONE = 0,
     ACTION_8_OSTRICH_HUNTER_RECALCULATE = 8,
