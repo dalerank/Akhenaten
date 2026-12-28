@@ -162,6 +162,7 @@ struct TopMenu : DropMenu {
     }
 
     function draw_headers() {
+        self.show_hand()
         let focused = opened != CLOSED ? opened : self.hovered_header()
         for (header, span, tab in HEADERS, headers, count()) {
             let font = tab == focused && highlights() ? Font.normal_yellow : Font.normal_black_on_light
@@ -185,6 +186,7 @@ struct TopMenu : DropMenu {
         for (arrow, i in ROTATE, count(1)) {
             if (self.hovers(arrow)) {
                 rotate_hover = i
+                ui_cursor(CursorLook.hand)
             }
         }
         if (self.hovers(DATE)) {

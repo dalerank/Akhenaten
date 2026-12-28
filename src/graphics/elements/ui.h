@@ -63,6 +63,7 @@ enum UiFlags_ {
 using UiFlags = int;
 
 struct input_box;
+enum e_cursor_look : uint8_t;
 
 namespace ui {
 
@@ -149,6 +150,8 @@ namespace ui {
 
     void world_item();
     bool world_has_mouse();
+    void window_cursor(e_cursor_look look);
+    e_cursor_look cursor_look();
 
     void clear_active_elements();
     void stop_active_input();

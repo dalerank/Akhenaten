@@ -1298,11 +1298,12 @@ void ui::earrow_button::setup(const element_params& p) {
 
 void ui::earrow_button::draw(UiFlags flags) {
     scr_pos = ui_state().offset() + pos;
+    const bool clickable = !darkened && !readonly;
     const UiFlags_ arw_flags
-      = (UiFlags_)(((int)flags & ~(int)UiFlags_AllowRepeat) | (allow_repeat ? (int)UiFlags_AllowRepeat : 0));
+      = (UiFlags_)(((int)flags & ~(int)UiFlags_AllowRepeat) | (allow_repeat ? (int)UiFlags_AllowRepeat : 0)
+                   | (clickable ? 0 : (int)UiFlags_Readonly));
     arrow_button btn = ui::arw_button(pos, down, tiny, arw_flags);
 
-    const bool clickable = !darkened && !readonly;
     const bool click = btn.clicked();
     const bool hover_now = clickable && ((btn.state & 3) != 0);
     fire_ui_hover_edge(*this, hover_now, _hover_prev);

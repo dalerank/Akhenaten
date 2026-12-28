@@ -87,7 +87,11 @@ struct EmpireMapView {
         ui_set_clip_rectangle(clip, area)
         empire_map_set_viewport(self.viewport())
         self.find_deferred_route()
-        ui_set_tooltip(self.city_under_mouse())
+        let city = self.city_under_mouse()
+        ui_set_tooltip(city >= 0 ? city_name(trade_city(city)) : "")
+        if (city >= 0 && is_trading(trade_city(city))) {
+            ui_cursor(CursorLook.trade)
+        }
         ui_draw_image_scaled(image_id(Pack.empire, EMPIRE_MAP_IMAGE, 0), origin, scale)
         for (index in range(empire_object_count())) {
             self.draw_object(index, empire_object(index))
@@ -263,17 +267,16 @@ struct EmpireMapView {
         ui_draw_image(image, self.point(pos) - (image_size(image) + int2(1)) / 2)
     }
 
-    function city_under_mouse() : string {
+    function city_under_mouse() : int {
         let mouse = mouse_pos()
-        if (!self.covers(mouse)) {
-            return ""
-        }
-        for (index in range(empire_object_count())) {
-            if (self.shows_city_at(index, empire_object(index), mouse)) {
-                return city_name(trade_city(empire_object_city(index)))
+        if (self.covers(mouse)) {
+            for (index in range(empire_object_count())) {
+                if (self.shows_city_at(index, empire_object(index), mouse)) {
+                    return empire_object_city(index)
+                }
             }
         }
-        return ""
+        return -1
     }
 
     function shows_city_at(index : int; obj : EmpireMapObject; mouse : int2) : bool {

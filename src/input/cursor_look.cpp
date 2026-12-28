@@ -60,6 +60,9 @@ e_cursor_look cursor_looks_t::pick(cursor_shape orders, bool in_city) const {
     if (edge != DIR_8_NONE) {
         return (e_cursor_look)(CURSOR_LOOK_SCROLL_N + edge);
     }
+    if (ui::cursor_look() != CURSOR_LOOK_ARROW) {
+        return ui::cursor_look();
+    }
     if (!ui::world_has_mouse()) {
         return CURSOR_LOOK_ARROW;
     }

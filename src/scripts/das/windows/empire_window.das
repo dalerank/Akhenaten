@@ -96,6 +96,9 @@ struct EmpireWindow : WindowBase {
         view.update()
         self.place_elements()
         self.show_selection()
+        if (panning && pan_travel > drag_min_delta()) {
+            ui_cursor(CursorLook.pan)
+        }
         view.draw()
         self.draw_frame()
     }

@@ -65,6 +65,7 @@ struct EditorMenu : DropMenu {
             names.push(loc(tab.text))
         }
         self.place_headers(names, Font.normal_yellow)
+        self.show_hand()
         let focused = opened != CLOSED ? opened : self.hovered_header()
         for (name, span, tab in names, headers, count()) {
             ui_draw_label(name, int2(span.x, MENU_HEADER_POS.y),

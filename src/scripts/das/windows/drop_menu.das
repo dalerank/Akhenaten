@@ -85,6 +85,12 @@ struct DropMenu : ModalWindow {
         return self.header_at_mouse(0, MENU_BAR_HEIGHT)
     }
 
+    function show_hand() {
+        if (self.hovered_header() != CLOSED) {
+            ui_cursor(CursorLook.hand)
+        }
+    }
+
     function draw_rows(texts : array<string>; top : int) : int {
         var width = 0
         for (text in texts) {

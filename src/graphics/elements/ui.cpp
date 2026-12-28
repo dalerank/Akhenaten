@@ -281,6 +281,7 @@ void ui::begin_frame() {
     ++ui_state().frame;
     ui_state().reset();
     ui_state().world_mouse = false;
+    ui_state().cursor = CURSOR_LOOK_ARROW;
     imgui_discard_pass();
     ui_state().tooltip.set(0, "");
     ui_state().tooltip.high_priority = 0;
@@ -432,6 +433,16 @@ bool ui::world_has_mouse() {
     return ui_state().world_mouse;
 }
 
+void ui::window_cursor(e_cursor_look look) {
+    if (ui_state().layer_takes_input() && ui_state().cursor == CURSOR_LOOK_ARROW) {
+        ui_state().cursor = look;
+    }
+}
+
+e_cursor_look ui::cursor_look() {
+    return ui_state().cursor;
+}
+
 void ui::clear_active_elements() {
     ui_state().keyboard_list = nullptr;
     ui_state().accept_input = nullptr;
@@ -502,7 +513,7 @@ generic_button ui::button(pcstr label, vec2i pos, vec2i size, fonts_vec fonts, U
 
     generic_button area{offset.x + pos.x, offset.y + pos.y, size.x + 4, size.y + 4};
     area.clip = g_render.clip_rectangle();
-    universal_button added = add_button(area);
+    universal_button added = add_button(area, !readonly && !darkened);
     generic_button& gbutton = added.g_button;
     gbutton.hovered = (added.hovered || selected) && !readonly;
 
@@ -586,7 +597,8 @@ generic_button ui::button(pcstr label, vec2i pos, vec2i size, fonts_vec fonts, U
 generic_button ui::large_button(pcstr label, vec2i pos, vec2i size, e_font font, UiFlags flags) {
     const vec2i offset = ui_state().offset();
 
-    universal_button added = add_button(generic_button{offset.x + pos.x, offset.y + pos.y, size.x + 4, size.y + 4});
+    universal_button added = add_button(generic_button{offset.x + pos.x, offset.y + pos.y, size.x + 4, size.y + 4},
+      !(flags & UiFlags_Readonly));
     auto& gbutton = added.g_button;
     const bool subdued = !!(flags & (UiFlags_Darkened | UiFlags_Readonly));
     const bool selected = !!(flags & UiFlags_Selected);
@@ -630,7 +642,11 @@ static constexpr int text_field_item = 4;
 void ui::register_input_box(input_box* box) {
     const vec2i p = screen_state().dialog_offset + vec2i{box->x, box->y};
     const vec2i size{box->width_blocks * INPUT_BOX_BLOCK_SIZE, box->height_blocks * INPUT_BOX_BLOCK_SIZE};
-    if (imgui_text_field(text_field_item, p, size, g_render.clip_rectangle(), box->text).left_pressed) {
+    const imgui_button_state field = imgui_text_field(text_field_item, p, size, g_render.clip_rectangle(), box->text);
+    if (field.hovered) {
+        ui_state().cursor = CURSOR_LOOK_TEXT;
+    }
+    if (field.left_pressed) {
         input_box_focus(box);
     } else if (imgui_mouse_released()) {
         keyboard().hide_virtual();
@@ -667,7 +683,8 @@ image_button ui::img_button(image_desc desc, vec2i pos, vec2i size, const img_bu
 
     universal_button added
       = add_button(image_button{state_offset.x + pos.x, state_offset.y + pos.y, size.x + 4, size.y + 4, IB_NORMAL,
-        (uint32_t)desc.pack, (uint32_t)desc.id, offsets.data[0], 0, 0, !(flags & UiFlags_Readonly)});
+                     (uint32_t)desc.pack, (uint32_t)desc.id, offsets.data[0], 0, 0, !(flags & UiFlags_Readonly)},
+        !(flags & (UiFlags_Darkened | UiFlags_Grayscale)));
     auto& ibutton = added.i_button;
 
     const bool grayscaled = !!(flags & UiFlags_Grayscale);
@@ -855,7 +872,7 @@ arrow_button ui::arw_button(vec2i pos, bool down, bool tiny, UiFlags_ flags) {
     int size = tiny ? 17 : 24;
     arrow_button arrow{offset.x + pos.x, offset.y + pos.y, -1, size};
     arrow.allow_repeat = !!(flags & UiFlags_AllowRepeat);
-    universal_button added = add_button(arrow);
+    universal_button added = add_button(arrow, !(flags & (UiFlags_Darkened | UiFlags_Readonly)));
     auto& abutton = added.a_button;
 
     const bool hovered = !(flags & UiFlags_Darkened) && (added.hovered || !!(flags & UiFlags_Selected));
@@ -903,6 +920,9 @@ void ui::scrollbar_input(scrollbar_t& scr, vec2i offset, ::rect wheel_area) {
     const ::rect track = scr.dot_track();
     const imgui_button_state dot = imgui_button(scrollbar_dot_item, track.mn, {track.w() + 1, track.h() + 1},
       ::rect{{0, 0}, {0, 0}}, imgui_press::left_on_click);
+    if (dot.hovered) {
+        ui_state().cursor = CURSOR_LOOK_HAND;
+    }
     if (dot.held) {
         scr.drag_dot_to(imgui_mouse_pos().y);
     }

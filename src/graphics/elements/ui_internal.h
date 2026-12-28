@@ -8,6 +8,7 @@
 #include "graphics/elements/tooltip.h"
 #include "graphics/elements/ui.h"
 #include "graphics/elements/ui_imgui.h"
+#include "input/cursor_look.h"
 
 #include <algorithm>
 #include <cassert>
@@ -117,6 +118,7 @@ namespace ui {
         hvector<uint32_t, 4> input_windows;
         hvector<uint8_t, 8> layer_inputs;
         bool world_mouse = false;
+        e_cursor_look cursor = CURSOR_LOOK_ARROW;
 
         bool takes_input(uint32_t window) const {
             return window && std::find(input_windows.begin(), input_windows.end(), window) != input_windows.end();
@@ -156,7 +158,7 @@ namespace ui {
     ui_state_t& ui_state();
 
     template <class T>
-    universal_button add_button(const T& b) {
+    universal_button add_button(const T& b, bool usable = true) {
         universal_button added(b);
         bool clicked = false;
         bool rclicked = false;
@@ -168,6 +170,9 @@ namespace ui {
             added.id = state.id;
             added.hovered = state.hovered;
             added.held = state.held;
+            if (state.hovered && usable) {
+                ui_state().cursor = CURSOR_LOOK_HAND;
+            }
             if (added.type == universal_button::arrow) {
                 clicked = arrow_button_fires(added.a_button, state);
             } else {

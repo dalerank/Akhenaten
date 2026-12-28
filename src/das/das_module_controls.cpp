@@ -8,11 +8,14 @@
 #include "game/game_config.h"
 #include "graphics/elements/ui.h"
 #include "graphics/window.h"
+#include "input/cursor_look.h"
 #include "sound/sound_music.h"
 #include "sound/sound_speech.h"
 
 MAKE_TYPE_FACTORY(UiElement, ui::element);
 
+DAS_BASE_BIND_ENUM_FACTORY(e_cursor_look, "CursorLook")
+DAS_BASE_BIND_ENUM_CAST(e_cursor_look, "CursorLook")
 DAS_BASE_BIND_ENUM_FACTORY(e_font, "Font")
 DAS_BASE_BIND_ENUM_CAST(e_font, "Font")
 DAS_BASE_BIND_ENUM_FACTORY(e_storage_state, "StorageState")
@@ -208,6 +211,7 @@ void das_bind_controls(das::Module& module, das::ModuleLibrary& lib) {
 
     add_control<DAS_BIND_FUN(B::button_clicked)>(module, lib, "ui_button_clicked",
       {"text", "pos", "size", "font", "flags", "tooltip"}, action);
+    add_control<DAS_BIND_FUN(ui::window_cursor)>(module, lib, "ui_cursor", {"look"}, action);
 
     add_control<DAS_BIND_FUN(B::storage_state)>(module, lib, "storage_state", {"b", "resource"}, read);
     add_control<DAS_BIND_FUN(B::storage_max_accept)>(module, lib, "storage_max_accept", {"b", "resource"}, read);
