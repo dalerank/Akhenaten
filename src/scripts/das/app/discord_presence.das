@@ -2,8 +2,8 @@ module discord_presence
 
 require engine_natives
 require game/script_events
+require game/city/mission_info
 
-let FIRST_MISSION_TITLE = 200
 let UNNAMED_CITY = "Akhenaten"
 let EGYPTIAN_MONTHS = fixed_array(
     "Thoth", "Paopi", "Hathor", "Choiak", "Tybi", "Mekhir", "Phamenoth",
@@ -11,7 +11,7 @@ let EGYPTIAN_MONTHS = fixed_array(
 )
 
 function city_title(scenario : int) : string {
-    let title = scenario >= 0 ? lang_message_title_text(FIRST_MISSION_TITLE + scenario) : ""
+    let title = lang_message_title_text(briefing_text(scenario))
     if (!empty(title)) {
         return title
     }

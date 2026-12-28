@@ -2,15 +2,36 @@ module mission_info
 
 require engine_natives
 
-let MISSION_TITLES = 200
 let MAP_TEXTS = 44
 let ERA_TEXTS = 20
 let RECORD_TEXTS = 298
 let MONTHS_TEXT = int2(148, 15)
+let NO_BRIEFING = -1
+
+struct BriefingTexts {
+    campaigns : string
+    missions : int2
+    first_text : int
+}
+
+let BRIEFING_TEXTS = fixed_array(
+    BriefingTexts(campaigns = "Pharaoh", missions = int2(0, 37), first_text = 200),
+    BriefingTexts(campaigns = "Valley of the Kings, Ramses II", missions = int2(38, 44), first_text = 447),
+    BriefingTexts(campaigns = "Ancient Conquerors, Cleopatra's Capital", missions = int2(45, 52), first_text = 439)
+)
+
+function briefing_text(id : int) : int {
+    for (row in BRIEFING_TEXTS) {
+        if (id >= row.missions.x && id <= row.missions.y) {
+            return row.first_text + id - row.missions.x
+        }
+    }
+    return NO_BRIEFING
+}
 
 [script_call]
 function mission_title(id : int) : string {
-    let title = id < 0 ? "" : lang_message_title_text(MISSION_TITLES + id)
+    let title = lang_message_title_text(briefing_text(id))
     if (!empty(title)) {
         return title
     }

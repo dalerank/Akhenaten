@@ -120,7 +120,7 @@ struct ScenarioSelectionWindow : ScenarioInfoWindow {
         let period = w.argument >= 0 ? w.argument : game_campaign_id_for_scenario(id)
         w.side_hdr_period.text = loc(PERIOD_TEXTS, period >= 0 ? period * 4 : INDIVIDUAL_MISSIONS_TEXT)
         w.side_mission_title.text = mission_title(id)
-        w.side_subtitle.text = lang_message_subtitle_text(MISSION_TITLES + id)
+        w.side_subtitle.text = lang_message_subtitle_text(briefing_text(id))
         w.debug_file_schema.text = "{loc("#scenario_selection_file_schema")} {game_io_file_schema_version()}"
         self.show_map()
         self.show_page()

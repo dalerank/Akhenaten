@@ -2,11 +2,11 @@ module mission_briefing_window
 
 require window_base
 require game/city/mission_flow
+require game/city/mission_info
 
 let WIDTH = 38
 let HEIGHT = 27
 let GOALS = 6
-let BRIEFING_TEXTS = 200
 let GOAL_TEXTS = 62
 let HOUSE_TEXTS = 29
 let LATE_CAMPAIGN_MISSION = 20
@@ -142,7 +142,8 @@ struct MissionBriefingWindow : WindowBase {
     function init() {
         let review = self.is_review()
         let card & = unsafe(mission_card(mission().id))
-        let text_id = BRIEFING_TEXTS + mission().id
+        let title = mission_title(mission().id)
+        let text_id = briefing_text(mission().id)
         let late = mission().mode != ScenarioMode.custom_map && mission().id >= LATE_CAMPAIGN_MISSION
         w.splash.image = image_id(Pack.unloaded, 18, late ? 2 : 1)
 
@@ -154,14 +155,14 @@ struct MissionBriefingWindow : WindowBase {
 
         if (!review) {
             game_set_mission_options_locked(false)
-            discord_rpc_set_activity(lang_message_title_text(text_id), "")
+            discord_rpc_set_activity(title, "")
         }
         w.dec_difficulty.enabled = !review
         w.inc_difficulty.enabled = !review
         w.ironwill_check.readonly = review
         w.ironwill_check.darkened = review ? 1 : 0
 
-        w.title.text = lang_message_title_text(text_id)
+        w.title.text = title
         w.subtitle.text = lang_message_subtitle_text(text_id)
         w.description_text.text = lang_message_content_text(text_id)
         w.back.enabled = self.came_from_fork()
