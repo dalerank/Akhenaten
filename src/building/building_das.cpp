@@ -4,6 +4,7 @@
 #include "building/building_entertainment.h"
 #include "building/building_impl.h"
 #include "building/building_industry.h"
+#include "building/building_mansion.h"
 #include "building/building_model.h"
 #include "building/building_planer_renderer.h"
 #include "building/building_statue.h"
@@ -38,6 +39,7 @@ namespace {
       {"Entertainment", &create<building_entertainment>},
       {"Wharf", &create<building_wharf>},
       {"Statue", &create<building_statue>},
+      {"Mansion", &create<building_mansion>},
     };
 
     buildings::create_building_function_cb* ctor_of(e_building_type type) {

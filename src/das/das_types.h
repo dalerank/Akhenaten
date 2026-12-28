@@ -137,5 +137,6 @@ void das_bind_ceremonies(das::Module& module, das::ModuleLibrary& lib);
 void das_bind_crime(das::Module& module, das::ModuleLibrary& lib);
 void das_bind_migrants(das::Module& module, das::ModuleLibrary& lib);
 void das_bind_military(das::Module& module, das::ModuleLibrary& lib);
+void das_bind_estates(das::Module& module, das::ModuleLibrary& lib);
 void das_bind_hooks(das::Module& module);
 const das::Function* das_window_method(const das::Structure& st, const das::Structure::FieldDeclaration& field);

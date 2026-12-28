@@ -8,7 +8,6 @@
 #include "building/building_delivery_path.h"
 #include "building/building_entertainment.h"
 #include "building/building_house.h"
-#include "building/building_mansion.h"
 #include "building/building_static_params.h"
 #include "building/construction/build_planner.h"
 #include "building/building_temple_complex.h"
@@ -23,6 +22,7 @@
 #include "city/object_info.h"
 #include "core/bstring.h"
 #include "core/xstring.h"
+#include "das/das_vm.h"
 #include "empire/trader_handler.h"
 #include "figure/figure.h"
 #include "figure/figure_impl.h"
@@ -197,7 +197,7 @@ static int __test_destroy_buildings_of_type(int type) {
 ANK_FUNCTION_1(__test_destroy_buildings_of_type);
 
 static void __test_mansion_update_money_values() {
-    building_mansion::update_money_values();
+    das_vm().script_call("share_mansion_savings");
 }
 ANK_FUNCTION(__test_mansion_update_money_values);
 
@@ -206,11 +206,7 @@ static int __test_mansion_spawn_figure(int bid) {
     if (!b || !b->is_valid()) {
         return 0;
     }
-    auto* m = b->dcast_mansion();
-    if (!m) {
-        return 0;
-    }
-    m->spawn_figure();
+    b->dcast()->spawn_figure();
     return b->has_figure_of_type(BUILDING_SLOT_GOVERNOR, FIGURE_GOVERNOR) ? 1 : 0;
 }
 ANK_FUNCTION_1(__test_mansion_spawn_figure);

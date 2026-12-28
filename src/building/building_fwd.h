@@ -44,7 +44,6 @@ class building;
     X(industry)                \
     X(guild)                   \
     X(entertainment)           \
-    X(mansion)                 \
     X(wharf)                   \
     X(temple_complex)          \
     X(temple_complex_altar)    \

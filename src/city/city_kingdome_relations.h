@@ -78,7 +78,6 @@ struct city_kingdome_t {
     void finish_army_defeated();
 
     void change(int amount);
-    void lose_savings(int amount);
     void reduce_missed_request(int penalty);
     void increase_success_request(int value);
     void increase_blessing_god(int value);

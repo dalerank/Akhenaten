@@ -5,9 +5,9 @@
 #include "game/sim_schedule.h"
 
 #include "building/building.h"
-#include "building/building_mansion.h"
 #include "city/city_finance.h"
 #include "core/profiler.h"
+#include "das/das_vm.h"
 #include "game/game_config.h"
 
 #include <algorithm>
@@ -16,7 +16,7 @@
 void city_finance_t::distribute_treasury() {
     OZZY_PROFILER_FUNCTION();
 
-    building_mansion::update_money_values();
+    das_vm().script_call("share_mansion_savings");
 
     // OG building_update_money_values + city_finance_building_money_value / palace_share_table.
     // No worker gate — unstaffed vaults still show their share.

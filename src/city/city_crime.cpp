@@ -16,7 +16,6 @@
 #include "figure/formation.h"
 #include "grid/road_access.h"
 #include "building/building_house.h"
-#include "building/building_mansion.h"
 #include "core/random.h"
 #include "game/game_config.h"
 #include "das/das_vm.h"
@@ -150,9 +149,8 @@ void city_crime_t::generate_criminals() {
             }
         }
     }
-    
-    // Check for theft from mansions
-    building_mansion::check_theft_from_mansions();
+
+    das_vm().script_call("rob_mansion_from_afar");
 }
 
 void city_crime_t::update_day() {

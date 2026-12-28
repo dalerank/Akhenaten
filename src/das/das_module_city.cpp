@@ -1736,6 +1736,7 @@ public:
         das_bind_crime(*this, lib);
         das_bind_migrants(*this, lib);
         das_bind_military(*this, lib);
+        das_bind_estates(*this, lib);
         das_bind_debug(*this, lib);
         das_bind_hooks(*this);
     }

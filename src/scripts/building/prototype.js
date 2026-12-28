@@ -69,7 +69,6 @@ Building.property.buildings_served_this_month = { }
 Building.property.buildings_served_this_year = { }
 Building.property.total_buildings_served = { }
 Building.property.months_active = { }
-Building.property.is_protected_by_police = { get: function() { return __building_is_protected_by_police(this.id) } }
 
 Building.prototype.get_figure = function(index) { return city.get_figure(__building_get_figure_id(this.id, index)) }
 Building.prototype.water_access_tile = function(index) { return __building_water_access_tile(this.id, index) }

@@ -214,10 +214,6 @@ void city_kingdome_t::change(int amount) {
     rating = calc_bound(rating + amount, 0, rating_cap);
 }
 
-void city_kingdome_t::lose_savings(int amount) {
-    personal_savings = std::max(0, personal_savings - amount);
-}
-
 void city_kingdome_t::on_post_load() {
     if (rating_cap == 0) {
         rating_cap = 100;

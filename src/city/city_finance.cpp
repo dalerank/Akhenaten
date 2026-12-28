@@ -24,7 +24,6 @@
 #include "game/game_config.h"
 #include "city/ratings.h"
 #include "figure/figure.h"
-#include "building/building_mansion.h"
 #include "city/city_resource.h"
 #include "empire/trade_prices.h"
 #include "game/resource.h"
@@ -226,14 +225,14 @@ void city_finance_t::pay_monthly_salary() {
         return;
     }
 
-    if (!building_mansion::exist_in_city()) {
+    if (!city_building_stats().has_mansion()) {
         return;
     }
 
     int salary = city_kingdome().salary_amount;
     apply(efinance_request_personal_salary, salary);
 
-    building_mansion::update_money_values();
+    das_vm().script_call("share_mansion_savings");
 }
 
 void city_finance_t::advance_month() {

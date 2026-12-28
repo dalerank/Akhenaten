@@ -13,7 +13,6 @@
 #include "building/building_industry.h"
 #include "building/building_storage_yard.h"
 #include "building/building_temple_complex.h"
-#include "building_mansion.h"
 #include "city/city_buildings.h"
 #include "grid/building.h"
 #include "grid/road_access.h"
@@ -101,15 +100,6 @@ bool __building_is_temple_complex(int bid) {
     return !!building_get_ex<building_temple_complex>(bid);
 }
 ANK_FUNCTION_1(__building_is_temple_complex)
-
-bool __building_is_protected_by_police(int bid) {
-    building *b = building_get(bid);
-    if (!b || !b->is_valid()) {
-        return false;
-    }
-    return b->dcast()->is_protected_by_police();
-}
-ANK_FUNCTION_1(__building_is_protected_by_police)
 
 int __building_first_material_stored(int bid) {
     building *b = building_get(bid);

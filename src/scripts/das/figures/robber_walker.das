@@ -4,6 +4,7 @@ require malcontent
 require tombs
 require engine_natives
 require ../buildings/building_data.das
+require ../buildings/mansion_savings.das
 require figure_config
 
 enum Action {
@@ -40,19 +41,24 @@ struct PalaceRobberConfig {
     max_theft_without_taxes : int = 100
 }
 
+struct MansionThiefConfig {
+    min_crime_chance : int = 10
+    chance_divider : int = 10
+    min_percent : int = 10
+    random_percent : int = 40
+    min_theft : int = 10
+    max_theft : int = 200
+    random_max_theft : int = 50
+}
+
 struct TreasuryBuilding {
     building : BuildingType
     warning : string
 }
 
-struct MansionData {
-    personal_savings : int
-}
-
 let settings = Config()
 let palace_robber = PalaceRobberConfig()
-
-let mansions = fixed_array(BuildingType.personal_mansion, BuildingType.family_mansion, BuildingType.dynasty_mansion)
+let mansion_thief = MansionThiefConfig()
 
 let treasuries = fixed_array(
     TreasuryBuilding(building = BuildingType.village_palace, warning = "#tax_collector_robbed"),
@@ -64,10 +70,6 @@ let treasuries = fixed_array(
     TreasuryBuilding(building = BuildingType.town_palace_up, warning = "#palace_robbed"),
     TreasuryBuilding(building = BuildingType.city_palace, warning = "#palace_robbed")
 )
-
-function is_mansion(b : Building) : bool {
-    return has_value(mansions, b.building_type)
-}
 
 function treasury_warning(b : Building) : string {
     for (treasury in treasuries) {
@@ -104,6 +106,48 @@ function rob_treasury_from_afar(place : Tile) {
     }
     robbery_message("message_tutorial_crime", stolen, place)
     steal_from_treasury(stolen)
+}
+
+function mansion_theft_amount() : int {
+    let savings = kingdom().personal_savings
+    var amount = savings * (mansion_thief.min_percent + random_byte() % mansion_thief.random_percent) / 100
+    if (amount > mansion_thief.max_theft) {
+        amount = mansion_thief.max_theft - random_byte() % mansion_thief.random_max_theft
+    }
+    return min(max(amount, mansion_thief.min_theft), savings)
+}
+
+function find_unguarded_mansion() : Building? {
+    for (mansion in MANSIONS) {
+        for (i in range(tracked_buildings(mansion.building))) {
+            var b = building_at(tracked_building(mansion.building, i))
+            if (b != null && b.state == BuildingState.valid && b.has_road_access && !is_guarded(*b)) {
+                return b
+            }
+        }
+    }
+    return null
+}
+
+[script_call]
+function rob_mansion_from_afar() {
+    let crime_chance = 100 - int(city_sentiment().value)
+    if (!game_feature("gameplay_change_robber_remake") || int(city_sentiment().criminals) <= 0
+        || crime_chance < mansion_thief.min_crime_chance) {
+        return
+    }
+    if (random_byte() % 100 > crime_chance / mansion_thief.chance_divider || kingdom().personal_savings <= 0) {
+        return
+    }
+    let mansion = find_unguarded_mansion()
+    if (mansion == null) {
+        return
+    }
+    let amount = mansion_theft_amount()
+    lose_savings(amount)
+    count_crime()
+    share_mansion_savings()
+    robbery_message("thief_stole_savings", amount, mansion.tile)
 }
 
 [script_call]
@@ -212,7 +256,7 @@ struct RobberWalker : MalcontentWalker {
         if (amount <= 0) {
             return
         }
-        kingdom().personal_savings = max(0, kingdom().personal_savings - amount)
+        lose_savings(amount)
         var stored = mansion.data(type<MansionData>)
         stored.personal_savings = stored.personal_savings >= amount ? stored.personal_savings - amount : 0
         count_crime()

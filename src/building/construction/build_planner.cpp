@@ -20,7 +20,6 @@
 #include "building/building_fishing_wharf.h"
 #include "building/building_festival_square.h"
 #include "building/building_bridge.h"
-#include "building/building_mansion.h"
 #include "city/city_industry.h"
 #include "building/building_ferry.h"
 #include "building/building.h"
