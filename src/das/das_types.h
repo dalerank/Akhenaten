@@ -102,6 +102,7 @@ void das_bind_enums(das::Module& module);
 das::EnumerationPtr das_enum_for(const std::type_info& type);
 das::string das_config_type_name(pcstr cpp_name);
 void das_bind_config(das::Module& module, das::ModuleLibrary& lib);
+void das_bind_tables(das::Module& module, das::ModuleLibrary& lib);
 void das_bind_city_state(das::Module& module, das::ModuleLibrary& lib);
 void das_bind_console(das::Module& module, das::ModuleLibrary& lib);
 void das_bind_debug(das::Module& module, das::ModuleLibrary& lib);

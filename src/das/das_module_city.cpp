@@ -1711,6 +1711,7 @@ public:
         bind_building_services(lib);
         bind_industry(lib);
         das_bind_config(*this, lib);
+        das_bind_tables(*this, lib);
         das_bind_city_state(*this, lib);
         das_bind_buildings(*this, lib);
         das_bind_overlays(*this, lib);

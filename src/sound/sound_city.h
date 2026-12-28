@@ -88,7 +88,9 @@ struct sound_city_t {
 
     void init();
     void clear_names();
-    void set_name(int channel, xstring id, bool is_stream);
+    void add_sound(const xstring& id, pcstr file, bool is_stream);
+    static void add_terrain_sound(int terrain, const xstring& sound);
+    static void add_zoo_ambient(int min_population, const xstring& sound);
     int channel(const xstring& id) const;
     void stop();
     void add_channel(int system_channel_index, int direction);

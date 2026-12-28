@@ -1,7 +1,6 @@
 #include "sound_city.h"
 #include "city/city_figures.h"
 #include "city/city_population.h"
-#include "core/svector.h"
 #include "core/main_thread.h"
 #include "core/xvalue.h"
 
@@ -44,13 +43,19 @@ void sound_city_t::clear_names() {
     sounds.building_channels.fill(-1);
 }
 
-void sound_city_t::set_name(int channel, xstring id, bool is_stream) {
-    const int index = channel - SOUND_CHANNEL_CITY_MIN;
-    if (index < 0 || index >= MAX_CHANNELS) {
+static das_table_reset reset_city_sounds([] { sound_city().clear_names(); });
+
+void sound_city_t::add_sound(const xstring& id, pcstr file, bool is_stream) {
+    const auto free_name = std::find(sounds.names.begin(), sounds.names.end(), xstring());
+    if (id.empty() || free_name == sounds.names.end()) {
+        logs::warn("Sound: city sound \"%s\" (%s) is ignored, it has no id or all %d channels are taken", id.c_str(),
+          file, MAX_CHANNELS);
         return;
     }
+    const int index = (int)(free_name - sounds.names.begin());
     sounds.names[index] = id;
     sounds.streams[index] = is_stream;
+    sound_manager().update_channel(SOUND_CHANNEL_CITY_MIN + index, file);
 }
 
 int sound_city_t::channel(const xstring& id) const {
@@ -129,8 +134,12 @@ struct terrain_sound_t {
     xstring sound;
     int channel = -1;
 };
-ANK_CONFIG_STRUCT(terrain_sound_t, terrain, sound)
-svector<terrain_sound_t, 16> DAS_CONFIG_TABLE(terrain_sounds);
+static std::vector<terrain_sound_t> terrain_sounds;
+static das_table_reset reset_terrain_sounds([] { terrain_sounds.clear(); });
+
+void sound_city_t::add_terrain_sound(int terrain, const xstring& sound) {
+    terrain_sounds.push_back({terrain, sound});
+}
 
 void sound_city_t::mark_terrain_view(int terrain, int grid_offset, int direction) {
     for (auto& t : terrain_sounds) {
@@ -162,8 +171,12 @@ struct zoo_ambient_band_t {
     xstring sound;
     int channel = -1;
 };
-ANK_CONFIG_STRUCT(zoo_ambient_band_t, min_population, sound)
-svector<zoo_ambient_band_t, 8> DAS_CONFIG_TABLE(zoo_ambient_bands);
+static std::vector<zoo_ambient_band_t> zoo_ambient_bands;
+static das_table_reset reset_zoo_ambient([] { zoo_ambient_bands.clear(); });
+
+void sound_city_t::add_zoo_ambient(int min_population, const xstring& sound) {
+    zoo_ambient_bands.push_back({min_population, sound});
+}
 
 int sound_city_t::zoo_ambient_channel() {
     const int population = city_population().current;
