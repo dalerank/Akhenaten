@@ -51,7 +51,6 @@ class building;
     X(temple_complex_oracle)   \
     X(water_lift)              \
     X(monument)                \
-    X(tower)                   \
     X(gatehouse)               \
     X(pyramid)                 \
     X(small_stepped_pyramid)   \

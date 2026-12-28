@@ -36,7 +36,6 @@
 #include "figure/enemy_army.h"
 #include "building/building_wall.h"
 #include "grid/tiles.h"
-#include "figuretype/wall.h"
 #include "game/difficulty.h"
 
 void fire_building(building *b) {
@@ -99,7 +98,7 @@ void city_maintenance_t::destroy_by_enemy(building *b) {
     }
 
     if (map_terrain_is(tile, TERRAIN_WALL)) {
-        figure_kill_tower_sentries_at(tile);
+        das_vm().script_call("kill_tower_sentries_at", {bvariant(tile)});
     }
 
     map_building_tiles_set_rubble(0, tile, 1);
@@ -117,7 +116,7 @@ void city_maintenance_t::destroy_by_enemy(building *b) {
         }
     }
 
-    figure_tower_sentry_reroute();
+    das_vm().script_call("reroute_tower_sentries");
     building_mud_wall::update_area_walls(tile, 3);
     map_tiles_update_region_canals(tile.shifted(-3, -3), tile.shifted(3, 3));
     routing().update_land();

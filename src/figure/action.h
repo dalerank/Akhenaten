@@ -69,6 +69,10 @@ enum e_crime_action {
     ACTION_120_RIOTER_CREATED = 120,
 };
 
+enum e_tower_sentry_action {
+    ACTION_174_TOWER_SENTRY_GOING_TO_TOWER = 174,
+};
+
 enum e_ostrich_hunter_action : uint16_t {
     ACTION_0_OSTRICH_HUNTER_NONE = 0,
     ACTION_8_OSTRICH_HUNTER_RECALCULATE = 8,

@@ -8,7 +8,7 @@
 #include "core/direction.h"
 #include "core/log.h"
 #include "core/xvalue.h"
-#include "figuretype/wall.h"
+#include "das/das_vm.h"
 #include "game/undo.h"
 #include "core/image_ids.h"
 #include "core/image_groups.h"
@@ -95,7 +95,7 @@ void map_orientation_change(int counter_clockwise) {
     map_bridge_update_after_rotate(counter_clockwise);
     routing().update_walls();
 
-    figure_tower_sentry_reroute();
+    das_vm().script_call("reroute_tower_sentries");
     city_planner().update_orientations(false);
 }
 

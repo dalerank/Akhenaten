@@ -16,7 +16,6 @@
 #include "city/city_temple_complexes.h"
 #include "js/js_register.h"
 #include "figuretype/figure_soldier.h"
-#include "figuretype/figure_tower_sentry.h"
 
 #include <algorithm>
 

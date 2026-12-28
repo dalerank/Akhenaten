@@ -125,7 +125,6 @@ grid/orientation.cpp -> building/building_wall.h
 grid/orientation.cpp -> building/construction/build_planner.h
 grid/orientation.cpp -> building/monument_mastaba.h
 grid/orientation.cpp -> building/monuments.h
-grid/orientation.cpp -> figuretype/wall.h
 grid/orientation.cpp -> game/undo.h
 grid/orientation.cpp -> scenario/earthquake.h
 grid/road_access.cpp -> building/building.h

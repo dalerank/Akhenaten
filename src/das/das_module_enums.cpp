@@ -11,7 +11,6 @@
 #include "figuretype/figure_soldier.h"
 #include "figuretype/figure_storageyard_cart.h"
 #include "figuretype/figure_tomb_artisan.h"
-#include "figuretype/figure_tower_sentry.h"
 #include "figuretype/figure_trader_ship.h"
 #include "figuretype/figure_transport_ship.h"
 #include "figuretype/figure_war_ship.h"
@@ -239,8 +238,6 @@ namespace {
               ACTION_60_WAREHOUSECART_UNLOADING_AT_HOME>("e_warehouse_cart_action");
             add_range<e_warship_action, ACTION_8_WARSHIP_WAITING, ACTION_24_WARSHIP_ATTACKING_SHIP>("e_warship_action");
             add_range<e_soldier_action, ACTION_0_SOLDIER_AT_REST, ACTION_18_SOLDIER_ON_SHIP>("e_soldier_action");
-            add_range<e_tower_sentry_action, ACTION_150_TOWER_SENTRY_ATTACK, ACTION_174_TOWER_SENTRY_GOING_TO_TOWER>(
-              "e_tower_sentry_action");
             add_range<figure_warship::e_order, figure_warship::e_order_none, figure_warship::e_order_move_to_tile>(
               "e_warship_order");
             add_range<e_transport_pick_mode, TRANSPORT_PICK_MOVE, TRANSPORT_PICK_LANDING>("e_transport_pick_mode");
@@ -304,7 +301,7 @@ void das_bind_enums(das::Module& module) {
         {"BUILDING_SLOT_MARKET_BUYER_2", BUILDING_SLOT_MARKET_BUYER_2}, {"BUILDING_SLOT_HUNTER", BUILDING_SLOT_HUNTER},
         {"BUILDING_SLOT_JUGGLER", BUILDING_SLOT_JUGGLER}, {"BUILDING_SLOT_DRUNKARD", BUILDING_SLOT_DRUNKARD},
         {"BUILDING_SLOT_BOAT", BUILDING_SLOT_BOAT}, {"BUILDING_SLOT_IMMIGRANT", BUILDING_SLOT_IMMIGRANT},
-        {"BUILDING_SLOT_CLAIM", BUILDING_SLOT_CLAIM}};
+        {"BUILDING_SLOT_CLAIM", BUILDING_SLOT_CLAIM}, {"BUILDING_SLOT_BALLISTA", BUILDING_SLOT_BALLISTA}};
     enums.add(typeid(e_building_slot), "e_building_slot", (int)sizeof(e_building_slot),
       std::is_signed_v<std::underlying_type_t<e_building_slot>>, slots);
 

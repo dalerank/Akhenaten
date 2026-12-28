@@ -86,3 +86,19 @@ enum DrunkardAction {
     enter_senet_house = 13
     created = 14
 }
+
+enum TowerSentryAction {
+    on_ferry = 6
+    wait_for_ferry = 7
+    attack = 150
+    at_rest = 170
+    patrolling = 171
+    firing = 172
+    returning = 173
+    going_to_tower = 174
+}
+
+enum BallistaAction {
+    looking = 180
+    firing = 181
+}

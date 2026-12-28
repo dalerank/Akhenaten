@@ -2,6 +2,13 @@ module fortifications
 
 require building_base
 require building_config
+require ../figures/walker_actions.das
+
+struct Config {
+    joined_walls_size : int = 5
+}
+
+let settings = Config()
 
 struct Wall : BuildingBase {
     function wall_config(var p : building_static_params) {
@@ -54,6 +61,34 @@ struct Tower : BuildingBase {
                 Anim preview { pack = Pack.general; id = 135 }
                 Anim base { pack = Pack.general; id = 135 }
             }
+        }
+    }
+
+    function on_place_update_tiles(orientation, style : int) {
+        b.place_tiles(b.params().first_image("base"), TERRAIN_BUILDING | TERRAIN_GATEHOUSE)
+        update_area_walls(b.tile, settings.joined_walls_size)
+    }
+
+    function place_ballista() {
+        var ballista = figure_create(FigureType.ballista, b.road_access, DIR_TOP_RIGHT)
+        ballista.action_state = int16(int(BallistaAction.looking))
+        ballista.set_home(*b)
+        b.fill_slot(BuildingSlot.ballista, *ballista)
+    }
+
+    function spawn_figure() {
+        b.check_labor_problem()
+        if (!b.road_access_tile().valid) {
+            return
+        }
+        b.common_spawn_labor_seeker(int(b.params().min_houses_coverage))
+        if (b.num_workers <= 0) {
+            return
+        }
+        if (!b.has_figure(BuildingSlot.service)) {
+            request_tower_sentry()
+        } elif (!b.has_figure(BuildingSlot.ballista)) {
+            self.place_ballista()
         }
     }
 }
