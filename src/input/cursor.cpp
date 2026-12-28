@@ -177,9 +177,7 @@ void input_cursor_update(xstring window) {
     mouse_set_cursor(shape);
 #else
     if (!input::is_touch()) {
-        cursor_looks().show(shape == CURSOR_SHOVEL  ? CURSOR_LOOK_CLEAR
-                            : shape == CURSOR_SWORD ? CURSOR_LOOK_ATTACK
-                                                    : CURSOR_LOOK_ARROW);
+        cursor_looks().show(cursor_looks().pick(shape, window == "window_city"));
     }
 #endif
 }

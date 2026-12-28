@@ -1,9 +1,20 @@
 #include "cursor_look.h"
 
+#include "building/construction/build_planner.h"
+#include "building/building_static_params.h"
+#include "city/city_finance.h"
+#include "city/city_fog_of_war.h"
 #include "core/log.h"
 #include "core/xvalue.h"
 #include "das/das_vm.h"
+#include "graphics/elements/ui.h"
+#include "grid/bridge.h"
+#include "grid/building.h"
+#include "grid/terrain.h"
 #include "input/input.h"
+#include "input/scroll.h"
+#include "overlays/city_overlay.h"
+#include "widget/widget_city.h"
 
 cursor_looks_t& cursor_looks() {
     return xvalue<cursor_looks_t>::ref();
@@ -19,6 +30,7 @@ int cursor_look_t::frame_at(time_millis shown_ms) const {
 
 void cursor_looks_t::clear() {
     rows = {};
+    tools.fill(CURSOR_LOOK_BUILD);
     ++changes;
 }
 
@@ -33,6 +45,55 @@ void cursor_looks_t::add(e_cursor_look look, const xstring& hint, const cursor_l
         return;
     }
     rows[look] = row;
+}
+
+void cursor_looks_t::add_tool(e_cursor_look look, e_building_type building) {
+    tools[building] = look;
+}
+
+e_cursor_look cursor_looks_t::pick(cursor_shape orders, bool in_city) const {
+    scroll_t& scroll = scroll_state();
+    const e_direction edge = scroll.take_edge_direction();
+    if (scroll.is_dragging()) {
+        return CURSOR_LOOK_PAN;
+    }
+    if (edge != DIR_8_NONE) {
+        return (e_cursor_look)(CURSOR_LOOK_SCROLL_N + edge);
+    }
+    if (!ui::world_has_mouse()) {
+        return CURSOR_LOOK_ARROW;
+    }
+    if (orders == CURSOR_SWORD) {
+        return CURSOR_LOOK_ATTACK;
+    }
+    if (!in_city) {
+        return CURSOR_LOOK_ARROW;
+    }
+    if (city_planner().construction_active()) {
+        return pick_tool();
+    }
+    return view_overlay().get() ? CURSOR_LOOK_OVERLAY : CURSOR_LOOK_ARROW;
+}
+
+e_cursor_look cursor_looks_t::pick_tool() const {
+    build_planner& planner = city_planner();
+    const tile2i tile = screen_city().current_tile;
+    const bool dragging = planner.in_progress && planner.draggable();
+    bool blocked = !tile.valid();
+    if (planner.build_type == BUILDING_CLEAR_LAND) {
+        const int never_cleared = TERRAIN_ROCK | TERRAIN_ELEVATION | TERRAIN_DUNE | TERRAIN_WATER | TERRAIN_DEEPWATER;
+        blocked = blocked
+                  || (!dragging && city_fog_of_war().is_explored(tile) && map_terrain_is(tile, never_cleared)
+                      && !map_building_at(tile) && !map_is_bridge(tile));
+    } else if (city_finance().is_out_of_money()) {
+        return CURSOR_LOOK_NO_MONEY;
+    } else if (dragging) {
+        const int unit_cost = building_static_params::get(planner.build_type).get_cost();
+        blocked = blocked || (planner.total_cost == 0 && unit_cost > 0);
+    } else {
+        blocked = blocked || planner.can_be_placed() != CAN_PLACE;
+    }
+    return blocked ? CURSOR_LOOK_BLOCKED : tools[planner.build_type];
 }
 
 void cursor_looks_t::show(e_cursor_look look) {

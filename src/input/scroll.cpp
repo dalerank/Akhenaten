@@ -14,6 +14,7 @@
 
 #include <cmath>
 #include <cstdlib>
+#include <utility>
 
 ANK_CONFIG_STRUCT(scroll_t::config_t, mouse_border, touch_border, drag_min_delta, drag_decay_time, regular_decay_time,
   key_wait_time_after_hold, ms_per_step, ms_min, mouse_pan_log_k, step_city, step_empire)
@@ -297,6 +298,7 @@ int scroll_t::get_direction() {
             speed.modifier_y = 1 - (height - y) / (float)border;
         }
     }
+    edge_direction = (e_direction)direction_from_sides(top, left, bottom, right);
     left |= set_arrow_input(arrows.left, nullptr);
     right |= set_arrow_input(arrows.right, &arrows.left);
     top |= set_arrow_input(arrows.up, nullptr);
@@ -326,6 +328,7 @@ void scroll_t::set_window_focus(bool focused) {
 
 bool scroll_t::set_speed_from_input(type t) {
     tile_step = false;
+    edge_direction = DIR_8_NONE;
     const bool keep_inertia = !!game_features::gameui_keep_camera_inertia;
     if (set_speed_from_drag(keep_inertia)) {
         return true;
@@ -392,6 +395,10 @@ bool scroll_t::blocks_sim_ticks() {
     const bool jumped_now = jumped;
     jumped = false;
     return jumped_now || (in_progress() && !is_smooth());
+}
+
+e_direction scroll_t::take_edge_direction() {
+    return std::exchange(edge_direction, DIR_8_NONE);
 }
 
 void scroll_t::jump() {

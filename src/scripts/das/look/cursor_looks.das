@@ -57,3 +57,95 @@ function load_cursor_looks() {
     add_cursor(CursorLook.trade, "empire map: a city to trade with",
         row = 34, hotspot = int2(1, 1), frames = 8, frame_ms = 170)
 }
+
+[on_load]
+function load_cursor_tools() {
+    add_cursor_tools(CursorLook.clear, [BuildingType.clear_land])
+    add_cursor_tools(CursorLook.house, [BuildingType.house_crude_hut])
+    add_cursor_tools(CursorLook.road, [BuildingType.road, BuildingType.plaza, BuildingType.roadblock])
+    add_cursor_tools(CursorLook.garden, [
+        BuildingType.gardens,
+        BuildingType.small_statue,
+        BuildingType.medium_statue,
+        BuildingType.large_statue
+    ])
+    add_cursor_tools(CursorLook.farm, [
+        BuildingType.grain_farm,
+        BuildingType.barley_farm,
+        BuildingType.flax_farm,
+        BuildingType.lettuce_farm,
+        BuildingType.pomegranates_farm,
+        BuildingType.chickpeas_farm,
+        BuildingType.henna_farm,
+        BuildingType.figs_farm
+    ])
+    add_cursor_tools(CursorLook.canal, [
+        BuildingType.irrigation_ditch,
+        BuildingType.dike,
+        BuildingType.water_lift,
+        BuildingType.well,
+        BuildingType.water_supply
+    ])
+    add_cursor_tools(CursorLook.crossing, [
+        BuildingType.low_bridge,
+        BuildingType.unused_ship_bridge_83,
+        BuildingType.ferry,
+        BuildingType.dock,
+        BuildingType.dock_up,
+        BuildingType.fishing_wharf,
+        BuildingType.warship_wharf,
+        BuildingType.transport_wharf,
+        BuildingType.shipwright
+    ])
+    add_cursor_tools(CursorLook.wall, [
+        BuildingType.mud_wall,
+        BuildingType.mud_tower,
+        BuildingType.mud_gatehouse,
+        BuildingType.brick_wall,
+        BuildingType.brick_tower,
+        BuildingType.brick_gatehouse,
+        BuildingType.wall,
+        BuildingType.tower,
+        BuildingType.gatehouse,
+        BuildingType.tower_gatehouse,
+        BuildingType.decorative_gatehouse,
+        BuildingType.fort_infantry,
+        BuildingType.fort_archers,
+        BuildingType.fort_charioteers
+    ])
+    add_cursor_tools(CursorLook.monument, [
+        BuildingType.small_mastaba,
+        BuildingType.medium_mastaba,
+        BuildingType.large_mastaba,
+        BuildingType.small_royal_tomb,
+        BuildingType.medium_royal_tomb,
+        BuildingType.large_royal_tomb,
+        BuildingType.grand_royal_tomb,
+        BuildingType.small_stepped_pyramid,
+        BuildingType.medium_stepped_pyramid,
+        BuildingType.large_stepped_pyramid,
+        BuildingType.stepped_pyramid_complex,
+        BuildingType.grand_stepped_pyramid_complex,
+        BuildingType.small_bent_pyramid,
+        BuildingType.medium_bent_pyramid,
+        BuildingType.small_mudbrick_pyramid,
+        BuildingType.medium_mudbrick_pyramid,
+        BuildingType.large_mudbrick_pyramid,
+        BuildingType.mudbrick_pyramid_complex,
+        BuildingType.grand_mudbrick_pyramid_complex,
+        BuildingType.small_pyramid,
+        BuildingType.medium_pyramid,
+        BuildingType.large_pyramid,
+        BuildingType.pyramid_complex,
+        BuildingType.pyramid,
+        BuildingType.sphinx,
+        BuildingType.small_obelisk,
+        BuildingType.large_obelisk,
+        BuildingType.sun_temple,
+        BuildingType.mausoleum,
+        BuildingType.alexandria_library,
+        BuildingType.caesareum,
+        BuildingType.pharos_lighthouse,
+        BuildingType.abu_simbel
+    ])
+}

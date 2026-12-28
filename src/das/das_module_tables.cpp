@@ -101,6 +101,12 @@ namespace {
           int32_t frame_ms, int32_t rest_ms) {
             cursor_looks().add(look, text(hint), {row, {hotspot.x, hotspot.y}, frames, frame_ms, rest_ms});
         }
+
+        static void add_cursor_tools(e_cursor_look look, const das::TArray<e_building_type>& buildings) {
+            for (uint32_t i = 0; i < buildings.size; i++) {
+                cursor_looks().add_tool(look, ((const e_building_type*)buildings.data)[i]);
+            }
+        }
     };
 
 } // namespace
@@ -160,4 +166,6 @@ void das_bind_tables(das::Module& module, das::ModuleLibrary& lib) {
     addExtern<DAS_BIND_FUN(B::add_cursor)>(module, lib, "add_cursor", action, "B::add_cursor")
       ->args({"look", "hint", "row", "hotspot", "frames", "frame_ms", "rest_ms"})
       ->arg_init(6, new ExprConstInt(0));
+    addExtern<DAS_BIND_FUN(B::add_cursor_tools)>(module, lib, "add_cursor_tools", action, "B::add_cursor_tools")
+      ->args({"look", "buildings"});
 }

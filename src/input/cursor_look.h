@@ -1,8 +1,10 @@
 #pragma once
 
+#include "building/building_type.h"
 #include "core/system_time.h"
 #include "core/vec2i.h"
 #include "core/xstring.h"
+#include "input/cursor.h"
 
 #include <array>
 #include <cstdint>
@@ -63,11 +65,16 @@ struct cursor_look_t {
 struct cursor_looks_t {
     void clear();
     void add(e_cursor_look look, const xstring& hint, const cursor_look_t& row);
+    void add_tool(e_cursor_look look, e_building_type building);
+    e_cursor_look pick(cursor_shape orders, bool in_city) const;
     void show(e_cursor_look look);
     int generation() const { return changes; }
 
 private:
+    e_cursor_look pick_tool() const;
+
     std::array<cursor_look_t, CURSOR_LOOK_MAX> rows;
+    std::array<e_cursor_look, BUILDING_MAX> tools;
     e_cursor_look shown = CURSOR_LOOK_ARROW;
     time_millis shown_since = 0;
     int changes = 0;

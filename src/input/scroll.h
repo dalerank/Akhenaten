@@ -1,5 +1,6 @@
 #pragma once
 
+#include "core/direction.h"
 #include "core/speed.h"
 #include "core/vec2i.h"
 
@@ -47,6 +48,8 @@ struct scroll_t {
     } config;
 
     bool in_progress() const;
+    bool is_dragging() const { return drag.active && drag.moved; }
+    e_direction take_edge_direction();
 
     scroll_intent intent(type t);
     bool blocks_sim_ticks();
@@ -116,6 +119,7 @@ private:
     bool is_scrolling = false;
     bool tile_step = false;
     bool jumped = false;
+    e_direction edge_direction = DIR_8_NONE;
     arrows_t arrows;
     drag_t drag;
     camera_speed_t speed;
