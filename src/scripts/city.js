@@ -478,13 +478,6 @@ city.get_building_at = function(x, y) {
     return city.get_building(__building_at(x, y))
 }
 
-city.get_farm = function(building_id) {
-    if (!__building_is_farm(building_id)) {
-        return null
-    }
-    return new Farm(building_id)
-}
-
 city.get_monument = function(building_id) {
     return new Monument(building_id)
 }

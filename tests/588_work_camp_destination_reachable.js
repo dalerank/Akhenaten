@@ -62,7 +62,7 @@ function run_test() {
     __test_building_set_road_access(farm_b, cx + 11, cy + 3)
 
     city.floods.state = FLOOD_STATE_FARMABLE
-    if (!city.get_farm(farm_a).requested_workers() || !city.get_farm(farm_b).requested_workers()) {
+    if (!__farm_requested_workers(farm_a) || !__farm_requested_workers(farm_b)) {
         return test588_fail('farms do not request workers')
     }
 

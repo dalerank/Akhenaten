@@ -126,7 +126,7 @@ function run_test() {
         test059_fail('meadow_harvest_loc_missing_or_flood')
         return
     }
-    var next_harvest = building_farm_next_harvest_month(meadow)
+    var next_harvest = __building_farm_next_harvest_month(meadow)
     if (next_harvest !== MONTH_JANUARY && next_harvest !== MONTH_MAY) {
         test059_fail('meadow_next_harvest_month_' + next_harvest)
         return

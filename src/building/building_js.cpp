@@ -70,12 +70,6 @@ bool __building_is_entertainment(int bid) {
 }
 ANK_FUNCTION_1(__building_is_entertainment)
 
-bool __building_is_farm(int bid) {
-    building *b = building_get(bid);
-    return b && b->is_placed() && b->dcast_farm();
-}
-ANK_FUNCTION_1(__building_is_farm)
-
 bool __building_is_monument(int bid) {
     building *b = building_get(bid);
     return b && b->is_placed() && b->is_monument();
