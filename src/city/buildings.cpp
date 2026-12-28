@@ -1,8 +1,6 @@
 #include "buildings.h"
 #include "city/city_buildings.h"
 #include "building/building_storage.h"
-#include "scenario/scenario.h"
-#include "building/building_granary.h"
 #include "building/building_pyramid_entry_tile.h"
 #include "city/city_health.h"
 #include "game/simulation.h"
@@ -351,44 +349,6 @@ void city_buildings_t::update_religion_supply_houses() {
     for (auto &s : shrines) {
         mark_shrine_access(s, 3);
     }
-}
-
-bool city_buildings_t::determine_granary_get_foods(resource_list& foods, int road_network) {
-    if (scenario().kingdom_supplies_grain) {
-        return false;
-    }
-
-    foods.clear();
-    buildings_valid_do(
-      [&](building& b) {
-          building_granary* granary = b.dcast_granary();
-          verify_no_crash(granary);
-          if (!granary->has_road_access()) {
-              return;
-          }
-
-          if (!building_granary_touches_network(b, road_network)) {
-              return;
-          }
-
-          const int pct_workers = granary->worker_percentage();
-          if (pct_workers < 100 || granary->amount(RESOURCE_NONE) < 100) {
-              return;
-          }
-
-          if (!granary->is_empty_all()) {
-              return;
-          }
-
-          for (const auto& r : resource_list::foods) {
-              if (granary->is_getting(r.type)) {
-                  foods[r.type] = 1;
-              }
-          }
-      },
-      BUILDING_GRANARY);
-
-    return foods.any();
 }
 
 class buildings_system : public sim_system {

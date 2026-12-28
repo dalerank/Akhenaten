@@ -223,12 +223,12 @@ building_conservatory {
       <pre class="wiki-code">
 // src/building/building_granary.h
 struct static_params : building_static_params {
-    uint8_t min_workers_percent_for_tasks;
+    uint8_t min_workers_percent_for_accepting;
 } BUILDING_STATIC_DATA_T;
 ...
-ANK_CONFIG_STRUCT(building_granary::static_params, min_workers_percent_for_tasks, …)
+ANK_CONFIG_STRUCT(building_granary::static_params, min_workers_percent_for_accepting, …)
 </pre>
-      <p>C++ reads them with <code>current_params().min_workers_percent_for_tasks</code>.</p>
+      <p>C++ reads them with <code>current_params().min_workers_percent_for_accepting</code>.</p>
       <p>Fields that no <code>ANK_CONFIG_STRUCT</code> lists are still part of the script object, so script code can use them. That is the usual place for values that only script logic needs.</p>
 
       <h2 id="figures">Figure Configs</h2>

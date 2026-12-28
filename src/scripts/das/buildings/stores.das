@@ -23,11 +23,6 @@ function fetch_load(resource : Resource) : int {
     return game_feature("gameplay_change_granaries_get_double") ? store_settings.double_load : store_settings.small_load
 }
 
-[script_call]
-function cart_fetch_load(resource : int) : int {
-    return fetch_load(as_resource(resource))
-}
-
 struct Shipment {
     resource : Resource
     from : Tile

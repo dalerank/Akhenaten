@@ -6,7 +6,6 @@
 #include "city/city_buildings.h"
 #include "city/city_resource.h"
 #include "core/calc.h"
-#include "figure/figure.h"
 #include "game/game_config.h"
 #include "game/localization.h"
 #include "game/resource.h"
@@ -33,7 +32,6 @@ bool building_food_mill::set_property(const xstring &domain, const xstring &name
 
 namespace {
 constexpr int k_size = 3;
-constexpr int ONE_LOAD = 100;
 constexpr int FULL_ORDER = 3200;
 constexpr int THREEQUARTERS_ORDER = 2400;
 constexpr int HALF_ORDER = 1600;
@@ -187,27 +185,6 @@ int building_food_mill::remove_resource(e_resource resource, int amount) {
     return amount - removed;
 }
 
-granary_task_status building_food_mill::determine_worker_task() {
-    const int pct_workers = worker_percentage();
-    if (pct_workers < current_params().min_workers_percent_for_tasks) {
-        return {GRANARY_TASK_NONE, RESOURCE_NONE};
-    }
-
-    if (is_empty_all() || freespace() <= 0) {
-        return {GRANARY_TASK_NONE, RESOURCE_NONE};
-    }
-
-    for (const auto &r : resource_list::foods) {
-        const int now = amount(r.type);
-        const bool can_take = uint16_t(city_resource().gettable(r.type) - now) > ONE_LOAD;
-        if (is_getting(r.type) && can_take) {
-            return {GRANARY_TASK_GETTING, r.type};
-        }
-    }
-
-    return {GRANARY_TASK_NONE, RESOURCE_NONE};
-}
-
 int building_food_mill::better_getting_source() {
     int min_dist = INFINITE;
     int min_building_id = 0;
@@ -284,38 +261,6 @@ granary_getting_result building_food_mill::find_storage_for_getting() {
         return {min_building_id, access.valid() ? access : better_b->access_tile()};
     }
     return {min_building_id, better_b->access_tile()};
-}
-
-void building_food_mill::spawn_figure() {
-    if (!game_features::gameplay_enhanced_food_mill.to_bool()) {
-        return;
-    }
-
-    check_labor_problem();
-    tile2i road = map_get_road_access_tile(tile(), size());
-    if (!road.valid()) {
-        return;
-    }
-
-    common_spawn_labor_seeker(current_params().min_houses_coverage);
-    if (has_figure_of_type(0, FIGURE_STORAGEYARD_CART)) {
-        return;
-    }
-
-    auto task = determine_worker_task();
-    if (task.status != GRANARY_TASK_GETTING) {
-        return;
-    }
-
-    figure *f = figure_create(FIGURE_STORAGEYARD_CART, road, DIR_4_BOTTOM_LEFT);
-    if (!f->id) {
-        return;
-    }
-    f->advance_action(ACTION_50_WAREHOUSECART_CREATED);
-    base.set_figure(0, f->id);
-    f->set_home(id());
-    f->resource_id = RESOURCE_NONE;
-    f->resource_amount_full = 0;
 }
 
 void building_food_mill::draw_placeholder(painter &ctx, color color_mask) const {

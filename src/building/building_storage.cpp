@@ -5,8 +5,6 @@
 #include "building/building.h"
 #include "core/object_property.h"
 #include "city/city.h"
-#include "das/das_vm.h"
-#include "figure/figure.h"
 
 #include "io/io_buffer.h"
 #include "scenario/scenario.h"
@@ -303,23 +301,6 @@ int building_storage::accepting_amount(e_resource resource) {
     case STORAGE_STATE_GET: return s->resource_max_get[resource];
     default: return 0;
     }
-}
-
-int building_storage::cart_fetch_load(e_resource resource) {
-    return das_vm().script_call("cart_fetch_load", {bvariant((int32_t)resource)}).as_int32();
-}
-
-void building_storage::order_goods(figure& cart, e_resource resource, int amount) {
-    cart.resource_id = RESOURCE_NONE;
-    cart.resource_amount_full = 0;
-    cart.collecting_item_id = resource;
-    cart.collecting_item_max = std::min(amount, cart_fetch_load(resource));
-}
-
-void building_storage::hand_goods_out(figure& cart, e_resource resource, int amount) {
-    cart.resource_id = resource;
-    cart.resource_amount_full = amount;
-    remove_resource(resource, amount);
 }
 
 int building_storage::remove_resources(resource_list resources, int amount) {

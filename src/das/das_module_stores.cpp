@@ -5,10 +5,13 @@
 #include "building/building_food_mill.h"
 #include "building/building_granary.h"
 #include "building/building_storage_yard.h"
+#include "city/city_buildings.h"
 #include "city/city_industry.h"
 #include "city/city_recorded_paths.h"
+#include "city/city_resource.h"
 #include "das/das_types.h"
 #include "figure/figure.h"
+#include "figure/formation.h"
 #include "figuretype/figure_cartpusher.h"
 #include "game/resource.h"
 #include "grid/terrain.h"
@@ -74,6 +77,44 @@ namespace {
         static bool is_ordered_to_get(building& b, e_resource resource) {
             building_storage* store = b.dcast_storage();
             return store && store->is_gettable(resource);
+        }
+
+        static bool is_emptying(building& b, e_resource resource) {
+            building_storage* store = b.dcast_storage();
+            return store && store->is_emptying(resource);
+        }
+
+        static bool empties_all(building& b) {
+            const building_storage* store = b.dcast_storage();
+            return store && store->is_empty_all();
+        }
+
+        static e_resource goods_in_room(const building& b) {
+            const resource_value& goods = b.stored_first();
+            return goods.value > 0 ? goods.type : RESOURCE_NONE;
+        }
+
+        static int32_t load_in_room(const building& b) { return b.stored_first().value; }
+        static bool is_stockpiled(e_resource resource) { return !!city_resource().is_stockpiled(resource); }
+        static int32_t goods_to_get(e_resource resource) { return city_resource().gettable(resource); }
+        static bool city_has_legions() { return formations().num_batalions > 0; }
+        static building* first_building(e_building_type type) { return city_buildings().first(type); }
+
+        static int32_t need_resource_amount(const building& b, e_resource resource) {
+            return resource != RESOURCE_NONE ? b.need_resource_amount(resource) : 0;
+        }
+
+        static bool workshops_need(e_resource resource, int32_t amount) {
+            if (resource == RESOURCE_NONE) {
+                return false;
+            }
+            bool needed = false;
+            buildings_valid_do([&](building& b) {
+                needed
+                  = needed
+                    || (b.takes_input() && b.need_resource(resource) && b.need_resource_amount(resource) >= amount);
+            });
+            return needed;
         }
 
         static int32_t put_stock(building& b, e_resource resource, int32_t amount) {
@@ -204,6 +245,22 @@ void das_bind_stores(das::Module& module, das::ModuleLibrary& lib) {
     addExtern<DAS_BIND_FUN(B::is_getting)>(module, lib, "is_getting", read, "B::is_getting")->args({"b", "resource"});
     addExtern<DAS_BIND_FUN(B::is_ordered_to_get)>(module, lib, "is_ordered_to_get", read, "B::is_ordered_to_get")
       ->args({"b", "resource"});
+    addExtern<DAS_BIND_FUN(B::is_emptying)>(module, lib, "is_emptying", read, "B::is_emptying")
+      ->args({"b", "resource"});
+    addExtern<DAS_BIND_FUN(B::empties_all)>(module, lib, ".`empties_all", read, "B::empties_all")->args({"b"});
+    addExtern<DAS_BIND_FUN(B::goods_in_room)>(module, lib, ".`goods_in_room", read, "B::goods_in_room")->args({"b"});
+    addExtern<DAS_BIND_FUN(B::load_in_room)>(module, lib, ".`load_in_room", read, "B::load_in_room")->args({"b"});
+    addExtern<DAS_BIND_FUN(B::is_stockpiled)>(module, lib, ".`is_stockpiled", read, "B::is_stockpiled")
+      ->args({"resource"});
+    addExtern<DAS_BIND_FUN(B::goods_to_get)>(module, lib, "goods_to_get", read, "B::goods_to_get")->args({"resource"});
+    addExtern<DAS_BIND_FUN(B::city_has_legions)>(module, lib, "city_has_legions", read, "B::city_has_legions");
+    addExtern<DAS_BIND_FUN(B::first_building)>(module, lib, "first_building", read, "B::first_building")
+      ->args({"type"});
+    addExtern<DAS_BIND_FUN(B::need_resource_amount)>(module, lib, "need_resource_amount", read,
+      "B::need_resource_amount")
+      ->args({"b", "resource"});
+    addExtern<DAS_BIND_FUN(B::workshops_need)>(module, lib, "workshops_need", read, "B::workshops_need")
+      ->args({"resource", "amount"});
     addExtern<DAS_BIND_FUN(B::put_stock)>(module, lib, "put_stock", change, "B::put_stock")
       ->args({"b", "resource", "amount"});
     addExtern<DAS_BIND_FUN(B::take_stock)>(module, lib, "take_stock", change, "B::take_stock")

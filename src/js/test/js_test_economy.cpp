@@ -885,7 +885,7 @@ static int __test_granary_worker_task(int bid) {
     if (!granary || !b->is_valid()) {
         return -1;
     }
-    return (int)granary->determine_worker_task().status;
+    return das_vm().script_call("granary_task_job", {bvariant(bid)}).as_int32();
 }
 ANK_FUNCTION_1(__test_granary_worker_task);
 
@@ -895,7 +895,7 @@ static int __test_granary_worker_task_resource(int bid) {
     if (!granary || !b->is_valid()) {
         return 0;
     }
-    return (int)granary->determine_worker_task().resource;
+    return das_vm().script_call("granary_task_food", {bvariant(bid)}).as_int32();
 }
 ANK_FUNCTION_1(__test_granary_worker_task_resource);
 

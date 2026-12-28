@@ -6,19 +6,6 @@
 #include "core/point.h"
 #include "core/color.h"
 
-enum e_granary_task {
-    GRANARY_TASK_NONE = 0,
-    GRANARY_TASK_GETTING = 1,
-    GRANARY_TASK_EMPTYING = 2,
-    GRANARY_TASK_GETTING_MOAR = 3,
-};
-
-struct granary_task_status {
-    e_granary_task status;
-    e_resource resource;
-    int amount = 0;
-};
-
 struct granary_getting_result {
     int building_id;
     tile2i tile;
@@ -36,7 +23,6 @@ public:
     struct static_params : building_static_params {
         vec2i begin_spot_pos;
         svector<vec2i, 8> res_image_offsets;
-        uint8_t min_workers_percent_for_tasks;
         uint8_t min_workers_percent_for_accepting;
         uint8_t min_workers_percent_for_getting;
         uint16_t max_capacty_stored;
@@ -50,7 +36,6 @@ public:
 
     virtual void on_create(int orientation) override;
     virtual void on_post_load() override;
-    virtual void spawn_figure() override;
     virtual void update_graphic() override;
     virtual bool draw_ornaments_and_animations_height(painter &ctx, vec2i point, tile2i tile, color mask) override;
     virtual void update_sprite_anims() override;
@@ -68,7 +53,6 @@ public:
     int total_stored() const override;
 
     void bless();
-    granary_task_status determine_worker_task();
     void draw_stores(vec2i point, color color_mask, painter &ctx);
 
     template<e_building_type T>
@@ -76,8 +60,8 @@ public:
 };
 
 ANK_CONFIG_PROPERTY(building_granary::runtime_data_t, reserved)
-ANK_CONFIG_STRUCT(building_granary::static_params, begin_spot_pos, res_image_offsets, min_workers_percent_for_tasks,
-  min_workers_percent_for_accepting, min_workers_percent_for_getting, max_capacty_stored, allow_food_types);
+ANK_CONFIG_STRUCT(building_granary::static_params, begin_spot_pos, res_image_offsets, min_workers_percent_for_accepting,
+  min_workers_percent_for_getting, max_capacty_stored, allow_food_types);
 
 // Nearest adjacent road on road_network_id (granary is impassable; primary road_access is only one side).
 tile2i building_granary_access_on_network(const building &granary, int road_network_id,

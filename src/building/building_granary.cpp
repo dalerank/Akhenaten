@@ -16,12 +16,11 @@
 #include "game/game_config.h"
 #include "scenario/scenario.h"
 #include "game/sound_effect.h"
+#include "io/io_buffer.h"
 #include "core/image_desc.h"
 #include "core/color.h"
 #include "core/image_ids.h"
 #include "widget/city/ornaments.h"
-#include "figure/figure.h"
-#include "city/city_labor.h"
 #include "grid/building_tiles.h"
 #include "grid/terrain.h"
 #include "js/js_register.h"
@@ -155,66 +154,6 @@ int building_granary::remove_resource(e_resource resource, int amount) {
     d.resource_stored[RESOURCE_NONE] += removed;
 
     return amount - removed;
-}
-
-granary_task_status building_granary::determine_worker_task() {
-    const int pct_workers = worker_percentage();
-    if (pct_workers < current_params().min_workers_percent_for_tasks) {
-        return {GRANARY_TASK_NONE, RESOURCE_NONE, 0};
-    }
-
-    for (const auto &r : resource_list::foods) {
-        if (!is_emptying(r.type)) {
-            continue;
-        }
-        const int in_storage = amount(r.type);
-        if (in_storage > 0) {
-            return {GRANARY_TASK_EMPTYING, r.type, in_storage};
-        }
-    }
-
-    if (is_empty_all()) {
-        e_resource best_resource = RESOURCE_NONE;
-        int max_amount = 0;
-        for (const auto &r: resource_list::foods) {
-            int resource_amount = amount(r.type);
-            if (resource_amount > max_amount) {
-                max_amount = resource_amount;
-                best_resource = r.type;
-            }
-        }
-
-        if (best_resource != RESOURCE_NONE && max_amount > 0) {
-            return {GRANARY_TASK_EMPTYING, best_resource, max_amount};
-        }
-
-        return {GRANARY_TASK_NONE, RESOURCE_NONE, 0};
-    }
-
-    if (freespace() <= 0) {
-        return {GRANARY_TASK_NONE, RESOURCE_NONE, 0};
-    }
-
-    if (pct_workers < current_params().min_workers_percent_for_getting) {
-        return {GRANARY_TASK_NONE, RESOURCE_NONE, 0};
-    }
-
-    for (const auto &r : resource_list::foods) {
-        int now = amount(r.type);
-        const int gettable = (int)city_resource().gettable(r.type) - now;
-        const bool can_take = gettable > ONE_LOAD;
-        if (!is_getting(r.type) || !can_take) {
-            continue;
-        }
-
-        const storage_t *s = storage();
-        const int target = s->resource_max_get[r.type] > 0 ? s->resource_max_get[r.type] : FULL_GRANARY;
-        const int lacking = std::max(0, target - now);
-        const e_granary_task kind = (lacking > target / 2) ? GRANARY_TASK_GETTING_MOAR : GRANARY_TASK_GETTING;
-        return {kind, r.type, gettable};
-    }
-
-    return {GRANARY_TASK_NONE, RESOURCE_NONE, 0};
 }
 
 tile2i building_granary_access_on_network(const building &granary, int road_network_id, tile2i prefer_near) {
@@ -606,48 +545,6 @@ void building_granary::bind_dynamic(io_buffer* iob) {
     auto &d = runtime_data();
     for (int i = 0; i < RESOURCES_FOODS_MAX; i++) {
         iob->bind(BIND_SIGNATURE_INT16, &d.resource_stored[i]);
-    }
-}
-
-void building_granary::spawn_figure() {
-    check_labor_problem();
-    tile2i road = map_get_road_access_tile(tile(), size());
-    if (!road.valid()) {
-        return;
-    }
-
-    // OG: when both carts are out, labor seeker is not dispatched (can lose labor access).
-    const bool cart0 = has_figure_of_type(BUILDING_SLOT_SERVICE, FIGURE_STORAGEYARD_CART);
-    const bool cart1 = has_figure_of_type(BUILDING_SLOT_CARTPUSHER, FIGURE_STORAGEYARD_CART);
-    if (!(cart0 && cart1)) {
-        common_spawn_labor_seeker(current_params().min_houses_coverage);
-    }
-
-    auto task = determine_worker_task();
-    if (task.status == GRANARY_TASK_NONE) {
-        return;
-    }
-
-    auto spawn_cart = [&](int slot) {
-        figure *f = figure_create(FIGURE_STORAGEYARD_CART, road, DIR_4_BOTTOM_LEFT);
-        if (!f->id) {
-            return;
-        }
-        f->advance_action(ACTION_50_WAREHOUSECART_CREATED);
-        base.set_figure(slot, f->id);
-        f->set_home(id());
-
-        if (task.status == GRANARY_TASK_GETTING || task.status == GRANARY_TASK_GETTING_MOAR) {
-            order_goods(*f, task.resource, task.amount);
-        } else if (task.status == GRANARY_TASK_EMPTYING) {
-            hand_goods_out(*f, task.resource, std::min<int>(task.amount, 400));
-        }
-    };
-
-    if (!cart0) {
-        spawn_cart(BUILDING_SLOT_SERVICE);
-    } else if (task.status == GRANARY_TASK_GETTING_MOAR && !cart1) {
-        spawn_cart(BUILDING_SLOT_CARTPUSHER);
     }
 }
 

@@ -15,7 +15,6 @@ public:
         uint16_t max_capacity_stored = 1600;
         uint16_t max_per_type = 800;
         uint8_t max_search_distance = 40;
-        uint8_t min_workers_percent_for_tasks = 50;
     } BUILDING_STATIC_DATA_T;
 
     struct runtime_data_t {
@@ -27,7 +26,6 @@ public:
     virtual void on_place_update_tiles(int orientation, int variant) override;
     virtual void update_graphic() override;
     virtual void update_day() override;
-    virtual void spawn_figure() override;
     virtual void bind_dynamic(io_buffer* iob) override;
     virtual bool force_draw_flat_tile(painter &ctx, tile2i tile, vec2i pixel, color mask) override;
     virtual bool draw_ornaments_and_animations_height(painter &ctx, vec2i point, tile2i tile, color color_mask) override;
@@ -45,7 +43,6 @@ public:
     bool is_accepting(e_resource resource) const;
     bool is_not_accepting(e_resource resource) const;
 
-    granary_task_status determine_worker_task();
     // Sources: granary / storage yard only (not farms, not other mills).
     granary_getting_result find_storage_for_getting();
 
@@ -54,5 +51,4 @@ private:
     int better_getting_source();
 };
 
-ANK_CONFIG_STRUCT(building_food_mill::static_params, max_capacity_stored, max_per_type,
-                  max_search_distance, min_workers_percent_for_tasks)
+ANK_CONFIG_STRUCT(building_food_mill::static_params, max_capacity_stored, max_per_type, max_search_distance)

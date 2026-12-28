@@ -5,24 +5,6 @@
 #include "core/point.h"
 #include "core/svector.h"
 
-enum e_storageyard_task {
-    STORAGEYARD_TASK_NONE = -1,
-    STORAGEYARD_TASK_GETTING = 0,
-    STORAGEYARD_TASK_DELIVERING = 1,
-    STORAGEYARD_TASK_EMPTYING = 2,
-    STORAGEYARD_TASK_POLICE_STATION = 4,
-    //
-    STORAGEYARD_TASK_GETTING_MOAR = 9,
-};
-
-struct storage_worker_task {
-    e_storageyard_task result = STORAGEYARD_TASK_NONE;
-    building *space = nullptr;
-    int amount = 0;
-    e_resource resource = RESOURCE_NONE;
-    building *dest = nullptr;
-};
-
 class building_storage_yard : public building_storage {
 public:
     BUILDING_METAINFO(BUILDING_STORAGE_YARD, building_storage_yard, building_storage)
@@ -36,7 +18,6 @@ public:
     virtual void on_create(int orientation) override;
     virtual void on_post_load() override;
     virtual void on_place_update_tiles(int orientation, int variant) override;
-    virtual void spawn_figure() override;
 
     virtual bool draw_ornaments_and_animations_height(painter &ctx, vec2i point, tile2i tile, color mask) override;
 
@@ -59,10 +40,6 @@ public:
     int freespace(e_resource resource);
 
     int for_getting(e_resource resource, tile2i *dst);
-
-    static storage_worker_task deliver_food_to_gettingup_granary(building *warehouse);
-
-    storage_worker_task determine_worker_task();
 
 private:
     bool is_accepting(e_resource resource);
