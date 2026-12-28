@@ -249,6 +249,10 @@ namespace og {
                 load_house(*house, og);
                 return true;
             }
+            if (b.dcast_storage_yard()) {
+                b.size = building_static_params::get(b.type).building_size;
+                return true;
+            }
             if (auto* granary = b.dcast<::building_granary>()) {
                 auto& d = granary->runtime_data();
                 for (int i = 0; i < RESOURCES_FOODS_MAX; ++i) {
