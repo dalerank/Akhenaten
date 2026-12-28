@@ -54,6 +54,39 @@ namespace og {
             OG_DEMAND_BEER = 3,
         };
 
+        struct og_input_row {
+            int og_input;
+            resource_type resource;
+        };
+
+        constexpr og_input_row og_inputs[] = {
+          {1, RESOURCE_FLAX},
+          {3, RESOURCE_STONE},
+          {4, RESOURCE_TIMBER},
+          {5, RESOURCE_CLAY},
+          {6, RESOURCE_LIMESTONE},
+          {7, RESOURCE_BRICKS},
+          {8, RESOURCE_WEAPONS},
+          {9, RESOURCE_BARLEY},
+          {10, RESOURCE_GEMS},
+          {11, RESOURCE_REEDS},
+          {12, RESOURCE_PAPYRUS},
+          {13, RESOURCE_STRAW},
+          {14, RESOURCE_CHARIOTS},
+          {15, RESOURCE_GOLD},
+          {16, RESOURCE_LINEN},
+          {17, RESOURCE_COPPER},
+          {18, RESOURCE_SANDSTONE},
+          {19, RESOURCE_BEER},
+          {20, RESOURCE_HENNA},
+          {21, RESOURCE_MEAT},
+          {22, RESOURCE_GAMEMEAT},
+          {23, RESOURCE_OIL},
+          {24, RESOURCE_POTTERY},
+          {25, RESOURCE_PAINT},
+          {26, RESOURCE_LAMPS},
+        };
+
         enum e_og_house_sick {
             OG_HOUSE_SICK_DISEASE = 1,
         };
@@ -115,6 +148,28 @@ namespace og {
             b.fire_risk_increase = params.fire_risk;
             b.collapse_risk_increase = params.damage_risk;
             b.max_workers = params.laborers;
+        }
+
+        resource_type input_resource(int og_input) {
+            for (const og_input_row& row : og_inputs) {
+                if (row.og_input == og_input) {
+                    return row.resource;
+                }
+            }
+            return RESOURCE_NONE;
+        }
+
+        resource_type stock_resource(const building& og) {
+            if (og.type == BUILDING_STORAGE_ROOM) {
+                return (resource_type)og.subtype;
+            }
+            return og.subtype ? input_resource(og.subtype) : (resource_type)og.output_resource;
+        }
+
+        void store_stock(::building& b, resource_type resource, int amount) {
+            if (resource != RESOURCE_NONE && amount > 0) {
+                b.store_resource((e_resource)resource, (int16_t)amount);
+            }
         }
 
         void load_house(::building_house& house, const building& og) {
@@ -237,7 +292,7 @@ namespace og {
                 mark_ferry_landing(b);
                 return true;
             }
-            return b.type == BUILDING_WATER_LIFT;
+            return b.type == BUILDING_WATER_LIFT || b.type == BUILDING_STORAGE_ROOM;
         }
 
     } // namespace
@@ -265,6 +320,8 @@ namespace og {
 
             ::building& b = *building_get(building_id(id));
             load_common(b, og, (int)id);
+            store_stock(b, stock_resource(og), og.loads_stored);
+            store_stock(b, input_resource(og.second_input_resource), og.second_input_stock);
             report.buildings++;
             if (!load_runtime(b, og) && og.state == BUILDING_STATE_VALID) {
                 unmapped[og.type]++;
