@@ -13,6 +13,7 @@
 #include "net/http_client.h"
 #include "platform/arguments.h"
 #include "platform/platform.h"
+#include "platform/program_path.h"
 
 #include <algorithm>
 #include <atomic>
@@ -31,7 +32,6 @@
 #include <unistd.h>
 #endif
 #if defined(GAME_PLATFORM_MACOSX)
-#include <mach-o/dyld.h>
 #include <sys/xattr.h>
 #endif
 
@@ -503,30 +503,6 @@ namespace {
         return true;
     }
 
-    fs::path running_program() {
-#if defined(GAME_PLATFORM_WIN)
-        wchar_t buffer[32768];
-        const DWORD length = GetModuleFileNameW(nullptr, buffer, (DWORD)(sizeof(buffer) / sizeof(buffer[0])));
-        if (length == 0 || length >= sizeof(buffer) / sizeof(buffer[0])) {
-            return {};
-        }
-        return fs::path(std::wstring(buffer, length));
-#elif defined(GAME_PLATFORM_LINUX)
-        std::error_code ec;
-        fs::path path = fs::read_symlink("/proc/self/exe", ec);
-        return ec ? fs::path() : path;
-#elif defined(GAME_PLATFORM_MACOSX)
-        char buffer[4096] = {0};
-        uint32_t size = sizeof(buffer);
-        if (_NSGetExecutablePath(buffer, &size) != 0) {
-            return {};
-        }
-        std::error_code ec;
-        fs::path path = fs::canonical(buffer, ec);
-        return ec ? fs::path(buffer) : path;
-#endif
-    }
-
     fs::path bundle_of(const fs::path& program) {
         const std::string text = program.generic_string();
         const size_t app = text.find(".app/Contents/MacOS/");
@@ -827,7 +803,7 @@ void app_updater_start(int argc, char** argv) {
     if (!updater::asset_for(updater::current_platform(), g_updater.asset)) {
         return;
     }
-    g_updater.program = running_program();
+    g_updater.program = platform_program_path();
     if (g_updater.program.empty()) {
         logs::warn("[updater] cannot find the running program");
         return;

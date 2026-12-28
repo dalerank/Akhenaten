@@ -139,16 +139,20 @@ namespace {
 das_script::das_script() = default;
 das_script::~das_script() = default;
 
-bool das_script::load(pcstr path, pcstr scripts_folder, bool persistent_heap) {
+bool das_script::load(pcstr path, pcstr scripts_folder, uint32_t load_flags) {
     das::TextWriter tout;
     das::CodeOfPolicies policies;
     policies.no_global_variables = true;
     policies.no_global_heap = true;
-    policies.persistent_heap = persistent_heap;
+    policies.persistent_heap = (load_flags & LOAD_PERSISTENT_HEAP) != 0;
 
     auto t0 = das_clock::now();
     files = das::make_smart<das_file_access>(scripts_folder);
+    if (load_flags & LOAD_CACHED) {
+        cache.open(path);
+    }
     program = das::compileDaScript(path, files, tout, group, policies);
+    cache.close();
     const double compile_ms = ms_since(t0);
     if (program->failed()) {
         logs::error("[das] compile failed: %s", path);
@@ -163,7 +167,8 @@ bool das_script::load(pcstr path, pcstr scripts_folder, bool persistent_heap) {
         log_compile_output(tout);
         return false;
     }
-    logs::info("[das] compiled %s in %.1f ms, simulated in %.1f ms", path, compile_ms, ms_since(t0));
+    logs::info("[das] compiled %s in %.1f ms, simulated in %.1f ms (%s)", path, compile_ms, ms_since(t0),
+      cache.summary().c_str());
     return true;
 }
 

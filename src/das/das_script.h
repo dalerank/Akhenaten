@@ -3,6 +3,7 @@
 #include "daScript/daScript.h"
 
 #include "core/xstring.h"
+#include "das/das_program_cache.h"
 
 #include <chrono>
 #include <memory>
@@ -17,7 +18,12 @@ public:
     das_script();
     ~das_script();
 
-    bool load(pcstr path, pcstr scripts_folder, bool persistent_heap = false);
+    enum e_load_flags : uint32_t {
+        LOAD_PERSISTENT_HEAP = 1 << 0,
+        LOAD_CACHED = 1 << 1,
+    };
+
+    bool load(pcstr path, pcstr scripts_folder, uint32_t load_flags = 0);
     const std::string& load_error() const { return error; }
     das::Context& context() { return *ctx; }
     das::SimFunction* sim_function(const das::Function& fn);
@@ -48,6 +54,7 @@ private:
 
     das::ModuleGroup group;
     das::smart_ptr<das::FileAccess> files;
+    das_program_cache cache;
     das::ProgramPtr program;
     std::unique_ptr<das::Context> ctx;
     std::string error;

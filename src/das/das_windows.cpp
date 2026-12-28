@@ -207,7 +207,8 @@ das_windows_t& das_windows() {
 
 bool das_windows_t::load(pcstr scripts_folder) {
     program = new das_windows_program();
-    if (!program->script.load(windows_main_file, scripts_folder, true)) {
+    if (!program->script.load(windows_main_file, scripts_folder,
+          das_script::LOAD_PERSISTENT_HEAP | das_script::LOAD_CACHED)) {
         error = program->script.load_error();
         delete program;
         program = nullptr;

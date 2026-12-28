@@ -387,6 +387,7 @@ game_feature gameplay_change_fort_rotation{ "gameplay_change_fort_rotation", "#T
         <li><strong>A new C++ field must be listed.</strong> Adding a member to <code>static_params</code> without adding it to <code>ANK_CONFIG_STRUCT</code> leaves it zero.</li>
         <li><strong>The object name must match the class name.</strong> Renaming the class without renaming the script object stops the game at startup with <code>Failed to load building static params</code>.</li>
         <li><strong>Script edits need a rebuild</strong> unless the game runs with <code>--mixed</code>. Integral tests in <code>tests/*.js</code> are the exception: they load from disk.</li>
+        <li><strong>The first start of a build is slower.</strong> The game compiles the das scripts and keeps the result in <code>das_cache</code> in the user folder; later starts read it from there. A new build, a changed script or a damaged file makes the game compile again, and the folder can be deleted at any time.</li>
         <li><strong>A broken handler name fails silently.</strong> A typo in <code>[es=(object, event)]</code> registers a handler nobody calls.</li>
       </ul>
     </div>

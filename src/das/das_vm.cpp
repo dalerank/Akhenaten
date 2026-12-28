@@ -70,7 +70,7 @@ struct das_game_t {
     bool load(pcstr scripts_folder) {
         folder = scripts_folder ? scripts_folder : "";
         script = std::make_unique<das_script>();
-        if (!script->load(game_main_file, scripts_folder)) {
+        if (!script->load(game_main_file, scripts_folder, das_script::LOAD_CACHED)) {
             error = script->load_error();
             return false;
         }
@@ -449,9 +449,10 @@ std::unique_ptr<das_script> das_vm_t::open_file(pcstr file, bool persistent_heap
     if (!game) {
         return nullptr;
     }
+    const uint32_t load_flags = persistent_heap ? das_script::LOAD_PERSISTENT_HEAP : 0;
     const std::string path = std::string(game_scripts_root) + file + ".das";
     auto script = std::make_unique<das_script>();
-    if (script->load(path.c_str(), game->folder.c_str(), persistent_heap)) {
+    if (script->load(path.c_str(), game->folder.c_str(), load_flags)) {
         return script;
     }
     if (game->folder.empty()) {
@@ -460,7 +461,7 @@ std::unique_ptr<das_script> das_vm_t::open_file(pcstr file, bool persistent_heap
     logs::error("[das] %s in %s is not used because of the error above, loading the built-in one", path.c_str(),
       game->folder.c_str());
     script = std::make_unique<das_script>();
-    if (!script->load(path.c_str(), nullptr, persistent_heap)) {
+    if (!script->load(path.c_str(), nullptr, load_flags)) {
         return nullptr;
     }
     return script;
