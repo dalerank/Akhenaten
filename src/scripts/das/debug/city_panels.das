@@ -62,8 +62,6 @@ function sentiment_panel() {
     edit_row("low_mood_cause:", mood.low_mood_cause)
     edit_row("protesters:", mood.protesters)
     edit_row("criminals:", mood.criminals)
-    edit_row("can_create_mugger:", mood.can_create_mugger)
-    edit_row("can_create_protestor:", mood.can_create_protestor)
     edit_row("last_mugger_message:", mood.last_mugger_message)
     edit_row("contribution_taxes:", mood.contribution_taxes)
     edit_row("contribution_wages:", mood.contribution_wages)

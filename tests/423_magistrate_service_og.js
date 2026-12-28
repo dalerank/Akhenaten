@@ -1,9 +1,10 @@
 // Magistrate OG service and walk (service.c:661, walkers.c law_walker_action with is_constable 0): crime within 2
-// tiles drops by the courthouse reduction (500), inhabited houses within 2 tiles get courthouse access 96 (empty
+// tiles drops by the courthouse reduction (500) but not below the base of the house level, inhabited houses within 2 tiles get courthouse access 96 (empty
 // ones and other buildings do not), min_max_seen is the highest crime seen and no houses count. The walker goes
 // created -> roaming 640 -> returning to a road near home -> entering -> gone.
 
 var __test423_ok = false
+var TEST423_CRUDE_HUT_CRIME_BASE = [1, 22, 25, 35, 35]
 
 function test423_fail(msg) {
     __log_info_native('[test:423] FAIL: ' + msg)
@@ -49,9 +50,10 @@ function test423_service(bid) {
     }
     __test_house_set_population(near_id, 10)
     __test_house_set_population(far_id, 10)
-    city.get_house(near_id).criminal_active = 60
-    city.get_house(empty_id).criminal_active = 70
-    city.get_house(far_id).criminal_active = 40
+    var base = TEST423_CRUDE_HUT_CRIME_BASE[__game_difficulty()]
+    city.get_house(near_id).crime_risk = 160
+    city.get_house(empty_id).crime_risk = 170
+    city.get_house(far_id).crime_risk = 40
     city.get_house(near_id).magistrate = 0
     city.get_house(empty_id).magistrate = 0
     city.get_house(far_id).magistrate = 0
@@ -61,16 +63,16 @@ function test423_service(bid) {
         test423_fail('OG magistrate counts no houses, got ' + houses)
         return false
     }
-    if (city.get_house(near_id).criminal_active != 0 || city.get_house(empty_id).criminal_active != 0) {
-        test423_fail('crime within 2 tiles must drop by 500 to 0')
+    if (city.get_house(near_id).crime_risk != base || city.get_house(empty_id).crime_risk != base) {
+        test423_fail('crime within 2 tiles must drop by 500 to the house base ' + base)
         return false
     }
-    if (city.get_house(far_id).criminal_active != 40) {
-        test423_fail('crime 4 tiles away must stay 40, got ' + city.get_house(far_id).criminal_active)
+    if (city.get_house(far_id).crime_risk != 40) {
+        test423_fail('crime 4 tiles away must stay 40, got ' + city.get_house(far_id).crime_risk)
         return false
     }
-    if (city.get_figure(fid).min_max_seen != 70) {
-        test423_fail('min_max_seen must be the highest crime seen (70), got ' + city.get_figure(fid).min_max_seen)
+    if (city.get_figure(fid).min_max_seen != 170) {
+        test423_fail('min_max_seen must be the highest crime seen (170), got ' + city.get_figure(fid).min_max_seen)
         return false
     }
     if (city.get_house(near_id).magistrate != 96) {
@@ -86,7 +88,7 @@ function test423_service(bid) {
         return false
     }
     __test_figure_provide_service(fid)
-    if (city.get_figure(fid).min_max_seen != 0) {
+    if (city.get_figure(fid).min_max_seen != base) {
         test423_fail('min_max_seen is set each pass (OG), got ' + city.get_figure(fid).min_max_seen)
         return false
     }

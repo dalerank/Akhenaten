@@ -113,6 +113,7 @@ require city/industry_management
 require city/player_orders
 require city/problem_rules
 require city/health_rules
+require city/crime_rules
 require city/population_rules
 require city/migration_rules
 require city/god_rules

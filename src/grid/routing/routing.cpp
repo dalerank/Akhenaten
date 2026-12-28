@@ -447,6 +447,14 @@ int routing_t::citizen_find_first_of_any(tile2i src, const int* offsets, int cou
     });
 }
 
+int routing_t::citizen_find_first_of_road(tile2i src, const int* offsets, int count, bool allow_ferry) {
+    return find_first_of(src, offsets, count, [allow_ferry](int grid_offset) {
+        const int land = grids().get(e_grid_id::routing_land_citizen).get(grid_offset);
+        return land >= CITIZEN_0_ROAD && land < CITIZEN_2_PASSABLE_TERRAIN
+               && (allow_ferry || !map_terrain_is(grid_offset, TERRAIN_FERRY_ROUTE));
+    });
+}
+
 bool routing_t::citizen_land_enterable(int grid_offset, bool allow_ferry) {
     const bool ferry_route = map_terrain_is(grid_offset, TERRAIN_FERRY_ROUTE);
     if (ferry_route && !allow_ferry) {

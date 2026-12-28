@@ -185,7 +185,8 @@ struct HouseOrdinaryCottage : HouseCottage {
             <tr><td><code>damage_risk</code></td><td><code>int[5]</code></td><td>Monthly probability of structural damage.</td></tr>
             <tr><td><code>disease_risk</code></td><td><code>int[5]</code></td><td>Monthly probability of a disease outbreak.</td></tr>
             <tr><td><code>malaria_risk</code></td><td><code>int[5]</code></td><td>Monthly probability of malaria — higher near floodplains.</td></tr>
-            <tr><td><code>crime_risk</code></td><td><code>int[5]</code></td><td>Monthly probability of criminal activity spawning.</td></tr>
+            <tr><td><code>crime_risk</code></td><td><code>int[5]</code></td><td>Added to the crime risk of the house every 8 days (0–1000 scale). A city under 300 people sets the risk to 0 instead.</td></tr>
+            <tr><td><code>crime_risk_base</code></td><td><code>int[5]</code></td><td>Crime risk of a new house and the floor that constables, magistrates and priests cannot go below.</td></tr>
             <tr><td><code>food_consumption_percentage</code></td><td><code>int[5]</code></td><td>Remake food model only (<code>gameplay_change_food_consumption_remake</code>): % of the population eaten, twice a month. The default OG model eats 25% of the population once a month (20% with a Bast complex or an Osiris complex with its altar).</td></tr>
             <tr><td><code>food_storage_multiplier</code></td><td><code>int[5]</code></td><td>How many months of food stock the house holds.</td></tr>
             <tr><td><code>devolve_delay</code></td><td><code>int[5]</code></td><td>Months of consecutive failed requirements before devolution applies.</td></tr>

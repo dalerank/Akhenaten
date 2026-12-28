@@ -155,6 +155,7 @@ namespace og {
             d.devolve_delay = h.devolve_delay;
             d.tax_bonus = h.tax_bonus;
             d.house_happiness = og.sentiment.house;
+            d.crime_risk = (uint16_t)std::clamp<int32_t>(og.crime_risk, 0, UINT16_MAX);
             d.is_merged = og.house_is_merged;
             d.hsize = og.house_size;
             d.population = og.house_population;

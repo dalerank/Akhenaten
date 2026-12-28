@@ -1542,12 +1542,9 @@ void event_manager_t::process_event(int id, bool via_event_trigger, int chain_ac
         messages::popup("message_plague_of_locusts", 0, 0);
         break;
 
-    case EVENT_TYPE_CRIME_WAVE: {
-        // TR4a: popup 491 + spawn 2 tomb robbers (TEMP).
-        const int n = event.amount.value > 0 ? event.amount.value : 2;
-        das_vm().script_call("send_tomb_robbers", {bvariant((int32_t)n)});
+    case EVENT_TYPE_CRIME_WAVE:
+        das_vm().script_call("start_crime_wave", {bvariant((int32_t)event.amount.value)});
         break;
-    }
     case EVENT_TYPE_FROGS:
         das_vm().script_call("start_frog_plague", {bvariant((int32_t)event.amount.value)});
         messages::popup("message_plague_of_frogs", 0, 0);

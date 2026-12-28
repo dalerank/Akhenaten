@@ -128,8 +128,7 @@ int city_overlay_criminal::get_column_height(const building* b) const {
     }
 
     if (house->house_population() > 0) {
-        int crime = house->runtime_data().criminal_active;
-        return crime / 10;
+        return house->runtime_data().crime_risk / 100;
     }
     return COLUMN_TYPE_NONE;
 }

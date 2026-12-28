@@ -21,13 +21,11 @@ enum PalaceRobberAction {
 }
 
 struct Config {
-    crime_to_steal : int = 60
     start_ticks : int = 10
     road_radius : int = 2
     look_ticks : int = 40
     random_wait_ticks : int = 10
     speed_factor : int = 2
-    search_distance : int = 10000
     flee_ticks : int = 10
     cart_theft : int = 100
     days_between_popups : int = 90
@@ -80,7 +78,14 @@ function treasury_warning(b : Building) : string {
     return ""
 }
 
+function is_robber_remake() : bool {
+    return game_feature("gameplay_change_robber_remake")
+}
+
 function robbery_message(key : string; amount : int; place : Tile) {
+    if (!is_robber_remake()) {
+        return
+    }
     let popup = int(city_sentiment().last_mugger_message) <= 0
     if (popup) {
         city_sentiment().last_mugger_message = int16(settings.days_between_popups)
@@ -129,11 +134,19 @@ function find_unguarded_mansion() : Building? {
     return null
 }
 
-[script_call]
+function has_robbers() : bool {
+    for (id in range(1, MAX_FIGURES)) {
+        let robber = figure_at(id)
+        if (robber != null && robber.figure_type == FigureType.robber) {
+            return true
+        }
+    }
+    return false
+}
+
 function rob_mansion_from_afar() {
     let crime_chance = 100 - int(city_sentiment().value)
-    if (!game_feature("gameplay_change_robber_remake") || int(city_sentiment().criminals) <= 0
-        || crime_chance < mansion_thief.min_crime_chance) {
+    if (crime_chance < mansion_thief.min_crime_chance || !has_robbers()) {
         return
     }
     if (random_byte() % 100 > crime_chance / mansion_thief.chance_divider || kingdom().personal_savings <= 0) {
@@ -150,23 +163,32 @@ function rob_mansion_from_afar() {
     robbery_message("thief_stole_savings", amount, mansion.tile)
 }
 
-[script_call]
-function create_robber(house_id : int) {
-    city_sentiment().criminals++
-    var house & = unsafe(get_building(house_id))
-    if (!house.is_house || house.criminal_active <= settings.crime_to_steal || !city_sentiment().can_create_mugger) {
+function has_criminal_out(var house : Building) : bool {
+    var f = house.slot_figure(BuildingSlot.service)
+    if (f == null || f.home.id != house.id) {
+        return false
+    }
+    return f.figure_type == FigureType.robber || f.figure_type == FigureType.tomb_rober
+}
+
+function create_criminal(var house : Building; tomb_robber : bool) {
+    if (has_criminal_out(house)) {
         return
     }
-    house.criminal_active -= settings.crime_to_steal
     let road = house.closest_road(settings.road_radius)
     if (!road.valid) {
         return
     }
-    let robs_tombs = !game_feature("gameplay_change_tomb_robber_remake") && tombs_attract_robbers()
+    let robs_tombs = tomb_robber && !game_feature("gameplay_change_tomb_robber_remake")
     var f = figure_create(robs_tombs ? FigureType.tomb_rober : FigureType.robber, road, DIR_BOTTOM_LEFT)
+    if (!f.alive) {
+        return
+    }
+    f.set_home(house)
+    house.fill_slot(BuildingSlot.service, *f)
     f.wait_ticks = int16(settings.start_ticks + (int(house.map_random_7bit) & 0xf))
-    record_criminal()
-    if (!robs_tombs && game_feature("gameplay_change_robber_remake")) {
+    city_sentiment().criminals++
+    if (!robs_tombs && is_robber_remake()) {
         f.advance_action(int(PalaceRobberAction.created))
         rob_treasury_from_afar(f.tile)
     } else {
@@ -213,24 +235,21 @@ struct RobberWalker : MalcontentWalker {
     function find_rich_building() : int {
         let has_savings = kingdom().personal_savings > 0
         let has_treasury = city_finance_treasury() > 0
-        var found = 0
         if (!has_savings && !has_treasury) {
-            return found
+            return 0
         }
-        var closest = settings.search_distance
+        var targets : array<int>
+        var doors : array<int>
         each_building($(var b : Building) {
             let pays = is_mansion(b) ? has_savings : (has_treasury && int(b.tax_income_or_storage) > 0
                 && !empty(treasury_warning(b)))
             if (pays) {
-                let road = b.road_access.valid ? b.road_access : b.tile
-                let distance = f.tile.distance_to(road)
-                if (distance < closest) {
-                    closest = distance
-                    found = int(b.id)
-                }
+                targets.push(int(b.id))
+                doors.push((b.road_access.valid ? b.road_access : b.tile).grid_offset)
             }
         })
-        return found
+        let closest = f.first_reachable(doors)
+        return closest >= 0 ? targets[closest] : 0
     }
 
     function look_for_money() {
@@ -266,12 +285,11 @@ struct RobberWalker : MalcontentWalker {
 
     function rob_treasury(var b : Building) {
         let warning = treasury_warning(b)
-        let stored = int(b.tax_income_or_storage)
-        let amount = stored * robber_steal_percent() / 100
+        let amount = int(b.tax_income_or_storage) * robber_steal_percent() / 100
         if (empty(warning) || amount <= 0) {
             return
         }
-        b.tax_income_or_storage = int16(stored >= amount ? stored - amount : 0)
+        share_treasury()
         steal_from_treasury(amount)
         send_city_warning(warning)
         robbery_message("message_tutorial_crime", amount, f.tile)
@@ -335,6 +353,7 @@ struct RobberWalker : MalcontentWalker {
     }
 
     function visit_palace() {
+        f.terrain_usage = uint8(TerrainUsage.any)
         let state = int(f.action_state)
         if (state == int(PalaceRobberAction.created)) {
             f.wait_ticks = int16(0)
@@ -364,6 +383,7 @@ struct RobberWalker : MalcontentWalker {
     }
 
     function rob_rich_building() {
+        f.terrain_usage = uint8(TerrainUsage.roads)
         let state = int(f.action_state)
         if (state == ACTION_CORPSE) {
             return
@@ -381,7 +401,7 @@ struct RobberWalker : MalcontentWalker {
     }
 
     function action() {
-        if (game_feature("gameplay_change_robber_remake")) {
+        if (is_robber_remake()) {
             self.visit_palace()
         } else {
             self.rob_rich_building()

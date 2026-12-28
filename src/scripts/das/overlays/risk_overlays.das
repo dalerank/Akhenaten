@@ -131,10 +131,10 @@ struct CriminalOverlay : OverlayBase {
     function building_tooltip() {
         let house = o.house
         if (house != null && house.population > 0) {
-            let value = house.criminal_active
-            o.tooltip = (value >= 80 ? "#criminal_level_worst" : value >= 60 ? "#criminal_level_high"
-                : value >= 40 ? "#criminal_level_secure" : value >= 30 ? "#crime_level_high"
-                : value >= 20 ? "#crime_level_normal" : "#crime_level_low")
+            let value = house.crime_risk
+            o.tooltip = (value >= 500 ? "#criminal_level_worst" : value >= 301 ? "#criminal_level_high"
+                : value >= 201 ? "#criminal_level_secure" : value >= 101 ? "#crime_level_high"
+                : value >= 1 ? "#crime_level_normal" : "#crime_level_low")
         }
     }
 }

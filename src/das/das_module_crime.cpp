@@ -9,7 +9,6 @@
 #include "city/city_message.h"
 #include "city/city_warnings.h"
 #include "city/map.h"
-#include "city/ratings.h"
 #include "das/das_types.h"
 #include "empire/trade_prices.h"
 #include "figure/figure.h"
@@ -17,6 +16,7 @@
 #include "game/difficulty.h"
 #include "game/game_events.h"
 #include "game/simulation_time.h"
+#include "grid/routing/routing.h"
 #include "scenario/scenario.h"
 
 namespace {
@@ -43,15 +43,29 @@ namespace {
             }
         }
 
-        static int32_t building_criminal_active(building& b) {
+        static int32_t building_crime_risk(building& b) {
             const auto* house = b.dcast_house();
-            return house ? house->runtime_data().criminal_active : 0;
+            return house ? house->runtime_data().crime_risk : 0;
         }
 
-        static void building_set_criminal_active(building& b, int32_t value) {
+        static void building_set_crime_risk(building& b, int32_t value) {
             if (auto* house = b.dcast_house()) {
-                house->runtime_data().criminal_active = (uint8_t)value;
+                house->runtime_data().crime_risk = (uint16_t)value;
             }
+        }
+
+        static int32_t absolute_day() { return simtime().absolute_day(true); }
+
+        static int32_t first_reachable(const figure& f, const das::TArray<int32_t>& offsets) {
+            const int* tiles = (const int*)offsets.data;
+            const int count = (int)offsets.size;
+            const bool on_roads
+              = f.terrain_usage == TERRAIN_USAGE_ROADS || f.terrain_usage == TERRAIN_USAGE_PREFER_ROADS;
+            int found = on_roads ? routing().citizen_find_first_of_road(f.tile, tiles, count, f.can_cross_ferry()) : 0;
+            if (!found && f.terrain_usage != TERRAIN_USAGE_ROADS) {
+                found = routing().citizen_find_first_of_land(f.tile, tiles, count, f.can_cross_ferry());
+            }
+            return found - 1;
         }
 
         static int32_t building_hsize(const building& b) {
@@ -78,10 +92,10 @@ namespace {
 
         static int32_t robber_steal_percent() { return difficulty().robber_steal_pct(); }
         static int32_t taxes_this_year() { return city_finance().this_year.income.taxes; }
+        static void share_treasury() { city_finance().distribute_treasury(); }
         static void steal_from_treasury(int32_t amount) { city_finance().process_stolen(amount); }
         static void record_stolen(int32_t amount) { city_finance().record_stolen(amount); }
         static void count_crime() { city_finance().crimes_this_month++; }
-        static void record_criminal() { city_ratings().monument_record_criminal(); }
         static void raise_alarm(int32_t ticks) { city_figures().security_breach_duration = ticks; }
         static tile2i city_exit_point() { return city_map().exit_point; }
 
@@ -160,12 +174,14 @@ void das_bind_crime(das::Module& module, das::ModuleLibrary& lib) {
     addExtern<DAS_BIND_FUN(B::building_set_house_happiness)>(module, lib, ".`house_happiness`clone",
       SideEffects::modifyArgument, "B::building_set_house_happiness")
       ->args({"b", "value"});
-    addExtern<DAS_BIND_FUN(B::building_criminal_active)>(module, lib, ".`criminal_active", read,
-      "B::building_criminal_active")
+    addExtern<DAS_BIND_FUN(B::building_crime_risk)>(module, lib, ".`crime_risk", read, "B::building_crime_risk")
       ->args({"b"});
-    addExtern<DAS_BIND_FUN(B::building_set_criminal_active)>(module, lib, ".`criminal_active`clone",
-      SideEffects::modifyArgument, "B::building_set_criminal_active")
+    addExtern<DAS_BIND_FUN(B::building_set_crime_risk)>(module, lib, ".`crime_risk`clone", SideEffects::modifyArgument,
+      "B::building_set_crime_risk")
       ->args({"b", "value"});
+    addExtern<DAS_BIND_FUN(B::absolute_day)>(module, lib, "absolute_day", read, "B::absolute_day");
+    addExtern<DAS_BIND_FUN(B::first_reachable)>(module, lib, "first_reachable", change, "B::first_reachable")
+      ->args({"f", "offsets"});
     addExtern<DAS_BIND_FUN(B::building_hsize)>(module, lib, ".`hsize", read, "B::building_hsize")->args({"b"});
     addExtern<DAS_BIND_FUN(B::infect_house)>(module, lib, "infect_house", change, "B::infect_house")->args({"b"});
     addExtern<DAS_BIND_FUN(B::count_rioter)>(module, lib, "count_rioter", change, "B::count_rioter")->args({"f"});
@@ -175,11 +191,11 @@ void das_bind_crime(das::Module& module, das::ModuleLibrary& lib) {
     addExtern<DAS_BIND_FUN(B::robber_steal_percent)>(module, lib, "robber_steal_percent", read,
       "B::robber_steal_percent");
     addExtern<DAS_BIND_FUN(B::taxes_this_year)>(module, lib, "taxes_this_year", read, "B::taxes_this_year");
+    addExtern<DAS_BIND_FUN(B::share_treasury)>(module, lib, "share_treasury", act, "B::share_treasury");
     addExtern<DAS_BIND_FUN(B::steal_from_treasury)>(module, lib, "steal_from_treasury", act, "B::steal_from_treasury")
       ->args({"amount"});
     addExtern<DAS_BIND_FUN(B::record_stolen)>(module, lib, "record_stolen", act, "B::record_stolen")->args({"amount"});
     addExtern<DAS_BIND_FUN(B::count_crime)>(module, lib, "count_crime", act, "B::count_crime");
-    addExtern<DAS_BIND_FUN(B::record_criminal)>(module, lib, "record_criminal", act, "B::record_criminal");
     addExtern<DAS_BIND_FUN(B::raise_alarm)>(module, lib, "raise_alarm", act, "B::raise_alarm")->args({"ticks"});
     addExtern<DAS_BIND_FUN(B::city_exit_point), SimNode_ExtFuncCallAndCopyOrMove>(module, lib, "city_exit_point", read,
       "B::city_exit_point");

@@ -14,9 +14,7 @@ struct city_sentiment_t {
     int32_t low_mood_cause;
 
     int32_t protesters;
-    int32_t criminals; // muggers+rioters
-    bool can_create_mugger;
-    bool can_create_protestor;
+    int32_t criminals;
     short last_mugger_message;
     int32_t contribution_taxes;
     int32_t contribution_wages;
@@ -27,7 +25,6 @@ struct city_sentiment_t {
     int32_t contribution_religion_coverage;
     int32_t contribution_monuments;
 
-    void init();
     void update();
     void update_day();
     int calc_contribution_religion_coverage();

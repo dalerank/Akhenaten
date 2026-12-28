@@ -64,8 +64,6 @@ struct city_ratings_t {
     void update_prosperity_explanation();
     void calculate_max_prosperity();
     void monument_building_destroyed(e_building_type type);
-    void monument_record_criminal();
-    void monument_record_rioter();
     void reset();
 };
 

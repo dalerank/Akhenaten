@@ -1,24 +1,15 @@
 module tombs
 
-let mastabas = fixed_array(
-    BuildingType.mausoleum, BuildingType.mausoleum_0, BuildingType.mausoleum_1, BuildingType.mausoleum_2,
-    BuildingType.small_mastaba, BuildingType.medium_mastaba, BuildingType.large_mastaba
+let mausoleums = fixed_array(
+    BuildingType.mausoleum, BuildingType.mausoleum_0, BuildingType.mausoleum_1, BuildingType.mausoleum_2
 )
 
-let royal_tombs = fixed_array(
-    BuildingType.small_royal_tomb, BuildingType.medium_royal_tomb, BuildingType.large_royal_tomb,
-    BuildingType.grand_royal_tomb, BuildingType.medium_royal_burial_tomb, BuildingType.large_royal_burial_tomb,
-    BuildingType.grand_royal_burial_tomb
-)
-
-let pyramids = fixed_array(BuildingType.pyramid, BuildingType.pyramid_complex)
+function is_mausoleum(b : Building) : bool {
+    return has_value(mausoleums, b.building_type)
+}
 
 function as_resource(value : int) : Resource {
     return unsafe(reinterpret<Resource>(value))
-}
-
-function is_robbed_unfinished(b : Building) : bool {
-    return has_value(mastabas, b.building_type) || has_value(royal_tombs, b.building_type)
 }
 
 function total_burial_loads() : int {
@@ -45,7 +36,7 @@ function tombs_attract_robbers() : bool {
     }
     var found = false
     each_building($(var b : Building) {
-        if (!found && b.is_tomb && b.is_unfinished_monument && is_robbed_unfinished(b)) {
+        if (!found && b.is_tomb && b.monument_carried_over()) {
             found = true
         }
     })

@@ -29,6 +29,8 @@ struct Cult {
     cures_plague : bool
 }
 
+let crime_reduction = 50
+
 let cults = fixed_array(
     Cult(name = "osiris", god = God.god_osiris, temple = BuildingType.temple_osiris,
         temple_complex = BuildingType.temple_complex_osiris, coverage = HouseCoverage.temple_osiris,
@@ -100,6 +102,11 @@ struct PriestWalker : HomeWalker {
         }
     }
 
+    function keeps_order(god : God) : bool {
+        return (god == God.god_ra && temple_complex_has_altar(BuildingType.temple_complex_ra)
+            || god == God.god_seth && temple_complex_has_oracle(BuildingType.temple_complex_seth))
+    }
+
     function serve(cult : Cult) : int {
         let cures_plague = cult.cures_plague && f.home.main.temple_upgrade_built(false)
         let houses = f.each_building_near($(var b : Building) {
@@ -115,6 +122,9 @@ struct PriestWalker : HomeWalker {
         })
         if (cures_plague) {
             f.cure_plagued_nearby(1)
+        }
+        if (self.keeps_order(cult.god)) {
+            f.min_max_seen = uint8(f.reduce_crime(crime_reduction))
         }
         return houses
     }

@@ -222,7 +222,7 @@ void das_bind_overlays(das::Module& module, das::ModuleLibrary& lib) {
     add_house_value<&house_data::temple_bast>(module, lib, ".`temple_bast");
     add_house_value<&house_data::num_gods>(module, lib, ".`num_gods");
     add_house_value<&house_data::bazaar_access>(module, lib, ".`bazaar_access");
-    add_house_value<&house_data::criminal_active>(module, lib, ".`criminal_active");
+    add_house_value<&house_data::crime_risk>(module, lib, ".`crime_risk");
     add_house_value<&house_data::tax_coverage>(module, lib, ".`tax_coverage");
 
     add_building_value<&building::common_health>(module, lib, ".`common_health");

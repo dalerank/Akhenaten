@@ -12,7 +12,6 @@
 #include "building/building_storage_yard.h"
 #include "building/building_dock.h"
 #include "empire/empire.h"
-#include "city/city_crime.h"
 #include "city/city_migration.h"
 #include "city/city_health.h"
 #include "city/city_festival.h"
@@ -127,7 +126,6 @@ ANK_SCRIPT_EVENT(event_player_set_donation_amount, amount)
 ANK_SCRIPT_EVENT(event_player_donate_to_city, amount)
 ANK_SCRIPT_EVENT(event_report_bug_result, ok, url, error)
 ANK_SCRIPT_EVENT(event_draw_debug_properties, reserved)
-ANK_SCRIPT_EVENT(event_rioter_created, id)
 ANK_SCRIPT_EVENT(event_rotate_map, value)
 ANK_SCRIPT_EVENT(event_rotate_map_reset, value)
 ANK_SCRIPT_EVENT(event_rotate_building, value)

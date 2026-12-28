@@ -31,10 +31,9 @@ int figure_provide_crime_coverage(tile2i tile, int reduction) {
             return;
         }
 
-        // TODO: crime is the remake house criminal_active until the OG crime_risk lands (og-diff item 8).
         auto& housed = house->runtime_data();
-        crime_seen = std::max<int>(crime_seen, housed.criminal_active);
-        housed.criminal_active = (uint8_t)std::max(0, housed.criminal_active - reduction);
+        crime_seen = std::max<int>(crime_seen, housed.crime_risk);
+        housed.crime_risk = (uint16_t)std::max<int>(house->model().crime_risk_base, housed.crime_risk - reduction);
     });
     return crime_seen;
 }

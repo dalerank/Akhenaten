@@ -11,6 +11,8 @@ enum Action {
 
 struct Config {
     protest_ticks : int = 200
+    start_ticks : int = 10
+    road_radius : int = 2
     look_ticks : int = 40
     retry_wait_ticks : int = 32
     random_wait_ticks : int = 10
@@ -45,6 +47,22 @@ function scare(var noble : Figure) {
     noble.action_state = int16(int(NobleAction.returning))
     noble.route_remove()
     harass(*noble.home)
+}
+
+function create_protestor(var house : Building) : bool {
+    city_sentiment().protesters++
+    let road = house.closest_road(settings.road_radius)
+    if (!road.valid) {
+        return false
+    }
+    var f = figure_create(FigureType.protester, road, DIR_BOTTOM_LEFT)
+    if (!f.alive) {
+        return false
+    }
+    f.wait_ticks = int16(settings.start_ticks + (int(house.map_random_7bit) & 0xf))
+    f.advance_action(int(Action.waiting))
+    f.set_flag(FIGURE_FLAG_CRIMINAL, true)
+    return true
 }
 
 struct NobleHunt {

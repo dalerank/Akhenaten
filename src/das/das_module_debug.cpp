@@ -224,8 +224,6 @@ namespace das {
             DAS_DEBUG_FIELD(low_mood_cause);
             DAS_DEBUG_FIELD(protesters);
             DAS_DEBUG_FIELD(criminals);
-            DAS_DEBUG_FIELD(can_create_mugger);
-            DAS_DEBUG_FIELD(can_create_protestor);
             DAS_DEBUG_FIELD(last_mugger_message);
             DAS_DEBUG_FIELD(contribution_taxes);
             DAS_DEBUG_FIELD(contribution_wages);

@@ -89,10 +89,10 @@ void crime_t::update_houses() {
         }
 
         auto& housed = house->runtime_data();
-        int criminal_active = housed.criminal_active;
+        int crime_risk = housed.crime_risk;
 
-        if (criminal_active > 0) {
-            int crime_value = criminal_active / 10; // 0-10
+        if (crime_risk > 0) {
+            int crime_value = crime_risk / 100;
             int range = 2;
             add_to_terrain(house->tile(), house->size(), crime_value, 1, -1, range);
         }

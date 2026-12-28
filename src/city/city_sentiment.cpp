@@ -231,16 +231,11 @@ int city_sentiment_t::calc_contribution_monuments() {
 }
 
 void city_sentiment_t::update_day() {
-    last_mugger_message = std::max<short>(0, last_mugger_message--);
+    last_mugger_message = std::max<short>(0, last_mugger_message - 1);
 
     if (simtime().day % 8 == 0) {
         update();
     }
-}
-
-void city_sentiment_t::init() {
-    can_create_mugger = (scenario().campaign_scenario_id > 0);
-    can_create_protestor = (scenario().campaign_scenario_id > 1);
 }
 
 void city_sentiment_t::update() {
@@ -416,7 +411,6 @@ public:
     const char* name() const override { return "sentiment"; }
     void on_reset() override {
         city_sentiment().reset();
-        city_sentiment().init();
     }
     void push_save_sections() override {
         g_chunk_io.push_chunk<city_sentiment_chunk>(city_sentiment_chunk::size, false);

@@ -107,15 +107,6 @@ void city_ratings_t::monument_building_destroyed(e_building_type type) {
     monument_destroyed_buildings = std::min(monument_destroyed_buildings, 12);
 }
 
-void city_ratings_t::monument_record_criminal() {
-    monument_num_criminals++;
-}
-
-void city_ratings_t::monument_record_rioter() {
-    monument_num_rioters++;
-    monument_riot_cause = city_sentiment().low_mood_cause;
-}
-
 culture_rating_t city_ratings_t::culture_rating_now() const {
     const auto& records = culture_rating.records;
     int lowest_points = 100;

@@ -188,9 +188,9 @@ struct ConstableWalker : LawWalker {
         var keys : array<string>
         let crime = int(f.min_max_seen)
         let sentiment = city().sentiment
-        if (crime < 10) {
+        if (crime < 100) {
             keys.push("policeman_very_low_crime_level")
-        } elif (crime < 30) {
+        } elif (crime < 200) {
             keys.push("policeman_low_crime_level")
         } else {
             keys.push("policeman_usual_crime_level")

@@ -1,9 +1,10 @@
 // Constable OG service and walk (service.c:657, walkers.c law_walker_action): crime coverage lowers the crime of
-// houses within 2 tiles by the police reduction (100) and min_max_seen keeps the highest crime seen; no houses
+// houses within 2 tiles by the police reduction (100), not below the base of the house level, and min_max_seen keeps the highest crime seen; no houses
 // count to the station. The walker goes created -> roaming 640 -> returning to a road near home -> entering ->
 // gone. Killed, it shows the death animation and disappears; the station then sends a new one.
 
 var __test415_ok = false
+var TEST415_CRUDE_HUT_CRIME_BASE = [1, 22, 25, 35, 35]
 
 function test415_fail(msg) {
     __log_info_native('[test:415] FAIL: ' + msg)
@@ -46,29 +47,35 @@ function test415_service(bid) {
     }
     __test_house_set_population(near_id, 10)
     __test_house_set_population(far_id, 10)
-    city.get_house(near_id).criminal_active = 60
-    city.get_house(far_id).criminal_active = 40
+    var base = TEST415_CRUDE_HUT_CRIME_BASE[__game_difficulty()]
+    city.get_house(near_id).crime_risk = 240
+    city.get_house(far_id).crime_risk = 40
 
     var houses = __test_figure_provide_service(fid)
     if (houses != 0) {
         test415_fail('OG constable counts no houses, got ' + houses)
         return false
     }
-    if (city.get_house(near_id).criminal_active != 0) {
-        test415_fail('crime near the constable must drop by 100 to 0, got ' + city.get_house(near_id).criminal_active)
+    if (city.get_house(near_id).crime_risk != 140) {
+        test415_fail('crime near the constable must drop by 100 to 140, got ' + city.get_house(near_id).crime_risk)
         return false
     }
-    if (city.get_house(far_id).criminal_active != 40) {
-        test415_fail('crime 4 tiles away must stay 40, got ' + city.get_house(far_id).criminal_active)
+    if (city.get_house(far_id).crime_risk != 40) {
+        test415_fail('crime 4 tiles away must stay 40, got ' + city.get_house(far_id).crime_risk)
         return false
     }
-    if (city.get_figure(fid).min_max_seen != 60) {
-        test415_fail('min_max_seen must be the highest crime seen (60), got ' + city.get_figure(fid).min_max_seen)
+    if (city.get_figure(fid).min_max_seen != 240) {
+        test415_fail('min_max_seen must be the highest crime seen (240), got ' + city.get_figure(fid).min_max_seen)
         return false
     }
     __test_figure_provide_service(fid)
-    if (city.get_figure(fid).min_max_seen != 0) {
+    if (city.get_figure(fid).min_max_seen != 140) {
         test415_fail('min_max_seen is set each pass (OG), got ' + city.get_figure(fid).min_max_seen)
+        return false
+    }
+    __test_figure_provide_service(fid)
+    if (city.get_house(near_id).crime_risk != base) {
+        test415_fail('crime must not drop below the house base ' + base + ', got ' + city.get_house(near_id).crime_risk)
         return false
     }
     __log_marker('test415_coverage')

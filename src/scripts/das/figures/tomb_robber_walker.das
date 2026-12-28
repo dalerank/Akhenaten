@@ -68,16 +68,7 @@ function take_closer(var target : Target; b : Building; distance : int; threat :
 }
 
 function is_robbed(tomb : Building; provisions : bool) : bool {
-    if (!tomb.is_tomb) {
-        return false
-    }
-    if (has_value(pyramids, tomb.building_type)) {
-        return provisions
-    }
-    if (is_robbed_unfinished(tomb)) {
-        return tomb.is_unfinished_monument || provisions
-    }
-    return provisions && !tomb.is_unfinished_monument
+    return tomb.is_tomb && (provisions || tomb.monument_carried_over())
 }
 
 function closest_tomb(origin : Tile) : Target {
@@ -85,7 +76,7 @@ function closest_tomb(origin : Tile) : Target {
     var target = Target()
     each_building($(var b : Building) {
         if (is_robbed(b, provisions)) {
-            take_closer(target, b, origin.distance_to(b.tile), b.is_unfinished_monument)
+            take_closer(target, b, origin.distance_to(b.tile), b.monument_carried_over())
         }
     })
     return target
@@ -140,7 +131,6 @@ function create_tomb_robber(place : Tile) : int {
     f.advance_action(is_raid() ? int(RaidAction.created) : int(Action.waiting))
     f.wait_ticks = int16(settings.start_ticks + (random_byte() & settings.random_start_mask))
     city_sentiment().criminals++
-    record_criminal()
     raise_alarm(settings.alarm_ticks)
     return int(f.id)
 }
@@ -222,8 +212,8 @@ function raid_tomb(var d : TombRobberData; var tomb : Building) : bool {
 
 function rob_tomb(var d : TombRobberData; var tomb : Building) : bool {
     let penalty = tomb_robbery_penalty()
-    if (tomb.is_unfinished_monument) {
-        lose_reputation(d, penalty, "#tomb_robbers_plundered")
+    if (tomb.monument_carried_over()) {
+        lose_reputation(d, penalty, is_mausoleum(tomb) ? "#mausoleum_plundered" : "#tomb_robbers_plundered")
     } else {
         steal_dearest_load(tomb)
         lose_reputation(d, penalty / 2, "#tomb_robbers_stole_provisions")
@@ -380,8 +370,22 @@ struct TombRobberWalker : MalcontentWalker {
         }
     }
 
+    function closest_reachable_tomb() : Target {
+        let provisions = tombs_have_provisions()
+        var targets : array<Target>
+        var doors : array<int>
+        each_building($(var b : Building) {
+            if (is_robbed(b, provisions)) {
+                targets.push(Target(building_id = int(b.id), threat = b.monument_carried_over()))
+                doors.push(tomb_entrance(b).grid_offset)
+            }
+        })
+        let closest = f.first_reachable(doors)
+        return closest >= 0 ? targets[closest] : Target()
+    }
+
     function look_for_tomb() {
-        let target = closest_tomb(f.tile)
+        let target = self.closest_reachable_tomb()
         if (target.building_id == 0) {
             f.poof()
             return

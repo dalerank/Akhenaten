@@ -58,6 +58,7 @@ public:
     resource_tile citizen_found_timber(tile2i src);
     // OG map_routing_citizen_find_first_of_any: 1-based index of the first offset a citizen reaches, 0 if none.
     int citizen_find_first_of_any(tile2i src, const int* offsets, int count);
+    int citizen_find_first_of_road(tile2i src, const int* offsets, int count, bool allow_ferry);
     int citizen_find_first_of_land(tile2i src, const int* offsets, int count, bool allow_ferry);
     static bool citizen_land_enterable(int grid_offset, bool allow_ferry);
 

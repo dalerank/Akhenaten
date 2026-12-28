@@ -73,6 +73,7 @@ public:
         uint16_t inventory[8];
         uint16_t highest_population;
         uint16_t unreachable_ticks;
+        uint16_t crime_risk;
         uint32_t last_update_day;
         int32_t tax_income;
         building_id tax_collector_id;
@@ -111,7 +112,6 @@ public:
         uint8_t fancy_bazaar_access;
         uint8_t water_supply;
         uint8_t house_happiness;
-        uint8_t criminal_active;
         uint8_t tax_coverage;
         uint8_t tax_bonus;
         uint8_t days_without_food;
@@ -205,7 +205,7 @@ ANK_CONFIG_STRUCT(building_house::house_params_t, model, can_merge, variants, va
 ANK_CONFIG_PROPERTY(building_house::runtime_data_t, population, tax_coverage, tax_bonus, house_happiness, entertainment,
   water_supply, bazaar_access, education, school, library, academy, magistrate, num_gods, shrine_access, dentist,
   apothecary, health, mortuary, physician, booth_juggler, bandstand_juggler, bandstand_musician, pavillion_musician,
-  pavillion_dancer, senet_player, zookeeper, criminal_active, no_space_to_expand, fancy_bazaar_access,
+  pavillion_dancer, senet_player, zookeeper, crime_risk, no_space_to_expand, fancy_bazaar_access,
   worst_desirability_building_id, frog_infest_days, disease_risk, sick_months, plague_distance, evolve_text,
   unreachable_ticks, days_without_food, num_foods, hsize, tax_income, temple_osiris, temple_ra, temple_ptah,
   temple_seth, temple_bast)

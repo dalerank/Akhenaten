@@ -245,7 +245,8 @@ void building_house::bind_dynamic(io_buffer* iob) {
     iob->bind_u8(d.pavillion_musician);
     iob->bind_u8(d.house_happiness);
     iob->bind_u8(d.is_merged);
-    iob->bind_u8(d.criminal_active);
+    uint8_t criminal_active_unsaved = 0;
+    iob->bind_u8(criminal_active_unsaved);
     iob->bind_u16(d.highest_population);
     iob->bind_u16(d.population);
     iob->bind_u8(d.tax_coverage);
@@ -275,6 +276,7 @@ void building_house::bind_dynamic(io_buffer* iob) {
     iob->bind_u16(d.malaria_risk);
     iob->bind_u8(d.sick_months);
     iob->bind_u8(d.plague_distance);
+    iob->bind_u16(d.crime_risk);
 }
 
 void building_house::highlight_waypoints() {
@@ -1236,6 +1238,7 @@ void building_house::on_create(int orientation) {
     auto &d = runtime_data();
     base.common_health = 100;
     d.house_happiness = 50;
+    d.crime_risk = (uint16_t)model().crime_risk_base;
 
     if (house_level() == 0) {
         d.population = 0;
