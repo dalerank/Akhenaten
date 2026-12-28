@@ -32,6 +32,7 @@
 #include "figure/formation_layout.h"
 #include "figuretype/figure_priest.h"
 #include "game/difficulty.h"
+#include "game/reference_playthrough.h"
 #include "game/resource.h"
 #include "graphics/img_flags.h"
 #include "overlays/city_overlay.h"
@@ -384,6 +385,7 @@ namespace das {
         ModuleLibrary& lib;
         std::map<string, ConfigStructAnnotation*> structs;
         std::map<std::type_index, TypeAnnotation*> custom;
+        std::map<std::type_index, string> list_names;
         std::set<string> params_names;
 
         ConfigStructAnnotation* bind(const config_reflect::struct_info* info,
@@ -468,8 +470,9 @@ namespace das {
             if (!item) {
                 return nullptr;
             }
-            auto* ann = new ConfigStructAnnotation(container_name(container, *item), type.name(), container.size,
-              container.align, lib);
+            const auto named = list_names.find(std::type_index(type));
+            const string name = named != list_names.end() ? named->second : container_name(container, *item);
+            auto* ann = new ConfigStructAnnotation(name, type.name(), container.size, container.align, lib);
             module.addAnnotation(ann);
             custom.emplace(std::type_index(type), ann);
             das_config_call::bind_list(module, ann, container, item);
@@ -645,6 +648,7 @@ void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
 
     ConfigTypes types{module, lib};
     types.custom.emplace(std::type_index(typeid(tile2i)), (TypeAnnotation*)module.findAnnotation("Tile"));
+    types.list_names[typeid(reference_rows_t)] = "reference_rows";
     types.add_custom<xstring, XStringAnnotation>();
     types.add_custom<vec2i, Vec2iAnnotation>();
     types.add_custom<image_desc, ImageDescAnnotation>();

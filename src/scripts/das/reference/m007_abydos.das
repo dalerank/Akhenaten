@@ -1,5 +1,3 @@
-require plan_rows
-
 [config_table]
 function reference_mission(var mission : reference_mission_t) {
     with (mission) {

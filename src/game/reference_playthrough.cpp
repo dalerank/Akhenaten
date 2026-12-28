@@ -49,31 +49,40 @@
 #include <cctype>
 #include <cstdlib>
 #include <cstring>
+#include <unordered_map>
 
 ANK_CONFIG_STRUCT(reference_row_t, month, name, action, building, x, y, x2, y2, w, h, pop, unemployment, after, value,
   min_funds, city, resource, amount, yard, reserve, size)
 ANK_CONFIG_STRUCT(reference_mission_t, seed, month_cap, blocked_days, ticks_per_day, city_stored, yards_stored, plan,
   governor)
 
-struct reference_plan_t {
-    int mission;
-    xstring file;
-};
-ANK_CONFIG_STRUCT(reference_plan_t, mission, file)
-
-svector<reference_plan_t, 64> DAS_CONFIG_TABLE(reference_plans);
+static std::unordered_map<int, xstring> reference_plans;
+static das_table_reset reset_reference_plans([] { reference_plans.clear(); });
 static das_config_table_of<reference_mission_t> reference_mission_table("reference_mission");
 
 reference_playthrough_t& reference_playthrough() {
     return xvalue<reference_playthrough_t>::ref();
 }
 
+void reference_playthrough_t::add_plan(int mission, const xstring& file) {
+    if (!reference_plans.try_emplace(mission, file).second) {
+        logs::warn("[ref] plan %s is ignored, mission %d already has one", file.c_str(), mission);
+    }
+}
+
+void reference_playthrough_t::add_row(reference_rows_t& plan, const reference_row_t& row) {
+    if (plan.full()) {
+        logs::warn("[ref] plan row %s is ignored, a plan has at most %d rows", row.name.c_str(), (int)plan.size());
+        return;
+    }
+    plan.push_back(row);
+}
+
 bool reference_playthrough_t::find(int mission, reference_mission_t& out) {
     out = {};
-    const auto plan = std::find_if(reference_plans.begin(), reference_plans.end(),
-      [mission](const reference_plan_t& it) { return it.mission == mission; });
+    const auto plan = reference_plans.find(mission);
     return plan != reference_plans.end()
-           && reference_mission_table.load_file(plan->file.c_str(), reference_mission_table.name, out);
+           && reference_mission_table.load_file(plan->second.c_str(), reference_mission_table.name, out);
 }
 
 void reference_playthrough_t::log_text(pcstr text) const {

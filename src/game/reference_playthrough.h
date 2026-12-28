@@ -34,6 +34,8 @@ struct reference_row_t {
     int size;
 };
 
+using reference_rows_t = svector<reference_row_t, 512>;
+
 struct reference_mission_t {
     int seed;
     int month_cap;
@@ -41,12 +43,14 @@ struct reference_mission_t {
     int ticks_per_day;
     svector<e_resource, 8> city_stored;
     svector<e_resource, 8> yards_stored;
-    svector<reference_row_t, 512> plan;
+    reference_rows_t plan;
     reference_governor_rules_t governor;
 };
 
 class reference_playthrough_t {
 public:
+    static void add_plan(int mission, const xstring& file);
+    static void add_row(reference_rows_t& plan, const reference_row_t& row);
     static bool find(int mission, reference_mission_t& out);
 
     bool load_and_start(int mission);
