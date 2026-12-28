@@ -18,7 +18,6 @@
 #include "figure/figure_static_params.h"
 #include "figure/formation_layout.h"
 #include "figuretype/figure_enemy_warship.h"
-#include "figuretype/figure_plagued_citizen.h"
 #include "figuretype/figure_priest.h"
 #include "figuretype/figure_sled.h"
 #include "game/difficulty.h"
@@ -42,7 +41,6 @@ namespace {
     using pick_limits = decltype(building_bazaar::static_params::pick_food_below);
     using staff_tier_list = decltype(building_stonemason_guild::static_params::staff_tiers);
     using figure_type_list = svector<e_figure_type, 16>;
-    using corpse_frame_list = decltype(figure_plagued_citizen::static_params::corpse_frames);
     using warning_rules = construction_warnings_t::static_params;
     using gatehouse_params = building_decorative_gatehouse::static_params;
 
@@ -242,8 +240,6 @@ namespace {
                 compare_list(*(const month_list*)a, *(const month_list*)b, path);
             } else if (type == typeid(figure_type_list)) {
                 compare_list(*(const figure_type_list*)a, *(const figure_type_list*)b, path);
-            } else if (type == typeid(corpse_frame_list)) {
-                compare_rows(*(const corpse_frame_list*)a, *(const corpse_frame_list*)b, path);
             } else if (type == typeid(staff_tier_list)) {
                 compare_rows(*(const staff_tier_list*)a, *(const staff_tier_list*)b, path);
             } else if (type == typeid(pick_limits)) {

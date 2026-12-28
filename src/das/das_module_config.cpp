@@ -32,7 +32,6 @@
 #include "figure/figure_speech.h"
 #include "figure/figure_static_params.h"
 #include "figure/formation_layout.h"
-#include "figuretype/figure_plagued_citizen.h"
 #include "figuretype/figure_priest.h"
 #include "game/difficulty.h"
 #include "game/resource.h"
@@ -54,7 +53,6 @@ using farm_tile_list = decltype(building_farm::farm_params_t::tile_offsets);
 using month_list = decltype(building_farm::farm_params_t::month_harvest);
 using pick_limits = decltype(building_bazaar::static_params::pick_food_below);
 using figure_type_list = svector<e_figure_type, 16>;
-using corpse_frame_list = decltype(figure_plagued_citizen::static_params::corpse_frames);
 using cycle_list = svector<uint8_t, 4>;
 using temple_type_list = decltype(figure_priest::god_params::temples);
 using layout_row_list = decltype(formation_layouts_t::rows);
@@ -92,7 +90,6 @@ MAKE_TYPE_FACTORY(farm_tile_list, farm_tile_list);
 MAKE_TYPE_FACTORY(month_list, month_list);
 MAKE_TYPE_FACTORY(pick_limits, pick_limits);
 MAKE_TYPE_FACTORY(figure_type_list, figure_type_list);
-MAKE_TYPE_FACTORY(corpse_frame_list, corpse_frame_list);
 MAKE_TYPE_FACTORY(cycle_list, cycle_list);
 MAKE_TYPE_FACTORY(temple_type_list, temple_type_list);
 MAKE_TYPE_FACTORY(layout_row_list, layout_row_list);
@@ -284,10 +281,6 @@ namespace {
             list_push(list, xstring(file ? file : ""));
         }
 
-        static void corpse_frames_add(corpse_frame_list& list, int32_t wait_ticks, int32_t frame) {
-            list.push_back({(int16_t)wait_ticks, (uint8_t)frame});
-        }
-
         static animation_t& animations_add(animations_t& anims, const char* key) {
             const xstring name(key ? key : "");
             animation_t& anim = anims.data[name];
@@ -402,10 +395,6 @@ namespace das {
     template <typename T>
     struct ListAnnotation : ManagedStructureAnnotation<T, false, false> {
         ListAnnotation(const char* name, ModuleLibrary& ml) : ManagedStructureAnnotation<T, false, false>(name, ml) {}
-    };
-
-    struct CorpseFrameListAnnotation : ManagedStructureAnnotation<corpse_frame_list, false, false> {
-        CorpseFrameListAnnotation(ModuleLibrary& ml) : ManagedStructureAnnotation("corpse_frame_list", ml) {}
     };
 
     struct AnimationsAnnotation : ManagedStructureAnnotation<animations_t, false, false> {
@@ -697,7 +686,6 @@ void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
     types.add_custom<month_list, MonthListAnnotation>();
     types.add_custom<pick_limits, PickLimitsAnnotation>();
     types.add_custom<figure_type_list, FigureTypeListAnnotation>();
-    types.add_custom<corpse_frame_list, CorpseFrameListAnnotation>();
     types.add_list<cycle_list>("cycle_list");
     types.add_list<temple_type_list>("temple_type_list");
     types.add_list<layout_row_list>("layout_row_list");
@@ -838,9 +826,6 @@ void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
     addExtern<DAS_BIND_FUN(das_config_bindings::pick_limits_set)>(module, lib, "set", SideEffects::modifyArgument,
       "das_config_bindings::pick_limits_set")
       ->args({"list", "a", "b", "c", "d"});
-    addExtern<DAS_BIND_FUN(das_config_bindings::corpse_frames_add)>(module, lib, "add", SideEffects::modifyArgument,
-      "das_config_bindings::corpse_frames_add")
-      ->args({"list", "wait_ticks", "frame"});
     addExtern<DAS_BIND_FUN(das_config_bindings::animations_add), SimNode_ExtFuncCallRef>(module, lib, "add",
       SideEffects::modifyArgument, "das_config_bindings::animations_add")
       ->args({"anims", "key"});

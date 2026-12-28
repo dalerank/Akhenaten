@@ -3,6 +3,7 @@
 
 #include "building/building_house.h"
 #include "city/city_figures.h"
+#include "city/city_health.h"
 #include "das/das_types.h"
 #include "figure/figure.h"
 #include "figure/formation.h"
@@ -30,6 +31,13 @@ namespace {
                 house->runtime_data().house_happiness = (uint8_t)value;
             }
         }
+
+        static int32_t building_hsize(const building& b) {
+            const auto* house = const_cast<building&>(b).dcast_house();
+            return house ? house->hsize() : 0;
+        }
+
+        static void infect_house(building& b) { city_health_t::infect_house(b); }
 
         static void count_rioter(const figure& f) { city_figures().add_rioter(!f.targeted_by_figure_id); }
 
@@ -67,6 +75,8 @@ void das_bind_crime(das::Module& module, das::ModuleLibrary& lib) {
     addExtern<DAS_BIND_FUN(B::building_set_house_happiness)>(module, lib, ".`house_happiness`clone",
       SideEffects::modifyArgument, "B::building_set_house_happiness")
       ->args({"b", "value"});
+    addExtern<DAS_BIND_FUN(B::building_hsize)>(module, lib, ".`hsize", read, "B::building_hsize")->args({"b"});
+    addExtern<DAS_BIND_FUN(B::infect_house)>(module, lib, "infect_house", change, "B::infect_house")->args({"b"});
     addExtern<DAS_BIND_FUN(B::count_rioter)>(module, lib, "count_rioter", change, "B::count_rioter")->args({"f"});
     addExtern<DAS_BIND_FUN(B::head_to_riot_target)>(module, lib, "head_to_riot_target", change,
       "B::head_to_riot_target")
