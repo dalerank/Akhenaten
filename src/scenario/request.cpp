@@ -59,7 +59,7 @@ scenario_requests_t& scenario_requests() {
     return instance;
 }
 
-void scenario_requests_t::emit_cleared(const event_ph_t& event, bool fulfilled) {
+void scenario_requests_t::emit_cleared(const event_ph_t& event, bool fulfilled, bool defeated) {
     const int tag_id = (int)event.tag_id;
     const int resource = (int)event.item.value;
     const int fulfilled_i = fulfilled ? 1 : 0;
@@ -71,7 +71,7 @@ void scenario_requests_t::emit_cleared(const event_ph_t& event, bool fulfilled) 
     _last_cleared.was_overdue = was_overdue_i;
     _last_cleared.seq += 1;
 
-    events::emit(event_request_cleared{ tag_id, resource, fulfilled_i, was_overdue_i });
+    events::emit(event_request_cleared{tag_id, resource, fulfilled_i, was_overdue_i, defeated ? 1 : 0});
 }
 
 scenario_request scenario_requests_t::request_from_event(const event_ph_t& event) {
@@ -287,7 +287,7 @@ void scenario_requests_t::troops_request_months_up(event_ph_t& e) {
     } else {
         troops_request_finish(e);
         scenario().events.process_event(e.on_defeat_action, true, EVENT_ACTION_DEFEAT, e.event_id);
-        emit_cleared(e, false);
+        emit_cleared(e, false, true);
         return;
     }
     e.quest_months_left = (uint8_t)std::clamp(left, 1, 255);

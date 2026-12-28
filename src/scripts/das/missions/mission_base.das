@@ -9,6 +9,7 @@ enum RequestOutcome {
     ok
     late
     refused
+    defeat
 }
 
 struct ChainedRaid {
@@ -101,8 +102,10 @@ struct MissionBase {
         }
     }
 
-    function on_event_request_cleared(tag_id, fulfilled, was_overdue : int) {
-        if (fulfilled == 0) {
+    function on_event_request_cleared(tag_id, fulfilled, was_overdue, defeated : int) {
+        if (defeated != 0) {
+            self.request_cleared(tag_id, RequestOutcome.defeat, EventAction.defeat)
+        } elif (fulfilled == 0) {
             self.request_cleared(tag_id, RequestOutcome.refused, EventAction.refused)
         } elif (was_overdue != 0) {
             self.request_cleared(tag_id, RequestOutcome.late, EventAction.toolate)

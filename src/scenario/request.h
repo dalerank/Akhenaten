@@ -15,10 +15,12 @@ struct event_request_cleared {
     int resource = 0;
     int fulfilled = 0;   // 1 = player dispatched goods/troops/deben
     int was_overdue = 0; // 1 = past initial deadline (grace or refuse)
+    int defeated = 0;
 };
 
 inline void describe_into(bstring256 &s, const event_request_cleared &ev) {
-    s.printf("tag=%d res=%d fulfilled=%d overdue=%d", ev.tag_id, ev.resource, ev.fulfilled, ev.was_overdue);
+    s.printf("tag=%d res=%d fulfilled=%d overdue=%d defeated=%d", ev.tag_id, ev.resource, ev.fulfilled, ev.was_overdue,
+      ev.defeated);
 }
 
 struct scenario_request {
@@ -46,7 +48,7 @@ public:
     const request_cleared_snapshot_t& last_cleared() const { return _last_cleared; }
 
     // Emit factual close for JS (ok/late/refuse policy stays in scripts).
-    void emit_cleared(const event_ph_t& event, bool fulfilled);
+    void emit_cleared(const event_ph_t& event, bool fulfilled, bool defeated = false);
 
     void dispatch(int index);
     // Dispatch by event_id (finds visible slot). Returns false if not visible/active.

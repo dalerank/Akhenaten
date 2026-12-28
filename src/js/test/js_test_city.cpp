@@ -369,7 +369,7 @@ ANK_FUNCTION_3(__test_mission_events_due);
 
 static void __test_mission_request_cleared(int tag, int fulfilled, int was_overdue) {
     das_missions().game_event("event_request_cleared",
-      {{"tag_id", tag}, {"fulfilled", fulfilled}, {"was_overdue", was_overdue}});
+      {{"tag_id", tag}, {"fulfilled", fulfilled}, {"was_overdue", was_overdue}, {"defeated", 0}});
 }
 ANK_FUNCTION_3(__test_mission_request_cleared);
 
