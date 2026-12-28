@@ -390,7 +390,7 @@ bool GamestateIO::load_map(pcstr filename, bool relative, bool start_immediately
     game_session().last_loaded = e_session_custom_map;
     game_session().last_loaded_mission = filename;
     scenario().set_name(filename);
-    scenario().campaign_scenario_id = get_custom_mission_id(filename);
+    scenario().campaign_scenario_id = missions().custom_map_scenario(filename);
     empire().init_cities();
     auto cities = empire().get_cities();
     const bool has_ourcity = std::any_of(cities.begin(), cities.end(),

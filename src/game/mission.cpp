@@ -1,21 +1,13 @@
 #include "mission.h"
 
-#include "core/archive.h"
 #include "core/log.h"
-#include "core/svector.h"
+#include "das/das_vm.h"
 #include "game/player_profile.h"
 #include "js/js_register.h"
 
 #include <algorithm>
 
 const e_campaign_tokens_t ANK_CONFIG_ENUM(e_campaign_tokens);
-
-struct campaign_row {
-    e_campaign campaign;
-    svector<int16_t, missions_t::MAX_MISSION_STEPS> missions;
-    xstring hint;
-};
-ANK_CONFIG_STRUCT(campaign_row, campaign, missions, hint)
 
 missions_t& missions() {
     static missions_t instance;
@@ -27,34 +19,46 @@ void ANK_REGISTER_CONFIG_ITERATOR(config_load_campaigns) {
 }
 
 void missions_t::load_config() {
-    svector<campaign_row, MAX_MISSION_CAMPAIGNS> rows;
-    g_config_arch.r("campaigns", rows);
-
     for (auto& campaign : campaigns) {
         campaign.num_steps = 0;
     }
     num_campaigns = 0;
+    custom_maps.clear();
 
-    for (const campaign_row& row : rows) {
-        if (row.campaign < CAMPAIGN_PHARAOH_PREDYNASTIC || row.campaign >= CAMPAIGN_PERIOD_COUNT) {
-            logs::warn("[campaigns] row \"%s\" has no valid campaign (%d)", row.hint.c_str(), (int)row.campaign);
-            continue;
-        }
+    das_vm().script_call("load_campaigns");
+    das_vm().script_call("load_custom_maps");
+}
 
-        auto& campaign = campaigns[row.campaign];
-        if (campaign.num_steps > 0) {
-            logs::warn("[campaigns] %s is listed twice, row \"%s\" ignored", e_campaign_tokens.name(row.campaign),
-              row.hint.c_str());
-            continue;
-        }
-
-        for (const int16_t scenario_id : row.missions) {
-            mission_step_t& step = campaign.steps[campaign.num_steps++];
-            step.scenario_id = scenario_id;
-            step.campaign_id = row.campaign;
-        }
-        num_campaigns = std::max<int>(num_campaigns, row.campaign + 1);
+void missions_t::add_campaign(e_campaign id, const std::vector<int>& scenarios, const xstring& hint) {
+    if (id < CAMPAIGN_PHARAOH_PREDYNASTIC || id >= CAMPAIGN_PERIOD_COUNT) {
+        logs::warn("[campaigns] \"%s\" has no valid campaign (%d)", hint.c_str(), (int)id);
+        return;
     }
+
+    auto& campaign = campaigns[id];
+    if (campaign.num_steps > 0) {
+        logs::warn("[campaigns] %s is listed twice, \"%s\" ignored", e_campaign_tokens.name(id), hint.c_str());
+        return;
+    }
+    if (scenarios.size() > MAX_MISSION_STEPS) {
+        logs::warn("[campaigns] \"%s\" has more than %d missions", hint.c_str(), (int)MAX_MISSION_STEPS);
+        return;
+    }
+
+    for (const int scenario_id : scenarios) {
+        campaign.steps[campaign.num_steps++] = {scenario_id, id};
+    }
+    num_campaigns = std::max<int>(num_campaigns, id + 1);
+}
+
+void missions_t::add_custom_map(int scenario_id, const xstring& filename) {
+    custom_maps[filename] = scenario_id;
+}
+
+int missions_t::custom_map_scenario(const xstring& filename) const {
+    const auto it = custom_maps.find(filename);
+    verify_no_crash(it != custom_maps.end() && "no custom scenario config");
+    return it != custom_maps.end() ? it->second : -1;
 }
 
 int missions_t::campaign_count() const {

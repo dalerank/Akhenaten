@@ -5,7 +5,6 @@ include(":hotkeys.conf")
 
 import common
 import game
-import game_feature_groups
 import scenario
 import math
 import city
@@ -19,6 +18,5 @@ import ui
 import migration
 import eventmsg_phrase_auto
 import figure_names_en
-import speech
 import empire
 import mods

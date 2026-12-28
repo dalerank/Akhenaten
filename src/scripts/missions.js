@@ -10,57 +10,6 @@ default_tree_grow {
 	random_min : 1
 }
 
-custom_missions = [
-	{
-		filename: "data/default.map"
-		mission_id: 127
-	}
-	{
-		filename: "Alexandria.map"
-		mission_id: 128
-	}
-	{
-		filename: "Bridges.map"
-		mission_id: 129
-	}
-	{
-		filename: "Sandbox.map"
-		mission_id: 130
-	}
-	{
-		filename: "Cataract.map"
-		mission_id: 131
-	}
-	{
-		filename: "Chariot Blitz.map"
-		mission_id: 132
-	}
-	{
-		filename: "Empire.map"
-		mission_id: 133
-	}
-	{
-		filename: "Default.map"
-		mission_id: 134
-	}
-	{
-		filename: "Enkomi.map"
-		mission_id: 135
-	}
-]
-
-campaigns = [
-	{ campaign: CAMPAIGN_PHARAOH_PREDYNASTIC, missions: [0, 1, 2], hint: "Predynastic: Nubt, Thinis, Perwadjyt" }
-	{ campaign: CAMPAIGN_PHARAOH_ARCHAIC, missions: [3, 4, 5, 6, 7], hint: "Archaic: Nekhen, Men-nefer, Timna, then Behdet or Abedju" }
-	{ campaign: CAMPAIGN_PHARAOH_OLD_KINGDOM, missions: [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22], hint: "Old Kingdom: Selima Oasis, Abu, Saqqara, Serabit Khadim, Meidum, Buhen, South Dashur, North Dashur, Iunet, On, Rostja, Bahariya Oasis, Djedu, Dakhla Oasis, Dunqul Oasis" }
-	{ campaign: CAMPAIGN_PHARAOH_MIDDLE_KINGDOM, missions: [23, 24, 25, 26, 27, 28, 29, 30, 31], hint: "Middle Kingdom: Thinis, Waset, Kebet, Menat Khufu, Itjtawy, Iken, Sawu, Heh, Bubastis" }
-	{ campaign: CAMPAIGN_PHARAOH_NEW_KINGDOM, missions: [32, 33, 34, 35, 36, 37], hint: "New Kingdom: Khmun, Sauty, Byblos, Baki, Rowarty, Hetepsenusret" }
-	{ campaign: CAMPAIGN_CLEOPATRA_VALLEY_OF_THE_KINGS, missions: [38, 39, 40], hint: "Valley of the Kings: Thutmose, Tutankhamun, Seti" }
-	{ campaign: CAMPAIGN_CLEOPATRA_RAMSES_II, missions: [41, 42, 43, 44], hint: "Ramses II: Sumur, Qadesh, Abu Simbel, Ramses in the Valley" }
-	{ campaign: CAMPAIGN_CLEOPATRA_ANCIENT_CONQUERORS, missions: [45, 46, 47], hint: "Ancient Conquerors: Pi-Yer, Migdol, Tanis" }
-	{ campaign: CAMPAIGN_CLEOPATRA_CLEOPATRAS_CAPITAL, missions: [48, 49, 50, 51, 52], hint: "Cleopatra's Capital: Alexandria, Alexandria, Maritis, Alexandria, Actium" }
-]
-
 function get_mission_config(scenario_id) {
     return __js_global("mission" + scenario_id)
 }

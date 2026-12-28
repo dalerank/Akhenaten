@@ -1,6 +1,8 @@
 #pragma once
 
 #include <cstdint>
+#include <unordered_map>
+#include <vector>
 #include "core/xstring.h"
 #include "core/tokenum.h"
 
@@ -125,6 +127,9 @@ struct missions_t {
     };
 
     void load_config();
+    void add_campaign(e_campaign id, const std::vector<int>& scenarios, const xstring& hint);
+    void add_custom_map(int scenario_id, const xstring& filename);
+    int custom_map_scenario(const xstring& filename) const;
     int campaign_count() const;
 
     const mission_step_t* campaign_step(int campaign_id, int step_index) const;
@@ -144,6 +149,7 @@ private:
         int num_steps = 0;
     } campaigns[MAX_MISSION_CAMPAIGNS];
     int num_campaigns = 0;
+    std::unordered_map<xstring, int> custom_maps;
 };
 
 missions_t& missions();

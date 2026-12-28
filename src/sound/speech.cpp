@@ -5,6 +5,7 @@
 #include "core/archive.h"
 #include "core/bstring.h"
 #include "core/log.h"
+#include "das/das_vm.h"
 #include "game/game_config.h"
 #include "core/vfs/dir.h"
 #include "content/mods.h"
@@ -20,13 +21,7 @@ sound_speech_t& sound_speech() {
     return xvalue<sound_speech_t>::ref();
 }
 
-ANK_DECLARE_CONFIG_ITERATOR(config_load_speech);
-void config_load_speech() {
-    call_unload_if_exists(sound_speech());
-    const bool ok = g_config_arch.r("speech", sound_speech());
-    call_init_if_exists(sound_speech());
-    verify_no_crash_var(ok, "Variable not exist in config: %s", "speech");
-}
+DAS_CONFIG_ACCESSOR(sound_speech);
 
 bool sound_speech_t::ieq_prefix(pcstr path, pcstr prefix) {
     for (; *prefix; ++path, ++prefix) {

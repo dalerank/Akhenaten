@@ -270,6 +270,8 @@ namespace game_features {
         std::vector<game_feature*> features;
     };
     const std::vector<feature_group>& groups();
+    void load_groups();
+    void add_group(const xstring& id, const xstring& title, const std::vector<xstring>& names);
 
     // Reset toggleable features to ogv (original Pharaoh behavior).
     void apply_og_profile();

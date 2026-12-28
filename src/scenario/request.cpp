@@ -22,6 +22,7 @@
 #include "event_phrases.h"
 #include "core/calc.h"
 #include "core/log.h"
+#include "das/das_vm.h"
 #include "empire/empire.h"
 #include "empire/empire_city.h"
 #include "empire/empire_object.h"
@@ -51,7 +52,7 @@ struct scenario_request_rules_t {
 };
 ANK_CONFIG_STRUCT(scenario_request_rules_t, reminder_months, overdue_months, ignored_kingdom_penalty, troops_months_default,
     troops_return_early_months, travel_months_default, months_margin_min, months_margin_choices, troops_loss)
-scenario_request_rules_t ANK_VARIABLE(scenario_request_rules);
+scenario_request_rules_t DAS_CONFIG_TABLE(scenario_request_rules);
 
 scenario_requests_t& scenario_requests() {
     static scenario_requests_t instance;

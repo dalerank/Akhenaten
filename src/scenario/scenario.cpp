@@ -43,25 +43,12 @@ scenario_data_t& scenario() {
     return instance;
 }
 
-std::unordered_set<custom_mission_config> ANK_VARIABLE(custom_missions);
-
 void ANK_REGISTER_CONFIG_ITERATOR(config_load_scenario_load_meta_data) {
     mission_id_t missionid(scenario().campaign_scenario_id);
 
     das_vm().reload_missions();
     scenario().load_metadata(missionid, /*is_new_mission*/ true);
     js_register_mission_vars(scenario().vars);
-}
-
-int get_custom_mission_id(xstring mission) {
-    for (const auto& m : custom_missions) {
-        if (m.filename == mission) {
-            return m.mission_id;
-        }
-    }
-
-    verify_no_crash(false && "no custom scenario config");
-    return -1;
 }
 
 void scenario_data_t::init() {

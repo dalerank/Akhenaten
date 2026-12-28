@@ -15,10 +15,14 @@
 #include "scenario/scenario.h"
 #include "window/victory_video.h"
 
+#include <vector>
+
 MAKE_TYPE_FACTORY(Mission, scenario_data_t);
 MAKE_TYPE_FACTORY(Window, ui::widget);
 MAKE_TYPE_FACTORY(MissionCard, mission_card_t);
 MAKE_TYPE_FACTORY(MissionBranch, mission_branch_t);
+DAS_BASE_BIND_ENUM_FACTORY(e_campaign, "Campaign")
+DAS_BASE_BIND_ENUM_CAST(e_campaign, "Campaign")
 
 using win_criteria_set = scenario_data_t::win_criterias_t;
 
@@ -85,6 +89,17 @@ namespace {
         static bool years_enabled(const scenario_win_criteria_time_t& limit) { return limit.enabled; }
         static bool map_file_exists(const char* name) { return name && *name && vfs::file_exists(fullpath_maps(name)); }
         static int32_t map_width() { return scenario().map.width; }
+
+        static std::vector<int> numbers(const das::TArray<int32_t>& list) {
+            const auto* first = (const int32_t*)list.data;
+            return {first, first + list.size};
+        }
+        static void add_campaign(e_campaign id, const das::TArray<int32_t>& scenarios, const char* hint) {
+            missions().add_campaign(id, numbers(scenarios), hint ? hint : "");
+        }
+        static void add_custom_map(int32_t scenario_id, const char* filename) {
+            missions().add_custom_map(scenario_id, filename ? filename : "");
+        }
 
         static void keep_savings(int32_t amount) { city_kingdome().campaign_carry_personal_savings = amount; }
 
@@ -202,6 +217,9 @@ void das_bind_missions(das::Module& module, das::ModuleLibrary& lib) {
     add_mission_call<DAS_BIND_FUN(B::map_file_exists)>(module, lib, "map_file_exists", {"name"});
     add_mission_call<DAS_BIND_FUN(B::map_width)>(module, lib, "mission_map_width", {});
 
+    add_mission_call<DAS_BIND_FUN(B::add_campaign)>(module, lib, "add_campaign", {"id", "scenarios", "hint"}, action);
+    add_mission_call<DAS_BIND_FUN(B::add_custom_map)>(module, lib, "add_custom_map", {"scenario_id", "filename"},
+      action);
     add_mission_call<DAS_BIND_FUN(B::keep_savings)>(module, lib, "keep_savings_for_campaign", {"amount"}, action);
     add_mission_call<DAS_BIND_FUN(city_restore_campaign_player_name)>(module, lib, "restore_campaign_player_name", {},
       action);

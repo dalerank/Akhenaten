@@ -78,7 +78,7 @@ struct mods_options {
 // Mods are kept sorted by id (file or folder name, case-insensitive). That is the order in which
 // they are mounted, get image pack slots and run their scripts, and it is the only conflict rule:
 // when two enabled mods provide the same file (script or sound), the one later in id order wins
-// (e.g. `b_mod/speech.js` over `a_mod/speech.js`); a mod file always wins over the built-in one.
+// (e.g. `b_mod/city.js` over `a_mod/city.js`); a mod file always wins over the built-in one.
 // remount logs every such clash as "[mods] conflict <path>: <winner> overrides <loser>".
 // Image packs never clash: each mod's pack is named after its id.
 class mods_manager_t {

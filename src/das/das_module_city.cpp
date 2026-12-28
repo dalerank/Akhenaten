@@ -371,6 +371,15 @@ namespace {
             return feature && feature->to_bool();
         }
 
+        static void add_feature_group(const char* id, const char* title, const das::TArray<char*>& features) {
+            std::vector<xstring> names;
+            for (uint32_t i = 0; i < features.size; i++) {
+                const char* name = ((char* const*)features.data)[i];
+                names.push_back(name ? name : "");
+            }
+            game_features::add_group(id ? id : "", title ? title : "", names);
+        }
+
         static void finance_request(e_finance_request_type type, int32_t deben) {
             events::emit(event_finance_request{type, deben});
         }
@@ -1386,6 +1395,9 @@ public:
         addExtern<DAS_BIND_FUN(B::feature_enabled)>(*this, lib, "game_feature", SideEffects::accessExternal,
           "B::feature_enabled")
           ->args({"name"});
+        addExtern<DAS_BIND_FUN(B::add_feature_group)>(*this, lib, "add_feature_group", SideEffects::modifyExternal,
+          "B::add_feature_group")
+          ->args({"id", "title", "features"});
         addExtern<DAS_BIND_FUN(B::finance_request)>(*this, lib, "finance_request", SideEffects::modifyExternal,
           "B::finance_request")
           ->args({"type", "deben"});

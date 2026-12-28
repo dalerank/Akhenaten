@@ -8,6 +8,7 @@
 #include <variant>
 #include <cstring>
 #include "core/svector.h"
+#include "das/das_vm.h"
 #include "js/js_register.h"
 #include "core/console_command.h"
 
@@ -19,25 +20,14 @@ void ANK_REGISTER_CONFIG_ITERATOR(config_load_game_settings) {
     game_features::load();
 }
 
-struct game_feature_group_config_t {
-    xstring id;
-    xstring title;
-    svector<xstring, 64> features;
-};
-ANK_CONFIG_STRUCT(game_feature_group_config_t, id, title, features)
-
 namespace game_features {
     svector<game_feature*, 256> _features;
     globals_settings_t _settings;
     std::vector<feature_group> _groups;
-
-    void build_groups(const svector<game_feature_group_config_t, 32>& config);
 } // namespace game_features
 
 void ANK_REGISTER_CONFIG_ITERATOR(config_load_game_feature_groups) {
-    svector<game_feature_group_config_t, 32> config;
-    g_config_arch.r("game_feature_groups", config);
-    game_features::build_groups(config);
+    game_features::load_groups();
 }
 
 namespace game_features {
@@ -306,39 +296,40 @@ namespace game_features {
         return _groups;
     }
 
-    void build_groups(const svector<game_feature_group_config_t, 32>& config) {
+    static bool is_in_group(const game_feature* feature) {
+        return std::any_of(_groups.begin(), _groups.end(), [feature](const feature_group& group) {
+            return std::find(group.features.begin(), group.features.end(), feature) != group.features.end();
+        });
+    }
+
+    void load_groups() {
         _groups.clear();
-        std::vector<const game_feature*> listed;
-        for (const auto& group_config : config) {
-            feature_group& group = _groups.emplace_back();
-            group.id = group_config.id;
-            group.title = group_config.title;
-            for (const xstring& name : group_config.features) {
-                game_feature* feature = find(name);
-                if (!feature || !is_toggleable(*feature)) {
-                    logs::warn("[features] group %s lists %s, which is not a toggleable feature", group.id.c_str(),
-                      name.c_str());
-                    continue;
-                }
-                if (std::find(listed.begin(), listed.end(), feature) != listed.end()) {
-                    logs::warn("[features] %s is listed in more than one group, kept in the first", name.c_str());
-                    continue;
-                }
-                listed.push_back(feature);
-                group.features.push_back(feature);
-            }
-        }
+        das_vm().script_call("load_feature_groups");
 
         feature_group other{"other", "#TR_CONFIG_HEADER_OTHER_CHANGES", {}};
         for (game_feature* feature : _features) {
-            if (!is_toggleable(*feature) || std::find(listed.begin(), listed.end(), feature) != listed.end()) {
+            if (!is_toggleable(*feature) || is_in_group(feature)) {
                 continue;
             }
-            logs::warn("[features] %s is in no group of game_feature_groups, shown under other", feature->name.c_str());
+            logs::warn("[features] %s is in no group of feature_groups.das, shown under other", feature->name.c_str());
             other.features.push_back(feature);
         }
         if (!other.features.empty()) {
             _groups.push_back(std::move(other));
+        }
+    }
+
+    void add_group(const xstring& id, const xstring& title, const std::vector<xstring>& names) {
+        _groups.push_back({id, title, {}});
+        for (const xstring& name : names) {
+            game_feature* feature = find(name);
+            if (!feature || !is_toggleable(*feature)) {
+                logs::warn("[features] group %s lists %s, which is not a toggleable feature", id.c_str(), name.c_str());
+            } else if (is_in_group(feature)) {
+                logs::warn("[features] %s is listed in more than one group, kept in the first", name.c_str());
+            } else {
+                _groups.back().features.push_back(feature);
+            }
         }
     }
 

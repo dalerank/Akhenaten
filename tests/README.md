@@ -187,8 +187,8 @@ See **IT1** in `REMAKE_TODO.md` / `REMAKE_NOTES.md` §4.
 | `084_iunet_request_outcomes.js` | B13a: Iunet meat/pottery late→kushite×10 once; ok leaf; limestone refuse→egypt×24 ≠ favour |
 | `097_request_saveload.js` | Pharaoh request `.svx` round-trip: tag/state/months/faction; fulfill after load keeps `event_request_cleared.tag_id` |
 | `091_north_dahshur_henna_raid.js` | B12/B13d: North Dahshur henna refuse/late→Libyan×12; on-time fulfill no raid |
-| `310_mods_fixture.js` | Folder mod `fixtures/mods/akh_test_mod`: config + script override applied on enable, gone after disable (VM rebuild) |
-| `311_mods_order.js` | Two mods with the same `speech.js`: the later id (`akh_test_mod_b`) wins regardless of enable order; clash logged |
+| `310_mods_fixture.js` | Folder mod `fixtures/mods/akh_test_mod`: a mission of the mod + script override applied on enable, gone after disable (VM rebuild) |
+| `311_mods_order.js` | Two mods with the same `migration.js`: the later id (`akh_test_mod_b`) wins regardless of enable order; clash logged |
 | `312_mods_broken.js` | Mod whose script throws is reported broken; the next mod queued in the same sync still runs |
 | `313_mods_saveload.js` | `.svx` chunk `mods`: loading a save made with another mod set logs the mismatch and leaves mods as they are; `__test_mods_apply_saved` (the popup's Yes) enables the saved mods and reloads |
 | `331_artisans_guild_og.js` | Artisans guild (OG): needs-clay-and-paint placement warning (gone with clay+paint in a yard), info state line 312.2/8/9/3, 15/20 workers by difficulty |

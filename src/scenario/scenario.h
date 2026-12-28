@@ -183,21 +183,6 @@ struct scenario_start_ratings_t {
 };
 ANK_CONFIG_STRUCT(scenario_start_ratings_t, culture, prosperity, monument)
 
-struct custom_mission_config {
-    int mission_id;
-    xstring filename;
-    bool operator==(const custom_mission_config& other) const noexcept { return mission_id == other.mission_id; }
-    bool operator!=(const custom_mission_config& other) const noexcept { return mission_id != other.mission_id; }
-    bool operator<(const custom_mission_config& other) const noexcept { return mission_id < other.mission_id; }
-};
-ANK_CONFIG_STRUCT(custom_mission_config, mission_id, filename)
-
-template <>
-struct std::hash<custom_mission_config> {
-    std::size_t operator()(const custom_mission_config& k) const noexcept { return k.mission_id; }
-};
-int get_custom_mission_id(xstring name);
-
 struct request_t {
     int year;
     e_resource resource;

@@ -9,13 +9,9 @@ function scenario_list_cyrillic_check() {
     __test_draw_frames(2)
 
     // Free play lists every mission config, so it needs no campaign data from --no-resource.
-    var skip = {}
-    for (var c = 0; c < custom_missions.length; c++) {
-        skip[custom_missions[c].mission_id] = true
-    }
     var expected = []
     for (var sid = 0; sid < 100; sid++) {
-        if (!skip[sid] && __mission_exists(sid)) {
+        if (__mission_exists(sid)) {
             expected.push(__das_call('mission_title', sid))
         }
     }

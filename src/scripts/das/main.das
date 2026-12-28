@@ -107,6 +107,8 @@ require city/festivals
 require city/labor
 require city/building_rotation
 require city/build_menu
+require city/campaigns
+require city/request_rules
 require city/mission_flow
 require city/mission_info
 require city/industry_management
@@ -271,3 +273,5 @@ require app/camera_zoom
 require app/music
 require app/languages
 require app/mods_catalog
+require app/feature_groups
+require app/speech_folders

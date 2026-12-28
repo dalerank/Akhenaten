@@ -1,4 +1,4 @@
-// Mods: two enabled mods ship the same speech.js; the one later in id order (akh_test_mod_b)
+// Mods: two enabled mods ship the same migration.js; the one later in id order (akh_test_mod_b)
 // wins no matter which was enabled first, and the clash is logged.
 // Markers:
 //   [test-marker] mods_order_ok
@@ -20,12 +20,12 @@ function run_test() {
     t311_enable('akh_test_mod_b')
     t311_enable('akh_test_mod')
 
-    var speech = __js_global('akh_test_mod_speech')
+    var script = __js_global('akh_test_mod_script')
     if (!mods.enabled('akh_test_mod') || !mods.enabled('akh_test_mod_b')) {
         t311_fail('mods not enabled')
-    } else if (speech !== 'mod_b') {
-        t311_fail('speech.js from the wrong mod: ' + speech)
-    } else if (!__test_find_inlog('[mods] conflict speech.js: akh_test_mod_b overrides akh_test_mod')) {
+    } else if (script !== 'mod_b') {
+        t311_fail('migration.js from the wrong mod: ' + script)
+    } else if (!__test_find_inlog('[mods] conflict migration.js: akh_test_mod_b overrides akh_test_mod')) {
         t311_fail('conflict not logged')
     } else {
         __log_marker('mods_order_ok')
@@ -40,5 +40,5 @@ function run_test() {
 function check_valid() {
     return __test_find_inlog('[test-marker] mods_order_ok')
         && !mods.enabled('akh_test_mod') && !mods.enabled('akh_test_mod_b')
-        && __js_global('akh_test_mod_speech') === undefined
+        && __js_global('akh_test_mod_script') === undefined
 }
