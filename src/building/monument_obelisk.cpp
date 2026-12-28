@@ -8,6 +8,7 @@
 #include "city/city_warnings.h"
 #include "construction/build_planner.h"
 #include "core/archive.h"
+#include "core/log.h"
 #include "figure/figure.h"
 #include "figure/figure_type.h"
 #include "game/game_events.h"
@@ -139,6 +140,15 @@ static int placement_amount_for(e_building_type t, e_resource r) {
         }
     }
     return 0;
+}
+
+void building_obelisk::add_stage(obelisk_stages_t& stages, const obelisk_stage& stage) {
+    if (stages.full()) {
+        logs::warn("[obelisk] stage %d is ignored, an obelisk has at most %d", (int)stages.size() + 1,
+          (int)stages.size());
+        return;
+    }
+    stages.push_back(stage);
 }
 
 int building_obelisk::placement_amount(e_resource r) const {

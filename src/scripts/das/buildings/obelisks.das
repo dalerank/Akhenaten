@@ -30,25 +30,12 @@ function first_bays(bays : array<int2>; count : int) : array<int2> {
     return <- ladders
 }
 
-function set_art(var stage : obelisk_stage; art : Pack) {
-    stage {
-        obelisk_tx { pack = int16(int(art)); id = 1 }
-    }
+function raise_bay(var stages : obelisk_stages; bay : int; art : Pack; bays : array<int2>; ticks : int; point : int2) {
+    stages.add_carpenter_stage(art, ticks, first_bays(bays, bay + 1), point, settings.bay_timber)
 }
 
-function raise_bay(var stages : obelisk_stage_list_18; bay : int; art : Pack; bays : array<int2>; ticks : int; point : int2) {
-    var stage & = unsafe(stages.add(
-        timber = settings.bay_timber, work_ticks = ticks, ladders = first_bays(bays, bay + 1),
-        carpenter_point = point, carpenter_need = true
-    ))
-    stage.set_art(art)
-}
-
-function carve(var stages : obelisk_stage_list_18; bays_left : int; art : Pack; bays : array<int2>; ticks : int; point : int2) {
-    var stage & = unsafe(stages.add(
-        work_ticks = ticks, ladders = first_bays(bays, bays_left), stonemasons_point = point, stonemasons_need = true
-    ))
-    stage.set_art(art)
+function carve(var stages : obelisk_stages; bays_left : int; art : Pack; bays : array<int2>; ticks : int; point : int2) {
+    stages.add_stonemason_stage(art, ticks, first_bays(bays, bays_left), point)
 }
 
 struct Obelisk : Monument {

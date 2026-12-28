@@ -43,6 +43,24 @@ const e_pyramid_style_tokens_t ANK_CONFIG_ENUM(e_pyramid_style_tokens);
 
 BUILDING_RUNTIME_DATA_IMPL(building_monument)
 
+void monument::add_phase(int id, int architects, int blocks, int bricks, int clay) {
+    monument_phase& phase = phases.emplace_back();
+    phase.id = (uint8_t)id;
+    phase.blocks = (uint16_t)blocks;
+    int slot = 0;
+    phase.resources[slot++] = {ARCHITECTS, (uint16_t)architects};
+    if (clay > 0) {
+        phase.resources[slot++] = {RESOURCE_CLAY, (uint16_t)clay};
+    }
+    if (bricks > 0) {
+        phase.resources[slot++] = {RESOURCE_BRICKS, (uint16_t)bricks};
+    }
+    if (blocks > 0) {
+        phase.workers[0] = {FIGURE_BRICKLAYER, 1};
+        phase.workers[1] = {FIGURE_LABORER, 1};
+    }
+}
+
 bool building_monument::deliver_resource(e_resource resource, int amount) {
     // Always credit the chain head — yard/sled destination may be a corner/wall
     // part, while update_day / info UI read resources_pct only from main().

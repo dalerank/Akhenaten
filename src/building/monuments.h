@@ -35,6 +35,8 @@ ANK_CONFIG_STRUCT(monument_phase, id, resources, blocks, workers)
 struct monument {
     e_building_type btype = BUILDING_NONE;
     hvector<monument_phase, 16> phases;
+
+    void add_phase(int id, int architects, int blocks, int bricks, int clay);
 };
 ANK_CONFIG_STRUCT(monument, phases)
 

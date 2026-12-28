@@ -15,30 +15,11 @@ struct Site {
     pivot : int2
 }
 
-function architect_phase(var phases : monument_phase_list_16; id : int; architects : int) {
-    var phase & = unsafe(phases.add(id = id))
-    phase.resources.put(0, resource = Resource.none, count = architects)
+function brick_phase(var construction : monument; id, blocks, clay : int) {
+    construction.add_phase(id, 1, blocks = blocks, bricks = blocks * settings.bricks_per_block, clay = clay)
 }
 
-function brick_phase(var phases : monument_phase_list_16; id : int; blocks : int; clay : int) {
-    var phase & = unsafe(phases.add(id = id, blocks = blocks))
-    var slot = 0
-    phase.resources.put(slot++, resource = Resource.none, count = 1)
-    if (clay > 0) {
-        phase.resources.put(slot++, resource = Resource.clay, count = clay)
-    }
-    phase.resources.put(slot++, resource = Resource.bricks, count = blocks * settings.bricks_per_block)
-    phase.workers.put(0, figure = FigureType.bricklayer, count = 1)
-    phase.workers.put(1, figure = FigureType.laborer, count = 1)
-}
-
-function add_row(var parts : mastaba_part_list_40; part_type : BuildingType; y : int; columns : array<int>) {
-    for (x in columns) {
-        parts.add(part_type = part_type, offset = int2(x, y))
-    }
-}
-
-function site_from(parts : mastaba_part_list_40; camera : int) : Site {
+function site_from(parts : mastaba_parts; camera : int) : Site {
     var near, far : int2
     for (i in range(length(parts))) {
         if (!parts[i].base) {
@@ -190,17 +171,17 @@ struct SmallMastaba : Mastaba {
                 part_layout.add(part = 8, hint = "bottom-left end", x = -2, y = 4)
                 part_layout.add(part = 9, hint = "bottom-left end", x = 0, y = 4)
 
-                construction.phases.architect_phase(id = 0, architects = 1)
-                construction.phases.architect_phase(id = 1, architects = 1)
-                construction.phases.brick_phase(id = 2, blocks = 9, clay = 0)
-                construction.phases.brick_phase(id = 3, blocks = 9, clay = 2000)
-                construction.phases.brick_phase(id = 4, blocks = 9, clay = 1600)
-                construction.phases.brick_phase(id = 5, blocks = 9, clay = 1200)
-                construction.phases.brick_phase(id = 6, blocks = 9, clay = 800)
-                construction.phases.brick_phase(id = 7, blocks = 10, clay = 400)
-                construction.phases.architect_phase(id = 8, architects = 0)
+                construction.add_phase(id = 0, architects = 1)
+                construction.add_phase(id = 1, architects = 1)
+                construction.brick_phase(id = 2, blocks = 9, clay = 0)
+                construction.brick_phase(id = 3, blocks = 9, clay = 2000)
+                construction.brick_phase(id = 4, blocks = 9, clay = 1600)
+                construction.brick_phase(id = 5, blocks = 9, clay = 1200)
+                construction.brick_phase(id = 6, blocks = 9, clay = 800)
+                construction.brick_phase(id = 7, blocks = 10, clay = 400)
+                construction.add_phase(id = 8, architects = 0)
 
-                config_north.add(part_type = BuildingType.small_mastaba, offset = (-1, -1), base = true)
+                config_north.add_base(BuildingType.small_mastaba, int2(-1, -1))
                 config_north.add_row(BuildingType.small_mastaba, 0, [2])
                 config_north.add_row(BuildingType.small_mastaba_wall, 2, [0, 2])
                 config_north.add_row(BuildingType.small_mastaba_entrance, 4, [2])
@@ -209,7 +190,7 @@ struct SmallMastaba : Mastaba {
                 config_north.add_row(BuildingType.small_mastaba_side, 8, [0, 2])
 
                 config_east.add_row(BuildingType.small_mastaba, 0, [-2])
-                config_east.add(part_type = BuildingType.small_mastaba, offset = (-1, -1), base = true)
+                config_east.add_base(BuildingType.small_mastaba, int2(-1, -1))
                 config_east.add_row(BuildingType.small_mastaba_wall, 2, [0, -2])
                 config_east.add_row(BuildingType.small_mastaba_entrance, 4, [0])
                 config_east.add_row(BuildingType.small_mastaba_wall, 4, [-2])
@@ -222,7 +203,7 @@ struct SmallMastaba : Mastaba {
                 config_south.add_row(BuildingType.small_mastaba_wall, -4, [-2])
                 config_south.add_row(BuildingType.small_mastaba_wall, -6, [0, -2])
                 config_south.add_row(BuildingType.small_mastaba_side, 0, [-2])
-                config_south.add(part_type = BuildingType.small_mastaba, offset = (-1, -1), base = true)
+                config_south.add_base(BuildingType.small_mastaba, int2(-1, -1))
 
                 config_west.add_row(BuildingType.small_mastaba, -8, [0, 2])
                 config_west.add_row(BuildingType.small_mastaba_wall, -6, [0, 2])
@@ -230,7 +211,7 @@ struct SmallMastaba : Mastaba {
                 config_west.add_row(BuildingType.small_mastaba_wall, -4, [0])
                 config_west.add_row(BuildingType.small_mastaba_wall, -2, [0, 2])
                 config_west.add_row(BuildingType.small_mastaba_side, 0, [2])
-                config_west.add(part_type = BuildingType.small_mastaba, offset = (-1, -1), base = true)
+                config_west.add_base(BuildingType.small_mastaba, int2(-1, -1))
             }
         }
     }
@@ -278,17 +259,17 @@ struct MediumMastaba : Mastaba {
                 part_layout.add(part = 19, hint = "bottom-left end", x = -2, y = 6)
                 part_layout.add(part = 20, hint = "bottom-left end", x = 0, y = 6)
 
-                construction.phases.architect_phase(id = 0, architects = 1)
-                construction.phases.architect_phase(id = 1, architects = 1)
-                construction.phases.brick_phase(id = 2, blocks = 20, clay = 0)
-                construction.phases.brick_phase(id = 3, blocks = 20, clay = 4000)
-                construction.phases.brick_phase(id = 4, blocks = 20, clay = 3200)
-                construction.phases.brick_phase(id = 5, blocks = 20, clay = 2400)
-                construction.phases.brick_phase(id = 6, blocks = 20, clay = 1600)
-                construction.phases.brick_phase(id = 7, blocks = 21, clay = 800)
-                construction.phases.architect_phase(id = 8, architects = 0)
+                construction.add_phase(id = 0, architects = 1)
+                construction.add_phase(id = 1, architects = 1)
+                construction.brick_phase(id = 2, blocks = 20, clay = 0)
+                construction.brick_phase(id = 3, blocks = 20, clay = 4000)
+                construction.brick_phase(id = 4, blocks = 20, clay = 3200)
+                construction.brick_phase(id = 5, blocks = 20, clay = 2400)
+                construction.brick_phase(id = 6, blocks = 20, clay = 1600)
+                construction.brick_phase(id = 7, blocks = 21, clay = 800)
+                construction.add_phase(id = 8, architects = 0)
 
-                config_north.add(part_type = BuildingType.medium_mastaba, offset = (-1, -1), base = true)
+                config_north.add_base(BuildingType.medium_mastaba, int2(-1, -1))
                 config_north.add_row(BuildingType.medium_mastaba, 0, [2])
                 config_north.add_row(BuildingType.medium_mastaba_side, 0, [4])
                 config_north.add_row(BuildingType.medium_mastaba_wall, 2, [0, 2, 4])
@@ -300,7 +281,7 @@ struct MediumMastaba : Mastaba {
                 config_north.add_row(BuildingType.medium_mastaba_side, 12, [0, 2, 4])
 
                 config_east.add_row(BuildingType.medium_mastaba, 0, [-2, -4])
-                config_east.add(part_type = BuildingType.medium_mastaba, offset = (-1, -1), base = true)
+                config_east.add_base(BuildingType.medium_mastaba, int2(-1, -1))
                 config_east.add_row(BuildingType.medium_mastaba_wall, 2, [0, -2, -4])
                 config_east.add_row(BuildingType.medium_mastaba_wall, 4, [0, -2, -4])
                 config_east.add_row(BuildingType.medium_mastaba_entrance, 6, [0])
@@ -318,7 +299,7 @@ struct MediumMastaba : Mastaba {
                 config_south.add_row(BuildingType.medium_mastaba_wall, -4, [0, -2, -4])
                 config_south.add_row(BuildingType.medium_mastaba_wall, -2, [0, -2, -4])
                 config_south.add_row(BuildingType.medium_mastaba_side, 0, [-2, -4])
-                config_south.add(part_type = BuildingType.medium_mastaba, offset = (-1, -1), base = true)
+                config_south.add_base(BuildingType.medium_mastaba, int2(-1, -1))
 
                 config_west.add_row(BuildingType.medium_mastaba, -12, [0])
                 config_west.add_row(BuildingType.medium_mastaba_side, -12, [2, 4])
@@ -329,7 +310,7 @@ struct MediumMastaba : Mastaba {
                 config_west.add_row(BuildingType.medium_mastaba_wall, -4, [0, 2, 4])
                 config_west.add_row(BuildingType.medium_mastaba_wall, -2, [0, 2, 4])
                 config_west.add_row(BuildingType.medium_mastaba_side, 0, [2, 4])
-                config_west.add(part_type = BuildingType.medium_mastaba, offset = (-1, -1), base = true)
+                config_west.add_base(BuildingType.medium_mastaba, int2(-1, -1))
             }
         }
     }
@@ -394,17 +375,17 @@ struct LargeMastaba : Mastaba {
                 part_layout.add(part = 34, hint = "bottom-left end", x = -2, y = 8)
                 part_layout.add(part = 35, hint = "bottom-left end", x = 0, y = 8)
 
-                construction.phases.architect_phase(id = 0, architects = 1)
-                construction.phases.architect_phase(id = 1, architects = 1)
-                construction.phases.brick_phase(id = 2, blocks = 62, clay = 0)
-                construction.phases.brick_phase(id = 3, blocks = 62, clay = 6800)
-                construction.phases.brick_phase(id = 4, blocks = 62, clay = 5600)
-                construction.phases.brick_phase(id = 5, blocks = 62, clay = 4000)
-                construction.phases.brick_phase(id = 6, blocks = 62, clay = 2800)
-                construction.phases.brick_phase(id = 7, blocks = 63, clay = 1400)
-                construction.phases.architect_phase(id = 8, architects = 0)
+                construction.add_phase(id = 0, architects = 1)
+                construction.add_phase(id = 1, architects = 1)
+                construction.brick_phase(id = 2, blocks = 62, clay = 0)
+                construction.brick_phase(id = 3, blocks = 62, clay = 6800)
+                construction.brick_phase(id = 4, blocks = 62, clay = 5600)
+                construction.brick_phase(id = 5, blocks = 62, clay = 4000)
+                construction.brick_phase(id = 6, blocks = 62, clay = 2800)
+                construction.brick_phase(id = 7, blocks = 63, clay = 1400)
+                construction.add_phase(id = 8, architects = 0)
 
-                config_north.add(part_type = BuildingType.large_mastaba, offset = (-1, -1), base = true)
+                config_north.add_base(BuildingType.large_mastaba, int2(-1, -1))
                 config_north.add_row(BuildingType.large_mastaba, 0, [2, 4])
                 config_north.add_row(BuildingType.large_mastaba_side, 0, [6])
                 config_north.add_row(BuildingType.large_mastaba_wall, 2, [0, 2, 4, 6])
@@ -418,7 +399,7 @@ struct LargeMastaba : Mastaba {
                 config_north.add_row(BuildingType.large_mastaba_side, 16, [0, 2, 4, 6])
 
                 config_east.add_row(BuildingType.large_mastaba, 0, [-2, -4, -6])
-                config_east.add(part_type = BuildingType.large_mastaba, offset = (-1, -1), base = true)
+                config_east.add_base(BuildingType.large_mastaba, int2(-1, -1))
                 config_east.add_row(BuildingType.large_mastaba_wall, 2, [0, -2, -4, -6])
                 config_east.add_row(BuildingType.large_mastaba_wall, 4, [0, -2, -4, -6])
                 config_east.add_row(BuildingType.large_mastaba_wall, 6, [0, -2, -4, -6])
@@ -440,7 +421,7 @@ struct LargeMastaba : Mastaba {
                 config_south.add_row(BuildingType.large_mastaba_wall, -4, [0, -2, -4, -6])
                 config_south.add_row(BuildingType.large_mastaba_wall, -2, [0, -2, -4, -6])
                 config_south.add_row(BuildingType.large_mastaba_side, 0, [-2, -4, -6])
-                config_south.add(part_type = BuildingType.large_mastaba, offset = (-1, -1), base = true)
+                config_south.add_base(BuildingType.large_mastaba, int2(-1, -1))
 
                 config_west.add_row(BuildingType.large_mastaba, -16, [0])
                 config_west.add_row(BuildingType.large_mastaba_side, -16, [2, 4, 6])
@@ -453,7 +434,7 @@ struct LargeMastaba : Mastaba {
                 config_west.add_row(BuildingType.large_mastaba_wall, -4, [0, 2, 4, 6])
                 config_west.add_row(BuildingType.large_mastaba_wall, -2, [0, 2, 4, 6])
                 config_west.add_row(BuildingType.large_mastaba_side, 0, [2, 4, 6])
-                config_west.add(part_type = BuildingType.large_mastaba, offset = (-1, -1), base = true)
+                config_west.add_base(BuildingType.large_mastaba, int2(-1, -1))
             }
         }
     }

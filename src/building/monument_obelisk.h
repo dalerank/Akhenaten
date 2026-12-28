@@ -19,6 +19,9 @@ struct obelisk_stage {
 ANK_CONFIG_STRUCT(obelisk_stage, timber, work_ticks, obelisk_tx, ladders, carpenter_point, stonemasons_point,
                   carpenter_need, stonemasons_need)
 
+// OG large: 18 spots (8 carpenter + 10 stonemason); small: 10.
+using obelisk_stages_t = svector<obelisk_stage, 18>;
+
 // Shared base for small (3×3) and large (5×5) granite obelisks — single building, no parts.
 class building_obelisk : public building_monument {
 public:
@@ -27,8 +30,7 @@ public:
 
     struct base_params {
         svector<monument_phase_resource, 4> placement_resources;
-        // OG large: 18 spots (8 carpenter + 10 stonemason); small: 10.
-        svector<obelisk_stage, 18> stages;
+        obelisk_stages_t stages;
     };
 
     struct static_params : public base_params, public building_static_params {
@@ -56,6 +58,7 @@ public:
     virtual tile2i access_point() const override;
     virtual void bind_dynamic(io_buffer* iob) override;
 
+    static void add_stage(obelisk_stages_t& stages, const obelisk_stage& stage);
     int placement_amount(e_resource r) const;
     bool place_scaffold();
     void stonemason_complete_work();

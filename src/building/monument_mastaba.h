@@ -17,6 +17,9 @@ struct mastaba_part {
 };
 ANK_CONFIG_STRUCT(mastaba_part, part_type, offset, base)
 
+// Large mastaba = 4×9 parts (36); keep headroom above medium's 21.
+using mastaba_parts_t = hvector<mastaba_part, 40>;
+
 struct mastaba_layout_part {
     uint8_t part = 0;
     xstring hint;
@@ -68,11 +71,10 @@ public:
     virtual tile2i access_tile() const override { return access_point(); }
 
     struct base_params {
-        // Large mastaba = 4×9 parts (36); keep headroom above medium's 21.
-        hvector<mastaba_part, 40> config_north;
-        hvector<mastaba_part, 40> config_east;
-        hvector<mastaba_part, 40> config_south;
-        hvector<mastaba_part, 40> config_west;
+        mastaba_parts_t config_north;
+        mastaba_parts_t config_east;
+        mastaba_parts_t config_south;
+        mastaba_parts_t config_west;
         vec2i init_tiles;
         // Construction phases live here (parts resolve to main type via get_params).
         monument construction;
