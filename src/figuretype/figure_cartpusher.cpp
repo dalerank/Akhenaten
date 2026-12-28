@@ -1,7 +1,6 @@
 #include "figure_cartpusher.h"
 
 #include "building/building_ferry.h"
-#include "building/building_barracks.h"
 #include "building/building_delivery_path.h"
 #include "building/building_granary.h"
 #include "building/building_food_mill.h"

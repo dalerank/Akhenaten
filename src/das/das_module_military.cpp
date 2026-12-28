@@ -8,6 +8,7 @@
 #include "figure/combat.h"
 #include "figure/enemy_army.h"
 #include "figure/figure.h"
+#include "figure/formation.h"
 #include "figuretype/figure_missile.h"
 #include "grid/building_tiles.h"
 #include "grid/grid.h"
@@ -69,6 +70,25 @@ namespace {
             return routing().wall_tile_in_radius(x, y, radius, &wall_x, &wall_y) ? tile2i(wall_x, wall_y)
                                                                                  : tile2i::invalid;
         }
+
+        static bool has_tower_sentry_request() { return city_military().has_tower_sentry_request(); }
+
+        static int32_t next_formation(int32_t id) {
+            for (int next = std::max(id, 0) + 1; next < MAX_FORMATIONS; ++next) {
+                if (formations().get(next)->in_use) {
+                    return next;
+                }
+            }
+            return 0;
+        }
+
+        static formation& get_formation(int32_t id) { return *formations().get(id); }
+
+        static int32_t figure_at_place(const formation& m, int32_t place) {
+            return place >= 0 && place < formation::max_figures_count ? m.figures[place] : 0;
+        }
+
+        static void count_formation_figures() { formations().calculate_figures(); }
     };
 
 } // namespace
@@ -113,4 +133,16 @@ void das_bind_military(das::Module& module, das::ModuleLibrary& lib) {
     addExtern<DAS_BIND_FUN(B::wall_near), SimNode_ExtFuncCallAndCopyOrMove>(module, lib, "wall_near", read,
       "B::wall_near")
       ->args({"x", "y", "radius"});
+
+    addConstant(module, "FORMATION_FIGURES", (int32_t)formation::max_figures_count);
+    addExtern<DAS_BIND_FUN(B::has_tower_sentry_request)>(module, lib, "has_tower_sentry_request", read,
+      "B::has_tower_sentry_request");
+    addExtern<DAS_BIND_FUN(B::next_formation)>(module, lib, "next_formation", read, "B::next_formation")->args({"id"});
+    addExtern<DAS_BIND_FUN(B::get_formation), SimNode_ExtFuncCallRef>(module, lib, "get_formation", read,
+      "B::get_formation")
+      ->args({"id"});
+    addExtern<DAS_BIND_FUN(B::figure_at_place)>(module, lib, "figure_at_place", read, "B::figure_at_place")
+      ->args({"m", "place"});
+    addExtern<DAS_BIND_FUN(B::count_formation_figures)>(module, lib, "count_formation_figures",
+      SideEffects::modifyExternal, "B::count_formation_figures");
 }

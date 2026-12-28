@@ -13,7 +13,6 @@
 #include "city/city_labor.h"
 
 #include "game/sim_schedule.h"
-#include "building/building_barracks.h"
 #include "building/building_bazaar.h"
 #include "building/building_fishing_wharf.h"
 #include "building/building_food_mill.h"

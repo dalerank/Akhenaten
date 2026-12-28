@@ -52,7 +52,6 @@
 #include "city/sound.h"
 #include "city/city_local_cults.h"
 #include "city/city_temple_complexes.h"
-#include "building/building_barracks.h"
 #include "building/building_temple_complex.h"
 #include "figure/figure.h"
 #include "figuretype/figure_native.h"

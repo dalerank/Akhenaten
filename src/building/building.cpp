@@ -308,6 +308,11 @@ xstring building_impl::get_sound() {
 
 const int building_static_params::base_img() const { return first_img(animkeys().base); }
 
+bool building_static_params::is_unique_building() const {
+    const auto* several_allowed = game_features::find(planner_update_rule.unique_unless);
+    return planner_update_rule.unique_building && !(several_allowed && several_allowed->to_bool());
+}
+
 void building_static_params::for_each(handler f) {
     if (building_impl_params) {
         for (const auto& p: *building_impl_params) {

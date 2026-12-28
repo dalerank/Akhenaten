@@ -7,7 +7,6 @@
 #include "city/city_migration.h"
 
 #include "building/building.h"
-#include "building/building_barracks.h"
 #include "building/construction/build_planner.h"
 #include "building/building_storage.h"
 #include "building/monuments.h"

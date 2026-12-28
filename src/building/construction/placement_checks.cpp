@@ -4,7 +4,6 @@
 #include "city/city_finance.h"
 
 #include "building/building.h"
-#include "building/building_barracks.h"
 #include "building/building_dock.h"
 #include "building/building_road.h"
 #include "building/building_temple_complex.h"
@@ -375,7 +374,9 @@ void build_planner::update_unique_only_one_check() {
     case BUILDING_MILITARY_ACADEMY:
     case BUILDING_MILITARY_ACADEMY_2:
     case BUILDING_MILITARY_ACADEMY_3:
-        unique_already_placed = building_recruiter::has_military_academy();
+        unique_already_placed = city_building_stats().count_total(
+                                  {BUILDING_MILITARY_ACADEMY, BUILDING_MILITARY_ACADEMY_2, BUILDING_MILITARY_ACADEMY_3})
+                                > 0;
         break;
     case BUILDING_TAX_COLLECTOR:
     case BUILDING_TAX_COLLECTOR_UPGRADED:

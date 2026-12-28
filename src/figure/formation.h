@@ -43,12 +43,6 @@ enum e_batalion_recruit_type {
     BATALION_RECRUIT_CHARIOTEER = 3,  // fort figure type 13 (OG LEG_HEAVY)
 };
 
-enum e_batalion_recruit_constants {
-    BATALION_ACADEMY_EXPERIENCE = 25,   // OG LEGION_ACADEMY_EXPERIENCE
-    BATALION_MAX_EXPERIENCE = 100,      // OG LEGION_MAX_EXPERIENCE
-    BATALION_SETH_TRAINING_BONUS = 10,  // OG city_military_training_bonus Seth complex
-};
-
 enum e_formation_attack_type {
     FORMATION_ATTACK_FOOD_CHAIN = 0,
     FORMATION_ATTACK_GOLD_STORES = 1,

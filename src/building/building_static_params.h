@@ -83,7 +83,7 @@ struct building_static_params {
     void script_loaded();
     void initialize();
 
-    virtual bool is_unique_building() const { return planner_update_rule.unique_building; }
+    bool is_unique_building() const;
     virtual uint16_t get_cost() const;
 
     inline const int first_img(const xstring &anim_key) const { return animations[anim_key].first_img(); }

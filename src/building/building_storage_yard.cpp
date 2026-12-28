@@ -1,7 +1,6 @@
 #include "building_storage_yard.h"
 #include "figure/formation.h"
 
-#include "building/building_barracks.h"
 #include "building/building_storage_room.h"
 #include "building/building_granary.h"
 #include "city/city_industry.h"

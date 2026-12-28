@@ -3,7 +3,6 @@
 #include "city/city_religion.h"
 
 #include "building/building.h"
-#include "building/building_barracks.h"
 #include "building/building_bazaar.h"
 #include "building/building_farm.h"
 #include "building/building_fishing_wharf.h"

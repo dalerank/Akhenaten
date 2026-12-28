@@ -8,7 +8,6 @@
 #include <string>
 
 #include "building/building.h"
-#include "building/building_barracks.h"
 #include "building/building_delivery_path.h"
 #include "building/building_fort.h"
 #include "building/building_gatehouse.h"
@@ -525,26 +524,18 @@ static void __test_warships_requested_set(int value) {
 }
 ANK_FUNCTION_1(__test_warships_requested_set);
 
-static building_recruiter* __test_recruiter(int bid) {
-    building* b = building_get(bid);
-    return (b && b->is_valid()) ? b->dcast_recruiter() : nullptr;
-}
-
 static int __test_recruiter_pick_batalion(int bid) {
-    building_recruiter* r = __test_recruiter(bid);
-    return r ? r->get_closest_batalion_needing_soldiers() : -1;
+    return das_vm().script_call("batalion_for_recruit", {bvariant(bid)}).as_int32();
 }
 ANK_FUNCTION_1(__test_recruiter_pick_batalion);
 
 static int __test_recruiter_create_soldier(int bid) {
-    building_recruiter* r = __test_recruiter(bid);
-    return (r && r->create_soldier()) ? 1 : 0;
+    return das_vm().script_call("recruit_soldier", {bvariant(bid)}).as_bool() ? 1 : 0;
 }
 ANK_FUNCTION_1(__test_recruiter_create_soldier);
 
 static int __test_recruiter_create_tower_sentry(int bid) {
-    building_recruiter* r = __test_recruiter(bid);
-    return (r && r->create_tower_sentry()) ? 1 : 0;
+    return das_vm().script_call("recruit_tower_sentry", {bvariant(bid)}).as_bool() ? 1 : 0;
 }
 ANK_FUNCTION_1(__test_recruiter_create_tower_sentry);
 

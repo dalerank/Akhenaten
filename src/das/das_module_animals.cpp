@@ -199,6 +199,11 @@ namespace das {
             addField<DAS_BIND_MANAGED_FIELD(total_damage)>("total_damage", "total_damage");
             addField<DAS_BIND_MANAGED_FIELD(max_total_damage)>("max_total_damage", "max_total_damage");
             addField<DAS_BIND_MANAGED_FIELD(cursed_by_seth)>("cursed_by_seth", "cursed_by_seth");
+            addField<DAS_BIND_MANAGED_FIELD(own_batalion)>("own_batalion", "own_batalion");
+            addField<DAS_BIND_MANAGED_FIELD(in_distant_battle)>("in_distant_battle", "in_distant_battle");
+            addField<DAS_BIND_MANAGED_FIELD(ship_figure_id)>("ship_figure_id", "ship_figure_id");
+            addField<DAS_BIND_MANAGED_FIELD(batalion_recruit_type)>("recruit_type", "batalion_recruit_type");
+            addField<DAS_BIND_MANAGED_FIELD(building_id)>("building_id", "building_id");
         }
     };
 

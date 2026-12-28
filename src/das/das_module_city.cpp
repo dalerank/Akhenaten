@@ -533,6 +533,7 @@ namespace das {
             addField<DAS_BIND_MANAGED_FIELD(speed_multiplier)>("speed_multiplier", "speed_multiplier");
             addField<DAS_BIND_MANAGED_FIELD(formation_id)>("formation_id", "formation_id");
             addField<DAS_BIND_MANAGED_FIELD(index_in_formation)>("index_in_formation", "index_in_formation");
+            addField<DAS_BIND_MANAGED_FIELD(formation_at_rest)>("formation_at_rest", "formation_at_rest");
             addField<DAS_BIND_MANAGED_FIELD(attack_image_offset)>("attack_image_offset", "attack_image_offset");
             addField<DAS_BIND_MANAGED_FIELD(target_figure_id)>("target_figure_id", "target_figure_id");
             addField<DAS_BIND_MANAGED_FIELD(opponent_id)>("opponent_id", "opponent_id");
