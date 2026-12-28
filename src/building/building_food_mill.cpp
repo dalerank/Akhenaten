@@ -7,7 +7,6 @@
 #include "city/city_resource.h"
 #include "core/calc.h"
 #include "figure/figure.h"
-#include "figuretype/figure_storageyard_cart.h"
 #include "game/game_config.h"
 #include "game/localization.h"
 #include "game/resource.h"
@@ -309,14 +308,14 @@ void building_food_mill::spawn_figure() {
     }
 
     figure *f = figure_create(FIGURE_STORAGEYARD_CART, road, DIR_4_BOTTOM_LEFT);
-    auto cart = smart_cast<figure_storageyard_cart>(f);
-    if (!cart) {
+    if (!f->id) {
         return;
     }
-    cart->advance_action(ACTION_50_WAREHOUSECART_CREATED);
-    base.set_figure(0, cart->id());
-    cart->set_home(id());
-    cart->load_resource(RESOURCE_NONE, 0);
+    f->advance_action(ACTION_50_WAREHOUSECART_CREATED);
+    base.set_figure(0, f->id);
+    f->set_home(id());
+    f->resource_id = RESOURCE_NONE;
+    f->resource_amount_full = 0;
 }
 
 void building_food_mill::draw_placeholder(painter &ctx, color color_mask) const {

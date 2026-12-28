@@ -25,7 +25,6 @@
 #include "scenario/scenario.h"
 #include "game/game_config.h"
 #include "widget/city/ornaments.h"
-#include "figuretype/figure_storageyard_cart.h"
 #include "js/js_register.h"
 #include <cmath>
 
@@ -914,40 +913,31 @@ void building_storage_yard::spawn_figure() {
 
     if (!base.has_figure(BUILDING_SLOT_SERVICE)) {
         figure* f = figure_create(FIGURE_STORAGEYARD_CART, base.road_access, DIR_4_BOTTOM_LEFT);
-        auto cart = smart_cast<figure_storageyard_cart>(f);
-        verify_no_crash(cart);
-        if (!cart) {
-            f->poof();
+        if (!f->id) {
             return;
         }
-
-        cart->advance_action(ACTION_50_WAREHOUSECART_CREATED);
+        f->advance_action(ACTION_50_WAREHOUSECART_CREATED);
 
         switch (task.result) {
         case STORAGEYARD_TASK_GETTING:
         case STORAGEYARD_TASK_GETTING_MOAR:
-            cart->load_resource(RESOURCE_NONE, 0);
-            cart->base.collecting_item_id = task.resource;
-            cart->base.collecting_item_max = std::min(task.amount,
-                storageyard_cart_getting_load_cap(task.resource));
+            order_goods(*f, task.resource, task.amount);
             break;
 
         case STORAGEYARD_TASK_DELIVERING:
         case STORAGEYARD_TASK_EMPTYING:
             task.amount = std::min<int>(task.amount, 400);
-            cart->load_resource(task.resource, task.amount);
-            remove_resource(task.resource, task.amount);
+            hand_goods_out(*f, task.resource, task.amount);
             break;
 
         case STORAGEYARD_TASK_POLICE_STATION:
             if (task.resource == RESOURCE_WEAPONS && task.dest && task.dest->type == BUILDING_POLICE_STATION) {
                 task.amount = std::min<int>(task.amount, 400);
-                cart->load_resource(task.resource, task.amount);
-                remove_resource(task.resource, task.amount);
+                hand_goods_out(*f, task.resource, task.amount);
 
-                cart->base.destination_tile = task.dest->road_access;
-                cart->set_destination(task.dest->id);
-                cart->advance_action(ACTION_51_WAREHOUSECART_DELIVERING_RESOURCE);
+                f->destination_tile = task.dest->road_access;
+                f->set_destination((building_id)task.dest->id);
+                f->advance_action(ACTION_51_WAREHOUSECART_DELIVERING_RESOURCE);
                 auto& requests = runtime_data().police_station_weapon_requests;
                 for (auto& it : requests) {
                     if (it == task.dest->id) {
@@ -965,18 +955,14 @@ void building_storage_yard::spawn_figure() {
 
     } else if (task.result == STORAGEYARD_TASK_GETTING_MOAR && !base.has_figure_of_type(1, FIGURE_STORAGEYARD_CART)) {
         figure* f = figure_create(FIGURE_STORAGEYARD_CART, base.road_access, DIR_4_BOTTOM_LEFT);
-        auto cart = smart_cast<figure_storageyard_cart>(f);
-        if (!cart) {
+        if (!f->id) {
             return;
         }
-        cart->base.action_state = ACTION_50_WAREHOUSECART_CREATED;
-        cart->load_resource(RESOURCE_NONE, 0);
-        cart->base.collecting_item_id = task.resource;
-        cart->base.collecting_item_max = std::min(task.amount,
-            storageyard_cart_getting_load_cap(task.resource));
+        f->action_state = ACTION_50_WAREHOUSECART_CREATED;
+        order_goods(*f, task.resource, task.amount);
 
-        base.set_figure(1, cart->id());
-        cart->set_home(base.id);
+        base.set_figure(1, f->id);
+        f->set_home(base.id);
     }
 }
 

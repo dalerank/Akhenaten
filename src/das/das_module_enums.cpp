@@ -11,7 +11,6 @@
 #include "core/tokenum.h"
 #include "das/das_types.h"
 #include "figuretype/figure_soldier.h"
-#include "figuretype/figure_storageyard_cart.h"
 #include "figuretype/figure_tomb_artisan.h"
 #include "figuretype/figure_trader_ship.h"
 #include "figuretype/figure_transport_ship.h"
@@ -236,8 +235,6 @@ namespace {
               "e_reed_gatherer_action");
             add_range<e_tomb_artisan_action, ACTION_11_TOMB_ARTISAN_GOING, ACTION_16_TOMB_ARTISAN_RETURN_HOME>(
               "e_tomb_artisan_action");
-            add_range<e_warehouse_cart_action, ACTION_9_WAREHOUSECART_DELIVERING_GOODS,
-              ACTION_60_WAREHOUSECART_UNLOADING_AT_HOME>("e_warehouse_cart_action");
             add_range<e_warship_action, ACTION_8_WARSHIP_WAITING, ACTION_24_WARSHIP_ATTACKING_SHIP>("e_warship_action");
             add_range<e_soldier_action, ACTION_0_SOLDIER_AT_REST, ACTION_18_SOLDIER_ON_SHIP>("e_soldier_action");
             add_range<figure_warship::e_order, figure_warship::e_order_none, figure_warship::e_order_move_to_tile>(

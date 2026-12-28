@@ -100,6 +100,12 @@ enum e_crime_action {
     ACTION_120_RIOTER_CREATED = 120,
 };
 
+enum e_warehouse_cart_action {
+    ACTION_9_WAREHOUSECART_DELIVERING_GOODS = 9,
+    ACTION_50_WAREHOUSECART_CREATED = 50,
+    ACTION_51_WAREHOUSECART_DELIVERING_RESOURCE = 51,
+};
+
 enum e_ostrich_hunter_action : uint16_t {
     ACTION_0_OSTRICH_HUNTER_NONE = 0,
     ACTION_8_OSTRICH_HUNTER_RECALCULATE = 8,

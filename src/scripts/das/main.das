@@ -48,6 +48,7 @@ require figures/funeral_walker
 require figures/mummy_walker
 require figures/tomb_robber_walker
 require figures/cartpusher_walker
+require figures/storageyard_cart_walker
 require figures/docker_walker
 require figures/trade_caravan_walker
 require figures/sled

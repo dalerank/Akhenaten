@@ -82,7 +82,6 @@ public:
 
     #define ALLOW_SMART_CAST_FIGURE_I(type) virtual figure_##type *dcast_##type() { return nullptr; }
     ALLOW_SMART_CAST_FIGURE_I(cartpusher)
-    ALLOW_SMART_CAST_FIGURE_I(storageyard_cart)
     ALLOW_SMART_CAST_FIGURE_I(trade_ship)
     ALLOW_SMART_CAST_FIGURE_I(sled)
     ALLOW_SMART_CAST_FIGURE_I(sled_puller)
@@ -175,7 +174,6 @@ public:
 GENERATE_SMART_CAST(figure_impl)
 #define GENERATE_SMART_CAST_FIGURE(type) GENERATE_SMART_CAST_CUSTOM(figure_##type, type)
 GENERATE_SMART_CAST_FIGURE(cartpusher)
-GENERATE_SMART_CAST_FIGURE(storageyard_cart)
 GENERATE_SMART_CAST_FIGURE(trade_ship)
 GENERATE_SMART_CAST_FIGURE(sled)
 GENERATE_SMART_CAST_FIGURE(sled_puller)

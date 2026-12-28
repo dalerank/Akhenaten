@@ -102,3 +102,18 @@ enum BallistaAction {
     looking = 180
     firing = 181
 }
+
+enum WarehouseCartAction {
+    delivering_goods = 9
+    created = 50
+    delivering_resource = 51
+    at_delivery_building = 52
+    returning_empty = 53
+    getting_food = 54
+    at_granary_getting = 55
+    returning_with_food = 56
+    getting_resource = 57
+    at_warehouse_getting_goods = 58
+    returning_with_resource = 59
+    unloading_at_home = 60
+}

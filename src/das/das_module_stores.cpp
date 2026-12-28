@@ -2,8 +2,16 @@
 #include "daScript/ast/ast_handle.h"
 
 #include "building/building_bazaar.h"
+#include "building/building_food_mill.h"
+#include "building/building_granary.h"
+#include "building/building_storage_yard.h"
+#include "city/city_industry.h"
+#include "city/city_recorded_paths.h"
 #include "das/das_types.h"
 #include "figure/figure.h"
+#include "figuretype/figure_cartpusher.h"
+#include "game/resource.h"
+#include "grid/terrain.h"
 
 #include <iterator>
 
@@ -19,6 +27,115 @@ namespace {
         static void follow_leader(figure& f, int32_t ticks) { f.follow_ticks(ticks); }
         static void start_follower_runaway(figure& f) { f.dcast()->start_follower_runaway(); }
         static void follower_runaway_tick(figure& f) { f.dcast()->do_follower_runaway_tick(); }
+
+        static int32_t load(const figure& f) { return f.resource_amount_full; }
+        static e_resource collecting_item(const figure& f) { return (e_resource)f.collecting_item_id; }
+        static void set_collecting_item(figure& f, e_resource resource) { f.collecting_item_id = resource; }
+        static int32_t collecting_item_max(const figure& f) { return f.collecting_item_max; }
+        static void set_collecting_item_max(figure& f, int32_t amount) { f.collecting_item_max = (uint16_t)amount; }
+        static void set_use_cart(figure& f, bool value) { f.use_cart = value; }
+        static void set_inside_speed(figure& f, int32_t speed) { f.progress_inside_speed = (uint8_t)speed; }
+        static void hand_path_over(figure& f, building& b) { figure_cartpusher::handoff_visitor_path(f, &b); }
+
+        static void record_new_path(figure& f) {
+            if (!f.trail_path_id) {
+                recorded_paths().figure_acquire(f);
+            }
+        }
+
+        static bool is_ferry_lane(const tile2i& tile) {
+            return map_terrain_is(tile, TERRAIN_FERRY_ROUTE) || map_terrain_is_near_ferry_route(tile.grid_offset(), 1);
+        }
+
+        static bool needs_big_cart(e_resource resource) { return resource_is_big_cart(resource); }
+
+        static bool is_store(building& b) { return b.dcast_storage() != nullptr; }
+
+        static int32_t stock(building& b, e_resource resource) {
+            const building_storage* store = b.dcast_storage();
+            return store ? store->amount(resource) : 0;
+        }
+
+        static int32_t store_room(building& b) {
+            const building_storage* store = b.dcast_storage();
+            return store ? store->freespace() : 0;
+        }
+
+        static int32_t accepting_amount(building& b, e_resource resource) {
+            building_storage* store = b.dcast_storage();
+            return store ? store->accepting_amount(resource) : 0;
+        }
+
+        static bool is_getting(building& b, e_resource resource) {
+            building_storage* store = b.dcast_storage();
+            return store && store->is_getting(resource);
+        }
+
+        static bool is_ordered_to_get(building& b, e_resource resource) {
+            building_storage* store = b.dcast_storage();
+            return store && store->is_gettable(resource);
+        }
+
+        static int32_t put_stock(building& b, e_resource resource, int32_t amount) {
+            building_storage* store = b.dcast_storage();
+            return store ? store->add_resource(resource, amount, false) : -1;
+        }
+
+        static int32_t take_stock(building& b, e_resource resource, int32_t amount) {
+            building_storage* store = b.dcast_storage();
+            return store ? store->remove_resource(resource, amount) : amount;
+        }
+
+        static bool receive_delivery(building& b, e_resource resource, int32_t amount, const figure& carrier) {
+            return b.dcast()->add_resource(resource, amount, carrier.id);
+        }
+
+        static void add_raw_material(building& b, e_resource resource, int32_t amount) {
+            building_workshop_add_raw_material(&b, amount, resource);
+        }
+
+        static int32_t getting_source(building& b, e_resource resource) {
+            if (building_granary* granary = b.dcast_granary()) {
+                return granary->find_storage_for_getting().building_id;
+            }
+            if (building_food_mill* mill = b.dcast_food_mill()) {
+                return mill->find_storage_for_getting().building_id;
+            }
+            building_storage_yard* yard = b.dcast_storage_yard();
+            return yard ? yard->for_getting(resource, nullptr) : 0;
+        }
+
+        static int32_t nearest_consumer(e_building_type type, e_resource resource, const tile2i& from, int32_t network,
+          int32_t entry_distance) {
+            return building_get_asker_for_resource(from, type, resource, network, entry_distance).building_id;
+        }
+
+        static int32_t nearest_workshop(e_resource resource, const tile2i& from, int32_t network,
+          int32_t entry_distance, bool with_room) {
+            tile2i road;
+            return with_room
+                     ? building_get_workshop_for_raw_material_with_room(from, resource, entry_distance, network, road)
+                     : building_get_workshop_for_raw_material(from, resource, entry_distance, network, road);
+        }
+
+        static int32_t nearest_granary(e_resource resource, const tile2i& from, int32_t network, int32_t entry_distance,
+          bool even_stockpiled) {
+            tile2i road;
+            return building_granary_for_storing(from, resource, entry_distance, network, even_stockpiled, nullptr,
+              &road);
+        }
+
+        static int32_t nearest_reluctant_granary(e_resource resource, const tile2i& from, int32_t network,
+          int32_t entry_distance) {
+            tile2i road;
+            return building_getting_granary_for_storing(from, resource, entry_distance, network, &road);
+        }
+
+        static int32_t nearest_yard_room(e_resource resource, const tile2i& from, int32_t network,
+          int32_t entry_distance) {
+            tile2i road;
+            return building_storage_yard_for_storing(from, resource, entry_distance, network, nullptr, road);
+        }
 
         static void add_market_goods(building& b, int32_t item, int32_t amount) {
             auto* bazaar = b.dcast_bazaar();
@@ -56,6 +173,58 @@ void das_bind_stores(das::Module& module, das::ModuleLibrary& lib) {
     addExtern<DAS_BIND_FUN(B::follower_runaway_tick)>(module, lib, "follower_runaway_tick", change,
       "B::follower_runaway_tick")
       ->args({"f"});
+    addExtern<DAS_BIND_FUN(B::load)>(module, lib, ".`load", read, "B::load")->args({"f"});
+    addExtern<DAS_BIND_FUN(B::collecting_item)>(module, lib, ".`collecting_item", read, "B::collecting_item")
+      ->args({"f"});
+    addExtern<DAS_BIND_FUN(B::set_collecting_item)>(module, lib, ".`collecting_item`clone", modify,
+      "B::set_collecting_item")
+      ->args({"f", "resource"});
+    addExtern<DAS_BIND_FUN(B::collecting_item_max)>(module, lib, ".`collecting_item_max", read,
+      "B::collecting_item_max")
+      ->args({"f"});
+    addExtern<DAS_BIND_FUN(B::set_collecting_item_max)>(module, lib, ".`collecting_item_max`clone", modify,
+      "B::set_collecting_item_max")
+      ->args({"f", "amount"});
+    addExtern<DAS_BIND_FUN(B::set_use_cart)>(module, lib, ".`use_cart`clone", modify, "B::set_use_cart")
+      ->args({"f", "value"});
+    addExtern<DAS_BIND_FUN(B::set_inside_speed)>(module, lib, "set_inside_speed", modify, "B::set_inside_speed")
+      ->args({"f", "speed"});
+    addExtern<DAS_BIND_FUN(B::hand_path_over)>(module, lib, "hand_path_over", change, "B::hand_path_over")
+      ->args({"f", "b"});
+    addExtern<DAS_BIND_FUN(B::record_new_path)>(module, lib, "record_new_path", change, "B::record_new_path")
+      ->args({"f"});
+    addExtern<DAS_BIND_FUN(B::is_ferry_lane)>(module, lib, ".`is_ferry_lane", read, "B::is_ferry_lane")->args({"tile"});
+    addExtern<DAS_BIND_FUN(B::needs_big_cart)>(module, lib, ".`needs_big_cart", read, "B::needs_big_cart")
+      ->args({"resource"});
+    addExtern<DAS_BIND_FUN(B::is_store)>(module, lib, ".`is_store", read, "B::is_store")->args({"b"});
+    addExtern<DAS_BIND_FUN(B::stock)>(module, lib, "stock", read, "B::stock")->args({"b", "resource"});
+    addExtern<DAS_BIND_FUN(B::store_room)>(module, lib, ".`store_room", read, "B::store_room")->args({"b"});
+    addExtern<DAS_BIND_FUN(B::accepting_amount)>(module, lib, "accepting_amount", read, "B::accepting_amount")
+      ->args({"b", "resource"});
+    addExtern<DAS_BIND_FUN(B::is_getting)>(module, lib, "is_getting", read, "B::is_getting")->args({"b", "resource"});
+    addExtern<DAS_BIND_FUN(B::is_ordered_to_get)>(module, lib, "is_ordered_to_get", read, "B::is_ordered_to_get")
+      ->args({"b", "resource"});
+    addExtern<DAS_BIND_FUN(B::put_stock)>(module, lib, "put_stock", change, "B::put_stock")
+      ->args({"b", "resource", "amount"});
+    addExtern<DAS_BIND_FUN(B::take_stock)>(module, lib, "take_stock", change, "B::take_stock")
+      ->args({"b", "resource", "amount"});
+    addExtern<DAS_BIND_FUN(B::receive_delivery)>(module, lib, "receive_delivery", change, "B::receive_delivery")
+      ->args({"b", "resource", "amount", "carrier"});
+    addExtern<DAS_BIND_FUN(B::add_raw_material)>(module, lib, "add_raw_material", change, "B::add_raw_material")
+      ->args({"b", "resource", "amount"});
+    addExtern<DAS_BIND_FUN(B::getting_source)>(module, lib, "getting_source", read, "B::getting_source")
+      ->args({"b", "resource"});
+    addExtern<DAS_BIND_FUN(B::nearest_consumer)>(module, lib, "nearest_consumer", read, "B::nearest_consumer")
+      ->args({"type", "resource", "from", "network", "entry_distance"});
+    addExtern<DAS_BIND_FUN(B::nearest_workshop)>(module, lib, "nearest_workshop", read, "B::nearest_workshop")
+      ->args({"resource", "from", "network", "entry_distance", "with_room"});
+    addExtern<DAS_BIND_FUN(B::nearest_granary)>(module, lib, "nearest_granary", read, "B::nearest_granary")
+      ->args({"resource", "from", "network", "entry_distance", "even_stockpiled"});
+    addExtern<DAS_BIND_FUN(B::nearest_reluctant_granary)>(module, lib, "nearest_reluctant_granary", read,
+      "B::nearest_reluctant_granary")
+      ->args({"resource", "from", "network", "entry_distance"});
+    addExtern<DAS_BIND_FUN(B::nearest_yard_room)>(module, lib, "nearest_yard_room", read, "B::nearest_yard_room")
+      ->args({"resource", "from", "network", "entry_distance"});
     addExtern<DAS_BIND_FUN(B::add_market_goods)>(module, lib, "add_market_goods", change, "B::add_market_goods")
       ->args({"b", "item", "amount"});
 }

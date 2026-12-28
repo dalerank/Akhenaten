@@ -30,7 +30,6 @@
 #include "figuretype/figure_market_buyer.h"
 #include "figuretype/figure_priest.h"
 #include "figuretype/figure_stonemason.h"
-#include "figuretype/figure_storageyard_cart.h"
 #include "figuretype/figure_tomb_artisan.h"
 #include "figuretype/figure_trader_ship.h"
 #include "figuretype/figure_transport_ship.h"

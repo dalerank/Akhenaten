@@ -117,6 +117,9 @@ public:
     void set_permission(int p);
     bool get_permission(int p);
     int accepting_amount(e_resource resource);
+    static int cart_fetch_load(e_resource resource);
+    static void order_goods(figure& cart, e_resource resource, int amount);
+    void hand_goods_out(figure& cart, e_resource resource, int amount);
 
     virtual int remove_resources(resource_list resources, int amount);
 

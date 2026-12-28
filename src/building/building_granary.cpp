@@ -22,7 +22,6 @@
 #include "widget/city/ornaments.h"
 #include "figure/figure.h"
 #include "city/city_labor.h"
-#include "figuretype/figure_storageyard_cart.h"
 #include "grid/building_tiles.h"
 #include "grid/terrain.h"
 #include "js/js_register.h"
@@ -631,24 +630,17 @@ void building_granary::spawn_figure() {
 
     auto spawn_cart = [&](int slot) {
         figure *f = figure_create(FIGURE_STORAGEYARD_CART, road, DIR_4_BOTTOM_LEFT);
-        auto cart = smart_cast<figure_storageyard_cart>(f);
-        if (!cart) {
-            f->poof();
+        if (!f->id) {
             return;
         }
-
-        cart->advance_action(ACTION_50_WAREHOUSECART_CREATED);
-        base.set_figure(slot, cart->id());
-        cart->set_home(id());
+        f->advance_action(ACTION_50_WAREHOUSECART_CREATED);
+        base.set_figure(slot, f->id);
+        f->set_home(id());
 
         if (task.status == GRANARY_TASK_GETTING || task.status == GRANARY_TASK_GETTING_MOAR) {
-            cart->load_resource(RESOURCE_NONE, 0);
-            cart->base.collecting_item_id = task.resource;
-            cart->base.collecting_item_max = std::min(task.amount, storageyard_cart_getting_load_cap(task.resource));
+            order_goods(*f, task.resource, task.amount);
         } else if (task.status == GRANARY_TASK_EMPTYING) {
-            const int haul = std::min<int>(task.amount, 400);
-            cart->load_resource(task.resource, haul);
-            remove_resource(task.resource, haul);
+            hand_goods_out(*f, task.resource, std::min<int>(task.amount, 400));
         }
     };
 

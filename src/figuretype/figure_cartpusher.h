@@ -73,14 +73,13 @@ public:
     virtual void update_animation() override;
     virtual bool can_move_by_water() const override;
 
-    void do_deliver(bool storageyard_cart, int action_done, int action_fail);
-    void calculate_destination(bool warehouseman);
+    void do_deliver(int action_done, int action_fail);
+    void calculate_destination();
+    static void handoff_visitor_path(figure& f, building* dest);
     static int destination_wait_threshold();
     static bool is_walking_action(int action);
 
     void determine_deliveryman_destination();
-    void determine_granaryman_destination();
-    void determine_storageyard_cart_destination();
 };
 ANK_CONFIG_STRUCT(figure_cartpusher::static_params,
     wait_on_calculate_destination)

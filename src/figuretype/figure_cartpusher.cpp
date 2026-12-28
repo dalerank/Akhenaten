@@ -68,7 +68,7 @@ static bool building_keeps_visitor_paths(building *b) {
     return b && b->params().flags.keeps_visitor_paths;
 }
 
-static void cartpusher_handoff_visitor_path(figure &f, building *dest) {
+void figure_cartpusher::handoff_visitor_path(figure& f, building* dest) {
     if (!f.trail_path_id) {
         return;
     }
@@ -92,16 +92,13 @@ static void cartpusher_handoff_visitor_path(figure &f, building *dest) {
     }
 }
 
-void figure_cartpusher::do_deliver(bool warehouseman, int action_done, int action_fail) {
+void figure_cartpusher::do_deliver(int action_done, int action_fail) {
     base.animctx.frame = 0;
     base.wait_ticks++;
 
     // OG industry cart: SY unload waits 10 ticks; granary/workshop/recruiter wait 5.
-    // Storage-yard cart keeps the shorter remake/Julius wait of 4.
     int wait_needed = 10;
-    if (warehouseman) {
-        wait_needed = 4;
-    } else if (building *dest = destination()) {
+    if (building* dest = destination()) {
         switch (dest->type) {
         case BUILDING_STORAGE_YARD:
         case BUILDING_STORAGE_ROOM:
@@ -121,7 +118,7 @@ void figure_cartpusher::do_deliver(bool warehouseman, int action_done, int actio
         building *dest = destination();
 
         if (resource == RESOURCE_NONE || carrying <= 0) {
-            cartpusher_handoff_visitor_path(base, dest);
+            handoff_visitor_path(base, dest);
             if (!base.trail_path_id) {
                 recorded_paths().figure_acquire(base);
             }
@@ -146,11 +143,7 @@ void figure_cartpusher::do_deliver(bool warehouseman, int action_done, int actio
                     int total_depositable = std::min<int>(carrying, accepting);
 
                     if (total_depositable <= 0) {
-                        if (warehouseman) {
-                            advance_action(ACTION_8_RECALCULATE);
-                        } else {
-                            determine_deliveryman_destination();
-                        }
+                        determine_deliveryman_destination();
                         return;
                     }
 
@@ -159,11 +152,7 @@ void figure_cartpusher::do_deliver(bool warehouseman, int action_done, int actio
                         dump_resource(amount_single_turn);
                         deposited = true;
                     } else {
-                        if (warehouseman) {
-                            advance_action(action_fail);
-                        } else {
-                            determine_deliveryman_destination();
-                        }
+                        determine_deliveryman_destination();
                         return;
                     }
                 }
@@ -203,7 +192,7 @@ void figure_cartpusher::do_deliver(bool warehouseman, int action_done, int actio
             }
 
             if (deposited) {
-                cartpusher_handoff_visitor_path(base, dest);
+                handoff_visitor_path(base, dest);
             }
         }
 
@@ -218,26 +207,14 @@ void figure_cartpusher::do_deliver(bool warehouseman, int action_done, int actio
     }
 }
 
-void figure_cartpusher::calculate_destination(bool warehouseman) {
+void figure_cartpusher::calculate_destination() {
     set_destination(nullptr);
     base.animctx.frame = 0;
     base.wait_ticks++;
 
-    if (!warehouseman) {
-        if (base.wait_ticks > destination_wait_threshold()) {
-            base.wait_ticks = 0;
-            determine_deliveryman_destination();
-        }
-    } else {
-        building* b = home();
-        if (base.wait_ticks > 2) {
-            base.wait_ticks = 0;
-            if (home()->dcast_granary() || home()->type == BUILDING_FOOD_MILL) {
-                determine_granaryman_destination();
-            } else {
-                determine_storageyard_cart_destination();
-            }
-        }
+    if (base.wait_ticks > destination_wait_threshold()) {
+        base.wait_ticks = 0;
+        determine_deliveryman_destination();
     }
 }
 
@@ -305,200 +282,6 @@ void figure_cartpusher::determine_deliveryman_destination() {
     advance_action(ACTION_8_RECALCULATE);
 }
 
-void figure_cartpusher::determine_granaryman_destination() {
-    int road_network_id = map_road_network_get(tile());
-    building_granary *granary = home()->dcast_granary();
-    building_food_mill *mill = home()->dcast_food_mill();
-
-    if (!base.resource_id) {
-        granary_getting_result dest = {0, tile2i::invalid};
-        if (granary) {
-            dest = granary->find_storage_for_getting();
-        } else if (mill) {
-            dest = mill->find_storage_for_getting();
-        } else {
-            poof();
-            return;
-        }
-
-        set_destination(dest.building_id);
-        if (has_destination()) {
-            advance_action(ACTION_54_CARTPUSHER_GETTING_FOOD);
-            if (!!game_features::gameplay_change_getting_granaries_go_offroad) {
-                base.terrain_usage = TERRAIN_USAGE_PREFER_ROADS;
-            }
-        } else {
-            poof();
-        }
-        return;
-    }
-
-    // Emptying / redistribution ? granary only (mill does not empty-out in v1).
-    if (!granary) {
-        advance_action(ACTION_56_CARTPUSHER_RETURNING_WITH_FOOD);
-        return;
-    }
-
-    // Delivering resource. Cargo is removed at spawn (OG 400-load); only top-up if empty.
-    auto take_for_delivery = [&]() {
-        if (base.get_carrying_amount() <= 0) {
-            const int haul = std::min(400, granary->amount(base.resource_id));
-            if (haul > 0) {
-                granary->remove_resource(base.resource_id, haul);
-                load_resource(base.resource_id, haul);
-            }
-        }
-    };
-
-    tile2i dest_b;
-    int granary_id = building_granary_for_storing(tile(), base.resource_id, granary->distance_from_entry(), road_network_id, 0, 0, &dest_b);
-    set_destination(granary_id);
-    if (has_destination()) {
-        take_for_delivery();
-        return advance_action(ACTION_51_CARTPUSHER_DELIVERING_RESOURCE);
-    }
-
-    int warehouse_id = building_storage_yard_for_storing(tile(), base.resource_id, granary->distance_from_entry(), road_network_id, 0, dest_b);
-    set_destination(warehouse_id);
-    if (has_destination()) {
-        take_for_delivery();
-        return advance_action(ACTION_51_CARTPUSHER_DELIVERING_RESOURCE);
-    }
-
-    int granary_second_id = building_granary_for_storing(tile(), base.resource_id, granary->distance_from_entry(), road_network_id, 1, 0, &dest_b);
-    set_destination(granary_second_id);
-    if (has_destination()) {
-        take_for_delivery();
-        return advance_action(ACTION_51_CARTPUSHER_DELIVERING_RESOURCE);
-    }
-    // nowhere to go to: recalculate
-    advance_action(ACTION_56_CARTPUSHER_RETURNING_WITH_FOOD);
-}
-
-void figure_cartpusher::determine_storageyard_cart_destination() {
-    int road_network_id = map_road_network_get(tile());
-    const bool og = !!game_features::gameplay_og_warehouseman;
-
-    ////// getting resources!
-    if (!base.resource_id) {
-        tile2i dst;
-        building_storage_yard *warhouse = home()->dcast_storage_yard();
-        int building_id = warhouse
-                            ? warhouse->for_getting((e_resource)base.collecting_item_id, &dst)
-                            : 0;
-        set_destination(building_id);
-        if (has_destination()) {
-            advance_action(ACTION_57_CARTPUSHER_GETTING_RESOURCE);
-            base.terrain_usage = TERRAIN_USAGE_PREFER_ROADS;
-        } else if (og) {
-            // OG warehouseman_initial_yard: nothing to fetch → die (no image update).
-            poof();
-        } else {
-            advance_action(ACTION_53_CARTPUSHER_RETURNING_EMPTY);
-        }
-        return;
-    }
-    building* warehouse = home();
-
-    ////// delivering resource!
-    // Remake-only consumers (not in OG warehouseman_initial_yard).
-    if (!og) {
-        if (base.resource_id == RESOURCE_PAPYRUS) {
-            const e_building_type consumers[] = { BUILDING_SCRIBAL_SCHOOL, BUILDING_LIBRARY, BUILDING_INDUSTRY_OFFICE };
-            for (e_building_type consumer : consumers) {
-                auto result = building_get_asker_for_resource(tile(), consumer, base.resource_id, road_network_id, warehouse->distance_from_entry);
-                set_destination(result.building_id);
-                if (has_destination()) {
-                    return advance_action(ACTION_51_CARTPUSHER_DELIVERING_RESOURCE);
-                }
-            }
-        }
-
-        if (base.resource_id == RESOURCE_TIMBER) {
-            auto result = building_get_asker_for_resource(tile(), BUILDING_SHIPWRIGHT, base.resource_id, road_network_id, warehouse->distance_from_entry);
-            set_destination(result.building_id);
-            if (has_destination()) {
-                return advance_action(ACTION_51_CARTPUSHER_DELIVERING_RESOURCE);
-            }
-        }
-
-        if (base.resource_id == RESOURCE_BEER) {
-            auto result = building_get_asker_for_resource(tile(), BUILDING_SENET_HOUSE, base.resource_id, road_network_id, warehouse->distance_from_entry);
-            set_destination(result.building_id);
-            if (has_destination()) {
-                return advance_action(ACTION_51_CARTPUSHER_DELIVERING_RESOURCE);
-            }
-        }
-
-        if (base.resource_id == RESOURCE_STRAW || base.resource_id == RESOURCE_GAMEMEAT) {
-            auto result = building_get_asker_for_resource(tile(), BUILDING_ZOO, base.resource_id, road_network_id, warehouse->distance_from_entry);
-            set_destination(result.building_id);
-            if (has_destination()) {
-                return advance_action(ACTION_51_CARTPUSHER_DELIVERING_RESOURCE);
-            }
-        }
-    }
-
-    // OG order: recruiter → workshop(with room) → granary → getting granary → other yard → any workshop.
-    if (base.resource_id == RESOURCE_WEAPONS) {
-        auto result = building_get_asker_for_resource(tile(), BUILDING_RECRUITER, base.resource_id, road_network_id, warehouse->distance_from_entry);
-        set_destination(result.building_id);
-        if (has_destination()) {
-            return advance_action(ACTION_51_CARTPUSHER_DELIVERING_RESOURCE);
-        }
-    }
-
-    {
-        tile2i dest;
-        int building_id = building_get_workshop_for_raw_material_with_room(tile(), base.resource_id, warehouse->distance_from_entry, road_network_id, dest);
-        set_destination(building_id);
-        if (has_destination()) {
-            return advance_action(ACTION_51_CARTPUSHER_DELIVERING_RESOURCE);
-        }
-    }
-
-    {
-        tile2i dest;
-        int building_id = building_granary_for_storing(tile(), base.resource_id, warehouse->distance_from_entry, road_network_id, 0, 0, &dest);
-        set_destination(building_id);
-        if (has_destination()) {
-            return advance_action(ACTION_51_CARTPUSHER_DELIVERING_RESOURCE);
-        }
-    }
-
-    {
-        tile2i dest;
-        int building_id = building_getting_granary_for_storing(tile(), base.resource_id, warehouse->distance_from_entry, road_network_id, &dest);
-        set_destination(building_id);
-        if (has_destination()) {
-            return advance_action(ACTION_51_CARTPUSHER_DELIVERING_RESOURCE);
-        }
-    }
-
-    tile2i dest;
-    int warehouse_id = building_storage_yard_for_storing(tile(), base.resource_id, warehouse->distance_from_entry, road_network_id, 0, dest);
-    if (warehouse_id) {
-        building *dest_building = building_get(warehouse_id);
-        if (dest_building->main()->id == warehouse->id) {
-            warehouse_id = 0;
-        }
-    }
-    set_destination(warehouse_id);
-    if (has_destination()) {
-        return advance_action(ACTION_51_CARTPUSHER_DELIVERING_RESOURCE);
-    }
-
-    // OG / missing remake branch: deliver to a workshop even without free room.
-    {
-        tile2i any_dest;
-        int building_id = building_get_workshop_for_raw_material(tile(), base.resource_id, warehouse->distance_from_entry, road_network_id, any_dest);
-        set_destination(building_id);
-        if (has_destination()) {
-            return advance_action(ACTION_51_CARTPUSHER_DELIVERING_RESOURCE);
-        }
-    }
-}
-
 void figure_cartpusher::figure_before_action() {
     if (has_destination()) {
         return;
@@ -558,7 +341,7 @@ void figure_cartpusher::figure_action() {
 
     case ACTION_8_RECALCULATE:
     case ACTION_20_CARTPUSHER_INITIAL:
-        calculate_destination(false);
+        calculate_destination();
         break;
 
     case ACTION_9_CARTPUSHER_DELIVERING_TO_WAREHOUSE:
@@ -597,7 +380,7 @@ void figure_cartpusher::figure_action() {
     case ACTION_25_CARTPUSHER_AT_GRANARY_LEGACY:
     case ACTION_26_CARTPUSHER_AT_WORKSHOP_LEGACY:
     case ACTION_29_CARTPUSHER_UNLOADING_GOLD:
-        do_deliver(false, ACTION_15_CARTPUSHER_RETURNING, ACTION_8_RECALCULATE);
+        do_deliver(ACTION_15_CARTPUSHER_RETURNING, ACTION_8_RECALCULATE);
         break;
 
     case ACTION_15_CARTPUSHER_RETURNING:
