@@ -2,6 +2,9 @@ module water_lift
 
 require waterside
 
+let RIVER_WATER = 2
+let WORK_ANIMATIONS = fixed_array("work_n", "work_e", "work_s", "work_w")
+
 [building(type=water_lift)]
 struct WaterLift : Waterside {
     function config(var p : building_static_params) {
@@ -16,6 +19,7 @@ struct WaterLift : Waterside {
             fire_proof = true
             info_sound = "Wavs/waterwheel.WAV"
             city_sound = "water_lift"
+            overlay = Overlay.water
 
             meta { text_id = 107; help_link = "message_game_concept_irrigation" }
             flags { draw_normal_anim = true }
@@ -64,6 +68,63 @@ struct WaterLift : Waterside {
                 base_irrigation_value = 32
             }
         }
+    }
+
+    function on_create(orientation : int) {
+        b.orientation = orientation
+    }
+
+    function place_on_map() {
+        var shape = "base"
+        if (!b.tile.terrain_in_radius(b.size, 1, TERRAIN_WATER)) {
+            shape = "base_no_water"
+        } elif (b.tile.terrain_in_radius(b.size, 1, TERRAIN_FLOODPLAIN)) {
+            shape = "base_floodplain"
+        }
+        b.place_water_tiles(b.params().first_image(shape) + view_orientation(b.orientation))
+    }
+
+    function on_place_update_tiles(orientation, style : int) {
+        self.place_on_map()
+    }
+
+    function on_post_load() {
+        b.base_on_post_load()
+        self.place_on_map()
+    }
+
+    function update_map_orientation(orientation : int) {
+        self.place_on_map()
+    }
+
+    function spawn_figure() {
+        b.check_labor_problem()
+        if (b.has_road_access) {
+            b.common_spawn_labor_seeker(int(b.params().min_houses_coverage))
+        }
+    }
+
+    function update_day() {
+        b.base_update_day()
+        b.update_water_lift_tiles()
+        let at_river = b.water_access_tile(0).has_terrain(TERRAIN_WATER) || b.water_access_tile(1).has_terrain(TERRAIN_WATER)
+        if (at_river && int(b.has_water_access) == 0) {
+            b.has_water_access = uint8(RIVER_WATER)
+        }
+    }
+
+    function update_count() {
+        b.count_building(b.num_workers > 0 && int(b.has_water_access) != 0)
+    }
+
+    function update_graphic() {
+        b.base_update_graphic()
+        if (!b.play_animation) {
+            b.set_animation("none")
+            b.base_update_graphic()
+            return
+        }
+        b.set_animation(WORK_ANIMATIONS[view_orientation(b.orientation)])
     }
 
     function highlight_waypoints() {
