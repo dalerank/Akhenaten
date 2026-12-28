@@ -372,12 +372,7 @@ namespace {
         }
 
         static void add_feature_group(const char* id, const char* title, const das::TArray<char*>& features) {
-            std::vector<xstring> names;
-            for (uint32_t i = 0; i < features.size; i++) {
-                const char* name = ((char* const*)features.data)[i];
-                names.push_back(name ? name : "");
-            }
-            game_features::add_group(id ? id : "", title ? title : "", names);
+            game_features::add_group(id ? id : "", title ? title : "", das_strings<xstring>(features));
         }
 
         static void finance_request(e_finance_request_type type, int32_t deben) {

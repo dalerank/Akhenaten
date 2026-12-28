@@ -76,6 +76,7 @@ require figures/flotsam
 require figures/locust
 require figures/scenery
 require figures/native
+require figures/figure_names
 require figures/figure_speech
 require enemies/barbarian_army
 require enemies/assyrian_army

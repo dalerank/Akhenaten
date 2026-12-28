@@ -1,17 +1,13 @@
 // EVENT_INVADER_BEDOUINS vs OG scenario_events.c invasion_nation (ENEMY_BEDOUIN) and invasion.c
 // scenario_invasion_start: every soldier is FIGURE_BEDOUIN (bedouin_types, groups 2 and 3 get 0%), the
-// formations are FORMATION_ENEMY_MOB of nation 13, the stats are Figure_model row 99 and the names are
-// text group 290. A sea route (9..16) still lands the Bedouins: with an empty sea slot they wrap to the
+// formations are FORMATION_ENEMY_MOB of nation 13, the stats are Figure_model row 99.
+// A sea route (9..16) still lands the Bedouins: with an empty sea slot they wrap to the
 // land points (invasion_land_point) and no transport is launched. The invasion hangs under a favour master,
 // the only events[] invasions the OG cycle runs.
 // Markers:
 //   [test-marker] bedouin_invasion_spawn_ok
 //   [test-marker] bedouin_invasion_stats_ok
-//   [test-marker] bedouin_invasion_names_ok
 //   [test-marker] bedouin_invasion_sea_route_ok
-
-var T731_NAMES = ['Putasokinhet', 'Xander', 'Ironrod', 'Hat-tubig', 'Reckless Rodent', 'Ancient One', 'Bedu',
-    'Trespasser', 'Nomad', 'Wanderer', 'Sandman', 'Conan', 'Shabbaba', 'Rababa', 'Fuqara', 'Petra']
 
 function test472_fail(msg) {
     __log_info_native('[test:472] FAIL: ' + msg)
@@ -83,13 +79,6 @@ function test472_spawn() {
         return
     }
     __log_marker('bedouin_invasion_stats_ok')
-
-    var name = city.get_figure(fid).name
-    if (T731_NAMES.indexOf('' + name) < 0) {
-        test472_fail('name "' + name + '" is not from OG text group 290')
-        return
-    }
-    __log_marker('bedouin_invasion_names_ok')
 }
 
 function test472_sea_route() {
@@ -120,7 +109,6 @@ function check_valid() {
     var markers = [
         'bedouin_invasion_spawn_ok',
         'bedouin_invasion_stats_ok',
-        'bedouin_invasion_names_ok',
         'bedouin_invasion_sea_route_ok'
     ]
     for (var i = 0; i < markers.length; i++) {

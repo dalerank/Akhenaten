@@ -4,10 +4,25 @@
 #include "figure/figure_type.h"
 #include "core/bstring.h"
 
+#include <bitset>
+#include <vector>
+
 struct figure_name_counters_t {
     static constexpr int COUNT = 41;
     int32_t counters[COUNT];
 };
+
+struct figure_name_generator_t {
+    std::vector<bstring32> starts;
+    std::vector<bstring32> middles;
+    std::vector<bstring32> endings;
+    std::bitset<FIGURE_MAX> nameless;
+
+    void clear();
+    bstring32 get_name(uint32_t hash) const;
+};
+
+figure_name_generator_t& figure_name_generator();
 
 /**
  * Initializes the figure name generator.

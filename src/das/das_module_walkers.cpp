@@ -5,6 +5,7 @@
 #include "core/calc.h"
 #include "das/das_types.h"
 #include "figure/figure.h"
+#include "figure/figure_names.h"
 #include "figuretype/figure_kingdome_trader.h"
 #include "figuretype/figure_priest.h"
 #include "figuretype/figure_trader_ship.h"
@@ -53,6 +54,24 @@ namespace {
             return ship ? ship->is_trading() : (int32_t)TRADE_SHIP_NONE;
         }
 
+        static void figure_name_starts(const das::TArray<char*>& parts) {
+            figure_name_generator().starts = das_strings<bstring32>(parts);
+        }
+
+        static void figure_name_middles(const das::TArray<char*>& parts) {
+            figure_name_generator().middles = das_strings<bstring32>(parts);
+        }
+
+        static void figure_name_endings(const das::TArray<char*>& parts) {
+            figure_name_generator().endings = das_strings<bstring32>(parts);
+        }
+
+        static void figures_without_name(const das::TArray<e_figure_type>& types) {
+            for (uint32_t i = 0; i < types.size; i++) {
+                figure_name_generator().nameless.set(((const e_figure_type*)types.data)[i]);
+            }
+        }
+
     private:
         static empire_trader_handle trader_of(figure& f) {
             if (const figure_trade_caravan* caravan = f.dcast<figure_trade_caravan>()) {
@@ -69,6 +88,7 @@ void das_bind_walkers(das::Module& module, das::ModuleLibrary& lib) {
     using namespace das;
     using B = das_walker_bindings;
     const auto read = SideEffects::accessExternal;
+    const auto action = SideEffects::modifyExternal;
     addExtern<DAS_BIND_FUN(B::figure_plays_animation)>(module, lib, "plays_animation", read,
       "B::figure_plays_animation")
       ->args({"f", "key"});
@@ -88,6 +108,17 @@ void das_bind_walkers(das::Module& module, das::ModuleLibrary& lib) {
       ->args({"f"});
     addExtern<DAS_BIND_FUN(B::figure_trade_rule)>(module, lib, ".`trade_rule", read, "B::figure_trade_rule")
       ->args({"f"});
+    addExtern<DAS_BIND_FUN(B::figure_name_starts)>(module, lib, "figure_name_starts", action, "B::figure_name_starts")
+      ->args({"parts"});
+    addExtern<DAS_BIND_FUN(B::figure_name_middles)>(module, lib, "figure_name_middles", action,
+      "B::figure_name_middles")
+      ->args({"parts"});
+    addExtern<DAS_BIND_FUN(B::figure_name_endings)>(module, lib, "figure_name_endings", action,
+      "B::figure_name_endings")
+      ->args({"parts"});
+    addExtern<DAS_BIND_FUN(B::figures_without_name)>(module, lib, "figures_without_name", action,
+      "B::figures_without_name")
+      ->args({"types"});
 
     addConstant(module, "TERRAIN_ROCK", (int32_t)TERRAIN_ROCK);
     addConstant(module, "TERRAIN_SHRUB", (int32_t)TERRAIN_SHRUB);

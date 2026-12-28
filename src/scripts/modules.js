@@ -16,6 +16,5 @@ import missions
 import figures
 import ui
 import migration
-import figure_names_en
 import empire
 import mods
