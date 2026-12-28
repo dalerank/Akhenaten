@@ -310,9 +310,34 @@ namespace {
             city_resource().determine_available();
             return listed(city_resource().available_market_goods(), resource);
         }
+        static const building_bazaar* bazaar_of(const building& b) { return const_cast<building&>(b).dcast_bazaar(); }
         static bool bazaar_accepts(const building& b, int32_t resource) {
-            const building_bazaar* bazaar = const_cast<building&>(b).dcast_bazaar();
+            const building_bazaar* bazaar = bazaar_of(b);
             return bazaar && bazaar->res_accepted((e_resource)resource);
+        }
+        static bool bazaar_accepts_slot(const building& b, int32_t slot) {
+            const building_bazaar* bazaar = bazaar_of(b);
+            return bazaar && bazaar->idx_accepted((uint8_t)slot);
+        }
+        static int32_t bazaar_stock(const building& b, e_resource resource) {
+            const building_bazaar* bazaar = bazaar_of(b);
+            return bazaar ? bazaar->get_resource_amount(resource) : 0;
+        }
+        static int32_t bazaar_slot_stock(const building& b, int32_t slot) {
+            const building_bazaar* bazaar = bazaar_of(b);
+            return bazaar ? bazaar->get_idx_amount((uint8_t)slot) : 0;
+        }
+        static int32_t bazaar_desired_variety(const building& b) {
+            const building_bazaar* bazaar = bazaar_of(b);
+            return bazaar ? bazaar->desired_variety() : 0;
+        }
+        static int32_t bazaar_min_variety(const building& b) {
+            const building_bazaar* bazaar = bazaar_of(b);
+            return bazaar ? bazaar->min_variety() : 0;
+        }
+        static bool bazaar_waits_for_mill(const building& b) {
+            const building_bazaar* bazaar = bazaar_of(b);
+            return bazaar && bazaar->waiting_for_mill_variety();
         }
         static bool dock_accepts(const building& b, int32_t resource) {
             const building_dock* dock = const_cast<building&>(b).dcast_dock();
@@ -439,5 +464,11 @@ void das_bind_building_info(das::Module& module, das::ModuleLibrary& lib) {
     add_building_info<DAS_BIND_FUN(B::food_available)>(module, lib, "food_available", {"resource"});
     add_building_info<DAS_BIND_FUN(B::market_good_available)>(module, lib, "market_good_available", {"resource"});
     add_building_info<DAS_BIND_FUN(B::bazaar_accepts)>(module, lib, "bazaar_accepts", {"b", "resource"});
+    add_building_info<DAS_BIND_FUN(B::bazaar_accepts_slot)>(module, lib, "bazaar_accepts_slot", {"b", "slot"});
+    add_building_info<DAS_BIND_FUN(B::bazaar_stock)>(module, lib, "bazaar_stock", {"b", "resource"});
+    add_building_info<DAS_BIND_FUN(B::bazaar_slot_stock)>(module, lib, "bazaar_slot_stock", {"b", "slot"});
+    add_building_info<DAS_BIND_FUN(B::bazaar_desired_variety)>(module, lib, ".`bazaar_desired_variety", {"b"});
+    add_building_info<DAS_BIND_FUN(B::bazaar_min_variety)>(module, lib, ".`bazaar_min_variety", {"b"});
+    add_building_info<DAS_BIND_FUN(B::bazaar_waits_for_mill)>(module, lib, ".`bazaar_waits_for_mill", {"b"});
     add_building_info<DAS_BIND_FUN(B::dock_accepts)>(module, lib, "dock_accepts", {"b", "resource"});
 }

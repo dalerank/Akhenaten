@@ -46,22 +46,22 @@ function on_storage_accept_none(ev : event_player_storage_accept_none) {
 
 [on_event]
 function on_bazaar_accept_none(ev : event_player_bazaar_accept_none) {
-    bazaar_unaccept_all_goods(ev.bid)
+    get_building(ev.bid).bazaar_accept_none()
 }
 
 [on_event]
 function on_bazaar_good(ev : event_player_bazaar_toggle_good) {
-    bazaar_toggle_res_accepted(ev.bid, int(ev.resource))
+    get_building(ev.bid).bazaar_toggle_good(ev.resource)
 }
 
 [on_event]
 function on_bazaar_desired_variety(ev : event_player_bazaar_set_desired_variety) {
-    bazaar_set_desired_variety(ev.bid, ev.value)
+    get_building(ev.bid).bazaar_desired_variety = ev.value
 }
 
 [on_event]
 function on_bazaar_min_variety(ev : event_player_bazaar_set_min_variety) {
-    bazaar_set_min_variety(ev.bid, ev.value)
+    get_building(ev.bid).bazaar_min_variety = ev.value
 }
 
 [on_event]

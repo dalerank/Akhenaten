@@ -103,15 +103,15 @@ struct BazaarInfoWindow : BuildingInfoWindow {
     }
 
     function show_stock(name : string; good : Resource; index : int) {
-        let bid = object_info().bid
+        let b & = object_info().building
         w.element("{name}_icon").resource = good
-        w.element("{name}_text").text = " {bazaar_resource_amount(bid, good)}"
-        w.element("{name}_text").font = bazaar_idx_accepted(bid, index) ? Font.normal_black_on_light : Font.normal_yellow
+        w.element("{name}_text").text = " {b.bazaar_stock(good)}"
+        w.element("{name}_text").font = b.bazaar_accepts_slot(index) ? Font.normal_black_on_light : Font.normal_yellow
     }
 
-    function has_food(bid : int) : bool {
+    function has_food(b : Building) : bool {
         for (slot in 0..4) {
-            let amount = bazaar_idx_amount(bid, slot)
+            let amount = b.bazaar_slot_stock(slot)
             if (amount != 0) {
                 return amount > 0
             }
@@ -120,12 +120,11 @@ struct BazaarInfoWindow : BuildingInfoWindow {
     }
 
     function trade_note(b : Building) : string {
-        let bid = int(b.id)
         let group = b.meta_text_id
-        if (bazaar_waiting_for_mill_variety(bid)) {
+        if (b.bazaar_waits_for_mill) {
             return loc("#bazaar_waiting_mill_variety")
         }
-        if (!self.has_food(bid)) {
+        if (!self.has_food(b)) {
             return loc(group, 4)
         }
         let trader & = b.get_figure(BuildingSlot.service)

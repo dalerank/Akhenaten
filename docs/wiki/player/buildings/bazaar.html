@@ -424,7 +424,7 @@
         <details>
           <summary>Building config — <code>src/scripts/das/buildings/bazaar.das</code></summary>
           <div class="details-body">
-            <p>The config of the Bazaar is the <code>config</code> function in <span class="file-ref">src/scripts/das/buildings/bazaar.das</span>. The functions its windows use are in <span class="file-ref">src/scripts/building/bazaar.js</span>.</p>
+            <p>The config of the Bazaar is the <code>config</code> function in <span class="file-ref">src/scripts/das/buildings/bazaar.das</span>. Its windows are <span class="file-ref">src/scripts/das/windows/bazaar_window.das</span> and <code>BazaarOrdersWindow</code> in <span class="file-ref">src/scripts/das/windows/orders_windows.das</span>.</p>
             <pre><code>p {
     building_size = <span class="num">2</span>
     cost = (<span class="num">8</span>, <span class="num">15</span>, <span class="num">30</span>, <span class="num">50</span>, <span class="num">100</span>)                   <span class="cmt">// VE … VH</span>
@@ -481,7 +481,7 @@
               <li><code>toggle_idx_accepted(index)</code> — flips the Buy/Don't Buy state for a slot</li>
               <li><code>max_food_stock() / max_goods_stock()</code> — maximum inventory per category</li>
             </ul>
-            <p>JavaScript bindings in <span class="file-ref">src/building/building_bazaar_js.cpp</span> expose bazaar state to mission scripts (e.g. checking if the bazaar is active).</p>
+            <p>The scripts read the bazaar through <code>b.bazaar_stock(resource)</code>, <code>b.bazaar_slot_stock(slot)</code>, <code>b.bazaar_accepts(resource)</code>, <code>b.bazaar_desired_variety</code> and the like (<span class="file-ref">src/das/das_module_building_info.cpp</span>) and change its orders through <code>b.bazaar_toggle_good(resource)</code> and <code>b.bazaar_accept_none()</code> (<span class="file-ref">src/das/das_module_orders.cpp</span>).</p>
           </div>
         </details>
 

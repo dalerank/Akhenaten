@@ -1,6 +1,7 @@
 #include "daScript/daScript.h"
 #include "daScript/ast/ast_handle.h"
 
+#include "building/building_bazaar.h"
 #include "building/building_dock.h"
 #include "building/building_storage.h"
 #include "city/city_figures.h"
@@ -53,6 +54,27 @@ namespace {
             }
         }
 
+        static void bazaar_accept_none(building& b) {
+            if (building_bazaar* bazaar = b.dcast_bazaar()) {
+                bazaar->unaccept_all_goods();
+            }
+        }
+        static void bazaar_toggle_good(building& b, e_resource resource) {
+            if (building_bazaar* bazaar = b.dcast_bazaar()) {
+                bazaar->toggle_res_accepted(resource);
+            }
+        }
+        static void set_bazaar_desired_variety(building& b, int32_t value) {
+            if (building_bazaar* bazaar = b.dcast_bazaar()) {
+                bazaar->set_desired_variety((uint8_t)value);
+            }
+        }
+        static void set_bazaar_min_variety(building& b, int32_t value) {
+            if (building_bazaar* bazaar = b.dcast_bazaar()) {
+                bazaar->set_min_variety((uint8_t)value);
+            }
+        }
+
         static void set_warship_order(int32_t fid, int32_t order) {
             if (figure_warship* ship = figure_get<figure_warship>(fid)) {
                 ship->set_order(order);
@@ -85,6 +107,16 @@ void das_bind_orders(das::Module& module, das::ModuleLibrary& lib) {
       ->args({"b"});
     addExtern<DAS_BIND_FUN(B::dock_toggle_good)>(module, lib, "dock_toggle_good", change, "B::dock_toggle_good")
       ->args({"b", "resource"});
+    addExtern<DAS_BIND_FUN(B::bazaar_accept_none)>(module, lib, "bazaar_accept_none", change, "B::bazaar_accept_none")
+      ->args({"b"});
+    addExtern<DAS_BIND_FUN(B::bazaar_toggle_good)>(module, lib, "bazaar_toggle_good", change, "B::bazaar_toggle_good")
+      ->args({"b", "resource"});
+    addExtern<DAS_BIND_FUN(B::set_bazaar_desired_variety)>(module, lib, ".`bazaar_desired_variety`clone", change,
+      "B::set_bazaar_desired_variety")
+      ->args({"b", "value"});
+    addExtern<DAS_BIND_FUN(B::set_bazaar_min_variety)>(module, lib, ".`bazaar_min_variety`clone", change,
+      "B::set_bazaar_min_variety")
+      ->args({"b", "value"});
     addExtern<DAS_BIND_FUN(B::set_warship_order)>(module, lib, "set_warship_order", SideEffects::modifyExternal,
       "B::set_warship_order")
       ->args({"fid", "order"});

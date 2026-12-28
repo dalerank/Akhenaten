@@ -242,27 +242,27 @@ struct BazaarOrdersWindow : GoodsOrdersWindow {
 
     function desired_text() : string {
         return (food_variety_enabled()
-            ? "{loc("#bazaar_desired_variety")} {bazaar_desired_variety(object_info().bid)}" : "")
+            ? "{loc("#bazaar_desired_variety")} {object_info().building.bazaar_desired_variety}" : "")
     }
 
     function min_text() : string {
         return (food_variety_enabled()
-            ? "{loc("#bazaar_min_variety")} {bazaar_min_variety(object_info().bid)}" : "")
+            ? "{loc("#bazaar_min_variety")} {object_info().building.bazaar_min_variety}" : "")
     }
 
     function on_desired_btn() {
         if (food_variety_enabled()) {
-            let bid = object_info().bid
-            emit(event_player_bazaar_set_desired_variety(bid = bid, value = bazaar_desired_variety(bid) % 4 + 1))
+            emit(event_player_bazaar_set_desired_variety(bid = object_info().bid,
+                value = object_info().building.bazaar_desired_variety % 4 + 1))
         }
     }
 
     function on_min_btn() {
         if (food_variety_enabled()) {
-            let bid = object_info().bid
-            let next = bazaar_min_variety(bid) + 1
-            emit(event_player_bazaar_set_min_variety(bid = bid,
-                value = next > bazaar_desired_variety(bid) ? 1 : next))
+            let b & = object_info().building
+            let next = b.bazaar_min_variety + 1
+            emit(event_player_bazaar_set_min_variety(bid = object_info().bid,
+                value = next > b.bazaar_desired_variety ? 1 : next))
         }
     }
 
