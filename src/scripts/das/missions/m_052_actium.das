@@ -125,7 +125,8 @@ struct Actium : MissionBase {
         t.enemy = EnemyType.roman
 
         t.scenario_events.add(event = EventType.request, year = 1, month = Month.september,
-            resource = Resource.timber, amount = 5, months = 9, point = 3, city = 7, ok = 1, refused = 2, late = 3)
+            resource = Resource.timber, amount = 5, months = 9, point = 3, city = 7, ok = 1, refused = 2,
+            refused_reason = EventReason.direct_result, late = 3, late_reason = EventReason.in_spite_of)
         t.scenario_events.add(event = EventType.price_decrease, trigger = EventTriggerType.only_via_event, year = 2,
             month = Month.january, resource = Resource.grain, amount = 10, months = 12, point = 1, city = 7)
         t.scenario_events.add(event = EventType.price_increase, trigger = EventTriggerType.only_via_event, year = 2,
@@ -133,7 +134,8 @@ struct Actium : MissionBase {
         t.scenario_events.add(event = EventType.price_decrease, trigger = EventTriggerType.only_via_event, year = 1,
             month = Month.january, resource = Resource.grain, amount = 4, months = 12, point = 1, city = 8)
         t.scenario_events.add(event = EventType.request, year = 2, month = Month.may, resource = Resource.copper,
-            amount = 6, months = 12, point = 4, city = 4, ok = 5, refused = 6, late = 7)
+            amount = 6, months = 12, point = 4, city = 4, ok = 5, refused = 6, late = 7,
+            late_reason = EventReason.in_spite_of)
         t.scenario_events.add(event = EventType.city_status_change, trigger = EventTriggerType.only_via_event,
             year = 2, month = Month.january, resource = Resource.grain, amount = 8, months = 12, point = 4,
             subtype = EventSubtype.new_trade_route, city = 5)

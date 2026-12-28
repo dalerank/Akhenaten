@@ -162,9 +162,10 @@ struct Bubastis : MissionBase {
 
         t.scenario_events.add(tag = 7017, event = EventType.invasion, trigger = EventTriggerType.by_favour,
             year = 0, month = Month.january, invader = EventInvader.egypt, amount = 50, months = 5, point = 1,
-            target = EventAttack.food, ok = 1)
+            target = EventAttack.food, ok = 1, ok_reason = EventReason.specific)
         t.scenario_events.add(tag = 7018, event = EventType.invasion, trigger = EventTriggerType.only_via_event,
-            year = 0, month = Month.january, invader = EventInvader.egypt, amount = 50, point = 2, ok = 2)
+            year = 0, month = Month.january, invader = EventInvader.egypt, amount = 50, point = 2, ok = 2,
+            ok_reason = EventReason.specific)
         t.scenario_events.add(tag = 7019, event = EventType.invasion, trigger = EventTriggerType.only_via_event,
             year = 0, month = Month.january, invader = EventInvader.egypt, amount = 20, point = 3)
 
@@ -188,7 +189,7 @@ struct Bubastis : MissionBase {
             subtype = EventSubtype.msg_distant_battle_lost, city = "Iken")
         t.chained.add(tag = 1002, event = EventType.request, resource = Resource.troops, amount = 48, months = 12,
             subtype = EventSubtype.city_asks_for_troops, city = "Itjtawy", sender = EventSender.city, ok = 1001,
-            refused = 1005, late = 1003, defeat = 1003)
+            refused = 1005, refused_reason = EventReason.direct_result, late = 1003, defeat = 1003)
         t.chained.add(tag = 1003, event = EventType.request, resource = Resource.troops, amount = 16, months = 12,
             subtype = EventSubtype.city_asks_for_troops, city = "Heh", sender = EventSender.city, ok = 1001,
             refused = 1002, late = 1004, defeat = 1004)

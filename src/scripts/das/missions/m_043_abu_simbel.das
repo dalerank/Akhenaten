@@ -207,7 +207,7 @@ struct AbuSimbel : MissionBase {
             city = 8)
         t.scenario_events.add(event = EventType.request, year = 2, month = Month.may, resource = Resource.figs,
             amount = 7, months = 12, point = 6, subtype = EventSubtype.famine, city = 4, ok = 15, refused = 6,
-            late = 15)
+            late = 15, late_reason = EventReason.in_spite_of)
         t.scenario_events.add(event = EventType.city_status_change, trigger = EventTriggerType.only_via_event,
             year = 1, month = Month.january, resource = Resource.grain, amount = 8, months = 12, point = 6,
             subtype = EventSubtype.new_trade_route, city = 8)
@@ -220,13 +220,14 @@ struct AbuSimbel : MissionBase {
             sender = EventSender.pharaoh, ok = 19, refused = 7, late = 4)
         t.scenario_events.add(event = EventType.gift_from_pharaoh, trigger = EventTriggerType.only_via_event,
             year = 1, month = Month.january, resource = Resource.linen, amount = 10, months = 12, point = 14,
-            city = 6, sender = EventSender.pharaoh, ok = 5, refused = 4, late = 4)
+            city = 6, sender = EventSender.pharaoh, ok = 5, ok_reason = EventReason.incidentally, refused = 4,
+            refused_reason = EventReason.no_cause, late = 4, late_reason = EventReason.no_cause)
         t.scenario_events.add(event = EventType.invasion, year = 8, month = Month.february,
             invader = EventInvader.enemy, amount = 27, months = 9, point = 3, target = EventAttack.troops, city = 4,
-            ok = 21)
+            ok = 21, ok_reason = EventReason.direct_result)
         t.scenario_events.add(event = EventType.city_status_change, trigger = EventTriggerType.only_via_event,
             year = 2, month = Month.january, resource = Resource.grain, amount = 8, months = 12, point = 1,
-            subtype = EventSubtype.lost_trade_route, city = 5, ok = 22)
+            subtype = EventSubtype.lost_trade_route, city = 5, ok = 22, ok_reason = EventReason.direct_result)
         t.scenario_events.add(event = EventType.request, trigger = EventTriggerType.only_via_event, year = 12,
             month = Month.january, resource = Resource.troops, amount = 12, months = 8, point = 1,
             subtype = EventSubtype.distant_battle, city = 5, sender = EventSender.pharaoh, ok = 23, refused = 7)
@@ -235,7 +236,7 @@ struct AbuSimbel : MissionBase {
             subtype = EventSubtype.foreign_city_conquered, city = 7, ok = 24)
         t.scenario_events.add(event = EventType.city_status_change, trigger = EventTriggerType.only_via_event,
             year = 0, month = Month.january, resource = Resource.grain, amount = 8, months = 12, point = 1,
-            subtype = EventSubtype.new_trade_route, city = 5, ok = 4)
+            subtype = EventSubtype.new_trade_route, city = 5, ok = 4, ok_reason = EventReason.no_cause)
         t.scenario_events.add(event = EventType.request, year = 9, month = Month.august,
             resource = Resource.pottery, amount = 11, months = 7, point = 5, point_range = int2(5, 6), city = 8,
             ok = 4, refused = 7)
@@ -248,7 +249,7 @@ struct AbuSimbel : MissionBase {
         t.chained.add(tag = 1004, event = EventType.reputation_increase, amount = 2,
             subtype = EventSubtype.msg_acknowledgement, city = "Buhen")
         t.chained.add(tag = 1024, event = EventType.city_status_change, amount = 8,
-            subtype = EventSubtype.new_trade_route, city = "Bubastis", ok = 1004)
+            subtype = EventSubtype.new_trade_route, city = "Bubastis", ok = 1004, ok_reason = EventReason.no_cause)
         t.chained.add(tag = 1023, event = EventType.city_status_change, amount = 8,
             subtype = EventSubtype.foreign_city_conquered, city = "Byblos", ok = 1024)
         t.chained.add(tag = 1007, event = EventType.reputation_decrease, amount = 5,

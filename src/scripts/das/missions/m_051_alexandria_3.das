@@ -239,7 +239,7 @@ struct Alexandria3 : MissionBase {
             ok = 6, refused = 39, late = 8)
         t.scenario_events.add(event = EventType.gift_from_pharaoh, trigger = EventTriggerType.only_via_event,
             year = 5, month = Month.january, resource = Resource.weapons, amount = 7, months = 12, point = 1,
-            city = 7, ok = 9)
+            city = 7, ok = 9, ok_reason = EventReason.incidentally)
         t.scenario_events.add(event = EventType.reputation_decrease, trigger = EventTriggerType.only_via_event,
             year = 1, month = Month.january, resource = Resource.grain, amount = 4, months = 12, point = 1,
             city = 8)
@@ -259,7 +259,7 @@ struct Alexandria3 : MissionBase {
             city = 6)
         t.scenario_events.add(event = EventType.request, year = 7, month = Month.october,
             resource = Resource.troops, amount = 6, months = 7, point = 16, subtype = EventSubtype.distant_battle,
-            city = 7, ok = 9, refused = 7)
+            city = 7, ok = 9, ok_reason = EventReason.incidentally, refused = 7)
         t.scenario_events.add(event = EventType.request, year = 8, month = Month.september,
             resource = Resource.fish, amount = 13, months = 12, point = 11, point_range = int2(10, 12),
             subtype = EventSubtype.famine, city = 4, ok = 9, refused = 7, late = 7)
@@ -269,17 +269,18 @@ struct Alexandria3 : MissionBase {
             year = 1, month = Month.january, resource = Resource.grain, amount = 26, months = 12, point = 8,
             city = 8)
         t.scenario_events.add(event = EventType.gift_from_pharaoh, year = 10, month = Month.february,
-            resource = Resource.gems, amount = 6, months = 12, point = 7, city = 8, ok = 18)
+            resource = Resource.gems, amount = 6, months = 12, point = 7, city = 8, ok = 18,
+            ok_reason = EventReason.incidentally)
         t.scenario_events.add(event = EventType.request, trigger = EventTriggerType.only_via_event, year = 0,
             month = Month.january, resource = Resource.luxury_goods, amount = 6, months = 9, point = 7, city = 4,
-            ok = 19, refused = 20, late = 19)
+            ok = 19, ok_reason = EventReason.incidentally, refused = 20, late = 19)
         t.scenario_events.add(event = EventType.demand_increase, trigger = EventTriggerType.only_via_event,
             year = 2, month = Month.january, resource = Resource.gems, amount = 8, months = 12, point = 7, city = 6)
         t.scenario_events.add(event = EventType.demand_decrease, trigger = EventTriggerType.only_via_event,
             year = 3, month = Month.january, resource = Resource.gems, amount = 8, months = 12, point = 7, city = 5)
         t.scenario_events.add(event = EventType.city_status_change, year = 10, month = Month.april,
             resource = Resource.grain, amount = 8, months = 12, point = 10, subtype = EventSubtype.new_trade_route,
-            city = 4, ok = 22)
+            city = 4, ok = 22, ok_reason = EventReason.no_cause)
         t.scenario_events.add(event = EventType.request, trigger = EventTriggerType.only_via_event, year = 11,
             month = Month.december, resource = Resource.linen, amount = 9, months = 12, point = 6, city = 8, ok = 2,
             refused = 23, late = 3)
@@ -313,7 +314,8 @@ struct Alexandria3 : MissionBase {
             year = 3, month = Month.january, resource = Resource.barley, amount = 4, months = 12, point = 8,
             city = 7)
         t.scenario_events.add(event = EventType.gift_from_pharaoh, year = 14, month = Month.april,
-            resource = Resource.marble, amount = 29, months = 12, point = 4, city = 7, ok = 35)
+            resource = Resource.marble, amount = 29, months = 12, point = 4, city = 7, ok = 35,
+            ok_reason = EventReason.incidentally)
         t.scenario_events.add(event = EventType.request, trigger = EventTriggerType.only_via_event, year = 0,
             month = Month.january, resource = Resource.papyrus, amount = 12, months = 12, point = 4, city = 5,
             ok = 36, refused = 38, late = 37)
@@ -328,7 +330,8 @@ struct Alexandria3 : MissionBase {
             city = 8)
         t.scenario_events.add()
         t.scenario_events.add(event = EventType.gift_from_pharaoh, year = 0, month = Month.july,
-            resource = Resource.chickpeas, amount = 10, months = 12, point = 8, city = 7, ok = 41, refused = 7)
+            resource = Resource.chickpeas, amount = 10, months = 12, point = 8, city = 7, ok = 41,
+            ok_reason = EventReason.incidentally, refused = 7, refused_reason = EventReason.direct_result)
         t.scenario_events.add(event = EventType.request, trigger = EventTriggerType.only_via_event, year = 10,
             month = Month.january, resource = Resource.papyrus, amount = 5, months = 10, point = 8, city = 7,
             ok = 9, refused = 7)

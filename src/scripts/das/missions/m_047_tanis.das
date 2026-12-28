@@ -147,7 +147,7 @@ struct Tanis : MissionBase {
         t.scenario_events.add()
         t.scenario_events.add(event = EventType.request, year = 2, month = Month.august,
             resource = Resource.papyrus, amount = 7, months = 6, point = 2, city = 7, sender = EventSender.pharaoh,
-            ok = 2, refused = 4, late = 3)
+            ok = 2, refused = 4, late = 3, late_reason = EventReason.direct_result)
         t.scenario_events.add(event = EventType.gift_from_pharaoh, trigger = EventTriggerType.only_via_event,
             year = 1, month = Month.january, resource = Resource.chickpeas, amount = 7, months = 12, point = 2,
             city = 6)
@@ -156,7 +156,7 @@ struct Tanis : MissionBase {
             ok = 0)
         t.scenario_events.add(event = EventType.city_status_change, trigger = EventTriggerType.only_via_event,
             year = 1, month = Month.january, resource = Resource.grain, amount = 8, months = 12, point = 2,
-            subtype = EventSubtype.lost_trade_route, city = 4, ok = 17)
+            subtype = EventSubtype.lost_trade_route, city = 4, ok = 17, ok_reason = EventReason.no_cause)
         t.scenario_events.add()
         t.scenario_events.add(event = EventType.locusts, year = 5, month = Month.may, resource = Resource.grain,
             amount = 8, months = 12, point = 1, city = 5)
@@ -190,7 +190,7 @@ struct Tanis : MissionBase {
             city = 5)
         t.scenario_events.add(event = EventType.request, trigger = EventTriggerType.only_via_event, year = 8,
             month = Month.january, resource = Resource.reeds, amount = 10, months = 12, point = 2, city = 6,
-            ok = 18, refused = 15, late = 18)
+            ok = 18, refused = 15, late = 18, late_reason = EventReason.in_spite_of)
         t.scenario_events.add(event = EventType.city_status_change, trigger = EventTriggerType.only_via_event,
             year = 1, month = Month.january, resource = Resource.grain, amount = 8, months = 12, point = 2,
             subtype = EventSubtype.new_trade_route, city = 8)

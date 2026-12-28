@@ -296,7 +296,7 @@ struct Thinis : MissionBase {
 
         t.scenario_events.add(tag = 7062, event = EventType.invasion, trigger = EventTriggerType.by_favour,
             year = 0, month = Month.january, invader = EventInvader.egypt, amount = 50, months = 9, point = 2,
-            ok = 1)
+            ok = 1, ok_reason = EventReason.specific)
         t.scenario_events.add(tag = 7063, event = EventType.invasion, trigger = EventTriggerType.only_via_event,
             year = 0, month = Month.january, invader = EventInvader.egypt, amount = 50, point = 3)
 

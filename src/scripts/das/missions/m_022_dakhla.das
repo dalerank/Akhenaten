@@ -214,11 +214,11 @@ struct Dakhla : MissionBase {
 
         t.chained_group("timber23_leaves_wired")
         t.chained.add(tag = 1024, event = EventType.gift_from_pharaoh, resource = Resource.meat, amount = 14,
-            months = 2, ok = 1025, refused = 1026, late = 1026)
+            months = 2, ok = 1025, refused = 1026, refused_reason = EventReason.direct_result, late = 1026)
         t.chained.add(tag = 1025, event = EventType.city_status_change, amount = 5, months = 2,
             subtype = EventSubtype.new_trade_route, city = "Selima Oasis")
         t.chained.add(tag = 1026, event = EventType.gift_from_pharaoh, resource = Resource.gems, amount = 5,
-            months = 2, ok = 1025, refused = 1027, late = 1027)
+            months = 2, ok = 1025, refused = 1027, refused_reason = EventReason.direct_result, late = 1027)
         t.chained.add(tag = 1027, event = EventType.gift_from_pharaoh, resource = Resource.oil, amount = 812,
             months = 2, ok = 1025, refused = 1025, late = 1025)
         t.chained.add(tag = 1028, event = EventType.reputation_decrease, amount = 28, months = 2, ok = 1057)

@@ -151,7 +151,7 @@ struct Abydos : ChainMission {
 
         t.scenario_events.add(tag = 7019, event = EventType.invasion, trigger = EventTriggerType.by_favour,
             year = 0, month = Month.january, invader = EventInvader.pharaoh, amount = 40, months = 10, point = 1,
-            ok = 1)
+            ok = 1, ok_reason = EventReason.specific)
         t.scenario_events.add(tag = 7020, event = EventType.invasion, trigger = EventTriggerType.only_via_event,
             year = 0, month = Month.january, invader = EventInvader.pharaoh, amount = 40, point = 2)
 

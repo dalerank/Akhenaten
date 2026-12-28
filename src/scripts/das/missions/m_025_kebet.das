@@ -183,7 +183,7 @@ struct Kebet : MissionBase {
 
         t.scenario_events.add(tag = 7029, event = EventType.invasion, trigger = EventTriggerType.by_favour,
             year = 0, month = Month.january, invader = EventInvader.pharaoh, amount = 60, months = 9, point = 2,
-            ok = 1)
+            ok = 1, ok_reason = EventReason.specific)
         t.scenario_events.add(tag = 7030, event = EventType.invasion, trigger = EventTriggerType.only_via_event,
             year = 0, month = Month.january, invader = EventInvader.pharaoh, amount = 60, point = 4)
 
@@ -266,7 +266,7 @@ struct Kebet : MissionBase {
         t.raids.add(key = "i28", id = 28, invader = EventInvader.egypt, size = 0, point = 9,
             target = EventAttack.food, warships = 5)
         t.raids.add(key = "i19", id = 19, invader = EventInvader.egypt, size = 60, months = 6, point = 1,
-            target = EventAttack.best_buildings, next = "i20", next_delay = 0)
+            target = EventAttack.best_buildings, next = "i20", next_delay = 0, ok_reason = EventReason.no_cause)
         t.raids.add(key = "i20", id = 20, invader = EventInvader.egypt, size = 60, point = 8,
             target = EventAttack.best_buildings)
     }

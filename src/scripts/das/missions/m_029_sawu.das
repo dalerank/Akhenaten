@@ -217,9 +217,10 @@ struct Sawu : MissionBase {
 
         t.scenario_events.add(tag = 7032, event = EventType.invasion, trigger = EventTriggerType.by_favour,
             year = 0, month = Month.january, invader = EventInvader.egypt, amount = 40, months = 6, point = 5,
-            point_range = int2(1, 8), ok = 1)
+            point_range = int2(1, 8), ok = 1, ok_reason = EventReason.specific)
         t.scenario_events.add(tag = 7033, event = EventType.invasion, trigger = EventTriggerType.only_via_event,
-            year = 0, month = Month.january, invader = EventInvader.egypt, amount = 40, point = 3, ok = 2)
+            year = 0, month = Month.january, invader = EventInvader.egypt, amount = 40, point = 3, ok = 2,
+            ok_reason = EventReason.specific)
         t.scenario_events.add(tag = 7034, event = EventType.invasion, trigger = EventTriggerType.only_via_event,
             year = 0, month = Month.january, invader = EventInvader.egypt, amount = 40, point = 8)
 
@@ -238,8 +239,10 @@ struct Sawu : MissionBase {
             subtype = EventSubtype.foreign_city_conquered, city = "Iken", ok = 1001)
         t.chained.add(tag = 1011, event = EventType.reputation_increase, amount = 5, months = 2, ok = 1010)
         t.chained.add(tag = 1009, event = EventType.request, resource = Resource.weapons, amount = 17, months = 12,
-            city = "Iken", sender = EventSender.city, ok = 1010, refused = 1008, late = 1011)
-        t.chained.add(tag = 1005, event = EventType.reputation_decrease, amount = 18, months = 2, ok = 1009)
+            city = "Iken", sender = EventSender.city, ok = 1010, ok_reason = EventReason.direct_result,
+            refused = 1008, late = 1011)
+        t.chained.add(tag = 1005, event = EventType.reputation_decrease, amount = 18, months = 2, ok = 1009,
+            ok_reason = EventReason.direct_result)
         t.chained.add(tag = 1003, event = EventType.city_status_change, amount = 10, months = 2,
             subtype = EventSubtype.city_fell_to_enemy, city = "Kerma", ok = 1005)
 

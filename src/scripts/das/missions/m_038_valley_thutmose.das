@@ -184,13 +184,16 @@ struct ValleyThutmose : MissionBase {
         t.scenario_events.add(event = EventType.gift_from_pharaoh, trigger = EventTriggerType.only_via_event,
             year = 3, month = Month.january, resource = Resource.oil, amount = 5, months = 12, point = 8, city = 7)
         t.scenario_events.add(event = EventType.request, year = 5, month = Month.may, resource = Resource.paint,
-            amount = 7, months = 10, point = 3, city = 7, ok = 11, refused = 12, late = 11)
+            amount = 7, months = 10, point = 3, city = 7, ok = 11, ok_reason = EventReason.direct_result,
+            refused = 12, refused_reason = EventReason.direct_result, late = 11,
+            late_reason = EventReason.in_spite_of)
         t.scenario_events.add(event = EventType.price_decrease, trigger = EventTriggerType.only_via_event, year = 1,
             month = Month.january, resource = Resource.straw, amount = 3, months = 12, point = 1, city = 4)
         t.scenario_events.add(event = EventType.price_increase, trigger = EventTriggerType.only_via_event, year = 1,
             month = Month.january, resource = Resource.straw, amount = 3, months = 12, point = 1, city = 7)
         t.scenario_events.add(event = EventType.request, year = 6, month = Month.january, resource = Resource.henna,
-            amount = 12, months = 10, point = 4, city = 5, ok = 14, refused = 4, late = 14)
+            amount = 12, months = 10, point = 4, city = 5, ok = 14, refused = 4, late = 14,
+            late_reason = EventReason.in_spite_of)
         t.scenario_events.add(event = EventType.city_status_change, trigger = EventTriggerType.only_via_event,
             year = 2, month = Month.january, resource = Resource.grain, amount = 8, months = 12, point = 4,
             subtype = EventSubtype.new_trade_route, city = 7)

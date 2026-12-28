@@ -173,11 +173,13 @@ struct Iunet : MissionBase {
 
         t.scenario_events.add(tag = 7019, event = EventType.invasion, trigger = EventTriggerType.by_favour,
             year = 0, month = Month.january, invader = EventInvader.pharaoh, amount = 15, months = 9, point = 1,
-            target = EventAttack.food, ok = 1)
+            target = EventAttack.food, ok = 1, ok_reason = EventReason.specific)
         t.scenario_events.add(tag = 7020, event = EventType.invasion, trigger = EventTriggerType.only_via_event,
-            year = 0, month = Month.january, invader = EventInvader.pharaoh, amount = 45, point = 2, ok = 2)
+            year = 0, month = Month.january, invader = EventInvader.pharaoh, amount = 45, point = 2, ok = 2,
+            ok_reason = EventReason.specific)
         t.scenario_events.add(tag = 7021, event = EventType.invasion, trigger = EventTriggerType.only_via_event,
-            year = 0, month = Month.january, invader = EventInvader.pharaoh, amount = 30, point = 8, ok = 3)
+            year = 0, month = Month.january, invader = EventInvader.pharaoh, amount = 30, point = 8, ok = 3,
+            ok_reason = EventReason.specific)
         t.scenario_events.add(tag = 7022, event = EventType.invasion, trigger = EventTriggerType.only_via_event,
             year = 0, month = Month.january, invader = EventInvader.pharaoh, amount = 30, point = 7)
 
@@ -206,7 +208,9 @@ struct Iunet : MissionBase {
 
         t.calendar.add(tag = 2000, event = EventType.request, year = 1, month = Month.january, or_later = true,
             resource = Resource.fish, amount = 4, months = 12, subtype = EventSubtype.festival,
-            sender = EventSender.pharaoh, ok = 1001, refused = 1002, late = 1002, done = "event0_fish_done")
+            sender = EventSender.pharaoh, ok = 1001, ok_reason = EventReason.incidentally, refused = 1002,
+            refused_reason = EventReason.incidentally, late = 1002, late_reason = EventReason.incidentally,
+            done = "event0_fish_done")
         t.calendar.add(tag = 2004, event = EventType.request, year = 3, month = Month.march, or_later = true,
             resource = Resource.meat, amount = 2, months = 12, sender = EventSender.city, ok = 1005, refused = 1002,
             late = 1007, done = "event4_meat_done")

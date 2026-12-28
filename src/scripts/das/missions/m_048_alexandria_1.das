@@ -265,7 +265,7 @@ struct Alexandria1 : MissionBase {
             city = 7)
         t.scenario_events.add(event = EventType.message, trigger = EventTriggerType.only_via_event, year = 3,
             month = Month.january, resource = Resource.grain, amount = 8, months = 12, point = 9,
-            subtype = EventSubtype.msg_distant_battle_lost, city = 7, ok = 18)
+            subtype = EventSubtype.msg_distant_battle_lost, city = 7, ok = 18, ok_reason = EventReason.incidentally)
         t.scenario_events.add(event = EventType.land_trade_problem, trigger = EventTriggerType.only_via_event,
             year = 1, month = Month.january, resource = Resource.grain, amount = 8, months = 12, point = 9,
             city = 4)
@@ -283,7 +283,7 @@ struct Alexandria1 : MissionBase {
             city = 6)
         t.scenario_events.add(tag = 1023, event = EventType.request, trigger = EventTriggerType.only_via_event,
             year = 2, month = Month.january, resource = Resource.pomegranates, amount = 7, months = 6, point = 5,
-            city = 5, ok = 25, refused = 26, late = 27)
+            city = 5, ok = 25, refused = 26, refused_reason = EventReason.direct_result, late = 27)
         t.scenario_events.add(event = EventType.gift_from_pharaoh, trigger = EventTriggerType.only_via_event,
             year = 2, month = Month.january, resource = Resource.deben, amount = 25, months = 12, point = 7,
             city = 4)
@@ -331,11 +331,12 @@ struct Alexandria1 : MissionBase {
             refused = 2)
 
         t.raids.add(key = "i4", id = 4, year = 3, month = Month.march, size = 7, months = 8,
-            point_range = int2(9, 11), warships = 3, fires = 1005)
+            point_range = int2(9, 11), warships = 3, fires = 1005, ok_reason = EventReason.direct_result)
         t.raids.add(key = "i11", id = 11, year = 8, month = Month.september, size = 0, months = 6,
             point_range = int2(12, 13), target = EventAttack.troops, warships = 3)
         t.raids.add(key = "i26", id = 26, invader = EventInvader.pharaoh, size = 20, months = 6,
-            point_range = int2(1, 3), target = EventAttack.best_buildings, fires = 1028)
+            point_range = int2(1, 3), target = EventAttack.best_buildings, fires = 1028,
+            ok_reason = EventReason.direct_result)
     }
 
     function on_request_cleared(tag : int; outcome : RequestOutcome) {

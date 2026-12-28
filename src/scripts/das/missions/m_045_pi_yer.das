@@ -180,9 +180,13 @@ struct PiYer : MissionBase {
         t.chained.add(tag = 1003, event = EventType.gift_from_pharaoh, resource = Resource.timber, amount = 3,
             months = 12)
         t.chained.add(tag = 1006, event = EventType.request, resource = Resource.weapons, amount = 9, months = 5,
-            subtype = EventSubtype.city_generic_trouble, city = "Kyrene", sender = EventSender.city)
+            subtype = EventSubtype.city_generic_trouble, city = "Kyrene", sender = EventSender.city,
+            ok_reason = EventReason.incidentally, refused_reason = EventReason.direct_result,
+            late_reason = EventReason.in_spite_of)
         t.chained.add(tag = 1007, event = EventType.request, resource = Resource.weapons, amount = 23, months = 4,
-            subtype = EventSubtype.city_generic_trouble, city = "Gaza", sender = EventSender.city)
+            subtype = EventSubtype.city_generic_trouble, city = "Gaza", sender = EventSender.city,
+            ok_reason = EventReason.in_spite_of, refused_reason = EventReason.direct_result,
+            late_reason = EventReason.in_spite_of)
         t.chained.add(tag = 1011, event = EventType.city_status_change, amount = 8, months = 12,
             subtype = EventSubtype.lost_trade_route, city = "Farafra Oasis")
         t.chained.add(tag = 1010, event = EventType.city_status_change, amount = 8, months = 9,
@@ -225,11 +229,12 @@ struct PiYer : MissionBase {
             done = "event0_chickpeas_last_year")
         t.calendar.add(tag = 2005, event = EventType.request, year = 1, month = Month.march, or_later = true,
             resource = Resource.copper, amount = 9, months = 7, subtype = EventSubtype.city_generic_trouble,
-            city = "Gaza", sender = EventSender.city, ok = 1006, refused = 1011, late = 1006,
-            done = "event5_copper_done")
+            city = "Gaza", sender = EventSender.city, ok = 1006, ok_reason = EventReason.direct_result,
+            refused = 1011, refused_reason = EventReason.direct_result, late = 1006,
+            late_reason = EventReason.no_cause, done = "event5_copper_done")
         t.calendar.add(tag = 2008, event = EventType.message, year = 3, month = Month.august, or_later = true,
             amount = 8, months = 12, subtype = EventSubtype.msg_distant_battle_lost, city = "Farafra Oasis",
-            ok = 1010, done = "event8_message_done")
+            ok = 1010, ok_reason = EventReason.direct_result, done = "event8_message_done")
         t.calendar.add(tag = 2012, event = EventType.request, year = 2, month = Month.july, or_later = true,
             resource = Resource.troops, amount = 11, months = 10, subtype = EventSubtype.distant_battle,
             city = "Men-nefer", sender = EventSender.pharaoh, ok = 1013, refused = 1014, late = 1015, defeat = 1016,
@@ -243,7 +248,7 @@ struct PiYer : MissionBase {
         t.calendar.add(tag = 2027, event = EventType.request, year = 13, month = Month.january, or_later = true,
             resource = Resource.troops, amount = 12, months = 5, subtype = EventSubtype.city_asks_for_troops,
             city = "Gaza", sender = EventSender.pharaoh, ok = 1013, refused = 1028, late = 1021,
-            done = "event27_troops_done")
+            late_reason = EventReason.in_spite_of, done = "event27_troops_done")
         t.calendar.add(tag = 6000, event = EventType.request, year = 14, month = Month.january, every_year = true,
             resource = Resource.papyrus, amount = 6, months = 8, city = "Men-nefer", sender = EventSender.city,
             ok = 1031, refused = 1021, late = 1032, gate = "papyrus_recurring", done = "event30_papyrus_last_year")
@@ -259,7 +264,9 @@ struct PiYer : MissionBase {
             done = "event36_grain_done")
         t.calendar.add(tag = 2037, event = EventType.request, year = 7, month = Month.november, or_later = true,
             resource = Resource.bricks, amount = 8, months = 10, subtype = EventSubtype.construction_project,
-            city = "Farafra Oasis", sender = EventSender.city, ok = 1038, late = 1038, done = "event37_bricks_done")
+            city = "Farafra Oasis", sender = EventSender.city, ok = 1038,
+            refused_reason = EventReason.no_cause, late = 1038, late_reason = EventReason.in_spite_of,
+            done = "event37_bricks_done")
 
         t.raids.add(key = "i4", id = 4, size = 17, months = 8, point = 9, target = EventAttack.best_buildings,
             warships = 3, next = "i9", next_delay = 1)

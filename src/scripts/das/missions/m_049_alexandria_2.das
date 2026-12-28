@@ -217,13 +217,13 @@ struct Alexandria2 : MissionBase {
             amount = 5, months = 8, point = 7, city = 5, ok = 1, refused = 2, late = 3)
         t.scenario_events.add(event = EventType.gift_from_pharaoh, trigger = EventTriggerType.only_via_event,
             year = 2, month = Month.january, resource = Resource.gems, amount = 4, months = 12, point = 7, city = 4,
-            refused = 4)
+            refused = 4, refused_reason = EventReason.direct_result)
         t.scenario_events.add(event = EventType.sea_trade_problem, trigger = EventTriggerType.only_via_event,
             year = 3, month = Month.january, resource = Resource.grain, amount = 8, months = 12, point = 7,
             city = 5)
         t.scenario_events.add(event = EventType.gift_from_pharaoh, trigger = EventTriggerType.only_via_event,
             year = 4, month = Month.january, resource = Resource.gems, amount = 2, months = 12, point = 7, city = 8,
-            refused = 4)
+            refused = 4, refused_reason = EventReason.direct_result)
         t.scenario_events.add(event = EventType.reputation_decrease, trigger = EventTriggerType.only_via_event,
             year = 1, month = Month.january, resource = Resource.grain, amount = 4, months = 12, point = 1,
             city = 6)
@@ -247,7 +247,8 @@ struct Alexandria2 : MissionBase {
             subtype = EventSubtype.city_asks_for_troops, city = 6, ok = 6, refused = 7, late = 8, defeat = 11)
         t.scenario_events.add(event = EventType.request, trigger = EventTriggerType.only_via_event, year = 4,
             month = Month.january, resource = Resource.troops, amount = 8, months = 8, point = 15,
-            subtype = EventSubtype.city_asks_for_troops, city = 7, ok = 3, refused = 7, late = 8, defeat = 12)
+            subtype = EventSubtype.city_asks_for_troops, city = 7, ok = 3, ok_reason = EventReason.incidentally,
+            refused = 7, late = 8, defeat = 12, defeat_reason = EventReason.no_cause)
         t.scenario_events.add(event = EventType.price_decrease, trigger = EventTriggerType.only_via_event, year = 2,
             month = Month.january, resource = Resource.grain, amount = 7, months = 12, point = 1, city = 7)
         t.scenario_events.add(event = EventType.request, year = 6, month = Month.august, resource = Resource.fish,
@@ -264,10 +265,11 @@ struct Alexandria2 : MissionBase {
             resource = Resource.grain, amount = 8, months = 12, point = 1, point_range = int2(1, 2), city = 6)
         t.scenario_events.add(event = EventType.request, year = 12, month = Month.january,
             resource = Resource.troops, amount = 12, months = 6, point = 10, subtype = EventSubtype.distant_battle,
-            city = 8, ok = 19, refused = 20, late = 19)
+            city = 8, ok = 19, refused = 20, late = 19, late_reason = EventReason.in_spite_of)
         t.scenario_events.add(event = EventType.city_status_change, trigger = EventTriggerType.only_via_event,
             year = 2, month = Month.january, resource = Resource.grain, amount = 11, months = 12, point = 10,
-            subtype = EventSubtype.new_trade_route, city = 5, ok = 21, refused = 4, late = 21)
+            subtype = EventSubtype.new_trade_route, city = 5, ok = 21, ok_reason = EventReason.no_cause,
+            refused = 4, late = 21)
         t.scenario_events.add(event = EventType.demand_decrease, trigger = EventTriggerType.only_via_event,
             year = 1, month = Month.january, resource = Resource.papyrus, amount = 8, months = 12, point = 12,
             city = 6)
@@ -303,7 +305,7 @@ struct Alexandria2 : MissionBase {
         t.scenario_events.add(event = EventType.wage_increase, year = 17, month = Month.september,
             resource = Resource.grain, amount = 2, months = 12, point = 1, city = 8)
         t.scenario_events.add(event = EventType.request, year = 15, month = Month.march, resource = Resource.grain,
-            amount = 12, months = 9, point = 9, city = 4, ok = 44, late = 44)
+            amount = 12, months = 9, point = 9, city = 4, ok = 44, late = 44, late_reason = EventReason.in_spite_of)
         t.scenario_events.add(event = EventType.clay_pit_flood, year = 24, month = Month.september,
             resource = Resource.grain, amount = 8, months = 12, point = 1, city = 7)
         t.scenario_events.add(event = EventType.request, year = 18, month = Month.january, resource = Resource.beer,

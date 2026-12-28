@@ -131,9 +131,10 @@ struct Abu : MissionBase {
 
         t.scenario_events.add(tag = 7015, event = EventType.invasion, trigger = EventTriggerType.by_favour,
             year = 0, month = Month.january, invader = EventInvader.pharaoh, amount = 40, months = 9, point = 1,
-            target = EventAttack.food, ok = 1)
+            target = EventAttack.food, ok = 1, ok_reason = EventReason.specific)
         t.scenario_events.add(tag = 7018, event = EventType.invasion, trigger = EventTriggerType.only_via_event,
-            year = 0, month = Month.january, invader = EventInvader.pharaoh, amount = 20, point = 2, ok = 2)
+            year = 0, month = Month.january, invader = EventInvader.pharaoh, amount = 20, point = 2, ok = 2,
+            ok_reason = EventReason.specific)
         t.scenario_events.add(tag = 7019, event = EventType.invasion, trigger = EventTriggerType.only_via_event,
             year = 0, month = Month.january, invader = EventInvader.pharaoh, amount = 20, point = 1,
             point_range = int2(1, 8))

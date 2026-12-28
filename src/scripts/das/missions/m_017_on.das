@@ -152,13 +152,16 @@ struct On : MissionBase {
 
         t.scenario_events.add(tag = 7015, event = EventType.invasion, trigger = EventTriggerType.by_favour,
             year = 0, month = Month.january, invader = EventInvader.pharaoh, amount = 20, months = 9, point = 1,
-            ok = 1)
+            ok = 1, ok_reason = EventReason.specific)
         t.scenario_events.add(tag = 7016, event = EventType.invasion, trigger = EventTriggerType.only_via_event,
-            year = 0, month = Month.january, invader = EventInvader.pharaoh, amount = 20, point = 2, ok = 2)
+            year = 0, month = Month.january, invader = EventInvader.pharaoh, amount = 20, point = 2, ok = 2,
+            ok_reason = EventReason.specific)
         t.scenario_events.add(tag = 7017, event = EventType.invasion, trigger = EventTriggerType.only_via_event,
-            year = 0, month = Month.january, invader = EventInvader.pharaoh, amount = 20, point = 3, ok = 3)
+            year = 0, month = Month.january, invader = EventInvader.pharaoh, amount = 20, point = 3, ok = 3,
+            ok_reason = EventReason.specific)
         t.scenario_events.add(tag = 7018, event = EventType.invasion, trigger = EventTriggerType.only_via_event,
-            year = 0, month = Month.january, invader = EventInvader.pharaoh, amount = 20, point = 4, ok = 4)
+            year = 0, month = Month.january, invader = EventInvader.pharaoh, amount = 20, point = 4, ok = 4,
+            ok_reason = EventReason.specific)
         t.scenario_events.add(tag = 7019, event = EventType.invasion, trigger = EventTriggerType.only_via_event,
             year = 0, month = Month.january, invader = EventInvader.pharaoh, amount = 20, point = 5,
             target = EventAttack.food)
@@ -167,7 +170,8 @@ struct On : MissionBase {
 
         t.chained_group("limestone_leaves_wired")
         t.chained.add(tag = 1009, event = EventType.reputation_increase, amount = 26, months = 2)
-        t.chained.add(tag = 1007, event = EventType.reputation_decrease, amount = 18, months = 2, ok = 1010)
+        t.chained.add(tag = 1007, event = EventType.reputation_decrease, amount = 18, months = 2, ok = 1010,
+            ok_reason = EventReason.direct_result)
         t.chained.add(tag = 1008, event = EventType.reputation_decrease, amount = 9, months = 2)
         t.chained.add(tag = 1010, event = EventType.city_status_change, amount = 8, months = 2,
             subtype = EventSubtype.lost_trade_route, city = "Kyrene")

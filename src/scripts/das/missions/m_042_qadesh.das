@@ -373,9 +373,10 @@ struct Qadesh : MissionBase {
             sender = EventSender.city, done = "event21_pomegranates_done")
 
         t.raids.add(key = "i1", id = 1, year = 1, month = Month.may, size = 50, months = 12,
-            point_range = int2(1, 3), target = EventAttack.troops, next = "i19", next_delay = 0)
+            point_range = int2(1, 3), target = EventAttack.troops, next = "i19", next_delay = 0,
+            ok_reason = EventReason.no_cause)
         t.raids.add(key = "i19", id = 19, size = 30, point_range = int2(4, 5), target = EventAttack.troops,
-            next = "i22", next_delay = 2)
+            next = "i22", next_delay = 2, ok_reason = EventReason.no_cause)
         t.raids.add(key = "i22", id = 22, size = 35, point_range = int2(1, 5))
     }
 

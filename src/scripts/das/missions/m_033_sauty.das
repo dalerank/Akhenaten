@@ -158,7 +158,7 @@ struct Sauty : MissionBase {
 
         t.scenario_events.add(tag = 7046, event = EventType.invasion, trigger = EventTriggerType.by_favour,
             year = 0, month = Month.january, invader = EventInvader.egypt, amount = 50, months = 9, point = 1,
-            ok = 1)
+            ok = 1, ok_reason = EventReason.specific)
         t.scenario_events.add(tag = 7047, event = EventType.invasion, trigger = EventTriggerType.only_via_event,
             year = 0, month = Month.january, invader = EventInvader.egypt, amount = 50, point = 2)
 

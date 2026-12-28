@@ -165,11 +165,13 @@ struct Djedu : MissionBase {
 
         t.scenario_events.add(tag = 7041, event = EventType.invasion, trigger = EventTriggerType.by_favour,
             year = 0, month = Month.january, invader = EventInvader.pharaoh, amount = 25, months = 9, point = 1,
-            ok = 1)
+            ok = 1, ok_reason = EventReason.specific)
         t.scenario_events.add(tag = 7042, event = EventType.invasion, trigger = EventTriggerType.only_via_event,
-            year = 0, month = Month.january, invader = EventInvader.pharaoh, amount = 25, point = 2, ok = 2)
+            year = 0, month = Month.january, invader = EventInvader.pharaoh, amount = 25, point = 2, ok = 2,
+            ok_reason = EventReason.specific)
         t.scenario_events.add(tag = 7043, event = EventType.invasion, trigger = EventTriggerType.only_via_event,
-            year = 0, month = Month.january, invader = EventInvader.pharaoh, amount = 25, point = 3, ok = 3)
+            year = 0, month = Month.january, invader = EventInvader.pharaoh, amount = 25, point = 3, ok = 3,
+            ok_reason = EventReason.specific)
         t.scenario_events.add(tag = 7044, event = EventType.invasion, trigger = EventTriggerType.only_via_event,
             year = 0, month = Month.january, invader = EventInvader.pharaoh, amount = 45, point = 4)
 
@@ -233,7 +235,8 @@ struct Djedu : MissionBase {
             months = 2, ok = 1037)
         t.chained.add(tag = 1037, event = EventType.demand_increase, resource = Resource.timber, amount = 7,
             months = 2, ok = 1031)
-        t.chained.add(tag = 1046, event = EventType.reputation_decrease, amount = 5, months = 2, ok = 1034)
+        t.chained.add(tag = 1046, event = EventType.reputation_decrease, amount = 5, months = 2, ok = 1034,
+            ok_reason = EventReason.no_cause)
         t.chained.add(tag = 1034, event = EventType.request, resource = Resource.fish, amount = 12, months = 9,
             sender = EventSender.city, ok = 1035, refused = 1046, late = 1046)
 

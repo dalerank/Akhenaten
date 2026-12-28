@@ -146,7 +146,8 @@ struct ValleyTut : MissionBase {
         t.enemy = EnemyType.nubian
 
         t.scenario_events.add(event = EventType.perfect_flood, year = 0, month = Month.november,
-            resource = Resource.grain, amount = 8, months = 12, point = 1, city = 7, ok = 9)
+            resource = Resource.grain, amount = 8, months = 12, point = 1, city = 7, ok = 9,
+            ok_reason = EventReason.specific)
         t.scenario_events.add(event = EventType.request, trigger = EventTriggerType.recurring, year = 1,
             month = Month.february, resource = Resource.lettuce, amount = 4, months = 7, point = 2, city = 5,
             ok = 2, refused = 3, late = 2)
@@ -157,7 +158,8 @@ struct ValleyTut : MissionBase {
             year = 1, month = Month.january, resource = Resource.grain, amount = 3, months = 12, point = 1,
             city = 8)
         t.scenario_events.add(event = EventType.request, year = 2, month = Month.february,
-            resource = Resource.pottery, amount = 4, months = 8, point = 4, city = 4, ok = 5, refused = 6, late = 5)
+            resource = Resource.pottery, amount = 4, months = 8, point = 4, city = 4, ok = 5, refused = 6,
+            refused_reason = EventReason.direct_result, late = 5)
         t.scenario_events.add(event = EventType.gift_from_pharaoh, trigger = EventTriggerType.only_via_event,
             year = 1, month = Month.january, resource = Resource.oil, amount = 4, months = 12, point = 4, city = 4)
         t.scenario_events.add(event = EventType.price_increase, trigger = EventTriggerType.only_via_event, year = 1,

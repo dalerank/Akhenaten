@@ -190,7 +190,7 @@ struct Itjtawy : MissionBase {
 
         t.scenario_events.add(tag = 7118, event = EventType.invasion, trigger = EventTriggerType.by_favour,
             year = 0, month = Month.january, invader = EventInvader.egypt, amount = 50, months = 6, point = 1,
-            ok = 1)
+            ok = 1, ok_reason = EventReason.specific)
         t.scenario_events.add(tag = 7119, event = EventType.invasion, trigger = EventTriggerType.only_via_event,
             year = 0, month = Month.january, invader = EventInvader.egypt, amount = 50, point = 2)
 
@@ -278,11 +278,11 @@ struct Itjtawy : MissionBase {
             every_year = true, amount = 6, done = "event90_water_last_year")
 
         t.raids.add(key = "i3", id = 3, invader = EventInvader.egypt, size = 8, months = 5,
-            point_range = int2(1, 5), fires = 1005)
+            point_range = int2(1, 5), fires = 1005, ok_reason = EventReason.incidentally)
         t.raids.add(key = "i22", id = 22, invader = EventInvader.egypt, size = 9, months = 8,
             point_range = int2(1, 5), fires = 1023)
         t.raids.add(key = "i76", id = 76, invader = EventInvader.egypt, size = 6, months = 6,
-            point_range = int2(1, 5), target = EventAttack.food, fires = 1077)
+            point_range = int2(1, 5), target = EventAttack.food, fires = 1077, ok_reason = EventReason.incidentally)
     }
 
     function on_request_cleared(tag : int; outcome : RequestOutcome) {

@@ -135,7 +135,7 @@ struct SouthDahshur : MissionBase {
 
         t.scenario_events.add(tag = 7037, event = EventType.invasion, trigger = EventTriggerType.by_favour,
             year = 0, month = Month.january, invader = EventInvader.pharaoh, amount = 49,
-            amount_range = int2(40, 50), months = 6, point = 1, ok = 1)
+            amount_range = int2(40, 50), months = 6, point = 1, ok = 1, ok_reason = EventReason.specific)
         t.scenario_events.add(tag = 7038, event = EventType.invasion, trigger = EventTriggerType.only_via_event,
             year = 0, month = Month.january, invader = EventInvader.pharaoh, amount = 21,
             amount_range = int2(20, 30), point = 9)

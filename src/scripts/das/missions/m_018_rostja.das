@@ -151,9 +151,10 @@ struct Rostja : MissionBase {
 
         t.scenario_events.add(tag = 7018, event = EventType.invasion, trigger = EventTriggerType.by_favour,
             year = 0, month = Month.january, invader = EventInvader.pharaoh, amount = 50, months = 9, point = 1,
-            ok = 1)
+            ok = 1, ok_reason = EventReason.specific)
         t.scenario_events.add(tag = 7040, event = EventType.invasion, trigger = EventTriggerType.only_via_event,
-            year = 0, month = Month.january, invader = EventInvader.pharaoh, amount = 20, point = 3, ok = 2)
+            year = 0, month = Month.january, invader = EventInvader.pharaoh, amount = 20, point = 3, ok = 2,
+            ok_reason = EventReason.specific)
         t.scenario_events.add(tag = 7041, event = EventType.invasion, trigger = EventTriggerType.only_via_event,
             year = 0, month = Month.january, invader = EventInvader.pharaoh, amount = 50, point = 8)
 

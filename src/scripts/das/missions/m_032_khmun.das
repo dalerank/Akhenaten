@@ -189,7 +189,7 @@ struct Khmun : MissionBase {
 
         t.scenario_events.add(tag = 7020, event = EventType.invasion, trigger = EventTriggerType.by_favour,
             year = 0, month = Month.january, invader = EventInvader.egypt, amount = 70, months = 5, point = 1,
-            ok = 1)
+            ok = 1, ok_reason = EventReason.specific)
         t.scenario_events.add(tag = 7022, event = EventType.invasion, trigger = EventTriggerType.only_via_event,
             year = 0, month = Month.january, invader = EventInvader.egypt, amount = 35, point = 1,
             point_range = int2(1, 8))

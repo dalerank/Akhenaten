@@ -246,7 +246,8 @@ struct Rowarty : MissionBase {
             subtype = EventSubtype.distant_battle, city = 5, ok = 7, refused = 18, late = 18, defeat = 18)
         t.scenario_events.add(tag = 7, event = EventType.city_status_change,
             trigger = EventTriggerType.only_via_event, year = 1, month = Month.september, resource = Resource.grain,
-            amount = 103, months = 6, point = 2, subtype = EventSubtype.foreign_city_conquered, city = 4, ok = 9)
+            amount = 103, months = 6, point = 2, subtype = EventSubtype.foreign_city_conquered, city = 4, ok = 9,
+            ok_reason = EventReason.direct_result)
         t.scenario_events.add(tag = 8, event = EventType.invasion, year = 2, month = Month.september,
             invader = EventInvader.enemy, amount = 38, months = 5, point = 9, point_range = int2(9, 13),
             target = EventAttack.vaults, warships = 5, city = 6, ok = 6)
@@ -406,16 +407,16 @@ struct Rowarty : MissionBase {
             amount = 8, months = 2, point = 4, point_range = int2(1, 8), city = 8)
         t.scenario_events.add(tag = 58, event = EventType.invasion, trigger = EventTriggerType.by_favour, year = 1,
             month = Month.january, invader = EventInvader.egypt, amount = 30, months = 6, point = 1,
-            point_range = int2(1, 2), city = 4, ok = 59)
+            point_range = int2(1, 2), city = 4, ok = 59, ok_reason = EventReason.specific)
         t.scenario_events.add(tag = 59, event = EventType.invasion, trigger = EventTriggerType.only_via_event,
             year = 0, month = Month.january, invader = EventInvader.egypt, amount = 30, point = 3,
-            point_range = int2(3, 4), city = 8, ok = 60)
+            point_range = int2(3, 4), city = 8, ok = 60, ok_reason = EventReason.specific)
     }
 
     function events_60_to_61(var t : mission_timeline_t) {
         t.scenario_events.add(tag = 60, event = EventType.invasion, trigger = EventTriggerType.only_via_event,
             year = 0, month = Month.january, invader = EventInvader.enemy, amount = 30, point = 5,
-            point_range = int2(5, 6), city = 6, ok = 61)
+            point_range = int2(5, 6), city = 6, ok = 61, ok_reason = EventReason.specific)
         t.scenario_events.add(tag = 61, event = EventType.invasion, trigger = EventTriggerType.only_via_event,
             year = 0, month = Month.january, invader = EventInvader.egypt, amount = 30, point = 7,
             point_range = int2(7, 8), city = 4)

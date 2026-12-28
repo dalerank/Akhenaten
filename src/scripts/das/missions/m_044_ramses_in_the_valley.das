@@ -235,7 +235,8 @@ struct RamsesInTheValley : MissionBase {
             month = Month.january, resource = Resource.grain, amount = 8, months = 12, point = 1, city = 8)
         t.scenario_events.add(event = EventType.request, trigger = EventTriggerType.recurring, year = 4,
             month = Month.november, resource = Resource.beer, amount = 7, months = 6, point = 1,
-            subtype = EventSubtype.festival, city = 5, sender = EventSender.pharaoh, ok = 1, refused = 3, late = 2)
+            subtype = EventSubtype.festival, city = 5, sender = EventSender.pharaoh, ok = 1, refused = 3, late = 2,
+            late_reason = EventReason.in_spite_of)
         t.scenario_events.add(event = EventType.request, trigger = EventTriggerType.recurring, year = 5,
             month = Month.may, resource = Resource.bricks, amount = 10, months = 9, point = 1,
             subtype = EventSubtype.construction_project, city = 7, ok = 1, refused = 3, late = 0)

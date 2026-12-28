@@ -157,7 +157,8 @@ struct Migdol : MissionBase {
         t.raids.add(key = "i6", id = 6, year = 1, month = Month.may, size = 4, months = 1, point = 1,
             target = EventAttack.troops)
         t.raids.add(key = "i7", id = 7, year = 2, month = Month.september, size = 8, months = 4,
-            point_range = int2(1, 2), target = EventAttack.troops, fires = 1002)
+            point_range = int2(1, 2), target = EventAttack.troops, fires = 1002,
+            ok_reason = EventReason.direct_result)
         t.raids.add(key = "i8", id = 8, year = 4, month = Month.april, size = 15, months = 4,
             point_range = int2(2, 3), target = EventAttack.food)
         t.raids.add(key = "i9", id = 9, year = 5, month = Month.april, size = 25, months = 5,

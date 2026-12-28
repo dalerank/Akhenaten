@@ -153,10 +153,10 @@ struct Buhen : MissionBase {
 
         t.scenario_events.add(tag = 7048, event = EventType.invasion, trigger = EventTriggerType.by_favour,
             year = 0, month = Month.january, invader = EventInvader.pharaoh, amount = 22,
-            amount_range = int2(20, 30), months = 9, point = 1, ok = 1)
+            amount_range = int2(20, 30), months = 9, point = 1, ok = 1, ok_reason = EventReason.specific)
         t.scenario_events.add(tag = 7049, event = EventType.invasion, trigger = EventTriggerType.only_via_event,
             year = 0, month = Month.january, invader = EventInvader.pharaoh, amount = 21,
-            amount_range = int2(20, 30), point = 2, ok = 2)
+            amount_range = int2(20, 30), point = 2, ok = 2, ok_reason = EventReason.specific)
         t.scenario_events.add(tag = 7050, event = EventType.invasion, trigger = EventTriggerType.only_via_event,
             year = 0, month = Month.january, invader = EventInvader.pharaoh, amount = 28,
             amount_range = int2(20, 30), point = 3)

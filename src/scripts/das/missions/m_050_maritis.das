@@ -331,23 +331,25 @@ struct Maritis : MissionBase {
         t.scenario_events.add(tag = 1009, event = EventType.request, year = 4, month = Month.may,
             resource = Resource.troops, amount = 16, months = 9, point = 1,
             subtype = EventSubtype.city_asks_for_troops, city = 4, sender = EventSender.pharaoh, ok = 10,
-            refused = 11, late = 12, defeat = 13)
+            refused = 11, refused_reason = EventReason.direct_result, late = 12, defeat = 13)
         t.scenario_events.add(event = EventType.reputation_increase, trigger = EventTriggerType.only_via_event,
             year = 2, month = Month.january, resource = Resource.grain, amount = 8, months = 12, point = 1,
             city = 5)
         t.scenario_events.add(event = EventType.message, trigger = EventTriggerType.only_via_event, year = 3,
             month = Month.january, resource = Resource.grain, amount = 8, months = 12, point = 1,
-            subtype = EventSubtype.msg_distant_battle_lost, city = 7, ok = 13)
+            subtype = EventSubtype.msg_distant_battle_lost, city = 7, ok = 13,
+            ok_reason = EventReason.direct_result)
         t.scenario_events.add(event = EventType.reputation_increase, trigger = EventTriggerType.only_via_event,
             year = 2, month = Month.january, resource = Resource.grain, amount = 4, months = 12, point = 1,
             city = 6)
         t.scenario_events.add()
         t.scenario_events.add(tag = 1014, event = EventType.city_status_change,
             trigger = EventTriggerType.only_via_event, year = 4, month = Month.january, resource = Resource.grain,
-            amount = 8, months = 12, point = 2, subtype = EventSubtype.lost_trade_route, city = 4, ok = 15)
+            amount = 8, months = 12, point = 2, subtype = EventSubtype.lost_trade_route, city = 4, ok = 15,
+            ok_reason = EventReason.no_cause)
         t.scenario_events.add(event = EventType.city_status_change, trigger = EventTriggerType.only_via_event,
             year = 1, month = Month.january, resource = Resource.grain, amount = 8, months = 12, point = 3,
-            subtype = EventSubtype.lost_trade_route, city = 4, ok = 16)
+            subtype = EventSubtype.lost_trade_route, city = 4, ok = 16, ok_reason = EventReason.no_cause)
         t.scenario_events.add(event = EventType.city_status_change, trigger = EventTriggerType.only_via_event,
             year = 1, month = Month.january, resource = Resource.grain, amount = 8, months = 12, point = 4,
             subtype = EventSubtype.lost_trade_route, city = 8)
@@ -375,11 +377,12 @@ struct Maritis : MissionBase {
             city = 5)
 
         t.raids.add(key = "i3", id = 3, year = 2, month = Month.august, invader = EventInvader.egypt, size = 30,
-            months = 6, point_range = int2(1, 5), target = EventAttack.troops, next = "i4", next_delay = 1)
+            months = 6, point_range = int2(1, 5), target = EventAttack.troops, next = "i4", next_delay = 1,
+            ok_reason = EventReason.no_cause)
         t.raids.add(key = "i4", id = 4, invader = EventInvader.egypt, size = 25, months = 6,
-            point_range = int2(1, 5), target = EventAttack.troops, fires = 1017)
+            point_range = int2(1, 5), target = EventAttack.troops, fires = 1017, ok_reason = EventReason.no_cause)
         t.raids.add(key = "i13", id = 13, invader = EventInvader.egypt, size = 26, months = 6,
-            point_range = int2(1, 5), fires = 1014)
+            point_range = int2(1, 5), fires = 1014, ok_reason = EventReason.direct_result)
     }
 
     function on_request_cleared(tag : int; outcome : RequestOutcome) {

@@ -211,9 +211,10 @@ struct Iken : MissionBase {
 
         t.scenario_events.add(tag = 7027, event = EventType.invasion, trigger = EventTriggerType.by_favour,
             year = 0, month = Month.january, invader = EventInvader.egypt, amount = 40, months = 6, point = 1,
-            ok = 1)
+            ok = 1, ok_reason = EventReason.specific)
         t.scenario_events.add(tag = 7028, event = EventType.invasion, trigger = EventTriggerType.only_via_event,
-            year = 0, month = Month.january, invader = EventInvader.egypt, amount = 40, point = 2, ok = 2)
+            year = 0, month = Month.january, invader = EventInvader.egypt, amount = 40, point = 2, ok = 2,
+            ok_reason = EventReason.specific)
         t.scenario_events.add(tag = 7029, event = EventType.invasion, trigger = EventTriggerType.only_via_event,
             year = 0, month = Month.january, invader = EventInvader.egypt, amount = 40, point = 8,
             target = EventAttack.food)
@@ -240,11 +241,12 @@ struct Iken : MissionBase {
         t.chained.add(tag = 1014, event = EventType.city_status_change, amount = 8, months = 2,
             subtype = EventSubtype.city_under_siege, city = "Sawu", ok = 1010)
         t.chained.add(tag = 1010, event = EventType.city_status_change, amount = 5, months = 2,
-            subtype = EventSubtype.lost_trade_route, city = "Sawu", ok = 1011)
+            subtype = EventSubtype.lost_trade_route, city = "Sawu", ok = 1011, ok_reason = EventReason.cyclical)
         t.chained.add(tag = 1011, event = EventType.city_status_change, amount = 5, months = 2,
             subtype = EventSubtype.new_trade_route, city = "Sawu")
         t.chained.add(tag = 1017, event = EventType.reputation_decrease, amount = 35, months = 2)
-        t.chained.add(tag = 1020, event = EventType.reputation_increase, amount = 15, months = 2)
+        t.chained.add(tag = 1020, event = EventType.reputation_increase, amount = 15, months = 2,
+            ok_reason = EventReason.incidentally)
         t.chained.add(tag = 1025, event = EventType.reputation_increase, amount = 25, months = 2, ok = 1024)
         t.chained.add(tag = 1024, event = EventType.city_status_change, amount = 5, months = 2,
             subtype = EventSubtype.new_trade_route, city = "Kerma")
@@ -273,7 +275,8 @@ struct Iken : MissionBase {
             amount = 90, subtype = EventSubtype.new_trade_route, city = "Byblos", done = "event26_newtrade_done")
         t.calendar.add(tag = 2012, event = EventType.request, year = 7, month = Month.august,
             resource = Resource.weapons, amount = 15, months = 14, city = "Farafra Oasis",
-            sender = EventSender.city, ok = 1013, refused = 1014, late = 1015, done = "event12_weapons_done")
+            sender = EventSender.city, ok = 1013, refused = 1014, refused_reason = EventReason.direct_result,
+            late = 1015, done = "event12_weapons_done")
 
         t.raids.add(key = "i6", id = 6, year = 2, month = Month.september, invader = EventInvader.beduins,
             size = 12, months = 6, point = 3)

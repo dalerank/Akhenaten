@@ -171,13 +171,16 @@ struct Baki : MissionBase {
 
         t.scenario_events.add(tag = 7023, event = EventType.invasion, trigger = EventTriggerType.by_favour,
             year = 0, month = Month.january, invader = EventInvader.egypt, amount = 60, months = 5, point = 1,
-            ok = 1)
+            ok = 1, ok_reason = EventReason.specific)
         t.scenario_events.add(tag = 7027, event = EventType.invasion, trigger = EventTriggerType.only_via_event,
-            year = 0, month = Month.january, invader = EventInvader.egypt, amount = 5, point = 2, ok = 2)
+            year = 0, month = Month.january, invader = EventInvader.egypt, amount = 5, point = 2, ok = 2,
+            ok_reason = EventReason.specific)
         t.scenario_events.add(tag = 7028, event = EventType.invasion, trigger = EventTriggerType.only_via_event,
-            year = 0, month = Month.january, invader = EventInvader.egypt, amount = 15, point = 3, ok = 3)
+            year = 0, month = Month.january, invader = EventInvader.egypt, amount = 15, point = 3, ok = 3,
+            ok_reason = EventReason.specific)
         t.scenario_events.add(tag = 7029, event = EventType.invasion, trigger = EventTriggerType.only_via_event,
-            year = 0, month = Month.january, invader = EventInvader.egypt, amount = 20, point = 4, ok = 4)
+            year = 0, month = Month.january, invader = EventInvader.egypt, amount = 20, point = 4, ok = 4,
+            ok_reason = EventReason.specific)
         t.scenario_events.add(tag = 7030, event = EventType.invasion, trigger = EventTriggerType.only_via_event,
             year = 0, month = Month.january, invader = EventInvader.egypt, amount = 20, point = 8)
 

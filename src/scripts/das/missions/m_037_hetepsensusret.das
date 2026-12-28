@@ -386,7 +386,7 @@ struct Hetepsensusret : MissionBase {
             city = 8, ok = 58, late = 0)
         t.scenario_events.add(event = EventType.reputation_decrease, trigger = EventTriggerType.only_via_event,
             year = 12, month = Month.january, resource = Resource.grain, amount = 2, months = 2, point = 999,
-            city = 6, ok = 58, late = 0)
+            city = 6, ok = 58, ok_reason = EventReason.no_cause, late = 0)
         t.scenario_events.add(event = EventType.request, trigger = EventTriggerType.only_via_event, year = 96,
             month = Month.january, resource = Resource.troops, amount = 17, months = 2, point = 2,
             subtype = EventSubtype.city_asks_for_troops, city = 6, ok = 56, refused = 57, late = 57, defeat = 57)
@@ -401,16 +401,16 @@ struct Hetepsensusret : MissionBase {
             point_range = int2(6, 9), city = 4, ok = 61, refused = 62, late = 62)
         t.scenario_events.add(event = EventType.reputation_increase, trigger = EventTriggerType.only_via_event,
             year = 9, month = Month.january, resource = Resource.grain, amount = 2, months = 2, point = 999,
-            city = 7, ok = 60, late = 0)
+            city = 7, ok = 60, ok_reason = EventReason.no_cause, late = 0)
         t.scenario_events.add(event = EventType.reputation_decrease, trigger = EventTriggerType.only_via_event,
             year = 9, month = Month.january, resource = Resource.grain, amount = 5, months = 2, point = 999,
-            city = 8, ok = 60, late = 0)
+            city = 8, ok = 60, ok_reason = EventReason.no_cause, late = 0)
         t.scenario_events.add(event = EventType.invasion, trigger = EventTriggerType.by_favour, year = 1,
             month = Month.january, invader = EventInvader.egypt, amount = 40, months = 9, point = 1, city = 8,
-            ok = 64, late = 0)
+            ok = 64, ok_reason = EventReason.specific, late = 0)
         t.scenario_events.add(event = EventType.invasion, trigger = EventTriggerType.only_via_event, year = 0,
             month = Month.january, invader = EventInvader.egypt, amount = 40, point = 2, city = 8, ok = 65,
-            late = 0)
+            ok_reason = EventReason.specific, late = 0)
         t.scenario_events.add(event = EventType.invasion, trigger = EventTriggerType.only_via_event, year = 0,
             month = Month.january, invader = EventInvader.egypt, amount = 40, point = 3, city = 7, late = 0)
         t.scenario_events.add(event = EventType.message, trigger = EventTriggerType.only_via_event, year = 4,

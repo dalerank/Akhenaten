@@ -208,13 +208,16 @@ struct Sumur : MissionBase {
             subtype = EventSubtype.construction_project, city = "Qadesh", sender = EventSender.city)
         t.chained_group("chain_leaves_wired")
         t.chained.add(tag = 1010, event = EventType.request, resource = Resource.weapons, amount = 20, months = 4,
-            subtype = EventSubtype.city_generic_trouble, city = "Men-nefer", sender = EventSender.city)
+            subtype = EventSubtype.city_generic_trouble, city = "Men-nefer", sender = EventSender.city,
+            ok_reason = EventReason.in_spite_of, refused_reason = EventReason.direct_result,
+            late_reason = EventReason.in_spite_of)
         t.chained.add(tag = 1012, event = EventType.city_status_change, amount = 8, months = 12,
             subtype = EventSubtype.lost_trade_route, city = "Qadesh")
         t.chained.add(tag = 1021, event = EventType.city_status_change, amount = 8, months = 12,
             subtype = EventSubtype.new_trade_route, city = "Knossos")
         t.chained.add(tag = 1022, event = EventType.request, resource = Resource.fish, amount = 9, months = 5,
-            subtype = EventSubtype.famine, city = "Qadesh", sender = EventSender.city, ok = 1021, late = 1021)
+            subtype = EventSubtype.famine, city = "Qadesh", sender = EventSender.city, ok = 1021, late = 1021,
+            late_reason = EventReason.in_spite_of)
         t.chained.add(tag = 1029, event = EventType.city_status_change, amount = 8, months = 12,
             subtype = EventSubtype.new_trade_route, city = "Men-nefer")
 
@@ -237,7 +240,8 @@ struct Sumur : MissionBase {
             gate = "timber6_recurring")
         t.calendar.add(tag = 2009, event = EventType.request, year = 5, month = Month.february, or_later = true,
             resource = Resource.gems, amount = 9, months = 4, subtype = EventSubtype.city_generic_trouble,
-            city = "Pwenet", sender = EventSender.city, ok = 1010, refused = 1012, late = 1012,
+            city = "Pwenet", sender = EventSender.city, ok = 1010, ok_reason = EventReason.no_cause, refused = 1012,
+            refused_reason = EventReason.direct_result, late = 1012, late_reason = EventReason.in_spite_of,
             done = "event9_gems_done")
         t.calendar.add(tag = 4300, event = EventType.contaminated_water, year = 14, month = Month.august,
             every_year = true, amount = 7, done = "event13_water_last_year")
@@ -255,7 +259,8 @@ struct Sumur : MissionBase {
             done = "event19_wage_done")
         t.calendar.add(tag = 2020, event = EventType.request, year = 3, month = Month.july, or_later = true,
             resource = Resource.grain, amount = 7, months = 6, subtype = EventSubtype.famine, city = "Knossos",
-            sender = EventSender.city, ok = 1021, refused = 1022, late = 1021, done = "event20_grain_done")
+            sender = EventSender.city, ok = 1021, refused = 1022, refused_reason = EventReason.no_cause,
+            late = 1021, late_reason = EventReason.in_spite_of, done = "event20_grain_done")
         t.calendar.add(tag = 2023, event = EventType.wage_increase, year = 20, month = Month.january, amount = 4,
             done = "event23_wage_done")
         t.calendar.add(tag = 5400, event = EventType.request, year = 16, month = Month.march, every_year = true,
@@ -265,7 +270,8 @@ struct Sumur : MissionBase {
             or_later = true, amount = 8, done = "event27_sea_done")
         t.calendar.add(tag = 2028, event = EventType.request, year = 8, month = Month.january,
             resource = Resource.timber, amount = 19, months = 12, subtype = EventSubtype.construction_project,
-            city = "Pwenet", sender = EventSender.city, ok = 1029, late = 1029, done = "event28_timber_done")
+            city = "Pwenet", sender = EventSender.city, ok = 1029, late = 1029,
+            late_reason = EventReason.in_spite_of, done = "event28_timber_done")
 
         t.raids.add(key = "i11", id = 11, size = 42, months = 10, point_range = int2(1, 3))
         t.raids.add(key = "i31", id = 31, year = 12, month = Month.april, size = 33, months = 7, point = 5,

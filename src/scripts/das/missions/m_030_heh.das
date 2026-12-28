@@ -226,7 +226,7 @@ struct Heh : MissionBase {
 
         t.scenario_events.add(tag = 7035, event = EventType.invasion, trigger = EventTriggerType.by_favour,
             year = 0, month = Month.january, invader = EventInvader.egypt, amount = 60, months = 9, point = 4,
-            point_range = int2(4, 5), ok = 1)
+            point_range = int2(4, 5), ok = 1, ok_reason = EventReason.specific)
         t.scenario_events.add(tag = 7036, event = EventType.invasion, trigger = EventTriggerType.only_via_event,
             year = 0, month = Month.january, invader = EventInvader.egypt, amount = 60, point = 6)
 
@@ -296,7 +296,7 @@ struct Heh : MissionBase {
         t.raids.add(key = "i21", id = 21, year = 10, month = Month.january, size = 40, months = 9, point = 9,
             warships = 4)
         t.raids.add(key = "i22", id = 22, year = 12, month = Month.july, size = 40, months = 9,
-            point_range = int2(1, 3), next = "i23", next_delay = 0)
+            point_range = int2(1, 3), next = "i23", next_delay = 0, ok_reason = EventReason.specific)
         t.raids.add(key = "i23", id = 23, size = 20, point = 9, warships = 2)
         t.raids.add(key = "i24", id = 24, year = 16, month = Month.january, size = 60, months = 9, point = 9,
             warships = 6)
