@@ -36,8 +36,8 @@ void images_t::load_config() {
     }
     for (const image_pack_row& pack : packs) {
         bstring256 pak_name = pack.name.empty() ? "" : pack.name.c_str();
-        pak_list[pack.id].config
-          = {pak_name.tolower(), (int16_t)pack.id, pack.index, pack.system, pack.custom, pack.delayed, pack.compact};
+        pak_list[pack.id].config = {pak_name.tolower().c_str(), (int16_t)pack.id, pack.index, pack.system, pack.custom,
+          pack.delayed, pack.compact};
     }
     layout_changed();
 

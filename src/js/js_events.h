@@ -1,5 +1,6 @@
 #pragma once
 
+#include "game/game_events.h"
 #include "js/js_struct.h"
 #include "js/script_native.h"
 #include "js/js.h"
