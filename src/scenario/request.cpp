@@ -91,7 +91,7 @@ int scenario_requests_t::request_pharaoh_shift(const event_ph_t& event) {
 void scenario_requests_t::request_post(const event_ph_t& event, int caller_event_id, int body_p) {
     const int shift = request_pharaoh_shift(event);
     message_manager().post_full(true, "message_template_request", &event, caller_event_id,
-      PHRASE_general_request_title_P + shift, body_p + shift, PHRASE_general_request_no_reason_P_A + shift * 3,
+      PHRASE_general_request_title_P + shift, body_p + shift, PHRASE_general_request_no_reason_P_A + shift,
       event.event_id, 0);
 }
 
