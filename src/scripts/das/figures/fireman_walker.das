@@ -80,7 +80,7 @@ struct FiremanWalker : HomeWalker {
         }
         f.wait_ticks_missile = uint8(0)
         f.advance_action(int(FiremanAction.going_to_fire))
-        ruin.set_slot_figure(BuildingSlot.claim, *f)
+        ruin.fill_slot(BuildingSlot.claim, *f)
         return true
     }
 

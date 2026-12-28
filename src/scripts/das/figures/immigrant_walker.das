@@ -119,7 +119,7 @@ struct ImmigrantWalker : ServiceWalker {
         if (int(f.wait_ticks) > 0) {
             return
         }
-        let road = closest_road(house, settings.road_radius)
+        let road = house.closest_road(settings.road_radius)
         if (!road.valid) {
             f.poof()
             return

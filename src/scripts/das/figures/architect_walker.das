@@ -124,7 +124,7 @@ struct ArchitectWalker : BuildingWalker {
         f.set_destination_building(int(target.id))
         f.route_remove()
         if (!target.has_figure(BuildingSlot.claim)) {
-            target.set_slot_figure(BuildingSlot.claim, *f)
+            target.fill_slot(BuildingSlot.claim, *f)
         }
     }
 

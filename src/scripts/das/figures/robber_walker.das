@@ -114,7 +114,7 @@ function create_robber(house_id : int) {
         return
     }
     house.criminal_active -= settings.crime_to_steal
-    let road = closest_road(house, settings.road_radius)
+    let road = house.closest_road(settings.road_radius)
     if (!road.valid) {
         return
     }
@@ -268,7 +268,7 @@ struct RobberWalker : MalcontentWalker {
 
     function head_to_palace() {
         let palace_id = city_get_palace_id()
-        let road = closest_road(get_building(palace_id), settings.road_radius)
+        let road = get_building(palace_id).closest_road(settings.road_radius)
         if (road.valid) {
             f.set_destination(road)
             f.set_destination_building(palace_id)

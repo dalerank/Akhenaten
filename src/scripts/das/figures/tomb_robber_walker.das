@@ -132,7 +132,7 @@ function create_tomb_robber(place : Tile) : int {
     if (!place.valid) {
         return 0
     }
-    let road = closest_road(place, 1, settings.road_radius)
+    let road = place.closest_road(settings.road_radius)
     var f = figure_create(FigureType.tomb_rober, road.valid ? road : place, DIR_BOTTOM_LEFT)
     if (!f.alive) {
         return 0
@@ -178,7 +178,7 @@ function send_tomb_robbers(count : int) : int {
     let entry = city_entry_tile()
     var first = 0
     for (i in range(robbers)) {
-        let road = i > 0 ? closest_road(entry, 1, settings.road_radius + i) : entry
+        let road = i > 0 ? entry.closest_road(settings.road_radius + i) : entry
         let id = create_tomb_robber(road.valid ? road : entry)
         if (first == 0) {
             first = id

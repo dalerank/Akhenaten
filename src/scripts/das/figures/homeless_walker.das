@@ -115,7 +115,7 @@ struct HomelessWalker : ServiceWalker {
 
     function go_to_house(house_id : int) : bool {
         var house & = unsafe(get_building(house_id))
-        let road = closest_road(house, settings.road_radius)
+        let road = house.closest_road(settings.road_radius)
         if (!road.valid) {
             return false
         }

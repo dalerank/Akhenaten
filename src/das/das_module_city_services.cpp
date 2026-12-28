@@ -204,10 +204,6 @@ namespace {
         static bool building_touches_road(const building& b) { return map_has_road_access(b.tile, b.size); }
         static bool building_damage_proof(const building& b) { return !!b.damage_proof; }
 
-        static void building_set_slot_figure(building& b, e_building_slot slot, const figure& f) {
-            b.set_figure(slot, f.id);
-        }
-
         static void building_set_bad_noble_teeth(building& b, int32_t value) {
             if (auto* house = b.dcast_house()) {
                 house->runtime_data().nobles_with_bad_teeth = (uint8_t)value;
@@ -311,9 +307,6 @@ void das_bind_city_services(das::Module& module, das::ModuleLibrary& lib) {
       ->args({"b"});
     addExtern<DAS_BIND_FUN(B::building_damage_proof)>(module, lib, ".`damage_proof", read, "B::building_damage_proof")
       ->args({"b"});
-    addExtern<DAS_BIND_FUN(B::building_set_slot_figure)>(module, lib, "set_slot_figure", SideEffects::modifyArgument,
-      "B::building_set_slot_figure")
-      ->args({"b", "slot", "f"});
     addExtern<DAS_BIND_FUN(B::building_set_bad_noble_teeth)>(module, lib, ".`nobles_with_bad_teeth`clone",
       SideEffects::modifyArgument, "B::building_set_bad_noble_teeth")
       ->args({"b", "value"});

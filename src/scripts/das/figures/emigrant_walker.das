@@ -92,7 +92,7 @@ struct EmigrantWalker : ServiceWalker {
         if (int(f.wait_ticks) <= settings.start_ticks) {
             return
         }
-        let road = closest_road(f.tile, 1, settings.road_radius)
+        let road = f.tile.closest_road(settings.road_radius)
         let way_out = road.valid ? road : city_entry_point()
         f.set_destination(way_out)
         f.roam_length = int16(0)

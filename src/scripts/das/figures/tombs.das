@@ -97,6 +97,6 @@ function tomb_entrance(var tomb : Building) : Tile {
     if (access.valid) {
         return access
     }
-    let beside = access_tile(tomb)
+    let beside = tomb.access_tile()
     return beside.valid ? beside : tomb.tile
 }

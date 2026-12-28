@@ -136,7 +136,7 @@ struct PlaguedCitizenWalker : ServiceWalker {
     }
 
     function road_near_home() : Tile {
-        return closest_road(*f.home, settings.road_radius)
+        return f.home.closest_road(settings.road_radius)
     }
 
     function leave_home() {
