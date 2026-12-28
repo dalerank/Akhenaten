@@ -24,6 +24,7 @@
 #include "city/object_info.h"
 #include "core/bstring.h"
 #include "core/xstring.h"
+#include "das/das_vm.h"
 #include "empire/trader_handler.h"
 #include "figure/figure.h"
 #include "figure/figure_impl.h"
@@ -35,7 +36,6 @@
 #include "figuretype/figure_plagued_citizen.h"
 #include "figuretype/figure_stonemason.h"
 #include "figuretype/figure_tomb_artisan.h"
-#include "figuretype/figure_tomb_robber.h"
 #include "figuretype/figure_worker.h"
 #include "game/resource.h"
 #include "graphics/render_device.h"
@@ -76,12 +76,12 @@ static void __test_burial_provisions_force_dispatched(int resource, int dispatch
 ANK_FUNCTION_2(__test_burial_provisions_force_dispatched);
 
 static int __test_tomb_robber_try_spawn(int force_gates) {
-    return figure_tomb_robber::try_spawn(force_gates != 0);
+    return das_vm().script_call("send_tomb_robber", {bvariant(force_gates != 0)}).as_int32();
 }
 ANK_FUNCTION_1(__test_tomb_robber_try_spawn);
 
 static int __test_tomb_robber_spawn_wave(int count) {
-    return figure_tomb_robber::spawn_wave(count);
+    return das_vm().script_call("send_tomb_robbers", {bvariant((int32_t)count)}).as_int32();
 }
 ANK_FUNCTION_1(__test_tomb_robber_spawn_wave);
 
@@ -90,7 +90,7 @@ static int __test_tomb_robber_commit_plunder(int fid) {
     if (!f || !f->is_alive() || f->type != FIGURE_TOMB_ROBER) {
         return 0;
     }
-    return figure_tomb_robber(f).commit_plunder() ? 1 : 0;
+    return das_vm().script_call("plunder_tomb", {bvariant((int32_t)fid)}).as_bool() ? 1 : 0;
 }
 ANK_FUNCTION_1(__test_tomb_robber_commit_plunder);
 
@@ -99,7 +99,7 @@ static int __test_tomb_robber_arrest(int fid, int force) {
     if (!f || !f->is_alive() || f->type != FIGURE_TOMB_ROBER) {
         return 0;
     }
-    return figure_tomb_robber(f).arrest(force != 0) ? 1 : 0;
+    return das_vm().script_call("catch_tomb_robber", {bvariant((int32_t)fid), bvariant(force != 0)}).as_bool() ? 1 : 0;
 }
 ANK_FUNCTION_2(__test_tomb_robber_arrest);
 

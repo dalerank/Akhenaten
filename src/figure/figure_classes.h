@@ -29,5 +29,4 @@ class figure_market_buyer;
 class figure_bricklayer;
 class figure_ferry_boat;
 class figure_carpenter;
-class figure_tomb_robber;
 class figure_tomb_artisan;

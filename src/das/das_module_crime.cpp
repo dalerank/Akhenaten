@@ -2,6 +2,7 @@
 #include "daScript/ast/ast_handle.h"
 
 #include "building/building_house.h"
+#include "building/monuments.h"
 #include "city/city_figures.h"
 #include "city/city_finance.h"
 #include "city/city_health.h"
@@ -10,11 +11,13 @@
 #include "city/map.h"
 #include "city/ratings.h"
 #include "das/das_types.h"
+#include "empire/trade_prices.h"
 #include "figure/figure.h"
 #include "figure/formation.h"
-#include "figuretype/figure_tomb_robber.h"
 #include "game/difficulty.h"
 #include "game/game_events.h"
+#include "game/simulation_time.h"
+#include "scenario/scenario.h"
 
 namespace {
 
@@ -79,8 +82,53 @@ namespace {
         static void record_stolen(int32_t amount) { city_finance().record_stolen(amount); }
         static void count_crime() { city_finance().crimes_this_month++; }
         static void record_criminal() { city_ratings().monument_record_criminal(); }
-        static bool tombs_attract_robbers() { return figure_tomb_robber::og_possible(); }
+        static void raise_alarm(int32_t ticks) { city_figures().security_breach_duration = ticks; }
         static tile2i city_exit_point() { return city_map().exit_point; }
+
+        static tile2i city_exit_tile() {
+            if (city_map().exit_point.valid()) {
+                return city_map().exit_point;
+            }
+            if (city_map().entry_point.valid()) {
+                return city_map().entry_point;
+            }
+            scenario().init_entry_exit();
+            const auto& map = scenario().map;
+            if (map.exit_point.valid()) {
+                return map.exit_point;
+            }
+            return map.entry_point.valid() ? map.entry_point : tile2i(map.width - 1, map.height / 2);
+        }
+
+        static const building_monument* tomb(const building& b) {
+            const bool is_tomb
+              = b.is_valid() && b.is_main() && b.is_monument() && !building_monument_is_non_tomb_type(b.type);
+            return is_tomb ? const_cast<building&>(b).dcast_monument() : nullptr;
+        }
+
+        static bool building_is_tomb(const building& b) { return tomb(b) != nullptr; }
+
+        static bool building_is_unfinished_monument(const building& b) {
+            const auto* monument = const_cast<building&>(b).dcast_monument();
+            return monument && monument->is_unfinished();
+        }
+
+        static int32_t burial_stock(const building& b, e_resource resource) {
+            const auto* monument = const_cast<building&>(b).dcast_monument();
+            return monument ? monument->burial_stock(resource) : 0;
+        }
+
+        static bool take_burial_load(building& b, e_resource resource) {
+            auto* monument = b.dcast_monument();
+            return monument && monument->take_burial_stock(resource, 1);
+        }
+
+        static int32_t dispatched_burial_loads(e_resource resource) {
+            return scenario().monuments.burial_provisions[resource].dispatched;
+        }
+
+        static int32_t buy_price(e_resource resource) { return trade_prices().buy(resource); }
+        static int32_t tomb_robbery_penalty() { return difficulty().tomb_robbery_kingdom_penalty(); }
 
         static void send_city_warning(const char* id) { events::emit(event_city_warning{id ? id : ""}); }
 
@@ -97,6 +145,8 @@ void das_bind_crime(das::Module& module, das::ModuleLibrary& lib) {
     const auto read = SideEffects::accessExternal;
     const auto change = SideEffects::modifyArgumentAndExternal;
     const auto act = SideEffects::modifyExternal;
+
+    addConstant(module, "TICKS_IN_DAY", (int32_t)simulation_time_t::ticks_in_day);
 
     addExtern<DAS_BIND_FUN(B::walk_to_destination)>(module, lib, "walk_to_destination", change,
       "B::walk_to_destination")
@@ -130,10 +180,30 @@ void das_bind_crime(das::Module& module, das::ModuleLibrary& lib) {
     addExtern<DAS_BIND_FUN(B::record_stolen)>(module, lib, "record_stolen", act, "B::record_stolen")->args({"amount"});
     addExtern<DAS_BIND_FUN(B::count_crime)>(module, lib, "count_crime", act, "B::count_crime");
     addExtern<DAS_BIND_FUN(B::record_criminal)>(module, lib, "record_criminal", act, "B::record_criminal");
-    addExtern<DAS_BIND_FUN(B::tombs_attract_robbers)>(module, lib, "tombs_attract_robbers", read,
-      "B::tombs_attract_robbers");
+    addExtern<DAS_BIND_FUN(B::raise_alarm)>(module, lib, "raise_alarm", act, "B::raise_alarm")->args({"ticks"});
     addExtern<DAS_BIND_FUN(B::city_exit_point), SimNode_ExtFuncCallAndCopyOrMove>(module, lib, "city_exit_point", read,
       "B::city_exit_point");
+    addExtern<DAS_BIND_FUN(B::city_exit_tile), SimNode_ExtFuncCallAndCopyOrMove>(module, lib, "city_exit_tile", act,
+      "B::city_exit_tile");
+    addExtern<DAS_BIND_FUN(B::building_is_tomb)>(module, lib, ".`is_tomb", read, "B::building_is_tomb")->args({"b"});
+    addExtern<DAS_BIND_FUN(B::building_is_unfinished_monument)>(module, lib, ".`is_unfinished_monument", read,
+      "B::building_is_unfinished_monument")
+      ->args({"b"});
+    addExtern<DAS_BIND_FUN(B::burial_stock)>(module, lib, "burial_stock", read, "B::burial_stock")
+      ->args({"b", "resource"});
+    addExtern<DAS_BIND_FUN(B::take_burial_load)>(module, lib, "take_burial_load", SideEffects::modifyArgument,
+      "B::take_burial_load")
+      ->args({"b", "resource"});
+    addExtern<DAS_BIND_FUN(B::dispatched_burial_loads)>(module, lib, "dispatched_burial_loads", read,
+      "B::dispatched_burial_loads")
+      ->args({"resource"});
+    addExtern<DAS_BIND_FUN(::burial_provisions_migrate_city_pool_to_tombs)>(module, lib,
+      "fill_tombs_with_dispatched_loads", act, "::burial_provisions_migrate_city_pool_to_tombs");
+    addExtern<DAS_BIND_FUN(::burial_provisions_sync_city_dispatched)>(module, lib, "recount_dispatched_loads", act,
+      "::burial_provisions_sync_city_dispatched");
+    addExtern<DAS_BIND_FUN(B::buy_price)>(module, lib, "buy_price", read, "B::buy_price")->args({"resource"});
+    addExtern<DAS_BIND_FUN(B::tomb_robbery_penalty)>(module, lib, "tomb_robbery_penalty", read,
+      "B::tomb_robbery_penalty");
     addExtern<DAS_BIND_FUN(B::send_city_warning)>(module, lib, "send_city_warning", act, "B::send_city_warning")
       ->args({"id"});
     addExtern<DAS_BIND_FUN(B::send_city_message)>(module, lib, "send_city_message", act, "B::send_city_message")

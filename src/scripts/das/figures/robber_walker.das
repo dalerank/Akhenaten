@@ -1,6 +1,7 @@
 module robber_walker
 
 require malcontent
+require tombs
 require engine_natives
 require ../buildings/building_data.das
 require figure_config

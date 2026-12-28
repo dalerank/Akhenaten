@@ -11,7 +11,6 @@
 #include "figuretype/figure_soldier.h"
 #include "figuretype/figure_storageyard_cart.h"
 #include "figuretype/figure_tomb_artisan.h"
-#include "figuretype/figure_tomb_robber.h"
 #include "figuretype/figure_tower_sentry.h"
 #include "figuretype/figure_trader_ship.h"
 #include "figuretype/figure_transport_ship.h"
@@ -236,8 +235,6 @@ namespace {
               "e_reed_gatherer_action");
             add_range<e_tomb_artisan_action, ACTION_11_TOMB_ARTISAN_GOING, ACTION_16_TOMB_ARTISAN_RETURN_HOME>(
               "e_tomb_artisan_action");
-            add_range<e_tomb_robber_action, ACTION_120_TOMB_ROBBER_CREATED, ACTION_124_TOMB_ROBBER_CAUGHT>(
-              "e_tomb_robber_action");
             add_range<e_warehouse_cart_action, ACTION_9_WAREHOUSECART_DELIVERING_GOODS,
               ACTION_60_WAREHOUSECART_UNLOADING_AT_HOME>("e_warehouse_cart_action");
             add_range<e_warship_action, ACTION_8_WARSHIP_WAITING, ACTION_24_WARSHIP_ATTACKING_SHIP>("e_warship_action");

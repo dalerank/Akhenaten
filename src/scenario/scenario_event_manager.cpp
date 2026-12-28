@@ -48,7 +48,6 @@
 #include "figure/enemy_army.h"
 #include "figure/formation.h"
 #include "figuretype/figure_enemy_transport.h"
-#include "figuretype/figure_tomb_robber.h"
 #include "figuretype/figure_fishing_boat.h"
 #include "grid/figure.h"
 #include "grid/terrain.h"
@@ -1547,7 +1546,7 @@ void event_manager_t::process_event(int id, bool via_event_trigger, int chain_ac
     case EVENT_TYPE_CRIME_WAVE: {
         // TR4a: popup 491 + spawn 2 tomb robbers (TEMP).
         const int n = event.amount.value > 0 ? event.amount.value : 2;
-        figure_tomb_robber::spawn_wave(n);
+        das_vm().script_call("send_tomb_robbers", {bvariant((int32_t)n)});
         break;
     }
     case EVENT_TYPE_FROGS:

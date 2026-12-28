@@ -14,9 +14,9 @@
 #include "core/calc.h"
 #include "core/xvalue.h"
 #include "das/das_types.h"
+#include "das/das_vm.h"
 #include "figure/enemy_army.h"
 #include "figure/figure.h"
-#include "figuretype/figure_tomb_robber.h"
 #include "game/game_events.h"
 #include "game/sound_effect.h"
 #include "game/undo.h"
@@ -53,8 +53,8 @@ namespace {
         }
 
         static bool arrest_tomb_robber(figure& f) {
-            auto* robber = (f.type == FIGURE_TOMB_ROBER) ? f.dcast<figure_tomb_robber>() : nullptr;
-            return robber && robber->arrest();
+            return f.type == FIGURE_TOMB_ROBER
+                   && das_vm().script_call("catch_tomb_robber", {bvariant((int32_t)f.id), bvariant(false)}).as_bool();
         }
 
         static bool figure_target_alive(figure& f) { return f.target_is_alive(); }

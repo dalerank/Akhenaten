@@ -62,7 +62,6 @@
 #include "grid/terrain.h"
 #include "figuretype/figure_kingdome_trader.h"
 #include "figuretype/figure_trader_ship.h"
-#include "figuretype/figure_tomb_robber.h"
 #include "city_warnings.h"
 #include "game/game_events.h"
 #include "empire/empire_object.h"

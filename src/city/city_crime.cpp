@@ -182,6 +182,8 @@ public:
         schedule.add({sim_step_crime, SIM_PHASE_TICK, [](int) { crime().update(); }, 30});
         schedule.add({sim_step_criminals, SIM_PHASE_TICK, [](int) { city_crime().generate_criminals(); }, 45});
         schedule.add({sim_step_criminals_day, SIM_PHASE_DAY, [](int) { city_crime().update_day(); }});
+        schedule.add(
+          {sim_step_tomb_robbers_month, SIM_PHASE_MONTH_CITY, [](int) { das_vm().script_call("tomb_robbers_month"); }});
     }
 };
 
