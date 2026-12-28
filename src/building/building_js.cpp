@@ -439,23 +439,6 @@ void __building_create_roaming_figure_proto(js_State *J) {
     js_helpers::js_push_void(J);
 }
 
-int __building_determine_venue_destination(js_State *J) {
-    const int bid = J->to<int>(1);
-    const int figure_type = J->to<int>(2);
-    building *b = building_get(bid);
-    if (!b || !b->is_valid()) {
-        return 0;
-    }
-
-    svector<e_building_type, 4> btypes;
-    if (!J->fill_array(3, btypes)) {
-        return 0;
-    }
-
-    return building_entertainment::find_venue(b->road_access, (e_figure_type)figure_type, btypes);
-}
-ANK_FUNCTION_RAW(__building_determine_venue_destination)
-
 void __building_add_workers(js_State *J) {
     const int bid = building_this_id(J);
     const int worker_figure_id = J->to<int>(1);

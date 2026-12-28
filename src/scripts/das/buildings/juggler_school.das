@@ -2,6 +2,7 @@ module juggler_school
 
 require entertainment
 require building_config
+require venue_search
 
 struct Config {
     spawn_delays : int[5] = fixed_array(3, 7, 15, 29, 44)
@@ -54,8 +55,8 @@ struct JugglerSchool : Entertainment {
     }
 
     function send_juggler() {
-        let venue = b.venue_destination(FigureType.juggler, BuildingType.pavillion, BuildingType.bandstand,
-            BuildingType.booth)
+        let venue = find_venue(b.road_access, FigureType.juggler,
+            fixed_array(BuildingType.pavillion, BuildingType.bandstand, BuildingType.booth))
         if (venue > 0) {
             b.create_figure_to(FigureType.juggler, venue, int(EntertainerAction.going_to_venue), BuildingSlot.juggler)
         } else {

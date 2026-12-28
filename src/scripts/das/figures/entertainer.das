@@ -1,6 +1,7 @@
 module entertainer
 
 require service_walker public
+require ../buildings/venue_search.das
 
 struct EntertainerConfig {
     road_radius : int = 2
@@ -78,15 +79,13 @@ struct Entertainer : ServiceWalker {
         if (!f.move_cross_country(1)) {
             return
         }
-        let types = self.venues()
-        if (!self.go_to_venue(f.venue_for(types[0], types[1], types[2]))) {
+        if (!self.go_to_venue(find_venue(f.tile, f.figure_type, self.venues()))) {
             f.advance_action(EntertainerAction.going_to_random_road)
         }
     }
 
-    function find_closest_venue() {
-        let types = self.venues()
-        if (!self.go_to_venue(f.closest_venue(types[0], types[1], types[2]))) {
+    function go_to_closest_venue() {
+        if (!self.go_to_venue(find_closest_venue(f.tile, self.venues()))) {
             f.advance_action(EntertainerAction.returning_empty)
         }
     }
@@ -136,7 +135,7 @@ struct Entertainer : ServiceWalker {
         } elif (f.is_action(EntertainerAction.exiting_school)) {
             self.exit_school()
         } elif (f.is_action(EntertainerAction.going_to_random_road)) {
-            self.find_closest_venue()
+            self.go_to_closest_venue()
         } elif (f.is_action(EntertainerAction.going_to_venue)) {
             self.walk_to_venue()
         } elif (f.is_action(EntertainerAction.roaming)) {

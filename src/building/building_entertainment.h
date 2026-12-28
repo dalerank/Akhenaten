@@ -29,9 +29,6 @@ public:
     } BUILDING_RUNTIME_DATA_T;
 
     virtual void bind_dynamic(io_buffer* iob) override;
-
-    static int find_venue(tile2i tile, e_figure_type ftype, const svector<e_building_type, 4>& btypes);
-    static int find_closest_venue(tile2i tile, const svector<e_building_type, 4>& btypes);
 };
 
 ANK_CONFIG_PROPERTY(building_entertainment::runtime_data_t, spawned_entertainer_days, num_shows, juggler_visited,

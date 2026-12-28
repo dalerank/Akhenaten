@@ -2,7 +2,6 @@
 #include "daScript/ast/ast_handle.h"
 
 #include "building/building_bazaar.h"
-#include "building/building_entertainment.h"
 #include "building/building_ferry.h"
 #include "building/building_house.h"
 #include "building/building_impl.h"
@@ -160,15 +159,6 @@ namespace {
 
         static int32_t sell_market_goods(figure& f) { return provide_market_goods(f.home(), f.tile); }
         static bool blood_river_active() { return scenario().events.blood_river_sweep_active(); }
-
-        static int32_t venue_for(figure& f, e_building_type venue1, e_building_type venue2, e_building_type venue3) {
-            return building_entertainment::find_venue(f.tile, f.type, {venue1, venue2, venue3});
-        }
-
-        static int32_t closest_venue(figure& f, e_building_type venue1, e_building_type venue2,
-          e_building_type venue3) {
-            return building_entertainment::find_closest_venue(f.tile, {venue1, venue2, venue3});
-        }
     };
 
 } // namespace
@@ -254,8 +244,4 @@ void das_bind_services(das::Module& module, das::ModuleLibrary& lib) {
     addExtern<DAS_BIND_FUN(B::sell_market_goods)>(module, lib, "sell_market_goods", change, "B::sell_market_goods")
       ->args({"f"});
     addExtern<DAS_BIND_FUN(B::blood_river_active)>(module, lib, "blood_river_active", read, "B::blood_river_active");
-    addExtern<DAS_BIND_FUN(B::venue_for)>(module, lib, "venue_for", read, "B::venue_for")
-      ->args({"f", "venue1", "venue2", "venue3"});
-    addExtern<DAS_BIND_FUN(B::closest_venue)>(module, lib, "closest_venue", read, "B::closest_venue")
-      ->args({"f", "venue1", "venue2", "venue3"});
 }

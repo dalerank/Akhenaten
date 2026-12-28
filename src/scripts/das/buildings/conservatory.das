@@ -2,6 +2,7 @@ module conservatory
 
 require entertainment
 require building_config
+require venue_search
 require ../figures/walker_actions.das
 
 struct Config {
@@ -81,8 +82,8 @@ struct Conservatory : Entertainment {
         if (int(b.entertainment().spawned_entertainer_days) > 0 || self.send_to_dance_school()) {
             return
         }
-        let venue = b.venue_destination(FigureType.musician, BuildingType.pavillion, BuildingType.bandstand,
-            BuildingType.none)
+        let venue = find_venue(b.road_access, FigureType.musician,
+            fixed_array(BuildingType.pavillion, BuildingType.bandstand))
         if (venue > 0) {
             self.send_musician(venue)
         } elif (b.common_spawn_figure_trigger(int(b.params().min_houses_coverage), BuildingSlot.service)) {

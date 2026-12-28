@@ -2,6 +2,7 @@ module dance_school
 
 require entertainment
 require building_config
+require venue_search
 
 struct Config {
     min_houses : int = 50
@@ -84,7 +85,7 @@ struct DanceSchool : Entertainment {
     }
 
     function send_dancer() {
-        let venue = b.venue_destination(FigureType.dancer, BuildingType.pavillion, BuildingType.none, BuildingType.none)
+        let venue = find_venue(b.road_access, FigureType.dancer, fixed_array(BuildingType.pavillion))
         if (venue > 0) {
             b.create_figure_to(FigureType.dancer, venue, int(EntertainerAction.going_to_venue), BuildingSlot.service)
         } elif (b.common_spawn_figure_trigger(int(b.params().min_houses_coverage), BuildingSlot.service)) {

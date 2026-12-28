@@ -61,11 +61,6 @@ namespace {
             return map_water_supply_is_well_unnecessary(b.id, radius) == WELL_NECESSARY;
         }
 
-        static int32_t building_venue_destination(building& b, e_figure_type type, e_building_type venue1,
-          e_building_type venue2, e_building_type venue3) {
-            return building_entertainment::find_venue(b.road_access, type, {venue1, venue2, venue3});
-        }
-
         static void building_create_figure_to(building& b, e_figure_type type, int32_t destination, int32_t action,
           e_building_slot slot) {
             b.dcast()->create_figure_with_destination(type, building_get(destination), (e_figure_action)action, slot);
@@ -284,9 +279,6 @@ void das_bind_buildings(das::Module& module, das::ModuleLibrary& lib) {
     addExtern<DAS_BIND_FUN(B::building_is_well_needed)>(module, lib, "is_well_needed", read,
       "B::building_is_well_needed")
       ->args({"b", "radius"});
-    addExtern<DAS_BIND_FUN(B::building_venue_destination)>(module, lib, "venue_destination", read,
-      "B::building_venue_destination")
-      ->args({"b", "type", "venue1", "venue2", "venue3"});
     addExtern<DAS_BIND_FUN(B::building_create_figure_to)>(module, lib, "create_figure_to", change,
       "B::building_create_figure_to")
       ->args({"b", "type", "destination", "action", "slot"});
