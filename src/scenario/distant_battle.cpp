@@ -226,7 +226,7 @@ void distant_battles_t::update_day() {
 
 void dispatched_army_t::return_soldiers(formation *m) {
     m->in_distant_battle = 0;
-    for (int fig = 0; fig < m->num_figures; fig++) {
+    for (int fig = 0; fig < formation::max_figures_count; fig++) {
         if (m->figures[fig] > 0) {
             figure *f = figure_get(m->figures[fig]);
             if (!f->is_dead()) {
@@ -350,7 +350,7 @@ void distant_battles_t::set_city_foreign() {
 void dispatched_army_t::formation_batalions_kill_soldiers(formation *m, int kill_percentage) {
     m->change_morale(-75);
     int soldiers_total = 0;
-    for (int fig = 0; fig < m->num_figures; fig++) {
+    for (int fig = 0; fig < formation::max_figures_count; fig++) {
         if (m->figures[fig] > 0) {
             figure *f = figure_get(m->figures[fig]);
             if (!f->is_dead())
@@ -363,7 +363,7 @@ void dispatched_army_t::formation_batalions_kill_soldiers(formation *m, int kill
         m->is_at_fort = 1;
         m->in_distant_battle = 0;
     }
-    for (int fig = 0; fig < m->num_figures; fig++) {
+    for (int fig = 0; fig < formation::max_figures_count; fig++) {
         if (m->figures[fig] > 0) {
             figure *f = figure_get(m->figures[fig]);
             if (!f->is_dead()) {

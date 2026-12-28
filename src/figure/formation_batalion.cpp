@@ -84,9 +84,6 @@ void formation::move_to(tile2i target) {
 
         if (prepare_to_move(this)) {
             figure_soldier *soldier = f->dcast_soldier();
-            // figures[] also holds the standard bearer (not a soldier); dcast
-            // returns null for it -> guard to avoid a crash. The standard follows
-            // standard_tile on its own.
             if (soldier) {
                 soldier->base.alternative_location_index = 0;
                 soldier->going_to_standard();

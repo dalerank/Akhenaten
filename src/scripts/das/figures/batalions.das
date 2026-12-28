@@ -21,18 +21,3 @@ function each_batalion(blk : block<(m : Formation) : void>) {
         id = next_formation(id)
     }
 }
-
-function count_soldiers(m : Formation) : int {
-    var soldiers = 0
-    for (place in 0..FORMATION_FIGURES) {
-        let id = m.figure_at_place(place)
-        if (id == 0) {
-            break
-        }
-        let f = figure_at(id)
-        if (f != null && f.figure_type != FigureType.standard_bearer) {
-            soldiers++
-        }
-    }
-    return soldiers
-}

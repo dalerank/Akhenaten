@@ -35,7 +35,7 @@ function train_recruit(var m : Formation; has_academy : bool) {
     let has_seth = temple_complex_id(BuildingType.temple_complex_seth) != 0
     let training = (has_academy ? settings.academy_experience : 0) + (has_seth ? settings.seth_experience : 0)
     let experience = int(m.experience)
-    let others = max(0, count_soldiers(m) - 1)
+    let others = max(0, int(m.num_figures) - 1)
     if (experience < settings.academy_experience && training == settings.academy_experience) {
         m.experience = uint16(divide_round_up(others * experience + settings.academy_experience, others + 1))
         return

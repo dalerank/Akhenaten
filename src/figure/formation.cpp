@@ -59,7 +59,7 @@ int formations_t::dispatch_batalion_to_distant_battle(formation *m) {
     m->in_distant_battle = 1;
     m->is_at_fort = 0;
 
-    for (int fig = 0; fig < m->num_figures; fig++) {
+    for (int fig = 0; fig < formation::max_figures_count; fig++) {
         if (m->figures[fig] > 0) {
             figure *f = figure_get(m->figures[fig]);
             figure_soldier *s = f->dcast_soldier();
@@ -460,7 +460,7 @@ int formations_t::add_figure(int formation_id, int figure_id, int deployed, int 
         }
     }
 
-    return 0; // shouldn't happen
+    return 0;
 }
 
 void formations_t::move_herds_away(tile2i tile) {
@@ -485,7 +485,7 @@ void formations_t::calculate_figures() {
         if (f->state != FIGURE_STATE_ALIVE)
             continue;
 
-        if (f->type == FIGURE_RIOTER)
+        if (f->type == FIGURE_RIOTER || f->type == FIGURE_STANDARD_BEARER)
             continue;
 
         //const bool soldier = !!::smart_cast<figure_soldier>(f);
@@ -509,7 +509,7 @@ void formations_t::calculate_figures() {
             if (m->own_batalion && m->num_figures > 0) {
                 int was_halted = m->is_halted;
                 m->is_halted = 1;
-                for (int fig = 0; fig < m->num_figures; fig++) {
+                for (int fig = 0; fig < formation::max_figures_count; fig++) {
                     int figure_id = m->figures[fig];
                     if (figure_id && figure_get(figure_id)->direction != DIR_8_NONE)
                         m->is_halted = 0;

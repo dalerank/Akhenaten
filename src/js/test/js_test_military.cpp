@@ -104,7 +104,7 @@ void __test_clear_enemy_formations() {
         if (!m || !m->in_use || m->is_herd || m->own_batalion) {
             continue;
         }
-        for (int fig = 0; fig < m->num_figures; ++fig) {
+        for (int fig = 0; fig < formation::max_figures_count; ++fig) {
             if (m->figures[fig] > 0) {
                 figure* f = figure_get(m->figures[fig]);
                 if (f) {

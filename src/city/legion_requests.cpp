@@ -166,7 +166,7 @@ void formation_legions_dispatch_to_request(int event_id) {
             continue;
         }
 
-        for (int i = 0; i < m->num_figures; i++) {
+        for (int i = 0; i < formation::max_figures_count; i++) {
             const int fid = m->figures[i];
             if (!figure_is_alive_soldier(fid)) {
                 continue;
@@ -218,7 +218,7 @@ void formation_legions_return_from_request(int event_id) {
             continue;
         }
 
-        for (int i = 0; i < m->num_figures; i++) {
+        for (int i = 0; i < formation::max_figures_count; i++) {
             const int fid = m->figures[i];
             if (!figure_is_alive_soldier(fid)) {
                 continue;
@@ -254,7 +254,7 @@ void formation_legions_request_losses(int percentage, int event_id) {
         }
 
         int alive = 0;
-        for (int i = 0; i < m->num_figures; i++) {
+        for (int i = 0; i < formation::max_figures_count; i++) {
             if (figure_is_alive_soldier(m->figures[i])) {
                 alive++;
             }
@@ -275,7 +275,7 @@ void formation_legions_request_losses(int percentage, int event_id) {
             m->request_event_id = -1;
         }
 
-        for (int i = 0; i < m->num_figures && lost > 0; i++) {
+        for (int i = 0; i < formation::max_figures_count && lost > 0; i++) {
             const int fid = m->figures[i];
             if (!figure_is_alive_soldier(fid)) {
                 continue;

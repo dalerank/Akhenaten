@@ -64,9 +64,7 @@ int reference_governor_t::own_soldiers() {
         if (!m->own_batalion || m->in_distant_battle) {
             return;
         }
-        for (figure* f : m->valid_figures()) {
-            soldiers += f->type != FIGURE_STANDARD_BEARER;
-        }
+        soldiers += (int)m->valid_figures().size();
     });
     return soldiers;
 }

@@ -123,7 +123,7 @@ static int troop_carry_soldier_count(const formation *m) {
         return 0;
     }
     int n = 0;
-    for (int i = 0; i < m->num_figures; i++) {
+    for (int i = 0; i < formation::max_figures_count; i++) {
         const int fid = m->figures[i];
         if (!fid) {
             continue;

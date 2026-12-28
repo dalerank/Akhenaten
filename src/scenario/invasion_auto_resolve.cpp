@@ -129,7 +129,7 @@ void invasion_auto_resolve_t::kill_own_batalions_pct(int kill_percentage) {
         }
 
         int soldiers_total = 0;
-        for (int fig = 0; fig < m->num_figures; fig++) {
+        for (int fig = 0; fig < formation::max_figures_count; fig++) {
             if (m->figures[fig] > 0) {
                 figure *f = figure_get(m->figures[fig]);
                 if (f && !f->is_dead()) {
@@ -138,7 +138,7 @@ void invasion_auto_resolve_t::kill_own_batalions_pct(int kill_percentage) {
             }
         }
         int soldiers_to_kill = calc_adjust_with_percentage(soldiers_total, kill_percentage);
-        for (int fig = 0; fig < m->num_figures; fig++) {
+        for (int fig = 0; fig < formation::max_figures_count; fig++) {
             if (m->figures[fig] <= 0 || soldiers_to_kill <= 0) {
                 continue;
             }
