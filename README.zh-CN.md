@@ -43,10 +43,10 @@ svector<uint64_t, 1024> data;        // -> 8192
 
 | 文件 | 行数 | 说明 |
 |---|---|---|
-| `src/scripts/localization_base_zh.js` | 5426 | 游戏原版文本表 |
-| `src/scripts/localization_zh.js` | 1947 | 界面字符串 |
-| `src/scripts/game_messages_zh.js` | 3321 | 消息 / 帮助 / 简报 |
-| `src/scripts/eventmsg_zh.js` | ~600 | 事件短句 |
+| `src/scripts/localization/localization_base_zh.js` | 5426 | 游戏原版文本表 |
+| `src/scripts/localization/localization_zh.js` | 1947 | 界面字符串 |
+| `src/scripts/localization/game_messages_zh.js` | 3321 | 消息 / 帮助 / 简报 |
+| `src/scripts/localization/eventmsg_zh.js` | ~600 | 事件短句 |
 | `data/NotoSansSC-Regular.ttf` | — | 思源黑体（SIL OFL 1.1） |
 
 所有表沿用其它语言的 `group/id` 与 `PHRASE_` 布局，翻译风格参照官方中文版术语。

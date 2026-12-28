@@ -8,6 +8,7 @@
 #include "game/text_file.h"
 #include "io/gamefiles/lang.h"
 
+#include <string_view>
 #include <unordered_map>
 #include <unordered_set>
 
@@ -108,6 +109,8 @@ public:
     xstring message_key(int id) const;
     uint16_t message_uid(xstring key) const;
 
+    static constexpr std::string_view text_folder = "localization/";
+    static bool in_text_folder(pcstr path);
     static bool is_text_file(pcstr path);
     static game_language english();
     bool read_table(const xstring& table, const text_file_t::row_callback& on_row, int* errors = nullptr) const;

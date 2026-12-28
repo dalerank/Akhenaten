@@ -76,7 +76,15 @@ bool localization_t::load(const game_language& lang) {
     return true;
 }
 
+bool localization_t::in_text_folder(pcstr path) {
+    const std::string_view name(*path == ':' ? path + 1 : path);
+    return name.substr(0, text_folder.size()) == text_folder;
+}
+
 bool localization_t::is_text_file(pcstr path) {
+    if (in_text_folder(path)) {
+        return true;
+    }
     const std::string_view name(*path == ':' ? path + 1 : path);
     const auto starts_with = [name](std::string_view prefix) { return name.substr(0, prefix.size()) == prefix; };
     return starts_with("localization_") || starts_with("game_messages_")
@@ -84,9 +92,9 @@ bool localization_t::is_text_file(pcstr path) {
 }
 
 bool localization_t::read_table(const xstring& table, const text_file_t::row_callback& on_row, int* errors) const {
-    const js_script_file file = js_vm_open_script(vfs::path(":", table.c_str(), ".js"));
+    const js_script_file file = js_vm_open_script(vfs::path(":", text_folder.data(), table.c_str(), ".js"));
     if (!file.reader) {
-        logs::info("[texts] there is no file %s.js", table.c_str());
+        logs::info("[texts] there is no file %s%s.js", text_folder.data(), table.c_str());
         return false;
     }
 

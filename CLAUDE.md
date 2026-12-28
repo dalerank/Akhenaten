@@ -280,7 +280,7 @@ The wiki lives in `docs/wiki/`. When editing mission scripts or their data, upda
 - **Mission scripts** (`src/scripts/das/missions/m_NNN_*.das`) — if you change win criteria, starting funds, tutorial thresholds, event logic, or available buildings, update `docs/wiki/player/missions/<cityname>.html`.  
   The Developer Reference section on each mission page lists exact file paths, line numbers, and message IDs — keep those in sync.
 - **Mission index** (`docs/wiki/player/missions/index.html`) — if missions are added, reordered, or their objectives change, update the corresponding table row.
-- **Game messages** (`src/scripts/game_messages_en.js`) — message IDs referenced in mission pages are listed in the Developer Reference spoiler on each mission page; update them if IDs or line numbers shift.
+- **Game messages** (`src/scripts/localization/game_messages_en.js`) — message IDs referenced in mission pages are listed in the Developer Reference spoiler on each mission page; update them if IDs or line numbers shift.
 
 ## Project Rules (from CONTRIBUTING.md)
 
@@ -322,7 +322,7 @@ src/
 ├── dev/          dev tooling (console commands, event history)
 ├── js/           MuJS JavaScript VM integration
 ├── das/          daScript runtime: the game VM (das_vm.h), bindings, --das-run
-├── scripts/      embedded game das (das/: figures, buildings, missions, overlays, windows) and JS (building/, city/)
+├── scripts/      embedded game das (das/: figures, buildings, missions, overlays, windows), JS (building/, city/) and the texts (localization/)
 └── platform/     platform-specific code (Android, Vita, Switch)
 ```
 (`bzip/`, `lame/`, `lzma/` are vendored third-party sources — don't edit them.
