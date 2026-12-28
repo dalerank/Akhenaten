@@ -24,6 +24,7 @@ const e_common_action_tokens_t ANK_CONFIG_ENUM(e_common_action_tokens);
 const e_roamer_action_tokens_t ANK_CONFIG_ENUM(e_roamer_action_tokens);
 const e_lumberjack_action_tokens_t ANK_CONFIG_ENUM(e_lumberjack_action_tokens);
 const e_ostrich_hunter_action_tokens_t ANK_CONFIG_ENUM(e_ostrich_hunter_action_tokens);
+const e_immigrant_action_tokens_t ANK_CONFIG_ENUM(e_immigrant_action_tokens);
 
 bool is_coords_within_range(int x, int y, int b_x, int b_y, int size, int radius) {
     int min_x = b_x - radius;

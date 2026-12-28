@@ -536,6 +536,7 @@ namespace das {
             addField<DAS_BIND_MANAGED_FIELD(roam_wander_freely)>("roam_wander_freely", "roam_wander_freely");
             addField<DAS_BIND_MANAGED_FIELD(terrain_usage)>("terrain_usage", "terrain_usage");
             addField<DAS_BIND_MANAGED_FIELD(sender_building_id)>("sender_building_id", "sender_building_id");
+            addField<DAS_BIND_MANAGED_FIELD(home_building_id)>("home_building_id", "home_building_id");
             addField<DAS_BIND_MANAGED_FIELD(min_max_seen)>("min_max_seen", "min_max_seen");
             addField<DAS_BIND_MANAGED_FIELD(destination_building_id)>("destination_building_id",
               "destination_building_id");
@@ -549,6 +550,8 @@ namespace das {
             addField<DAS_BIND_MANAGED_FIELD(in_building_wait_ticks)>("in_building_wait_ticks",
               "in_building_wait_ticks");
             addField<DAS_BIND_MANAGED_FIELD(attack_direction)>("attack_direction", "attack_direction");
+            addField<DAS_BIND_MANAGED_FIELD(routing_try_reroute_counter)>("routing_try_reroute_counter",
+              "routing_try_reroute_counter");
         }
     };
 
@@ -1721,6 +1724,7 @@ public:
         das_bind_nature(*this, lib);
         das_bind_ceremonies(*this, lib);
         das_bind_crime(*this, lib);
+        das_bind_migrants(*this, lib);
         das_bind_debug(*this, lib);
         das_bind_hooks(*this);
     }

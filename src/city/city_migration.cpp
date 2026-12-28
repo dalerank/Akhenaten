@@ -15,8 +15,7 @@
 #include "city/city_warnings.h"
 #include "core/calc.h"
 #include "core/log.h"
-#include "figuretype/figure_emigrant.h"
-#include "figuretype/figure_immigrant.h"
+#include "figure/figure.h"
 #include "game/simulation.h"
 #include "game/simulation_time.h"
 #include "game/game_config.h"
@@ -27,6 +26,19 @@
 city_migration_defaults_t DAS_CONFIG_TABLE(migration_defaults);
 svector<sentiment_step_t, 16> DAS_CONFIG_TABLE(migration_sentiment_influence);
 svector<unemployment_step_t, 16> DAS_CONFIG_TABLE(migration_unemployment_percentage);
+
+void ANK_PERMANENT_CALLBACK(event_create_immigrant, ev) {
+    assert(ev.num_people > 0);
+    das_vm().script_call("create_immigrant", {bvariant((int32_t)ev.bid), bvariant((int32_t)ev.num_people)});
+}
+
+void ANK_PERMANENT_CALLBACK(event_create_emigrant, ev) {
+    das_vm().script_call("create_emigrant", {bvariant((int32_t)ev.bid), bvariant((int32_t)ev.num_people)});
+}
+
+void ANK_PERMANENT_CALLBACK(event_create_homeless, ev) {
+    das_vm().script_call("create_homeless", {bvariant(ev.tile), bvariant((int32_t)ev.num_people)});
+}
 
 e_no_immigration_reason_tokens_t ANK_CONFIG_ENUM(no_immigration_reason_tokens);
 

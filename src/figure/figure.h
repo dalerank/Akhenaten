@@ -201,9 +201,6 @@ public:
     }
 
     #define ALLOW_SMART_CAST_FIGURE(type) figure_##type *dcast_##type() { return dcast<figure_##type>(); }
-    ALLOW_SMART_CAST_FIGURE(immigrant)
-    ALLOW_SMART_CAST_FIGURE(emigrant)
-    ALLOW_SMART_CAST_FIGURE(homeless)
     ALLOW_SMART_CAST_FIGURE(enemy_spearman)
     ALLOW_SMART_CAST_FIGURE(animal)
     ALLOW_SMART_CAST_FIGURE(ballista)

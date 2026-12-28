@@ -5,8 +5,6 @@
 #include "imgui.h"
 #include "imgui_internal.h"
 #include "city/city_figures.h"
-#include "figuretype/figure_emigrant.h"
-#include "figuretype/figure_immigrant.h"
 #include "figuretype/figure_kingdome_trader.h"
 #include "figuretype/figure_trader_ship.h"
 
@@ -14,18 +12,16 @@ ANK_REGISTER_PROPS_ITERATOR(config_load_figure_properties);
 
 struct figure_type_properties_t {
     void show(figure& f);
-    void show_emigrant(figure_emigrant& emigrant);
-    void show_immigrant(figure_immigrant& immigrant);
     void show_trade_caravan(figure_trade_caravan& caravan);
     void show_trade_ship(figure_trade_ship& ship);
     void show_native_trader();
 };
 
 void figure_type_properties_t::show(figure& f) {
-    if (auto* emigrant = f.dcast<figure_emigrant>()) {
-        show_emigrant(*emigrant);
-    } else if (auto* immigrant = f.dcast<figure_immigrant>()) {
-        show_immigrant(*immigrant);
+    if (f.type == FIGURE_EMIGRANT) {
+        game_debug_show_property("migrant_num_people", (uint8_t)f.runtime_data[0]);
+    } else if (f.type == FIGURE_IMMIGRANT) {
+        game_debug_show_property("immigrant_home_building_id", f.home_building_id);
     } else if (auto* caravan = f.dcast<figure_trade_caravan>()) {
         show_trade_caravan(*caravan);
     } else if (auto* ship = f.dcast<figure_trade_ship>()) {
@@ -33,15 +29,6 @@ void figure_type_properties_t::show(figure& f) {
     } else if (f.type == FIGURE_NATIVE_TRADER) {
         show_native_trader();
     }
-}
-
-void figure_type_properties_t::show_emigrant(figure_emigrant& emigrant) {
-    auto& d = emigrant.runtime_data();
-    game_debug_show_property("migrant_num_people", d.migrant_num_people);
-}
-
-void figure_type_properties_t::show_immigrant(figure_immigrant& immigrant) {
-    game_debug_show_property("immigrant_home_building_id", immigrant.runtime_data().adv_home_building_id);
 }
 
 void figure_type_properties_t::show_trade_caravan(figure_trade_caravan& caravan) {

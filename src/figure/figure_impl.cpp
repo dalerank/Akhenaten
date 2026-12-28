@@ -255,6 +255,9 @@ sound_key figure_impl::default_phrase_key() const {
 }
 
 bool figure_impl::can_move_by_water() const {
+    if (current_params().can_move_by_water) {
+        return can_move_by_ferry_water();
+    }
     return (base.allow_move_type == EMOVE_WATER || base.allow_move_type == EMOVE_DEEPWATER || base.allow_move_type == EMOVE_AMPHIBIAN);
 }
 

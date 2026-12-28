@@ -8,8 +8,6 @@
 #include "figure/route.h"
 #include "figuretype/figure_enemy_archer.h"
 #include "figuretype/figure_enemy_fast_sword.h"
-#include "figuretype/figure_homeless.h"
-#include "figuretype/figure_immigrant.h"
 #include "city/city_figures.h"
 #include "graphics/image.h"
 #include "core/image_groups.h"
@@ -26,8 +24,8 @@ struct figure_debug_draw_t {
     void draw_type(figure& f, painter& ctx);
     void draw_enemy_archer(figure_enemy_archer& archer, painter& ctx);
     void draw_enemy_fast_sword(figure_enemy_fast_sword& sword, painter& ctx);
-    void draw_homeless(figure_homeless& homeless, painter& ctx);
-    void draw_immigrant(figure_immigrant& immigrant, painter& ctx);
+    void draw_homeless(figure& f, painter& ctx);
+    void draw_immigrant(figure& f, painter& ctx);
 };
 
 void figure_debug_draw_t::draw_type(figure& f, painter& ctx) {
@@ -35,10 +33,10 @@ void figure_debug_draw_t::draw_type(figure& f, painter& ctx) {
         draw_enemy_archer(*archer, ctx);
     } else if (auto* sword = f.dcast<figure_enemy_fast_sword>()) {
         draw_enemy_fast_sword(*sword, ctx);
-    } else if (auto* homeless = f.dcast<figure_homeless>()) {
-        draw_homeless(*homeless, ctx);
-    } else if (auto* immigrant = f.dcast<figure_immigrant>()) {
-        draw_immigrant(*immigrant, ctx);
+    } else if (f.type == FIGURE_HOMELESS) {
+        draw_homeless(f, ctx);
+    } else if (f.type == FIGURE_IMMIGRANT) {
+        draw_immigrant(f, ctx);
     }
 }
 
@@ -379,38 +377,35 @@ void figure_debug_draw_t::draw_enemy_fast_sword(figure_enemy_fast_sword& sword, 
     }
 }
 
-void figure_debug_draw_t::draw_homeless(figure_homeless& homeless, painter& ctx) {
-    if (!homeless.base.draw_mode) {
+void figure_debug_draw_t::draw_homeless(figure& f, painter& ctx) {
+    if (!f.draw_mode) {
         return;
     }
 
     char str[10];
-    vec2i pixel = ctx.view->lookup_tile_to_pixel(homeless.tile());
-    pixel = homeless.base.adjust_pixel_offset(pixel);
+    vec2i pixel = ctx.view->lookup_tile_to_pixel(f.tile);
+    pixel = f.adjust_pixel_offset(pixel);
     pixel.x -= 10;
     pixel.y -= 80;
     int indent = 0;
 
-    auto& d = homeless.runtime_data();
-    if (!!(homeless.base.draw_mode & e_figure_draw_building)) {
-        debug_text(ctx, str, pixel.x + 0, pixel.y + 20, indent, "", d.adv_home_building_id,
-          d.adv_home_building_id > 0 ? COLOR_WHITE : COLOR_LIGHT_RED);
-        debug_text(ctx, str, pixel.x + 20, pixel.y + 20, 8, ":",
-          building_get(d.adv_home_building_id)->get_figure_slot(&homeless.base),
-          d.adv_home_building_id > 0 ? COLOR_WHITE : COLOR_LIGHT_RED);
+    if (!!(f.draw_mode & e_figure_draw_building)) {
+        debug_text(ctx, str, pixel.x + 0, pixel.y + 20, indent, "", f.home_building_id,
+          f.home_building_id > 0 ? COLOR_WHITE : COLOR_LIGHT_RED);
+        debug_text(ctx, str, pixel.x + 20, pixel.y + 20, 8, ":", building_get(f.home_building_id)->get_figure_slot(&f),
+          f.home_building_id > 0 ? COLOR_WHITE : COLOR_LIGHT_RED);
     }
 }
 
 
-void figure_debug_draw_t::draw_immigrant(figure_immigrant& immigrant, painter& ctx) {
-    if (!immigrant.base.draw_mode) {
+void figure_debug_draw_t::draw_immigrant(figure& f, painter& ctx) {
+    if (!f.draw_mode) {
         return;
     }
 
-    auto& d = immigrant.runtime_data();
-    if (!!(immigrant.base.draw_mode & e_figure_draw_building)) {
-        auto& dlines = immigrant.base.debug_lines();
-        dlines.emplace_back().printf("Home: %d", d.adv_home_building_id);
+    if (!!(f.draw_mode & e_figure_draw_building)) {
+        auto& dlines = f.debug_lines();
+        dlines.emplace_back().printf("Home: %d", f.home_building_id);
     }
 }
 

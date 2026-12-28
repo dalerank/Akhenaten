@@ -3,10 +3,30 @@
 #include <cstdint>
 #include <functional>
 
+#include "building/building_type.h"
 #include "core/archive.h"
+#include "core/point.h"
 #include "city/city_population.h"
 
 struct event_migration_update { int population; };
+
+struct event_create_immigrant {
+    building_id bid;
+    int num_people;
+    pcstr src_location;
+};
+
+struct event_create_emigrant {
+    building_id bid;
+    int num_people;
+    pcstr src_location;
+};
+
+struct event_create_homeless {
+    tile2i tile;
+    int num_people;
+    pcstr location;
+};
 
 struct sentiment_step_t {
     int sentiment;

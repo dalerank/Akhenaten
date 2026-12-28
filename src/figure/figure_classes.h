@@ -1,7 +1,6 @@
 #pragma once
 
 class figure_impl;
-class figure_immigrant;
 class figure_cartpusher;
 class figure_storageyard_cart;
 class figure_trade_ship;
@@ -23,8 +22,6 @@ class figure_enemy_spearman;
 class figure_enemy_warship;
 class figure_enemy_transport;
 class figure_missile;
-class figure_emigrant;
-class figure_homeless;
 class figure_priest;
 class figure_animal;
 class figure_ballista;

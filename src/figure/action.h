@@ -52,6 +52,17 @@ enum e_reed_gatherer_action {
     ACTION_14_REED_GATHERER_CREATED = 14,
 };
 
+enum e_immigrant_action : uint16_t {
+    ACTION_0_IMMIGRANT_CREATED = 0,
+    ACTION_1_IMMIGRANT_ARRIVING = 1,
+    ACTION_2_IMMIGRANT_ENTERING_HOUSE = 2,
+    ACTION_3_IMMIGRANT_LEAVING = 3,
+
+    ACTION_4_IMMIGRANT_MAX
+};
+using e_immigrant_action_tokens_t
+  = token_holder<e_immigrant_action, ACTION_0_IMMIGRANT_CREATED, ACTION_4_IMMIGRANT_MAX>;
+
 enum e_crime_action {
     ACTION_8_PROTESTOR_WAITING = 8,
     ACTION_10_ROBBER_FLEEING = 10,

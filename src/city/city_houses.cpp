@@ -4,6 +4,7 @@
 #include "city/city_buildings.h"
 #include "city/coverage.h"
 #include "city/city_houses_chunks.h"
+#include "city/city_migration.h"
 #include "city/city_population.h"
 #include "core/xvalue.h"
 #include "io/chunk_serializer.h"
@@ -19,7 +20,6 @@
 #include "game/game_events.h"
 #include "grid/routing/routing.h"
 #include "building/building_house.h"
-#include "figuretype/figure_homeless.h"
 
 city_houses_t& city_houses() {
     return xvalue<city_houses_t>::ref();

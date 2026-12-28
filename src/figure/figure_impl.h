@@ -82,9 +82,6 @@ public:
     virtual bvariant get_property(const xstring &domain, const xstring &name) const;
 
     #define ALLOW_SMART_CAST_FIGURE_I(type) virtual figure_##type *dcast_##type() { return nullptr; }
-    ALLOW_SMART_CAST_FIGURE_I(immigrant)
-    ALLOW_SMART_CAST_FIGURE_I(emigrant)
-    ALLOW_SMART_CAST_FIGURE_I(homeless)
     ALLOW_SMART_CAST_FIGURE_I(cartpusher)
     ALLOW_SMART_CAST_FIGURE_I(storageyard_cart)
     ALLOW_SMART_CAST_FIGURE_I(trade_ship)
@@ -184,9 +181,6 @@ public:
 GENERATE_SMART_CAST(figure_impl)
 #define GENERATE_SMART_CAST_FIGURE(type) GENERATE_SMART_CAST_CUSTOM(figure_##type, type)
 GENERATE_SMART_CAST_FIGURE(fishing_point)
-GENERATE_SMART_CAST_FIGURE(immigrant)
-GENERATE_SMART_CAST_FIGURE(emigrant)
-GENERATE_SMART_CAST_FIGURE(homeless)
 GENERATE_SMART_CAST_FIGURE(cartpusher)
 GENERATE_SMART_CAST_FIGURE(storageyard_cart)
 GENERATE_SMART_CAST_FIGURE(trade_ship)
