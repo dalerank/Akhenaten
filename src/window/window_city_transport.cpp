@@ -38,28 +38,19 @@ int window_city_transport_embark_formation(tile2i tile) {
     return (fm && fm->in_use && fm->own_batalion && !fm->in_distant_battle) ? formation_id : 0;
 }
 
-bool window_city_transport_click(int transport_figure_id, e_transport_pick_mode pick_mode, tile2i tile) {
-    if (!tile.valid()) {
-        return true;
-    }
-
+city_order_t window_city_transport_order_at(int transport_figure_id, e_transport_pick_mode pick_mode, tile2i tile) {
     figure* f = ::figure_get(transport_figure_id);
-    if (!f || f->state != FIGURE_STATE_ALIVE) {
-        return true;
-    }
-
-    figure_transport_ship* ship = smart_cast<figure_transport_ship>(f);
-    if (!ship) {
-        return true;
+    figure_transport_ship* ship
+      = (f && f->state == FIGURE_STATE_ALIVE) ? smart_cast<figure_transport_ship>(f) : nullptr;
+    if (!ship || !tile.valid()) {
+        return {};
     }
 
     switch (pick_mode) {
     case TRANSPORT_PICK_FORMATION: {
         const int formation_id = window_city_transport_embark_formation(tile);
-        if (formation_id > 0) {
-            events::emit(event_player_transport_embark{transport_figure_id, formation_id});
-        }
-        return true;
+        const bool boards = formation_id > 0 && ship->can_embark() && formations().get(formation_id)->num_figures > 0;
+        return boards ? city_order_t{CITY_ORDER_EMBARK, formation_id, tile} : city_order_t{};
     }
     case TRANSPORT_PICK_LANDING: {
         // map_water_is_point_inside() is bounds-only; require real navigable water.
@@ -108,10 +99,8 @@ bool window_city_transport_click(int transport_figure_id, e_transport_pick_mode 
                 water = fallback;
             }
         }
-        if (water.valid() && land_order.valid()) {
-            events::emit(event_player_transport_sail_to_landing{transport_figure_id, water, land_order});
-        }
-        return true;
+        const bool lands = ship->has_troops() && water.valid() && land_order.valid();
+        return lands ? city_order_t{CITY_ORDER_LAND, 0, water, land_order} : city_order_t{};
     }
     case TRANSPORT_PICK_MOVE:
     default: {
@@ -123,20 +112,39 @@ bool window_city_transport_click(int transport_figure_id, e_transport_pick_mode 
                 if (wharf) {
                     tile2i dock = wharf->get_water_access_tiles().point_a;
                     if (dock.valid()) {
-                        events::emit(event_player_transport_move_to_wharf{transport_figure_id, wharf->id(), dock});
-                        return true;
+                        return {CITY_ORDER_MOOR, wharf->id(), dock};
                     }
                 }
             }
         }
 
-        if (tile.valid() && map_terrain_is(tile, TERRAIN_WATER | TERRAIN_DEEPWATER)
-            && !map_terrain_is(tile, TERRAIN_BUILDING)) {
-            events::emit(event_player_transport_move_to_tile{transport_figure_id, tile});
+        if (!map_terrain_is(tile, TERRAIN_WATER | TERRAIN_DEEPWATER) || map_terrain_is(tile, TERRAIN_BUILDING)) {
+            return {};
         }
-        return true;
+        return {CITY_ORDER_SAIL, 0, tile};
     }
     }
+}
+
+bool window_city_transport_click(int transport_figure_id, e_transport_pick_mode pick_mode, tile2i tile) {
+    const city_order_t order = window_city_transport_order_at(transport_figure_id, pick_mode, tile);
+    switch (order.kind) {
+    case CITY_ORDER_EMBARK:
+        events::emit(event_player_transport_embark{transport_figure_id, order.target_id});
+        break;
+    case CITY_ORDER_LAND:
+        events::emit(event_player_transport_sail_to_landing{transport_figure_id, order.tile, order.shore});
+        break;
+    case CITY_ORDER_MOOR:
+        events::emit(event_player_transport_move_to_wharf{transport_figure_id, order.target_id, order.tile});
+        break;
+    case CITY_ORDER_SAIL:
+        events::emit(event_player_transport_move_to_tile{transport_figure_id, order.tile});
+        break;
+    default:
+        break;
+    }
+    return true;
 }
 
 void window_city_transport_order(e_hotkey_action action, bool from_info) {
@@ -186,19 +194,14 @@ void __window_city_transport_show(int transport_figure_id, int mode) {
 }
 ANK_FUNCTION_2(__window_city_transport_show)
 
-bool window_city_transport_select_at(tile2i tile) {
-    if (!tile.valid()) {
-        return false;
-    }
-
+int window_city_transport_at(tile2i tile) {
     int figure_id = map_figure_id_get(tile);
     while (figure_id > 0) {
         figure* f = ::figure_get(figure_id);
         if (f->state == FIGURE_STATE_ALIVE && smart_cast<figure_transport_ship>(f)) {
-            window_city_mode_show({CITY_MODE_TRANSPORT, figure_id, TRANSPORT_PICK_MOVE});
-            return true;
+            return figure_id;
         }
         figure_id = (figure_id != f->next_figure) ? f->next_figure : 0;
     }
-    return false;
+    return 0;
 }

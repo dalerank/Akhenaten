@@ -9,6 +9,8 @@
 #include "window/window_info.h"
 #include "city/city_warnings.h"
 #include "game/game_events.h"
+#include "grid/figure.h"
+#include "grid/routing/routing_grids.h"
 #include "scenario/invasion_auto_resolve.h"
 #include "sound/sound_speech.h"
 
@@ -86,6 +88,22 @@ void window_city_military_order(e_hotkey_action action, bool from_info) {
     }
 }
 
+city_order_t window_city_military_order_at(int formation_id, tile2i tile) {
+    const formation* m = formations().get(formation_id);
+    if (formation_id <= 0 || !tile.valid() || m->in_distant_battle || m->cursed_by_seth) {
+        return {};
+    }
+    if (formation_id == formations().batalion_at_building(tile.grid_offset())) {
+        return {CITY_ORDER_RETURN, formation_id, tile};
+    }
+    const bool reachable = grids().get(e_grid_id::routing_land_citizen).get(tile.grid_offset()) >= CITIZEN_0_ROAD;
+    if (!reachable || invasion_auto_resolve_target_blocked(tile)) {
+        return {};
+    }
+    const int enemy_id = map_figure_foreach_until(tile, TEST_SEARCH_ENEMY);
+    return {enemy_id > 0 ? CITY_ORDER_ATTACK : CITY_ORDER_MARCH, enemy_id, tile};
+}
+
 bool window_city_military_click(int legion_formation_id, tile2i tile) {
     if (!tile.valid()) {
         return true;
@@ -96,8 +114,7 @@ bool window_city_military_click(int legion_formation_id, tile2i tile) {
         return false;
     }
 
-    int other_formation_id = formations().batalion_at_building(tile.grid_offset());
-    if (other_formation_id && other_formation_id == legion_formation_id) {
+    if (window_city_military_order_at(legion_formation_id, tile).kind == CITY_ORDER_RETURN) {
         events::emit(event_player_formation_return_home{legion_formation_id});
     } else if (invasion_auto_resolve_target_blocked(tile)) {
         // March onto a frozen pending wave  blocked; reposition elsewhere OK.
@@ -110,11 +127,7 @@ bool window_city_military_click(int legion_formation_id, tile2i tile) {
     return true;
 }
 
-bool window_city_military_select_at(tile2i tile) {
-    if (!tile.valid()) {
-        return false;
-    }
-
+int window_city_military_at(tile2i tile) {
     int formation_id = formations().batalion_at(tile);
     if (formation_id <= 0) {
         // Search surrounding tiles (2-tile radius) where standard bearer / flag stands
@@ -135,10 +148,5 @@ bool window_city_military_select_at(tile2i tile) {
         formation_id = formations().batalion_at_building(tile.grid_offset());
     }
 
-    if (formation_id > 0 && !formations().get(formation_id)->in_distant_battle) {
-        window_city_mode_show({CITY_MODE_LEGION, formation_id});
-        return true;
-    }
-
-    return false;
+    return formation_id > 0 && !formations().get(formation_id)->in_distant_battle ? formation_id : 0;
 }

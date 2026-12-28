@@ -2,11 +2,13 @@
 
 #include "building/construction/build_planner.h"
 #include "building/building_static_params.h"
+#include "city/city_figures.h"
 #include "city/city_finance.h"
 #include "city/city_fog_of_war.h"
 #include "core/log.h"
 #include "core/xvalue.h"
 #include "das/das_vm.h"
+#include "figure/figure.h"
 #include "graphics/elements/ui.h"
 #include "grid/bridge.h"
 #include "grid/building.h"
@@ -15,6 +17,7 @@
 #include "input/scroll.h"
 #include "overlays/city_overlay.h"
 #include "widget/widget_city.h"
+#include "window/window_city_mode.h"
 
 cursor_looks_t& cursor_looks() {
     return xvalue<cursor_looks_t>::ref();
@@ -51,7 +54,7 @@ void cursor_looks_t::add_tool(e_cursor_look look, e_building_type building) {
     tools[building] = look;
 }
 
-e_cursor_look cursor_looks_t::pick(cursor_shape orders, bool in_city) const {
+e_cursor_look cursor_looks_t::pick(bool in_city) const {
     scroll_t& scroll = scroll_state();
     const e_direction edge = scroll.take_edge_direction();
     if (scroll.is_dragging()) {
@@ -66,16 +69,49 @@ e_cursor_look cursor_looks_t::pick(cursor_shape orders, bool in_city) const {
     if (!ui::world_has_mouse()) {
         return CURSOR_LOOK_ARROW;
     }
-    if (orders == CURSOR_SWORD) {
-        return CURSOR_LOOK_ATTACK;
+    const tile2i tile = screen_city().current_tile;
+    const city_mode_t mode = city_mode_active();
+    if (mode.mode != CITY_MODE_NORMAL) {
+        return pick_order(mode, tile);
     }
     if (!in_city) {
         return CURSOR_LOOK_ARROW;
+    }
+    if (!city_planner().in_progress && city_mode_at(tile).mode != CITY_MODE_NORMAL) {
+        return CURSOR_LOOK_TROOPS;
     }
     if (city_planner().construction_active()) {
         return pick_tool();
     }
     return view_overlay().get() ? CURSOR_LOOK_OVERLAY : CURSOR_LOOK_ARROW;
+}
+
+e_cursor_look cursor_looks_t::pick_order(const city_mode_t& mode, tile2i tile) const {
+    const e_cursor_look usual = mode.mode == CITY_MODE_LEGION           ? CURSOR_LOOK_MARCH
+                                : mode.pick == TRANSPORT_PICK_FORMATION ? CURSOR_LOOK_BLOCKED
+                                : mode.pick == TRANSPORT_PICK_LANDING   ? CURSOR_LOOK_LAND
+                                                                        : CURSOR_LOOK_SAIL;
+    if (tile.valid() && !city_fog_of_war().is_explored(tile)) {
+        return usual;
+    }
+    const city_order_t order = city_mode_order_at(tile);
+    switch (order.kind) {
+    case CITY_ORDER_ATTACK:
+        return city_fog_of_war().figure_seen(*figure_get(order.target_id)) ? CURSOR_LOOK_ATTACK : usual;
+    case CITY_ORDER_MARCH:
+    case CITY_ORDER_RETURN:
+        return CURSOR_LOOK_MARCH;
+    case CITY_ORDER_SAIL:
+        return CURSOR_LOOK_SAIL;
+    case CITY_ORDER_MOOR:
+        return CURSOR_LOOK_MOOR;
+    case CITY_ORDER_EMBARK:
+        return CURSOR_LOOK_EMBARK;
+    case CITY_ORDER_LAND:
+        return CURSOR_LOOK_LAND;
+    default:
+        return CURSOR_LOOK_BLOCKED;
+    }
 }
 
 e_cursor_look cursor_looks_t::pick_tool() const {

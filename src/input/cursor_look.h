@@ -1,6 +1,7 @@
 #pragma once
 
 #include "building/building_type.h"
+#include "core/point.h"
 #include "core/system_time.h"
 #include "core/vec2i.h"
 #include "core/xstring.h"
@@ -8,6 +9,8 @@
 
 #include <array>
 #include <cstdint>
+
+struct city_mode_t;
 
 enum e_cursor_look : uint8_t {
     CURSOR_LOOK_ARROW = 0,
@@ -66,12 +69,13 @@ struct cursor_looks_t {
     void clear();
     void add(e_cursor_look look, const xstring& hint, const cursor_look_t& row);
     void add_tool(e_cursor_look look, e_building_type building);
-    e_cursor_look pick(cursor_shape orders, bool in_city) const;
+    e_cursor_look pick(bool in_city) const;
     void show(e_cursor_look look);
     int generation() const { return changes; }
 
 private:
     e_cursor_look pick_tool() const;
+    e_cursor_look pick_order(const city_mode_t& mode, tile2i tile) const;
 
     std::array<cursor_look_t, CURSOR_LOOK_MAX> rows;
     std::array<e_cursor_look, BUILDING_MAX> tools;

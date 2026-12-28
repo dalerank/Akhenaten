@@ -122,6 +122,20 @@ static bool city_mode_click(const city_mode_t& selected, tile2i tile) {
     }
 }
 
+city_order_t city_mode_order_at(tile2i tile) {
+    const city_mode_t selected = city_mode_active();
+    switch (selected.mode) {
+    case CITY_MODE_LEGION:
+        return window_city_military_order_at(selected.target_id, tile);
+    case CITY_MODE_WARSHIP:
+        return window_city_warship_order_at(selected.target_id, tile);
+    case CITY_MODE_TRANSPORT:
+        return window_city_transport_order_at(selected.target_id, selected.pick, tile);
+    default:
+        return {};
+    }
+}
+
 static void city_mode_leave() {
     screen_city().capture_input = false;
     screen_city().highlighted_formation = 0;
@@ -188,7 +202,27 @@ void window_city_mode_show(const city_mode_t& mode) {
     }
 }
 
+city_mode_t city_mode_at(tile2i tile) {
+    if (!tile.valid()) {
+        return {};
+    }
+    if (const int formation_id = window_city_military_at(tile)) {
+        return {CITY_MODE_LEGION, formation_id};
+    }
+    if (const int figure_id = window_city_warship_at(tile)) {
+        return {CITY_MODE_WARSHIP, figure_id};
+    }
+    if (const int figure_id = window_city_transport_at(tile)) {
+        return {CITY_MODE_TRANSPORT, figure_id, TRANSPORT_PICK_MOVE};
+    }
+    return {};
+}
+
 bool city_mode_select_at(tile2i tile) {
-    return window_city_military_select_at(tile) || window_city_warship_select_at(tile)
-           || window_city_transport_select_at(tile);
+    const city_mode_t mode = city_mode_at(tile);
+    if (mode.mode == CITY_MODE_NORMAL) {
+        return false;
+    }
+    window_city_mode_show(mode);
+    return true;
 }

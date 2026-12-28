@@ -20,6 +20,24 @@ enum e_city_mode {
     CITY_MODE_TRANSPORT,
 };
 
+enum e_city_order {
+    CITY_ORDER_NONE = 0,
+    CITY_ORDER_MARCH,
+    CITY_ORDER_RETURN,
+    CITY_ORDER_ATTACK,
+    CITY_ORDER_SAIL,
+    CITY_ORDER_MOOR,
+    CITY_ORDER_EMBARK,
+    CITY_ORDER_LAND,
+};
+
+struct city_order_t {
+    e_city_order kind = CITY_ORDER_NONE;
+    int target_id = 0;
+    tile2i tile = tile2i::invalid;
+    tile2i shore = tile2i::invalid;
+};
+
 struct city_mode_t {
     e_city_mode mode = CITY_MODE_NORMAL;
     int target_id = 0;
@@ -29,5 +47,7 @@ struct city_mode_t {
 void window_city_mode_show(const city_mode_t& mode);
 const city_mode_t& city_mode_selected();
 city_mode_t city_mode_active();
+city_mode_t city_mode_at(tile2i tile);
 bool city_mode_select_at(tile2i tile);
+city_order_t city_mode_order_at(tile2i tile);
 xstring city_mode_window_id(e_city_mode mode);

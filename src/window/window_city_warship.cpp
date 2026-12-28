@@ -58,19 +58,10 @@ void window_city_warship_order(e_hotkey_action action, bool from_info) {
     }
 }
 
-bool window_city_warship_click(int warship_figure_id, tile2i tile) {
-    if (!tile.valid()) {
-        return true;
-    }
-
+city_order_t window_city_warship_order_at(int warship_figure_id, tile2i tile) {
     figure* f = ::figure_get(warship_figure_id);
-    if (!f || f->state != FIGURE_STATE_ALIVE) {
-        return true;
-    }
-
-    figure_warship* w = smart_cast<figure_warship>(f);
-    if (!w) {
-        return true;
+    if (!tile.valid() || !f || f->state != FIGURE_STATE_ALIVE || !smart_cast<figure_warship>(f)) {
+        return {};
     }
 
     int target_id = map_figure_id_get(tile);
@@ -78,13 +69,11 @@ bool window_city_warship_click(int warship_figure_id, tile2i tile) {
         figure* target = ::figure_get(target_id);
         if (target->state == FIGURE_STATE_ALIVE
             && (smart_cast<figure_enemy_transport>(target) || smart_cast<figure_enemy_warship>(target))) {
-            events::emit(event_player_warship_attack{warship_figure_id, target_id});
-            return true;
+            return {CITY_ORDER_ATTACK, target_id, tile};
         }
         target_id = (target_id != target->next_figure) ? target->next_figure : 0;
     }
 
-    // If the click landed on a warship wharf, route there to moor.
     int bid = map_building_at(tile);
     if (bid > 0) {
         building* b = ::building_get(bid);
@@ -93,35 +82,44 @@ bool window_city_warship_click(int warship_figure_id, tile2i tile) {
             if (wharf) {
                 tile2i dock = wharf->get_water_access_tiles().point_a;
                 if (dock.valid()) {
-                    events::emit(event_player_warship_move_to_wharf{warship_figure_id, wharf->id(), dock});
-                    return true;
+                    return {CITY_ORDER_MOOR, wharf->id(), dock};
                 }
             }
         }
     }
 
-    if (!tile.valid() || !map_terrain_is(tile, TERRAIN_WATER | TERRAIN_DEEPWATER)
-        || map_terrain_is(tile, TERRAIN_BUILDING)) {
-        return true;
+    if (!map_terrain_is(tile, TERRAIN_WATER | TERRAIN_DEEPWATER) || map_terrain_is(tile, TERRAIN_BUILDING)) {
+        return {};
     }
+    return {CITY_ORDER_SAIL, 0, tile};
+}
 
-    events::emit(event_player_warship_move_to_tile{warship_figure_id, tile});
+bool window_city_warship_click(int warship_figure_id, tile2i tile) {
+    const city_order_t order = window_city_warship_order_at(warship_figure_id, tile);
+    switch (order.kind) {
+    case CITY_ORDER_ATTACK:
+        events::emit(event_player_warship_attack{warship_figure_id, order.target_id});
+        break;
+    case CITY_ORDER_MOOR:
+        events::emit(event_player_warship_move_to_wharf{warship_figure_id, order.target_id, order.tile});
+        break;
+    case CITY_ORDER_SAIL:
+        events::emit(event_player_warship_move_to_tile{warship_figure_id, order.tile});
+        break;
+    default:
+        break;
+    }
     return true;
 }
 
-bool window_city_warship_select_at(tile2i tile) {
-    if (!tile.valid()) {
-        return false;
-    }
-
+int window_city_warship_at(tile2i tile) {
     int figure_id = map_figure_id_get(tile);
     while (figure_id > 0) {
         figure* f = ::figure_get(figure_id);
         if (f->state == FIGURE_STATE_ALIVE && smart_cast<figure_warship>(f)) {
-            window_city_mode_show({CITY_MODE_WARSHIP, figure_id});
-            return true;
+            return figure_id;
         }
         figure_id = (figure_id != f->next_figure) ? f->next_figure : 0;
     }
-    return false;
+    return 0;
 }

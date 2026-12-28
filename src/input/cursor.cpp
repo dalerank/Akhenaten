@@ -1,15 +1,11 @@
 #include "cursor.h"
 
 #include "building/construction/build_planner.h"
-#include "city/city_figures.h"
 #include "core/archive.h"
 #include "core/log.h"
 #include "core/svector.h"
 #include "core/vec2i.h"
 #include "das/das_vm.h"
-#include "figure/formation.h"
-#include "figuretype/figure_transport_ship.h"
-#include "grid/terrain.h"
 #include "input/cursor_look.h"
 #include "widget/widget_city.h"
 #include "window/window_city_mode.h"
@@ -116,65 +112,13 @@ int input_cursor_generation() {
     return g_cursors.generation;
 }
 
-namespace {
-
-// OG transport_cursor_can_embark / can_land — valid target under mouse.
-// Dedicated ship cursor bitmaps are not in the engine yet; sword = allowed,
-// arrow = blocked (same gating, remake stand-ins).
-bool transport_cursor_can_embark(int ship_id, tile2i tile) {
-    figure *f = figure_get(ship_id);
-    auto *ship = f ? smart_cast<figure_transport_ship>(f) : nullptr;
-    if (!ship || !ship->base.is_alive() || ship->has_troops() || !tile.valid()) {
-        return false;
-    }
-    int fid = formations().batalion_at(tile);
-    if (fid <= 0) {
-        fid = formations().batalion_at_building(tile.grid_offset());
-    }
-    if (fid <= 0) {
-        return false;
-    }
-    formation* m = formations().get(fid);
-    return m && m->in_use && m->own_batalion && !m->in_distant_battle && m->num_figures > 0;
-}
-
-bool transport_cursor_can_land(int ship_id, tile2i tile) {
-    figure *f = figure_get(ship_id);
-    auto *ship = f ? smart_cast<figure_transport_ship>(f) : nullptr;
-    if (!ship || !ship->base.is_alive() || !ship->has_troops() || !tile.valid()) {
-        return false;
-    }
-    return !map_terrain_is(tile, TERRAIN_WATER | TERRAIN_DEEPWATER);
-}
-
-cursor_shape shape_for(const xstring& window) {
-    const city_mode_t city_mode = city_mode_active();
-    if (city_mode.mode == CITY_MODE_LEGION || city_mode.mode == CITY_MODE_WARSHIP) {
-        return CURSOR_SWORD;
-    } else if (city_mode.mode == CITY_MODE_TRANSPORT) {
-        const int ship_id = city_mode.target_id;
-        const tile2i tile = screen_city().current_tile;
-        const e_transport_pick_mode mode = city_mode.pick;
-        bool allowed = false;
-        if (mode == TRANSPORT_PICK_FORMATION) {
-            allowed = transport_cursor_can_embark(ship_id, tile);
-        } else if (mode == TRANSPORT_PICK_LANDING) {
-            allowed = transport_cursor_can_land(ship_id, tile);
-        }
-        return allowed ? CURSOR_SWORD : CURSOR_ARROW;
-    } else if (window == "window_city" && city_planner().build_type == BUILDING_CLEAR_LAND) {
-        return CURSOR_SHOVEL;
-    }
-    return CURSOR_ARROW;
-}
-
-} // namespace
-
 void input_cursor_update(xstring window) {
-    const cursor_shape shape = shape_for(window);
+    const bool in_city = window == "window_city";
 #if defined(__SWITCH__) || defined(__vita__)
-    mouse_set_cursor(shape);
+    const bool orders = city_mode_order_at(screen_city().current_tile).kind != CITY_ORDER_NONE;
+    const bool clears = in_city && city_planner().build_type == BUILDING_CLEAR_LAND;
+    mouse_set_cursor(orders ? CURSOR_SWORD : clears ? CURSOR_SHOVEL : CURSOR_ARROW);
 #else
-    cursor_looks().show(cursor_looks().pick(shape, window == "window_city"));
+    cursor_looks().show(cursor_looks().pick(in_city));
 #endif
 }
