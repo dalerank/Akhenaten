@@ -14,6 +14,7 @@
 
 #include "city/city_message.h"
 #include "city/city.h"
+#include "city/city_kingdome_relations.h"
 #include "city/city_resource_handle.h"
 #include "city/constants.h"
 #include "empire/empire.h"
@@ -24,6 +25,7 @@
 #include "graphics/elements/panel.h"
 #include "graphics/elements/rich_text.h"
 #include "core/image_groups.h"
+#include "core/locale.h"
 #include "graphics/text.h"
 #include "graphics/video.h"
 #include "graphics/view/view.h"
@@ -362,7 +364,7 @@ void ui::message_dialog_base::eventmsg_template_combine(pcstr template_ptr, T& b
     }
 
     text_tag_substitution tags[] = {
-      {"[greeting]", (pcstr)localization().get_string(32, 11 + scenario().campaign_scenario_id)},
+      {"[greeting]", (pcstr)localization().get_string(32, 11 + city_kingdome().player_rank)},
       {"[player_name]", city_player_name()}, {"[reason_phrase]", phrase_text.c_str()},
       {"[city_name]", (pcstr)localization().get_string(195, city_name_id)},
       {"[a_foreign_army]", (pcstr)localization().get_string(37, invasions().get_prop(scenario().enemy_id).army_title)},
@@ -417,8 +419,15 @@ xstring ui::message_dialog_base::resolve_message_body(const lang_message& msg) c
 }
 
 void ui::message_dialog_base::format_city_message_header(bstring1024& out) const {
-    out.printf("%s %d %s %s", localization().month_name(player_msg.month), player_msg.year, ui::str(63, 5),
-      city_player_name());
+    const bool ad = player_msg.year >= 0;
+    const bool era_first = ad && !locale_year_before_ad();
+    const int year = std::abs(player_msg.year);
+    const pcstr month = localization().month_name(player_msg.month);
+    if (era_first) {
+        out.printf("%s %s %d %s %s", month, ui::str(20, 1), year, ui::str(63, 5), city_player_name());
+    } else {
+        out.printf("%s %d %s %s %s", month, year, ui::str(20, ad ? 1 : 0), ui::str(63, 5), city_player_name());
+    }
 }
 
 void ui::message_dialog_base::draw_city_message_text(const lang_message& msg) {
