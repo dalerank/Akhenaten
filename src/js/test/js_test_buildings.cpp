@@ -5,7 +5,6 @@
 #include "widget/city/placement_preview.h"
 
 #include "building/building.h"
-#include "building/building_delivery_path.h"
 #include "building/building_entertainment.h"
 #include "building/building_house.h"
 #include "building/building_static_params.h"

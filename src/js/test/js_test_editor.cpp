@@ -6,7 +6,6 @@
 #include "core/image_groups.h"
 #include "graphics/image.h"
 
-#include "building/building_delivery_path.h"
 #include "core/vfs/vfs.h"
 #include "core/log.h"
 #include "figure/formation.h"

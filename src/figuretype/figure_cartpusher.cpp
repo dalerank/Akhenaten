@@ -1,7 +1,6 @@
 #include "figure_cartpusher.h"
 
 #include "building/building_ferry.h"
-#include "building/building_delivery_path.h"
 #include "building/building_granary.h"
 #include "building/building_food_mill.h"
 #include "city/city_industry.h"
@@ -14,6 +13,7 @@
 #include "city/city_recorded_paths.h"
 #include "core/calc.h"
 #include "core/profiler.h"
+#include "das/das_vm.h"
 #include "figure/combat.h"
 #include "figure/movement.h"
 #include "figure/route.h"
@@ -244,42 +244,7 @@ bool figure_cartpusher::is_walking_action(int action) {
 }
 
 void figure_cartpusher::determine_deliveryman_destination() {
-    base.destination_tile = tile2i::invalid;
-
-    // before we start... check that resource is not empty.
-    if (base.resource_id == RESOURCE_NONE || base.get_carrying_amount() == 0) {
-        return advance_action(ACTION_15_CARTPUSHER_RETURNING);
-    }
-
-    building *home_b = home();
-    if (!home_b) {
-        return advance_action(ACTION_8_RECALCULATE);
-    }
-    auto pred = cartpusher_predict_deliveryman_destination(tile(), base.resource_id, *home_b);
-    set_destination(pred.destination);
-
-    if (has_destination()) {
-        switch (pred.kind) {
-        case e_delivery_dest_kind::palace:
-            return advance_action(ACTION_28_CARTPUSHER_DELIVERING_GOLD);
-        case e_delivery_dest_kind::recruiter:
-            return advance_action(ACTION_16_CARTPUSHER_DELIVERING_TO_RECRUITER);
-        case e_delivery_dest_kind::storage_yard:
-            return advance_action(ACTION_9_CARTPUSHER_DELIVERING_TO_WAREHOUSE);
-        case e_delivery_dest_kind::granary:
-            return advance_action(ACTION_10_CARTPUSHER_DELIVERING_TO_GRANARY);
-        case e_delivery_dest_kind::workshop:
-            return advance_action(ACTION_11_CARTPUSHER_DELIVERING_TO_WORKSHOP);
-        default:
-            // Kind/destination mismatch — don't keep a stuck dest into recalc.
-            set_destination(nullptr);
-            break;
-        }
-    }
-
-    // Wait — returning home would despawn and lose cargo already taken from home.
-    base.min_max_seen = pred.understaffed ? 2 : 1;
-    advance_action(ACTION_8_RECALCULATE);
+    das_vm().script_call("plan_cart_delivery", {bvariant((int32_t)id())});
 }
 
 void figure_cartpusher::figure_before_action() {

@@ -2,7 +2,6 @@
 #include "game/simulation.h"
 
 #include "building/building.h"
-#include "building/building_delivery_path.h"
 #include "building/building_house.h"
 #include "building/building_temple_complex.h"
 #include "city/city.h"

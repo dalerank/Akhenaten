@@ -8,7 +8,6 @@
 #include <string>
 
 #include "building/building.h"
-#include "building/building_delivery_path.h"
 #include "building/building_fort.h"
 #include "building/building_wharf.h"
 #include "city/city.h"

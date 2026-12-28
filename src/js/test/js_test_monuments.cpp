@@ -1,7 +1,6 @@
 #include "js/test/js_test_common.h"
 
 #include "building/building.h"
-#include "building/building_delivery_path.h"
 #include "building/building_storage_yard.h"
 #include "building/monument_caesareum.h"
 #include "building/monument_mastaba.h"

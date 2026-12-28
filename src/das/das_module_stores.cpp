@@ -153,9 +153,9 @@ namespace {
         }
 
         static int32_t nearest_granary(e_resource resource, const tile2i& from, int32_t network, int32_t entry_distance,
-          bool even_stockpiled) {
+          bool even_stockpiled, int32_t& understaffed) {
             tile2i road;
-            return building_granary_for_storing(from, resource, entry_distance, network, even_stockpiled, nullptr,
+            return building_granary_for_storing(from, resource, entry_distance, network, even_stockpiled, &understaffed,
               &road);
         }
 
@@ -166,9 +166,9 @@ namespace {
         }
 
         static int32_t nearest_yard_room(e_resource resource, const tile2i& from, int32_t network,
-          int32_t entry_distance) {
+          int32_t entry_distance, int32_t& understaffed) {
             tile2i road;
-            return building_storage_yard_for_storing(from, resource, entry_distance, network, nullptr, road);
+            return building_storage_yard_for_storing(from, resource, entry_distance, network, &understaffed, road);
         }
 
         static void add_market_goods(building& b, int32_t item, int32_t amount) {
@@ -268,13 +268,13 @@ void das_bind_stores(das::Module& module, das::ModuleLibrary& lib) {
       ->args({"type", "resource", "from", "network", "entry_distance"});
     addExtern<DAS_BIND_FUN(B::nearest_workshop)>(module, lib, "nearest_workshop", read, "B::nearest_workshop")
       ->args({"resource", "from", "network", "entry_distance", "with_room"});
-    addExtern<DAS_BIND_FUN(B::nearest_granary)>(module, lib, "nearest_granary", read, "B::nearest_granary")
-      ->args({"resource", "from", "network", "entry_distance", "even_stockpiled"});
+    addExtern<DAS_BIND_FUN(B::nearest_granary)>(module, lib, "nearest_granary", change, "B::nearest_granary")
+      ->args({"resource", "from", "network", "entry_distance", "even_stockpiled", "understaffed"});
     addExtern<DAS_BIND_FUN(B::nearest_reluctant_granary)>(module, lib, "nearest_reluctant_granary", read,
       "B::nearest_reluctant_granary")
       ->args({"resource", "from", "network", "entry_distance"});
-    addExtern<DAS_BIND_FUN(B::nearest_yard_room)>(module, lib, "nearest_yard_room", read, "B::nearest_yard_room")
-      ->args({"resource", "from", "network", "entry_distance"});
+    addExtern<DAS_BIND_FUN(B::nearest_yard_room)>(module, lib, "nearest_yard_room", change, "B::nearest_yard_room")
+      ->args({"resource", "from", "network", "entry_distance", "understaffed"});
     addExtern<DAS_BIND_FUN(B::add_market_goods)>(module, lib, "add_market_goods", change, "B::add_market_goods")
       ->args({"b", "item", "amount"});
 }

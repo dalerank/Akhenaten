@@ -8,7 +8,6 @@
 #include "core/main_thread.h"
 
 #include "building/building.h"
-#include "building/building_delivery_path.h"
 #include "building/monument_pyramid.h"
 #include "building/monuments.h"
 #include "city/city.h"

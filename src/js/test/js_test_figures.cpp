@@ -2,7 +2,6 @@
 #include "city/buildings.h"
 
 #include "building/building.h"
-#include "building/building_delivery_path.h"
 #include "city/city.h"
 #include "city/city_festival.h"
 #include "city/city_figures.h"

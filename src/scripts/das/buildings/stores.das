@@ -32,6 +32,7 @@ struct Shipment {
     from : Tile
     network : int
     entry_distance : int
+    understaffed : int
 }
 
 function to_consumer(s : Shipment; kind : BuildingType) : int {
@@ -42,16 +43,16 @@ function to_workshop(s : Shipment; with_room : bool) : int {
     return nearest_workshop(s.resource, s.from, s.network, s.entry_distance, with_room)
 }
 
-function to_granary(s : Shipment; even_stockpiled : bool) : int {
-    return nearest_granary(s.resource, s.from, s.network, s.entry_distance, even_stockpiled)
+function to_granary(var s : Shipment; even_stockpiled : bool) : int {
+    return nearest_granary(s.resource, s.from, s.network, s.entry_distance, even_stockpiled, s.understaffed)
 }
 
 function to_reluctant_granary(s : Shipment) : int {
     return nearest_reluctant_granary(s.resource, s.from, s.network, s.entry_distance)
 }
 
-function to_yard(s : Shipment) : int {
-    return nearest_yard_room(s.resource, s.from, s.network, s.entry_distance)
+function to_yard(var s : Shipment) : int {
+    return nearest_yard_room(s.resource, s.from, s.network, s.entry_distance, s.understaffed)
 }
 
 struct StoreSearch {

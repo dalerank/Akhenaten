@@ -1,6 +1,88 @@
 module cartpusher_walker
 
 require cart_walker
+require engine_natives
+require ../buildings/stores.das
+
+struct Config {
+    farm_reach : int = 64
+}
+
+struct CartTarget {
+    building_id : int
+    action : CartpusherAction
+}
+
+let settings = Config()
+
+function takes_gold(palace : Building; network : int) : bool {
+    return (palace.state == BuildingState.valid && palace.num_workers > 0 && palace.has_road_access
+        && int(palace.distance_from_entry) > 0 && int(palace.road_network_id) == network)
+}
+
+function is_near_enough(home, store : Building) : bool {
+    let delivers_close = home.is_farm || home.building_type == BuildingType.fishing_wharf
+    return (!delivers_close || !game_feature("gameplay_change_farms_deliver_close")
+        || route_length(home, store) < settings.farm_reach)
+}
+
+function find_granary(home : Building; var shipment : Shipment) : int {
+    for (even_stockpiled in fixed_array(false, true)) {
+        let granary = shipment.to_granary(even_stockpiled)
+        if (granary != 0 && is_near_enough(home, get_building(granary))) {
+            return granary
+        }
+    }
+    return 0
+}
+
+function find_target(home : Building; var shipment : Shipment) : CartTarget {
+    if (shipment.resource == Resource.gold) {
+        let palace_id = city_get_palace_id()
+        if (palace_id != 0 && takes_gold(get_building(palace_id), shipment.network)) {
+            return CartTarget(building_id = palace_id, action = CartpusherAction.delivering_gold)
+        }
+    }
+    if (shipment.resource == Resource.weapons || shipment.resource == Resource.chariots) {
+        let recruiter = shipment.to_consumer(BuildingType.recruiter)
+        if (recruiter != 0) {
+            return CartTarget(building_id = recruiter, action = CartpusherAction.delivering_to_recruiter)
+        }
+    }
+    let workshop = shipment.to_workshop(true)
+    if (workshop != 0) {
+        return CartTarget(building_id = workshop, action = CartpusherAction.delivering_to_workshop)
+    }
+    let yard = shipment.to_yard()
+    if (yard != 0) {
+        return CartTarget(building_id = yard, action = CartpusherAction.delivering_to_warehouse)
+    }
+    return CartTarget(building_id = find_granary(home, shipment), action = CartpusherAction.delivering_to_granary)
+}
+
+function plan_delivery(var f : Figure) {
+    f.set_destination(Tile())
+    if (f.resource == Resource.none || f.load == 0) {
+        f.advance_action(int(CartpusherAction.returning))
+        return
+    }
+    let home = f.home
+    var shipment = Shipment(resource = f.resource, from = f.tile, network = f.tile.road_network,
+        entry_distance = int(home.distance_from_entry))
+    let target = find_target(*home, shipment)
+    f.set_destination_building(target.building_id)
+    if (target.building_id != 0) {
+        f.advance_action(int(target.action))
+    } else {
+        f.min_max_seen = uint8(shipment.understaffed > 0 ? 2 : 1)
+        f.advance_action(int(CommonAction.recalculate))
+    }
+}
+
+[script_call]
+function plan_cart_delivery(id : int) {
+    plan_delivery(get_figure(id))
+}
 
 [figure(type=cart_pusher)]
 struct CartpusherWalker : CartWalker {

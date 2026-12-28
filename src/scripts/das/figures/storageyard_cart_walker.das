@@ -87,7 +87,7 @@ struct StorageyardCartWalker : CartWalker {
             f.advance_action(int(WarehouseCartAction.returning_with_food))
             return
         }
-        let shipment = self.current_shipment(home)
+        var shipment = self.current_shipment(home)
         var target = shipment.to_granary(false)
         if (target == 0) {
             target = shipment.to_yard()
@@ -120,13 +120,13 @@ struct StorageyardCartWalker : CartWalker {
         return 0
     }
 
-    function other_yard(shipment : Shipment; home : Building) : int {
+    function other_yard(var shipment : Shipment; home : Building) : int {
         let room = shipment.to_yard()
         return room != 0 && get_building(room).main.id == home.id ? 0 : room
     }
 
     function choose_consumer(home : Building) : int {
-        let shipment = self.current_shipment(home)
+        var shipment = self.current_shipment(home)
         var target = game_feature("gameplay_og_warehouseman") ? 0 : self.special_consumer(shipment)
         if (target == 0 && shipment.resource == Resource.weapons) {
             target = shipment.to_consumer(BuildingType.recruiter)

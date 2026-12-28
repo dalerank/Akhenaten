@@ -1,7 +1,6 @@
 #include "js/test/js_test_common.h"
 
 #include "building/building.h"
-#include "building/building_delivery_path.h"
 #include "building/building_dock.h"
 #include "building/building_ferry.h"
 #include "building/building_fishing_wharf.h"
