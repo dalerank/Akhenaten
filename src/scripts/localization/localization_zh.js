@@ -1585,6 +1585,7 @@ localization_zh = [
     { key:"#ptah_disease_in_city", text:"瘟疫威胁作坊。普塔无法从忽视中创造健康。" }
     { key:"#ptah_need_workers", text:"看到产业因缺工而停摆，普塔感到痛心。" }
     { key:"#TR_CONFIG_FOG_OF_WAR", text:"增强：战争迷雾（未探索之地为黑色，无人监视之地为暗色）" }
+    { key:"#TR_FIGURE_NO_NAME", text:"无名" }
     { key:"#bast_disease_in_city", text:"巴斯特赐我力量，在病人传播疾病前治愈他们。" }
     { key:"#cannot_evolve_needs_access_bazaar", text:"此住宅无法升级，因为没有本地集市覆盖。" }
     { key:"#donkey_cicero_not_alone", text:"我们生来不只是为自己。显然。我就是为这群货而生的。" }

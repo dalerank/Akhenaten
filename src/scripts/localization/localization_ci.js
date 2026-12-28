@@ -163,4 +163,5 @@ localization_ci = [
      { key: "#finance_wages_paid_in_grain", text: "Wages paid in grain (deben-eq)" },
      { key:"#must_build_on_explored_land", text:"只能在已探索的土地上建造" },
      { key:"#TR_CONFIG_FOG_OF_WAR", text:"Enhanced: 战争迷雾（未探索的土地为黑色，视野外的土地变暗）" },
+     { key:"#TR_FIGURE_NO_NAME", text:"无名" },
 ]

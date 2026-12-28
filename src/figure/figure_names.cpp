@@ -2,6 +2,8 @@
 #include "core/xvalue.h"
 #include "core/random.h"
 #include "das/das_vm.h"
+#include "figure/figure.h"
+#include "game/localization.h"
 #include "game/simulation_time.h"
 
 figure_name_generator_t& figure_name_generator() {
@@ -32,6 +34,13 @@ bstring32 figure_name_generator_t::get_name(uint32_t hash) const {
     bstring32 name;
     name.printf("%s%s%s", starts[start_idx].c_str(), middles[middle_idx].c_str(), endings[ending_idx].c_str());
     return name;
+}
+
+pcstr figure_name_generator_t::shown_name(const figure& f) const {
+    if (nameless[f.type] || f.name.empty()) {
+        return localization().text_from_key("#TR_FIGURE_NO_NAME");
+    }
+    return f.name.c_str();
 }
 
 enum {

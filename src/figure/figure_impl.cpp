@@ -384,7 +384,8 @@ static const fproperty fproperties[] = {
         return bvariant(ui::str(m.text_id, id));
     }},
 
-  {tags().figure, tags().name, [](figure& f, const xstring&) { return bvariant(f.name.c_str()); }},
+  {tags().figure, tags().name,
+    [](figure& f, const xstring&) { return bvariant(figure_name_generator().shown_name(f)); }},
   {tags().figure, tags().class_name,
     [](figure& f, const xstring&) {
         bstring64 clname("#", f.dcast()->info_type_name());

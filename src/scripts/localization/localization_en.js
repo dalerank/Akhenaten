@@ -2889,5 +2889,6 @@ localization_en = [
   { key: "#canaan", text: "CANAAN" }
   { key:"#must_build_on_explored_land", text:"You can only build on land you have explored" }
   { key:"#TR_CONFIG_FOG_OF_WAR", text:"Enhanced: fog of war (unexplored land is black, unwatched land is dark)" }
+  { key:"#TR_FIGURE_NO_NAME", text:"No name" }
   { key:"#TR_CONFIG_FOG_OF_WAR_DESC", text:"Unexplored land is black, and explored land nobody watches right now is dimmed. Buildings see 3-6 tiles by size, watchtowers 10, forts and palaces 8, soldiers 6, walkers 1. You can build only on explored land; otherwise the city works the same." }
 ]

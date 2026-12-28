@@ -160,4 +160,5 @@ localization_kr = [
      { key: "#finance_wages_paid_in_grain", text: "Wages paid in grain (deben-eq)" },
      { key:"#must_build_on_explored_land", text:"탐험한 땅에만 건설할 수 있습니다" },
      { key:"#TR_CONFIG_FOG_OF_WAR", text:"Enhanced: 전장의 안개 (탐험하지 않은 땅은 검게, 보이지 않는 땅은 어둡게)" },
+     { key:"#TR_FIGURE_NO_NAME", text:"이름 없음" },
 ]

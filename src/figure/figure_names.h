@@ -7,6 +7,8 @@
 #include <bitset>
 #include <vector>
 
+class figure;
+
 struct figure_name_counters_t {
     static constexpr int COUNT = 41;
     int32_t counters[COUNT];
@@ -20,6 +22,7 @@ struct figure_name_generator_t {
 
     void clear();
     bstring32 get_name(uint32_t hash) const;
+    pcstr shown_name(const figure& f) const;
 };
 
 figure_name_generator_t& figure_name_generator();

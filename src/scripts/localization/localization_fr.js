@@ -1920,6 +1920,7 @@ localization_fr = [
   { key:"#canaan", text:"CANAAN" }
   { key:"#must_build_on_explored_land", text:"Vous ne pouvez construire que sur un terrain exploré" }
   { key:"#TR_CONFIG_FOG_OF_WAR", text:"Amélioré : brouillard de guerre (terre inexplorée noire, terre non surveillée sombre)" }
+  { key:"#TR_FIGURE_NO_NAME", text:"Sans nom" }
   { key:"#TR_CONFIG_IRONWILL_DESC", text:"Mode Volonté de fer : ni sauvegarde ni chargement pendant une mission (Sauvegarder, la sauvegarde/chargement rapide et la sauvegarde automatique mensuelle sont bloqués). La cité n'est sauvegardée qu'en quittant vers le menu principal et se reprend avec Continuer. Se choisit au briefing de la mission, puis reste verrouillé." }
   { key:"#TR_CONFIG_UNLOCK_ALL_CAMPAIGNS_DESC", text:"Rend toutes les périodes de campagne de l'Histoire familiale accessibles d'un coup. Normalement, une période ne s'ouvre qu'après avoir gagné une mission de cette période ou de la précédente." }
   { key:"#TR_CONFIG_HEADER_INTERFACE", text:"Interface" }

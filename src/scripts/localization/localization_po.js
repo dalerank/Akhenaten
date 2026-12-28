@@ -2846,6 +2846,7 @@ localization_po = [
   { key: "#canaan", text: "KANAAN" }
   { key:"#must_build_on_explored_land", text:"Można budować tylko na zbadanym terenie" }
   { key:"#TR_CONFIG_FOG_OF_WAR", text:"Rozszerzone: mgła wojny (nieznany teren czarny, reszta ciemna)" }
+  { key:"#TR_FIGURE_NO_NAME", text:"Bez imienia" }
   { key:"#TR_CONFIG_FOG_OF_WAR_DESC", text:"Niezbadany teren jest czarny, a zbadany, którego nikt teraz nie widzi, przyciemniony. Budynki widzą na 3-6 pól zależnie od wielkości, wieże strażnicze na 10, forty i pałace na 8, żołnierze na 6, wędrowcy na 1. Budować można tylko na zbadanym terenie; poza tym miasto działa tak samo." }
   { key: "#antelope_hunter_hunting", text: "Antylopy nam nie dorównają!" }
   { key: "#antelope_hunter_back", text: "Dziś wieczorem będą steki dla wszystkich." }

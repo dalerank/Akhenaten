@@ -203,4 +203,5 @@ localization_pr = [
      { key: "#hunt_bird_birds_ready_for_roasting", text: "Estas aves estão prontas para assar!" }
      { key:"#must_build_on_explored_land", text:"Só é possível construir em terreno explorado" }
      { key:"#TR_CONFIG_FOG_OF_WAR", text:"Enhanced: névoa de guerra (terra inexplorada preta, terra não vigiada escura)" }
+     { key:"#TR_FIGURE_NO_NAME", text:"Sem nome" }
 ]

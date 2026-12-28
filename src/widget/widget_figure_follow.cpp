@@ -11,6 +11,7 @@
 #include "core/system_time.h"
 #include "core/console_command.h"
 #include "figure/figure.h"
+#include "figure/figure_names.h"
 #include "graphics/elements/lang_text.h"
 #include "graphics/elements/panel.h"
 #include "graphics/elements/ui.h"
@@ -201,7 +202,8 @@ void figure_follow_t::draw_panel() {
 
     figure* f = figure_get(figure_id_);
     if (f) {
-        ui::label(f->name.c_str(), panel_pos_ + vec2i{k_panel_pad, 6}, FONT_NORMAL_BLACK_ON_LIGHT);
+        ui::label(figure_name_generator().shown_name(*f), panel_pos_ + vec2i{k_panel_pad, 6},
+          FONT_NORMAL_BLACK_ON_LIGHT);
     }
 
     const rect stop_button = stop_button_rect();
