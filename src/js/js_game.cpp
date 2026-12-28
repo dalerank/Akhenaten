@@ -1,4 +1,5 @@
 #include "js_game.h"
+#include "das/das_vm.h"
 #include "das/das_windows.h"
 #include "sound/sound_speech.h"
 
@@ -826,6 +827,7 @@ ANK_FUNCTION_2(__window_plain_message_dialog_show)
 void config::refresh(archive arch) {
     g_config_arch = {arch.state};
     animation_t::global_hashtime = frame_events().frame;
+    das_vm().load_tables();
     for (ArchiveIterator *s = ArchiveIterator::tail; s; s = s->next) {
         s->func();
     }

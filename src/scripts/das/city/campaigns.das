@@ -2,7 +2,7 @@ module campaigns
 
 require engine_natives
 
-[script_call]
+[on_load]
 function load_campaigns() {
     add_campaign(Campaign.pharaoh_predynastic, [0, 1, 2], "Predynastic: Nubt, Thinis, Perwadjyt")
     add_campaign(Campaign.pharaoh_archaic, [3, 4, 5, 6, 7], "Archaic: Nekhen, Men-nefer, Timna, then Behdet or Abedju")
@@ -21,7 +21,7 @@ function load_campaigns() {
         "Cleopatra's Capital: Alexandria, Alexandria, Maritis, Alexandria, Actium")
 }
 
-[script_call]
+[on_load]
 function load_custom_maps() {
     add_custom_map(127, "data/default.map")
     add_custom_map(128, "Alexandria.map")

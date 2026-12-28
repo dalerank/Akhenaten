@@ -95,9 +95,22 @@ namespace das {
         }
     };
 
+    struct OnLoadAnnotation : ScriptHookAnnotation {
+        OnLoadAnnotation() : ScriptHookAnnotation("on_load") {}
+
+        bool check(const Function& func, ModuleGroup&, string& err) const override {
+            if ((func.result && !func.result->isVoid()) || !func.arguments.empty()) {
+                err = "on_load: " + func.name + " must be () : void";
+                return false;
+            }
+            return true;
+        }
+    };
+
 } // namespace das
 
 void das_bind_hooks(das::Module& module) {
     module.addAnnotation(new das::OnEventAnnotation());
     module.addAnnotation(new das::ScriptCallAnnotation());
+    module.addAnnotation(new das::OnLoadAnnotation());
 }

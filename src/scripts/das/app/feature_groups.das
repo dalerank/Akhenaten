@@ -2,7 +2,7 @@ module feature_groups
 
 require engine_natives
 
-[script_call]
+[on_load]
 function load_feature_groups() {
     add_feature_group("interface", "#TR_CONFIG_HEADER_INTERFACE", [
         "gameui_sidebar_info", "gameui_show_intro_video", "gameui_complete_ratings_columns",

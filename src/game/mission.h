@@ -126,7 +126,7 @@ struct missions_t {
         MAX_MISSION_STEPS = 50,
     };
 
-    void load_config();
+    void clear();
     void add_campaign(e_campaign id, const std::vector<int>& scenarios, const xstring& hint);
     void add_custom_map(int scenario_id, const xstring& filename);
     int custom_map_scenario(const xstring& filename) const;

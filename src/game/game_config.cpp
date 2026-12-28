@@ -27,7 +27,7 @@ namespace game_features {
 } // namespace game_features
 
 void ANK_REGISTER_CONFIG_ITERATOR(config_load_game_feature_groups) {
-    game_features::load_groups();
+    game_features::complete_groups();
 }
 
 namespace game_features {
@@ -302,10 +302,9 @@ namespace game_features {
         });
     }
 
-    void load_groups() {
-        _groups.clear();
-        das_vm().script_call("load_feature_groups");
+    static das_table_reset reset_groups([] { _groups.clear(); });
 
+    void complete_groups() {
         feature_group other{"other", "#TR_CONFIG_HEADER_OTHER_CHANGES", {}};
         for (game_feature* feature : _features) {
             if (!is_toggleable(*feature) || is_in_group(feature)) {

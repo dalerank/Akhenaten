@@ -14,19 +14,14 @@ missions_t& missions() {
     return instance;
 }
 
-void ANK_REGISTER_CONFIG_ITERATOR(config_load_campaigns) {
-    missions().load_config();
-}
+static das_table_reset reset_campaigns([] { missions().clear(); });
 
-void missions_t::load_config() {
+void missions_t::clear() {
     for (auto& campaign : campaigns) {
         campaign.num_steps = 0;
     }
     num_campaigns = 0;
     custom_maps.clear();
-
-    das_vm().script_call("load_campaigns");
-    das_vm().script_call("load_custom_maps");
 }
 
 void missions_t::add_campaign(e_campaign id, const std::vector<int>& scenarios, const xstring& hint) {

@@ -95,10 +95,7 @@ void register_event_subtype_aliases(config::type_enum e) {
 
 static std::array<std::array<uint8_t, NUM_AUTO_PHRASES>, NUM_AUTO_PHRASE_VARIANTS> auto_phrases;
 
-void ANK_REGISTER_CONFIG_ITERATOR(config_load_event_auto_phrases) {
-    auto_phrases = {};
-    das_vm().script_call("load_event_auto_phrases");
-}
+static das_table_reset reset_auto_phrases([] { auto_phrases = {}; });
 
 struct invader_phrases_t {
     e_phrase_message title;

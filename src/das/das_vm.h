@@ -140,6 +140,9 @@ struct das_config_table {
     static const das_config_table* find(pcstr name);
 };
 
+struct das_table_reset_tag;
+using das_table_reset = FuncLinkedList<void (*)(), das_table_reset_tag>;
+
 struct das_vm_t {
     e_das_load init(pcstr scripts_folder);
     const std::string& load_error() const { return error; }
@@ -160,6 +163,7 @@ struct das_vm_t {
     bool overlay_config(e_overlay type, city_overlay_params& params);
     std::optional<int32_t> overlay_call(e_das_overlay_hook hook, e_overlay type, city_overlay_view& view);
     bool config_table(pcstr name, void* table);
+    void load_tables();
     std::unique_ptr<das_script> open_file(pcstr file, bool persistent_heap = false);
     bool config_file(pcstr file, pcstr name, void* table);
     bool building_preview(e_das_building_hook hook, e_building_type type, das_planner_preview& preview);

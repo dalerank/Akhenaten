@@ -63,6 +63,7 @@ struct das_game_t {
         das_value_type result;
     };
     std::unordered_map<xstring, script_call_t> script_calls;
+    std::vector<hook_t> table_loaders;
     std::string folder;
     std::string error;
     int depth = 0;
@@ -103,6 +104,12 @@ struct das_game_t {
                 }
                 if (decl->annotation && decl->annotation->name == "script_call") {
                     bind_script_call(fn);
+                    continue;
+                }
+                if (decl->annotation && decl->annotation->name == "on_load") {
+                    if (das::SimFunction* function = script->sim_function(fn)) {
+                        table_loaders.push_back({function});
+                    }
                     continue;
                 }
                 if (!decl->annotation || decl->annotation->name != "es") {
@@ -443,6 +450,19 @@ bool das_vm_t::config_table(pcstr name, void* table) {
     }
     game->call(it->second, table, name, 0, 0);
     return true;
+}
+
+void das_vm_t::load_tables() {
+    for (const das_table_reset* table = das_table_reset::tail; table; table = table->next) {
+        table->func();
+    }
+    if (!game) {
+        return;
+    }
+    for (das_game_t::hook_t& loader : game->table_loaders) {
+        game->eval(loader, nullptr, "table", 0);
+        game->collect();
+    }
 }
 
 std::unique_ptr<das_script> das_vm_t::open_file(pcstr file, bool persistent_heap) {

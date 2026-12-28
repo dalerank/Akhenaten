@@ -2,7 +2,7 @@ module event_auto_phrases
 
 require engine_natives
 
-[script_call]
+[on_load]
 function load_event_auto_phrases() {
     add_event_auto_phrases(0, "Eg. City under attack - comply",
         [4, 1, 1, 1, 1, 1, 3, 1, 1, 0, 1, 1, 0, 1, 1, 3, 2, 2, 1, 0, 2, 1, 1, 1, 1, 1, 1, 3, 3, 3, 3, 3, 3, 3, 3, 0])
