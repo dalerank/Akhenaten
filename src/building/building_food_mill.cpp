@@ -1,19 +1,14 @@
 #include "building_food_mill.h"
 
-#include "building/building_storage_yard.h"
 #include "building/construction/build_planner.h"
 #include "city/city.h"
-#include "city/city_buildings.h"
 #include "city/city_resource.h"
-#include "core/calc.h"
-#include "game/game_config.h"
 #include "game/localization.h"
 #include "game/resource.h"
 #include "graphics/text.h"
 #include "graphics/view/view.h"
 #include "grid/building_tiles.h"
 #include "grid/image.h"
-#include "grid/road_access.h"
 #include "js/js_register.h"
 #include "building/building_granary.h"
 
@@ -36,11 +31,6 @@ constexpr int FULL_ORDER = 3200;
 constexpr int THREEQUARTERS_ORDER = 2400;
 constexpr int HALF_ORDER = 1600;
 constexpr int QUARTER_ORDER = 800;
-constexpr int INFINITE = 10000;
-
-bool is_allowed_getting_source(building &b) {
-    return b.type == BUILDING_GRANARY || b.type == BUILDING_STORAGE_YARD || b.type == BUILDING_STORAGE_ROOM;
-}
 } // namespace
 
 void building_food_mill::on_create(int orientation) {
@@ -183,84 +173,6 @@ int building_food_mill::remove_resource(e_resource resource, int amount) {
         city_resource().remove_from_granary(resource, removed);
     }
     return amount - removed;
-}
-
-int building_food_mill::better_getting_source() {
-    int min_dist = INFINITE;
-    int min_building_id = 0;
-
-    for (auto &b : city_buildings()) {
-        if (!is_allowed_getting_source(b)) {
-            continue;
-        }
-
-        building_storage *dest = b.dcast_storage();
-        if (!dest || !dest->is_valid()) {
-            continue;
-        }
-
-        if (!game_features::gameplay_change_getting_granaries_go_offroad) {
-            if (b.dcast_granary()) {
-                if (!building_granary_touches_network(b, road_network())) {
-                    continue;
-                }
-            } else if (dest->road_network() != road_network()) {
-                continue;
-            }
-        }
-
-        int amount_gettable = 0;
-        for (const auto &r : resource_list::foods) {
-            if (is_getting(r.type) && !dest->is_gettable(r.type)) {
-                amount_gettable = std::max(dest->amount(r.type), amount_gettable);
-            }
-        }
-
-        if (amount_gettable <= 0) {
-            continue;
-        }
-
-        int dist = calc_distance_with_penalty(vec2i(tilex() + 1, tiley() + 1),
-                                              vec2i(dest->tilex() + 1, dest->tiley() + 1), distance_from_entry(),
-                                              dest->distance_from_entry());
-        if (amount_gettable <= 400) {
-            dist *= 2;
-        }
-
-        if (dist < min_dist) {
-            min_dist = dist;
-            min_building_id = dest->id();
-        }
-    }
-
-    return min_building_id;
-}
-
-granary_getting_result building_food_mill::find_storage_for_getting() {
-    if (is_empty_all()) {
-        return {0, tile2i::invalid};
-    }
-
-    bool any_getting = false;
-    for (const auto &r : resource_list::foods) {
-        any_getting |= is_getting(r.type);
-    }
-    if (!any_getting) {
-        return {0, tile2i::invalid};
-    }
-
-    const int min_building_id = better_getting_source();
-    if (!min_building_id) {
-        return {0, tile2i::invalid};
-    }
-
-    building *better_b = building_get(min_building_id);
-    if (better_b->dcast_granary()) {
-        tile2i prefer = base.road_access.valid() ? base.road_access : base.tile;
-        tile2i access = building_granary_access_on_network(*better_b, road_network(), prefer);
-        return {min_building_id, access.valid() ? access : better_b->access_tile()};
-    }
-    return {min_building_id, better_b->access_tile()};
 }
 
 void building_food_mill::draw_placeholder(painter &ctx, color color_mask) const {

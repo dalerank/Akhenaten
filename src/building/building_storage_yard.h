@@ -28,7 +28,6 @@ public:
     virtual int total_stored() const override;
     virtual int freespace() const override;
     bool is_not_accepting(e_resource resource);
-    void remove_resource_curse(int amount);
 
     virtual int remove_resource(e_resource resource, int amount) override;
     virtual int add_resource(e_resource resource, int amount, bool force) override;
@@ -38,8 +37,6 @@ public:
     bool is_staffed() const { return num_workers() > 0; }
 
     int freespace(e_resource resource);
-
-    int for_getting(e_resource resource, tile2i *dst);
 
 private:
     bool is_accepting(e_resource resource);

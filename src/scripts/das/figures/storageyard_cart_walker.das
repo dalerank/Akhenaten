@@ -78,7 +78,7 @@ struct StorageyardCartWalker : CartWalker {
     function plan_food_trip(var home : Building) {
         if (f.resource == Resource.none) {
             let any_way = game_feature("gameplay_change_getting_granaries_go_offroad")
-            if (!self.go_for_goods(home.getting_source(Resource.none), WarehouseCartAction.getting_food, any_way)) {
+            if (!self.go_for_goods(food_source(home), WarehouseCartAction.getting_food, any_way)) {
                 f.poof()
             }
             return
@@ -149,7 +149,7 @@ struct StorageyardCartWalker : CartWalker {
     function plan_goods_trip(var home : Building) {
         if (f.resource != Resource.none) {
             self.go_to(self.choose_consumer(home), WarehouseCartAction.delivering_resource)
-        } elif (!self.go_for_goods(home.getting_source(f.collecting_item), WarehouseCartAction.getting_resource, true)) {
+        } elif (!self.go_for_goods(goods_source(home, f.collecting_item), WarehouseCartAction.getting_resource, true)) {
             if (game_feature("gameplay_og_warehouseman")) {
                 f.poof()
             } else {

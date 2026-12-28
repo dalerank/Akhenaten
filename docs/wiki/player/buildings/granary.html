@@ -383,15 +383,13 @@
 <span class="kw">constexpr</span> <span class="ty">int</span> FULL_GRANARY        = <span class="num">3200</span>;
 <span class="kw">constexpr</span> <span class="ty">int</span> THREEQUARTERS_GRANARY= <span class="num">2400</span>;
 <span class="kw">constexpr</span> <span class="ty">int</span> HALF_GRANARY         = <span class="num">1600</span>;
-<span class="kw">constexpr</span> <span class="ty">int</span> QUARTER_GRANARY      = <span class="num">800</span>;
-<span class="kw">constexpr</span> <span class="ty">int</span> CURSE_LOADS          = <span class="num">16</span>;   <span class="cmt">// loads removed by a curse</span></code></pre>
+<span class="kw">constexpr</span> <span class="ty">int</span> QUARTER_GRANARY      = <span class="num">800</span>;</code></pre>
             <p>Key methods:</p>
             <ul style="font-size:0.82rem;line-height:1.8;padding-left:1.2rem">
               <li><code>is_accepting(resource)</code> — checks Special Orders + staffing threshold (75 %)</li>
               <li><code>is_getting(resource)</code> — true if the Get Up To order is active and staffing ≥ 100 %</li>
               <li><code>add_resource / remove_resource</code> — emits <code>event_granary_resource_added / _removed</code></li>
               <li><code>granary_task()</code> in <code>granary.das</code> — what the granary's carts do next: empty a food, fetch one, or nothing; staff limits are in <code>Config</code> there</li>
-              <li><code>bless()</code> — called by a god blessing; fills the granary with food</li>
               <li><code>building_granary_for_storing()</code> — free function; 2-pass search: Accept-mode granaries first, then Get-mode</li>
             </ul>
             <p>JavaScript bindings (<span class="file-ref">src/building/building_granary_js.cpp</span>) expose:</p>

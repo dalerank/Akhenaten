@@ -39,7 +39,7 @@ function get_goods_up(var yard : Building) : StoreTask {
         let stored = yard.stock(resource)
         let ordered = yard.accepting_amount(resource)
         let lacking = ordered - stored
-        if (lacking > 0 && yards_stored(resource) > stored && yard.getting_source(resource) != 0) {
+        if (lacking > 0 && yards_stored(resource) > stored && goods_source(yard, resource) != 0) {
             return StoreTask(job = goods_job(ordered, lacking), resource = resource, amount = lacking)
         }
     }

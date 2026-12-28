@@ -926,7 +926,7 @@ static int __test_granary_find_getting_source(int bid) {
         return 0;
     }
     city_resource().calculate_stocks();
-    return granary->find_storage_for_getting().building_id;
+    return das_vm().script_call("store_food_source", {bvariant(bid)}).as_int32();
 }
 ANK_FUNCTION_1(__test_granary_find_getting_source);
 
@@ -1083,7 +1083,7 @@ static int __test_food_mill_find_getting_source(int bid) {
         return 0;
     }
     city_resource().calculate_stocks();
-    return mill->find_storage_for_getting().building_id;
+    return das_vm().script_call("store_food_source", {bvariant(bid)}).as_int32();
 }
 ANK_FUNCTION_1(__test_food_mill_find_getting_source);
 

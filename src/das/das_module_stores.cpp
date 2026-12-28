@@ -135,15 +135,8 @@ namespace {
             building_workshop_add_raw_material(&b, amount, resource);
         }
 
-        static int32_t getting_source(building& b, e_resource resource) {
-            if (building_granary* granary = b.dcast_granary()) {
-                return granary->find_storage_for_getting().building_id;
-            }
-            if (building_food_mill* mill = b.dcast_food_mill()) {
-                return mill->find_storage_for_getting().building_id;
-            }
-            building_storage_yard* yard = b.dcast_storage_yard();
-            return yard ? yard->for_getting(resource, nullptr) : 0;
+        static bool touches_network(const building& b, int32_t network) {
+            return building_granary_touches_network(b, network);
         }
 
         static int32_t nearest_consumer(e_building_type type, e_resource resource, const tile2i& from, int32_t network,
@@ -269,8 +262,8 @@ void das_bind_stores(das::Module& module, das::ModuleLibrary& lib) {
       ->args({"b", "resource", "amount", "carrier"});
     addExtern<DAS_BIND_FUN(B::add_raw_material)>(module, lib, "add_raw_material", change, "B::add_raw_material")
       ->args({"b", "resource", "amount"});
-    addExtern<DAS_BIND_FUN(B::getting_source)>(module, lib, "getting_source", read, "B::getting_source")
-      ->args({"b", "resource"});
+    addExtern<DAS_BIND_FUN(B::touches_network)>(module, lib, "touches_network", read, "B::touches_network")
+      ->args({"b", "network"});
     addExtern<DAS_BIND_FUN(B::nearest_consumer)>(module, lib, "nearest_consumer", read, "B::nearest_consumer")
       ->args({"type", "resource", "from", "network", "entry_distance"});
     addExtern<DAS_BIND_FUN(B::nearest_workshop)>(module, lib, "nearest_workshop", read, "B::nearest_workshop")

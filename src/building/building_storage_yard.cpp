@@ -8,7 +8,6 @@
 #include "game/game_events.h"
 #include "city/city_warnings.h"
 #include "city/city_resource.h"
-#include "core/calc.h"
 #include "core/vec2i.h"
 #include "empire/trade_prices.h"
 #include "game/undo.h"
@@ -158,29 +157,6 @@ int building_storage_yard::remove_resource(e_resource resource, int amount) {
     return amount;
 }
 
-void building_storage_yard::remove_resource_curse(int amount) {
-    building_storage_room* space = room();
-    while(space && amount > 0) {
-        if (space->stored_first().value <= 0) {
-            continue;
-        }
-
-        e_resource resource = space->resource();
-        int take_amount = 0;
-        if (space->stored_first().value > amount) {
-            events::emit(event_stats_remove_resource{ resource, amount });
-            take_amount = amount;
-            amount = 0;
-        } else {
-            events::emit(event_stats_remove_resource{ resource, space->stored_first().value });
-            take_amount = space->stored_first().value;
-            amount -= take_amount;
-        }
-        space->take_resource(take_amount);
-        space = space->next_room();
-    }
-}
-
 constexpr int FULL_WAREHOUSE = 3200;
 constexpr int THREEQ_WAREHOUSE = 2400;
 constexpr int HALF_WAREHOUSE = 1600;
@@ -268,48 +244,6 @@ building_id building_storage_yard_for_storing(tile2i tile, e_resource resource, 
     }
 
     return min_building_id;
-}
-
-int building_storage_yard::for_getting(e_resource resource, tile2i* dst) {
-    int min_dist = 10000;
-    building* min_building = 0;
-    for (int i = 1; i < MAX_BUILDINGS; i++) {
-        building_storage_yard *other_warehouse = building_get(i)->dcast_storage_yard();
-        if (!other_warehouse || !other_warehouse->is_valid()) {
-            continue;
-        }
-
-        if (other_warehouse->id() == id()) {
-            continue;
-        }
-
-        int amounts_stored = 0;
-        building_storage_room* space = other_warehouse->room();
-        const storage_t* s = space->storage();
-        while (space) {
-            if (space->stored_first().value > 0) {
-                if (space->resource() == resource)
-                    amounts_stored += space->stored_first().value;
-            }
-            space = space->next_room();
-        }
-
-        if (amounts_stored > 0 && !other_warehouse->is_gettable(resource)) {
-            int dist = calc_distance_with_penalty(other_warehouse->tile(), tile(), base.distance_from_entry, other_warehouse->base.distance_from_entry);
-            dist -= 4 * (amounts_stored / 100);
-            if (dist < min_dist) {
-                min_dist = dist;
-                min_building = &other_warehouse->base;
-            }
-        }
-    }
-    if (min_building) {
-        if (dst) {
-            map_point_store_result(min_building->road_access, *dst);
-        }
-        return min_building->id;
-    } else
-        return 0;
 }
 
 void building_storage_yard::on_create(int orientation) {

@@ -1,21 +1,17 @@
 #include "building_granary.h"
 #include "game/game_events.h"
 
-#include "building/building_storage_yard.h"
 #include "city/city.h"
-#include "city/city_message.h"
 #include "city/city_resource.h"
 #include "city/city_warnings.h"
 #include "city/city_buildings.h"
 #include "core/calc.h"
 #include "core/profiler.h"
-#include "grid/routing/routing.h"
 #include "grid/grid.h"
 #include "grid/road_access.h"
 #include "grid/road_network.h"
 #include "game/game_config.h"
 #include "scenario/scenario.h"
-#include "game/sound_effect.h"
 #include "io/io_buffer.h"
 #include "core/image_desc.h"
 #include "core/color.h"
@@ -27,7 +23,6 @@
 #include <cmath>
 
 const int ONE_LOAD = 100;
-const int CURSE_LOADS = 16;
 const int INFINITE = 10000;
 const int FULL_GRANARY = 3200;
 const int THREEQUARTERS_GRANARY = 2400;
@@ -360,168 +355,6 @@ int building_getting_granary_for_storing(tile2i tile, e_resource resource, int d
     tile2i access = building_granary_access_on_network(*min, road_network_id, tile);
     map_point_store_result(access.valid() ? access : min->tile.shifted(1, 1), *dst);
     return min_building_id;
-}
-
-template<e_building_type T>
-int building_granary::better_getting_storage() {
-    int min_dist = INFINITE;
-    int min_building_id = 0;
-
-    for (auto &b : city_buildings()) {
-        if (b.type != T || b.id == id()) {
-            continue;
-        }
-
-        building_storage *dest = b.dcast_storage();
-        if (!dest || !dest->is_valid()) {
-            continue;
-        }
-
-        if (!game_features::gameplay_change_getting_granaries_go_offroad) {
-            if (dest->road_network() != road_network()) {
-                continue;
-            }
-        }
-
-        int amount_gettable = 0;
-        for (const auto &r : resource_list::foods) {
-            if (is_getting(r.type) && !dest->is_gettable(r.type)) {
-                amount_gettable = std::max(dest->amount(r.type), amount_gettable);
-            }
-        }
-
-        if (amount_gettable > 0) {
-            int dist = calc_distance_with_penalty(vec2i(tilex() + 1, tiley() + 1),
-                                                  vec2i(dest->tilex() + 1, dest->tiley() + 1), distance_from_entry(),
-                                                  dest->distance_from_entry());
-            if (amount_gettable <= 400) {
-                dist *= 2; // penalty for less food
-            }
-
-            if (dist < min_dist) {
-                min_dist = dist;
-                min_building_id = dest->id();
-            }
-        }
-    }
-
-    return min_building_id;
-}
-
-granary_getting_result building_granary::find_storage_for_getting() {
-    if (is_empty_all()) {
-        return {0, tile2i::invalid};
-    }
-
-    //if (scenario_property_kingdom_supplies_grain()) {
-    //    return {0, tile2i::invalid};
-    //}
-
-    bool is_getting = false;
-    for (const auto &r : resource_list::foods) {
-        is_getting |= this->is_getting(r.type);
-    }
-
-    if (!is_getting) {
-        return {0, tile2i::invalid};
-    }
-
-    int min_building_id = better_getting_storage<BUILDING_GRANARY>();
-    if (!min_building_id) {
-        min_building_id = better_getting_storage<BUILDING_STORAGE_YARD>();
-    }
-    if (!min_building_id) {
-        return {0, tile2i::invalid};
-    }
-
-    building *better_b = building_get(min_building_id);
-    return {min_building_id, better_b->access_tile()};
-}
-
-void building_granary::bless() {
-    int min_stored = INFINITE;
-    building* min_building = 0;
-    for (int i = 1; i < MAX_BUILDINGS; i++) {
-        building* b = building_get(i);
-        building_granary* granary = b->dcast_granary();
-        if (!granary || b->state != BUILDING_STATE_VALID)
-            continue;
-
-        int total_stored = 0;
-        for (e_resource r = RESOURCES_FOOD_MIN; r < RESOURCES_FOODS_MAX; ++r) {
-            total_stored += granary->amount(r);
-        }
-
-        if (total_stored < min_stored) {
-            min_stored = total_stored;
-            min_building = b;
-        }
-    }
-
-    building_granary *granary = min_building->dcast_granary();
-    if (!granary) {
-        return;
-    }
-
-    for (int n = 0; n < 6; n++) {
-        granary->add_resource(RESOURCE_GRAIN, 100, true);
-    }
-    for (int n = 0; n < 6; n++) {
-        granary->add_resource(RESOURCE_MEAT, 100, true);
-    }
-    for (int n = 0; n < 6; n++) {
-        granary->add_resource(RESOURCE_LETTUCE, 100, true);
-    }
-    for (int n = 0; n < 6; n++) {
-        granary->add_resource(RESOURCE_FIGS, 100, true);
-    }
-}
-
-void building_granary_storageyard_curse(int big) {
-    int max_stored = 0;
-    building* max_building = 0;
-    for (int i = 1; i < MAX_BUILDINGS; i++) {
-        building* b = building_get(i);
-        if (b->state != BUILDING_STATE_VALID)
-            continue;
-
-        int total_stored = 0;
-        if (b->type == BUILDING_STORAGE_YARD) {
-            building_storage_yard *warehouse = b->dcast_storage_yard();
-            total_stored = warehouse->total_stored();
-        } else if (b->dcast_granary()) {
-            building_granary *granary = b->dcast_granary();
-            total_stored = granary->total_stored();
-            total_stored /= UNITS_PER_LOAD;
-        } else {
-            continue;
-        }
-        if (total_stored > max_stored) {
-            max_stored = total_stored;
-            max_building = b;
-        }
-    }
-    if (!max_building) {
-        return;
-    }
-
-    if (big) {
-        message_manager().disable_sound_for_next_message();
-        messages::popup("message_fire_in_the_city", max_building->type, max_building->tile.grid_offset());
-        max_building->destroy_by_fire();
-        routing().update_land();
-    } else {
-        auto warehouse = max_building->dcast_storage_yard();
-        if (warehouse) {
-            warehouse->remove_resource_curse(CURSE_LOADS);
-        } 
-        
-        auto granary = max_building->dcast_granary();
-        if (granary) {
-            resource_list resources({ RESOURCE_GRAIN, RESOURCE_MEAT, RESOURCE_LETTUCE, RESOURCE_FIGS });
-            granary->remove_resources(resources, CURSE_LOADS * UNITS_PER_LOAD);
-        }
-    }
 }
 
 void building_granary::on_create(int orientation) {

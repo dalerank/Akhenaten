@@ -43,12 +43,8 @@ public:
     bool is_accepting(e_resource resource) const;
     bool is_not_accepting(e_resource resource) const;
 
-    // Sources: granary / storage yard only (not farms, not other mills).
-    granary_getting_result find_storage_for_getting();
-
 private:
     void draw_placeholder(painter &ctx, color color_mask) const;
-    int better_getting_source();
 };
 
 ANK_CONFIG_STRUCT(building_food_mill::static_params, max_capacity_stored, max_per_type, max_search_distance)

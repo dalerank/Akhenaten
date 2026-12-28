@@ -6,11 +6,6 @@
 #include "core/point.h"
 #include "core/color.h"
 
-struct granary_getting_result {
-    int building_id;
-    tile2i tile;
-};
-
 struct event_granary_resource_added { building_id bid; e_resource r; int amount; };
 struct event_granary_resource_removed { building_id bid; e_resource r;  int amount; };
 
@@ -49,14 +44,9 @@ public:
     virtual int freespace() const override;
     bool is_accepting(e_resource resource);
     bool is_not_accepting(e_resource resource);
-    granary_getting_result find_storage_for_getting();
     int total_stored() const override;
 
-    void bless();
     void draw_stores(vec2i point, color color_mask, painter &ctx);
-
-    template<e_building_type T>
-    int better_getting_storage();
 };
 
 ANK_CONFIG_PROPERTY(building_granary::runtime_data_t, reserved)
