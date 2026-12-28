@@ -22,6 +22,8 @@
 #include "grid/moisture.h"
 #include "grid/random.h"
 
+#include <algorithm>
+
 // Grids the save carries byte for byte; their modules expose no per-cell setter.
 
 namespace og {
@@ -39,10 +41,15 @@ namespace og {
     } // namespace
 
     int mission_id(const savegame& s) {
-        if (s.value<int32_t>(CHUNK_IS_CUSTOM_SCENARIO) != 0) {
-            return -1;
-        }
         return s.value<uint8_t>(CHUNK_MISSION_ID);
+    }
+
+    std::string custom_map_file(const savegame& s) {
+        if (s.value<int32_t>(CHUNK_IS_CUSTOM_SCENARIO) == 0) {
+            return "";
+        }
+        const auto& name = s.chunks[CHUNK_SCENARIO_MAP_NAME];
+        return std::string(name.begin(), std::find(name.begin(), name.end(), 0)) + ".map";
     }
 
     void load_grids(const savegame& s) {

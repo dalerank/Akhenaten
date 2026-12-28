@@ -19,8 +19,10 @@ namespace og {
         int events_unmatched = 0;
     };
 
-    // The campaign mission the save was played in, -1 for a custom scenario.
+    // The campaign mission the save was played in; means nothing for a custom scenario.
     int mission_id(const savegame& s);
+
+    std::string custom_map_file(const savegame& s);
 
     void load_grids(const savegame& s);
     void load_world(const savegame& s);

@@ -50,10 +50,15 @@ void missions_t::add_custom_map(int scenario_id, const xstring& filename) {
     custom_maps[filename] = scenario_id;
 }
 
-int missions_t::custom_map_scenario(const xstring& filename) const {
+int missions_t::find_custom_map(const xstring& filename) const {
     const auto it = custom_maps.find(filename);
-    verify_no_crash(it != custom_maps.end() && "no custom scenario config");
     return it != custom_maps.end() ? it->second : -1;
+}
+
+int missions_t::custom_map_scenario(const xstring& filename) const {
+    const int scenario_id = find_custom_map(filename);
+    verify_no_crash(scenario_id >= 0 && "no custom scenario config");
+    return scenario_id;
 }
 
 int missions_t::campaign_count() const {

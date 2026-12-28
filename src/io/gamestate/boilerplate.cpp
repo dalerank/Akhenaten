@@ -220,6 +220,12 @@ bool GamestateIO::write_map(pcstr path, bool relative) {
     return g_chunk_io.serialize(path, 0, FILE_FORMAT_MAP_FILE, 160, file_schema);
 }
 
+static void show_map_file_missing(pcstr map_file) {
+    bstring512 body;
+    body.printf("Map file not found:\n%s", map_file);
+    popup_dialog::show_ok(localization().text_from_key("#popup_dialog_map_file_missing"), body.c_str());
+}
+
 bool GamestateIO::load_mission(const int scenario_id, bool start_immediately) {
     const mission_script_t::ptr script = mission_script_t::find(scenario_id);
     const xstring map_file = script ? script->config.map_file : xstring();
@@ -231,9 +237,7 @@ bool GamestateIO::load_mission(const int scenario_id, bool start_immediately) {
     const vfs::path map_full = vfs::path(map_file.c_str()).resolve();
     if (!vfs::file_exists(map_full)) {
         logs::error("Mission %d: map file missing: %s", scenario_id, map_file.c_str());
-        bstring512 body;
-        body.printf("Map file not found:\n%s", map_file.c_str());
-        popup_dialog::show_ok(localization().text_from_key("#popup_dialog_map_file_missing"), body.c_str());
+        show_map_file_missing(map_file.c_str());
         return false;
     }
 
@@ -265,6 +269,19 @@ bool GamestateIO::load_mission(const int scenario_id, bool start_immediately) {
     return true;
 }
 
+static bool load_custom_mission(pcstr map_file) {
+    if (!vfs::file_exists(fullpath_maps(map_file).resolve())) {
+        logs::error("Custom map file missing: %s", map_file);
+        show_map_file_missing(map_file);
+        return false;
+    }
+    if (!GamestateIO::load_map(map_file, true, false)) {
+        return false;
+    }
+    scenario().scmode = e_scenario_custom_map;
+    return true;
+}
+
 bool GamestateIO::load_og_savegame(pcstr full_path, bool start_immediately) {
     og::savegame original;
     std::string error;
@@ -279,12 +296,13 @@ bool GamestateIO::load_og_savegame(pcstr full_path, bool start_immediately) {
     }
 
     // Scenario rules, events and the empire come from our mission script; the save adds the city on top.
-    const int mission = og::mission_id(original);
+    const std::string custom_map = og::custom_map_file(original);
+    const int mission = custom_map.empty() ? og::mission_id(original) : missions().find_custom_map(custom_map.c_str());
     if (mission < 0) {
-        logs::error("[og-save] %s: custom scenario saves are not supported yet", full_path);
+        logs::error("[og-save] %s: custom map %s has no mission script", full_path, custom_map.c_str());
         return false;
     }
-    if (!load_mission(mission, false)) {
+    if (!(custom_map.empty() ? load_mission(mission, false) : load_custom_mission(custom_map.c_str()))) {
         logs::error("[og-save] %s: mission %d failed to load", full_path, mission);
         return false;
     }

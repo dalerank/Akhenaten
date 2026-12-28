@@ -129,6 +129,7 @@ struct missions_t {
     void clear();
     void add_campaign(e_campaign id, const std::vector<int>& scenarios, const xstring& hint);
     void add_custom_map(int scenario_id, const xstring& filename);
+    int find_custom_map(const xstring& filename) const;
     int custom_map_scenario(const xstring& filename) const;
     int campaign_count() const;
 
