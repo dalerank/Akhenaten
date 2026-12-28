@@ -69,6 +69,12 @@ void building_impl::base_on_create(int orientation) {
 }
 
 void building_impl::on_place(int orientation, int variant) {
+    if (!das_hook(DAS_BUILDING_ON_PLACE, orientation, variant)) {
+        building_impl::base_on_place(orientation, variant);
+    }
+}
+
+void building_impl::base_on_place(int orientation, int variant) {
     const auto &p = current_params();
 
     base.fire_proof = p.fire_proof;
@@ -152,6 +158,12 @@ void building_impl::remove_dead_figures() {
 }
 
 void building_impl::on_post_load() {
+    if (!das_hook(DAS_BUILDING_ON_POST_LOAD)) {
+        building_impl::base_on_post_load();
+    }
+}
+
+void building_impl::base_on_post_load() {
     const auto &p = current_params();
     base.output = p.output;
     base.input = p.input;

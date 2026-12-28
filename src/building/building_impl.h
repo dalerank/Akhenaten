@@ -59,6 +59,8 @@ public:
     virtual void update_year();
 
     virtual void base_on_create(int orientation);
+    virtual void base_on_place(int orientation, int variant);
+    virtual void base_on_post_load();
     virtual void base_on_place_checks();
     virtual void base_on_destroy();
     virtual void base_on_before_collapse();

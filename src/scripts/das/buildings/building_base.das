@@ -10,6 +10,14 @@ struct BuildingBase {
         b.base_on_create(value)
     }
 
+    function on_place(orientation, style : int) {
+        b.base_on_place(orientation, style)
+    }
+
+    function on_post_load() {
+        b.base_on_post_load()
+    }
+
     function on_place_checks() {
         b.base_on_place_checks()
     }

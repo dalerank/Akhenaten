@@ -302,6 +302,10 @@ namespace {
         static void building_set_flag(building& b, e_building_flag flag, bool value) { b.set_flag(flag, value); }
 
         static void base_on_create(building& b, int32_t orientation) { b.dcast()->base_on_create(orientation); }
+        static void base_on_place(building& b, int32_t orientation, int32_t variant) {
+            b.dcast()->base_on_place(orientation, variant);
+        }
+        static void base_on_post_load(building& b) { b.dcast()->base_on_post_load(); }
         static void base_on_place_checks(building& b) { b.dcast()->base_on_place_checks(); }
         static void base_on_destroy(building& b) { b.dcast()->base_on_destroy(); }
         static void base_on_before_collapse(building& b) { b.dcast()->base_on_before_collapse(); }
@@ -676,6 +680,8 @@ const std::array<das_hook_spec, DAS_BUILDING_HOOKS> das_building_hook_specs = {{
   {"update_preproduction", 0},
   {"input_consumed", 1, nullptr, das::Type::tInt},
   {"complete_construction", 0},
+  {"on_place", 2},
+  {"on_post_load", 0},
 }};
 
 const das_es_kind das_figure_es = {0, "figure", "Figure", "f", "type", "types", "FIGURE_", FIGURE_MAX,
@@ -1351,6 +1357,8 @@ public:
           "B::building_set_flag")
           ->args({"b", "flag", "value"});
         bind_base<DAS_BIND_FUN(B::base_on_create)>(lib, "base_on_create")->args({"b", "orientation"});
+        bind_base<DAS_BIND_FUN(B::base_on_place)>(lib, "base_on_place")->args({"b", "orientation", "variant"});
+        bind_base<DAS_BIND_FUN(B::base_on_post_load)>(lib, "base_on_post_load")->args({"b"});
         bind_base<DAS_BIND_FUN(B::base_on_place_checks)>(lib, "base_on_place_checks")->args({"b"});
         bind_base<DAS_BIND_FUN(B::base_on_destroy)>(lib, "base_on_destroy")->args({"b"});
         bind_base<DAS_BIND_FUN(B::base_on_before_collapse)>(lib, "base_on_before_collapse")->args({"b"});
