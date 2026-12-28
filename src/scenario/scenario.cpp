@@ -421,9 +421,15 @@ void scenario_data_t::place_map_buildings() const {
     city_ratings().monument = meta.start_ratings.monument;
 }
 
+bool scenario_data_t::add_complex_upgrade(int complex_id, e_building_type upgrade) const {
+    return das_vm()
+      .script_call("upgrade_temple_complex", {bvariant((int32_t)complex_id), bvariant((int32_t)upgrade)})
+      .as_bool();
+}
+
 void scenario_data_t::place_map_building(const scenario_map_building_t& row) const {
     auto* complex = city_buildings().at(row.origin())->main()->dcast_temple_complex();
-    if (complex && complex->add_upgrade(row.type)) {
+    if (complex && add_complex_upgrade(complex->id(), row.type)) {
         return;
     }
 
@@ -498,7 +504,7 @@ void scenario_data_t::add_missing_map_buildings() const {
             const bool added_now
               = complex
                 && std::find(added_complexes.begin(), added_complexes.end(), complex->id()) != added_complexes.end();
-            if (added_now && complex->add_upgrade(row.type)) {
+            if (added_now && add_complex_upgrade(complex->id(), row.type)) {
                 ++added;
             } else {
                 logs::info("[scenario] older save: '%s' (%s) not added, its temple complex was not added",

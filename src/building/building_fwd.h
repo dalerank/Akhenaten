@@ -46,8 +46,6 @@ class building;
     X(entertainment)           \
     X(wharf)                   \
     X(temple_complex)          \
-    X(temple_complex_altar)    \
-    X(temple_complex_oracle)   \
     X(water_lift)              \
     X(monument)                \
     X(pyramid)                 \
@@ -240,8 +238,9 @@ struct building_planner_update_rule {
     bool ferries;
     bool is_draggable;
     int relative_orientation;
+    int start_orientation;
     bool unique_building;
     xstring unique_unless;
 };
 ANK_CONFIG_STRUCT(building_planner_update_rule, canals, roads, ferries, is_draggable, relative_orientation,
-  unique_building, unique_unless)
+  start_orientation, unique_building, unique_unless)

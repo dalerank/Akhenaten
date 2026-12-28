@@ -321,6 +321,15 @@ void build_planner::set_graphics_row(int row, xspan<int> image_ids, int def) {
     }
 }
 
+void build_planner::set_tile_image(int row, int column, int image_id) {
+    if (row < 0 || column < 0 || row >= size.y || column >= size.x) {
+        return;
+    }
+    const image_t* img = image_id > 0 ? image_get(image_id) : nullptr;
+    tile_graphics_array[row][column] = std::max(image_id, 0);
+    set_tile_size(row, column, img ? img->isometric_size() : 1);
+}
+
 void build_planner::update_tiles_building(int image_id) {
     std::array<int, 10> empty_row = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
     std::array<int, 10> draw_row = { image_id ? image_id : -1, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
@@ -336,19 +345,6 @@ void build_planner::update_tiles_building(int image_id) {
 void build_planner::set_tiles_building(int image_id, int size_xx) {
     init_tiles(size_xx, size_xx);
     update_tiles_building(image_id);
-}
-
-void build_planner::set_graphics_array(xspan<int> image_set, vec2i size) {
-    init_tiles(size.x, size.y);
-    // int (*image_array)[size_y][size_x] = (int(*)[size_y][size_x])image_set;
-
-    // do it row by row...
-    // for (int row = 0; row < size_y; ++row)
-    //    set_graphics_row(row, (*image_array)[row], size_x);
-
-    for (int row = 0; row < size.y; ++row) {
-        set_graphics_row(row, make_span(& image_set[row * size.x], size.x), 0);
-    }
 }
 
 void build_planner::setup_building_variant(tile2i tile, e_building_type type) {
@@ -411,7 +407,7 @@ void build_planner::setup_build(e_building_type type) { // select building for c
     preview.setup_build(*this);
 
     setup_building_variant(end, build_type);
-    relative_orientation = preview.setup_orientation(relative_orientation); // force these buildings to start in a specific orientation
+    relative_orientation = params.planner_update_rule.start_orientation;
     update_orientations(false);
 
     // load building data

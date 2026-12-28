@@ -18,13 +18,6 @@ public:
 
     virtual building_temple_complex *dcast_temple_complex() override { return this; }
 
-    struct preview : building_planer_renderer {
-        virtual int setup_orientation(int orientation) const override;
-        virtual void setup_preview_graphics(build_planner &planer) const override;
-        virtual int update_relative_orientation(build_planner &p, tile2i tile, int global_rotation) const override;
-        virtual int update_building_variant(build_planner &planer) const override;
-    };
-
     // Static configuration that is populated from configs for each specific complex
     struct base_params_t {
         svector<e_building_type, 4> allowed_altar;
@@ -36,31 +29,16 @@ public:
         uint8_t temple_complex_upgrades;
     } BUILDING_RUNTIME_DATA_T;
 
-    virtual void on_create(int orientation) override;
-    virtual void update_count() const override;
-    virtual void on_post_load() override;
-    virtual void on_place(int orientation, int variant) override;
-    virtual void on_destroy() override;
     virtual void bind_dynamic(io_buffer* iob) override;
-    virtual void spawn_figure() override;
 
     bool has_upgrade(e_temple_compex_upgrade a) const { return !!(runtime_data().temple_complex_upgrades & a); }
-    void build_upgrade(e_temple_compex_upgrade a, e_building_type btype);
-    bool add_upgrade(e_building_type btype);
-
-    building *get_altar() const;
-    building *get_oracle() const;
-    virtual void update_map_orientation(int orientation) override;
 
     struct area_t {
         tile2i origin;
         vec2i size;
     };
+    static vec2i site_offset(int orientation);
     static area_t decor_area(tile2i main_tile, int orientation);
-    void map_add_tiles(e_building_type type, tile2i north_tile, int orientation);
-
-    static void map_tiles_add_temple_complex_parts(building *b);
-    static int get_temple_complex_part_image(e_building_type type, int part, int orientation, int level);
 
     virtual const base_params_t &base_params() const = 0;
 };
@@ -73,7 +51,6 @@ public:
     struct static_params : public base_params_t, public building_static_params {
     } BUILDING_STATIC_DATA_T;
 
-    virtual e_overlay get_overlay() const override { return OVERLAY_RELIGION_OSIRIS; }
     virtual const base_params_t &base_params() const override { return static_cast<const base_params_t &>(current_params()); }
 };
 ANK_CONFIG_STRUCT(building_temple_complex_osiris::static_params, allowed_altar, allowed_oracle)
@@ -85,7 +62,6 @@ public:
     struct static_params : public base_params_t, public building_static_params {
     } BUILDING_STATIC_DATA_T;
 
-    virtual e_overlay get_overlay() const override { return OVERLAY_RELIGION_RA; }
     virtual const base_params_t &base_params() const override { return static_cast<const base_params_t &>(current_params()); }
 };
 ANK_CONFIG_STRUCT(building_temple_complex_ra::static_params, allowed_altar, allowed_oracle)
@@ -97,7 +73,6 @@ public:
     struct static_params : public base_params_t, public building_static_params {
     } BUILDING_STATIC_DATA_T;
 
-    virtual e_overlay get_overlay() const override { return OVERLAY_RELIGION_PTAH; }
     virtual const base_params_t &base_params() const override { return static_cast<const base_params_t &>(current_params()); }
 };
 ANK_CONFIG_STRUCT(building_temple_complex_ptah::static_params, allowed_altar, allowed_oracle)
@@ -109,7 +84,6 @@ public:
     struct static_params : public base_params_t, public building_static_params {
     } BUILDING_STATIC_DATA_T;
 
-    virtual e_overlay get_overlay() const override { return OVERLAY_RELIGION_SETH; }
     virtual const base_params_t &base_params() const override { return static_cast<const base_params_t &>(current_params()); }
 };
 ANK_CONFIG_STRUCT(building_temple_complex_seth::static_params, allowed_altar, allowed_oracle)
@@ -130,7 +104,6 @@ public:
         int isis_health_bonus = 0;
     } BUILDING_STATIC_DATA_T;
 
-    virtual e_overlay get_overlay() const override { return OVERLAY_RELIGION_BAST; }
     virtual const base_params_t &base_params() const override { return static_cast<const base_params_t &>(current_params()); }
 };
 ANK_CONFIG_STRUCT(building_temple_complex_bast::static_params, allowed_altar, allowed_oracle, food_consumption_pct,

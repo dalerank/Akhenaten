@@ -2,8 +2,46 @@ module temple_complex_upgrades
 
 require building_base
 require building_config
+require temple_complex_site
+
+let ALTAR_GHOST_OFFSETS = fixed_array(int2(0, 2), int2(0, 0), int2(2, 0), int2(2, 2))
+let ORACLE_GHOST_OFFSETS = fixed_array(int2(0, 2), int2(0, 0), int2(2, -6), int2(2, -4))
 
 struct ComplexUpgrade : BuildingBase {
+    function update_map_orientation(_orientation : int) {
+        let kind = upgrade_kind(b.params())
+        let turn = facing()
+        let fancy = has_upgrade(*b.main_part(), kind) && !(kind == SiteUpgrade.oracle && turn >= 2)
+        b.place_part(b.tile, PART_SIZE, b.params().first_image("{fancy ? "fancy" : "base"}_{DIRECTIONS[turn]}"))
+    }
+
+    function ghost_preview(var p : PlannerPreview) {
+        let params & = unsafe(building_params(p.building_type))
+        let kind = upgrade_kind(params)
+        var temple = building_at(p.tile.building_id())
+        if (temple == null || !is_complex(*temple)) {
+            return
+        }
+        let part = find_part(*temple, kind)
+        if (part != null) {
+            let offset = kind == SiteUpgrade.oracle ? ORACLE_GHOST_OFFSETS[view_turn()] : ALTAR_GHOST_OFFSETS[view_turn()]
+            p.draw_ghost((part.tile + offset).pixel(), params.first_image("fancy_{DIRECTIONS[facing()]}"))
+        }
+    }
+
+    function construction_place(var p : PlannerPreview) {
+        let kind = upgrade_kind(building_params(p.building_type))
+        var part = building_at(p.tile.building_id())
+        if (part == null) {
+            return
+        }
+        var temple = part.main_part()
+        if (is_complex(*temple) && !has_upgrade(*temple, kind)) {
+            build_upgrade(*temple, kind)
+            p.items = 1
+        }
+    }
+
     function upgrade_config(var p : building_static_params) {
         p {
             building_size = 3

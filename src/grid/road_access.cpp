@@ -180,7 +180,7 @@ tile2i map_has_road_access_rotation(int rotation, tile2i tile, int size) {
 //     return map_has_road_access_hippodrome_rotation(x, y, road, building_rotation_get_rotation());
 // }
 
-// Corner-conversion offsets below must match building_temple_complex::map_add_tiles()
+// Corner-conversion offsets below must match building_temple_complex::site_offset()
 // (building_temple_complex.cpp), which places the 7x13 footprint from the same corner
 // given the same main-building tile and orientation. Keep them in sync.
 bool map_has_road_access_temple_complex(tile2i tile, int orientation, bool from_corner, tile2i* road) {

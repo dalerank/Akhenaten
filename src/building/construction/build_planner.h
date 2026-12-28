@@ -201,8 +201,6 @@ private:
     void setup_build(e_building_type type);
 
 public:
-    void set_graphics_array(xspan<int> image_set, vec2i size);
-
     void construction_start(tile2i tile);
     void construction_update(tile2i tile);
     bool construction_active() const { return build_type != BUILDING_NONE; }
@@ -225,6 +223,7 @@ public:
     void set_tiles_building(int image_id, int size_xx);
     void update_tiles_building(int image_id);
     void init_tiles(int size_x, int size_y);
+    void set_tile_image(int row, int column, int image_id);
 
     static int is_blocked_for_building(tile2i tile, int size, blocked_tile_vec& blocked_tiles,
       uint32_t restricted_terrain = TERRAIN_ALL);

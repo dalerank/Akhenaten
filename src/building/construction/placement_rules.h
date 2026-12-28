@@ -11,7 +11,6 @@ struct placement_rules {
     virtual bool ghost_allow_tile(build_planner& p, tile2i tile) const = 0;
     virtual uint32_t ghost_ignore_terrain(build_planner& p, tile2i tile) const = 0;
     virtual bool can_construction_start(build_planner& p, tile2i start) const = 0;
-    virtual int setup_orientation(int orientation) const = 0;
     virtual void setup_build(build_planner& planer) const = 0;
     virtual void setup_preview_graphics(build_planner& planer) const = 0;
     virtual int setup_building_variant(e_building_type type, tile2i tile, int variant) const = 0;
