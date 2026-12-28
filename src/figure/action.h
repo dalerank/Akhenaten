@@ -54,6 +54,7 @@ enum e_reed_gatherer_action {
 
 enum e_crime_action {
     ACTION_8_PROTESTOR_WAITING = 8,
+    ACTION_10_ROBBER_FLEEING = 10,
     ACTION_120_RIOTER_CREATED = 120,
 };
 

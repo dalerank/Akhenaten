@@ -12,12 +12,14 @@
 #include "core/profiler.h"
 #include "game/game_events.h"
 #include "city/city_message.h"
+#include "figure/figure.h"
+#include "figure/formation.h"
 #include "grid/road_access.h"
-#include "figuretype/figure_robber.h"
 #include "building/building_house.h"
 #include "building/building_mansion.h"
 #include "core/random.h"
 #include "game/game_config.h"
+#include "das/das_vm.h"
 
 static void generate_rioter(building* b) {
     tile2i road_tile = map_closest_road_within_radius(b->tile, b->size, 4);
@@ -67,6 +69,10 @@ static void generate_rioter(building* b) {
 
     message_manager().apply_sound_interval(MESSAGE_CAT_RIOT);
     message_manager().post_with_popup_delay(MESSAGE_CAT_RIOT, false, "message_riot", b->type, road_tile.grid_offset());
+}
+
+void city_crime_t::create_robber(building& house) {
+    das_vm().script_call("create_robber", {bvariant((int32_t)house.id)});
 }
 
 static void generate_protestor(building* b) {
@@ -121,9 +127,9 @@ void city_crime_t::generate_criminals() {
         if (sentiment < 30) {
             if (random_byte() >= sentiment + 50) {
                 if (min_happiness <= 10) {
-                    figure_robber::create(min_building);
+                    create_robber(*min_building);
                 } else if (min_happiness < 30) {
-                    figure_robber::create(min_building);
+                    create_robber(*min_building);
                 } else if (min_happiness < 50) {
                     generate_protestor(min_building);
                 }
@@ -131,7 +137,7 @@ void city_crime_t::generate_criminals() {
         } else if (sentiment < 60) {
             if (random_byte() >= sentiment + 40) {
                 if (min_happiness < 30) {
-                    figure_robber::create(min_building);
+                    create_robber(*min_building);
                 } else if (min_happiness < 50) {
                     generate_protestor(min_building);
                 }

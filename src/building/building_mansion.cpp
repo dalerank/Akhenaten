@@ -193,7 +193,7 @@ void building_mansion::update_money_values() {
 }
 
 void building_mansion::check_theft_from_mansions() {
-    // Remake ambient mansion theft — OG thieves steal only on arrival (figure_robber).
+    // Remake ambient mansion theft — OG thieves steal only on arrival.
     if (!game_features::gameplay_change_robber_remake.to_bool()) {
         return;
     }

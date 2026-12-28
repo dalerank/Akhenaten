@@ -9,7 +9,6 @@
 #include "figuretype/figure_enemy_transport.h"
 #include "figuretype/figure_plagued_citizen.h"
 #include "figuretype/figure_soldier.h"
-#include "figuretype/figure_robber.h" // ACTION_10_ROBBER_FLEEING
 #include "game/difficulty.h"
 #include "game/resource.h"
 #include "grid/figure.h"

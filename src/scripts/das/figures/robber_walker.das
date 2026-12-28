@@ -1,69 +1,363 @@
 module robber_walker
 
-require service_walker
+require malcontent
+require engine_natives
+require ../buildings/building_data.das
 require figure_config
 
+enum Action {
+    waiting = 8
+    going_to_rob = 9
+    fleeing = 10
+}
+
+enum PalaceRobberAction {
+    created = 120
+    moving = 121
+    hiding = 122
+    leaving = 123
+}
+
+struct Config {
+    crime_to_steal : int = 60
+    start_ticks : int = 10
+    road_radius : int = 2
+    look_ticks : int = 40
+    random_wait_ticks : int = 10
+    speed_factor : int = 2
+    search_distance : int = 10000
+    flee_ticks : int = 10
+    cart_theft : int = 100
+    days_between_popups : int = 90
+}
+
+struct PalaceRobberConfig {
+    lifetime_ticks : int = 200
+    min_yearly_taxes : int = 20
+    tax_divider : int = 4
+    max_theft : int = 400
+    max_theft_without_taxes : int = 100
+}
+
+struct TreasuryBuilding {
+    building : BuildingType
+    warning : string
+}
+
+struct MansionData {
+    personal_savings : int
+}
+
+let settings = Config()
+let palace_robber = PalaceRobberConfig()
+
+let mansions = fixed_array(BuildingType.personal_mansion, BuildingType.family_mansion, BuildingType.dynasty_mansion)
+
+let treasuries = fixed_array(
+    TreasuryBuilding(building = BuildingType.village_palace, warning = "#tax_collector_robbed"),
+    TreasuryBuilding(building = BuildingType.town_palace, warning = "#tax_collector_robbed"),
+    TreasuryBuilding(building = BuildingType.tax_collector, warning = "#tax_collector_robbed"),
+    TreasuryBuilding(building = BuildingType.tax_collector_upgraded, warning = "#tax_collector_robbed"),
+    TreasuryBuilding(building = BuildingType.courthouse, warning = "#courthouse_robbed"),
+    TreasuryBuilding(building = BuildingType.village_palace_up, warning = "#palace_robbed"),
+    TreasuryBuilding(building = BuildingType.town_palace_up, warning = "#palace_robbed"),
+    TreasuryBuilding(building = BuildingType.city_palace, warning = "#palace_robbed")
+)
+
+function is_mansion(b : Building) : bool {
+    return has_value(mansions, b.building_type)
+}
+
+function treasury_warning(b : Building) : string {
+    for (treasury in treasuries) {
+        if (treasury.building == b.building_type) {
+            return treasury.warning
+        }
+    }
+    return ""
+}
+
+function robbery_message(key : string; amount : int; place : Tile) {
+    let popup = int(city_sentiment().last_mugger_message) <= 0
+    if (popup) {
+        city_sentiment().last_mugger_message = int16(settings.days_between_popups)
+    }
+    send_city_message(popup, key, amount, place)
+}
+
+function rob_treasury_from_afar(place : Tile) {
+    let taxes = taxes_this_year()
+    var stolen = 0
+    if (taxes > palace_robber.min_yearly_taxes) {
+        stolen = taxes / palace_robber.tax_divider
+        if (stolen > palace_robber.max_theft) {
+            stolen = palace_robber.max_theft - random_byte() / 2
+        }
+    } elif (city_finance_treasury() > 0) {
+        stolen = (random_byte() / 2) % palace_robber.max_theft_without_taxes
+        if (stolen == 0) {
+            return
+        }
+    } else {
+        return
+    }
+    robbery_message("message_tutorial_crime", stolen, place)
+    steal_from_treasury(stolen)
+}
+
+[script_call]
+function create_robber(house_id : int) {
+    city_sentiment().criminals++
+    var house & = unsafe(get_building(house_id))
+    if (!house.is_house || house.criminal_active <= settings.crime_to_steal || !city_sentiment().can_create_mugger) {
+        return
+    }
+    house.criminal_active -= settings.crime_to_steal
+    let road = closest_road(house, settings.road_radius)
+    if (!road.valid) {
+        return
+    }
+    let robs_tombs = !game_feature("gameplay_change_tomb_robber_remake") && tombs_attract_robbers()
+    var f = figure_create(robs_tombs ? FigureType.tomb_rober : FigureType.robber, road, DIR_BOTTOM_LEFT)
+    f.wait_ticks = int16(settings.start_ticks + (int(house.map_random_7bit) & 0xf))
+    record_criminal()
+    if (!robs_tombs && game_feature("gameplay_change_robber_remake")) {
+        f.advance_action(int(PalaceRobberAction.created))
+        rob_treasury_from_afar(f.tile)
+    } else {
+        f.advance_action(int(Action.waiting))
+    }
+}
+
 [figure(type=robber)]
-struct RobberWalker : ServiceWalker {
-    function config(var p : figure_robber_static_params) {
-        with (p) {
+struct RobberWalker : MalcontentWalker {
+    function config(var p : figure_static_params) {
+        p {
             overlay = Overlay.crime
-            animations.walk = Anim(pack = Pack.spr_main, id = 32, max_frames = 12)
-            animations.death = Anim(pack = Pack.spr_main, id = 33, max_frames = 8, loop = false)
-            animations.big_image = Anim(pack = Pack.unloaded, id = 25, offset = int(FigureType.robber))
-            sounds.robber_maybe_stealing_will_get_attention = Sound(file = "thief_e01.wav", text = "#robber_maybe_stealing_will_get_attention")
-            sounds.robber_i_take_what_i_want = Sound(file = "thief_e02.wav", text = "#robber_i_take_what_i_want")
-            sounds.robber_more_profitable_than_other_jobs = Sound(file = "thief_e03.wav", text = "#robber_more_profitable_than_other_jobs")
-            sounds.robber_take_take_take = Sound(file = "thief_e04.wav", text = "#robber_take_take_take")
-            sounds.robber_tax_too_high = Sound(file = "robber_tax_too_high.wav", text = "#robber_tax_too_high")
-            sounds.robber_wages_too_low = Sound(file = "robber_wages_too_low.wav", text = "#robber_wages_too_low")
-            sounds.robber_no_jobs = Sound(file = "robber_no_jobs.wav", text = "#robber_no_jobs")
-            sounds.robber_no_food_in_city = Sound(file = "robber_no_food_in_city.wav", text = "#robber_no_food_in_city")
-            sounds.robber_city_have_no_army = Sound(file = "robber_city_have_no_army.wav", text = "#robber_city_have_no_army")
-            sounds.robber_need_workers = Sound(file = "hunter_ostrich_need_workers.wav", text = "#hunter_ostrich_need_workers")
-            sounds.robber_gods_are_angry = Sound(file = "robber_gods_are_angry.wav", text = "#robber_gods_are_angry")
-            sounds.robber_city_is_bad = Sound(file = "hunter_ostrich_city_is_bad.wav", text = "#hunter_ostrich_city_is_bad")
-            sounds.robber_much_unemployment = Sound(file = "hunter_ostrich_much_unemployment.wav", text = "#hunter_ostrich_much_unemployment")
-            sounds.robber_low_entertainment = Sound(file = "robber_low_entertainment.wav", text = "#robber_low_entertainment")
-            sounds.robber_city_is_good = Sound(file = "robber_city_is_good.wav", text = "#robber_city_is_good")
-            sounds.robber_city_is_amazing = Sound(file = "robber_city_is_amazing.wav", text = "#robber_city_is_amazing")
             category = FigureCategory.criminal
             max_damage = 12
             terrain_usage = TerrainUsage.any
-            cart_theft_amount = int16(100)
+
+            animations {
+                Anim walk { pack = Pack.spr_main; id = 32; max_frames = 12 }
+                Anim death { pack = Pack.spr_main; id = 33; max_frames = 8; loop = false }
+                Anim big_image { pack = Pack.unloaded; id = 25; offset = int(FigureType.robber) }
+            }
+
+            sounds {
+                Sound robber_maybe_stealing_will_get_attention { file = "thief_e01.wav"; text = "#robber_maybe_stealing_will_get_attention" }
+                Sound robber_i_take_what_i_want { file = "thief_e02.wav"; text = "#robber_i_take_what_i_want" }
+                Sound robber_more_profitable_than_other_jobs { file = "thief_e03.wav"; text = "#robber_more_profitable_than_other_jobs" }
+                Sound robber_take_take_take { file = "thief_e04.wav"; text = "#robber_take_take_take" }
+                Sound robber_tax_too_high { file = "robber_tax_too_high.wav"; text = "#robber_tax_too_high" }
+                Sound robber_wages_too_low { file = "robber_wages_too_low.wav"; text = "#robber_wages_too_low" }
+                Sound robber_no_jobs { file = "robber_no_jobs.wav"; text = "#robber_no_jobs" }
+                Sound robber_no_food_in_city { file = "robber_no_food_in_city.wav"; text = "#robber_no_food_in_city" }
+                Sound robber_city_have_no_army { file = "robber_city_have_no_army.wav"; text = "#robber_city_have_no_army" }
+                Sound robber_need_workers { file = "hunter_ostrich_need_workers.wav"; text = "#hunter_ostrich_need_workers" }
+                Sound robber_gods_are_angry { file = "robber_gods_are_angry.wav"; text = "#robber_gods_are_angry" }
+                Sound robber_city_is_bad { file = "hunter_ostrich_city_is_bad.wav"; text = "#hunter_ostrich_city_is_bad" }
+                Sound robber_much_unemployment { file = "hunter_ostrich_much_unemployment.wav"; text = "#hunter_ostrich_much_unemployment" }
+                Sound robber_low_entertainment { file = "robber_low_entertainment.wav"; text = "#robber_low_entertainment" }
+                Sound robber_city_is_good { file = "robber_city_is_good.wav"; text = "#robber_city_is_good" }
+                Sound robber_city_is_amazing { file = "robber_city_is_amazing.wav"; text = "#robber_city_is_amazing" }
+            }
         }
     }
 
+    function find_rich_building() : int {
+        let has_savings = kingdom().personal_savings > 0
+        let has_treasury = city_finance_treasury() > 0
+        var found = 0
+        if (!has_savings && !has_treasury) {
+            return found
+        }
+        var closest = settings.search_distance
+        each_building($(var b : Building) {
+            let pays = is_mansion(b) ? has_savings : (has_treasury && int(b.tax_income_or_storage) > 0
+                && !empty(treasury_warning(b)))
+            if (pays) {
+                let road = b.road_access.valid ? b.road_access : b.tile
+                let distance = f.tile.distance_to(road)
+                if (distance < closest) {
+                    closest = distance
+                    found = int(b.id)
+                }
+            }
+        })
+        return found
+    }
+
+    function look_for_money() {
+        f.wait_ticks = int16(int(f.wait_ticks) + 1)
+        if (int(f.wait_ticks) <= settings.look_ticks) {
+            return
+        }
+        let id = self.find_rich_building()
+        if (id == 0) {
+            f.poof()
+            return
+        }
+        let target & = unsafe(get_building(id))
+        f.set_destination(target.road_access.valid ? target.road_access : target.tile)
+        f.set_destination_building(id)
+        f.advance_action(int(Action.going_to_rob))
+        f.wait_ticks = int16(0)
+        f.route_remove()
+    }
+
+    function rob_mansion(var mansion : Building) {
+        let amount = kingdom().personal_savings * robber_steal_percent() / 100
+        if (amount <= 0) {
+            return
+        }
+        kingdom().personal_savings = max(0, kingdom().personal_savings - amount)
+        var stored = mansion.data(type<MansionData>)
+        stored.personal_savings = stored.personal_savings >= amount ? stored.personal_savings - amount : 0
+        count_crime()
+        send_city_warning("#thief_stole_savings")
+        robbery_message("thief_stole_savings", amount, f.tile)
+    }
+
+    function rob_treasury(var b : Building) {
+        let warning = treasury_warning(b)
+        let stored = int(b.tax_income_or_storage)
+        let amount = stored * robber_steal_percent() / 100
+        if (empty(warning) || amount <= 0) {
+            return
+        }
+        b.tax_income_or_storage = int16(stored >= amount ? stored - amount : 0)
+        steal_from_treasury(amount)
+        send_city_warning(warning)
+        robbery_message("message_tutorial_crime", amount, f.tile)
+    }
+
+    function rob_destination() {
+        var b = f.target_building
+        if (!b.valid) {
+            return
+        }
+        if (is_mansion(*b)) {
+            self.rob_mansion(*b)
+        } else {
+            self.rob_treasury(*b)
+        }
+    }
+
+    function go_to_rob() {
+        f.move_ticks(max(1, int(f.speed_multiplier)) * settings.speed_factor)
+        let direction = int(f.direction)
+        if (direction == DIR_NONE) {
+            self.rob_destination()
+            f.poof()
+        } elif (direction == DIR_REROUTE || direction == DIR_CAN_NOT_REACH) {
+            f.poof()
+        }
+    }
+
+    function flee_with_gold() {
+        f.wait_ticks = int16(int(f.wait_ticks) + 1)
+        if (int(f.wait_ticks) > settings.flee_ticks) {
+            record_stolen(settings.cart_theft)
+            send_city_warning("#gold_miner_robbed")
+            robbery_message("message_tutorial_crime", settings.cart_theft, f.tile)
+            f.poof()
+        }
+    }
+
+    function head_to_palace() {
+        let palace_id = city_get_palace_id()
+        let road = closest_road(get_building(palace_id), settings.road_radius)
+        if (road.valid) {
+            f.set_destination(road)
+            f.set_destination_building(palace_id)
+            f.advance_action(int(PalaceRobberAction.moving))
+            f.route_remove()
+        } else {
+            f.advance_action(int(PalaceRobberAction.leaving))
+        }
+    }
+
+    function walk_to_palace() {
+        f.move_ticks(1)
+        let direction = int(f.direction)
+        if (direction == DIR_NONE) {
+            f.poof()
+        } elif (direction == DIR_REROUTE || direction == DIR_CAN_NOT_REACH) {
+            f.advance_action(int(PalaceRobberAction.created))
+            f.route_remove()
+        }
+    }
+
+    function visit_palace() {
+        let state = int(f.action_state)
+        if (state == int(PalaceRobberAction.created)) {
+            f.wait_ticks = int16(0)
+            self.head_to_palace()
+        } elif (state == int(PalaceRobberAction.leaving)) {
+            f.wait_ticks = int16(0)
+            if (f.do_goto(city_exit_point(), int(TerrainUsage.any), -1, -1)) {
+                f.poof()
+            }
+        } elif (state == int(PalaceRobberAction.moving)) {
+            f.wait_ticks = int16(0)
+            self.walk_to_palace()
+        } elif (state == int(PalaceRobberAction.hiding)) {
+            f.poof()
+        } elif (state == int(Action.fleeing)) {
+            self.flee_with_gold()
+        } else {
+            f.advance_action(int(PalaceRobberAction.created))
+        }
+        if (int(f.action_state) != int(Action.fleeing)) {
+            f.wait_ticks = int16(int(f.wait_ticks) + 1)
+            if (int(f.wait_ticks) > palace_robber.lifetime_ticks) {
+                f.poof()
+                f.set_animation_frame(0)
+            }
+        }
+    }
+
+    function rob_rich_building() {
+        let state = int(f.action_state)
+        if (state == ACTION_CORPSE) {
+            return
+        } elif (state == int(Action.waiting)) {
+            self.look_for_money()
+        } elif (state == int(Action.going_to_rob)) {
+            self.go_to_rob()
+        } elif (state == int(Action.fleeing)) {
+            self.flee_with_gold()
+        } else {
+            f.advance_action(int(Action.waiting))
+            random_next()
+            f.wait_ticks = int16((random_byte() & 0x7f) % settings.random_wait_ticks)
+        }
+    }
+
+    function action() {
+        if (game_feature("gameplay_change_robber_remake")) {
+            self.visit_palace()
+        } else {
+            self.rob_rich_building()
+        }
+    }
+
+    function animation() {
+        f.set_animation(int(f.action_state) == ACTION_CORPSE ? "death" : "walk")
+    }
+
     function phrase_key() : string {
-        if (mood_is(LowMoodReason.high_taxes)) {
-            return "robber_tax_too_high"
-        }
-        if (mood_is(LowMoodReason.low_wages)) {
-            return "robber_wages_too_low"
-        }
-        if (mood_is(LowMoodReason.no_jobs)) {
-            return "robber_no_jobs"
-        }
-        if (mood_is(LowMoodReason.no_food)) {
-            return "robber_no_food_in_city"
+        let grievance = self.complaint("robber")
+        if (!empty(grievance)) {
+            return grievance
         }
         var keys : array<string>
-        let sentiment = city().sentiment
         keys.push("robber_maybe_stealing_will_get_attention")
         keys.push("robber_i_take_what_i_want")
         keys.push("robber_more_profitable_than_other_jobs")
         keys.push("robber_take_take_take")
-        keys.add_if(no_army(), "robber_city_have_no_army")
-        keys.add_if(need_workers(), "robber_need_workers")
-        keys.add_if(gods_are_angry(), "robber_gods_are_angry")
-        keys.add_if(low_reputation(), "robber_city_is_bad")
-        keys.add_if(high_unemployment(), "robber_much_unemployment")
-        keys.add_if(low_entertainment(), "robber_low_entertainment")
-        if (sentiment > 90) {
-            keys.push("robber_city_is_amazing")
-        } elif (sentiment > 50) {
-            keys.push("robber_city_is_good")
-        }
+        self.add_gossip(keys, "robber")
         return keys.pick("")
     }
 }
