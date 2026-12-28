@@ -12,7 +12,6 @@
 #include "game/difficulty.h"
 #include "game/undo.h"
 #include "grid/building_tiles.h"
-#include "grid/image.h"
 #include "grid/terrain.h"
 #include "grid/tiles.h"
 #include "grid/water.h"
@@ -67,11 +66,7 @@ namespace {
         }
         static building* building_main_part(building& b) { return b.main(); }
         static void building_turn(building& b, int32_t orientation) { b.dcast()->update_map_orientation(orientation); }
-        static void building_place_part(building& b, const tile2i& tile, int32_t size, int32_t image) {
-            map_building_tiles_add(b.id, tile, size, image, TERRAIN_BUILDING);
-        }
 
-        static void tile_set_image(const tile2i& tile, int32_t image) { map_image_set(tile, image); }
         static void tile_clear_building(const tile2i& tile) { map_building_tile_clear_at(tile.grid_offset(), 0); }
         static void update_empty_land(const tile2i& tmin, const tile2i& tmax) {
             map_tiles_update_region_empty_land(true, tmin, tmax);
@@ -119,10 +114,6 @@ void das_bind_estates(das::Module& module, das::ModuleLibrary& lib) {
       ->args({"b"});
     addExtern<DAS_BIND_FUN(B::building_turn)>(module, lib, "update_map_orientation", change, "B::building_turn")
       ->args({"b", "orientation"});
-    addExtern<DAS_BIND_FUN(B::building_place_part)>(module, lib, "place_part", change, "B::building_place_part")
-      ->args({"b", "tile", "size", "image"});
-    addExtern<DAS_BIND_FUN(B::tile_set_image)>(module, lib, "set_image", write, "B::tile_set_image")
-      ->args({"tile", "image"});
     addExtern<DAS_BIND_FUN(B::tile_clear_building)>(module, lib, "clear_building_tile", write, "B::tile_clear_building")
       ->args({"tile"});
     addExtern<DAS_BIND_FUN(B::update_empty_land)>(module, lib, "update_empty_land", write, "B::update_empty_land")

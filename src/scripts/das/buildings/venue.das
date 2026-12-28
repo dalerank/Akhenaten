@@ -154,8 +154,8 @@ struct Venue : Entertainment {
         let venue = b.entertainment()
         let image = b.params().first_image("stand_sn_s")
         let view = view_orientation() / 2
-        tile_at_offset(int(venue.latched_venue_main_grid_offset)).set_image(image + stand_images[turn][view])
-        tile_at_offset(int(venue.latched_venue_add_grid_offset)).set_image(image + stand_end_images[turn][view])
+        tile_at_offset(int(venue.latched_venue_main_grid_offset)).set_image(image + stand_images[turn % 4][view])
+        tile_at_offset(int(venue.latched_venue_add_grid_offset)).set_image(image + stand_end_images[turn % 4][view])
     }
 
     function send_performer(performer : FigureType; days_left : int; slot : BuildingSlot) : bool {

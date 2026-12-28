@@ -22,6 +22,7 @@
 #include "graphics/view/view.h"
 #include "grid/building_tiles.h"
 #include "grid/grid.h"
+#include "grid/image.h"
 #include "grid/moisture.h"
 #include "grid/orientation.h"
 #include "grid/terrain.h"
@@ -160,6 +161,12 @@ namespace {
         static void building_place_tiles(building& b, int32_t image) {
             map_building_tiles_add(b.id, b.tile, b.size, image, TERRAIN_BUILDING);
         }
+
+        static void building_place_part(const building& b, const tile2i& tile, int32_t size, int32_t image) {
+            map_building_tiles_add(b.id, tile, size, image, TERRAIN_BUILDING);
+        }
+
+        static void tile_set_image(const tile2i& tile, int32_t image) { map_image_set(tile, image); }
 
         static int32_t building_tick_roll(const building& b, int32_t salt, int32_t sides) {
             return (int32_t)(random_hash(simtime().absolute_tick(), b.id, (uint32_t)salt) % (uint32_t)sides);
@@ -344,6 +351,12 @@ void das_bind_buildings(das::Module& module, das::ModuleLibrary& lib) {
       ->args({"b", "value"});
     addExtern<DAS_BIND_FUN(B::building_place_tiles)>(module, lib, "place_tiles", change, "B::building_place_tiles")
       ->args({"b", "image"});
+    addExtern<DAS_BIND_FUN(B::building_place_part)>(module, lib, "place_part", SideEffects::modifyExternal,
+      "B::building_place_part")
+      ->args({"b", "tile", "size", "image"});
+    addExtern<DAS_BIND_FUN(B::tile_set_image)>(module, lib, "set_image", SideEffects::modifyExternal,
+      "B::tile_set_image")
+      ->args({"tile", "image"});
     addExtern<DAS_BIND_FUN(B::building_tick_roll)>(module, lib, "tick_roll", read, "B::building_tick_roll")
       ->args({"b", "salt", "sides"});
     addExtern<DAS_BIND_FUN(B::editor_active)>(module, lib, "editor_is_active", read, "B::editor_active");

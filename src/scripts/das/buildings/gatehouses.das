@@ -68,7 +68,7 @@ function is_gate_road(tile, main, second : Tile) : bool {
 }
 
 function footprint_score(origin, main, second : Tile) : int {
-    if (!origin.is_site_inside(2)) {
+    if (!origin.fits(2)) {
         return -1
     }
     var score = origin.gatehouse_orientation() > 0 ? 10 : 0
@@ -107,14 +107,14 @@ function show_gate(gate : Building) {
     }
     let turn = (camera_orientation() / 2 + (gate.tile.y == second.y ? 1 : 0)) % 4
     let side_image = gate.params().first_image(settings.side_images[turn % 2])
-    set_tile_image(gate.tile, gate.params().first_image(settings.road_images[turn]))
-    set_tile_image(second, gate.params().first_image(settings.road_images[(turn + 2) % 4]))
+    gate.tile.set_image(gate.params().first_image(settings.road_images[turn]))
+    second.set_image(gate.params().first_image(settings.road_images[(turn + 2) % 4]))
 
     let origin = footprint_origin(gate.tile, second)
     for (offset in settings.footprint) {
         let tile = origin.shifted(offset)
         if (!tile.is_gate_road(gate.tile, second) && tile.has_terrain(TERRAIN_GATEHOUSE)) {
-            set_tile_image(tile, side_image)
+            tile.set_image(side_image)
         }
     }
 }
