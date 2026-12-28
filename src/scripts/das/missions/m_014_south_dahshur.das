@@ -6,7 +6,7 @@ require mission_base
 //
 // - The original's four clay pit floods are dated year 24 and are left out.
 // - The scenario enemy is Libyan, but no Libyan army is sent.
-// - Seven links of the original's ladder of oil requests are missing here (20 to 3, 21 to 4, 22 to 5, 3 and 6 to 7,
+// - Seven links of the original's ladder of money requests are missing here (20 to 3, 21 to 4, 22 to 5, 3 and 6 to 7,
 //   4 and 7 to 8), so requests 3, 5, 7 and 8 never come; 6 comes when 2 is late, 4 when 6 is met.
 // - Tags: 1000 + i chained events and requests, 2000 + i calendar events, 3000 + i * 100 + year yearly events,
 //   7000 + i Pharaoh's army; i is the event index of the original scenario.
@@ -146,9 +146,9 @@ struct SouthDahshur : MissionBase {
         t.chained.reputation(1014, 8, ok = 1034)
         t.chained.reputation(1015, -15, ok = 1035)
         t.chained.reputation(1016, -5, ok = 1036)
-        t.chained.gift(1034, Resource.stone, 64)
-        t.chained.demand_falls(1035, Resource.stone)
-        t.chained.gift(1036, Resource.stone, 32)
+        t.chained.gift(1034, Resource.stone, 64, city = "Meidum")
+        t.chained.demand_falls(1035, Resource.stone, city = "Meidum")
+        t.chained.gift(1036, Resource.stone, 32, city = "Meidum")
 
         t.chained_group("oil_ladder_leaves_wired")
         t.chained.reputation(1020, 6)
@@ -159,33 +159,34 @@ struct SouthDahshur : MissionBase {
         t.chained.reputation(1025, -15, ok = 1028)
         t.chained.reputation(1026, -10, ok = 1028)
         t.chained.reputation(1027, -5, ok = 1028)
-        t.chained.city_status(1028, EventSubtype.city_under_siege, months = 2, city = "Dahshur", ok = 1029)
-        t.chained.city_status(1029, EventSubtype.city_fell_to_enemy, city = "Byblos", ok = 1030)
+        t.chained.city_status(1028, EventSubtype.city_under_siege, months = 2, city = "Serabit Khadim", ok = 1029)
+        t.chained.city_status(1029, EventSubtype.city_fell_to_enemy, city = "Serabit Khadim", ok = 1030)
         t.chained.price(1030, Resource.copper, 100, ok = 1031)
         t.chained.price(1031, Resource.gems, 87, ok = 1032)
-        t.chained.demand_falls(1032, Resource.copper, ok = 1033)
-        t.chained.demand_falls(1033, Resource.gems)
-        t.chained.request(1003, Resource.oil, 1000, months = 12, sender = EventSender.city, ok = 1021,
-            refused = 1025)
-        t.chained.request(1004, Resource.oil, 2000, months = 12, sender = EventSender.city, ok = 1022,
-            refused = 1026)
-        t.chained.request(1005, Resource.oil, 4000, months = 12, sender = EventSender.city, ok = 1023,
-            refused = 1027, late = 1028)
-        t.chained.request(1006, Resource.oil, 2000, months = 12, sender = EventSender.city, ok = 1004,
-            refused = 1025)
-        t.chained.request(1007, Resource.oil, 4000, months = 12, sender = EventSender.city, ok = 1005,
-            refused = 1026)
-        t.chained.request(1008, Resource.oil, 8000, months = 12, sender = EventSender.city, ok = 1023,
-            refused = 1027, late = 1028)
+        t.chained.demand_falls(1032, Resource.copper, city = "Serabit Khadim", ok = 1033)
+        t.chained.demand_falls(1033, Resource.gems, city = "Serabit Khadim")
+        t.chained.request(1003, Resource.deben, 1000, months = 12, city = "Serabit Khadim",
+            sender = EventSender.city, ok = 1021, refused = 1025)
+        t.chained.request(1004, Resource.deben, 2000, months = 12, city = "Serabit Khadim",
+            sender = EventSender.city, ok = 1022, refused = 1026)
+        t.chained.request(1005, Resource.deben, 4000, months = 12, city = "Serabit Khadim",
+            sender = EventSender.city, ok = 1023, refused = 1027, late = 1028)
+        t.chained.request(1006, Resource.deben, 2000, months = 12, city = "Serabit Khadim",
+            sender = EventSender.city, ok = 1004, refused = 1025)
+        t.chained.request(1007, Resource.deben, 4000, months = 12, city = "Serabit Khadim",
+            sender = EventSender.city, ok = 1005, refused = 1026)
+        t.chained.request(1008, Resource.deben, 8000, months = 12, city = "Serabit Khadim",
+            sender = EventSender.city, ok = 1023, refused = 1027, late = 1028)
 
-        t.calendar.request(2002, Resource.oil, 500, year = 1, month = Month.july, or_later = true, months = 12,
-            sender = EventSender.city, ok = 1020, refused = 1024, late = 1006, done = "event2_oil_done")
+        t.calendar.request(2002, Resource.deben, 500, year = 1, month = Month.july, or_later = true, months = 12,
+            city = "Serabit Khadim", sender = EventSender.city, ok = 1020, refused = 1024, late = 1006,
+            done = "event2_oil_done")
         t.calendar.request(3900, Resource.grain, 10, year = 2, month = Month.november, every_year = true,
-            or_later = true, months = 24, sender = EventSender.pharaoh, ok = 1017, refused = 1018, late = 1019,
-            gate = "grain_recurring", done = "event9_grain_last_year")
+            or_later = true, months = 24, city = "Men-nefer", sender = EventSender.pharaoh, ok = 1017,
+            refused = 1018, late = 1019, gate = "grain_recurring", done = "event9_grain_last_year")
         t.calendar.request(2010, Resource.limestone, 32, year = 4, month = Month.september, or_later = true,
-            months = 24, subtype = EventSubtype.construction_project, sender = EventSender.city, ok = 1014,
-            refused = 1015, late = 1016, done = "event10_limestone_done")
+            months = 24, subtype = EventSubtype.construction_project, city = "Meidum", sender = EventSender.city,
+            ok = 1014, refused = 1015, late = 1016, done = "event10_limestone_done")
         t.calendar.wages(4100, -1, year = 5, month = Month.january, every_year = true, or_later = true,
             done = "event11_wage_decrease_last_year")
     }

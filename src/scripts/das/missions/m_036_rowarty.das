@@ -8,7 +8,7 @@ require mission_base
 //   ok, refused, late and defeat use. Its invasions do nothing, except Pharaoh's army (58 to 61): the raids are the
 //   t.raid rows, their id is the row number of the event.
 // - Points 1 to 8 are land points, 9 to 16 sea points.
-// - Henna request 6 comes as raid 8 attacks, or by the calendar when that raid never came.
+// - Troops request 6 comes as raid 8 attacks, or by the calendar when that raid never came.
 // - The briefing speaks of two mausoleums; the monuments of the original scenario are kept.
 [mission(id = 36)]
 struct Rowarty : MissionBase {
@@ -234,18 +234,18 @@ struct Rowarty : MissionBase {
         t.reputation(4, -1, tag = 4)
         t.invasion(5, EventInvader.enemy, 44, tag = 5, year = 7, month = Month.february, months = 6, point = 10,
             point_range = int2(9, 13), target = EventAttack.food, warships = 8)
-        t.request(6, Resource.henna, 42, tag = 6, delay = 8, months = 9, subtype = EventSubtype.distant_battle,
+        t.request(6, Resource.troops, 42, tag = 6, delay = 8, months = 9, subtype = EventSubtype.distant_battle,
             city = "Qadesh", ok = 7, refused = 18, late = 18, defeat = 18)
         t.city_status(7, EventSubtype.foreign_city_conquered, tag = 7, delay = 1, city = "Qadesh", ok = 9,
             ok_reason = EventReason.direct_result)
         t.invasion(8, EventInvader.enemy, 38, tag = 8, year = 2, month = Month.september, months = 5, point = 9,
             point_range = int2(9, 13), target = EventAttack.vaults, warships = 5, ok = 6)
-        t.request(9, Resource.oil, 656, tag = 9, delay = 12, months = 2, subtype = EventSubtype.festival,
+        t.request(9, Resource.deben, 656, tag = 9, delay = 12, months = 2, subtype = EventSubtype.festival,
             city = "Qadesh", ok = 10, refused = 20, late = 20)
         t.city_status(10, EventSubtype.new_trade_route, tag = 10, routes = int2(0, 2), ok = 21)
         t.invasion(11, EventInvader.enemy, 56, tag = 11, year = 45, month = Month.november, recurring = true,
             months = 6, point = 12, point_range = int2(9, 13), warships = 6)
-        t.request(12, Resource.henna, 93, tag = 12, year = 10, month = Month.december, months = 12,
+        t.request(12, Resource.troops, 93, tag = 12, year = 10, month = Month.december, months = 12,
             subtype = EventSubtype.distant_battle, city = "Kerma", ok = 13, refused = 16, late = 16, defeat = 16)
         t.city_status(13, EventSubtype.foreign_city_conquered, tag = 13, delay = 1, city = "Kerma", ok = 14)
         t.request(14, Resource.troops, 48, tag = 14, delay = 22, months = 12,
@@ -253,10 +253,10 @@ struct Rowarty : MissionBase {
             defeat = 16)
         t.city_status(15, EventSubtype.new_trade_route, tag = 15, delay = 1, city = "Kerma", ok = 25)
         t.reputation(16, -5, tag = 16, delay = 1, ok = 17)
-        t.request(17, Resource.henna, 84, tag = 17, delay = 21, months = 12, subtype = EventSubtype.distant_battle,
+        t.request(17, Resource.troops, 84, tag = 17, delay = 21, months = 12, subtype = EventSubtype.distant_battle,
             city = "Kerma", ok = 13, refused = 16, late = 16, defeat = 16)
         t.reputation(18, -2, tag = 18, delay = 1, ok = 19)
-        t.request(19, Resource.henna, 86, tag = 19, delay = 18, months = 3, subtype = EventSubtype.distant_battle,
+        t.request(19, Resource.troops, 86, tag = 19, delay = 18, months = 3, subtype = EventSubtype.distant_battle,
             city = "Qadesh", ok = 7, refused = 18, late = 18, defeat = 18)
     }
 
@@ -278,11 +278,11 @@ struct Rowarty : MissionBase {
             city = "Mycenae", ok = 30, refused = 31, late = 31)
         t.reputation(30, 4, tag = 30, delay = 1)
         t.reputation(31, -3, tag = 31, delay = 1)
-        t.request(32, Resource.oil, 19, tag = 32, year = 34, month = Month.august, months = 6, city = "Mycenae",
+        t.request(32, Resource.deben, 19, tag = 32, year = 34, month = Month.august, months = 6, city = "Mycenae",
             ok = 33, refused = 34, late = 35)
         t.city_status(33, EventSubtype.new_trade_route, tag = 33, delay = 2, city = "Mycenae", ok = 36)
         t.reputation(34, -2, tag = 34, delay = 1, ok = 35)
-        t.request(35, Resource.oil, 8, tag = 35, delay = 17, months = 6, city = "Mycenae", ok = 33, refused = 34,
+        t.request(35, Resource.deben, 8, tag = 35, delay = 17, months = 6, city = "Mycenae", ok = 33, refused = 34,
             late = 34)
         t.price(36, Resource.luxury_goods, -28, tag = 36, delay = 20)
         t.request(37, Resource.weapons, 6, tag = 37, year = 42, month = Month.may, recurring = true, months = 9,
@@ -311,7 +311,7 @@ struct Rowarty : MissionBase {
         t.city_status(48, EventSubtype.new_trade_route, tag = 48, delay = 4, city = "Byblos", ok = 45)
         t.city_status(49, EventSubtype.city_fell_to_enemy, tag = 49, delay = 1, city = "Byblos", ok = 50)
         t.reputation(50, -18, tag = 50, delay = 1, ok = 51)
-        t.request(51, Resource.henna, 51, tag = 51, delay = 33, months = 6, subtype = EventSubtype.distant_battle,
+        t.request(51, Resource.troops, 51, tag = 51, delay = 33, months = 6, subtype = EventSubtype.distant_battle,
             city = "Byblos", ok = 52, refused = 50, late = 50, defeat = 50)
         t.city_status(52, EventSubtype.foreign_city_conquered, tag = 52, delay = 1, city = "Byblos", ok = 53)
         t.request(53, Resource.troops, 56, tag = 53, delay = 57, months = 6,
@@ -323,7 +323,7 @@ struct Rowarty : MissionBase {
         t.reputation(55, 7, tag = 55, delay = 1, ok = 57)
         t.invasion(56, EventInvader.enemy, 72, tag = 56, delay = 9, months = 6, point = 10,
             point_range = int2(9, 16), warships = 12)
-        t.gift(57, Resource.oil, 8, tag = 57, delay = 1, city = "Kerma", routes = int2(1, 8))
+        t.gift(57, Resource.deben, 8, tag = 57, delay = 1, city = "Kerma", routes = int2(1, 8))
         t.invasion(58, EventInvader.egypt, 30, tag = 58, by_favour = true, months = 6, point = 1,
             point_range = int2(1, 2), ok = 59, ok_reason = EventReason.specific)
         t.invasion(59, EventInvader.egypt, 30, tag = 59, point = 3, point_range = int2(3, 4), ok = 60,

@@ -6,11 +6,10 @@ let LINEN_REQUEST = 2030
 
 // Mission 28 — Iken (Mirgissa), "Into Nubia". Rank 10 (Pharaoh).
 //
-// - A refused oil request brings an Egyptian raid; the copper request brings the series of Kushite raids 18, 19, 21,
+// - A refused money request brings an Egyptian raid; the copper request brings the series of Kushite raids 18, 19, 21,
 //   22, 23 whatever its outcome (on_request_cleared).
 // - Land points 1 to 8 go to the two points of the map in turn, 9 is the sea point.
 // - The original gives Byblos no goods; timber and luxury goods are filled in so that its route is playable.
-// - Route events name the city of the route: the city named in the original event is often wrong.
 // - Tags: 1000 + i chained events, 2000 + i calendar events, 7000 + i Egyptian army; i and the raid ids are event
 //   indices of the original scenario. The yearly linen request always has the tag 2030, without the year (run_event).
 [mission(id = 28)]
@@ -215,12 +214,12 @@ struct Iken : MissionBase {
         t.invasion(2, EventInvader.egypt, 40, tag = 7029, point = 8, target = EventAttack.food)
 
         t.chained_group("shared_leaves_wired")
-        t.chained.gift(1001, Resource.copper, 8)
+        t.chained.gift(1001, Resource.copper, 8, city = "Sawu")
         t.chained.price(1002, Resource.granite, 55)
         t.chained.reputation(1031, -3)
         t.chained.reputation(1032, -10)
-        t.chained.gift(1009, Resource.copper, 16)
-        t.chained.gift(1033, Resource.copper, 8, ok = 1004)
+        t.chained.gift(1009, Resource.copper, 16, city = "Sawu")
+        t.chained.gift(1033, Resource.copper, 8, city = "Sawu", ok = 1004)
         t.chained.city_status(1004, EventSubtype.new_trade_route, city = "Sawu", ok = 1035)
         t.chained.demand_rises(1035, Resource.copper, city = "Sawu")
         t.chained.city_status(1013, EventSubtype.new_trade_route, city = "Waset")
@@ -236,27 +235,26 @@ struct Iken : MissionBase {
 
         t.gate("linen_recurring", Resource.linen)
 
-        t.calendar.request(2000, Resource.gamemeat, 6, year = 0, month = Month.march, months = 12,
-            city = "Farafra Oasis", sender = EventSender.city, ok = 1001, refused = 1002, late = 1001,
-            done = "event0_gamemeat_done")
+        t.calendar.request(2000, Resource.gamemeat, 6, year = 0, month = Month.march, months = 12, city = "Sawu",
+            sender = EventSender.city, ok = 1001, refused = 1002, late = 1001, done = "event0_gamemeat_done")
         t.calendar.demand_falls(2034, Resource.copper, year = 0, month = Month.october, city = "Kebet",
             done = "event34_demand_done")
         t.calendar.request(2016, Resource.copper, 200, year = 1, month = Month.february, months = 1,
-            subtype = EventSubtype.city_generic_trouble, city = "Kharga Oasis", sender = EventSender.city,
-            ok = 1017, refused = 1020, late = 1017, done = "event16_copper_done")
-        t.calendar.request(2003, Resource.oil, 1168, year = 1, month = Month.september, months = 6,
-            subtype = EventSubtype.construction_project, city = "Farafra Oasis", sender = EventSender.city,
-            ok = 1001, late = 1001, done = "event3_oil_done")
-        t.calendar.request(2008, Resource.barley, 7, year = 2, month = Month.april, months = 12, city = "Kerma",
+            subtype = EventSubtype.city_generic_trouble, city = "Kerma", sender = EventSender.city, ok = 1017,
+            refused = 1020, late = 1017, done = "event16_copper_done")
+        t.calendar.request(2003, Resource.deben, 1168, year = 1, month = Month.september, months = 6,
+            subtype = EventSubtype.construction_project, city = "Sawu", sender = EventSender.city, ok = 1001,
+            late = 1001, done = "event3_oil_done")
+        t.calendar.request(2008, Resource.barley, 7, year = 2, month = Month.april, months = 12, city = "Sawu",
             sender = EventSender.city, ok = 1009, refused = 1032, late = 1031, done = "event8_barley_done")
         t.calendar.request(LINEN_REQUEST, Resource.linen, 10, year = 2, month = Month.september, every_year = true,
             months = 9, city = "Kebet", sender = EventSender.city, ok = 1033, refused = 1032, late = 1031,
             gate = "linen_recurring")
         t.calendar.city_status(2026, EventSubtype.new_trade_route, year = 3, month = Month.january, city = "Byblos",
             done = "event26_newtrade_done")
-        t.calendar.request(2012, Resource.weapons, 15, year = 7, month = Month.august, months = 14,
-            city = "Farafra Oasis", sender = EventSender.city, ok = 1013, refused = 1014,
-            refused_reason = EventReason.direct_result, late = 1015, done = "event12_weapons_done")
+        t.calendar.request(2012, Resource.weapons, 15, year = 7, month = Month.august, months = 14, city = "Waset",
+            sender = EventSender.city, ok = 1013, refused = 1014, refused_reason = EventReason.direct_result,
+            late = 1015, done = "event12_weapons_done")
 
         t.raid(6, EventInvader.beduins, 12, year = 2, month = Month.september, months = 6, point = 3)
         t.raid(7, EventInvader.enemy, 12, year = 10, month = Month.august, months = 4, point = 9, warships = 2)

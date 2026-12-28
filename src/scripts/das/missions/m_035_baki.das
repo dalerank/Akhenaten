@@ -4,7 +4,7 @@ require mission_base
 
 // Mission 35 — Baki (Kuban), "The Glory of Egypt". Rank 10 (Pharaoh).
 //
-// - Kerma has no route, so the event that opens it only shows a message.
+// - Tyre has no goods, so the events that open its route only show a message.
 // - Gems for Heh (2011): sent or late costs kingdom rating, refused raises it, as in the original.
 // - The "city saved" message (1018) starts the first gems request again in the original; that loop is cut.
 // - No army is sent except Pharaoh's; the Kushites are only the scenario enemy.
@@ -185,49 +185,48 @@ struct Baki : MissionBase {
         t.chained.reputation(1026, -10)
 
         t.chained_group("henna_iken_leaves_wired")
-        t.chained.request(1005, Resource.henna, 16, months = 12, subtype = EventSubtype.distant_battle,
-            city = "Iken", sender = EventSender.city, ok = 1006, refused = 1003, late = 1007)
-        t.chained.city_status(1006, EventSubtype.foreign_city_conquered, city = "Iken", ok = 1008)
-        t.chained.request(1007, Resource.henna, 32, months = 2, subtype = EventSubtype.distant_battle,
-            city = "Iken", sender = EventSender.city, ok = 1006, refused = 1003, late = 1006)
-        t.chained.city_status(1008, EventSubtype.new_trade_route, city = "Kerma")
+        t.chained.request(1005, Resource.troops, 16, months = 12, subtype = EventSubtype.distant_battle,
+            city = "Gaza", sender = EventSender.city, ok = 1006, refused = 1003, late = 1007)
+        t.chained.city_status(1006, EventSubtype.foreign_city_conquered, city = "Gaza", ok = 1008)
+        t.chained.request(1007, Resource.troops, 32, months = 2, subtype = EventSubtype.distant_battle,
+            city = "Rowarty", sender = EventSender.city, ok = 1006, refused = 1003, late = 1006)
+        t.chained.city_status(1008, EventSubtype.new_trade_route, city = "Tyre")
 
         t.chained_group("heh_gems_leaves_wired")
         t.chained.reputation(1012, 10, ok = 1013)
-        t.chained.request(1013, Resource.henna, 24, months = 9, subtype = EventSubtype.distant_battle,
+        t.chained.request(1013, Resource.troops, 24, months = 9, subtype = EventSubtype.distant_battle,
             city = "Gaza", sender = EventSender.city, ok = 1014, refused = 1017, late = 1018, defeat = 1017)
-        t.chained.message(1014, EventSubtype.msg_battle_won, city = "Kerma", ok = 1015)
-        t.chained.city_status(1015, EventSubtype.foreign_city_conquered, city = "Itjtawy", ok = 1016)
-        t.chained.city_status(1016, EventSubtype.new_trade_route, city = "Itjtawy", ok = 1020)
-        t.chained.message(1017, EventSubtype.msg_distant_battle_lost, city = "Heh", ok = 1003)
-        t.chained.message(1018, EventSubtype.msg_city_saved, city = "Iken")
+        t.chained.message(1014, EventSubtype.msg_battle_won, city = "Gaza", ok = 1015)
+        t.chained.city_status(1015, EventSubtype.foreign_city_conquered, city = "Tyre", ok = 1016)
+        t.chained.city_status(1016, EventSubtype.new_trade_route, city = "Tyre", ok = 1020)
+        t.chained.message(1017, EventSubtype.msg_distant_battle_lost, city = "Gaza", ok = 1003)
+        t.chained.message(1018, EventSubtype.msg_city_saved, city = "Gaza")
         t.chained.reputation(1020, 12)
 
         t.gate("sandstone_recurring", Resource.sandstone)
         t.gate("gems_recurring", Resource.gems)
 
-        t.calendar.request(2000, Resource.gems, 12, year = 1, month = Month.may, months = 12, city = "Kerma",
+        t.calendar.request(2000, Resource.gems, 12, year = 1, month = Month.may, months = 12, city = "Rowarty",
             sender = EventSender.city, ok = 1001, refused = 1003, late = 1002, done = "event0_gems_done")
-        t.calendar.request(2004, Resource.henna, 16, year = 2, month = Month.february, months = 12,
+        t.calendar.request(2004, Resource.troops, 16, year = 2, month = Month.february, months = 12,
             subtype = EventSubtype.distant_battle, city = "Gaza", sender = EventSender.city, ok = 1005,
             refused = 1003, late = 1005, done = "event4_henna_done")
         t.calendar.request(2009, Resource.luxury_goods, 10, year = 4, month = Month.january, months = 9,
-            city = "Gaza", sender = EventSender.city, ok = 1001, refused = 1003, late = 1002,
+            city = "Waset", sender = EventSender.city, ok = 1001, refused = 1003, late = 1002,
             done = "event9_luxury_done")
         t.calendar.request(2010, Resource.gamemeat, 24, year = 4, month = Month.june, months = 6,
-            subtype = EventSubtype.famine, city = "Itjtawy", sender = EventSender.city, ok = 1001, refused = 1003,
-            late = 1003, done = "event10_gamemeat_done")
+            subtype = EventSubtype.famine, city = "Menat Khufu", sender = EventSender.city, ok = 1001,
+            refused = 1003, late = 1003, done = "event10_gamemeat_done")
         t.calendar.request(2011, Resource.gems, 64, year = 5, month = Month.december, months = 5,
-            subtype = EventSubtype.city_generic_trouble, city = "Heh", sender = EventSender.city, ok = 1003,
+            subtype = EventSubtype.city_generic_trouble, city = "Tyre", sender = EventSender.city, ok = 1003,
             refused = 1012, late = 1003, done = "event11_gems_done")
-        t.calendar.request(2019, Resource.copper, 31, year = 7, month = Month.february, months = 12,
-            city = "Itjtawy", sender = EventSender.city, ok = 1001, refused = 1003, late = 1002,
-            done = "event19_copper_done")
+        t.calendar.request(2019, Resource.copper, 31, year = 7, month = Month.february, months = 12, city = "Abu",
+            sender = EventSender.city, ok = 1001, refused = 1003, late = 1002, done = "event19_copper_done")
         t.calendar.request(5100, Resource.sandstone, 24, year = 9, month = Month.july, every_year = true,
-            months = 12, city = "Itjtawy", sender = EventSender.city, ok = 1001, refused = 1003, late = 1002,
+            months = 12, city = "Rowarty", sender = EventSender.city, ok = 1001, refused = 1003, late = 1002,
             gate = "sandstone_recurring", done = "event21_sandstone_last_year")
         t.calendar.request(5200, Resource.gems, 20, year = 10, month = Month.january, every_year = true,
-            months = 10, city = "Heh", sender = EventSender.city, ok = 1024, refused = 1026, late = 1025,
+            months = 10, city = "Abu", sender = EventSender.city, ok = 1024, refused = 1026, late = 1025,
             gate = "gems_recurring", done = "event22_gems_last_year")
     }
 }

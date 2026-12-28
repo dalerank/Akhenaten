@@ -200,7 +200,7 @@
       </div>
       <div class="tutorial-step">
         <span class="step-tag">Year 6 · month 1</span>
-        <span>Pharaoh requests <strong>2 000 oil</strong> / 6 months — an unusually large amount, taken straight from the pak data.</span>
+        <span>Pharaoh requests <strong>2 000 deben</strong> / 6 months from the treasury.</span>
       </div>
       <div class="tutorial-step">
         <span class="step-tag">Nubian raids — years 6 to 20</span>
@@ -232,7 +232,7 @@
         <li>Fulfilling the year-4 troops request starts a self-renewing 400-troop tribute loop — keep succeeding and it keeps paying kingdom rating; fail it and Dahshur's status, kingdom rating, and copper/gem prices crash together.</li>
         <li>Keep a limestone buffer at all times; the ladder recurs at years 1, 3, 4, 7, 9, and 11, each fulfilled request worth +6 kingdom rating toward the goal of 75.</li>
         <li>Temples of Seth (god of the desert and war) matter here — Osiris and Ra have no presence at Buhen at all, so don't budget for their festivals.</li>
-        <li>The year-6 oil request (2 000!) and the granite demand spikes at years 5 and 10 can catch an unprepared Storage Yard off guard — keep spare capacity.</li>
+        <li>The year-6 request for 2 000 deben and the granite demand spikes at years 5 and 10 can catch an unprepared Storage Yard off guard — keep spare capacity.</li>
       </ul>
 
       <h2 id="buildings">Available buildings</h2>
@@ -306,19 +306,19 @@
               </li>
               <li>
                 <span class="ev-name">Once calendar roots</span>
-                <span class="ev-line">lines 195–228</span>
-                <span class="ev-desc">Limestone ladder y1m6 / y3m2 / y4m10 / y7m2 / y9m11 / y11m7; troops y4m7; granite demand y5m1 / y10m0; oil y6m1; beer festival y7m4 (granite gift chain).</span>
+                <span class="ev-line">lines 196–229</span>
+                <span class="ev-desc">Limestone ladder y1m6 / y3m2 / y4m10 / y7m2 / y9m11 / y11m7; troops y4m7; granite demand y5m1 / y10m0; 2 000 deben y6m1; beer festival y7m4 (granite gift chain).</span>
                 <span class="ev-fn">t.calendar</span>
               </li>
               <li>
                 <span class="ev-name">Recurring calendar roots</span>
-                <span class="ev-line">lines 198 / 244 / 263</span>
+                <span class="ev-line">lines 199 / 245 / 263</span>
                 <span class="ev-desc">Beer y2m9+, idle-gated so a fresh request never stacks on an unresolved one; clay pit floods every year from y1m0, hitting up to 8 working pits per year.</span>
                 <span class="ev-fn">t.calendar / on_due</span>
               </li>
               <li>
                 <span class="ev-name">Nubian raids; Pharaoh favour</span>
-                <span class="ev-line">lines 231–244 / 154</span>
+                <span class="ev-line">lines 232–245 / 154</span>
                 <span class="ev-desc">Eight one-shot Nubian invasions (size 8→36, years 6–20, attack targets vary); the pak's three-wave <code>BY_FAVOUR</code> chain (22 → 21 → 28) is in <code>t.scenario_events</code> and sent by the engine at Kingdom rating 0.</span>
                 <span class="ev-fn">t.raids / t.scenario_events</span>
               </li>

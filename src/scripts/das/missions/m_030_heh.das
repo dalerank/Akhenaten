@@ -230,29 +230,29 @@ struct Heh : MissionBase {
 
         t.chained_group("misc_leaves_wired")
         t.chained.reputation(1011, -9)
-        t.chained.gift(1012, Resource.chickpeas, 32)
+        t.chained.gift(1012, Resource.chickpeas, 32, city = "Menat Khufu")
 
         t.chained_group("troops_i1_leaves_wired")
         t.chained.reputation(1003, 2)
         t.chained.city_status(1002, EventSubtype.new_trade_route, city = "Men-nefer")
         t.chained.reputation(1004, -2, ok = 1001)
         t.chained.request(1001, Resource.troops, 16, months = 9, subtype = EventSubtype.city_asks_for_troops,
-            sender = EventSender.city, ok = 1003, refused = 1004, late = 1004, defeat = 1004)
+            city = "Men-nefer", sender = EventSender.city, ok = 1003, refused = 1004, late = 1004, defeat = 1004)
 
         t.chained_group("troops_i6_leaves_wired")
         t.chained.reputation(1007, 4)
         t.chained.city_status(1009, EventSubtype.new_trade_route, city = "Itjtawy")
         t.chained.reputation(1008, -4, ok = 1006)
         t.chained.request(1006, Resource.troops, 24, months = 9, subtype = EventSubtype.city_asks_for_troops,
-            sender = EventSender.city, ok = 1007, refused = 1008, late = 1008, defeat = 1008)
+            city = "Itjtawy", sender = EventSender.city, ok = 1007, refused = 1008, late = 1008, defeat = 1008)
 
         t.chained_group("henna_leaves_wired")
         t.chained.city_status(1016, EventSubtype.foreign_city_conquered, city = "Baki")
         t.chained.city_status(1017, EventSubtype.new_trade_route, city = "Baki")
         t.chained.city_status(1019, EventSubtype.new_trade_route, city = "Sawu")
         t.chained.reputation(1015, -5, ok = 1013)
-        t.chained.request(1013, Resource.henna, 40, months = 12, subtype = EventSubtype.distant_battle,
-            sender = EventSender.city, ok = 1016, refused = 1015, late = 1015, defeat = 1015)
+        t.chained.request(1013, Resource.troops, 40, months = 12, subtype = EventSubtype.distant_battle,
+            city = "Baki", sender = EventSender.city, ok = 1016, refused = 1015, late = 1015, defeat = 1015)
 
         t.chained_group("chickpeas_leaves_wired")
         t.chained.reputation(1033, 10)
@@ -263,17 +263,17 @@ struct Heh : MissionBase {
         t.calendar.price(2005, Resource.timber, -10, year = 2, month = Month.january, ok = 1006, queued = true,
             done = "event5_price_done")
         t.calendar.request(2010, Resource.troops, 27, year = 3, month = Month.may, months = 9,
-            subtype = EventSubtype.city_asks_for_troops, sender = EventSender.city, ok = 1012, refused = 1011,
-            late = 1011, defeat = 1011, queued = true, done = "event10_troops_done")
+            subtype = EventSubtype.city_asks_for_troops, city = "Menat Khufu", sender = EventSender.city, ok = 1012,
+            refused = 1011, late = 1011, defeat = 1011, queued = true, done = "event10_troops_done")
         t.calendar.price(2014, Resource.timber, 10, year = 5, month = Month.november, ok = 1013, queued = true,
             done = "event14_price_done")
-        t.calendar.demand_rises(2037, Resource.timber, year = 5, month = Month.january, queued = true,
-            done = "event37_demand_done")
-        t.calendar.gift(2026, Resource.sandstone, 32, year = 12, month = Month.october, queued = true,
-            done = "event26_sandstone_gift_done")
+        t.calendar.demand_rises(2037, Resource.timber, year = 5, month = Month.january, city = "Byblos",
+            queued = true, done = "event37_demand_done")
+        t.calendar.gift(2026, Resource.sandstone, 32, year = 12, month = Month.october, city = "Baki",
+            queued = true, done = "event26_sandstone_gift_done")
         t.calendar.request(2032, Resource.chickpeas, 13, year = 10, month = Month.july, months = 12,
-            subtype = EventSubtype.famine, sender = EventSender.city, ok = 1033, refused = 1034, late = 1034,
-            queued = true, done = "event32_chickpeas_done")
+            subtype = EventSubtype.famine, city = "Itjtawy", sender = EventSender.city, ok = 1033, refused = 1034,
+            late = 1034, queued = true, done = "event32_chickpeas_done")
 
         t.raid(18, EventInvader.enemy, 16, year = 6, month = Month.december, months = 6, point = 10, warships = 2)
         t.raid(20, EventInvader.enemy, 38, year = 8, month = Month.may, months = 9, point = 9, warships = 6)

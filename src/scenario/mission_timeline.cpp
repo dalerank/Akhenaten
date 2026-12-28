@@ -117,7 +117,7 @@ void mission_event_t::mark_done(int year_since_start) const {
 }
 
 bool mission_event_t::gate_open(int now) const {
-    return gate.empty() || mission_gate_t{gate, resource}.is_open(now);
+    return gate.empty() || mission_gate_t{gate, resource, subtype}.is_open(now);
 }
 
 bool mission_event_t::is_due(int year_since_start, int month_now) const {
@@ -146,7 +146,10 @@ void mission_gate_t::register_vars(const xstring& name, settings_vars_t& vars) {
 bool mission_gate_t::request_active() const {
     for (int i = 0; i < scenario().events.events_count(); ++i) {
         const event_ph_t* e = scenario().events.at(i);
-        if (e && e->type == EVENT_TYPE_REQUEST && e->is_active && e->item.value == resource) {
+        if (!e || e->type != EVENT_TYPE_REQUEST || !e->is_active || e->item.value != resource) {
+            continue;
+        }
+        if (resource != RESOURCE_TROOPS || e->subtype == subtype) {
             return true;
         }
     }

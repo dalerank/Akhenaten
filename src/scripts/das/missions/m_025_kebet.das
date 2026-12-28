@@ -4,12 +4,10 @@ require mission_base
 
 // Mission 25 — Kebet (Coptos), "Reunification". Rank 9 (Vizier).
 //
-// - The refused henna request (or its smaller repeat, not delivered in time) brings Egyptian raids
+// - The refused troops request (or its smaller repeat, unless its battle is won) brings Egyptian raids
 //   (on_request_cleared). No Nubian army is sent.
 // - The only land point takes every land raid. Raid 28 has ships but no soldiers.
 // - The original gives Men-nefer and Khmun no goods; standard goods are filled in so that their routes are playable.
-// - Demand and route events of the original address a city by its route number, the city named there is often wrong:
-//   the rows name the city of the route.
 // - Tags: 1000 + i chained events and requests, 2000 + i calendar events, 7000 + i Pharaoh's army; i and the raid ids
 //   are event indices of the original scenario.
 [mission(id = 25)]
@@ -199,17 +197,17 @@ struct Kebet : MissionBase {
         t.chained.reputation(1011, -18)
         t.chained.demand_rises(1013, Resource.figs, city = "Waset")
         t.chained.reputation(1014, -5)
-        t.chained.request(1009, Resource.fish, 11, months = 6, subtype = EventSubtype.famine, city = "Henen-nesw",
+        t.chained.request(1009, Resource.fish, 11, months = 6, subtype = EventSubtype.famine, city = "Kharga Oasis",
             sender = EventSender.city, ok = 1008, refused = 1011, late = 1010)
-        t.chained.request(1010, Resource.figs, 12, months = 6, subtype = EventSubtype.famine, city = "Dunqul Oasis",
+        t.chained.request(1010, Resource.figs, 12, months = 6, subtype = EventSubtype.famine, city = "Kharga Oasis",
             sender = EventSender.city, ok = 1008, refused = 1011, late = 1011)
 
         t.chained_group("henna_leaves_wired")
-        t.chained.message(1018, EventSubtype.msg_battle_won, city = "Henen-nesw", ok = 1016)
+        t.chained.message(1018, EventSubtype.msg_battle_won, city = "Khmun", ok = 1016)
         t.chained.city_status(1016, EventSubtype.foreign_city_conquered, city = "Khmun", ok = 1021)
         t.chained.city_status(1021, EventSubtype.new_trade_route, city = "Khmun")
-        t.chained.request(1017, Resource.henna, 25, months = 6, subtype = EventSubtype.distant_battle,
-            city = "Henen-nesw", sender = EventSender.pharaoh, ok = 1018)
+        t.chained.request(1017, Resource.troops, 25, months = 6, subtype = EventSubtype.distant_battle,
+            city = "Khmun", sender = EventSender.pharaoh, ok = 1018)
 
         t.chained_group("fish_i22_leaves_wired")
         t.chained.city_status(1023, EventSubtype.new_trade_route, city = "Men-nefer")
@@ -221,16 +219,15 @@ struct Kebet : MissionBase {
         t.calendar.demand_rises(2006, Resource.figs, year = 7, month = Month.december, city = "Waset",
             done = "event6_demand_done")
         t.calendar.request(2022, Resource.fish, 13, year = 9, month = Month.january, months = 9,
-            subtype = EventSubtype.famine, city = "Dunqul Oasis", sender = EventSender.city, ok = 1023,
-            refused = 1011, late = 1014, done = "event22_fish_done")
+            subtype = EventSubtype.famine, city = "Men-nefer", sender = EventSender.city, ok = 1023, refused = 1011,
+            late = 1014, done = "event22_fish_done")
         t.calendar.request(2007, Resource.figs, 28, year = 9, month = Month.december, months = 9,
-            subtype = EventSubtype.famine, city = "Kerma", sender = EventSender.city, ok = 1008, refused = 1011,
-            late = 1009, done = "event7_figs_done")
-        t.calendar.request(2012, Resource.weapons, 21, year = 10, month = Month.march, months = 9,
-            city = "Dunqul Oasis", sender = EventSender.pharaoh, ok = 1013, refused = 1011, late = 1014,
-            done = "event12_weapons_done")
-        t.calendar.request(2015, Resource.henna, 56, year = 11, month = Month.march, months = 12,
-            subtype = EventSubtype.distant_battle, city = "Kerma", sender = EventSender.pharaoh, ok = 1018,
+            subtype = EventSubtype.famine, city = "Kharga Oasis", sender = EventSender.city, ok = 1008,
+            refused = 1011, late = 1009, done = "event7_figs_done")
+        t.calendar.request(2012, Resource.weapons, 21, year = 10, month = Month.march, months = 9, city = "Waset",
+            sender = EventSender.pharaoh, ok = 1013, refused = 1011, late = 1014, done = "event12_weapons_done")
+        t.calendar.request(2015, Resource.troops, 56, year = 11, month = Month.march, months = 12,
+            subtype = EventSubtype.distant_battle, city = "Khmun", sender = EventSender.pharaoh, ok = 1018,
             late = 1017, defeat = 1017, done = "event15_henna_done")
         t.calendar.event(2035, EventType.perfect_flood, year = 13, month = Month.april, ok = 1031,
             done = "event35_flood_done")

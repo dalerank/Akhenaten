@@ -179,7 +179,7 @@
       <h2 id="events">Scripted events</h2>
       <p>Full empire redefine + schedule verified against original campaign scenario 15 (2026-07-26). Empire id <strong>14</strong>. Scenario enemy <strong>Libyan</strong> (<code>ENEMY_5_LIBIAN</code>). Favour Pharaoh army size <strong>75</strong> (no chain), <code>BY_FAVOUR</code> event in <code>t.scenario_events</code> (pak i=31). At Kingdom rating 0 the engine sends the <code>BY_FAVOUR</code> invasion from <code>t.scenario_events</code> (OG <code>city/kingdom.c</code>): warnings over its <code>months</code>, then the attack. It is called off if the rating reaches 15 before the attack, and can come again 12 months later. Invasion points omitted (none on map).</p>
       <div class="tutorial-step"><span class="step-tag">Year 1+</span><span>Annual <strong>clay pit floods</strong> (pak i=0/1 amount=8 → 8% of clay pits ×2 waves).</span></div>
-      <div class="tutorial-step"><span class="step-tag">Year 2 · month 1+</span><span>Biennial <strong>henna ×12</strong> / 24 months (ok KR+25; refuse −40; late −20).</span></div>
+      <div class="tutorial-step"><span class="step-tag">Year 24 · month 2</span><span>Pharaoh asks for <strong>troops ×8</strong> for a distant battle / 24 months (won KR+25; refuse −40; late −20).</span></div>
       <div class="tutorial-step"><span class="step-tag">Year 3 · month 11</span><span><strong>Libyan</strong> size 5 once → then a continuous size-6 chain alternating attack targets (pak i=7→8↔9).</span></div>
       <div class="tutorial-step"><span class="step-tag">Year 4+</span><span>Recurring Pharaoh <strong>grain ×8</strong> / 18 months → ok: KR+5 + stone gift ×48; refuse KR−10; late stone gift ×24.</span></div>
       <div class="tutorial-step"><span class="step-tag">Year 6 · month 8+</span><span>Recurring <strong>Beduin</strong> raids size 10.</span></div>
@@ -263,8 +263,8 @@
             <ul class="event-list">
               <li><span class="ev-name">event_mission_start</span><span class="ev-desc">Start message; empire map 14; enemy Libyan; <code>mission_base.das</code> creates the grain / gift / limestone chains up front.</span><span class="ev-fn">timeline</span></li>
               <li><span class="ev-name">Clay pit floods</span><span class="ev-desc">i=0/1 annual y1m0+; each wave floods ceil(N×8/100) clay pits (amount as %).</span><span class="ev-fn">t.calendar 4000 / flood_clay_pits</span></li>
-              <li><span class="ev-name">Henna</span><span class="ev-desc">i=11 biennial y2m1+ henna×12/24mo; KR +25 / −40 / −20; refuse/late→Libyan×12.</span><span class="ev-fn">t.calendar 4100 / ask_for_henna</span></li>
-              <li><span class="ev-name">Request cleared</span><span class="ev-desc">henna refuse/late→Libyan×12 (<code>event_request_cleared</code>; pak i=30).</span><span class="ev-fn">on_request_cleared</span></li>
+              <li><span class="ev-name">Troops</span><span class="ev-desc">i=11 y24m2 troops×8/24mo; KR +25 / −40 / −20, a lost battle only brings its message; refuse/late→Libyan×12.</span><span class="ev-fn">t.calendar 2011</span></li>
+              <li><span class="ev-name">Request cleared</span><span class="ev-desc">troops refuse/late→Libyan×12 (<code>event_request_cleared</code>; pak i=30).</span><span class="ev-fn">on_request_cleared</span></li>
               <li><span class="ev-name">Grain / gift / limestone</span><span class="ev-desc">i=2 grain×8 y4+; i=3 stone gift y13m3+ → limestone×24; i=5 grain×18 y17m4+.</span><span class="ev-fn">t.calendar 3200 / 3300 / 3500</span></li>
               <li><span class="ev-name">Libyan + Beduin + favour</span><span class="ev-desc">i=7 size5→size6 chain; i=6 beduin×10 y6m8+; i=10 size11 y20m7; favour 75 (<code>t.scenario_events</code>, engine).</span><span class="ev-fn">t.raids i6–i10 / t.scenario_events</span></li>
             </ul>
@@ -294,7 +294,7 @@
                 Stepped S/M still on the build list as extras.
                 </li>
               <li><strong>Clay floods i=0/1</strong> — pak year=24 reinterpreted as annual y1m0+; amount=8 = 8% of clay pits per wave (×2 waves).</li>
-              <li><strong>Henna i=11</strong> — pak year=24 amount=8 once → biennial y2m1+ amount=<strong>12</strong>; MESSAGE i=12/15 skipped. Invasion i=30 → Libyan×12 armed by <code>on_request_cleared</code> (B12; smoke <code>tests/091_north_dahshur_henna_raid.js</code>).</li>
+              <li><strong>Troops i=11</strong> — year 24, amount 8, once, as in the original, with the messages i=12/15. Invasion i=30 → Libyan×12 armed by <code>on_request_cleared</code> (B12; smoke <code>tests/091_north_dahshur_henna_raid.js</code>).</li>
               <li><strong>Routes 7/8</strong> orphan polylines skipped; map_obj idx=10 empty stub skipped.</li>
               <li><strong>Invasion points</strong> omitted (pak 0/0) — raids use map exit fallback.</li>
               <li><strong>Libyan size-6 chain</strong> after i=7 is infinite in pak (8↔9): raids i8 and i9 name each other in <code>next</code>.</li>

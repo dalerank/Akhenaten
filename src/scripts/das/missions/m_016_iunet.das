@@ -183,32 +183,33 @@ struct Iunet : MissionBase {
         t.chained.reputation(1002, -10)
 
         t.chained_group("fish_leaves_wired")
-        t.chained.city_status(1001, EventSubtype.new_trade_route, city = "Men-nefer")
+        t.chained.city_status(1001, EventSubtype.new_trade_route, city = "Abu")
 
         t.chained_group("meat_leaves_wired")
         t.chained.reputation(1005, 10, ok = 1006)
-        t.chained.city_status(1006, EventSubtype.new_trade_route, city = "Abu")
+        t.chained.city_status(1006, EventSubtype.new_trade_route, city = "Men-nefer")
         t.chained.reputation(1007, -5)
 
         t.chained_group("pottery_leaves_wired")
         t.chained.reputation(1011, 10)
 
         t.chained_group("limestone_leaves_wired")
-        t.chained.gift(1015, Resource.meat, 15)
+        t.chained.gift(1015, Resource.meat, 15, city = "Men-nefer")
         t.chained.reputation(1018, -40)
 
         t.calendar.request(2000, Resource.fish, 4, year = 1, month = Month.january, or_later = true, months = 12,
-            subtype = EventSubtype.festival, sender = EventSender.pharaoh, ok = 1001,
+            subtype = EventSubtype.festival, city = "Men-nefer", sender = EventSender.pharaoh, ok = 1001,
             ok_reason = EventReason.incidentally, refused = 1002, refused_reason = EventReason.incidentally,
             late = 1002, late_reason = EventReason.incidentally, done = "event0_fish_done")
         t.calendar.request(2004, Resource.meat, 2, year = 3, month = Month.march, or_later = true, months = 12,
             sender = EventSender.city, ok = 1005, refused = 1002, late = 1007, done = "event4_meat_done")
         t.calendar.due(2009, year = 4, month = Month.february, or_later = true, done = "event9_clay_done")
         t.calendar.request(2010, Resource.pottery, 15, year = 5, month = Month.march, or_later = true, months = 12,
-            sender = EventSender.city, ok = 1011, refused = 1002, late = 1007, done = "event10_pottery_done")
+            city = "Selima Oasis", sender = EventSender.city, ok = 1011, refused = 1002, late = 1007,
+            done = "event10_pottery_done")
         t.calendar.request(2014, Resource.limestone, 15, year = 10, month = Month.june, or_later = true,
-            months = 12, subtype = EventSubtype.construction_project, sender = EventSender.pharaoh, ok = 1015,
-            refused = 1018, late = 1002, done = "event14_limestone_done")
+            months = 12, subtype = EventSubtype.construction_project, city = "Men-nefer",
+            sender = EventSender.pharaoh, ok = 1015, refused = 1018, late = 1002, done = "event14_limestone_done")
 
         t.raid(3, EventInvader.enemy, 0, year = 2, month = Month.august, months = 9, point = 9, warships = 1)
         t.raid(8, EventInvader.enemy, 10, year = 4, month = Month.january, months = 9, point = 9, warships = 2)

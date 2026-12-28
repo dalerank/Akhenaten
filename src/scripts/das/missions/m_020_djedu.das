@@ -4,9 +4,7 @@ require mission_base
 
 // Mission 20 — Djedu (Abusir), "The Temple of the Sun". Rank 7 (Nomarch).
 //
-// - The original's Dunqul route event names Djedu itself; it is pointed at Dunqul Oasis.
-// - Dahshur and Byblos have no goods in the original, so opening their routes adds no trade. Byblos has no route in the
-//   original either and gets a stub one, so the event has something to open.
+// - Iunet, Saqqara, Dahshur and Abedju have no goods in the original, so opening their routes adds no trade.
 // - The scenario enemy is Libyan, but no Libyan army is sent.
 // - Tags: 1000 + i chained events and requests, 2000 + i calendar events, 3000 + i * 100 + year yearly events,
 //   7000 + i Pharaoh's army; i is the event index of the original scenario.
@@ -173,53 +171,53 @@ struct Djedu : MissionBase {
         t.chained.reputation(1001, 8, ok = 1005)
         t.chained.reputation(1002, -6)
         t.chained.reputation(1003, 2)
-        t.chained.demand_rises(1006, Resource.sandstone)
-        t.chained.city_status(1007, EventSubtype.lost_trade_route, city = "Dahshur", ok = 1008)
+        t.chained.demand_rises(1006, Resource.sandstone, city = "Dunqul Oasis")
+        t.chained.city_status(1007, EventSubtype.lost_trade_route, city = "Dunqul Oasis", ok = 1008)
         t.chained.reputation(1010, -6, ok = 1008)
         t.chained.city_status(1009, EventSubtype.new_trade_route, city = "Dunqul Oasis", ok = 1011)
-        t.chained.request(1008, Resource.gamemeat, 13, months = 6, sender = EventSender.city, ok = 1009,
-            refused = 1010, late = 1010)
-        t.chained.request(1011, Resource.gamemeat, 8, months = 3, sender = EventSender.city, ok = 1006,
-            refused = 1007, late = 1007)
-        t.chained.request(1005, Resource.gamemeat, 5, months = 6, sender = EventSender.city, ok = 1006,
-            refused = 1007, late = 1008)
+        t.chained.request(1008, Resource.gamemeat, 13, months = 6, city = "Dunqul Oasis", sender = EventSender.city,
+            ok = 1009, refused = 1010, late = 1010)
+        t.chained.request(1011, Resource.gamemeat, 8, months = 3, city = "Dunqul Oasis", sender = EventSender.city,
+            ok = 1006, refused = 1007, late = 1007)
+        t.chained.request(1005, Resource.gamemeat, 5, months = 6, city = "Dunqul Oasis", sender = EventSender.city,
+            ok = 1006, refused = 1007, late = 1008)
 
         t.chained_group("fish12_leaves_wired")
-        t.chained.city_status(1013, EventSubtype.new_trade_route, city = "Byblos", ok = 1014)
-        t.chained.demand_rises(1014, Resource.meat, ok = 1015)
+        t.chained.city_status(1013, EventSubtype.new_trade_route, city = "Iunet", ok = 1014)
+        t.chained.demand_rises(1014, Resource.meat, city = "On", ok = 1015)
         t.chained.price(1015, Resource.meat, 10)
         t.chained.reputation(1017, -8, ok = 1016)
-        t.chained.request(1016, Resource.gamemeat, 5, months = 6, sender = EventSender.city, ok = 1013,
-            refused = 1017, late = 1017)
+        t.chained.request(1016, Resource.gamemeat, 5, months = 6, city = "Iunet", sender = EventSender.city,
+            ok = 1013, refused = 1017, late = 1017)
 
         t.chained_group("fish21_leaves_wired")
         t.chained.city_status(1022, EventSubtype.new_trade_route, city = "Dahshur", ok = 1023)
-        t.chained.demand_rises(1023, Resource.beer, ok = 1024)
+        t.chained.demand_rises(1023, Resource.beer, city = "On", ok = 1024)
         t.chained.price(1024, Resource.beer, 11, ok = 1025)
         t.chained.price(1025, Resource.barley, 4)
         t.chained.reputation(1027, -6, ok = 1026)
-        t.chained.request(1026, Resource.timber, 12, months = 8, sender = EventSender.city, ok = 1022,
-            refused = 1027, late = 1027)
+        t.chained.request(1026, Resource.timber, 12, months = 8, city = "Dahshur", sender = EventSender.city,
+            ok = 1022, refused = 1027, late = 1027)
 
         t.chained_group("timber28_leaves_wired")
-        t.chained.city_status(1029, EventSubtype.new_trade_route, city = "Dahshur", ok = 1030)
-        t.chained.demand_rises(1030, Resource.timber, ok = 1031)
+        t.chained.city_status(1029, EventSubtype.new_trade_route, city = "Abedju", ok = 1030)
+        t.chained.demand_rises(1030, Resource.timber, city = "On", ok = 1031)
         t.chained.price(1031, Resource.timber, 8)
         t.chained.reputation(1033, -2, ok = 1032)
-        t.chained.request(1032, Resource.linen, 10, months = 6, sender = EventSender.city, ok = 1029,
-            refused = 1033, late = 1033)
+        t.chained.request(1032, Resource.linen, 10, months = 6, city = "Abedju", sender = EventSender.city,
+            ok = 1029, refused = 1033, late = 1033)
 
         t.chained_group("fish34_leaves_wired")
-        t.chained.city_status(1035, EventSubtype.new_trade_route, city = "Dahshur", ok = 1036)
-        t.chained.demand_rises(1036, Resource.timber, ok = 1037)
-        t.chained.demand_rises(1037, Resource.timber, ok = 1031)
+        t.chained.city_status(1035, EventSubtype.new_trade_route, city = "Saqqara", ok = 1036)
+        t.chained.demand_rises(1036, Resource.timber, city = "On", ok = 1037)
+        t.chained.demand_rises(1037, Resource.timber, city = "Abedju", ok = 1031)
         t.chained.reputation(1046, -5, ok = 1034, ok_reason = EventReason.no_cause)
-        t.chained.request(1034, Resource.fish, 12, months = 9, sender = EventSender.city, ok = 1035, refused = 1046,
-            late = 1046)
+        t.chained.request(1034, Resource.fish, 12, months = 9, city = "Saqqara", sender = EventSender.city,
+            ok = 1035, refused = 1046, late = 1046)
 
         t.chained_group("timber_recurring_ok_wired")
         t.chained.reputation(1019, 1, ok = 1020)
-        t.chained.gift(1020, Resource.sandstone, 13)
+        t.chained.gift(1020, Resource.sandstone, 13, city = "Dunqul Oasis")
 
         t.chained_group("linen_leaves_wired")
         t.chained.reputation(1039, 7)
@@ -227,23 +225,25 @@ struct Djedu : MissionBase {
 
         t.gate("linen_recurring", Resource.linen)
 
-        t.calendar.request(2000, Resource.oil, 500, year = 2, month = Month.january, months = 6,
-            subtype = EventSubtype.festival, ok = 1001, refused = 1002, late = 1003, done = "event0_oil_done")
+        t.calendar.request(2000, Resource.deben, 500, year = 2, month = Month.january, months = 6,
+            subtype = EventSubtype.festival, city = "Men-nefer", ok = 1001, refused = 1002, late = 1003,
+            done = "event0_oil_done")
         t.calendar.fire(1005, year = 4, month = Month.january, done = "event5_gamemeat_done")
-        t.calendar.request(2012, Resource.fish, 6, year = 6, month = Month.february, months = 6,
+        t.calendar.request(2012, Resource.fish, 6, year = 6, month = Month.february, months = 6, city = "Iunet",
             sender = EventSender.city, ok = 1013, refused = 1016, late = 1016, done = "event12_fish_done")
-        t.calendar.request(2021, Resource.fish, 7, year = 4, month = Month.april, months = 12,
+        t.calendar.request(2021, Resource.fish, 7, year = 4, month = Month.april, months = 12, city = "Dahshur",
             sender = EventSender.city, ok = 1022, refused = 1026, late = 1026, done = "event21_fish_done")
-        t.calendar.request(2028, Resource.timber, 10, year = 5, month = Month.may, months = 12,
+        t.calendar.request(2028, Resource.timber, 10, year = 5, month = Month.may, months = 12, city = "Abedju",
             sender = EventSender.city, ok = 1029, refused = 1032, late = 1032, done = "event28_timber_done")
         t.calendar.event(2045, EventType.contaminated_water, year = 16, month = Month.may, ok = 1034,
             done = "event45_water_done")
         t.calendar.wages(3400, 2, year = 10, month = Month.september, every_year = true,
             done = "event4_wage_last_year")
         t.calendar.request(4800, Resource.timber, 15, year = 43, month = Month.march, every_year = true, months = 6,
-            sender = EventSender.city, ok = 1019, refused = 1002, late = 1002, done = "event18_timber_last_year")
+            city = "Dunqul Oasis", sender = EventSender.city, ok = 1019, refused = 1002, late = 1002,
+            done = "event18_timber_last_year")
         t.calendar.request(6800, Resource.linen, 9, year = 31, month = Month.july, every_year = true, months = 6,
-            sender = EventSender.city, ok = 1039, refused = 1040, late = 1002, gate = "linen_recurring",
-            done = "event38_linen_last_year")
+            city = "Dunqul Oasis", sender = EventSender.city, ok = 1039, refused = 1040, late = 1002,
+            gate = "linen_recurring", done = "event38_linen_last_year")
     }
 }

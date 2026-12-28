@@ -173,59 +173,60 @@ struct Buhen : MissionBase {
 
         t.chained_group("granite_gift_leaves_wired")
         t.chained.reputation(1039, 9)
-        t.chained.gift(1040, Resource.granite, 6)
-        t.chained.gift(1035, Resource.granite, 12, ok = 1039)
+        t.chained.gift(1040, Resource.granite, 6, city = "Abu")
+        t.chained.gift(1035, Resource.granite, 12, city = "Abu", ok = 1039)
 
         t.chained_group("troops_chain_leaves_wired")
-        t.chained.message(1033, EventSubtype.msg_city_saved, city = "Enkomi", ok = 1037)
-        t.chained.city_status(1034, EventSubtype.city_fell_to_enemy, city = "Dahshur", ok = 1041)
-        t.chained.city_status(1036, EventSubtype.city_fell_to_enemy, city = "Enkomi", ok = 1047)
+        t.chained.message(1033, EventSubtype.msg_city_saved, city = "Serabit Khadim", ok = 1037)
+        t.chained.city_status(1034, EventSubtype.city_fell_to_enemy, city = "Serabit Khadim", ok = 1041)
+        t.chained.city_status(1036, EventSubtype.city_fell_to_enemy, city = "Serabit Khadim", ok = 1047)
         t.chained.reputation(1037, 30)
         t.chained.reputation(1041, -35, ok = 1043)
         t.chained.price(1043, Resource.copper, 201, ok = 1044)
         t.chained.price(1044, Resource.gems, 80, ok = 1045)
-        t.chained.demand_falls(1045, Resource.copper, ok = 1046)
-        t.chained.demand_falls(1046, Resource.gems)
+        t.chained.demand_falls(1045, Resource.copper, city = "Serabit Khadim", ok = 1046)
+        t.chained.demand_falls(1046, Resource.gems, city = "Serabit Khadim")
         t.chained.reputation(1047, -15, ok = 1043)
         t.chained.request(1038, Resource.troops, 400, months = 12, subtype = EventSubtype.city_asks_for_troops,
-            city = "Kyrene", sender = EventSender.city, ok = 1033, refused = 1034, late = 1034, defeat = 1036)
+            city = "Serabit Khadim", sender = EventSender.city, ok = 1033, refused = 1034, late = 1034,
+            defeat = 1036)
 
         t.gate("beer_recurring", Resource.beer)
 
         t.calendar.request(2002, Resource.limestone, 8, year = 1, month = Month.july, or_later = true, months = 24,
-            subtype = EventSubtype.construction_project, sender = EventSender.city, ok = 1030, refused = 1032,
-            late = 1031, done = "event2_limestone_done")
+            subtype = EventSubtype.construction_project, city = "Dahshur", sender = EventSender.city, ok = 1030,
+            refused = 1032, late = 1031, done = "event2_limestone_done")
         t.calendar.request(3300, Resource.beer, 9, year = 2, month = Month.october, every_year = true, months = 24,
-            sender = EventSender.pharaoh, ok = 1030, refused = 1032, late = 1031, gate = "beer_recurring",
-            done = "event3_beer_last_year")
+            city = "Selima Oasis", sender = EventSender.pharaoh, ok = 1030, refused = 1032, late = 1031,
+            gate = "beer_recurring", done = "event3_beer_last_year")
         t.calendar.request(2004, Resource.limestone, 16, year = 3, month = Month.march, or_later = true,
-            months = 20, subtype = EventSubtype.construction_project, sender = EventSender.city, ok = 1030,
-            refused = 1032, late = 1031, done = "event4_limestone_done")
+            months = 20, subtype = EventSubtype.construction_project, city = "Dahshur", sender = EventSender.city,
+            ok = 1030, refused = 1032, late = 1031, done = "event4_limestone_done")
         t.calendar.request(2005, Resource.limestone, 25, year = 4, month = Month.november, or_later = true,
-            months = 24, subtype = EventSubtype.construction_project, sender = EventSender.city, ok = 1030,
-            refused = 1032, late = 1031, done = "event5_limestone_done")
+            months = 24, subtype = EventSubtype.construction_project, city = "Dahshur", sender = EventSender.city,
+            ok = 1030, refused = 1032, late = 1031, done = "event5_limestone_done")
         t.calendar.request(2006, Resource.troops, 60, year = 4, month = Month.august, or_later = true, months = 12,
-            subtype = EventSubtype.city_asks_for_troops, city = "Kyrene", sender = EventSender.city, ok = 1033,
-            refused = 1034, late = 1034, defeat = 1036, done = "event6_troops_done")
+            subtype = EventSubtype.city_asks_for_troops, city = "Serabit Khadim", sender = EventSender.city,
+            ok = 1033, refused = 1034, late = 1034, defeat = 1036, done = "event6_troops_done")
         t.calendar.demand_rises(2007, Resource.granite, year = 5, month = Month.february, or_later = true,
-            done = "event7_granite_demand_done")
-        t.calendar.request(2008, Resource.oil, 2000, year = 6, month = Month.february, or_later = true, months = 6,
-            subtype = EventSubtype.construction_project, sender = EventSender.city, ok = 1030, refused = 1032,
-            late = 1031, done = "event8_oil_done")
+            city = "Abu", done = "event7_granite_demand_done")
+        t.calendar.request(2008, Resource.deben, 2000, year = 6, month = Month.february, or_later = true,
+            months = 6, subtype = EventSubtype.construction_project, city = "Dahshur", sender = EventSender.city,
+            ok = 1030, refused = 1032, late = 1031, done = "event8_oil_done")
         t.calendar.request(2010, Resource.limestone, 32, year = 7, month = Month.march, or_later = true,
-            months = 24, subtype = EventSubtype.construction_project, sender = EventSender.city, ok = 1030,
-            refused = 1032, late = 1031, done = "event10_limestone_done")
+            months = 24, subtype = EventSubtype.construction_project, city = "Dahshur", sender = EventSender.city,
+            ok = 1030, refused = 1032, late = 1031, done = "event10_limestone_done")
         t.calendar.request(2011, Resource.beer, 13, year = 7, month = Month.may, or_later = true, months = 8,
-            subtype = EventSubtype.festival, sender = EventSender.city, ok = 1035, refused = 1032, late = 1040,
-            done = "event11_beer_done")
+            subtype = EventSubtype.festival, city = "Abu", sender = EventSender.city, ok = 1035, refused = 1032,
+            late = 1040, done = "event11_beer_done")
         t.calendar.request(2012, Resource.limestone, 20, year = 9, month = Month.december, or_later = true,
-            months = 12, subtype = EventSubtype.construction_project, sender = EventSender.city, ok = 1030,
-            refused = 1032, late = 1031, done = "event12_limestone_done")
+            months = 12, subtype = EventSubtype.construction_project, city = "Dahshur", sender = EventSender.city,
+            ok = 1030, refused = 1032, late = 1031, done = "event12_limestone_done")
         t.calendar.demand_rises(2013, Resource.granite, year = 10, month = Month.january, or_later = true,
-            done = "event13_granite_demand_done")
+            city = "Abu", done = "event13_granite_demand_done")
         t.calendar.request(2015, Resource.limestone, 11, year = 11, month = Month.august, or_later = true,
-            months = 18, subtype = EventSubtype.construction_project, sender = EventSender.city, ok = 1030,
-            refused = 1032, late = 1031, done = "event15_limestone_done")
+            months = 18, subtype = EventSubtype.construction_project, city = "Dahshur", sender = EventSender.city,
+            ok = 1030, refused = 1032, late = 1031, done = "event15_limestone_done")
         t.calendar.due(4000, year = 1, month = Month.january, every_year = true, done = "clay_pit_flood_last_year")
 
         t.raid(9, EventInvader.enemy, 8, year = 6, month = Month.june, months = 24, point = 1,

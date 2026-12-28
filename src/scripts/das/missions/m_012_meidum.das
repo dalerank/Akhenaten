@@ -161,31 +161,34 @@ struct Meidum : MissionBase {
         t.chained.reputation(1030, -2)
         t.chained_group("clay_chain_leaves_wired")
         t.chained.event(1005, EventType.contaminated_water)
-        t.chained.demand_rises(1008, Resource.clay)
-        t.chained.demand_falls(1009, Resource.clay)
-        t.chained.request(1010, Resource.clay, 6, months = 6, ok = 1008, late = 1030)
-        t.chained.demand_falls(1011, Resource.clay, ok = 1005)
+        t.chained.demand_rises(1008, Resource.clay, city = "Abu")
+        t.chained.demand_falls(1009, Resource.clay, city = "Abu")
+        t.chained.request(1010, Resource.clay, 6, months = 6, city = "Abu", sender = EventSender.city, ok = 1008,
+            late = 1030)
+        t.chained.demand_falls(1011, Resource.clay, city = "Abu", ok = 1005)
         t.chained_group("timber_chain_leaves_wired")
-        t.chained.demand_rises(1020, Resource.timber)
-        t.chained.demand_falls(1021, Resource.timber)
-        t.chained.request(1022, Resource.timber, 11, months = 2, late = 1030)
+        t.chained.demand_rises(1020, Resource.timber, city = "Behdet")
+        t.chained.demand_falls(1021, Resource.timber, city = "Behdet")
+        t.chained.request(1022, Resource.timber, 11, months = 2, city = "Behdet", sender = EventSender.city,
+            late = 1030)
         t.chained.wages(1023, 10)
-        t.chained.demand_rises(1024, Resource.timber)
-        t.chained.demand_falls(1025, Resource.timber, ok = 1023)
+        t.chained.demand_rises(1024, Resource.timber, city = "Behdet")
+        t.chained.demand_falls(1025, Resource.timber, city = "Behdet", ok = 1023)
         t.chained_group("grain_chain_leaves_wired")
-        t.chained.demand_rises(1042, Resource.grain)
-        t.chained.demand_falls(1043, Resource.grain)
+        t.chained.demand_rises(1042, Resource.grain, city = "Serabit Khadim")
+        t.chained.demand_falls(1043, Resource.grain, city = "Serabit Khadim")
         t.chained.price(1044, Resource.grain, -8)
         t.chained.wages(1045, 6)
         t.chained_group("papyrus_chain_leaves_wired")
-        t.chained.demand_rises(1054, Resource.papyrus)
-        t.chained.demand_rises(1055, Resource.papyrus)
+        t.chained.demand_rises(1054, Resource.papyrus, city = "Nekhen")
+        t.chained.demand_rises(1055, Resource.papyrus, city = "Nekhen")
         t.chained.price(1056, Resource.papyrus, -22)
-        t.chained.request(1057, Resource.papyrus, 23, months = 12, ok = 1055)
+        t.chained.request(1057, Resource.papyrus, 23, months = 12, city = "Nekhen", sender = EventSender.city,
+            ok = 1055)
         t.chained_group("gift_leaves_wired")
         t.chained.gift(1050, Resource.luxury_goods, 25)
         t.chained.gift(1061, Resource.luxury_goods, 28)
-        t.chained.gift(1064, Resource.oil, 21)
+        t.chained.gift(1064, Resource.deben, 21)
 
         t.gate("pottery_recurring", Resource.pottery)
         t.gate("grain_recurring", Resource.grain)
@@ -194,10 +197,11 @@ struct Meidum : MissionBase {
         t.calendar.request(2000, Resource.timber, 10, year = 3, month = Month.may, or_later = true, months = 6,
             ok = 1027, refused = 1030, late = 1029, done = "event0_timber_done")
         t.calendar.request(2001, Resource.reeds, 8, year = 5, month = Month.august, or_later = true, months = 4,
-            ok = 1027, refused = 1028, late = 1029, done = "event1_reeds_done")
+            city = "Serabit Khadim", sender = EventSender.city, ok = 1027, refused = 1028, late = 1029,
+            done = "event1_reeds_done")
         t.calendar.request(3200, Resource.pottery, 4, year = 11, month = Month.october, every_year = true,
-            months = 5, ok = 1027, refused = 1028, late = 1029, gate = "pottery_recurring",
-            done = "event2_pottery_last_year")
+            months = 5, city = "Men-nefer", sender = EventSender.city, ok = 1027, refused = 1028, late = 1029,
+            gate = "pottery_recurring", done = "event2_pottery_last_year")
         t.calendar.request(2003, Resource.stone, 10, year = 13, month = Month.april, or_later = true, months = 6,
             ok = 1027, refused = 1028, late = 1029, done = "event3_stone_done")
         t.calendar.request(2004, Resource.papyrus, 13, year = 12, month = Month.december, or_later = true,
@@ -205,8 +209,8 @@ struct Meidum : MissionBase {
         t.calendar.request(2006, Resource.pottery, 10, year = 13, month = Month.september, or_later = true,
             months = 6, done = "event6_pottery_bare_done")
         t.calendar.request(3700, Resource.pottery, 7, year = 8, month = Month.february, every_year = true,
-            months = 2, ok = 1008, refused = 1009, late = 1009, gate = "pottery_recurring",
-            done = "event7_pottery_last_year")
+            months = 2, city = "Abu", sender = EventSender.city, ok = 1008, refused = 1009, late = 1009,
+            gate = "pottery_recurring", done = "event7_pottery_last_year")
         t.calendar.request(4200, Resource.grain, 10, year = 13, month = Month.june, every_year = true, months = 4,
             ok = 1027, refused = 1028, late = 1029, gate = "grain_recurring", done = "event12_grain_last_year")
         t.calendar.request(2013, Resource.papyrus, 13, year = 15, month = Month.november, or_later = true,
@@ -222,33 +226,35 @@ struct Meidum : MissionBase {
         t.calendar.wages(4800, 6, year = 15, month = Month.august, every_year = true,
             done = "event18_wage_increase_last_year")
         t.calendar.request(4900, Resource.timber, 10, year = 16, month = Month.august, every_year = true,
-            months = 5, ok = 1020, refused = 1021, late = 1030, gate = "timber_recurring",
-            done = "event19_timber_last_year")
+            months = 5, city = "Behdet", sender = EventSender.city, ok = 1020, refused = 1021, late = 1030,
+            gate = "timber_recurring", done = "event19_timber_last_year")
         t.calendar.request(2026, Resource.grain, 22, year = 18, month = Month.april, or_later = true, months = 2,
             subtype = EventSubtype.festival, ok = 1027, refused = 1028, late = 1029, done = "event26_grain_done")
         t.calendar.request(6100, Resource.grain, 12, year = 23, month = Month.may, every_year = true, months = 6,
-            ok = 1029, refused = 1030, late = 1030, gate = "grain_recurring", done = "event31_grain_last_year")
+            city = "Saqqara", sender = EventSender.city, ok = 1029, refused = 1030, late = 1030,
+            gate = "grain_recurring", done = "event31_grain_last_year")
         t.calendar.request(2032, Resource.pottery, 11, year = 23, month = Month.may, or_later = true, months = 5,
-            ok = 1027, refused = 1028, late = 1030, done = "event32_pottery_done")
+            city = "Abu", ok = 1027, refused = 1028, late = 1030, done = "event32_pottery_done")
         t.calendar.request(2033, Resource.stone, 29, year = 29, month = Month.september, or_later = true,
             months = 12, ok = 1027, refused = 1028, late = 1030, done = "event33_stone_done")
         t.calendar.event(6400, EventType.clay_pit_flood, year = 33, month = Month.january, every_year = true,
             amount = 5, done = "event34_clay_pit_flood2_last_year")
         t.calendar.request(2035, Resource.pottery, 10, year = 39, month = Month.june, or_later = true, months = 8,
-            ok = 1027, refused = 1028, late = 1030, done = "event35_pottery_done")
+            city = "Serabit Khadim", ok = 1027, refused = 1028, late = 1030, done = "event35_pottery_done")
         t.calendar.event(2036, EventType.failed_flood, year = 33, month = Month.september, or_later = true,
             done = "event36_failed_flood_done")
         t.calendar.price(6700, Resource.clay, -15, year = 41, month = Month.january, every_year = true,
             done = "event37_price_decrease_clay_last_year")
         t.calendar.request(6800, Resource.grain, 12, year = 44, month = Month.april, every_year = true, months = 8,
-            subtype = EventSubtype.festival, ok = 1029, refused = 1030, gate = "grain_recurring",
-            done = "event38_grain_last_year")
+            subtype = EventSubtype.festival, city = "Saqqara", sender = EventSender.city, ok = 1029, refused = 1030,
+            gate = "grain_recurring", done = "event38_grain_last_year")
         t.calendar.event(6900, EventType.perfect_flood, year = 48, month = Month.september, every_year = true,
             done = "event39_perfect_flood_last_year")
         t.calendar.request(7000, Resource.pottery, 10, year = 52, month = Month.may, every_year = true, months = 8,
             ok = 1027, refused = 1028, late = 1030, gate = "pottery_recurring", done = "event40_pottery_last_year")
         t.calendar.request(7100, Resource.grain, 15, year = 56, month = Month.december, every_year = true,
-            months = 6, ok = 1042, refused = 1043, gate = "grain_recurring", done = "event41_grain_last_year")
+            months = 6, city = "Serabit Khadim", sender = EventSender.city, ok = 1042, refused = 1043,
+            gate = "grain_recurring", done = "event41_grain_last_year")
         t.calendar.event(7700, EventType.sea_trade_problem, year = 61, month = Month.june, every_year = true,
             done = "event47_sea_trade_problem_last_year")
         t.calendar.request(2048, Resource.papyrus, 29, year = 63, month = Month.march, or_later = true, months = 12,
@@ -261,7 +267,7 @@ struct Meidum : MissionBase {
         t.calendar.request(2052, Resource.clay, 30, year = 74, month = Month.august, or_later = true, months = 10,
             ok = 1027, refused = 1028, late = 1030, done = "event52_clay_done")
         t.calendar.request(2053, Resource.papyrus, 35, year = 78, month = Month.march, or_later = true, months = 10,
-            ok = 1054, refused = 1056, done = "event53_papyrus_done")
+            city = "Nekhen", sender = EventSender.city, ok = 1054, refused = 1056, done = "event53_papyrus_done")
         t.calendar.request(8900, Resource.timber, 29, year = 82, month = Month.february, every_year = true,
             months = 2, ok = 1027, refused = 1028, late = 1030, gate = "timber_recurring",
             done = "event59_timber_last_year")
@@ -269,7 +275,7 @@ struct Meidum : MissionBase {
             months = 2, subtype = EventSubtype.festival, ok = 1061, refused = 1030, late = 1029,
             gate = "grain_recurring", done = "event60_grain_last_year")
         t.calendar.request(2062, Resource.pottery, 16, year = 90, month = Month.september, or_later = true,
-            months = 10, ok = 1027, refused = 1028, late = 1030, done = "event62_pottery_done")
+            months = 10, city = "Nekhen", ok = 1027, refused = 1028, late = 1030, done = "event62_pottery_done")
         t.calendar.request(9300, Resource.stone, 12, year = 95, month = Month.august, every_year = true,
             months = 12, subtype = EventSubtype.construction_project, ok = 1064, refused = 1028, late = 1030,
             done = "event63_stone_last_year")

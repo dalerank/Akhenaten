@@ -15,7 +15,7 @@ let NO_STATUS_CHANGE = unsafe(reinterpret<EventSubtype>(uint8(99)))
 // - Raids without a date come from the requests (on_request_cleared) or from the raid before them. 1 and 2 are the
 //   land points, 9 and up the sea points, 13 goes round to the first of them.
 // - Event 1019 does nothing: in the original it is raid 19, here the request that ends the chain brings it.
-// - The yearly troops requests start in year 17, or earlier after the henna request 2046.
+// - The yearly troops requests start in year 17, or earlier after the troops request 2046.
 // - Tags: 1000 + i chained events and requests, 2000 + i calendar events, 3000 + i * 100 + year yearly requests,
 //   7000 + i Egyptian army; i and the raid ids are event indices of the original scenario.
 // - An event keeps 16 bits of its tag: the copper requests are made with 204200 + n and become 7592 + n. Nothing
@@ -302,7 +302,7 @@ struct Thinis : MissionBase {
         t.chained.reputation(1003, 2)
         t.chained.reputation(1004, -5, ok = 1006)
         t.chained.reputation(1005, -2, ok = 1006)
-        t.chained.gift(1006, Resource.copper, 16)
+        t.chained.gift(1006, Resource.copper, 16, city = "Henen-nesw")
         t.chained.reputation(1026, -10, ok = 1011)
         t.chained.reputation(1025, 7, ok = 1008)
         t.chained.city_status(1008, EventSubtype.lost_trade_route, city = "Henen-nesw", ok = 1009)
@@ -317,21 +317,21 @@ struct Thinis : MissionBase {
         t.chained.city_status(1019, NO_STATUS_CHANGE)
         t.chained.reputation(1018, -10, ok = 1014)
         t.chained.reputation(1064, -5, ok = 1014)
-        t.chained.request(1014, Resource.pottery, 23, months = 10, sender = EventSender.city, ok = 1015,
-            refused = 1018, late = 1064)
+        t.chained.request(1014, Resource.pottery, 23, months = 10, city = "Waset", sender = EventSender.city,
+            ok = 1015, refused = 1018, late = 1064)
         t.chained.reputation(1027, 10, ok = 1030)
         t.chained.reputation(1031, 5)
         t.chained.reputation(1032, -21)
         t.chained.reputation(1033, -6)
-        t.chained.request(1030, Resource.pottery, 39, months = 12, sender = EventSender.city, ok = 1031,
-            refused = 1032, late = 1033)
+        t.chained.request(1030, Resource.pottery, 39, months = 12, city = "Waset", sender = EventSender.city,
+            ok = 1031, refused = 1032, late = 1033)
         t.chained.reputation(1028, 5)
-        t.chained.city_status(1022, EventSubtype.city_fell_to_enemy, city = "Henen-nesw", ok = 1023)
-        t.chained.city_status(1023, EventSubtype.lost_trade_route, city = "Henen-nesw")
+        t.chained.city_status(1022, EventSubtype.city_fell_to_enemy, city = "Nekhen", ok = 1023)
+        t.chained.city_status(1023, EventSubtype.lost_trade_route, city = "Nekhen")
 
         t.chained_group("troops_leaves_wired")
         t.chained.request(1035, Resource.troops, 48, months = 6, subtype = EventSubtype.city_asks_for_troops,
-            city = "Khmun", sender = EventSender.city, ok = 1036, refused = 1039, late = 1041, defeat = 1041)
+            city = "Men-nefer", sender = EventSender.city, ok = 1036, refused = 1039, late = 1041, defeat = 1041)
         t.chained.city_status(1036, EventSubtype.new_trade_route, city = "Men-nefer", ok = 1037)
         t.chained.reputation(1037, 5)
         t.chained.reputation(1039, -20)
@@ -349,31 +349,34 @@ struct Thinis : MissionBase {
 
         t.gate("troops_recurring", Resource.troops)
 
-        t.calendar.gift(2000, Resource.copper, 10, year = 2, month = Month.february, done = "gift_copper_done")
-        t.calendar.gift(2001, Resource.beer, 8, year = 2, month = Month.may, done = "gift_beer_done")
+        t.calendar.gift(2000, Resource.copper, 10, year = 2, month = Month.february, city = "Waset",
+            done = "gift_copper_done")
+        t.calendar.gift(2001, Resource.beer, 8, year = 2, month = Month.may, city = "Henen-nesw",
+            done = "gift_beer_done")
         t.calendar.request(2002, Resource.gamemeat, 10, year = 5, month = Month.february, months = 10,
-            subtype = EventSubtype.famine, sender = EventSender.city, ok = 1003, refused = 1004, late = 1005,
-            done = "gamemeat_done")
-        t.calendar.request(2007, Resource.oil, 142, year = 6, month = Month.january, months = 2,
-            subtype = EventSubtype.city_generic_trouble, sender = EventSender.city, ok = 1026, refused = 1025,
-            late = 1026, done = "oil_done")
-        t.calendar.request(2021, Resource.henna, 120, year = 1, month = Month.august, months = 2,
-            subtype = EventSubtype.distant_battle, sender = EventSender.city, ok = 1022, refused = 1022,
-            late = 1022, defeat = 1022, done = "henna120_done")
+            subtype = EventSubtype.famine, city = "Waset", sender = EventSender.city, ok = 1003, refused = 1004,
+            late = 1005, done = "gamemeat_done")
+        t.calendar.request(2007, Resource.deben, 142, year = 6, month = Month.january, months = 2,
+            subtype = EventSubtype.city_generic_trouble, city = "Henen-nesw", sender = EventSender.city, ok = 1026,
+            refused = 1025, late = 1026, done = "oil_done")
+        t.calendar.request(2021, Resource.troops, 120, year = 1, month = Month.august, months = 2,
+            subtype = EventSubtype.distant_battle, city = "Nekhen", sender = EventSender.city, ok = 1022,
+            refused = 1022, late = 1022, defeat = 1022, done = "henna120_done")
         t.calendar.city_status(2034, EventSubtype.city_under_siege, year = 10, month = Month.april, months = 4,
-            city = "Khmun", ok = 1035, done = "siege_khmun_done")
-        t.calendar.request(2046, Resource.henna, 60, year = 14, month = Month.may, months = 3,
-            subtype = EventSubtype.distant_battle, sender = EventSender.city, refused = 1050, late = 1054,
-            defeat = 1054, done = "henna60_done")
+            city = "Men-nefer", ok = 1035, done = "siege_khmun_done")
+        t.calendar.request(2046, Resource.troops, 60, year = 14, month = Month.may, months = 3,
+            subtype = EventSubtype.distant_battle, city = "Men-nefer", sender = EventSender.city, refused = 1050,
+            late = 1054, defeat = 1054, done = "henna60_done")
         t.calendar.city_status(2059, EventSubtype.city_fell_to_enemy, year = 3, month = Month.january,
-            city = "Sauty", done = "city_fell_y3_done")
-        t.calendar.demand_rises(2060, Resource.pottery, year = 3, month = Month.august,
+            city = "Kerma", done = "city_fell_y3_done")
+        t.calendar.demand_rises(2060, Resource.pottery, year = 3, month = Month.august, city = "Men-nefer",
             done = "demand_pottery_done")
         t.calendar.request(COPPER_REQUEST, Resource.copper, 30, months = 4,
-            subtype = EventSubtype.city_generic_trouble, sender = EventSender.city)
+            subtype = EventSubtype.city_generic_trouble, city = "Henen-nesw", sender = EventSender.city)
         t.calendar.request(YEARLY_TROOPS, Resource.troops, 48, year = 17, month = Month.january, every_year = true,
-            months = 6, subtype = EventSubtype.city_asks_for_troops, sender = EventSender.city, ok = 1056,
-            refused = 1057, late = 1058, defeat = 1058, gate = "troops_recurring")
+            months = 6, subtype = EventSubtype.city_asks_for_troops, city = "Dunqul Oasis",
+            sender = EventSender.city, ok = 1056, refused = 1057, late = 1058, defeat = 1058,
+            gate = "troops_recurring")
 
         t.raid(20, EventInvader.enemy, 24, year = 7, month = Month.january, months = 10, point = 10, warships = 1,
             fires = 1028)

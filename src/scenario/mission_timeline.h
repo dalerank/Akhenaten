@@ -156,6 +156,7 @@ ANK_CONFIG_REFLECT(mission_chained_group_t, done, first)
 struct mission_gate_t {
     xstring name;
     e_resource resource = RESOURCE_NONE;
+    e_event_subtype subtype = EVENT_SUBTYPE_CITY_ASKS_FOR_TROOPS;
 
     void update(int now) const;
     bool is_open(int now) const;
@@ -166,7 +167,7 @@ private:
     static xstring idle_since(const xstring& name);
     bool request_active() const;
 };
-ANK_CONFIG_REFLECT(mission_gate_t, name, resource)
+ANK_CONFIG_REFLECT(mission_gate_t, name, resource, subtype)
 
 struct mission_raid_state_t {
     xstring key;

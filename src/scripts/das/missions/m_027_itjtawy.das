@@ -6,7 +6,7 @@ require mission_base
 //
 // - The next mission is a choice between Iken (28) and Sawu (29), so there is no next_mission.
 // - The map has no invasion points: raids and the Egyptian army enter at the map exit. No Canaanite army is sent.
-// - The original gives Kerma no goods, so its new route is only a message.
+// - The original gives Waset no goods, so its new route is only a message.
 // - The longer request chains of the original are reduced to their effect on the kingdom rating.
 // - Tags: 1000 + i chained events, 2000 + i one-time events, 3000 + i * 100 + year yearly events, 7000 + i Egyptian
 //   army; i and the raid ids are event indices of the original scenario.
@@ -206,45 +206,46 @@ struct Itjtawy : MissionBase {
         t.chained.reputation(1018, -3)
 
         t.chained_group("i48_leaves_wired")
-        t.chained.city_status(1057, EventSubtype.new_trade_route, city = "Kerma")
+        t.chained.city_status(1057, EventSubtype.new_trade_route, city = "Waset")
         t.chained.reputation(1051, -2)
 
         t.chained_group("i67_leaves_wired")
         t.chained.reputation(1068, 1)
         t.chained.reputation(1069, -3)
-        t.chained.gift(1114, Resource.none, 168)
+        t.chained.gift(1114, Resource.deben, 168, city = "Byblos")
 
         t.chained_group("i70_leaves_wired")
         t.chained.reputation(1071, 7, ok = 1072)
-        t.chained.gift(1072, Resource.none, 1514)
+        t.chained.gift(1072, Resource.deben, 1514, city = "Men-nefer")
         t.chained.reputation(1073, -5)
         t.chained.reputation(1115, -3, ok = 1116)
-        t.chained.gift(1116, Resource.none, 135)
+        t.chained.gift(1116, Resource.deben, 135, city = "Men-nefer")
 
         t.chained_group("i43_leaves_wired")
         t.chained.reputation(1044, 3, ok = 1046)
-        t.chained.gift(1046, Resource.none, 1385)
+        t.chained.gift(1046, Resource.deben, 1385, city = "Menat Khufu")
         t.chained.reputation(1045, -3)
         t.chained.reputation(1108, -3)
 
         t.gate("linen_recurring", Resource.linen)
 
         t.calendar.request(2000, Resource.meat, 9, year = 2, month = Month.august, months = 8,
-            subtype = EventSubtype.famine, city = "Men-nefer", ok = 1006, refused = 1001, late = 1091,
-            done = "event0_meat_done")
-        t.calendar.request(2067, Resource.meat, 2, year = 2, month = Month.november, months = 6, city = "Kerma",
-            ok = 1068, refused = 1069, late = 1114, done = "event67_meat_done")
-        t.calendar.request(2048, Resource.pottery, 7, year = 2, month = Month.march, months = 8, city = "Kerma",
-            ok = 1057, refused = 1051, late = 1051, done = "event48_pottery_done")
+            subtype = EventSubtype.famine, city = "Kharga Oasis", sender = EventSender.city, ok = 1006,
+            refused = 1001, late = 1091, done = "event0_meat_done")
+        t.calendar.request(2067, Resource.meat, 2, year = 2, month = Month.november, months = 6,
+            city = "Dakhla Oasis", sender = EventSender.city, ok = 1068, refused = 1069, late = 1114,
+            done = "event67_meat_done")
+        t.calendar.request(2048, Resource.pottery, 7, year = 2, month = Month.march, months = 8, city = "Waset",
+            sender = EventSender.city, ok = 1057, refused = 1051, late = 1051, done = "event48_pottery_done")
         t.calendar.request(2017, Resource.bricks, 13, year = 5, month = Month.may, months = 10,
-            subtype = EventSubtype.construction_project, city = "Men-nefer", ok = 1047, refused = 1018, late = 1018,
-            done = "event17_bricks_done")
+            subtype = EventSubtype.construction_project, city = "Menat Khufu", sender = EventSender.city, ok = 1047,
+            refused = 1018, late = 1018, done = "event17_bricks_done")
         t.calendar.request(2070, Resource.limestone, 6, year = 6, month = Month.may, months = 10,
-            subtype = EventSubtype.construction_project, city = "Men-nefer", ok = 1071, refused = 1073, late = 1115,
-            done = "event70_limestone_done")
+            subtype = EventSubtype.construction_project, city = "Men-nefer", sender = EventSender.city, ok = 1071,
+            refused = 1073, late = 1115, done = "event70_limestone_done")
         t.calendar.request(7300, Resource.linen, 15, year = 14, month = Month.march, every_year = true, months = 6,
-            subtype = EventSubtype.festival, city = "Menat Khufu", ok = 1044, refused = 1045, late = 1108,
-            gate = "linen_recurring", done = "event43_linen_last_year")
+            subtype = EventSubtype.festival, city = "Menat Khufu", sender = EventSender.city, ok = 1044,
+            refused = 1045, late = 1108, gate = "linen_recurring", done = "event43_linen_last_year")
         t.calendar.event(10800, EventType.land_trade_problem, year = 8, month = Month.april, every_year = true,
             done = "event78_trade_last_year")
         t.calendar.event(10900, EventType.land_trade_problem, year = 28, month = Month.may, every_year = true,

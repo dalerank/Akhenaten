@@ -122,7 +122,7 @@ namespace {
 
             const das_row_list gates{timeline, config_reflect::container_of<mission_timeline_t::gate_rows>(),
               offsetof(mission_timeline_t, gates)};
-            das_config_call::bind_row_function(module, gates, {"gate", {"name", "resource"}, {}});
+            das_config_call::bind_row_function(module, gates, {"gate", {"name", "resource"}, {"subtype"}});
         }
     };
 

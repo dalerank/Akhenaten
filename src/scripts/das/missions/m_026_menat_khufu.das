@@ -257,30 +257,30 @@ struct MenatKhufu : MissionBase {
         t.chained.reputation(1037, 5)
 
         t.calendar.request(2000, Resource.pomegranates, 11, year = 1, month = Month.march, months = 7,
-            subtype = EventSubtype.famine, city = "Jericho", sender = EventSender.city, ok = 1002, refused = 1003,
+            subtype = EventSubtype.famine, city = "Men-nefer", sender = EventSender.city, ok = 1002, refused = 1003,
             late = 1005, done = "event0_pome_done")
         t.calendar.request(2040, Resource.figs, 20, year = 2, month = Month.october, months = 7,
-            subtype = EventSubtype.famine, city = "Kebet", sender = EventSender.city, ok = 1002, refused = 1003,
+            subtype = EventSubtype.famine, city = "Waset", sender = EventSender.city, ok = 1002, refused = 1003,
             late = 1005, done = "event40_figs_done")
         t.calendar.request(2041, Resource.pomegranates, 20, year = 4, month = Month.january, months = 9,
-            subtype = EventSubtype.famine, city = "Dunqul Oasis", sender = EventSender.city, ok = 1002,
-            refused = 1003, late = 1005, done = "event41_pome_done")
+            subtype = EventSubtype.famine, city = "Waset", sender = EventSender.city, ok = 1002, refused = 1003,
+            late = 1005, done = "event41_pome_done")
         t.calendar.request(2007, Resource.figs, 24, year = 6, month = Month.july, months = 24,
-            subtype = EventSubtype.famine, city = "Jericho", sender = EventSender.city, ok = 1009, refused = 1010,
+            subtype = EventSubtype.famine, city = "Waset", sender = EventSender.city, ok = 1009, refused = 1010,
             late = 1012, done = "event7_figs_done")
         t.calendar.request(2013, Resource.pomegranates, 7, year = 11, month = Month.december, months = 12,
-            subtype = EventSubtype.famine, city = "Kerma", sender = EventSender.city, ok = 1015, refused = 1016,
+            subtype = EventSubtype.famine, city = "Waset", sender = EventSender.city, ok = 1015, refused = 1016,
             late = 1018, done = "event13_pome_done")
         t.calendar.demand_rises(2019, Resource.linen, year = 12, month = Month.january, city = "Dakhla Oasis",
             done = "event19_linen_demand_done")
         t.calendar.request(2020, Resource.pomegranates, 19, year = 14, month = Month.march, months = 18,
-            subtype = EventSubtype.famine, city = "Henen-nesw", sender = EventSender.city, ok = 1022,
+            subtype = EventSubtype.famine, city = "Dakhla Oasis", sender = EventSender.city, ok = 1022,
             refused = 1023, late = 1025, done = "event20_pome_done")
         t.calendar.request(2026, Resource.pomegranates, 11, year = 18, month = Month.july, months = 12,
-            subtype = EventSubtype.famine, city = "Jericho", sender = EventSender.city, ok = 1028, refused = 1029,
+            subtype = EventSubtype.famine, city = "Men-nefer", sender = EventSender.city, ok = 1028, refused = 1029,
             late = 1031, done = "event26_pome_done")
         t.calendar.request(2032, Resource.pomegranates, 24, year = 21, month = Month.october, months = 24,
-            subtype = EventSubtype.famine, city = "Jericho", sender = EventSender.pharaoh, ok = 1034,
-            refused = 1035, late = 1037, done = "event32_pome_done")
+            subtype = EventSubtype.famine, city = "Waset", sender = EventSender.pharaoh, ok = 1034, refused = 1035,
+            late = 1037, done = "event32_pome_done")
     }
 }

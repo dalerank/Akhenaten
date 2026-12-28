@@ -4,7 +4,7 @@ require mission_base
 
 // Mission 32 — Khmun (Hermopolis), "Egypt Reclaimed". Rank 10 (Pharaoh).
 //
-// - Kerma has no route, so the events that open it only show a message.
+// - Rowarty and Bubastis have no goods, so the events that open them only show a message.
 // - The map has no invasion points, so raids come in by the map exit. The raid i4 follows every outcome of
 //   request 2002; a refusal also starts the chained invasion 1004, so then two attacks come.
 // - Most chained events of the original go on to the next one, here they stop: those links were set before their target
@@ -192,25 +192,25 @@ struct Khmun : MissionBase {
         t.invasion(1, EventInvader.egypt, 35, tag = 7022, point = 1, point_range = int2(1, 8))
 
         t.chained_group("chain_leaves_wired")
-        t.chained.demand_rises(1003, Resource.beer, city = "Iken")
+        t.chained.demand_rises(1003, Resource.beer, city = "Itjtawy")
         t.chained.invasion(1004, 16, months = 9)
-        t.chained.demand_falls(1007, Resource.beer, city = "Kerma")
+        t.chained.demand_falls(1007, Resource.beer, city = "Itjtawy")
         t.chained.request(1005, Resource.troops, 32, months = 6, subtype = EventSubtype.city_asks_for_troops,
             city = "Itjtawy", sender = EventSender.city, refused = 1007, late = 1007, defeat = 1007)
-        t.chained.gift(1006, Resource.papyrus, 16, city = "Iken")
-        t.chained.request(1008, Resource.henna, 32, months = 9, subtype = EventSubtype.distant_battle,
-            city = "Iken", sender = EventSender.city)
-        t.chained.city_status(1009, EventSubtype.foreign_city_conquered, city = "Itjtawy")
+        t.chained.gift(1006, Resource.papyrus, 16, city = "Itjtawy")
+        t.chained.request(1008, Resource.troops, 32, months = 9, subtype = EventSubtype.distant_battle,
+            city = "Rowarty", sender = EventSender.city)
+        t.chained.city_status(1009, EventSubtype.foreign_city_conquered, city = "Rowarty")
         t.chained.invasion(1010, 32, months = 3)
-        t.chained.request(1011, Resource.henna, 16, months = 6, subtype = EventSubtype.distant_battle,
-            city = "Iken", sender = EventSender.city, ok = 1009, refused = 1008, late = 1008, defeat = 1008)
-        t.chained.city_status(1012, EventSubtype.new_trade_route, city = "Kerma")
+        t.chained.request(1011, Resource.troops, 16, months = 6, subtype = EventSubtype.distant_battle,
+            city = "Rowarty", sender = EventSender.city, ok = 1009, refused = 1008, late = 1008, defeat = 1008)
+        t.chained.city_status(1012, EventSubtype.new_trade_route, city = "Rowarty")
         t.chained.invasion(1013, 48, months = 6)
-        t.chained.request(1014, Resource.henna, 48, months = 12, subtype = EventSubtype.distant_battle,
-            city = "Khmun", sender = EventSender.city)
-        t.chained.city_status(1015, EventSubtype.foreign_city_conquered, city = "Iken")
-        t.chained.gift(1016, Resource.limestone, 64, city = "Khmun")
-        t.chained.gift(1017, Resource.pottery, 20, city = "Men-nefer")
+        t.chained.request(1014, Resource.troops, 48, months = 12, subtype = EventSubtype.distant_battle,
+            city = "Sharuhen", sender = EventSender.city)
+        t.chained.city_status(1015, EventSubtype.foreign_city_conquered, city = "Sharuhen")
+        t.chained.gift(1016, Resource.limestone, 64, city = "Itjtawy")
+        t.chained.gift(1017, Resource.pottery, 20, city = "Bubastis")
         t.chained.invasion(1018, 29, months = 6)
         t.chained.invasion(1019, 39, months = 6)
         t.chained.message(1021, EventSubtype.msg_city_saved, city = "Itjtawy", ok = 1006)
@@ -220,11 +220,11 @@ struct Khmun : MissionBase {
             queued = true, done = "event0_heh_fell_done")
         t.calendar.city_status(2001, EventSubtype.city_fell_to_enemy, year = 3, month = Month.april, city = "Iken",
             queued = true, done = "event1_iken_fell_done")
-        t.calendar.request(2002, Resource.henna, 16, year = 2, month = Month.january, months = 12,
-            subtype = EventSubtype.distant_battle, city = "Men-nefer", sender = EventSender.city, ok = 1003,
+        t.calendar.request(2002, Resource.troops, 16, year = 2, month = Month.january, months = 12,
+            subtype = EventSubtype.distant_battle, city = "Rowarty", sender = EventSender.city, ok = 1003,
             refused = 1004, late = 1004, defeat = 1004, queued = true, done = "event2_henna_done")
-        t.calendar.city_status(2023, EventSubtype.new_trade_route, year = 5, month = Month.january, city = "Kerma",
-            queued = true, done = "event23_kerma_done")
+        t.calendar.city_status(2023, EventSubtype.new_trade_route, year = 5, month = Month.january,
+            city = "Bubastis", queued = true, done = "event23_kerma_done")
 
         t.raid(4, EventInvader.enemy, 16, months = 9, point = 1, target = EventAttack.best_buildings, fires = 1005)
         t.raid(10, EventInvader.enemy, 32, months = 3, point = 2, target = EventAttack.best_buildings, fires = 1008)

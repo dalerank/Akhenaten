@@ -1,5 +1,5 @@
-// B12/B13d: North Dahshur henna refuse/late → Libyan×12 via event_request_cleared.
-// Tags match the henna request of m_015_north_dahshur.das (4100 + year). RESOURCE_DEBEN for fulfill path.
+// B12/B13d: North Dahshur troops request refuse/late → Libyan×12 via event_request_cleared.
+// The tag is the troops request of m_015_north_dahshur.das. RESOURCE_DEBEN for fulfill path.
 // Markers:
 //   [test-marker] nd_henna_refuse_libyan_ok
 //   [test-marker] nd_henna_late_libyan_ok
@@ -19,7 +19,9 @@ function test091_load() {
     return true
 }
 
-function test091_ask_for_henna(tag) {
+var TEST091_TROOPS_TAG = 2011
+
+function test091_ask_for_troops(tag) {
     var request = city.create_good_request({ tag_id: tag, resource: RESOURCE_DEBEN, amount: 12, months_initial: 24,
         subtype: 2 })
     request.set_sender_faction(1)
@@ -27,10 +29,6 @@ function test091_ask_for_henna(tag) {
     request.set_refusal_action_tag(1013)
     request.set_too_late_action_tag(1014)
     request.execute()
-}
-
-function test091_henna_tag(year) {
-    return 3000 + 11 * 100 + year
 }
 
 function test091_hist_size12() {
@@ -46,7 +44,7 @@ function test091_hist_size12() {
 }
 
 function run_test() {
-    __log_info_native('[test:091] North Dahshur henna → libyan×12 (B12)')
+    __log_info_native('[test:091] North Dahshur troops request → libyan×12 (B12)')
 
     if (!test091_load()) {
         test091_fail('load mission15 failed')
@@ -54,8 +52,8 @@ function run_test() {
     }
     __test_set_treasury(500000)
 
-    var tag_refuse = test091_henna_tag(2)
-    test091_ask_for_henna(tag_refuse)
+    var tag_refuse = TEST091_TROOPS_TAG
+    test091_ask_for_troops(tag_refuse)
     __test_process_events()
     if (!city.has_active_request(RESOURCE_DEBEN)) {
         test091_fail('refuse: request not active')
@@ -81,8 +79,8 @@ function run_test() {
         return
     }
     __test_set_treasury(500000)
-    var tag_late = test091_henna_tag(4)
-    test091_ask_for_henna(tag_late)
+    var tag_late = TEST091_TROOPS_TAG
+    test091_ask_for_troops(tag_late)
     __test_process_events()
     hist0 = test091_hist_size12()
     __test_request_force_fulfill(tag_late, 1)
@@ -103,8 +101,8 @@ function run_test() {
         return
     }
     __test_set_treasury(500000)
-    var tag_ok = test091_henna_tag(6)
-    test091_ask_for_henna(tag_ok)
+    var tag_ok = TEST091_TROOPS_TAG
+    test091_ask_for_troops(tag_ok)
     __test_process_events()
     hist0 = test091_hist_size12()
     __test_request_force_fulfill(tag_ok, 0)

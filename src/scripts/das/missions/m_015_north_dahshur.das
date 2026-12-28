@@ -4,18 +4,14 @@ require mission_base
 
 // Mission 15 — North Dahshur, "The True Pyramid". Rank 6 (Royal Governor).
 //
-// - The original dates the clay pit floods and the henna request at year 24; here they are yearly floods and a request
-//   every other year, for 12 henna instead of 8. A flood hits the given percent of the clay pits.
+// - The original dates the clay pit floods at year 24; here they come every year. A flood hits the given percent of the
+//   clay pits.
 // - The two Libyan raids 8 and 9 bring each other without end, as in the original.
 // - The map has no invasion points, so raids come in by the map exit.
 // - Tags: 1000 + i chained events and requests, 3000 + i * 100 + year yearly events, 4000 + year * 20 + wave * 10 + n
 //   clay pit floods, 7000 + i Pharaoh's army; i and the raid ids are event indices of the original scenario.
 [mission(id = 15)]
 struct NorthDahshur : MissionBase {
-    event11_henna_last_year : int = -1
-    henna_recurring_was_busy : bool = false
-    henna_recurring_idle_since_abs : int = -1
-
     function config(var m : mission_config_t) {
         m.title = "North Dahshur"
         m.map_file = "data/maps/m_015_north_dahshur.map"
@@ -157,48 +153,51 @@ struct NorthDahshur : MissionBase {
         t.invasion(0, EventInvader.pharaoh, 75, tag = 7031, by_favour = true, amount_range = int2(60, 80),
             months = 2, point = 4, point_range = int2(1, 8))
 
-        t.chained.request(4100, Resource.henna, 12, year = 2, month = Month.february, every_year = true,
-            months = 24, subtype = EventSubtype.distant_battle, sender = EventSender.pharaoh, ok = 1016,
-            refused = 1013, late = 1014, gate = "henna_recurring", done = "event11_henna_last_year")
         t.chained.event(1000, EventType.clay_pit_flood, amount = 8)
         t.chained.event(1001, EventType.clay_pit_flood, amount = 8)
 
         t.chained_group("grain_kr_leaves_wired")
         t.chained.reputation(1020, 5, ok = 1023)
         t.chained.reputation(1021, -10)
-        t.chained.gift(1022, Resource.stone, 24)
-        t.chained.gift(1023, Resource.stone, 48)
+        t.chained.gift(1022, Resource.stone, 24, city = "Meidum")
+        t.chained.gift(1023, Resource.stone, 48, city = "Meidum")
 
         t.chained_group("limestone_leaves_wired")
         t.chained.reputation(1017, 6)
         t.chained.reputation(1018, -12, ok = 1024)
         t.chained.reputation(1019, -1)
-        t.chained.demand_falls(1024, Resource.stone)
+        t.chained.demand_falls(1024, Resource.stone, city = "Meidum")
         t.chained.request(1004, Resource.limestone, 24, months = 24, subtype = EventSubtype.construction_project,
-            sender = EventSender.city, ok = 1017, refused = 1018, late = 1019)
+            city = "Meidum", sender = EventSender.city, ok = 1017, refused = 1018, late = 1019)
 
         t.chained_group("grain2_leaves_wired")
         t.chained.reputation(1025, 3, ok = 1028)
         t.chained.reputation(1026, -15, ok = 1029)
         t.chained.reputation(1027, -5)
-        t.chained.gift(1028, Resource.copper, 24)
-        t.chained.city_status(1029, EventSubtype.lost_trade_route, city = "Kerma")
+        t.chained.gift(1028, Resource.copper, 24, city = "Selima Oasis")
+        t.chained.city_status(1029, EventSubtype.lost_trade_route, city = "Selima Oasis")
 
         t.chained_group("henna_leaves_wired")
         t.chained.reputation(1016, 25)
         t.chained.reputation(1013, -40)
         t.chained.reputation(1014, -20)
+        t.chained.message(1012, EventSubtype.msg_battle_won, ok = 1016)
+        t.chained.message(1015, EventSubtype.msg_distant_battle_lost)
 
         t.calendar.due(4000, year = 1, month = Month.january, every_year = true, done = "clay_pit_flood_last_year")
-        t.calendar.due(4100, year = 2, month = Month.february, every_year = true)
         t.calendar.request(3200, Resource.grain, 8, year = 4, month = Month.january, every_year = true,
-            or_later = true, months = 18, sender = EventSender.pharaoh, ok = 1020, refused = 1021, late = 1022,
-            gate = "grain_recurring", done = "event2_grain_last_year")
+            or_later = true, months = 18, city = "Men-nefer", sender = EventSender.pharaoh, ok = 1020,
+            refused = 1021, late = 1022, gate = "grain_recurring", done = "event2_grain_last_year")
         t.calendar.gift(3300, Resource.stone, 48, year = 13, month = Month.april, every_year = true,
-            or_later = true, ok = 1004, done = "event3_gift_last_year")
+            or_later = true, city = "Meidum", ok = 1004, done = "event3_gift_last_year")
         t.calendar.request(3500, Resource.grain, 18, year = 17, month = Month.may, every_year = true,
-            or_later = true, months = 18, subtype = EventSubtype.famine, sender = EventSender.city, ok = 1025,
-            refused = 1026, late = 1027, gate = "grain2_recurring", done = "event5_grain_last_year")
+            or_later = true, months = 18, subtype = EventSubtype.famine, city = "Selima Oasis",
+            sender = EventSender.city, ok = 1025, refused = 1026, late = 1027, gate = "grain2_recurring",
+            done = "event5_grain_last_year")
+
+        t.calendar.request(2011, Resource.troops, 8, year = 24, month = Month.february, months = 24,
+            subtype = EventSubtype.distant_battle, sender = EventSender.pharaoh, ok = 1012, refused = 1013,
+            late = 1014, defeat = 1015, done = "event11_troops_done")
 
         t.raid(6, EventInvader.beduins, 10, year = 6, month = Month.september, recurring = true, months = 2,
             point_range = int2(1, 3))
@@ -215,30 +214,18 @@ struct NorthDahshur : MissionBase {
     }
 
     function on_due(tag : int) {
-        if (tag < 4100) {
-            self.flood_clay_pits(tag - 4000)
-        } else {
-            self.ask_for_henna(tag - 4100)
-        }
+        self.flood_clay_pits(tag - 4000)
     }
 
     function on_request_cleared(tag : int; outcome : RequestOutcome) {
-        if (tag / 100 == 41 && outcome != RequestOutcome.ok) {
+        if (tag == 2011 && (outcome == RequestOutcome.refused || outcome == RequestOutcome.late)) {
             self.schedule_raid("i30", 36, outcome == RequestOutcome.refused ? 1013 : 1014)
-        }
-    }
-
-    function ask_for_henna(year : int) {
-        let henna & = unsafe(plan.chained[0])
-        if (year % 2 == 0 && henna.is_due(year, int(henna.month))) {
-            henna.mark_done(year)
-            self.run_event(henna, henna.tag + year)
         }
     }
 
     function flood_clay_pits(year : int) {
         for (wave in 0..2) {
-            let flood & = unsafe(plan.chained[wave + 1])
+            let flood & = unsafe(plan.chained[wave])
             let pits = city_count_total_buildings(int(BuildingType.clay_pit))
             for (i in 0..(pits * flood.amount + 99) / 100) {
                 self.run_event(flood, 4000 + year * 20 + wave * 10 + i)

@@ -153,13 +153,15 @@ struct Bahariya : MissionBase {
         t.invasion(0, EventInvader.pharaoh, 76, tag = 7025, by_favour = true, amount_range = int2(60, 80),
             months = 2, point = 1, point_range = int2(1, 8))
 
-        t.chained.demand_rises(1002, Resource.timber)
+        t.chained.demand_rises(1002, Resource.timber, city = "On")
         t.chained_group("gift_sandstone_wired")
         t.chained.gift(1027, Resource.sandstone, 24)
 
-        t.calendar.demand_rises(2002, Resource.timber, year = 8, month = Month.january, done = "event2_demand_done")
+        t.calendar.demand_rises(2002, Resource.timber, year = 8, month = Month.january, city = "On",
+            done = "event2_demand_done")
         t.calendar.price(2006, Resource.timber, 5, year = 11, month = Month.october, done = "event6_price_done")
-        t.calendar.demand_falls(2008, Resource.grain, year = 13, month = Month.august, done = "event8_demand_done")
+        t.calendar.demand_falls(2008, Resource.grain, year = 13, month = Month.august, city = "Iunet",
+            done = "event8_demand_done")
         t.calendar.event(2010, EventType.land_trade_problem, year = 14, month = Month.december,
             done = "event10_trade_done")
         t.calendar.event(2020, EventType.land_trade_problem, year = 27, month = Month.may,

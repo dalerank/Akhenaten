@@ -4,7 +4,6 @@ require mission_base
 
 // Mission 18 — Rostja (Giza), "The Great Pyramid and Sphinx". Rank 6 (Royal Governor).
 //
-// - The original's Iunet route events name Nekhen, which has no route on this map; they open Iunet.
 // - A chained request can be sent only once, so a refused or lost troops request brings a new one (4100 + n) and its
 //   own kingdom penalty (4200 + n); the new request comes when the raid that follows the refusal attacks.
 // - In the original gems 21 lead to the copper gift 22 and late luxury goods 24 to event 25. Here these two links are
@@ -156,7 +155,7 @@ struct Rostja : MissionBase {
 
         t.chained.reputation(4200, -2)
         t.chained.request(4100, Resource.troops, 47, months = 8, subtype = EventSubtype.city_asks_for_troops,
-            city = "Men-nefer", sender = EventSender.city, ok = 1032, late = 1033, defeat = 1035)
+            city = "Dahshur", sender = EventSender.city, ok = 1032, late = 1033)
 
         t.chained_group("shared_kr_leaves_wired")
         t.chained.reputation(1001, 4)
@@ -164,28 +163,27 @@ struct Rostja : MissionBase {
         t.chained.reputation(1003, 1)
 
         t.chained_group("gems_ladder_leaves_wired")
-        t.chained.city_status(1020, EventSubtype.new_trade_route, city = "Men-nefer", ok = 1021)
-        t.chained.request(1021, Resource.gems, 14, months = 9, sender = EventSender.city)
-        t.chained.gift(1022, Resource.copper, 23, refused = 1021, late = 1021)
+        t.chained.city_status(1020, EventSubtype.new_trade_route, city = "Iunet", ok = 1021)
+        t.chained.request(1021, Resource.gems, 14, months = 9, city = "Iunet", sender = EventSender.city)
+        t.chained.gift(1022, Resource.copper, 23, city = "Iunet", refused = 1021, late = 1021)
         t.chained.reputation(1023, -5, ok = 1024)
-        t.chained.request(1024, Resource.luxury_goods, 11, months = 6, sender = EventSender.city, ok = 1020,
-            refused = 1023)
+        t.chained.request(1024, Resource.luxury_goods, 11, months = 6, city = "Iunet", sender = EventSender.city,
+            ok = 1020, refused = 1023)
         t.chained.reputation(1025, 1, ok = 1024)
 
         t.chained_group("pharaoh_gift_leaves_wired")
         t.chained.gift(1013, Resource.limestone, 14)
         t.chained.gift(1017, Resource.timber, 14)
-        t.chained.gift(1039, Resource.pottery, 7)
-        t.chained.message(1028, EventSubtype.msg_acknowledgement, city = "Nekhen")
+        t.chained.gift(1039, Resource.pottery, 7, city = "Men-nefer")
+        t.chained.message(1028, EventSubtype.msg_acknowledgement, city = "Kyrene")
         t.chained.reputation(1029, -1)
 
         t.chained_group("troops_chain_leaves_wired")
         t.chained.reputation(1031, 3, ok = 1032)
-        t.chained.city_status(1032, EventSubtype.new_trade_route, city = "Iunet")
+        t.chained.city_status(1032, EventSubtype.new_trade_route, city = "Dahshur")
         t.chained.event(1033, EventType.sea_trade_problem, ok = 1034)
-        t.chained.invasion(1035, 0, months = 2)
         t.chained.request(1034, Resource.troops, 47, months = 8, subtype = EventSubtype.city_asks_for_troops,
-            city = "Men-nefer", sender = EventSender.city, ok = 1032, late = 1033, defeat = 1035)
+            city = "Dahshur", sender = EventSender.city, ok = 1032, late = 1033)
 
         t.gate("gems_recurring", Resource.gems)
         t.gate("gamemeat_pharaoh_recurring", Resource.gamemeat)
@@ -203,11 +201,11 @@ struct Rostja : MissionBase {
         t.calendar.price(2007, Resource.limestone, 7, year = 17, month = Month.january, or_later = true,
             done = "event7_price_done")
         t.calendar.demand_falls(2008, Resource.timber, year = 19, month = Month.january, or_later = true,
-            city = "Kyrene", done = "event8_demand_done")
+            city = "Byblos", done = "event8_demand_done")
         t.calendar.price(2009, Resource.timber, 5, year = 20, month = Month.january, or_later = true,
             done = "event9_price_done")
         t.calendar.demand_falls(2010, Resource.limestone, year = 23, month = Month.january, or_later = true,
-            done = "event10_demand_done")
+            city = "On", done = "event10_demand_done")
         t.calendar.price(2011, Resource.limestone, 6, year = 24, month = Month.january, or_later = true,
             done = "event11_price_done")
         t.calendar.request(2012, Resource.gamemeat, 12, year = 16, month = Month.november, or_later = true,
@@ -221,23 +219,23 @@ struct Rostja : MissionBase {
             or_later = true, months = 9, subtype = EventSubtype.festival, sender = EventSender.pharaoh, ok = 1017,
             refused = 1002, late = 1003, gate = "gamemeat_pharaoh_recurring", done = "event16_gamemeat_last_year")
         t.calendar.request(2019, Resource.gems, 10, year = 2, month = Month.june, or_later = true, months = 6,
-            sender = EventSender.city, ok = 1020, refused = 1023, done = "event19_gems_done")
+            city = "Iunet", sender = EventSender.city, ok = 1020, refused = 1023, done = "event19_gems_done")
         t.calendar.request(2027, Resource.gems, 13, year = 7, month = Month.january, or_later = true, months = 3,
-            subtype = EventSubtype.city_generic_trouble, sender = EventSender.city, ok = 1028, refused = 1029,
-            late = 1029, done = "event27_gems_done")
+            subtype = EventSubtype.city_generic_trouble, city = "Kyrene", sender = EventSender.city, ok = 1028,
+            refused = 1029, late = 1029, done = "event27_gems_done")
         t.calendar.request(2030, Resource.troops, 40, year = 8, month = Month.april, or_later = true, months = 12,
-            subtype = EventSubtype.city_asks_for_troops, city = "Men-nefer", sender = EventSender.city, ok = 1031,
-            late = 1033, defeat = 1035, done = "event30_troops_done")
+            subtype = EventSubtype.city_asks_for_troops, city = "Dahshur", sender = EventSender.city, ok = 1031,
+            late = 1033, done = "event30_troops_done")
         t.calendar.request(6600, Resource.gamemeat, 15, year = 12, month = Month.september, every_year = true,
-            or_later = true, months = 8, sender = EventSender.city, ok = 1001, refused = 1002, late = 1003,
-            gate = "gamemeat_city_recurring", done = "event36_gamemeat_last_year")
+            or_later = true, months = 8, city = "On", sender = EventSender.city, ok = 1001, refused = 1002,
+            late = 1003, gate = "gamemeat_city_recurring", done = "event36_gamemeat_last_year")
         t.calendar.request(6800, Resource.timber, 10, year = 35, month = Month.may, every_year = true,
-            or_later = true, months = 9, sender = EventSender.pharaoh, ok = 1039, refused = 1002, late = 1003,
-            gate = "timber_recurring", done = "event38_timber_last_year")
+            or_later = true, months = 9, city = "Men-nefer", sender = EventSender.pharaoh, ok = 1039,
+            refused = 1002, late = 1003, gate = "timber_recurring", done = "event38_timber_last_year")
         t.calendar.city_status(2042, EventSubtype.new_trade_route, year = 5, month = Month.may, or_later = true,
             city = "Iunet", done = "event42_trade_done")
         t.calendar.city_status(2043, EventSubtype.new_trade_route, year = 15, month = Month.june, or_later = true,
-            city = "Iunet", done = "event43_trade_done")
+            city = "Dahshur", done = "event43_trade_done")
 
         t.raid(26, EventInvader.enemy, 6, year = 5, month = Month.august, months = 10, point_range = int2(1, 8),
             target = EventAttack.best_buildings)
@@ -256,7 +254,8 @@ struct Rostja : MissionBase {
     function on_request_cleared(tag : int; outcome : RequestOutcome) {
         if (tag == 2027 && outcome != RequestOutcome.ok) {
             self.schedule_raid("i29", 8)
-        } elif (outcome == RequestOutcome.refused && (tag == 2030 || tag == 1034 || tag / 100 == 41)) {
+        } elif ((outcome == RequestOutcome.refused || outcome == RequestOutcome.defeat)
+            && (tag == 2030 || tag == 1034 || tag / 100 == 41)) {
             self.troops_refused()
         }
     }

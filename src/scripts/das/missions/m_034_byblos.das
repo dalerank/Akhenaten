@@ -4,10 +4,9 @@ require mission_base
 
 // Mission 34 — Byblos, "Expansion and Conquest". Rank 10 (Pharaoh).
 //
-// - Men-nefer has no route in the original; it gets the unused sea route 8 so that its event opens one.
+// - Men-nefer has no route in the original; here it has the unused sea route 8.
 // - Points 1 to 8 are land points (empty ones wrap round), 9 and up sea points.
-// - The original sends raids 4, 12 and 27 when a henna request is lost; only troops requests can be lost here, so they
-//   are missing (temporary).
+// - Raids 4, 12 and 27 come when the battle of a troops request is lost (on_request_cleared).
 // - The request loops of the original (1/4, 6/8, 27/45/44, 53/54) are cut after one retry.
 // - Several chained events go on to another one in the original, here they stop: those links were set before their
 //   target existed and never worked, so they are left out.
@@ -444,61 +443,61 @@ struct Byblos : MissionBase {
             months = 18, point = 5, point_range = int2(1, 8))
 
         t.chained_group("chain_leaves_wired")
-        t.chained.city_status(1002, EventSubtype.foreign_city_conquered, city = "Abu")
+        t.chained.city_status(1002, EventSubtype.foreign_city_conquered, city = "Qadesh")
         t.chained.reputation(1003, -9)
-        t.chained.request(1006, Resource.fish, 11, months = 9, city = "Abu", sender = EventSender.city)
+        t.chained.request(1006, Resource.fish, 11, months = 9, city = "Qadesh", sender = EventSender.city)
         t.chained.city_status(1007, EventSubtype.new_trade_route, city = "Qadesh")
-        t.chained.request(1008, Resource.fish, 5, months = 6, city = "Abu", sender = EventSender.city, ok = 1007)
-        t.chained.city_status(1010, EventSubtype.foreign_city_conquered, city = "Khmun")
-        t.chained.city_status(1015, EventSubtype.foreign_city_conquered, city = "Gaza")
+        t.chained.request(1008, Resource.fish, 5, months = 6, city = "Qadesh", sender = EventSender.city, ok = 1007)
+        t.chained.city_status(1010, EventSubtype.foreign_city_conquered, city = "Gaza")
+        t.chained.city_status(1015, EventSubtype.foreign_city_conquered, city = "Iken")
         t.chained.reputation(1013, 6)
         t.chained.event(1016, EventType.sea_trade_problem)
-        t.chained.city_status(1017, EventSubtype.lost_trade_route, city = "Gaza")
+        t.chained.city_status(1017, EventSubtype.lost_trade_route, city = "Iken")
         t.chained.request(1018, Resource.troops, 83, months = 2, subtype = EventSubtype.city_asks_for_troops,
-            city = "Gaza", sender = EventSender.city)
+            city = "Abu", sender = EventSender.city)
         t.chained.city_status(1019, EventSubtype.new_trade_route, city = "Abu")
-        t.chained.city_status(1020, EventSubtype.city_fell_to_enemy, city = "Byblos")
+        t.chained.city_status(1020, EventSubtype.city_fell_to_enemy, city = "Abu")
         t.chained.reputation(1039, -10)
-        t.chained.request(1021, Resource.weapons, 11, months = 18, city = "Gaza", sender = EventSender.city,
+        t.chained.request(1021, Resource.weapons, 11, months = 18, city = "Iken", sender = EventSender.city,
             late = 1039)
         t.chained.city_status(1022, EventSubtype.new_trade_route, city = "Iken", ok = 1013)
         t.chained.request(1023, Resource.grain, 83, months = 18, subtype = EventSubtype.city_generic_trouble,
-            city = "Gaza", sender = EventSender.city, ok = 1022)
+            city = "Iken", sender = EventSender.city, ok = 1022)
         t.chained.reputation(1043, -5)
-        t.chained.city_status(1026, EventSubtype.foreign_city_conquered, city = "Iken")
-        t.chained.city_status(1028, EventSubtype.new_trade_route, city = "Heh", ok = 1013)
-        t.chained.request(1045, Resource.henna, 64, months = 9, subtype = EventSubtype.distant_battle,
-            city = "Iken", sender = EventSender.city, ok = 1026)
+        t.chained.city_status(1026, EventSubtype.foreign_city_conquered, city = "Heh")
+        t.chained.city_status(1028, EventSubtype.new_trade_route, city = "Iken", ok = 1013)
+        t.chained.request(1045, Resource.troops, 64, months = 9, subtype = EventSubtype.distant_battle,
+            city = "Heh", sender = EventSender.city, ok = 1026)
         t.chained.request(1044, Resource.weapons, 12, months = 2, subtype = EventSubtype.city_generic_trouble,
             city = "Iken", sender = EventSender.city, ok = 1028)
         t.chained.reputation(1041, 9)
         t.chained.reputation(1042, -10)
-        t.chained.city_status(1048, EventSubtype.new_trade_route, city = "Men-nefer", ok = 1013)
+        t.chained.city_status(1048, EventSubtype.new_trade_route, city = "Knossos", ok = 1013)
         t.chained.city_status(1052, EventSubtype.new_trade_route, city = "Rowarty", ok = 1041)
         t.chained.reputation(1053, -3)
         t.chained.request(1054, Resource.chariots, 8, months = 9, city = "Rowarty", sender = EventSender.city,
             ok = 1052)
 
-        t.calendar.request(2001, Resource.henna, 44, year = 4, month = Month.january, months = 12,
-            subtype = EventSubtype.distant_battle, city = "Abu", sender = EventSender.city, ok = 1002,
+        t.calendar.request(2001, Resource.troops, 44, year = 4, month = Month.january, months = 12,
+            subtype = EventSubtype.distant_battle, city = "Qadesh", sender = EventSender.city, ok = 1002,
             refused = 1003, late = 1003, queued = true, done = "event1_henna_done")
-        t.calendar.request(2009, Resource.henna, 34, year = 7, month = Month.february, months = 9,
-            subtype = EventSubtype.distant_battle, city = "Khmun", sender = EventSender.city, ok = 1010,
+        t.calendar.request(2009, Resource.troops, 34, year = 7, month = Month.february, months = 9,
+            subtype = EventSubtype.distant_battle, city = "Gaza", sender = EventSender.city, ok = 1010,
             refused = 1003, late = 1003, queued = true, done = "event9_henna_done")
-        t.calendar.request(2014, Resource.henna, 52, year = 8, month = Month.november, months = 18,
-            subtype = EventSubtype.distant_battle, city = "Gaza", sender = EventSender.city, ok = 1015,
+        t.calendar.request(2014, Resource.troops, 52, year = 8, month = Month.november, months = 18,
+            subtype = EventSubtype.distant_battle, city = "Iken", sender = EventSender.city, ok = 1015,
             refused = 1016, late = 1016, defeat = 1017, queued = true, done = "event14_henna_done")
-        t.calendar.request(2047, Resource.timber, 17, year = 2, month = Month.march, months = 9, city = "Men-nefer",
+        t.calendar.request(2047, Resource.timber, 17, year = 2, month = Month.march, months = 9, city = "Knossos",
             sender = EventSender.city, ok = 1048, queued = true, done = "event47_timber_done")
         t.calendar.request(2051, Resource.chariots, 11, year = 9, month = Month.september, months = 8,
             city = "Rowarty", sender = EventSender.city, ok = 1052, refused = 1053, late = 1053, queued = true,
             done = "event51_chariots_done")
-        t.calendar.request(2025, Resource.henna, 64, year = 13, month = Month.august, months = 18,
-            subtype = EventSubtype.distant_battle, city = "Iken", sender = EventSender.city, ok = 1026,
+        t.calendar.request(2025, Resource.troops, 64, year = 13, month = Month.august, months = 18,
+            subtype = EventSubtype.distant_battle, city = "Heh", sender = EventSender.city, ok = 1026,
             refused = 1017, late = 1017, queued = true, done = "event25_henna_done")
         t.calendar.demand_rises(2034, Resource.timber, year = 23, month = Month.january, city = "Abu",
             queued = true, done = "event34_demand_done")
-        t.calendar.demand_rises(2035, Resource.copper, year = 24, month = Month.january, city = "Abu",
+        t.calendar.demand_rises(2035, Resource.copper, year = 24, month = Month.january, city = "Gaza",
             queued = true, done = "event35_demand_done")
         t.calendar.demand_rises(2036, Resource.weapons, year = 25, month = Month.january, city = "Abu",
             queued = true, done = "event36_demand_done")
@@ -506,7 +505,7 @@ struct Byblos : MissionBase {
             gate = "timber_recurring")
         t.calendar.due(3011, year = 9, month = Month.july, every_year = true, resource = Resource.timber,
             gate = "timber_recurring")
-        t.calendar.request(3011, Resource.timber, 9, months = 6, city = "Abu", sender = EventSender.city, ok = 1041,
+        t.calendar.request(3011, Resource.timber, 9, months = 6, city = "Heh", sender = EventSender.city, ok = 1041,
             refused = 1042, queued = true)
 
         self.raise_price_every_two_months(t, 3030, Resource.timber, 8, 19, Month.march)
@@ -515,10 +514,15 @@ struct Byblos : MissionBase {
 
         t.raid(0, EventInvader.enemy, 28, year = 2, month = Month.january, months = 6, point_range = int2(1, 4),
             target = EventAttack.best_buildings)
+        t.raid(4, EventInvader.enemy, 64, months = 9, point_range = int2(1, 4), target = EventAttack.food,
+            fires = 1002)
         t.raid(5, EventInvader.enemy, 64, year = 6, month = Month.may, months = 2, point_range = int2(5, 8),
             target = EventAttack.food)
+        t.raid(12, EventInvader.enemy, 62, months = 2, point_range = int2(5, 8), target = EventAttack.food)
         t.raid(24, EventInvader.beduins, 96, year = 12, month = Month.april, recurring = true, months = 6,
             point_range = int2(1, 8), target = EventAttack.food)
+        t.raid(27, EventInvader.enemy, 135, months = 2, point_range = int2(5, 8), target = EventAttack.food,
+            fires = 1045)
         t.raid(29, EventInvader.enemy, 125, year = 16, month = Month.january, recurring = true, months = 6,
             point_range = int2(9, 13), warships = 12)
         t.raid(33, EventInvader.enemy, 119, year = 22, month = Month.september, months = 18,
@@ -559,6 +563,15 @@ struct Byblos : MissionBase {
     function on_request_cleared(tag : int; outcome : RequestOutcome) {
         if (tag == 1023 && outcome != RequestOutcome.ok) {
             kr39_once_done = true
+        }
+        if (outcome == RequestOutcome.defeat) {
+            if (tag == 2001) {
+                self.schedule_raid("i4", 9)
+            } elif (tag == 2009) {
+                self.schedule_raid("i12", 8)
+            } elif (tag == 2025 || tag == 1045) {
+                self.schedule_raid("i27", 12)
+            }
         }
     }
 

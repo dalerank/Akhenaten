@@ -6,7 +6,7 @@ require mission_base
 //
 // - The map has no invasion, river or disembark points, so raids come in by the map exit.
 // - A chained event fires only once, so the answers to the yearly requests bring a new kingdom event each time.
-// - The original also opens routes to Iunet and Djedu, which have no goods; those events are left out. Its yearly Kerma
+// - The original also opens routes to Djedu and Nekhen, which have no goods; those events are left out. Its yearly Iunet
 //   route event fires only once here.
 // - Tags: 1000 + i chained events, 2000 + i calendar events, 3000 + i * 100 + year yearly requests, 50000 + n kingdom
 //   events, 7000 + i Pharaoh's army; i and the raid ids are event indices of the original scenario.
@@ -211,32 +211,32 @@ struct Dunqul : MissionBase {
         t.chained.reputation(1002, -36)
         t.chained.reputation(1003, -5)
         t.chained.reputation(1015, 8)
-        t.chained.city_status(1013, EventSubtype.new_trade_route, city = "Kerma")
-        t.chained.city_status(2010, EventSubtype.foreign_city_conquered, city = "Iunet", ok = 1013)
+        t.chained.city_status(1013, EventSubtype.new_trade_route, city = "Dakhla Oasis")
+        t.chained.city_status(2010, EventSubtype.foreign_city_conquered, city = "Dakhla Oasis", ok = 1013)
 
         t.chained_group("weapons_leaves_wired")
-        t.chained.city_status(1008, EventSubtype.city_under_siege, months = 2, city = "Henen-nesw", ok = 1005)
-        t.chained.city_status(1009, EventSubtype.city_fell_to_enemy, city = "Djedu")
-        t.chained.request(1005, Resource.weapons, 60, months = 3, sender = EventSender.city, ok = 1009,
-            refused = 1009, late = 1009)
+        t.chained.city_status(1008, EventSubtype.city_under_siege, months = 2, city = "Buhen", ok = 1005)
+        t.chained.city_status(1009, EventSubtype.city_fell_to_enemy, city = "Buhen")
+        t.chained.request(1005, Resource.weapons, 60, months = 3, city = "Buhen", sender = EventSender.city,
+            ok = 1009, refused = 1009, late = 1009)
 
         t.gate("gamemeat_recurring", Resource.gamemeat)
         t.gate("granite_recurring", Resource.granite)
 
         t.calendar.city_status(2007, EventSubtype.lost_trade_route, year = 1, month = Month.february,
-            city = "Henen-nesw", ok = 1008, done = "event7_siege_done")
+            city = "Kerma", ok = 1008, done = "event7_siege_done")
         t.calendar.due(2010, year = 3, month = Month.january, done = "event10_troops_done")
         t.calendar.request(3000, Resource.gamemeat, 12, year = 2, month = Month.september, every_year = true,
-            months = 7, subtype = EventSubtype.famine, sender = EventSender.city, gate = "gamemeat_recurring",
-            done = "event0_gamemeat_last_year")
+            months = 7, subtype = EventSubtype.famine, city = "On", sender = EventSender.city,
+            gate = "gamemeat_recurring", done = "event0_gamemeat_last_year")
         t.calendar.request(3400, Resource.granite, 12, year = 2, month = Month.november, every_year = true,
-            months = 12, subtype = EventSubtype.construction_project, sender = EventSender.pharaoh,
-            gate = "granite_recurring", done = "event4_granite_last_year")
+            months = 12, subtype = EventSubtype.construction_project, city = "Men-nefer",
+            sender = EventSender.pharaoh, gate = "granite_recurring", done = "event4_granite_last_year")
         t.calendar.city_status(2020, EventSubtype.new_trade_route, year = 1, month = Month.october,
-            city = "Henen-nesw", done = "event20_trade_done")
+            city = "Saqqara", done = "event20_trade_done")
         t.calendar.city_status(2018, EventSubtype.new_trade_route, year = 10, month = Month.december,
-            city = "Kerma")
-        t.calendar.demand_rises(2021, Resource.timber, year = 3, month = Month.october,
+            city = "Iunet")
+        t.calendar.demand_rises(2021, Resource.timber, year = 3, month = Month.october, city = "Saqqara",
             done = "event21_demand_done")
 
         t.raid(11, EventInvader.beduins, 5, year = 1, month = Month.january, months = 6, point = 8)

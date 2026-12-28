@@ -4,9 +4,8 @@ require mission_base
 
 // Mission 24 — Waset (Thebes), "Civil War". Rank 8 (Chancellor).
 //
-// - A refused oil request brings an Egyptian raid (on_request_cleared). No Nubian army is sent.
-// - The original's route event names Kharga Oasis with the route number of Kerma: it is pointed at Kerma, whose goods
-//   are filled in because the original leaves them empty.
+// - A refused money request brings an Egyptian raid (on_request_cleared). No Nubian army is sent.
+// - The original gives Kerma no goods; they are filled in so that its route is playable.
 // - Tags: 1000 + i chained events, 2000 + i calendar events, 3000 + i * 100 + year yearly requests, 7000 + i Egyptian
 //   army; i and the raid ids are event indices of the original scenario.
 [mission(id = 24)]
@@ -187,9 +186,9 @@ struct Waset : MissionBase {
         t.chained.reputation(1003, 4)
 
         t.chained_group("oil_i4_leaves_wired")
-        t.chained.message(1005, EventSubtype.msg_acknowledgement, city = "Nekhen", ok = 1006)
+        t.chained.message(1005, EventSubtype.msg_acknowledgement, city = "Henen-nesw", ok = 1006)
         t.chained.reputation(1006, -6)
-        t.chained.message(1008, EventSubtype.msg_acknowledgement, city = "Nekhen", ok = 1009)
+        t.chained.message(1008, EventSubtype.msg_acknowledgement, city = "Henen-nesw", ok = 1009)
         t.chained.reputation(1009, -1)
 
         t.chained_group("troops_i10_leaves_wired")
@@ -203,9 +202,9 @@ struct Waset : MissionBase {
         t.chained.reputation(1017, 2)
 
         t.chained_group("oil_i18_leaves_wired")
-        t.chained.message(1019, EventSubtype.msg_acknowledgement, city = "Nekhen", ok = 1020)
+        t.chained.message(1019, EventSubtype.msg_acknowledgement, city = "Henen-nesw", ok = 1020)
         t.chained.reputation(1020, -15)
-        t.chained.message(1022, EventSubtype.msg_acknowledgement, city = "Nekhen", ok = 1023)
+        t.chained.message(1022, EventSubtype.msg_acknowledgement, city = "Henen-nesw", ok = 1023)
         t.chained.reputation(1023, -7)
 
         t.chained_group("weapons_i25_leaves_wired")
@@ -214,12 +213,12 @@ struct Waset : MissionBase {
         t.chained.reputation(1028, 9)
 
         t.chained_group("troops_i29_leaves_wired")
-        t.chained.message(1030, EventSubtype.msg_city_saved, city = "Kharga Oasis", ok = 1031)
+        t.chained.message(1030, EventSubtype.msg_city_saved, city = "Thinis", ok = 1031)
         t.chained.reputation(1031, 25)
-        t.chained.message(1032, EventSubtype.msg_distant_battle_lost, city = "Khmun", ok = 1033)
-        t.chained.city_status(1033, EventSubtype.city_fell_to_enemy, city = "Kharga Oasis", ok = 1034)
+        t.chained.message(1032, EventSubtype.msg_distant_battle_lost, city = "Thinis", ok = 1033)
+        t.chained.city_status(1033, EventSubtype.city_fell_to_enemy, city = "Thinis", ok = 1034)
         t.chained.reputation(1034, -34)
-        t.chained.message(1035, EventSubtype.msg_city_saved, city = "Nekhen", ok = 1036)
+        t.chained.message(1035, EventSubtype.msg_city_saved, city = "Thinis", ok = 1036)
         t.chained.reputation(1036, 16)
 
         t.chained_group("granite_leaves_wired")
@@ -231,28 +230,28 @@ struct Waset : MissionBase {
         t.gate("granite_recurring", Resource.granite)
 
         t.calendar.request(3000, Resource.fish, 11, year = 2, month = Month.april, every_year = true, months = 12,
-            subtype = EventSubtype.famine, city = "Nekhen", sender = EventSender.city, ok = 1001, refused = 1002,
+            subtype = EventSubtype.famine, city = "Thinis", sender = EventSender.city, ok = 1001, refused = 1002,
             late = 1003, gate = "fish_recurring", done = "event0_fish_last_year")
         t.calendar.request(6700, Resource.granite, 20, year = 19, month = Month.may, every_year = true, months = 24,
-            city = "Men-nefer", sender = EventSender.city, ok = 1038, refused = 1039, late = 1040,
+            city = "Thinis", sender = EventSender.city, ok = 1038, refused = 1039, late = 1040,
             gate = "granite_recurring", done = "event37_granite_last_year")
-        t.calendar.request(2004, Resource.oil, 884, year = 4, month = Month.november, months = 18,
-            subtype = EventSubtype.city_generic_trouble, city = "Nekhen", sender = EventSender.city, ok = 1005,
+        t.calendar.request(2004, Resource.deben, 884, year = 4, month = Month.november, months = 18,
+            subtype = EventSubtype.city_generic_trouble, city = "Henen-nesw", sender = EventSender.city, ok = 1005,
             late = 1008, done = "event4_oil_done")
         t.calendar.request(2010, Resource.troops, 8, year = 7, month = Month.march, months = 12,
-            subtype = EventSubtype.city_asks_for_troops, city = "Nekhen", sender = EventSender.city, ok = 1011,
+            subtype = EventSubtype.city_asks_for_troops, city = "Thinis", sender = EventSender.city, ok = 1011,
             refused = 1012, late = 1013, done = "event10_troops_done")
-        t.calendar.request(2014, Resource.copper, 7, year = 9, month = Month.february, months = 18, city = "Sauty",
+        t.calendar.request(2014, Resource.copper, 7, year = 9, month = Month.february, months = 18, city = "Thinis",
             sender = EventSender.city, ok = 1015, refused = 1016, late = 1017, done = "event14_copper_done")
-        t.calendar.request(2018, Resource.oil, 238, year = 10, month = Month.may, months = 18,
-            subtype = EventSubtype.city_generic_trouble, city = "Sauty", sender = EventSender.city, ok = 1019,
+        t.calendar.request(2018, Resource.deben, 238, year = 10, month = Month.may, months = 18,
+            subtype = EventSubtype.city_generic_trouble, city = "Henen-nesw", sender = EventSender.city, ok = 1019,
             late = 1022, done = "event18_oil_done")
         t.calendar.event(2024, EventType.failed_flood, year = 11, month = Month.june, done = "event24_flood_done")
         t.calendar.request(2025, Resource.weapons, 16, year = 12, month = Month.february, months = 24,
-            city = "Kharga Oasis", sender = EventSender.city, ok = 1026, refused = 1027, late = 1028,
+            city = "Thinis", sender = EventSender.city, ok = 1026, refused = 1027, late = 1028,
             done = "event25_weapons_done")
         t.calendar.request(2029, Resource.troops, 20, year = 15, month = Month.february, months = 24,
-            subtype = EventSubtype.city_asks_for_troops, city = "Men-nefer", sender = EventSender.city, ok = 1030,
+            subtype = EventSubtype.city_asks_for_troops, city = "Thinis", sender = EventSender.city, ok = 1030,
             refused = 1032, late = 1035, done = "event29_troops_done")
         t.calendar.city_status(2042, EventSubtype.new_trade_route, year = 3, month = Month.february,
             or_later = true, city = "Kerma", done = "event42_trade_done")

@@ -161,8 +161,8 @@ struct Saqqara : ChainMission {
 
         t.chained.reputation(101, 5)
         t.chained.reputation(102, -5)
-        t.chained.demand_rises(301, Resource.timber)
-        t.chained.demand_falls(302, Resource.timber)
+        t.chained.demand_rises(301, Resource.timber, city = "Selima Oasis")
+        t.chained.demand_falls(302, Resource.timber, city = "Selima Oasis")
         t.chained.reputation(303, -5)
         t.chained.reputation(201, 5)
         t.chained.reputation(202, -5)
@@ -179,19 +179,19 @@ struct Saqqara : ChainMission {
         t.chained.reputation(3301, 5)
         t.chained.reputation(3302, -5)
         t.chained.reputation(3302, -5)
-        t.chained.demand_rises(4401, Resource.luxury_goods)
-        t.chained.demand_falls(4402, Resource.luxury_goods)
+        t.chained.demand_rises(4401, Resource.luxury_goods, city = "Kerma")
+        t.chained.demand_falls(4402, Resource.luxury_goods, city = "Kerma")
         t.chained.reputation(4403, -5)
-        t.chained.demand_rises(4601, Resource.luxury_goods)
-        t.chained.demand_falls(4602, Resource.luxury_goods)
+        t.chained.demand_rises(4601, Resource.luxury_goods, city = "Men-nefer")
+        t.chained.demand_falls(4602, Resource.luxury_goods, city = "Men-nefer")
         t.chained.reputation(4603, -5)
 
         t.calendar.request(1, Resource.gamemeat, 7, year = 1, month = Month.december, or_later = true, months = 4,
-            ok = 101, refused = 102, done = "pharaoh_requested_gamemeat")
-        t.calendar.gift(300, Resource.pomegranates, 11, year = 3, month = Month.january, or_later = true, ok = 301,
-            refused = 302, late = 303, done = "pharaoh_gift_pomegranates_done")
-        t.calendar.request(2, Resource.oil, 501, year = 4, month = Month.november, or_later = true, months = 2,
-            ok = 201, refused = 202, done = "pharaoh_requested_oil")
+            city = "Men-nefer", ok = 101, refused = 102, done = "pharaoh_requested_gamemeat")
+        t.calendar.gift(300, Resource.pomegranates, 11, year = 3, month = Month.january, or_later = true,
+            city = "Selima Oasis", ok = 301, refused = 302, late = 303, done = "pharaoh_gift_pomegranates_done")
+        t.calendar.request(2, Resource.deben, 501, year = 4, month = Month.november, or_later = true, months = 2,
+            city = "Men-nefer", ok = 201, refused = 202, done = "pharaoh_requested_oil")
         t.calendar.event(500, EventType.gold_mine_collapse, year = 5, month = Month.january, every_year = true,
             amount = 9, done = "gold_collapse_early_last_year")
         t.calendar.wages(600, -4, year = 7, month = Month.january, every_year = true,
@@ -199,22 +199,25 @@ struct Saqqara : ChainMission {
         t.calendar.event(700, EventType.land_trade_problem, year = 7, month = Month.january, every_year = true,
             done = "land_trade_problem_last_year")
         t.calendar.request(1000, Resource.stone, 10, year = 10, month = Month.july, every_year = true, months = 6,
-            ok = 1001, refused = 1002, late = 1001, done = "pharaoh_stone_recurring_last_year")
+            city = "Men-nefer", ok = 1001, refused = 1002, late = 1001, done = "pharaoh_stone_recurring_last_year")
         t.calendar.request(1200, Resource.luxury_goods, 3, year = 12, month = Month.may, every_year = true,
             months = 9, ok = 1201, refused = 1202, late = 1202, done = "pharaoh_luxury_recurring_last_year")
         t.calendar.event(1600, EventType.gold_mine_collapse, year = 16, month = Month.november, every_year = true,
             amount = 5, ok = 1650, done = "gold_collapse_late_last_year")
         t.calendar.request(1800, Resource.gamemeat, 5, year = 18, month = Month.october, every_year = true,
-            months = 3, ok = 1801, refused = 1802, done = "pharaoh_gamemeat_recurring_last_year")
+            months = 3, city = "Abedju", ok = 1801, refused = 1802, done = "pharaoh_gamemeat_recurring_last_year")
         t.calendar.request(3, Resource.stone, 8, year = 20, month = Month.february, or_later = true, months = 5,
             ok = 3010, refused = 3011, late = 3012, done = "pharaoh_requested_stone_once")
         t.calendar.wages(2600, 9, year = 26, month = Month.june, or_later = true, done = "wage_increase_late_done")
         t.calendar.request(3300, Resource.gamemeat, 5, year = 33, month = Month.january, every_year = true,
-            months = 3, ok = 3301, refused = 3302, late = 3302, done = "pharaoh_gamemeat_y33_last_year")
+            months = 3, city = "Abu", sender = EventSender.city, ok = 3301, refused = 3302, late = 3302,
+            done = "pharaoh_gamemeat_y33_last_year")
         t.calendar.request(4400, Resource.luxury_goods, 7, year = 44, month = Month.september, every_year = true,
-            months = 6, ok = 4401, refused = 4402, late = 4403, done = "pharaoh_luxury_y44_last_year")
+            months = 6, city = "Kerma", sender = EventSender.city, ok = 4401, refused = 4402, late = 4403,
+            done = "pharaoh_luxury_y44_last_year")
         t.calendar.request(4600, Resource.luxury_goods, 6, year = 46, month = Month.may, every_year = true,
-            months = 6, ok = 4601, refused = 4602, late = 4603, done = "pharaoh_luxury_y46_last_year")
+            months = 6, city = "Men-nefer", sender = EventSender.city, ok = 4601, refused = 4602, late = 4603,
+            done = "pharaoh_luxury_y46_last_year")
     }
 
     function run_event(row : mission_event_t; tag : int) {

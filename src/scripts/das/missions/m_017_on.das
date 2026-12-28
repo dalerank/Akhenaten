@@ -163,26 +163,26 @@ struct On : MissionBase {
         t.chained.reputation(1009, 26)
         t.chained.reputation(1007, -18, ok = 1010, ok_reason = EventReason.direct_result)
         t.chained.reputation(1008, -9)
-        t.chained.city_status(1010, EventSubtype.lost_trade_route, city = "Kyrene")
+        t.chained.city_status(1010, EventSubtype.lost_trade_route, city = "Saqqara")
 
         t.chained_group("gamemeat_leaves_wired")
         t.chained.reputation(1012, 7)
         t.chained.reputation(1013, -3)
         t.chained.reputation(1014, -25)
         t.chained.request(1011, Resource.gamemeat, 9, months = 9, subtype = EventSubtype.festival,
-            sender = EventSender.pharaoh, ok = 1012, refused = 1014, late = 1013)
+            city = "Men-nefer", sender = EventSender.pharaoh, ok = 1012, refused = 1014, late = 1013)
 
         t.calendar.demand_rises(2000, Resource.limestone, year = 3, month = Month.march, or_later = true,
-            city = "Dahshur", done = "event0_demand_done")
+            city = "Saqqara", done = "event0_demand_done")
         t.calendar.event(3100, EventType.perfect_flood, year = 4, month = Month.august, every_year = true,
             ok = 1011, done = "event1_perfect_flood_last_year")
         t.calendar.due(2002, year = 7, month = Month.october, or_later = true, done = "event2_clay_done")
         t.calendar.demand_rises(2003, Resource.limestone, year = 8, month = Month.january, or_later = true,
-            city = "Iunet", done = "event3_demand_done")
+            city = "Saqqara", done = "event3_demand_done")
         t.calendar.wages(2004, 7, year = 9, month = Month.january, or_later = true, done = "event4_wage_done")
         t.calendar.request(3500, Resource.limestone, 25, year = 3, month = Month.june, every_year = true,
-            or_later = true, months = 36, subtype = EventSubtype.construction_project, sender = EventSender.city,
-            ok = 1009, refused = 1007, late = 1008, gate = "limestone_recurring",
+            or_later = true, months = 36, subtype = EventSubtype.construction_project, city = "Dahshur",
+            sender = EventSender.city, ok = 1009, refused = 1007, late = 1008, gate = "limestone_recurring",
             done = "event5_limestone_last_year")
     }
 
