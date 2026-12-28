@@ -5,6 +5,7 @@ require venue
 struct Config {
     size : int = 2
     booth_offsets : int2[4] = fixed_array(int2(0, 0), int2(30, 15), int2(0, 30), int2(-30, 15))
+    booth_corners : int2[4] = fixed_array(int2(0, 0), int2(1, 0), int2(1, 1), int2(0, 1))
 }
 
 let settings = Config()
@@ -42,6 +43,10 @@ struct Booth : Venue {
         }
     }
 
+    function ghost_allow_tile(var p : PlannerPreview) {
+        allow_road(p)
+    }
+
     function setup_preview_graphics(var p : PlannerPreview) {
         p.init_tiles(settings.size, settings.size)
     }
@@ -64,10 +69,22 @@ struct Booth : Venue {
             building_params(BuildingType.booth).first_image("booth"))
     }
 
+    function on_place_update_tiles(orientation, style : int) {
+        b.orientation = b.tile.venue_map_orientation(VenueModeOrientation.booth) / 2
+        place_plaza(*b)
+        self.place_booth(settings.booth_corners[b.orientation])
+    }
+
+    function spawn_figure() {
+        if (b.is_main) {
+            self.send_performer(FigureType.juggler, int(b.entertainment().juggler_visited), BuildingSlot.juggler)
+        }
+    }
+
     function update_day() {
         b.base_update_day()
         var venue = b.entertainment()
-        venue.num_shows = uint8(self.juggler_show())
+        venue.num_shows = uint8(show_goes_on(venue.juggler_visited))
     }
 
     function update_month() {

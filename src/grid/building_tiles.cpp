@@ -93,58 +93,6 @@ void map_building_tiles_add(int building_id, tile2i tile, int size, int image_id
     map_property_mark_draw_tile(draw_tile.grid_offset());
 }
 
-static void set_underlying_venue_plaza_tile(int grid_offset, int building_id, int image_id, bool update_only) {
-    if (!update_only) {
-        map_image_set(grid_offset, image_id);
-        map_terrain_add(grid_offset, TERRAIN_BUILDING);
-        map_building_set(grid_offset, building_id);
-        map_property_clear_constructing(grid_offset);
-    } else {
-        if (building_get(building_id)->type == BUILDING_FESTIVAL_SQUARE || map_terrain_is(grid_offset, TERRAIN_ROAD)) {
-            map_image_set(grid_offset, image_id);
-        }
-    }
-}
-
-void map_add_venue_plaza_tiles(int building_id, int size, tile2i tile, int image_id, bool update_only) {
-    int x = tile.x();
-    int y = tile.y();
-    switch (map_view_orientation()) {
-    case 0: // north
-        for (int dy = 0; dy < size; dy++) {
-            for (int dx = 0; dx < size; dx++) {
-                int grid_offset = MAP_OFFSET(x + dx, y + dy);
-                set_underlying_venue_plaza_tile(grid_offset, building_id, image_id + dx + (dy * size), update_only);
-            }
-        }
-        break;
-    case 2: // east
-        for (int dy = 0; dy < size; dy++) {
-            for (int dx = 0; dx < size; dx++) {
-                int grid_offset = MAP_OFFSET(x + size - 1 - dy, y + dx);
-                set_underlying_venue_plaza_tile(grid_offset, building_id, image_id + dx + (dy * size), update_only);
-            }
-        }
-        break;
-    case 4: // south
-        for (int dy = 0; dy < size; dy++) {
-            for (int dx = 0; dx < size; dx++) {
-                int grid_offset = MAP_OFFSET(x + size - 1 - dx, y + size - 1 - dy);
-                set_underlying_venue_plaza_tile(grid_offset, building_id, image_id + dx + (dy * size), update_only);
-            }
-        }
-        break;
-    case 6: // west
-        for (int dy = 0; dy < size; dy++) {
-            for (int dx = 0; dx < size; dx++) {
-                int grid_offset = MAP_OFFSET(x + dy, y + size - 1 - dx);
-                set_underlying_venue_plaza_tile(grid_offset, building_id, image_id + dx + (dy * size), update_only);
-            }
-        }
-        break;
-    }
-}
-
 static void remove_footprint_tiles(building& b, const building_footprint& footprint) {
     tile2i tmin = b.tile;
     tile2i tmax = b.tile;

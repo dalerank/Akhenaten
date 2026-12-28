@@ -1,11 +1,7 @@
 ﻿#include "building_bandstand.h"
-#include "city/buildings.h"
 
 #include "building/building.h"
-#include "city/object_info.h"
-#include "city/city_warnings.h"
 #include "construction/build_planner.h"
-#include "city/city_labor.h"
 #include "city/city.h"
 #include "game/resource.h"
 #include "grid/property.h"
@@ -17,8 +13,6 @@
 #include "game/game_config.h"
 #include "widget/city/ornaments.h"
 #include "widget/city/flat_draw.h"
-#include "figuretype/figure_entertainer.h"
-#include "figure/figure.h"
 #include "grid/routing/routing_grids.h"
 #include "core/profiler.h"
 
@@ -108,74 +102,6 @@ void building_bandstand::preview::ghost_preview(build_planner &planer, painter &
     }
 }
 
-void building_bandstand::on_place(int orientation, int variant) {
-    auto &d = runtime_data();
-    d.booth_corner_grid_offset = tile().grid_offset();
-    base.orientation = orientation;
-
-    building_impl::on_place(orientation, variant);
-}
-
-void building_bandstand::on_post_load() {
-    auto& d = runtime_data();
-    if (!d.latched_venue_main_grid_offset || !d.latched_venue_add_grid_offset) {
-        latch_stand_offsets(current_params().place_dir[base.orientation % 4]);
-    }
-
-    building_entertainment::on_post_load();
-}
-
-void building_bandstand::on_place_update_tiles(int /*orientation*/, int /*variant*/) {
-    int size = current_params().building_size;
-    int image_id = anim(animkeys().square).first_img();
-
-    // Match roads before plaza marks TERRAIN_BUILDING (matcher rejects buildings).
-    int map_orientation = 0;
-    map_orientation_for_venue(tile().x(), tile().y(), e_venue_mode_bandstand, &map_orientation);
-    base.orientation = map_orientation / 2;
-
-    map_add_venue_plaza_tiles(id(), size, tile(), image_id, false);
-    place_venue_items(current_params().place_dir[base.orientation % 4], base.orientation);
-}
-
-void building_bandstand::update_map_orientation(int map_orientation) {
-    int plaza_image_id = anim(animkeys().square).first_img();
-    auto &d = runtime_data();
-
-    tile2i btile(d.booth_corner_grid_offset);
-    map_add_venue_plaza_tiles(id(), base.size, btile, plaza_image_id, true);
-    map_add_bandstand_tiles(base.orientation);
-}
-
-// OG building_count_update: a working bandstand is also an active booth.
-void building_bandstand::update_count() const {
-    building_entertainment::update_count();
-    if (base.num_workers > 0) {
-        city_building_stats().increase_active(BUILDING_BOOTH);
-    }
-}
-
-void building_bandstand::spawn_figure() {
-    if (!is_main()) {
-        return;
-    }
-
-    auto &d = runtime_data();
-    if (common_spawn_figure_trigger(current_params().min_houses_coverage, BUILDING_SLOT_JUGGLER)) {
-        if (d.juggler_visited > 0) {
-            create_roaming_figure(FIGURE_JUGGLER, (e_figure_action)ACTION_4_ENTERTAINER_ROAMING, BUILDING_SLOT_JUGGLER);
-            return;
-        }
-    }
-
-    if (common_spawn_figure_trigger(current_params().min_houses_coverage, BUILDING_SLOT_MUSICIAN)) {
-        if (d.musician_visited > 0) {
-            create_roaming_figure(FIGURE_MUSICIAN, (e_figure_action)ACTION_4_ENTERTAINER_ROAMING, BUILDING_SLOT_MUSICIAN);
-            return;
-        }
-    }
-}
-
 bool building_bandstand::force_draw_flat_tile(painter &ctx, tile2i tile, vec2i pixel, color mask) {
     OZZY_PROFILER_FUNCTION()
     xstring imgs[] = { parts::booth, parts::stand_sn_n, parts::stand_sn_s, parts::stand_we_e, parts::stand_we_w };
@@ -201,17 +127,6 @@ bool building_bandstand::force_draw_height_tile(painter &ctx, tile2i tile, vec2i
         command.mask = mask;
     }
     return false;
-}
-
-void building_bandstand::on_undo() {
-    auto &d = runtime_data();
-    const int s = size();
-    for (int dy = 0; dy < s; dy++) {
-        for (int dx = 0; dx < s; dx++) {
-            if (map_building_at(d.booth_corner_grid_offset + GRID_OFFSET(dx, dy)) == 0)
-                map_building_set(d.booth_corner_grid_offset + GRID_OFFSET(dx, dy), id());
-        }
-    }
 }
 
 void building_bandstand::draw_shows_musicians(painter &ctx, vec2i pixel, tile2i tile, int direction, color color_mask) {

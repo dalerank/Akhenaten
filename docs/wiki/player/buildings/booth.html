@@ -296,21 +296,21 @@
         <details>
           <summary>Building script — <code>src/scripts/das/buildings/booth.das</code></summary>
           <div class="details-body">
-            <p><span class="file-ref">src/scripts/das/buildings/booth.das</span> defines the <code>Booth</code> struct: its <code>config</code> method (cost by difficulty, desirability, laborers, risks, flags), the placement preview, the daily show countdown and the monthly <code>play_index</code>. The rule that lets a venue stand on a road is in <span class="file-ref">venue.das</span>.</p>
+            <p><span class="file-ref">src/scripts/das/buildings/booth.das</span> defines the <code>Booth</code> struct: its <code>config</code> method (cost by difficulty, desirability, laborers, risks, flags), the placement preview, the tiles and the booth corner, the jugglers it sends out, the daily show countdown and the monthly <code>play_index</code>. What the three venues share (plaza tiles, stands, gardens, performers, the rule that lets a venue stand on a road) is in <span class="file-ref">venue.das</span>.</p>
           </div>
         </details>
 
         <details>
           <summary>C++ implementation — <code>src/building/building_booth.h / .cpp</code></summary>
           <div class="details-body">
-            <p><span class="file-ref">src/building/building_booth.h</span> declares <code>building_booth</code> (inherits <code>building_entertainment</code>), registered with <code>BUILDING_METAINFO(BUILDING_BOOTH, …)</code>. Its overlay is <code>OVERLAY_BOOTH</code> and <code>get_fire_risk()</code> returns <code>value / 10</code>. Key behaviour in <span class="file-ref">building_booth.cpp</span>:</p>
+            <p><span class="file-ref">src/building/building_booth.h</span> declares <code>building_booth</code> (inherits <code>building_entertainment</code>), registered with <code>BUILDING_METAINFO(BUILDING_BOOTH, …)</code>: the record, the drawing and the answers for the router. Its overlay is <code>OVERLAY_BOOTH</code>. Key behaviour:</p>
             <ul style="font-size:0.82rem;line-height:1.9;padding-left:1.2rem">
-              <li><code>spawn_figure()</code> — when the Booth has been visited (<code>runtime_data().juggler_visited &gt; 0</code>), creates a roaming <code>FIGURE_JUGGLER</code> (action <code>ACTION_94_ENTERTAINER_ROAMING</code>) from the juggler slot, gated by <code>min_houses_coverage</code>.</li>
+              <li><code>spawn_figure()</code> (<code>booth.das</code>) — when the Booth has been visited (<code>juggler_visited &gt; 0</code>), creates a roaming <code>FIGURE_JUGGLER</code> (<code>EntertainerAction.roaming</code>) from the juggler slot, gated by <code>min_houses_coverage</code>.</li>
               <li><code>update_day()</code> (<code>booth.das</code>) — decrements <code>juggler_visited</code> and counts <code>num_shows</code> for that day; this is what makes the venue depend on a steady stream of visiting jugglers.</li>
               <li><code>update_month()</code> (<code>booth.das</code>) — randomises <code>play_index</code> (0–9) for show-animation variety.</li>
-              <li><code>on_place_update_tiles()</code> — lays the underlying plaza via <code>map_add_venue_plaza_tiles()</code> and attaches the booth part to the correct corner with <code>place_latch_on_venue(BUILDING_BOOTH, …)</code> based on orientation.</li>
-              <li><code>draw_ornaments_and_animations_height()</code> — draws the juggler performing on the stage while <code>juggler_visited</code> is set.</li>
-              <li><code>ghost_allow_tile()</code> (<code>venue.das</code>) — allows placement on road tiles (venue may sit on a road) or any tile with no figure on it.</li>
+              <li><code>on_place_update_tiles()</code> (<code>booth.das</code>) — lays the underlying plaza via <code>place_plaza()</code> and puts the booth on the corner that <code>Config.booth_corners</code> gives for the orientation.</li>
+              <li><code>draw_ornaments_and_animations_height()</code> (<code>building_booth.cpp</code>) — draws the juggler performing on the stage while <code>juggler_visited</code> is set.</li>
+              <li><code>ghost_allow_tile()</code> (<code>booth.das</code>) — allows placement on road tiles (venue may sit on a road) or any tile with no figure on it.</li>
             </ul>
           </div>
         </details>

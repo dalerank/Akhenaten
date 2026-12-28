@@ -2,17 +2,6 @@
 
 #include "building/building.h"
 
-struct venue_place_offset {
-    struct item {
-        e_building_type type = BUILDING_NONE;
-        vec2i offset;
-        bool main = false;
-    };
-    svector<item, 8> items;
-};
-ANK_CONFIG_STRUCT(venue_place_offset::item, type, offset, main)
-ANK_CONFIG_STRUCT(venue_place_offset, items)
-
 class building_entertainment : public building_impl {
 public:
     using inherited = building_impl;
@@ -39,15 +28,7 @@ public:
         uint16_t visitors_annual;
     } BUILDING_RUNTIME_DATA_T;
 
-    virtual void on_post_load() override;
     virtual void bind_dynamic(io_buffer* iob) override;
-    void place_latch_on_venue(e_building_type type, int dx, int dy, int orientation, bool main_venue = false);
-    void map_add_bandstand_tiles(int stand_orientation);
-    int bandstand_main_img_offset(int orientation);
-    int bandstand_add_img_offset(int orientation);
-    void latch_stand_offsets(vec2i main_offset, vec2i add_offset);
-    void latch_stand_offsets(const venue_place_offset& place);
-    void place_venue_items(const venue_place_offset& place, int stand_orientation);
 
     static int find_venue(tile2i tile, e_figure_type ftype, const svector<e_building_type, 4>& btypes);
     static int find_closest_venue(tile2i tile, const svector<e_building_type, 4>& btypes);

@@ -16,11 +16,7 @@ public:
         uint8_t dancer_visited;
     } BUILDING_RUNTIME_DATA_T;
 
-    virtual void on_place_update_tiles(int orientation, int variant) override;
-    virtual void update_day() override;
-    virtual void on_undo() override;
     virtual void bind_dynamic(io_buffer* iob) override;
-    virtual void update_map_orientation(int map_orientation) override;
     virtual bool target_route_tile_blocked(int grid_offset) const override;
 };
 ANK_CONFIG_PROPERTY(building_festival_square::runtime_data_t, num_shows)

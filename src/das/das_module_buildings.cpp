@@ -1,7 +1,6 @@
 #include "daScript/daScript.h"
 #include "daScript/ast/ast_handle.h"
 
-#include "building/building_bandstand.h"
 #include "building/building_entertainment.h"
 #include "building/building_impl.h"
 #include "building/building_pavilion.h"
@@ -93,18 +92,6 @@ namespace {
 
         static int32_t params_first_image(const building_static_params& params, const char* key) {
             return params.first_img(xstring(key ? key : ""));
-        }
-
-        template <typename T>
-        static void place_item(building_static_params& p, int32_t dir, e_building_type type, das::int2 offset,
-          bool main) {
-            auto& dirs = static_cast<typename T::static_params&>(p).place_dir;
-            while ((int32_t)dirs.size() <= dir && !dirs.full()) {
-                dirs.push_back({});
-            }
-            if (dir >= 0 && dir < (int32_t)dirs.size() && !dirs[dir].items.full()) {
-                dirs[dir].items.push_back({type, {offset.x, offset.y}, main});
-            }
         }
 
         static void pavilion_preview(building_static_params& p, das::int2 stand, das::int2 stand_b, das::int2 stand_e,
@@ -246,6 +233,12 @@ namespace das {
               "spawned_special_figure");
             addField<DAS_BIND_MANAGED_FIELD(months_until_square_send)>("months_until_square_send",
               "months_until_square_send");
+            addField<DAS_BIND_MANAGED_FIELD(booth_corner_grid_offset)>("booth_corner_grid_offset",
+              "booth_corner_grid_offset");
+            addField<DAS_BIND_MANAGED_FIELD(latched_venue_main_grid_offset)>("latched_venue_main_grid_offset",
+              "latched_venue_main_grid_offset");
+            addField<DAS_BIND_MANAGED_FIELD(latched_venue_add_grid_offset)>("latched_venue_add_grid_offset",
+              "latched_venue_add_grid_offset");
         }
     };
 
@@ -310,12 +303,6 @@ void das_bind_buildings(das::Module& module, das::ModuleLibrary& lib) {
     addExtern<DAS_BIND_FUN(B::params_first_image)>(module, lib, "first_image", read, "B::params_first_image")
       ->args({"params", "key"});
 
-    addExtern<DAS_BIND_FUN(B::place_item<building_bandstand>)>(module, lib, "bandstand_item",
-      SideEffects::modifyArgument, "B::place_item<building_bandstand>")
-      ->args({"p", "dir", "type", "offset", "main"});
-    addExtern<DAS_BIND_FUN(B::place_item<building_pavilion>)>(module, lib, "pavilion_item", SideEffects::modifyArgument,
-      "B::place_item<building_pavilion>")
-      ->args({"p", "dir", "type", "offset", "main"});
     addExtern<DAS_BIND_FUN(B::pavilion_preview)>(module, lib, "pavilion_preview", SideEffects::modifyArgument,
       "B::pavilion_preview")
       ->args({"p", "stand", "stand_b", "stand_e", "booth", "stand_b_img", "stand_e_img"});

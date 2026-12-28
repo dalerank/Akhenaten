@@ -1,7 +1,17 @@
 module festival_square
 
 require building_base
+require building_data
+require venue
 require building_config
+
+struct SquareData {
+    corner : int
+    num_shows : uint8
+    juggler_visited : uint8
+    musician_visited : uint8
+    dancer_visited : uint8
+}
 
 [building(type=festival_square)]
 struct FestivalSquare : BuildingBase {
@@ -48,6 +58,32 @@ struct FestivalSquare : BuildingBase {
             } else {
                 p.draw_ground(pixel, square + i)
             }
+        }
+    }
+
+    function on_place_update_tiles(orientation, style : int) {
+        var square = b.data(type<SquareData>)
+        square.corner = b.tile.grid_offset
+        b.orientation = orientation
+        if (b.tile.fits(b.size)) {
+            place_plaza(*b)
+        }
+    }
+
+    function update_day() {
+        b.base_update_day()
+        var square = b.data(type<SquareData>)
+        square.num_shows = uint8(show_goes_on(square.juggler_visited) + show_goes_on(square.musician_visited)
+            + show_goes_on(square.dancer_visited))
+    }
+
+    function on_undo() {
+        claim_plaza(*b, tile_at_offset(b.data(type<SquareData>).corner))
+    }
+
+    function update_map_orientation(orientation : int) {
+        if (b.is_main) {
+            turn_plaza(*b, tile_at_offset(b.data(type<SquareData>).corner), true)
         }
     }
 }

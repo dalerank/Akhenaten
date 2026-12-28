@@ -6,8 +6,6 @@
 
 void map_building_tiles_add(int building_id, tile2i tile, int size, int image_id, int terrain);
 
-void map_add_venue_plaza_tiles(int building_id, int size, tile2i tile, int image_id, bool update_only);
-
 void map_building_tiles_remove(int building_id, tile2i tile);
 
 // Resets one tile's building-grid pointer, image, sprite and properties to

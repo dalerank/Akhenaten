@@ -2,7 +2,6 @@
 
 #include "building/building.h"
 #include "construction/build_planner.h"
-#include "city/object_info.h"
 #include "game/resource.h"
 #include "io/gamefiles/lang.h"
 #include "game/game_config.h"
@@ -10,12 +9,8 @@
 #include "grid/property.h"
 #include "grid/building.h"
 #include "grid/image.h"
-#include "grid/orientation.h"
 #include "widget/city/ornaments.h"
 #include "widget/city/flat_draw.h"
-#include "figuretype/figure_entertainer.h"
-#include "city/city_labor.h"
-#include "figure/figure.h"
 #include "grid/routing/routing_grids.h"
 #include "js/js_register.h"
 #include "core/profiler.h"
@@ -34,47 +29,6 @@ bool building_booth::get_route_citizen_land_type(int grid_offset, int &land_resu
 
 bool building_booth::target_route_tile_blocked(int grid_offset) const {
     return false;
-}
-
-void building_booth::on_place(int orientation, int variant) {
-    base.orientation = orientation;
-
-    auto &d = runtime_data();
-    d.booth_corner_grid_offset = tile().grid_offset();
-
-    building_impl::on_place(orientation, variant);
-}
-
-void building_booth::on_place_update_tiles(int /*orientation*/, int /*variant*/) {
-    int image_id = anim(animkeys().square).first_img();
-
-    // Match roads before plaza marks TERRAIN_BUILDING (matcher rejects buildings).
-    int map_orientation = 0;
-    map_orientation_for_venue(tile().x(), tile().y(), e_venue_mode_booth, &map_orientation);
-    base.orientation = map_orientation / 2;
-
-    map_add_venue_plaza_tiles(id(), current_params().building_size, tile(), image_id, false);
-    switch (base.orientation) {
-    case 0: place_latch_on_venue(BUILDING_BOOTH, 0, 0, base.orientation, true); break;
-    case 1: place_latch_on_venue(BUILDING_BOOTH, 1, 0, base.orientation, true); break;
-    case 2: place_latch_on_venue(BUILDING_BOOTH, 1, 1, base.orientation, true); break;
-    case 3: place_latch_on_venue(BUILDING_BOOTH, 0, 1, base.orientation, true); break;
-    }
-}
-
-void building_booth::spawn_figure() {
-    if (!is_main()) {
-        return;
-    }
-
-    if (!common_spawn_figure_trigger(current_params().min_houses_coverage, BUILDING_SLOT_JUGGLER)) {
-        return;
-    }
-
-    auto &d = runtime_data();
-    if (d.juggler_visited > 0) {
-        create_roaming_figure(FIGURE_JUGGLER, (e_figure_action)ACTION_4_ENTERTAINER_ROAMING, BUILDING_SLOT_JUGGLER);
-    }
 }
 
 void building_booth::update_sprite_anims() {
@@ -119,23 +73,4 @@ bool building_booth::force_draw_height_tile(painter &ctx, tile2i tile, vec2i pix
     }
 
     return false;
-}
-
-void building_booth::update_map_orientation(int map_orientation) {
-    int plaza_image_id = anim(animkeys().square).first_img();
-    auto &d = runtime_data();
-    tile2i btile(d.booth_corner_grid_offset);
-    map_add_venue_plaza_tiles(id(), base.size, btile, plaza_image_id, true);
-}
-
-void building_booth::on_undo() {
-    auto &d = runtime_data();
-    const int s = size();
-    for (int dy = 0; dy < s; dy++) {
-        for (int dx = 0; dx < s; dx++) {
-            if (map_building_at(d.booth_corner_grid_offset + GRID_OFFSET(dx, dy)) == 0) {
-                map_building_set(d.booth_corner_grid_offset + GRID_OFFSET(dx, dy), id());
-            }
-        }
-    }
 }
