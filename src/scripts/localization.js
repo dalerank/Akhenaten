@@ -145,7 +145,7 @@ game_languages = [
   {
     lang:"po", caption:"Polish", key:"polish",
     base_table:"localization_base_po", table:"localization_po", message_table:"eventmsg_po", game_messages:"game_messages_po"
-    symbols:"A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z,a,b,c,d,e,f,g,h,i,j,k,l,m,n,o,p,q,r,s,t,u,v,w,x,y,z"
+    symbols:"A,Ą,B,C,Ć,D,E,Ę,F,G,H,I,J,K,L,Ł,M,N,Ń,O,Ó,P,Q,R,S,Ś,T,U,V,W,X,Y,Z,Ź,Ż,a,ą,b,c,ć,d,e,ę,f,g,h,i,j,k,l,ł,m,n,ń,o,ó,p,q,r,s,ś,t,u,v,w,x,y,z,ź,ż,„,”,’,‘,–,—,…"
     font:"data/neucha.ttf"
     font_configs [
       { type: FONT_SMALL_PLAIN, size:13, color:0xffffffff, bold:false, line_height:12, letter_spacing:1, ttf_letter_spacing_delta:-1, embolden_x:34, embolden_y:4, scale_x:1.12, alpha_threshold:100, y_offset:-3 },
