@@ -348,7 +348,7 @@ tile2i map_road_to_largest_network_rotation(int rotation, tile2i tile, int size,
         erase_invalid(offsets);
 
         if (!offsets.empty()) {
-            std::sort(offsets.begin(), offsets.end(), [base_offset](auto &lhs, auto &rhs) {
+            std::stable_sort(offsets.begin(), offsets.end(), [base_offset](auto& lhs, auto& rhs) {
                 int lhs_network_id = map_road_network_get(base_offset + lhs);
                 int rhs_network_id = map_road_network_get(base_offset + rhs);
                 return (lhs_network_id > rhs_network_id);

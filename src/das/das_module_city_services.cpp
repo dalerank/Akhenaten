@@ -99,7 +99,7 @@ namespace {
                   }
               },
               BUILDING_BURNING_RUIN);
-            std::sort(ruins.begin(), ruins.end(), [&](const building* a, const building* b) {
+            std::stable_sort(ruins.begin(), ruins.end(), [&](const building* a, const building* b) {
                 return calc_maximum_distance(tile, a->tile) < calc_maximum_distance(tile, b->tile);
             });
             return ruins;
