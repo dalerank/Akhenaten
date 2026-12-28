@@ -76,6 +76,10 @@ function is_consumer(b : Building) : bool {
     return false
 }
 
+function is_full(var b : Building; resource : Resource) : bool {
+    return b.is_store && b.accepting_amount(resource) <= 0
+}
+
 function accept_load(var b : Building; resource : Resource; amount : int; carrier : Figure) : bool {
     if (b.is_store) {
         return b.put_stock(resource, amount) >= 0
@@ -87,6 +91,29 @@ function accept_load(var b : Building; resource : Resource; amount : int; carrie
         return false
     }
     b.add_raw_material(resource, amount)
+    return true
+}
+
+function finish_delivery(var f : Figure; done_action : int) {
+    f.record_new_path()
+    f.set_inside_speed(0)
+    f.advance_action(done_action)
+}
+
+function hand_over(var f : Figure; var target : Building; done_action : int) : bool {
+    if (f.resource == Resource.none || f.load <= 0) {
+        f.hand_path_over(target)
+        f.finish_delivery(done_action)
+        return true
+    }
+    if (is_full(target, f.resource) || !target.accept_load(f.resource, min(f.load, cart_settings.full_load), f)) {
+        return false
+    }
+    f.drop_load(cart_settings.full_load)
+    f.hand_path_over(target)
+    if (f.load <= 0) {
+        f.finish_delivery(done_action)
+    }
     return true
 }
 
@@ -131,12 +158,6 @@ struct CartWalker : ServiceWalker {
     function walk_to_target(arrived_action : int) {
         f.drop_route_into_water()
         f.walk_to_building(*f.target_building, arrived_action, int(CommonAction.recalculate))
-    }
-
-    function finish_delivery(done_action : int) {
-        f.record_new_path()
-        f.set_inside_speed(0)
-        f.advance_action(done_action)
     }
 
     function animation() {

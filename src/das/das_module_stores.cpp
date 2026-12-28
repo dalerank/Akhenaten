@@ -12,7 +12,6 @@
 #include "das/das_types.h"
 #include "figure/figure.h"
 #include "figure/formation.h"
-#include "figuretype/figure_cartpusher.h"
 #include "game/resource.h"
 #include "grid/terrain.h"
 
@@ -38,7 +37,25 @@ namespace {
         static void set_collecting_item_max(figure& f, int32_t amount) { f.collecting_item_max = (uint16_t)amount; }
         static void set_use_cart(figure& f, bool value) { f.use_cart = value; }
         static void set_inside_speed(figure& f, int32_t speed) { f.progress_inside_speed = (uint8_t)speed; }
-        static void hand_path_over(figure& f, building& b) { figure_cartpusher::handoff_visitor_path(f, &b); }
+
+        static bool keeps_visitor_paths(const building& b) { return b.params().flags.keeps_visitor_paths; }
+
+        static void hand_path_over(figure& f, building& target) {
+            if (!f.trail_path_id) {
+                return;
+            }
+            const building& home = *f.home()->main();
+            const building& store = *target.main();
+            if (keeps_visitor_paths(store)) {
+                const int copy = keeps_visitor_paths(home) ? recorded_paths().duplicate(f.trail_path_id) : 0;
+                if (copy) {
+                    recorded_paths().building_push(home.id, copy);
+                }
+                recorded_paths().handoff_to_building(f, store.id);
+            } else if (keeps_visitor_paths(home)) {
+                recorded_paths().handoff_to_building(f, home.id);
+            }
+        }
 
         static void record_new_path(figure& f) {
             if (!f.trail_path_id) {

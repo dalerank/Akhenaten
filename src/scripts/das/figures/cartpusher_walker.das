@@ -84,6 +84,20 @@ function plan_cart_delivery(id : int) {
     plan_delivery(get_figure(id))
 }
 
+[script_call]
+function unload_cart(id : int) {
+    var f & = unsafe(get_figure(id))
+    var target = f.target_building
+    if (f.hand_over(*target, int(CartpusherAction.returning))) {
+        return
+    }
+    if (target.is_store) {
+        plan_delivery(f)
+    } else {
+        f.advance_action(int(CommonAction.recalculate))
+    }
+}
+
 [figure(type=cart_pusher)]
 struct CartpusherWalker : CartWalker {
     function config(var p : figure_cartpusher_static_params) {

@@ -1,15 +1,8 @@
 #include "figure_cartpusher.h"
 
 #include "building/building_ferry.h"
-#include "building/building_granary.h"
-#include "building/building_food_mill.h"
-#include "city/city_industry.h"
 #include "building/building_type.h"
-#include "building/building_storage_yard.h"
-#include "building/building_storage_room.h"
-#include "building/monuments.h"
 #include "city/buildings.h"
-#include "city/city_resource.h"
 #include "city/city_recorded_paths.h"
 #include "core/calc.h"
 #include "core/profiler.h"
@@ -64,146 +57,16 @@ int figure::get_carrying_amount() {
     return resource_amount_full;
 }
 
-static bool building_keeps_visitor_paths(building *b) {
-    return b && b->params().flags.keeps_visitor_paths;
-}
-
-void figure_cartpusher::handoff_visitor_path(figure& f, building* dest) {
-    if (!f.trail_path_id) {
-        return;
-    }
-
-    building *home = f.home();
-    building *home_main = home ? home->main() : nullptr;
-    building *dest_main = dest ? dest->main() : nullptr;
-    const bool home_keeps = building_keeps_visitor_paths(home_main);
-    const bool dest_keeps = building_keeps_visitor_paths(dest_main);
-
-    if (home_keeps && dest_keeps) {
-        const int copy = recorded_paths().duplicate(f.trail_path_id);
-        if (copy) {
-            recorded_paths().building_push(home_main->id, copy);
-        }
-        recorded_paths().handoff_to_building(f, dest_main->id);
-    } else if (dest_keeps) {
-        recorded_paths().handoff_to_building(f, dest_main->id);
-    } else if (home_keeps) {
-        recorded_paths().handoff_to_building(f, home_main->id);
-    }
-}
-
-void figure_cartpusher::do_deliver(int action_done, int action_fail) {
+void figure_cartpusher::do_deliver() {
     base.animctx.frame = 0;
     base.wait_ticks++;
 
     // OG industry cart: SY unload waits 10 ticks; granary/workshop/recruiter wait 5.
-    int wait_needed = 10;
-    if (building* dest = destination()) {
-        switch (dest->type) {
-        case BUILDING_STORAGE_YARD:
-        case BUILDING_STORAGE_ROOM:
-            wait_needed = 10;
-            break;
-        default:
-            wait_needed = 5;
-            break;
-        }
-    }
-
-    if (base.wait_ticks >= wait_needed) {
+    const e_building_type target = destination()->type;
+    const bool at_yard = target == BUILDING_STORAGE_YARD || target == BUILDING_STORAGE_ROOM;
+    if (base.wait_ticks >= (at_yard ? 10 : 5)) {
         base.wait_ticks = 0;
-
-        int carrying = base.get_carrying_amount();
-        e_resource resource = base.get_resource();
-        building *dest = destination();
-
-        if (resource == RESOURCE_NONE || carrying <= 0) {
-            handoff_visitor_path(base, dest);
-            if (!base.trail_path_id) {
-                recorded_paths().figure_acquire(base);
-            }
-            base.progress_inside_speed = 0;
-            return advance_action(action_done);
-
-        } else if (!dest) {
-            return advance_action(action_fail);
-
-        } else {
-            int amount_single_turn = std::min(carrying, UNITS_PER_LOAD);
-            bool deposited = false;
-
-            switch (dest->type) {
-            case BUILDING_GRANARY:
-            case BUILDING_GRANARY_UP:
-            case BUILDING_FOOD_MILL:
-            case BUILDING_STORAGE_YARD:
-            case BUILDING_STORAGE_ROOM: {
-                    building_storage *storage = dest->dcast_storage();
-                    int accepting = storage ? storage->accepting_amount(resource) : 0;
-                    int total_depositable = std::min<int>(carrying, accepting);
-
-                    if (total_depositable <= 0) {
-                        determine_deliveryman_destination();
-                        return;
-                    }
-
-                    int amount = storage->add_resource(base.resource_id, amount_single_turn, /*force*/false);
-                    if (amount != -1) {
-                        dump_resource(amount_single_turn);
-                        deposited = true;
-                    } else {
-                        determine_deliveryman_destination();
-                        return;
-                    }
-                }
-                break;
-
-            case BUILDING_RECRUITER:
-            case BUILDING_SHIPWRIGHT:
-            case BUILDING_SCRIBAL_SCHOOL:
-            case BUILDING_LIBRARY:
-            case BUILDING_INDUSTRY_OFFICE:
-            case BUILDING_SENET_HOUSE:
-            case BUILDING_ZOO:
-            case BUILDING_POLICE_STATION:
-            case BUILDING_VILLAGE_PALACE:
-            case BUILDING_TOWN_PALACE:
-            case BUILDING_CITY_PALACE: {
-                    building_impl *b = dest->dcast();
-                    bool ok = b->add_resource(resource, amount_single_turn, id());
-                    if (!ok) {
-                        advance_action(action_fail);
-                        return;
-                    }
-                    dump_resource(amount_single_turn);
-                    deposited = true;
-                }
-                break;
-
-            default:                              // workshop
-                if (dest->stored_amount(resource) < 200) {
-                    building_workshop_add_raw_material(dest, amount_single_turn, resource);
-                    dump_resource(amount_single_turn);
-                    deposited = true;
-                } else {
-                    return advance_action(action_fail);
-                }
-                break;
-            }
-
-            if (deposited) {
-                handoff_visitor_path(base, dest);
-            }
-        }
-
-        // Re-read after dump ? locals above are stale once the last load is dropped.
-        if (base.get_resource() == RESOURCE_NONE || base.get_carrying_amount() <= 0) {
-            if (!base.trail_path_id) {
-                recorded_paths().figure_acquire(base);
-            }
-            base.progress_inside_speed = 0;
-            return advance_action(action_done);
-        }
+        das_vm().script_call("unload_cart", {bvariant((int32_t)id())});
     }
 }
 
@@ -345,7 +208,7 @@ void figure_cartpusher::figure_action() {
     case ACTION_25_CARTPUSHER_AT_GRANARY_LEGACY:
     case ACTION_26_CARTPUSHER_AT_WORKSHOP_LEGACY:
     case ACTION_29_CARTPUSHER_UNLOADING_GOLD:
-        do_deliver(ACTION_15_CARTPUSHER_RETURNING, ACTION_8_RECALCULATE);
+        do_deliver();
         break;
 
     case ACTION_15_CARTPUSHER_RETURNING:

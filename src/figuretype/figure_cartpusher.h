@@ -73,9 +73,8 @@ public:
     virtual void update_animation() override;
     virtual bool can_move_by_water() const override;
 
-    void do_deliver(int action_done, int action_fail);
+    void do_deliver();
     void calculate_destination();
-    static void handoff_visitor_path(figure& f, building* dest);
     static int destination_wait_threshold();
     static bool is_walking_action(int action);
 

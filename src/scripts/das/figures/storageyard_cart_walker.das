@@ -182,21 +182,8 @@ struct StorageyardCartWalker : CartWalker {
         }
         f.wait_ticks = int16(0)
         var target = f.target_building
-        if (f.resource == Resource.none || f.load <= 0) {
-            f.hand_path_over(*target)
-            self.finish_delivery(done_action)
-            return
-        }
-        if (target.is_store && target.accepting_amount(f.resource) <= 0) {
-            f.advance_action(int(CommonAction.recalculate))
-        } elif (!target.accept_load(f.resource, min(f.load, cart_settings.full_load), *f)) {
-            f.advance_action(fail_action)
-        } else {
-            f.drop_load(cart_settings.full_load)
-            f.hand_path_over(*target)
-            if (f.load <= 0) {
-                self.finish_delivery(done_action)
-            }
+        if (!f.hand_over(*target, done_action)) {
+            f.advance_action(is_full(*target, f.resource) ? int(CommonAction.recalculate) : fail_action)
         }
     }
 
