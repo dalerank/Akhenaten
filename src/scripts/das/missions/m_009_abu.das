@@ -4,7 +4,7 @@ require mission_base
 
 // Mission 9 — Abu (Elephantine), "The Nubian Border". Rank 6 (Royal Governor).
 //
-// - The demand for flax leads to the granite request, as in the original; that one is over by then, so nothing happens.
+// - The demand for flax brings the granite request a second time, as in the original.
 [mission(id = 9)]
 struct Abu : MissionBase {
     function config(var m : mission_config_t) {

@@ -244,9 +244,9 @@ void event_manager_t::create_good_request(int tag, e_resource r, int amount, int
     request.type = EVENT_TYPE_REQUEST;
     request.time.year = simtime().years_since_start();
     request.time.month = simtime().month;
-    request.item.value = r;
+    request.item = {(int16_t)r, (int16_t)r, -1, -1};
     request.sender_faction = 1;
-    request.amount.value = amount;
+    request.amount = {(int16_t)amount, (int16_t)amount, -1, -1};
     request.subtype = subtype;
     request.event_trigger_type = trigger;
     request.tag_id = tag;
