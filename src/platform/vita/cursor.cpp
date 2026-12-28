@@ -2,6 +2,7 @@
 
 #include "app/app.h"
 #include "core/color.h"
+#include "input/cursor_look.h"
 #include "platform/arguments.h"
 #include "platform/vita/vita.h"
 #include <vita2d.h>
@@ -64,6 +65,9 @@ void platform_cursor_t::set(int cursor_id) {
 
 void mouse_set_cursor(int cursor_id) {
     xvalue<platform_cursor_t>::ref().set(cursor_id);
+}
+
+void mouse_set_cursor_look(e_cursor_look /*look*/, const cursor_look_t& /*row*/, int /*frame*/) {
 }
 
 void ANK_REGISTER_APPLICATION_MODULE(register_platform_cursor_module) {

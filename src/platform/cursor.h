@@ -15,9 +15,5 @@ struct platform_cursor_t {
     static cursor_scale scale_for(int scale_percentage);
 
 private:
-    void* cursors[CURSOR_MAX] = {};
-    void* surfaces[CURSOR_MAX] = {};
-
     void build();
-    void* generate_cursor_surface(const char* data, int width, int height);
 };

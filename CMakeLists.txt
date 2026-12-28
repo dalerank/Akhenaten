@@ -1065,6 +1065,9 @@ cmrc_add_resource_library(
     ${PROJECT_SOURCE_DIR}/res/akhenaten_36.png
     ${PROJECT_SOURCE_DIR}/res/patreon_48.png
     ${PROJECT_SOURCE_DIR}/res/tutankhamun_48.png
+    ${PROJECT_SOURCE_DIR}/res/cursors/cursors_32.png
+    ${PROJECT_SOURCE_DIR}/res/cursors/cursors_48.png
+    ${PROJECT_SOURCE_DIR}/res/cursors/cursors_64.png
 )
 
 if (!APPLE)

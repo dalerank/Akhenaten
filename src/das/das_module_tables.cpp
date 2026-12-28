@@ -13,10 +13,13 @@
 #include "graphics/font.h"
 #include "graphics/imagepak_holder.h"
 #include "grid/image_context.h"
+#include "input/cursor_look.h"
 #include "scenario/scenario_event_manager.h"
 #include "sound/sound.h"
 #include "sound/sound_city.h"
 
+DAS_BASE_BIND_ENUM_FACTORY(e_cursor_look, "CursorLook")
+DAS_BASE_BIND_ENUM_CAST(e_cursor_look, "CursorLook")
 DAS_BASE_BIND_ENUM_FACTORY(e_empire_city, "EmpireCity")
 DAS_BASE_BIND_ENUM_CAST(e_empire_city, "EmpireCity")
 DAS_BASE_BIND_ENUM_FACTORY(e_event_subtype, "EventSubtype")
@@ -93,6 +96,11 @@ namespace {
           const das::TArray<int32_t>& offsets, int32_t variants, int32_t canal) {
             map_image_context_add(context, das_numbers(tiles), das_numbers(offsets), variants, canal);
         }
+
+        static void add_cursor(e_cursor_look look, const char* hint, int32_t row, das::int2 hotspot, int32_t frames,
+          int32_t frame_ms, int32_t rest_ms) {
+            cursor_looks().add(look, text(hint), {row, {hotspot.x, hotspot.y}, frames, frame_ms, rest_ms});
+        }
     };
 
 } // namespace
@@ -149,4 +157,7 @@ void das_bind_tables(das::Module& module, das::ModuleLibrary& lib) {
       ->arg_init(6, new ExprConstBool(false));
     addExtern<DAS_BIND_FUN(B::add_image_context)>(module, lib, "add_image_context", action, "B::add_image_context")
       ->args({"context", "tiles", "offsets", "variants", "canal"});
+    addExtern<DAS_BIND_FUN(B::add_cursor)>(module, lib, "add_cursor", action, "B::add_cursor")
+      ->args({"look", "hint", "row", "hotspot", "frames", "frame_ms", "rest_ms"})
+      ->arg_init(6, new ExprConstInt(0));
 }

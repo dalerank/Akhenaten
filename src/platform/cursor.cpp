@@ -1,61 +1,116 @@
-#include "platform/cursor.h"
+#include "input/cursor_look.h"
 
 #include "app/app.h"
+#include "core/bstring.h"
+#include "core/log.h"
+#include "core/xvalue.h"
 #include "platform/arguments.h"
+#include "platform/platform.h"
+#include "resource/icons.h"
 
 #include "SDL.h"
 
-void* platform_cursor_t::generate_cursor_surface(const char* data, int width, int height) {
-    SDL_Surface* cursor_surface
-      = SDL_CreateRGBSurface(0, width, height, 32, 0x00ff0000, 0x0000ff00, 0x000000ff, 0xff000000);
-    color* pixels = (color*)cursor_surface->pixels;
-    for (int i = 0; i < width * height; ++i) {
-        pixels[i] = input_cursor_color(data[i]);
-    }
-    return cursor_surface;
+#include <array>
+
+#ifdef GAME_PLATFORM_WIN
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#endif
+
+struct platform_cursor_looks_t {
+    struct picture_t {
+        SDL_Cursor* cursor = nullptr;
+        bool built = false;
+    };
+
+    void set_scale(int percentage);
+    void show(e_cursor_look look, const cursor_look_t& row, int frame);
+
+private:
+    int cell = cursor_look_t::GRID;
+    int generation = 0;
+    SDL_Surface* sheet = nullptr;
+    std::array<std::array<picture_t, cursor_look_t::MAX_FRAMES + 1>, CURSOR_LOOK_MAX> pictures;
+
+    static bool is_remote_session();
+    void forget_pictures();
+    void load_sheet();
+    SDL_Cursor* build(const cursor_look_t& row, int frame);
+};
+
+bool platform_cursor_looks_t::is_remote_session() {
+#ifdef GAME_PLATFORM_WIN
+    return GetSystemMetrics(SM_REMOTESESSION) != 0;
+#else
+    return false;
+#endif
 }
 
-cursor_scale platform_cursor_t::scale_for(int scale_percentage) {
-    if (scale_percentage <= 100)
-        return CURSOR_SCALE_1;
-    else if (scale_percentage <= 150)
-        return CURSOR_SCALE_1_5;
-    else {
-        return CURSOR_SCALE_2;
+void platform_cursor_looks_t::set_scale(int percentage) {
+    cell = cursor_look_t::GRID * (percentage <= 100 ? 100 : percentage <= 150 ? 150 : 200) / 100;
+    SDL_FreeSurface(sheet);
+    sheet = nullptr;
+    forget_pictures();
+}
+
+void platform_cursor_looks_t::forget_pictures() {
+    for (auto& frames : pictures) {
+        for (picture_t& picture : frames) {
+            SDL_FreeCursor(picture.cursor);
+            picture = {};
+        }
     }
 }
 
-void platform_cursor_t::init(int percentage) {
-    scale_percentage = percentage;
-}
-
-void platform_cursor_t::build() {
-    built_generation = input_cursor_generation();
-    const cursor_scale cur_scale = scale_for(scale_percentage);
-    for (int i = 0; i < CURSOR_MAX; i++) {
-        SDL_FreeCursor(static_cast<SDL_Cursor*>(cursors[i]));
-        SDL_FreeSurface(static_cast<SDL_Surface*>(surfaces[i]));
-        const cursor* c = input_cursor_data((cursor_shape)i, cur_scale);
-        surfaces[i] = generate_cursor_surface(c->data, c->width, c->height);
-        cursors[i] = SDL_CreateColorCursor(static_cast<SDL_Surface*>(surfaces[i]), c->hotspot_x, c->hotspot_y);
+void platform_cursor_looks_t::load_sheet() {
+    bstring64 name;
+    name.printf("cursors/cursors_%d.png", cell);
+    vec2i size;
+    sheet = load_icon_surface(name.c_str(), size);
+    if (!sheet) {
+        logs::error("cursors: no sheet %s", name.c_str());
     }
 }
 
-void platform_cursor_t::set(int cursor_id) {
-    current_id = cursor_id;
-    if (input_cursor_generation() == 0) {
-        return;
+SDL_Cursor* platform_cursor_looks_t::build(const cursor_look_t& row, int frame) {
+    if (!sheet) {
+        load_sheet();
     }
-    if (built_generation != input_cursor_generation()) {
-        build();
+    SDL_Surface* image = SDL_CreateRGBSurfaceWithFormat(0, cell, cell, 32, SDL_PIXELFORMAT_ARGB8888);
+    if (!sheet || !image) {
+        SDL_FreeSurface(image);
+        return nullptr;
     }
-    SDL_SetCursor(static_cast<SDL_Cursor*>(cursors[cursor_id]));
+    const SDL_Rect from{frame * cell, row.row * cell, cell, cell};
+    SDL_BlitSurface(sheet, &from, image, nullptr);
+    const int unit = 2 * cursor_look_t::GRID;
+    SDL_Cursor* cursor
+      = SDL_CreateColorCursor(image, (2 * row.hotspot.x + 1) * cell / unit, (2 * row.hotspot.y + 1) * cell / unit);
+    SDL_FreeSurface(image);
+    return cursor;
 }
 
-void mouse_set_cursor(int cursor_id) {
-    xvalue<platform_cursor_t>::ref().set(cursor_id);
+void platform_cursor_looks_t::show(e_cursor_look look, const cursor_look_t& row, int frame) {
+    if (is_remote_session()) {
+        frame = 0;
+    }
+    if (generation != cursor_looks().generation()) {
+        generation = cursor_looks().generation();
+        forget_pictures();
+    }
+    picture_t& picture = pictures[look][frame];
+    if (!picture.built) {
+        picture = {build(row, frame), true};
+    }
+    if (picture.cursor) {
+        SDL_SetCursor(picture.cursor);
+    }
+}
+
+void mouse_set_cursor_look(e_cursor_look look, const cursor_look_t& row, int frame) {
+    xvalue<platform_cursor_looks_t>::ref().show(look, row, frame);
 }
 
 void ANK_REGISTER_APPLICATION_MODULE(register_platform_cursor_module) {
-    xvalue<platform_cursor_t>::ref().init(g_args.get_cursor_scale_percentage());
+    xvalue<platform_cursor_looks_t>::ref().set_scale(g_args.get_cursor_scale_percentage());
 }

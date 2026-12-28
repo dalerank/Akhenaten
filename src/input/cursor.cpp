@@ -10,6 +10,8 @@
 #include "figure/formation.h"
 #include "figuretype/figure_transport_ship.h"
 #include "grid/terrain.h"
+#include "input/cursor_look.h"
+#include "input/input.h"
 #include "widget/widget_city.h"
 #include "window/window_city_mode.h"
 
@@ -146,12 +148,10 @@ bool transport_cursor_can_land(int ship_id, tile2i tile) {
     return !map_terrain_is(tile, TERRAIN_WATER | TERRAIN_DEEPWATER);
 }
 
-} // namespace
-
-void input_cursor_update(xstring window) {
+cursor_shape shape_for(const xstring& window) {
     const city_mode_t city_mode = city_mode_active();
     if (city_mode.mode == CITY_MODE_LEGION || city_mode.mode == CITY_MODE_WARSHIP) {
-        mouse_set_cursor(CURSOR_SWORD);
+        return CURSOR_SWORD;
     } else if (city_mode.mode == CITY_MODE_TRANSPORT) {
         const int ship_id = city_mode.target_id;
         const tile2i tile = screen_city().current_tile;
@@ -162,10 +162,24 @@ void input_cursor_update(xstring window) {
         } else if (mode == TRANSPORT_PICK_LANDING) {
             allowed = transport_cursor_can_land(ship_id, tile);
         }
-        mouse_set_cursor(allowed ? CURSOR_SWORD : CURSOR_ARROW);
+        return allowed ? CURSOR_SWORD : CURSOR_ARROW;
     } else if (window == "window_city" && city_planner().build_type == BUILDING_CLEAR_LAND) {
-        mouse_set_cursor(CURSOR_SHOVEL);
-    } else {
-        mouse_set_cursor(CURSOR_ARROW);
+        return CURSOR_SHOVEL;
     }
+    return CURSOR_ARROW;
+}
+
+} // namespace
+
+void input_cursor_update(xstring window) {
+    const cursor_shape shape = shape_for(window);
+#if defined(__SWITCH__) || defined(__vita__)
+    mouse_set_cursor(shape);
+#else
+    if (!input::is_touch()) {
+        cursor_looks().show(shape == CURSOR_SHOVEL  ? CURSOR_LOOK_CLEAR
+                            : shape == CURSOR_SWORD ? CURSOR_LOOK_ATTACK
+                                                    : CURSOR_LOOK_ARROW);
+    }
+#endif
 }

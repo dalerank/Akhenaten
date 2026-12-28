@@ -18,6 +18,7 @@
 #include "graphics/font.h"
 #include "grid/image_context.h"
 #include "grid/water_supply.h"
+#include "input/cursor_look.h"
 #include "platform/app_updater.h"
 #include "window/window_city_mode.h"
 #include "scenario/mission_timeline.h"
@@ -254,6 +255,7 @@ namespace {
             add_range<e_flood_state, FLOOD_STATE_IMMINENT, FLOOD_STATE_FARMABLE>("e_flood_state");
             add_range<e_ferry_placement, FERRY_PLACEMENT_NONE, FERRY_PLACEMENT_FIRST_EXISTING>("e_ferry_placement");
             add_range<e_terrain_image_context, CONTEXT_WATER, CONTEXT_GRASSCORNERS>("e_terrain_image_context");
+            add_range<e_cursor_look, CURSOR_LOOK_ARROW, CURSOR_LOOK_TRADE>("e_cursor_look");
 
             const std::vector<token> transport_actions
               = {{"ACTION_211_TRANSPORT_SHIP_WAITING", ACTION_211_TRANSPORT_SHIP_WAITING},

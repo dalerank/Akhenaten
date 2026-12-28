@@ -261,6 +261,7 @@ require city/trade_routes
 require city/population
 require debug/debug_panels
 require look/cursors
+require look/cursor_looks
 require look/fonts
 require look/image_context
 require look/image_packs
