@@ -1320,7 +1320,7 @@ void event_manager_t::process_event(int id, bool via_event_trigger, int chain_ac
     case EVENT_TYPE_REPUTATION_INCREASE:
         city_kingdome().change(event.amount.value);
         message_manager().post_full(true, "message_template_general", &event, caller_event_id,
-          PHRASE_rating_change_title_I, PHRASE_rating_change_initial_announcement_I, PHRASE_rating_change_reason_I_A,
+          PHRASE_rating_change_title_I, PHRASE_rating_change_initial_announcement_I, PHRASE_rating_change_no_reason_I_A,
           id, 0, POPUP_MSG_KINGDOM);
         break;
 
@@ -1492,7 +1492,7 @@ void event_manager_t::process_event(int id, bool via_event_trigger, int chain_ac
     case EVENT_TYPE_REPUTATION_DECREASE:
         city_kingdome().change(-event.amount.value);
         message_manager().post_full(true, "message_template_general", &event, caller_event_id,
-          PHRASE_rating_change_title_I, PHRASE_rating_change_initial_announcement_I, PHRASE_rating_change_reason_I_A,
+          PHRASE_rating_change_title_D, PHRASE_rating_change_initial_announcement_D, PHRASE_rating_change_no_reason_D_A,
           id, 0);
         break;
 
