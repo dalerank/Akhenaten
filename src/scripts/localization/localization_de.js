@@ -61,6 +61,7 @@ localization_de = [
   {key:"#TR_CONFIG_FIXED_WORKERS", text:"Fester Arbeiterpool — 38% der Bürger (Plebs)"}
   {key:"#workers_staffing_tooltip", text:"%d / %d Arbeiter"}
   {key:"#TR_CONFIG_EXTRA_FORTS", text:"Bau von 4 zusätzlichen Forts erlauben"}
+  {key:"#TR_CONFIG_UNLIMITED_DOCKS", text:"Mehr als 10 Docks erlauben"}
   {key:"#TR_CONFIG_WOLVES_BLOCK", text:"Bauen um Wölfe herum blockieren"}
   {key:"#TR_CONFIG_DYNAMIC_GRANARIES", text:"Nicht verbundene Kornkammerstraßen blockieren"}
   {key:"#TR_CONFIG_MORE_STOCKPILE", text:"Häuser lagern mehr Waren vom Markt"}

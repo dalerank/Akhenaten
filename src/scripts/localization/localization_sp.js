@@ -74,6 +74,7 @@ localization_sp = [
   {key:"#TR_CONFIG_FIXED_WORKERS", text:"Pool de trabajadores fijo — 38% de los plebeyos"},
   {key:"#workers_staffing_tooltip", text:"%d / %d empleados"},
   {key:"#TR_CONFIG_EXTRA_FORTS", text:"Permitir construir 4 fuertes extra"},
+  {key:"#TR_CONFIG_UNLIMITED_DOCKS", text:"Permitir más de 10 muelles"},
   {key:"#TR_CONFIG_WOLVES_BLOCK", text:"Bloquear la construcción alrededor de lobos"},
   {key:"#TR_CONFIG_DYNAMIC_GRANARIES", text:"Bloquear carreteras de graneros no conectadas"},
   {key:"#TR_CONFIG_MORE_STOCKPILE", text:"Las casas almacenan más bienes del mercado"},

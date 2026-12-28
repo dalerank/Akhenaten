@@ -142,6 +142,8 @@ localization_po = [
   {key:"#TR_CONFIG_DOCK_DOUBLE_HAUL_DESC", text:"Oryginał: doker przenosi do 4 ładunków (400) na kurs między statkiem a magazynem. Włączone: do 8 ładunków (800) na kurs."}
   {key:"#TR_CONFIG_DOCK_SMART_ROUTING", text:"Inteligentny wybór doku wg towarów i przejście na lepszy wolny (nie jak w oryginale)"}
   {key:"#TR_CONFIG_DOCK_SMART_ROUTING_DESC", text:"Oryginał: statek handlowy zajmuje pierwszy wolny dok z obsadą według kolejności budowy, bez względu na obsługiwane towary. Włączone: wybiera wolny dok, którego ustawienia handlu najlepiej pasują do ładunku, preferując doki blisko magazynu, przenosi się do lepszego, gdy ten się zwolni, i opuszcza taki, który przestaje pasować."}
+  {key:"#TR_CONFIG_UNLIMITED_DOCKS", text:"Pozwól zbudować więcej niż 10 doków"}
+  {key:"#TR_CONFIG_UNLIMITED_DOCKS_DESC", text:"Oryginał: w mieście może być najwyżej 10 doków. Włączone: bez ograniczeń."}
   {key:"#TR_CONFIG_SLED_PULLERS_FLEE", text:"Ciągnący sanie porzucają je przed wrogiem i uciekają z mapy; sanie zostają (nie jak w oryginale)"}
   {key:"#TR_CONFIG_SLED_PULLERS_FLEE_DESC", text:"Oryginał: ciągnący sanie nie zważają na wrogów i ciągną dalej. Włączone: gdy wróg podejdzie na 8 pól, porzucają sanie i biegną do wyjścia z mapy; sanie zostają z ładunkiem tam, gdzie były, a robotnik wraca z pustymi rękami."}
   {key:"#TR_CONFIG_SLED_RETURN_EMPTY", text:"Po rozładunku przy monumencie robotnicy odciągają puste sanie do macierzystego magazynu (nie jak w oryginale)"}

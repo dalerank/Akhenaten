@@ -343,6 +343,8 @@ localization_fr = [
   { key:"#TR_CONFIG_PAUSE_SIM_WHILE_BUILDING", text:"Mettre la simulation en pause pendant le placement des bâtiments" }
   { key:"#TR_CONFIG_DOCK_DOUBLE_HAUL", text:"Doubler la charge des dockers (800 par trajet)" }
   { key:"#TR_CONFIG_DOCK_SMART_ROUTING", text:"Routage intelligent des quais : choisit le quai selon commandes/marchandises, bascule vers un meilleur quai libre (pas dans le Pharaon original)" }
+  { key:"#TR_CONFIG_UNLIMITED_DOCKS", text:"Autoriser plus de 10 quais" }
+  { key:"#TR_CONFIG_UNLIMITED_DOCKS_DESC", text:"Original : la cité peut avoir au maximum 10 quais. Activé : aucune limite." }
   { key:"#TR_CONFIG_FOLLOWER_RUNAWAY", text:"Les suiveurs fuient vers la sortie de la carte à la mort de leur chef (ânes de caravane, porteurs ; pas dans le Pharaon original)" }
   { key:"#TR_CONFIG_ROBBER_REMAKE", text:"Refonte des voleurs : vol à l'apparition, toujours vers le palais, vols dans les manoirs (pas dans le Pharaon original)" }
   { key:"#TR_CONFIG_TOMB_ROBBER_REMAKE", text:"Refonte des pilleurs de tombes : apparition mensuelle, fuite/arrestation, pénalité fixe au royaume (pas dans le Pharaon original)" }

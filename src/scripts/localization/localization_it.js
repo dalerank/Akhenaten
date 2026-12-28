@@ -74,6 +74,7 @@ localization_it = [
   {key:"#TR_CONFIG_FIXED_WORKERS", text:"Manodopera fissa — 38% dei popolani"}
   {key:"#workers_staffing_tooltip", text:"%d / %d impiegati"}
   {key:"#TR_CONFIG_EXTRA_FORTS", text:"Consenti la costruzione di 4 forti aggiuntivi"}
+  {key:"#TR_CONFIG_UNLIMITED_DOCKS", text:"Consenti più di 10 moli"}
   {key:"#TR_CONFIG_WOLVES_BLOCK", text:"Impedisci di costruire vicino ai lupi"}
   {key:"#TR_CONFIG_DYNAMIC_GRANARIES", text:"Blocca le strade dei granai non collegate"}
   {key:"#TR_CONFIG_MORE_STOCKPILE", text:"Le case accumulano più merci dal bazar"}

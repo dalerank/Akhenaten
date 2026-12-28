@@ -89,6 +89,7 @@ namespace game_features {
     extern game_feature gameplay_change_granaries_get_double;
     extern game_feature gameplay_change_dock_double_haul;
     extern game_feature gameplay_change_dock_smart_routing;
+    extern game_feature gameplay_change_unlimited_docks;
     extern game_feature gameplay_change_follower_runaway;
     extern game_feature gameplay_change_sled_pullers_flee;
     extern game_feature gameplay_change_sled_return_empty;

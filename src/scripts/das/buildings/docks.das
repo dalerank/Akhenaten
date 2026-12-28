@@ -2,6 +2,12 @@ module docks
 
 require waterside
 
+struct Config {
+    max_docks : int = 10
+}
+
+let settings = Config()
+
 struct DockBase : Pier {
     function dock_config(var p : building_static_params; image : int) {
         self.waterside_config(p)
@@ -77,6 +83,22 @@ struct DockBase : Pier {
                 Anim minimap { pack = Pack.general; id = 149; offset = 160 }
             }
         }
+    }
+
+    function no_more_docks() : bool {
+        return (!game_feature("gameplay_change_unlimited_docks") &&
+            count_buildings(BuildingType.dock) + count_buildings(BuildingType.dock_up) >= settings.max_docks)
+    }
+
+    function can_place(var p : PlannerPreview) {
+        if (p.state == CAN_PLACE && self.no_more_docks()) {
+            p.set_warning("#max_docks_reached")
+            p.state = CAN_NOT_PLACE
+        }
+    }
+
+    function finalize_check(var p : PlannerPreview) {
+        self.can_place(p)
     }
 
     function update_animation() {

@@ -75,6 +75,8 @@ namespace game_features {
     game_feature gameplay_change_granaries_get_double{ "gameplay_change_granaries_get_double", "#TR_CONFIG_GRANARIES_GET_DOUBLE", false, true };
     game_feature gameplay_change_dock_double_haul{ "gameplay_change_dock_double_haul", "#TR_CONFIG_DOCK_DOUBLE_HAUL", false, false };
     game_feature gameplay_change_dock_smart_routing{ "gameplay_change_dock_smart_routing", "#TR_CONFIG_DOCK_SMART_ROUTING", false, false };
+    game_feature gameplay_change_unlimited_docks{
+      "gameplay_change_unlimited_docks", "#TR_CONFIG_UNLIMITED_DOCKS", false, false};
     // Remake QoL: caravan donkeys / delivery boys flee to exit when leader dies. OG: die with leader.
     game_feature gameplay_change_follower_runaway{ "gameplay_change_follower_runaway", "#TR_CONFIG_FOLLOWER_RUNAWAY", false, false };
     game_feature gameplay_change_sled_pullers_flee{

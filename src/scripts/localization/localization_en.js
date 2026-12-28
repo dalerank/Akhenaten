@@ -142,6 +142,8 @@ localization_en = [
   {key:"#TR_CONFIG_DOCK_DOUBLE_HAUL_DESC", text:"Original: a docker moves up to 4 loads (400) per trip between the ship and a storage yard. On: up to 8 loads (800) per trip."}
   {key:"#TR_CONFIG_DOCK_SMART_ROUTING", text:"Smart dock routing: score pier by orders/goods, hop to a better free pier (not original Pharaoh)"}
   {key:"#TR_CONFIG_DOCK_SMART_ROUTING_DESC", text:"Original: a trade ship takes the first free staffed dock in building order, whatever goods it handles. On: it picks the free dock whose trade settings best match its cargo, preferring docks near a storage yard, moves to a better dock that frees up and leaves one that stops matching."}
+  {key:"#TR_CONFIG_UNLIMITED_DOCKS", text:"Allow more than 10 docks"}
+  {key:"#TR_CONFIG_UNLIMITED_DOCKS_DESC", text:"Original: the city can have at most 10 docks. On: there is no limit."}
   {key:"#TR_CONFIG_SLED_PULLERS_FLEE", text:"Sled pullers drop the sled and flee to the map exit when enemies come near; the sled stays where it was left (not original Pharaoh)"}
   {key:"#TR_CONFIG_SLED_PULLERS_FLEE_DESC", text:"Original: sled pullers ignore enemies and keep hauling. On: when an enemy comes within 8 tiles, the pullers drop the sled and run to the map exit; the sled stays where it was with its load, and the laborer goes back empty-handed."}
   {key:"#TR_CONFIG_SLED_RETURN_EMPTY", text:"After unloading at a monument, laborers pull the empty sled train back to the storage yard it came from (not original Pharaoh)"}

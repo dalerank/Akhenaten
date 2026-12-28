@@ -73,6 +73,7 @@ localization_hu = [
   {key:"#TR_CONFIG_FIXED_WORKERS", text:"Rögzített munkaerő: a közemberek 38%-a"}
   {key:"#workers_staffing_tooltip", text:"%d / %d dolgozó"}
   {key:"#TR_CONFIG_EXTRA_FORTS", text:"4 további erőd építésének engedélyezése"}
+  {key:"#TR_CONFIG_UNLIMITED_DOCKS", text:"10-nél több dokk engedélyezése"}
   {key:"#TR_CONFIG_WOLVES_BLOCK", text:"Építés tiltása a farkasok közelében"}
   {key:"#TR_CONFIG_DYNAMIC_GRANARIES", text:"A magtárakhoz nem vezethetnek zsákutcák"}
   {key:"#TR_CONFIG_MORE_STOCKPILE", text:"A házak több árut halmoznak fel a piacról"}

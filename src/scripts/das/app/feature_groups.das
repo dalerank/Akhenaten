@@ -74,8 +74,9 @@ function load_feature_groups() {
         "gameplay_change_bazaar_multi_buyers", "gameplay_change_bazaar_buyer_spawn_timer",
         "gameplay_change_bazaar_demand_from_trader", "gameplay_change_market_distribute_remake",
         "gameplay_change_delivery_boy_goes_to_market_alone", "gameplay_change_dock_double_haul",
-        "gameplay_change_dock_smart_routing", "gameplay_change_trader_capacity_1600",
-        "gameplay_change_trader_random_capacity", "gameplay_change_trader_per_good_1600"
+        "gameplay_change_dock_smart_routing", "gameplay_change_unlimited_docks",
+        "gameplay_change_trader_capacity_1600", "gameplay_change_trader_random_capacity",
+        "gameplay_change_trader_per_good_1600"
     ])
     add_feature_group("walkers", "#TR_CONFIG_HEADER_WALKERS_BUILDINGS", [
         "gameplay_change_follower_runaway", "gameplay_change_sled_pullers_flee",

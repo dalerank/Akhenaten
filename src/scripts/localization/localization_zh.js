@@ -89,6 +89,7 @@ localization_zh = [
     { key:"#TR_CONFIG_FIXED_WORKERS", text:"固定劳工池 — 平民的 38%" }
     { key:"#workers_staffing_tooltip", text:"%d / %d 名雇员" }
     { key:"#TR_CONFIG_EXTRA_FORTS", text:"允许额外建造 4 座堡垒" }
+    { key:"#TR_CONFIG_UNLIMITED_DOCKS", text:"允许建造超过 10 座码头" }
     { key:"#TR_CONFIG_WOLVES_BLOCK", text:"禁止在狼群附近建造" }
     { key:"#TR_CONFIG_DYNAMIC_GRANARIES", text:"阻止不通的粮仓道路" }
     { key:"#TR_CONFIG_MORE_STOCKPILE", text:"住宅从集市囤积更多货物" }
