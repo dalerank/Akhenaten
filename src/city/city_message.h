@@ -218,6 +218,7 @@ struct message_manager_t {
     void subscribe_events();
     void init_problem_areas();
     int new_message_id();
+    void withdraw_gift(int event_id);
 
     // Slot + base fields + sequence. Returns message index, or -1 on failure.
     int alloc_message(xstring template_id);

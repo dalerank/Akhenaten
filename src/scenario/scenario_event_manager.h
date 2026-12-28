@@ -316,8 +316,14 @@ struct event_manager_t {
     bool any_invasion_running() const;
     bool favour_invasion_fired() const;
 
-    event_ph_t *create(const event_ph_t *parent);
-    bool create(const event_ph_t *master, const event_ph_t *parent, e_event_trigger_type trigger_type);
+    bool is_disposable(const event_ph_t& e) const;
+    bool is_finished(const event_ph_t& e) const;
+    bool is_repeated_template(const event_ph_t& e) const;
+    bool is_referenced(const event_ph_t& e) const;
+    int oldest_spent_event(int keep_id) const;
+    void release_event(int id);
+    event_ph_t* add_event(int keep_id = -1);
+    event_ph_t* create(const event_ph_t* master, const event_ph_t* parent, e_event_trigger_type trigger_type);
     bool is_valid_event_index(int id);
     int get_auto_reason_phrase_id(int param_1, int param_2);
 
@@ -368,6 +374,7 @@ struct event_manager_t {
     void editor_request_save(int slot, const struct editor_request *in);
     void editor_request_delete(int slot);
     static event_ph_t* find_event_by_tag(int tag);
+    static event_ph_t* find_outcome_by_tag(int tag);
 
 private:
     enum class e_disaster_destroy_mode { collapse, flood };

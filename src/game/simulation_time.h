@@ -35,6 +35,7 @@ struct game_date_t {
 
     game_date_t(int16_t y, int16_t m) : year(y), month(m) {}
     bool operator==(const game_date_t& o) const { return o.year == year && o.month == month; }
+    bool operator<(const game_date_t& o) const { return year != o.year ? year < o.year : month < o.month; }
 };
 
 struct day_result {

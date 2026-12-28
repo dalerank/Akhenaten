@@ -1258,7 +1258,7 @@ ANK_FUNCTION_2(__test_simtime_set);
 
 // Calendar EVENT_TYPE_INVASION as a mission's events[] entry would load it; returns its event id.
 static int __test_invasion_event_add(int year, int month, int invader, int amount, int months_initial, int route) {
-    event_ph_t* e = scenario().events.create(nullptr);
+    event_ph_t* e = scenario().events.add_event();
     if (!e) {
         return -1;
     }

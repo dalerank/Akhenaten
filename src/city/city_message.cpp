@@ -328,6 +328,14 @@ void message_manager_t::apply_sound_interval(int category) {
     }
 }
 
+void message_manager_t::withdraw_gift(int event_id) {
+    for (city_message& msg : messages) {
+        if (msg.gift_buttons && msg.param1 == event_id) {
+            msg.gift_buttons = 0;
+        }
+    }
+}
+
 void message_manager_t::post_full(bool use_popup, xstring template_id, const event_ph_t* event, int parent_event_id,
   int title_id, int body_id, int phrase_id, int param1, int param2, e_popup_message_category popup_cat,
   city_message_gift gift) {

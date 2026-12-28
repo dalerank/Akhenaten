@@ -236,11 +236,107 @@ void event_manager_t::load_custom_map_events(const mission_id_t& missionid) {
     }
 }
 
+bool event_manager_t::is_disposable(const event_ph_t& e) const {
+    if (e.is_active) {
+        return false;
+    }
+    switch (e.type) {
+    case EVENT_TYPE_NONE:
+    case EVENT_TYPE_INVASION:
+    case EVENT_TYPE_EARTHQUAKE:
+    case EVENT_TYPE_DISTANT_BATTLE:
+    case EVENT_TYPE_DISTANT_BATTLE_WON:
+        return false;
+    case EVENT_TYPE_REQUEST:
+        return e.item.value != RESOURCE_TROOPS;
+    case EVENT_TYPE_BLOOD_RIVER:
+        return e.data.sweep.countdown <= 0;
+    default:
+        return true;
+    }
+}
+
+bool event_manager_t::is_finished(const event_ph_t& e) const {
+    return e.event_trigger_type == EVENT_TRIGGER_ALREADY_FIRED && is_disposable(e);
+}
+
+bool event_manager_t::is_repeated_template(const event_ph_t& e) const {
+    if (e.event_trigger_type != EVENT_TRIGGER_ONLY_VIA_EVENT) {
+        return false;
+    }
+    const auto& list = scenario_events_data().event_list;
+    return std::any_of(list.begin(), list.begin() + e.event_id, [&e](const event_ph_t& first) {
+        return first.tag_id == e.tag_id && first.event_trigger_type == EVENT_TRIGGER_ONLY_VIA_EVENT;
+    });
+}
+
+bool event_manager_t::is_referenced(const event_ph_t& e) const {
+    const auto& list = scenario_events_data().event_list;
+    return std::any_of(list.begin(), list.end(), [id = e.event_id](const event_ph_t& other) {
+        return other.event_id != id
+               && (other.parent_id == id || other.on_completed_action == id || other.on_refusal_action == id
+                   || other.on_too_late_action == id || other.on_defeat_action == id);
+    });
+}
+
+int event_manager_t::oldest_spent_event(int keep_id) const {
+    const auto& list = scenario_events_data().event_list;
+    int oldest = -1;
+    for (int id = 1; id < (int)list.size(); id++) {
+        const event_ph_t& e = list[id];
+        if (id == keep_id || (oldest >= 0 && !(e.date() < list[oldest].date()))) {
+            continue;
+        }
+        if ((is_finished(e) || is_repeated_template(e)) && !is_referenced(e)) {
+            oldest = id;
+        }
+    }
+    return oldest;
+}
+
+void event_manager_t::release_event(int id) {
+    auto& list = scenario_events_data().event_list;
+    const event_ph_t spent = list[id];
+    message_manager().withdraw_gift(id);
+    list[id] = event_ph_t{};
+    list[id].event_id = (int16_t)id;
+    for (int outcome_id :
+      {spent.on_completed_action, spent.on_refusal_action, spent.on_too_late_action, spent.on_defeat_action}) {
+        event_ph_t* outcome = at(outcome_id);
+        if (outcome && outcome->event_trigger_type == EVENT_TRIGGER_ONLY_VIA_EVENT && outcome->date() == spent.date()
+            && is_disposable(*outcome) && !is_referenced(*outcome)) {
+            outcome->event_trigger_type = EVENT_TRIGGER_ALREADY_FIRED;
+        }
+    }
+}
+
+event_ph_t* event_manager_t::add_event(int keep_id) {
+    auto& list = scenario_events_data().event_list;
+    int id = (int)list.size();
+    if (list.full()) {
+        id = oldest_spent_event(keep_id);
+        if (id < 0) {
+            logs::error("scenario events: all %d are in use, the new one is dropped", MAX_EVENTS);
+            return nullptr;
+        }
+        release_event(id);
+    } else {
+        list.push_back({});
+    }
+    event_ph_t& event = list[id];
+    event = event_ph_t{};
+    event.event_id = (int16_t)id;
+    list.front().num_total_header = (int16_t)list.size();
+    return &event;
+}
+
 void event_manager_t::create_good_request(int tag, e_resource r, int amount, int months_initial, int8_t subtype,
                                           e_event_trigger_type trigger, int8_t city_id) {
-    auto& request = scenario_events_data().event_list.emplace_back();
-    int event_id = static_cast<int>(scenario_events_data().event_list.size()) - 1;
-    request = event_ph_t{};
+    event_ph_t* added = add_event();
+    if (!added) {
+        return;
+    }
+    event_ph_t& request = *added;
     request.type = EVENT_TYPE_REQUEST;
     request.time.year = simtime().years_since_start();
     request.time.month = simtime().month;
@@ -253,18 +349,18 @@ void event_manager_t::create_good_request(int tag, e_resource r, int amount, int
     request.city_id = city_id;
     request.location_fields = { -1, -1, -1, -1 };
     request.months_initial = months_initial;
-    request.event_id = event_id;
     request.on_completed_action = -1;
     request.on_refusal_action = -1;
     request.on_too_late_action = -1;
     request.on_defeat_action = -1;
-    scenario_events_data().event_list.front().num_total_header = scenario_events_data().event_list.size();
 }
 
 void event_manager_t::create_pharaoh_gift(int tag, e_resource r, int amount) {
-    auto& event = scenario_events_data().event_list.emplace_back();
-    int event_id = static_cast<int>(scenario_events_data().event_list.size()) - 1;
-    event = event_ph_t{};
+    event_ph_t* added = add_event();
+    if (!added) {
+        return;
+    }
+    event_ph_t& event = *added;
     event.type = EVENT_TYPE_GIFT_FROM_PHARAOH;
     event.time.year = simtime().years_since_start();
     event.time.month = simtime().month;
@@ -272,22 +368,22 @@ void event_manager_t::create_pharaoh_gift(int tag, e_resource r, int amount) {
     event.sender_faction = 1;
     event.amount.value = amount;
     event.tag_id = tag;
-    event.location_fields = { -1, -1, -1, -1 };
-    event.event_id = event_id;
+    event.location_fields = {-1, -1, -1, -1};
     event.parent_id = -1;
     event.on_completed_action = -1;
     event.on_refusal_action = -1;
     event.on_too_late_action = -1;
     event.on_defeat_action = -1;
     event.reasons = {0xffff, 0xffff, 0xffff, 0xffff};
-    scenario_events_data().event_list.front().num_total_header = scenario_events_data().event_list.size();
 }
 
 void event_manager_t::create_foreign_army_attack_warning(int tag, int8_t sender_faction, int months_initial,
                                                          int invader) {
-    auto& event = scenario_events_data().event_list.emplace_back();
-    int event_id = static_cast<int>(scenario_events_data().event_list.size()) - 1;
-    event = event_ph_t{};
+    event_ph_t* added = add_event();
+    if (!added) {
+        return;
+    }
+    event_ph_t& event = *added;
     event.type = EVENT_TYPE_FOREIGN_ARMY_ATTACK_WARNING;
     event.time.year = simtime().years_since_start();
     event.time.month = simtime().month;
@@ -297,15 +393,15 @@ void event_manager_t::create_foreign_army_attack_warning(int tag, int8_t sender_
     event.months_initial = (uint8_t)(months_initial > 0 ? months_initial : 0);
     event.quest_months_left = event.months_initial;
     event.item.value = invader;
-    event.event_id = event_id;
     event.event_state = e_event_state_initial;
-    scenario_events_data().event_list.front().num_total_header = scenario_events_data().event_list.size();
 }
 
 void event_manager_t::create_distant_battle(int tag, pcstr city, vec2i pos) {
-    auto& event = scenario_events_data().event_list.emplace_back();
-    int event_id = static_cast<int>(scenario_events_data().event_list.size()) - 1;
-    event = event_ph_t{};
+    event_ph_t* added = add_event();
+    if (!added) {
+        return;
+    }
+    event_ph_t& event = *added;
     event.type = EVENT_TYPE_DISTANT_BATTLE;
     event.time.year = simtime().years_since_start();
     event.time.month = simtime().month;
@@ -313,16 +409,16 @@ void event_manager_t::create_distant_battle(int tag, pcstr city, vec2i pos) {
     const auto city_ptr = empire().city(city);
     event.city_id = city_ptr ? city_ptr->name_id : 0;
     event.location_fields = { -1, -1, -1, -1 };
-    //event.sender_faction = sender_faction;
-    event.event_id = event_id;
+    // event.sender_faction = sender_faction;
     event.event_state = e_event_state_initial;
-    scenario_events_data().event_list.front().num_total_header = scenario_events_data().event_list.size();
 }
 
 void event_manager_t::win_distant_battle(int tag, pcstr city, vec2i pos) {
-    auto& event = scenario_events_data().event_list.emplace_back();
-    int event_id = static_cast<int>(scenario_events_data().event_list.size()) - 1;
-    event = event_ph_t{};
+    event_ph_t* added = add_event();
+    if (!added) {
+        return;
+    }
+    event_ph_t& event = *added;
     event.type = EVENT_TYPE_DISTANT_BATTLE_WON;
     event.time.year = simtime().years_since_start();
     event.time.month = simtime().month;
@@ -330,17 +426,17 @@ void event_manager_t::win_distant_battle(int tag, pcstr city, vec2i pos) {
     const auto city_ptr = empire().city(city);
     event.city_id = city_ptr ? city_ptr->name_id : 0;
     event.location_fields = { -1, -1, -1, -1 };
-    //event.sender_faction = sender_faction;
-    event.event_id = event_id;
+    // event.sender_faction = sender_faction;
     event.event_state = e_event_state_initial;
-    scenario_events_data().event_list.front().num_total_header = scenario_events_data().event_list.size();
 }
 
 void event_manager_t::create_chain_event(int tag, e_event_type type, int amount, e_resource resource,
                                          int8_t subtype, int8_t city_id, e_event_trigger_type trigger) {
-    auto& event = scenario_events_data().event_list.emplace_back();
-    int event_id = static_cast<int>(scenario_events_data().event_list.size()) - 1;
-    event = event_ph_t{};
+    event_ph_t* added = add_event();
+    if (!added) {
+        return;
+    }
+    event_ph_t& event = *added;
     event.type = type;
     event.amount.value = amount;
     event.amount.f_fixed = (int16_t)amount;
@@ -354,25 +450,21 @@ void event_manager_t::create_chain_event(int tag, e_event_type type, int amount,
     event.time.year = simtime().years_since_start();
     event.time.month = simtime().month;
     event.event_trigger_type = trigger;
-    event.event_id = event_id;
     event.location_fields = { -1, -1, -1, -1 };
     event.on_completed_action = -1;
     event.on_refusal_action = -1;
     event.on_too_late_action = -1;
     event.on_defeat_action = -1;
-    event.reasons = { 0xffff, 0xffff, 0xffff, 0xffff };
-    scenario_events_data().event_list.front().num_total_header = scenario_events_data().event_list.size();
+    event.reasons = {0xffff, 0xffff, 0xffff, 0xffff};
 }
 
 int event_manager_t::create_invasion(const invasion_event_desc &desc) {
-    if (events_count() >= MAX_EVENTS) {
+    event_ph_t* added = add_event();
+    if (!added) {
         return -1;
     }
-    auto& event = scenario_events_data().event_list.emplace_back();
-    const int event_id = static_cast<int>(scenario_events_data().event_list.size()) - 1;
-    event = event_ph_t{};
+    event_ph_t& event = *added;
     event.type = EVENT_TYPE_INVASION;
-    event.event_id = event_id;
     event.tag_id = desc.tag;
     event.event_trigger_type = desc.trigger;
     event.time.year = desc.year;
@@ -389,8 +481,7 @@ int event_manager_t::create_invasion(const invasion_event_desc &desc) {
     event.on_too_late_action = -1;
     event.on_defeat_action = -1;
     event.reasons = {0xffff, 0xffff, 0xffff, 0xffff};
-    scenario_events_data().event_list.front().num_total_header = scenario_events_data().event_list.size();
-    return event_id;
+    return event.event_id;
 }
 
 event_ph_t* event_manager_t::find_event_by_tag(int tag) {
@@ -399,9 +490,16 @@ event_ph_t* event_manager_t::find_event_by_tag(int tag) {
     return (it == scenario_events_data().event_list.end()) ? nullptr : &*it;
 }
 
+event_ph_t* event_manager_t::find_outcome_by_tag(int tag) {
+    auto& list = scenario_events_data().event_list;
+    auto it = std::find_if(list.begin(), list.end(),
+      [tag](const event_ph_t& e) { return e.tag_id == tag && e.event_trigger_type == EVENT_TRIGGER_ONLY_VIA_EVENT; });
+    return it == list.end() ? find_event_by_tag(tag) : &*it;
+}
+
 void event_manager_t::set_request_completed_action(int master_tag, int slave_tag) {
     event_ph_t *master = find_event_by_tag(master_tag);
-    event_ph_t *slave = find_event_by_tag(slave_tag);
+    event_ph_t* slave = find_outcome_by_tag(slave_tag);
     if (master && slave) {
         master->on_completed_action = slave->event_id;
     }
@@ -409,7 +507,7 @@ void event_manager_t::set_request_completed_action(int master_tag, int slave_tag
 
 void event_manager_t::set_request_refusal_action(int master_tag, int slave_tag) {
     event_ph_t *master = find_event_by_tag(master_tag);
-    event_ph_t *slave = find_event_by_tag(slave_tag);
+    event_ph_t* slave = find_outcome_by_tag(slave_tag);
     if (master && slave) {
         master->on_refusal_action = slave->event_id;
     }
@@ -417,7 +515,7 @@ void event_manager_t::set_request_refusal_action(int master_tag, int slave_tag) 
 
 void event_manager_t::set_request_too_late_action(int master_tag, int slave_tag) {
     event_ph_t *master = find_event_by_tag(master_tag);
-    event_ph_t *slave = find_event_by_tag(slave_tag);
+    event_ph_t* slave = find_outcome_by_tag(slave_tag);
     if (master && slave) {
         master->on_too_late_action = slave->event_id;
     }
@@ -425,7 +523,7 @@ void event_manager_t::set_request_too_late_action(int master_tag, int slave_tag)
 
 void event_manager_t::set_request_defeat_action(int master_tag, int slave_tag) {
     event_ph_t *master = find_event_by_tag(master_tag);
-    event_ph_t *slave = find_event_by_tag(slave_tag);
+    event_ph_t* slave = find_outcome_by_tag(slave_tag);
     if (master && slave) {
         master->on_defeat_action = slave->event_id;
     }
@@ -632,30 +730,15 @@ void event_manager_t::update_randomized_values(event_ph_t& event) {
     random_generate_next();
 }
 
-event_ph_t* event_manager_t::create(const event_ph_t* parent) {
-    auto& data = scenario_events_data();
-    if (events_count() >= MAX_EVENTS) {
+event_ph_t* event_manager_t::create(const event_ph_t* master, const event_ph_t* parent,
+  e_event_trigger_type trigger_type) {
+    event_ph_t* child = add_event(parent->event_id);
+    if (!child) {
         return nullptr;
     }
-
-    data.event_list.push_back({});
-    int event_id = static_cast<int>(data.event_list.size()) - 1;
-    event_ph_t& new_event = data.event_list.back();
-
-    // if parent event is supplied, clone it into the new event
-    if (parent != nullptr) {
-        new_event = *parent;
-    }
-
-    new_event.event_id = event_id;
-    return &new_event;
-}
-
-bool event_manager_t::create(const event_ph_t* master, const event_ph_t* parent, e_event_trigger_type trigger_type) {
-    event_ph_t* child = create(master);
-    if (!child) {
-        return false;
-    }
+    const int16_t event_id = child->event_id;
+    *child = *master;
+    child->event_id = event_id;
 
     child->event_state = e_event_state_initial;
     child->event_trigger_type = trigger_type;
@@ -673,7 +756,7 @@ bool event_manager_t::create(const event_ph_t* master, const event_ph_t* parent,
         child->time.year = month_abs / 12;
         child->time.month = month_abs % 12;
         child->quest_months_left = delay;
-        return true;
+        return child;
     }
 
     // calculate date of activation
@@ -683,7 +766,7 @@ bool event_manager_t::create(const event_ph_t* master, const event_ph_t* parent,
     child->time.month = month_abs_child % 12; // update proper month value relative to the year
     child->quest_months_left = month_abs_child - month_abs_parent;
 
-    return true;
+    return child;
 }
 
 // Out-of-range ids return nullptr: the list is a fixed-capacity svector, so indexing past size()
@@ -1198,11 +1281,10 @@ void event_manager_t::process_event(int id, bool via_event_trigger, int chain_ac
 
         if (event.type == EVENT_TYPE_REQUEST) {
             create(&event, at(caller_event_id), EVENT_TRIGGER_ACTIVATED_8);
-        } else if (create(&event, at(caller_event_id), EVENT_TRIGGER_ACTIVATED_12)) {
-            event_ph_t& child = scenario_events_data().event_list.back();
-            if (child.type == EVENT_TYPE_INVASION && invasion_runs_og(child) && child.quest_months_left == 0) {
+        } else if (event_ph_t* child = create(&event, at(caller_event_id), EVENT_TRIGGER_ACTIVATED_12)) {
+            if (child->type == EVENT_TYPE_INVASION && invasion_runs_og(*child) && child->quest_months_left == 0) {
                 // OG scenario_event_chain: an undelayed invasion child is processed at once.
-                process_invasion(child);
+                process_invasion(*child);
             }
         }
         // Clone-on-fire: keep the ONLY_VIA master as a reusable template (Iunet 1011 etc.).
@@ -1877,11 +1959,10 @@ void event_manager_t::update_kingdom_favour() {
     master->time.year = 0;
     master->time.unk02 = -1;
     master->time.unk03 = -1;
-    if (create(&*master, &*master, EVENT_TRIGGER_ACTIVATED_12)) {
-        event_ph_t& child = events.back();
-        logs::info("[invasion-event] favour army event=%d from=%d amount=%d", child.event_id, master_id,
-          child.amount.value);
-        process_invasion(child);
+    if (event_ph_t* child = create(&*master, &*master, EVENT_TRIGGER_ACTIVATED_12)) {
+        logs::info("[invasion-event] favour army event=%d from=%d amount=%d", child->event_id, master_id,
+          child->amount.value);
+        process_invasion(*child);
     }
 
     event_ph_t& spent = events[master_id];
