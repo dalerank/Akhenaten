@@ -14,23 +14,15 @@ function empire_city_images(var images : empire_city_images_t) {
     }
 }
 
-[config_table]
-function empire_city_conquest(var changes : empire_city_type_change_list_4) {
-    changes.add(from = EmpireCity.foreign_trading, to = EmpireCity.egyptian_trading)
-    changes.add(from = EmpireCity.foreign, to = EmpireCity.egyptian)
-}
-
-[config_table]
-function empire_city_fall_to_enemy(var changes : empire_city_type_change_list_4) {
-    changes.add(from = EmpireCity.egyptian_trading, to = EmpireCity.foreign_trading)
-    changes.add(from = EmpireCity.egyptian, to = EmpireCity.foreign)
-}
-
-[config_table]
-function empire_city_new_trade_route(var changes : empire_city_type_change_list_4) {
-    changes.add(from = EmpireCity.foreign, to = EmpireCity.foreign_trading)
-    changes.add(from = EmpireCity.egyptian, to = EmpireCity.egyptian_trading)
-    changes.add(from = EmpireCity.pharaoh, to = EmpireCity.pharaoh_trading)
+[on_load]
+function load_city_type_changes() {
+    add_city_type_change(EventSubtype.foreign_city_conquered, EmpireCity.foreign_trading, EmpireCity.egyptian_trading)
+    add_city_type_change(EventSubtype.foreign_city_conquered, EmpireCity.foreign, EmpireCity.egyptian)
+    add_city_type_change(EventSubtype.city_fell_to_enemy, EmpireCity.egyptian_trading, EmpireCity.foreign_trading)
+    add_city_type_change(EventSubtype.city_fell_to_enemy, EmpireCity.egyptian, EmpireCity.foreign)
+    add_city_type_change(EventSubtype.new_trade_route, EmpireCity.foreign, EmpireCity.foreign_trading)
+    add_city_type_change(EventSubtype.new_trade_route, EmpireCity.egyptian, EmpireCity.egyptian_trading)
+    add_city_type_change(EventSubtype.new_trade_route, EmpireCity.pharaoh, EmpireCity.pharaoh_trading)
 }
 
 [config_table]

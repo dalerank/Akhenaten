@@ -13,7 +13,6 @@
 #include "city/city_religion.h"
 #include "core/app_module.h"
 #include "core/archive.h"
-#include "core/svector.h"
 #include "core/xvalue.h"
 #include "das/das_vm.h"
 #include "io/chunk_serializer.h"
@@ -27,30 +26,26 @@
 #include "game/game_config.h"
 #include "scenario/scenario.h"
 
+#include <unordered_map>
+
 message_manager_t& message_manager() {
     return xvalue<message_manager_t>::ref();
 }
 
-struct popup_message_category_t {
-    e_popup_message_category category;
-    xstring hint;
-    svector<xstring, 16> messages;
-};
-ANK_CONFIG_STRUCT(popup_message_category_t, category, hint, messages)
-svector<popup_message_category_t, POPUP_MSG_MAX> DAS_CONFIG_TABLE(popup_message_categories);
+static std::unordered_map<xstring, e_popup_message_category> popup_message_categories;
+static das_table_reset reset_popup_message_categories([] { popup_message_categories.clear(); });
 
-e_popup_message_category popup_message_category_for_key(xstring message_key) {
-    if (message_key.empty()) {
-        return POPUP_MSG_NONE;
-    }
-    for (const auto& category : popup_message_categories) {
-        for (const xstring& key : category.messages) {
-            if (message_key == key) {
-                return category.category;
-            }
+void popup_messages_add_category(e_popup_message_category cat, pcstr hint, const std::vector<xstring>& messages) {
+    for (const xstring& message : messages) {
+        if (!popup_message_categories.try_emplace(message, cat).second) {
+            logs::warn("[messages] popup category \"%s\": message %s already has a category", hint, message.c_str());
         }
     }
-    return POPUP_MSG_NONE;
+}
+
+e_popup_message_category popup_message_category_for_key(xstring message_key) {
+    const auto it = popup_message_categories.find(message_key);
+    return it != popup_message_categories.end() ? it->second : POPUP_MSG_NONE;
 }
 
 bool popup_messages_bit_set(e_popup_message_category cat) {

@@ -23,9 +23,31 @@
 #include "das/das_vm.h"
 #include "js/js_register.h"
 
+#include <vector>
+
 city_migration_defaults_t DAS_CONFIG_TABLE(migration_defaults);
-svector<sentiment_step_t, 16> DAS_CONFIG_TABLE(migration_sentiment_influence);
-svector<unemployment_step_t, 16> DAS_CONFIG_TABLE(migration_unemployment_percentage);
+
+struct sentiment_step_t {
+    int sentiment;
+    int percentage;
+};
+static std::vector<sentiment_step_t> migration_sentiment_influence;
+static das_table_reset reset_sentiment_steps([] { migration_sentiment_influence.clear(); });
+
+struct unemployment_step_t {
+    int unemployment;
+    int percentage;
+};
+static std::vector<unemployment_step_t> migration_unemployment_percentage;
+static das_table_reset reset_unemployment_steps([] { migration_unemployment_percentage.clear(); });
+
+void city_migration_t::add_sentiment_step(int sentiment, int percentage) {
+    migration_sentiment_influence.push_back({sentiment, percentage});
+}
+
+void city_migration_t::add_unemployment_step(int unemployment, int percentage) {
+    migration_unemployment_percentage.push_back({unemployment, percentage});
+}
 
 void ANK_PERMANENT_CALLBACK(event_create_immigrant, ev) {
     assert(ev.num_people > 0);

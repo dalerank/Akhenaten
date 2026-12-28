@@ -43,6 +43,7 @@ struct floods_t {
     int force_inundation = 0;
     int force_inundation_tick = 0;
 
+    static void add_quality_step(int weight, int delta);
     int current_subcycle();
     bool is_start_cycle();
     void init();

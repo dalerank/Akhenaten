@@ -1,18 +1,18 @@
 module flood_rules
 
-[config_table]
-function flood_quality_steps(var steps : flood_quality_step_t_list_16) {
-    steps.add(weight = 2, delta = 100)
-    steps.add(weight = 3, delta = 80)
-    steps.add(weight = 5, delta = 60)
-    steps.add(weight = 10, delta = 40)
-    steps.add(weight = 15, delta = 20)
-    steps.add(weight = 30, delta = 0)
-    steps.add(weight = 15, delta = -20)
-    steps.add(weight = 10, delta = -40)
-    steps.add(weight = 5, delta = -60)
-    steps.add(weight = 3, delta = -80)
-    steps.add(weight = 2, delta = -100)
+[on_load]
+function load_flood_quality_steps() {
+    add_flood_quality_step(2, 100)
+    add_flood_quality_step(3, 80)
+    add_flood_quality_step(5, 60)
+    add_flood_quality_step(10, 40)
+    add_flood_quality_step(15, 20)
+    add_flood_quality_step(30, 0)
+    add_flood_quality_step(15, -20)
+    add_flood_quality_step(10, -40)
+    add_flood_quality_step(5, -60)
+    add_flood_quality_step(3, -80)
+    add_flood_quality_step(2, -100)
 }
 
 [config_table]

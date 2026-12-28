@@ -1525,7 +1525,7 @@ void event_manager_t::process_event(int id, bool via_event_trigger, int chain_ac
         case EVENT_SUBTYPE_CITY_FELL_TO_ENEMY:
             // Pak CITY_STATUS subtype=0 — Egyptian city falls (Buhen troops refuse/defeat
             // chains i=34 Dahshur / i=36 Enkomi). OG keeps the route open: only the type changes.
-            if (!city->change_type(empire_city_fall_to_enemy)) {
+            if (!city->change_type(EVENT_SUBTYPE_CITY_FELL_TO_ENEMY)) {
                 break;
             }
             if (full_empire_object* full = empire().ref_full_object(city->empire_object_id)) {
@@ -1539,7 +1539,7 @@ void event_manager_t::process_event(int id, bool via_event_trigger, int chain_ac
         case EVENT_SUBTYPE_FOREIGN_CITY_CONQUERED:
             // Pak uses CITY_STATUS subtype=1 as "foreign city conquered" (e.g. Abu y6 Selima).
             // OG: a city that is not foreign is left alone and nothing is posted.
-            if (!city->change_type(empire_city_conquest)) {
+            if (!city->change_type(EVENT_SUBTYPE_FOREIGN_CITY_CONQUERED)) {
                 break;
             }
             if (full_empire_object* full = empire().ref_full_object(city->empire_object_id)) {
@@ -1551,7 +1551,7 @@ void event_manager_t::process_event(int id, bool via_event_trigger, int chain_ac
             break;
 
         case EVENT_SUBTYPE_NEW_TRADE_ROUTE:
-            if (!city->change_type(empire_city_new_trade_route)) {
+            if (!city->change_type(EVENT_SUBTYPE_NEW_TRADE_ROUTE)) {
                 break;
             }
             if (full_empire_object* full = empire().ref_full_object(city->empire_object_id)) {

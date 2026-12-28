@@ -2,6 +2,7 @@
 
 #include "core/xstring.h"
 #include <cstdint>
+#include <vector>
 
 enum e_mesage_category {
     MESSAGE_CAT_RIOT = 0,
@@ -39,6 +40,7 @@ enum e_popup_message_category : int8_t {
     POPUP_MSG_MAX = 12
 };
 
+void popup_messages_add_category(e_popup_message_category cat, pcstr hint, const std::vector<xstring>& messages);
 e_popup_message_category popup_message_category_for_key(xstring message_key);
 bool popup_messages_want_banner(e_popup_message_category cat);
 void popup_messages_set_banner(e_popup_message_category cat, bool banner);

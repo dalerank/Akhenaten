@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <vector>
 
 #include "game/gods.h"
 #include "building/building_type.h"
@@ -130,6 +131,7 @@ struct city_gods_t {
     void reset();
     void calc_coverage();
     int god_coverage_total(e_god god, e_building_type shrine, e_building_type temple, e_building_type complex);
+    static void add_mood_bolts(int min_mood, const std::vector<int>& happy_ankhs, const std::vector<int>& wrath_bolts);
     void calculate_gods_mood_targets();
     void update();
     void update_mood(e_god randm_god);

@@ -9,13 +9,13 @@ function god_buildings(var gods : god_state_static_params_t_table) {
     gods.add(god = God.god_bast, shrine_type = BuildingType.shrine_bast, temple_type = BuildingType.temple_bast, complex_type = BuildingType.temple_complex_bast)
 }
 
-[config_table]
-function god_mood_bolts(var rows : god_mood_bolts_t_list_16) {
-    rows.add(min_mood = 90, happy_ankhs = [6, 4, 2, 1, 1], wrath_bolts = [0, 0, 0, 0, 0])
-    rows.add(min_mood = 80, happy_ankhs = [3, 2, 1, 1, 0], wrath_bolts = [0, 0, 0, 0, 0])
-    rows.add(min_mood = 70, happy_ankhs = [2, 1, 0, 0, 0], wrath_bolts = [0, 0, 0, 0, 0])
-    rows.add(min_mood = 31, happy_ankhs = [0, 0, 0, 0, 0], wrath_bolts = [0, 0, 0, 0, 0])
-    rows.add(min_mood = 21, happy_ankhs = [0, 0, 0, 0, 0], wrath_bolts = [0, 0, 0, 1, 2])
-    rows.add(min_mood = 11, happy_ankhs = [0, 0, 0, 0, 0], wrath_bolts = [0, 1, 1, 2, 3])
-    rows.add(min_mood = 0, happy_ankhs = [0, 0, 0, 0, 0], wrath_bolts = [1, 1, 2, 4, 5])
+[on_load]
+function load_god_mood_bolts() {
+    add_god_mood_bolts(90, [6, 4, 2, 1, 1], [0, 0, 0, 0, 0])
+    add_god_mood_bolts(80, [3, 2, 1, 1, 0], [0, 0, 0, 0, 0])
+    add_god_mood_bolts(70, [2, 1, 0, 0, 0], [0, 0, 0, 0, 0])
+    add_god_mood_bolts(31, [0, 0, 0, 0, 0], [0, 0, 0, 0, 0])
+    add_god_mood_bolts(21, [0, 0, 0, 0, 0], [0, 0, 0, 1, 2])
+    add_god_mood_bolts(11, [0, 0, 0, 0, 0], [0, 1, 1, 2, 3])
+    add_god_mood_bolts(0, [0, 0, 0, 0, 0], [1, 1, 2, 4, 5])
 }

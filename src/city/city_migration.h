@@ -28,18 +28,6 @@ struct event_create_homeless {
     pcstr location;
 };
 
-struct sentiment_step_t {
-    int sentiment;
-    int percentage;
-};
-ANK_CONFIG_STRUCT(sentiment_step_t, sentiment, percentage)
-
-struct unemployment_step_t {
-    int unemployment;
-    int percentage;
-};
-ANK_CONFIG_STRUCT(unemployment_step_t, unemployment, percentage)
-
 struct city_migration_defaults_t {
     uint8_t max_immigration_amount_per_batch;
     uint8_t max_emigration_amount_per_batch;
@@ -83,6 +71,8 @@ struct city_migration_t {
 
     static city_migration_defaults_t& current_params();
 
+    static void add_sentiment_step(int sentiment, int percentage);
+    static void add_unemployment_step(int unemployment, int percentage);
     void add_condition(condition cond);
     void set_migration_cap(xstring reason, int cap);
     void set_unemployments_cap(xstring reason, int min, int max);

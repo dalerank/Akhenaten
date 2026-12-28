@@ -71,20 +71,8 @@ ANK_CONFIG_STRUCT(empire_city_images_t,
 
 extern empire_city_images_t empire_city_images;
 
-struct empire_city_type_change {
-    e_empire_city from;
-    e_empire_city to;
-};
-ANK_CONFIG_STRUCT(empire_city_type_change, from, to)
-
-// OG city_status_new_type rows of one city-status subtype; a city whose type has no row is left alone.
-using empire_city_type_changes_t = svector<empire_city_type_change, 4>;
-
-extern empire_city_type_changes_t empire_city_conquest;
-extern empire_city_type_changes_t empire_city_fall_to_enemy;
-extern empire_city_type_changes_t empire_city_new_trade_route;
-
 struct mission_city_t;
+enum e_event_subtype : uint8_t;
 
 struct empire_city {
     enum {
@@ -116,7 +104,8 @@ struct empire_city {
 
     void remove_trader(int figure_id);
     bool can_trade() const;
-    bool change_type(const empire_city_type_changes_t& changes);
+    static void add_type_change(e_event_subtype event, e_empire_city from, e_empire_city to);
+    bool change_type(e_event_subtype event);
     void clear_trade_resources();
 
     bool shows_as_trade_city_on_map() const;

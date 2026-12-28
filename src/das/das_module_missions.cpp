@@ -102,12 +102,8 @@ namespace {
         static bool map_file_exists(const char* name) { return name && *name && vfs::file_exists(fullpath_maps(name)); }
         static int32_t map_width() { return scenario().map.width; }
 
-        static std::vector<int> numbers(const das::TArray<int32_t>& list) {
-            const auto* first = (const int32_t*)list.data;
-            return {first, first + list.size};
-        }
         static void add_campaign(e_campaign id, const das::TArray<int32_t>& scenarios, const char* hint) {
-            missions().add_campaign(id, numbers(scenarios), hint ? hint : "");
+            missions().add_campaign(id, das_numbers(scenarios), hint ? hint : "");
         }
         static void add_custom_map(int32_t scenario_id, const char* filename) {
             missions().add_custom_map(scenario_id, filename ? filename : "");
@@ -123,7 +119,7 @@ namespace {
         template <typename Variant>
         static void add_event_reasons(const char* hint, e_event_type type, Variant variant, e_event_action action,
           e_phrase_message text, const das::TArray<int32_t>& choices) {
-            event_reasons().add_outcome(hint ? hint : "", {type, (int)variant}, action, text, numbers(choices));
+            event_reasons().add_outcome(hint ? hint : "", {type, (int)variant}, action, text, das_numbers(choices));
         }
         static void add_plain_reasons(const char* hint, e_event_type type, e_event_action action, e_phrase_message text,
           const das::TArray<int32_t>& choices) {

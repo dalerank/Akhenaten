@@ -1,10 +1,22 @@
 #include "daScript/daScript.h"
 #include "daScript/ast/ast_handle.h"
 
+#include "city/city_floods.h"
+#include "city/city_message.h"
+#include "city/city_migration.h"
+#include "city/city_religion.h"
 #include "das/das_types.h"
+#include "empire/empire_city.h"
+#include "scenario/scenario_event_manager.h"
 #include "sound/sound.h"
 #include "sound/sound_city.h"
 
+DAS_BASE_BIND_ENUM_FACTORY(e_empire_city, "EmpireCity")
+DAS_BASE_BIND_ENUM_CAST(e_empire_city, "EmpireCity")
+DAS_BASE_BIND_ENUM_FACTORY(e_event_subtype, "EventSubtype")
+DAS_BASE_BIND_ENUM_CAST(e_event_subtype, "EventSubtype")
+DAS_BASE_BIND_ENUM_FACTORY(e_popup_message_category, "PopupMessageCategory")
+DAS_BASE_BIND_ENUM_CAST(e_popup_message_category, "PopupMessageCategory")
 DAS_BASE_BIND_ENUM_FACTORY(e_sound_effect, "SoundEffect")
 DAS_BASE_BIND_ENUM_CAST(e_sound_effect, "SoundEffect")
 
@@ -25,6 +37,15 @@ namespace {
         static void add_sound_effect(e_sound_effect effect, const char* file) {
             sound_manager().set_effect_file(effect, text(file));
         }
+
+        static void add_god_mood_bolts(int32_t min_mood, const das::TArray<int32_t>& happy_ankhs,
+          const das::TArray<int32_t>& wrath_bolts) {
+            city_gods_t::add_mood_bolts(min_mood, das_numbers(happy_ankhs), das_numbers(wrath_bolts));
+        }
+        static void add_popup_category(e_popup_message_category category, const char* hint,
+          const das::TArray<char*>& messages) {
+            popup_messages_add_category(category, text(hint), das_strings<xstring>(messages));
+        }
     };
 
 } // namespace
@@ -44,4 +65,21 @@ void das_bind_tables(das::Module& module, das::ModuleLibrary& lib) {
       ->args({"min_population", "sound"});
     addExtern<DAS_BIND_FUN(B::add_sound_effect)>(module, lib, "add_sound_effect", action, "B::add_sound_effect")
       ->args({"effect", "file"});
+
+    addExtern<DAS_BIND_FUN(floods_t::add_quality_step)>(module, lib, "add_flood_quality_step", action,
+      "floods_t::add_quality_step")
+      ->args({"weight", "delta"});
+    addExtern<DAS_BIND_FUN(B::add_god_mood_bolts)>(module, lib, "add_god_mood_bolts", action, "B::add_god_mood_bolts")
+      ->args({"min_mood", "happy_ankhs", "wrath_bolts"});
+    addExtern<DAS_BIND_FUN(city_migration_t::add_sentiment_step)>(module, lib, "add_migration_by_sentiment", action,
+      "city_migration_t::add_sentiment_step")
+      ->args({"sentiment", "percentage"});
+    addExtern<DAS_BIND_FUN(city_migration_t::add_unemployment_step)>(module, lib, "add_migration_by_unemployment",
+      action, "city_migration_t::add_unemployment_step")
+      ->args({"unemployment", "percentage"});
+    addExtern<DAS_BIND_FUN(B::add_popup_category)>(module, lib, "add_popup_category", action, "B::add_popup_category")
+      ->args({"category", "hint", "messages"});
+    addExtern<DAS_BIND_FUN(empire_city::add_type_change)>(module, lib, "add_city_type_change", action,
+      "empire_city::add_type_change")
+      ->args({"event", "from", "to"});
 }

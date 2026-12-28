@@ -137,6 +137,11 @@ void das_bind_nature(das::Module& module, das::ModuleLibrary& lib);
 void das_bind_ceremonies(das::Module& module, das::ModuleLibrary& lib);
 void das_bind_crime(das::Module& module, das::ModuleLibrary& lib);
 void das_bind_migrants(das::Module& module, das::ModuleLibrary& lib);
+inline std::vector<int> das_numbers(const das::TArray<int32_t>& list) {
+    const int32_t* values = (const int32_t*)list.data;
+    return {values, values + list.size};
+}
+
 template <typename T>
 std::vector<T> das_strings(const das::TArray<char*>& list) {
     std::vector<T> result;

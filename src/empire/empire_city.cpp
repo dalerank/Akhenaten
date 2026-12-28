@@ -7,17 +7,25 @@
 #include "das/das_vm.h"
 #include "js/js_register.h"
 #include "scenario/mission_config.h"
+#include "scenario/scenario_event_manager.h"
 
 #include <algorithm>
+#include <vector>
 
 const e_empire_city_tokens_t ANK_CONFIG_ENUM(e_empire_city_tokens);
 const e_luxury_kind_tokens_t ANK_CONFIG_ENUM(e_luxury_kind_tokens);
 stable_array<empire_city_name_t> DAS_CONFIG_TABLE(empire_city_names);
 empire_city_text_groups_t DAS_CONFIG_TABLE(empire_city_text_groups);
 empire_city_images_t DAS_CONFIG_TABLE(empire_city_images);
-empire_city_type_changes_t DAS_CONFIG_TABLE(empire_city_conquest);
-empire_city_type_changes_t DAS_CONFIG_TABLE(empire_city_fall_to_enemy);
-empire_city_type_changes_t DAS_CONFIG_TABLE(empire_city_new_trade_route);
+
+struct empire_city_type_change {
+    e_event_subtype event;
+    e_empire_city from;
+    e_empire_city to;
+};
+// OG city_status_new_type: a city whose type has no row for the event is left alone.
+static std::vector<empire_city_type_change> empire_city_type_changes;
+static das_table_reset reset_empire_city_type_changes([] { empire_city_type_changes.clear(); });
 
 image_desc empire_city_images_t::for_type(e_empire_city type, bool expanded) const {
     image_desc desc;
@@ -172,9 +180,13 @@ int empire_city::free_trader_slot() const {
     return get_free_slot(std::min(size, cap));
 }
 
-bool empire_city::change_type(const empire_city_type_changes_t& changes) {
-    for (const empire_city_type_change& change : changes) {
-        if (change.from == type) {
+void empire_city::add_type_change(e_event_subtype event, e_empire_city from, e_empire_city to) {
+    empire_city_type_changes.push_back({event, from, to});
+}
+
+bool empire_city::change_type(e_event_subtype event) {
+    for (const empire_city_type_change& change : empire_city_type_changes) {
+        if (change.event == event && change.from == type) {
             type = change.to;
             return true;
         }

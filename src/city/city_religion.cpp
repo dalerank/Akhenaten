@@ -21,6 +21,7 @@
 #include "city/city_message.h"
 #include "core/profiler.h"
 #include "core/calc.h"
+#include "core/log.h"
 #include "core/random.h"
 #include "figure/formation.h"
 #include "city_floods.h"
@@ -112,8 +113,21 @@ struct god_mood_bolts_t {
     int_dcy happy_ankhs;
     int_dcy wrath_bolts;
 };
-ANK_CONFIG_STRUCT(god_mood_bolts_t, min_mood, happy_ankhs, wrath_bolts)
-svector<god_mood_bolts_t, 16> DAS_CONFIG_TABLE(god_mood_bolts);
+static std::vector<god_mood_bolts_t> god_mood_bolts;
+static das_table_reset reset_god_mood_bolts([] { god_mood_bolts.clear(); });
+
+void city_gods_t::add_mood_bolts(int min_mood, const std::vector<int>& happy_ankhs,
+  const std::vector<int>& wrath_bolts) {
+    if (happy_ankhs.size() != DIFFICULTY_MAX || wrath_bolts.size() != DIFFICULTY_MAX) {
+        logs::warn("[gods] row for mood %d is ignored: %d ankhs and %d bolts instead of one per difficulty", min_mood,
+          (int)happy_ankhs.size(), (int)wrath_bolts.size());
+        return;
+    }
+    god_mood_bolts_t& row = god_mood_bolts.emplace_back();
+    row.min_mood = min_mood;
+    row.happy_ankhs.value = happy_ankhs;
+    row.wrath_bolts.value = wrath_bolts;
+}
 
 city_gods_t& city_gods() {
     return xvalue<city_gods_t>::ref();

@@ -8,7 +8,6 @@
 #include "das/das_vm.h"
 #include "core/profiler.h"
 #include "core/random.h"
-#include "core/svector.h"
 #include "js/js_register.h"
 #include "city/city_flood_basins.h"
 #include "grid/floodplain.h"
@@ -24,6 +23,7 @@
 
 #include <cmath>
 #include <cctype>
+#include <vector>
 #include "scenario/scenario.h"
 #include "core/xvalue.h"
 #include "city/city_floods_chunks.h"
@@ -241,8 +241,12 @@ struct flood_quality_step_t {
     int weight;
     int delta;
 };
-ANK_CONFIG_STRUCT(flood_quality_step_t, weight, delta)
-svector<flood_quality_step_t, 16> DAS_CONFIG_TABLE(flood_quality_steps);
+static std::vector<flood_quality_step_t> flood_quality_steps;
+static das_table_reset reset_flood_quality_steps([] { flood_quality_steps.clear(); });
+
+void floods_t::add_quality_step(int weight, int delta) {
+    flood_quality_steps.push_back({weight, delta});
+}
 
 // OG floods.c floodplain_settings_randomize_next_quality; the steps table lives in das/city/flood_rules.das.
 static int flood_randomized_quality(int quality) {
