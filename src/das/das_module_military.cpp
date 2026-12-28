@@ -18,6 +18,7 @@
 #include "grid/building.h"
 #include "grid/building_tiles.h"
 #include "grid/grid.h"
+#include "grid/image.h"
 #include "grid/routing/routing.h"
 
 MAKE_TYPE_FACTORY(figure_static_params, figure_static_params);
@@ -130,6 +131,18 @@ namespace {
         }
 
         static void clear_highlights() { map_clear_highlights(); }
+
+        static bool site_inside(const tile2i& tile, int32_t size) { return map_grid_is_inside(tile, size) != 0; }
+        static void set_tile_image(const tile2i& tile, int32_t image) { map_image_set(tile, image); }
+
+        static void cover_tile(const building& b, const tile2i& tile, int32_t image, int32_t terrain) {
+            map_building_tiles_add(b.id, tile, 1, image, terrain);
+        }
+
+        static void update_land_and_wall_routes() {
+            routing().update_land();
+            routing().update_walls();
+        }
     };
 
 } // namespace
@@ -215,4 +228,14 @@ void das_bind_military(das::Module& module, das::ModuleLibrary& lib) {
       ->args({"p", "tile", "size", "terrain"});
     addExtern<DAS_BIND_FUN(B::clear_highlights)>(module, lib, "clear_highlights", SideEffects::modifyExternal,
       "B::clear_highlights");
+
+    addExtern<DAS_BIND_FUN(B::site_inside)>(module, lib, "is_site_inside", read, "B::site_inside")
+      ->args({"tile", "size"});
+    addExtern<DAS_BIND_FUN(B::set_tile_image)>(module, lib, "set_tile_image", SideEffects::modifyExternal,
+      "B::set_tile_image")
+      ->args({"tile", "image"});
+    addExtern<DAS_BIND_FUN(B::cover_tile)>(module, lib, "cover_tile", SideEffects::modifyExternal, "B::cover_tile")
+      ->args({"b", "tile", "image", "terrain"});
+    addExtern<DAS_BIND_FUN(B::update_land_and_wall_routes)>(module, lib, "update_land_and_wall_routes",
+      SideEffects::modifyExternal, "B::update_land_and_wall_routes");
 }

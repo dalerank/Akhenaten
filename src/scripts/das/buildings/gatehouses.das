@@ -15,6 +15,10 @@ struct ViewOffsets {
 struct Config {
     first_offset : int2[4] = fixed_array(int2(0, -1), int2(0, -1), int2(0, 1), int2(0, 1))
     second_offset : int2[4] = fixed_array(int2(1, 0), int2(1, 0), int2(1, 0), int2(-1, 0))
+    footprint : int2[4] = fixed_array(int2(0, 0), int2(1, 0), int2(0, 1), int2(1, 1))
+    neighbours : int2[4] = fixed_array(int2(1, 0), int2(-1, 0), int2(0, 1), int2(0, -1))
+    road_images : string[4] = fixed_array("base_n", "base_w", "base_second_n", "base_second_w")
+    side_images : string[2] = fixed_array("base_cover_n", "base_cover_w")
     tile_half_width : int = 30
     tile_half_height : int = 15
     brick : ViewOffsets = ViewOffsets(
@@ -43,20 +47,20 @@ function gate_part(tile : Tile; orientation : int) : GatePart {
     return GatePart(tile = tile, orientation = orientation, free = free, road = free && tile.has_terrain(TERRAIN_ROAD))
 }
 
-function second_gate_part(p : PlannerPreview) : GatePart {
+function second_gate_part(tile : Tile) : GatePart {
     let view = camera_orientation() / 2
-    let first = gate_part(p.tile.shifted(settings.first_offset[view]), view)
-    let second = gate_part(p.tile.shifted(settings.second_offset[view]), (view + 1) % 4)
+    let first = gate_part(tile.shifted(settings.first_offset[view]), view)
+    let second = gate_part(tile.shifted(settings.second_offset[view]), (view + 1) % 4)
     if (first.road != second.road) {
         return first.road ? first : second
     }
     if (first.road && second.road) {
-        return p.road_orientation == 2 ? second : first
+        return city_planner().road_orientation == 2 ? second : first
     }
     if (second.free) {
         return second
     }
-    return first.free ? first : GatePart(tile = Tile(0, 0), orientation = -1)
+    return first.free ? first : GatePart(tile = Tile(), orientation = -1)
 }
 
 function is_gate_road(tile, main, second : Tile) : bool {
@@ -64,13 +68,14 @@ function is_gate_road(tile, main, second : Tile) : bool {
 }
 
 function footprint_score(origin, main, second : Tile) : int {
+    if (!origin.is_site_inside(2)) {
+        return -1
+    }
     var score = origin.gatehouse_orientation() > 0 ? 10 : 0
-    for (dy in range(2)) {
-        for (dx in range(2)) {
-            let tile = Tile(origin.x + dx, origin.y + dy)
-            if (!tile.is_gate_road(main, second) && tile.has_terrain(TERRAIN_WALL | TERRAIN_GATEHOUSE)) {
-                score += 2
-            }
+    for (offset in settings.footprint) {
+        let tile = origin.shifted(offset)
+        if (!tile.is_gate_road(main, second) && tile.has_terrain(TERRAIN_WALL | TERRAIN_GATEHOUSE)) {
+            score += 2
         }
     }
     return score
@@ -79,7 +84,65 @@ function footprint_score(origin, main, second : Tile) : int {
 function footprint_origin(main, second : Tile) : Tile {
     let near = Tile(min(main.x, second.x), min(main.y, second.y))
     let back = near.shifted(main.y == second.y ? int2(0, -1) : int2(-1, 0))
-    return near.footprint_score(main, second) > back.footprint_score(main, second) ? near : back
+    let back_score = back.footprint_score(main, second)
+    return back_score >= 0 && back_score >= near.footprint_score(main, second) ? back : near
+}
+
+function find_second_tile(main : Tile) : Tile {
+    for (offset in settings.neighbours) {
+        let tile = main.shifted(offset)
+        if (tile.has_terrain(TERRAIN_GATEHOUSE)
+            && Tile(min(main.x, tile.x), min(main.y, tile.y)).gatehouse_orientation() > 0) {
+            return tile
+        }
+    }
+    return Tile()
+}
+
+function show_gate(gate : Building) {
+    let part_id = int(gate.next_part_building_id)
+    let second = part_id > 0 ? get_building(part_id).tile : find_second_tile(gate.tile)
+    if (!second.valid) {
+        return
+    }
+    let turn = (camera_orientation() / 2 + (gate.tile.y == second.y ? 1 : 0)) % 4
+    let side_image = gate.params().first_image(settings.side_images[turn % 2])
+    set_tile_image(gate.tile, gate.params().first_image(settings.road_images[turn]))
+    set_tile_image(second, gate.params().first_image(settings.road_images[(turn + 2) % 4]))
+
+    let origin = footprint_origin(gate.tile, second)
+    for (offset in settings.footprint) {
+        let tile = origin.shifted(offset)
+        if (!tile.is_gate_road(gate.tile, second) && tile.has_terrain(TERRAIN_GATEHOUSE)) {
+            set_tile_image(tile, side_image)
+        }
+    }
+}
+
+function link_gate(var gate, second : Building) {
+    gate.next_part_building_id = second.id
+    second.prev_part_building_id = gate.id
+    second.next_part_building_id = uint16(0)
+}
+
+[script_call]
+function claim_gatehouse_footprint(part_id, second_id : int) {
+    let part & = unsafe(get_building(part_id))
+    let second & = unsafe(get_building(second_id))
+    let gate & = unsafe(get_building(int(part.prev_part_building_id) == 0 ? part_id : second_id))
+    let origin = footprint_origin(part.tile, second.tile)
+    for (offset in settings.footprint) {
+        let tile = origin.shifted(offset)
+        let is_road = tile.is_gate_road(part.tile, second.tile)
+        let owner = tile.building_id()
+        if (is_road || owner == 0 || owner == part_id || owner == second_id) {
+            let road = is_road || tile.has_terrain(TERRAIN_ROAD) ? TERRAIN_ROAD : 0
+            let claimant = tile == second.tile ? second_id : int(gate.id)
+            get_building(claimant).cover_tile(tile, 0, TERRAIN_GATEHOUSE | TERRAIN_BUILDING | road)
+        }
+    }
+    gate.show_gate()
+    origin.update_area_walls(2)
 }
 
 struct Gatehouse : BuildingBase {
@@ -132,20 +195,18 @@ struct Gatehouse : BuildingBase {
     function draw_covers(var p : PlannerPreview; second : Tile; key : string) {
         let origin = footprint_origin(p.tile, second)
         let image = building_params(p.building_type).first_image(key)
-        for (dy in range(2)) {
-            for (dx in range(2)) {
-                let tile = Tile(origin.x + dx, origin.y + dy)
-                if (!tile.is_gate_road(p.tile, second)) {
-                    let x = tile.x - p.tile.x
-                    let y = tile.y - p.tile.y
-                    p.draw_ghost(p.pixel + int2((x - y) * settings.tile_half_width, (x + y) * settings.tile_half_height), image)
-                }
+        for (offset in settings.footprint) {
+            let tile = origin.shifted(offset)
+            if (!tile.is_gate_road(p.tile, second)) {
+                let x = tile.x - p.tile.x
+                let y = tile.y - p.tile.y
+                p.draw_ghost(p.pixel + int2((x - y) * settings.tile_half_width, (x + y) * settings.tile_half_height), image)
             }
         }
     }
 
     function draw_gate_ghost(var p : PlannerPreview; offsets : ViewOffsets) {
-        let second = second_gate_part(p)
+        let second = second_gate_part(p.tile)
         if (second.orientation < 0 || is_out_of_money() || !second.free || p.tile.is_blocked_for_building(GATE_BLOCKERS)) {
             self.draw_blocked_parts(p, second)
         } else {
@@ -154,7 +215,43 @@ struct Gatehouse : BuildingBase {
     }
 
     function ghost_blocked(var p : PlannerPreview) {
-        self.draw_blocked_parts(p, second_gate_part(p))
+        self.draw_blocked_parts(p, second_gate_part(p.tile))
+    }
+
+    function on_create(value : int) {
+        b.orientation = value
+    }
+
+    function on_place(orientation, style : int) {
+        b.base_on_place(orientation, style)
+
+        let part = second_gate_part(b.tile)
+        var second & = unsafe(add_building(b.building_type, part.tile))
+        if (b.tile.x == part.tile.x ? b.tile.y < part.tile.y : b.tile.y == part.tile.y && b.tile.x < part.tile.x) {
+            second.link_gate(*b)
+        } else {
+            (*b).link_gate(second)
+        }
+        b.orientation = part.orientation
+        claim_gatehouse_footprint(int(b.id), int(second.id))
+        update_land_and_wall_routes()
+    }
+
+    function update_map_orientation(orientation : int) {
+        if (int(b.prev_part_building_id) == 0) {
+            (*b).show_gate()
+        }
+    }
+
+    function spawn_figure() {
+        var gate = building_at(int(b.main.id))
+        if (gate == null) {
+            return
+        }
+        gate.check_labor_problem()
+        if ((*gate).road_access_tile().valid) {
+            gate.common_spawn_labor_seeker(int(gate.params().min_houses_coverage))
+        }
     }
 }
 
@@ -270,6 +367,22 @@ struct TowerGatehouse : BuildingBase {
         if (self.gate_orientation(p, p.drag_start) < 0) {
             p.state = CAN_NOT_PLACE
         }
+    }
+
+    function on_create(value : int) {
+        b.base_on_create(value)
+        let side = b.tile.adjacent_building_orientation(int(b.size), BuildingType.mud_gatehouse)
+        b.orientation = side == 0 || side == 2 ? 1 : 0
+    }
+
+    function on_place_update_tiles(orientation, style : int) {
+        b.base_on_place_update_tiles(orientation, style)
+        self.update_map_orientation(orientation)
+    }
+
+    function update_map_orientation(orientation : int) {
+        let turned = (orientation / 2 + int(b.orientation)) % 2
+        (*b).place_tiles(b.params().first_image("base") + turned, TERRAIN_BUILDING)
     }
 }
 

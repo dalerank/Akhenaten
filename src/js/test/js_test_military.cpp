@@ -10,7 +10,6 @@
 #include "building/building.h"
 #include "building/building_delivery_path.h"
 #include "building/building_fort.h"
-#include "building/building_gatehouse.h"
 #include "building/building_wharf.h"
 #include "city/city.h"
 #include "city/city_buildings.h"
@@ -207,7 +206,7 @@ static int __test_gatehouse_place_2x2(int type, int x, int y) {
     part_b->next_part_building_id = 0;
     part_a->orientation = 1;
 
-    building_gatehouse::claim_2x2_footprint(*part_a, *part_b);
+    das_vm().script_call("claim_gatehouse_footprint", {bvariant((int32_t)part_a->id), bvariant((int32_t)part_b->id)});
 
     tile2i origin(x, y - 1);
     int count = 0;

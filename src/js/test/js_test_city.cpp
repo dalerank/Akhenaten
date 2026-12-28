@@ -17,7 +17,6 @@
 #include "building/building_fishing_wharf.h"
 #include "building/building_food_mill.h"
 #include "building/building_fort.h"
-#include "building/building_gatehouse.h"
 #include "building/building_granary.h"
 #include "building/building_house.h"
 #include "building/building_shipyard.h"
