@@ -154,74 +154,63 @@ struct NorthDahshur : MissionBase {
         t.empire_access = EmpireAccess.open
         t.enemy = EnemyType.libian
 
-        t.scenario_events.add(tag = 7031, event = EventType.invasion, trigger = EventTriggerType.by_favour,
-            year = 0, month = Month.january, invader = EventInvader.pharaoh, amount = 75,
-            amount_range = int2(60, 80), months = 2, point = 4, point_range = int2(1, 8))
+        t.invasion(0, EventInvader.pharaoh, 75, tag = 7031, by_favour = true, amount_range = int2(60, 80),
+            months = 2, point = 4, point_range = int2(1, 8))
 
-        t.chained.add(tag = 4100, event = EventType.request, year = 2, month = Month.february, every_year = true,
-            resource = Resource.henna, amount = 12, months = 24, subtype = EventSubtype.distant_battle,
-            sender = EventSender.pharaoh, ok = 1016, refused = 1013, late = 1014, gate = "henna_recurring",
-            done = "event11_henna_last_year")
-        t.chained.add(tag = 1000, event = EventType.clay_pit_flood, amount = 8)
-        t.chained.add(tag = 1001, event = EventType.clay_pit_flood, amount = 8)
+        t.chained.request(4100, Resource.henna, 12, year = 2, month = Month.february, every_year = true,
+            months = 24, subtype = EventSubtype.distant_battle, sender = EventSender.pharaoh, ok = 1016,
+            refused = 1013, late = 1014, gate = "henna_recurring", done = "event11_henna_last_year")
+        t.chained.event(1000, EventType.clay_pit_flood, amount = 8)
+        t.chained.event(1001, EventType.clay_pit_flood, amount = 8)
 
         t.chained_group("grain_kr_leaves_wired")
-        t.chained.add(tag = 1020, event = EventType.reputation_increase, amount = 5, months = 2, ok = 1023)
-        t.chained.add(tag = 1021, event = EventType.reputation_decrease, amount = 10, months = 2)
-        t.chained.add(tag = 1022, event = EventType.gift_from_pharaoh, resource = Resource.stone, amount = 24,
-            months = 2)
-        t.chained.add(tag = 1023, event = EventType.gift_from_pharaoh, resource = Resource.stone, amount = 48,
-            months = 2)
+        t.chained.reputation(1020, 5, ok = 1023)
+        t.chained.reputation(1021, -10)
+        t.chained.gift(1022, Resource.stone, 24)
+        t.chained.gift(1023, Resource.stone, 48)
 
         t.chained_group("limestone_leaves_wired")
-        t.chained.add(tag = 1017, event = EventType.reputation_increase, amount = 6, months = 2)
-        t.chained.add(tag = 1018, event = EventType.reputation_decrease, amount = 12, months = 2, ok = 1024)
-        t.chained.add(tag = 1019, event = EventType.reputation_decrease, amount = 1, months = 2)
-        t.chained.add(tag = 1024, event = EventType.demand_decrease, resource = Resource.stone, amount = 8,
-            months = 2)
-        t.chained.add(tag = 1004, event = EventType.request, resource = Resource.limestone, amount = 24,
-            months = 24, subtype = EventSubtype.construction_project, sender = EventSender.city, ok = 1017,
-            refused = 1018, late = 1019)
+        t.chained.reputation(1017, 6)
+        t.chained.reputation(1018, -12, ok = 1024)
+        t.chained.reputation(1019, -1)
+        t.chained.demand_falls(1024, Resource.stone)
+        t.chained.request(1004, Resource.limestone, 24, months = 24, subtype = EventSubtype.construction_project,
+            sender = EventSender.city, ok = 1017, refused = 1018, late = 1019)
 
         t.chained_group("grain2_leaves_wired")
-        t.chained.add(tag = 1025, event = EventType.reputation_increase, amount = 3, months = 2, ok = 1028)
-        t.chained.add(tag = 1026, event = EventType.reputation_decrease, amount = 15, months = 2, ok = 1029)
-        t.chained.add(tag = 1027, event = EventType.reputation_decrease, amount = 5, months = 2)
-        t.chained.add(tag = 1028, event = EventType.gift_from_pharaoh, resource = Resource.copper, amount = 24,
-            months = 2)
-        t.chained.add(tag = 1029, event = EventType.city_status_change, amount = 9, months = 2,
-            subtype = EventSubtype.lost_trade_route, city = "Kerma")
+        t.chained.reputation(1025, 3, ok = 1028)
+        t.chained.reputation(1026, -15, ok = 1029)
+        t.chained.reputation(1027, -5)
+        t.chained.gift(1028, Resource.copper, 24)
+        t.chained.city_status(1029, EventSubtype.lost_trade_route, city = "Kerma")
 
         t.chained_group("henna_leaves_wired")
-        t.chained.add(tag = 1016, event = EventType.reputation_increase, amount = 25, months = 2)
-        t.chained.add(tag = 1013, event = EventType.reputation_decrease, amount = 40, months = 2)
-        t.chained.add(tag = 1014, event = EventType.reputation_decrease, amount = 20, months = 2)
+        t.chained.reputation(1016, 25)
+        t.chained.reputation(1013, -40)
+        t.chained.reputation(1014, -20)
 
-        t.calendar.add(tag = 4000, year = 1, month = Month.january, every_year = true,
-            done = "clay_pit_flood_last_year")
-        t.calendar.add(tag = 4100, year = 2, month = Month.february, every_year = true)
-        t.calendar.add(tag = 3200, event = EventType.request, year = 4, month = Month.january, every_year = true,
-            or_later = true, resource = Resource.grain, amount = 8, months = 18, sender = EventSender.pharaoh,
-            ok = 1020, refused = 1021, late = 1022, gate = "grain_recurring", done = "event2_grain_last_year")
-        t.calendar.add(tag = 3300, event = EventType.gift_from_pharaoh, year = 13, month = Month.april,
-            every_year = true, or_later = true, resource = Resource.stone, amount = 48, months = 2, ok = 1004,
-            done = "event3_gift_last_year")
-        t.calendar.add(tag = 3500, event = EventType.request, year = 17, month = Month.may, every_year = true,
-            or_later = true, resource = Resource.grain, amount = 18, months = 18, subtype = EventSubtype.famine,
-            sender = EventSender.city, ok = 1025, refused = 1026, late = 1027, gate = "grain2_recurring",
-            done = "event5_grain_last_year")
+        t.calendar.due(4000, year = 1, month = Month.january, every_year = true, done = "clay_pit_flood_last_year")
+        t.calendar.due(4100, year = 2, month = Month.february, every_year = true)
+        t.calendar.request(3200, Resource.grain, 8, year = 4, month = Month.january, every_year = true,
+            or_later = true, months = 18, sender = EventSender.pharaoh, ok = 1020, refused = 1021, late = 1022,
+            gate = "grain_recurring", done = "event2_grain_last_year")
+        t.calendar.gift(3300, Resource.stone, 48, year = 13, month = Month.april, every_year = true,
+            or_later = true, ok = 1004, done = "event3_gift_last_year")
+        t.calendar.request(3500, Resource.grain, 18, year = 17, month = Month.may, every_year = true,
+            or_later = true, months = 18, subtype = EventSubtype.famine, sender = EventSender.city, ok = 1025,
+            refused = 1026, late = 1027, gate = "grain2_recurring", done = "event5_grain_last_year")
 
-        t.raids.add(key = "i6", id = 6, year = 6, month = Month.september, invader = EventInvader.beduins,
-            size = 10, months = 2, point_range = int2(1, 3), recurring = true)
-        t.raids.add(key = "i7", id = 7, year = 3, month = Month.december, size = 5, months = 18,
-            point_range = int2(1, 2), target = EventAttack.food, next = "i8", next_delay = 43)
-        t.raids.add(key = "i8", id = 8, size = 6, months = 24, point_range = int2(1, 2),
-            target = EventAttack.best_buildings, next = "i9", next_delay = 56)
-        t.raids.add(key = "i9", id = 9, size = 6, months = 24, point_range = int2(1, 2), target = EventAttack.food,
+        t.raid(6, EventInvader.beduins, 10, year = 6, month = Month.september, recurring = true, months = 2,
+            point_range = int2(1, 3))
+        t.raid(7, EventInvader.enemy, 5, year = 3, month = Month.december, months = 18, point_range = int2(1, 2),
+            target = EventAttack.food, next = "i8", next_delay = 43)
+        t.raid(8, EventInvader.enemy, 6, months = 24, point_range = int2(1, 2), target = EventAttack.best_buildings,
+            next = "i9", next_delay = 56)
+        t.raid(9, EventInvader.enemy, 6, months = 24, point_range = int2(1, 2), target = EventAttack.food,
             next = "i8", next_delay = 43)
-        t.raids.add(key = "i10", id = 10, year = 20, month = Month.august, size = 11, months = 24,
-            point_range = int2(1, 2), target = EventAttack.vaults)
-        t.raids.add(key = "i30", id = 30, size = 12, months = 30, point_range = int2(1, 2),
+        t.raid(10, EventInvader.enemy, 11, year = 20, month = Month.august, months = 24, point_range = int2(1, 2),
+            target = EventAttack.vaults)
+        t.raid(30, EventInvader.enemy, 12, months = 30, point_range = int2(1, 2),
             target = EventAttack.best_buildings)
     }
 

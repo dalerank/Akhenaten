@@ -189,92 +189,74 @@ struct Sumur : MissionBase {
         t.empire_access = EmpireAccess.open
         t.enemy = EnemyType.hittite
 
-        t.scenario_events.add(tag = 7030, event = EventType.invasion, trigger = EventTriggerType.by_favour,
-            year = 0, month = Month.january, invader = EventInvader.pharaoh, amount = 23,
-            amount_range = int2(19, 28), months = 10, point = 9, target = EventAttack.troops, warships = 3)
+        t.invasion(0, EventInvader.pharaoh, 23, tag = 7030, by_favour = true, amount_range = int2(19, 28),
+            months = 10, point = 9, target = EventAttack.troops, warships = 3)
 
-        t.chained.add(tag = KINGDOM_UP_4, event = EventType.reputation_increase, amount = 4)
-        t.chained.add(tag = KINGDOM_UP_1, event = EventType.reputation_increase, amount = 1)
-        t.chained.add(tag = KINGDOM_DOWN_3, event = EventType.reputation_decrease, amount = 3)
-        t.chained.add(tag = LETTUCE_21, event = EventType.gift_from_pharaoh, resource = Resource.lettuce,
-            amount = 21)
-        t.chained.add(tag = LETTUCE_14, event = EventType.gift_from_pharaoh, resource = Resource.lettuce,
-            amount = 14)
-        t.chained.add(tag = LETTUCE_12, event = EventType.gift_from_pharaoh, resource = Resource.lettuce,
-            amount = 12)
-        t.chained.add(tag = GRANITE_8, event = EventType.gift_from_pharaoh, resource = Resource.granite, amount = 8)
-        t.chained.add(tag = GRAIN_15, event = EventType.gift_from_pharaoh, resource = Resource.grain, amount = 15)
-        t.chained.add(tag = 3600, event = EventType.request, resource = Resource.timber, amount = 21, months = 8,
-            subtype = EventSubtype.construction_project, city = "Qadesh", sender = EventSender.city)
+        t.chained.reputation(KINGDOM_UP_4, 4)
+        t.chained.reputation(KINGDOM_UP_1, 1)
+        t.chained.reputation(KINGDOM_DOWN_3, -3)
+        t.chained.gift(LETTUCE_21, Resource.lettuce, 21)
+        t.chained.gift(LETTUCE_14, Resource.lettuce, 14)
+        t.chained.gift(LETTUCE_12, Resource.lettuce, 12)
+        t.chained.gift(GRANITE_8, Resource.granite, 8)
+        t.chained.gift(GRAIN_15, Resource.grain, 15)
+        t.chained.request(3600, Resource.timber, 21, months = 8, subtype = EventSubtype.construction_project,
+            city = "Qadesh", sender = EventSender.city)
         t.chained_group("chain_leaves_wired")
-        t.chained.add(tag = 1010, event = EventType.request, resource = Resource.weapons, amount = 20, months = 4,
-            subtype = EventSubtype.city_generic_trouble, city = "Men-nefer", sender = EventSender.city,
-            ok_reason = EventReason.in_spite_of, refused_reason = EventReason.direct_result,
-            late_reason = EventReason.in_spite_of)
-        t.chained.add(tag = 1012, event = EventType.city_status_change, amount = 8, months = 12,
-            subtype = EventSubtype.lost_trade_route, city = "Qadesh")
-        t.chained.add(tag = 1021, event = EventType.city_status_change, amount = 8, months = 12,
-            subtype = EventSubtype.new_trade_route, city = "Knossos")
-        t.chained.add(tag = 1022, event = EventType.request, resource = Resource.fish, amount = 9, months = 5,
-            subtype = EventSubtype.famine, city = "Qadesh", sender = EventSender.city, ok = 1021, late = 1021,
-            late_reason = EventReason.in_spite_of)
-        t.chained.add(tag = 1029, event = EventType.city_status_change, amount = 8, months = 12,
-            subtype = EventSubtype.new_trade_route, city = "Men-nefer")
+        t.chained.request(1010, Resource.weapons, 20, months = 4, subtype = EventSubtype.city_generic_trouble,
+            city = "Men-nefer", sender = EventSender.city, ok_reason = EventReason.in_spite_of,
+            refused_reason = EventReason.direct_result, late_reason = EventReason.in_spite_of)
+        t.chained.city_status(1012, EventSubtype.lost_trade_route, city = "Qadesh")
+        t.chained.city_status(1021, EventSubtype.new_trade_route, city = "Knossos")
+        t.chained.request(1022, Resource.fish, 9, months = 5, subtype = EventSubtype.famine, city = "Qadesh",
+            sender = EventSender.city, ok = 1021, late = 1021, late_reason = EventReason.in_spite_of)
+        t.chained.city_status(1029, EventSubtype.new_trade_route, city = "Men-nefer")
 
-        t.gates.add(name = "timber6_recurring", resource = Resource.timber)
-        t.gates.add(name = "oil_recurring", resource = Resource.oil)
-        t.gates.add(name = "timber24_recurring", resource = Resource.timber)
-        t.gates.add(name = "copper5_recurring", resource = Resource.copper)
+        t.gate("timber6_recurring", Resource.timber)
+        t.gate("oil_recurring", Resource.oil)
+        t.gate("timber24_recurring", Resource.timber)
+        t.gate("copper5_recurring", Resource.copper)
 
-        t.calendar.add(tag = 2000, event = EventType.gift_from_pharaoh, year = 0, month = Month.march,
-            or_later = true, resource = Resource.grain, amount = 16, city = "Men-nefer", done = "event0_gift_done")
-        t.calendar.add(tag = 2001, event = EventType.request, year = 0, month = Month.march,
-            resource = Resource.copper, amount = 8, months = 12, city = "Men-nefer", sender = EventSender.city)
-        t.calendar.add(tag = 3500, event = EventType.gift_from_pharaoh, year = 5, month = Month.october,
-            every_year = true, resource = Resource.grain, amount = 20, city = "Pwenet",
-            done = "event5_gift_last_year")
-        t.calendar.add(tag = 7100, event = EventType.request, year = 5, month = Month.october, every_year = true,
-            resource = Resource.copper, amount = 8, months = 12, city = "Men-nefer", sender = EventSender.city,
-            gate = "copper5_recurring")
-        t.calendar.add(tag = 3600, year = 7, month = Month.march, every_year = true, resource = Resource.timber,
+        t.calendar.gift(2000, Resource.grain, 16, year = 0, month = Month.march, or_later = true,
+            city = "Men-nefer", done = "event0_gift_done")
+        t.calendar.request(2001, Resource.copper, 8, year = 0, month = Month.march, months = 12, city = "Men-nefer",
+            sender = EventSender.city)
+        t.calendar.gift(3500, Resource.grain, 20, year = 5, month = Month.october, every_year = true,
+            city = "Pwenet", done = "event5_gift_last_year")
+        t.calendar.request(7100, Resource.copper, 8, year = 5, month = Month.october, every_year = true,
+            months = 12, city = "Men-nefer", sender = EventSender.city, gate = "copper5_recurring")
+        t.calendar.due(3600, year = 7, month = Month.march, every_year = true, resource = Resource.timber,
             gate = "timber6_recurring")
-        t.calendar.add(tag = 2009, event = EventType.request, year = 5, month = Month.february, or_later = true,
-            resource = Resource.gems, amount = 9, months = 4, subtype = EventSubtype.city_generic_trouble,
-            city = "Pwenet", sender = EventSender.city, ok = 1010, ok_reason = EventReason.no_cause, refused = 1012,
-            refused_reason = EventReason.direct_result, late = 1012, late_reason = EventReason.in_spite_of,
-            done = "event9_gems_done")
-        t.calendar.add(tag = 4300, event = EventType.contaminated_water, year = 14, month = Month.august,
-            every_year = true, amount = 7, done = "event13_water_last_year")
-        t.calendar.add(tag = 2014, event = EventType.demand_increase, year = 8, month = Month.july, or_later = true,
-            resource = Resource.copper, amount = 8, city = "Rowarty", done = "event14_demand_done")
-        t.calendar.add(tag = 2015, event = EventType.demand_increase, year = 11, month = Month.october,
-            or_later = true, resource = Resource.timber, amount = 8, city = "Men-nefer",
-            done = "event15_demand_done")
-        t.calendar.add(tag = 4600, event = EventType.request, year = 4, month = Month.april, every_year = true,
-            resource = Resource.oil, amount = 7, months = 9, city = "Menat Khufu", sender = EventSender.city,
-            gate = "oil_recurring")
-        t.calendar.add(tag = 2018, event = EventType.sea_trade_problem, year = 12, month = Month.june,
-            or_later = true, amount = 8, done = "event18_sea_done")
-        t.calendar.add(tag = 2019, event = EventType.wage_increase, year = 7, month = Month.january, amount = 4,
-            done = "event19_wage_done")
-        t.calendar.add(tag = 2020, event = EventType.request, year = 3, month = Month.july, or_later = true,
-            resource = Resource.grain, amount = 7, months = 6, subtype = EventSubtype.famine, city = "Knossos",
-            sender = EventSender.city, ok = 1021, refused = 1022, refused_reason = EventReason.no_cause,
-            late = 1021, late_reason = EventReason.in_spite_of, done = "event20_grain_done")
-        t.calendar.add(tag = 2023, event = EventType.wage_increase, year = 20, month = Month.january, amount = 4,
-            done = "event23_wage_done")
-        t.calendar.add(tag = 5400, event = EventType.request, year = 16, month = Month.march, every_year = true,
-            resource = Resource.timber, amount = 14, months = 10, city = "Men-nefer", sender = EventSender.city,
-            gate = "timber24_recurring")
-        t.calendar.add(tag = 2027, event = EventType.sea_trade_problem, year = 13, month = Month.september,
-            or_later = true, amount = 8, done = "event27_sea_done")
-        t.calendar.add(tag = 2028, event = EventType.request, year = 8, month = Month.january,
-            resource = Resource.timber, amount = 19, months = 12, subtype = EventSubtype.construction_project,
-            city = "Pwenet", sender = EventSender.city, ok = 1029, late = 1029,
-            late_reason = EventReason.in_spite_of, done = "event28_timber_done")
+        t.calendar.request(2009, Resource.gems, 9, year = 5, month = Month.february, or_later = true, months = 4,
+            subtype = EventSubtype.city_generic_trouble, city = "Pwenet", sender = EventSender.city, ok = 1010,
+            ok_reason = EventReason.no_cause, refused = 1012, refused_reason = EventReason.direct_result,
+            late = 1012, late_reason = EventReason.in_spite_of, done = "event9_gems_done")
+        t.calendar.event(4300, EventType.contaminated_water, year = 14, month = Month.august, every_year = true,
+            done = "event13_water_last_year")
+        t.calendar.demand_rises(2014, Resource.copper, year = 8, month = Month.july, or_later = true,
+            city = "Rowarty", done = "event14_demand_done")
+        t.calendar.demand_rises(2015, Resource.timber, year = 11, month = Month.october, or_later = true,
+            city = "Men-nefer", done = "event15_demand_done")
+        t.calendar.request(4600, Resource.oil, 7, year = 4, month = Month.april, every_year = true, months = 9,
+            city = "Menat Khufu", sender = EventSender.city, gate = "oil_recurring")
+        t.calendar.event(2018, EventType.sea_trade_problem, year = 12, month = Month.june, or_later = true,
+            done = "event18_sea_done")
+        t.calendar.wages(2019, 4, year = 7, month = Month.january, done = "event19_wage_done")
+        t.calendar.request(2020, Resource.grain, 7, year = 3, month = Month.july, or_later = true, months = 6,
+            subtype = EventSubtype.famine, city = "Knossos", sender = EventSender.city, ok = 1021, refused = 1022,
+            refused_reason = EventReason.no_cause, late = 1021, late_reason = EventReason.in_spite_of,
+            done = "event20_grain_done")
+        t.calendar.wages(2023, 4, year = 20, month = Month.january, done = "event23_wage_done")
+        t.calendar.request(5400, Resource.timber, 14, year = 16, month = Month.march, every_year = true,
+            months = 10, city = "Men-nefer", sender = EventSender.city, gate = "timber24_recurring")
+        t.calendar.event(2027, EventType.sea_trade_problem, year = 13, month = Month.september, or_later = true,
+            done = "event27_sea_done")
+        t.calendar.request(2028, Resource.timber, 19, year = 8, month = Month.january, months = 12,
+            subtype = EventSubtype.construction_project, city = "Pwenet", sender = EventSender.city, ok = 1029,
+            late = 1029, late_reason = EventReason.in_spite_of, done = "event28_timber_done")
 
-        t.raids.add(key = "i11", id = 11, size = 42, months = 10, point_range = int2(1, 3))
-        t.raids.add(key = "i31", id = 31, year = 12, month = Month.april, size = 33, months = 7, point = 5,
+        t.raid(11, EventInvader.enemy, 42, months = 10, point_range = int2(1, 3))
+        t.raid(31, EventInvader.enemy, 33, year = 12, month = Month.april, months = 7, point = 5,
             target = EventAttack.best_buildings)
     }
 

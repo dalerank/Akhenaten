@@ -96,35 +96,29 @@ struct Mennefer : ChainMission {
         t.empire_map = 1
         t.empire_access = EmpireAccess.closed
 
-        t.chained.add(tag = 110, event = EventType.reputation_increase, amount = 5, ok = 113)
-        t.chained.add(tag = 111, event = EventType.reputation_decrease, amount = 6)
-        t.chained.add(tag = 112, event = EventType.reputation_decrease, amount = 6)
-        t.chained.add(tag = 113, event = EventType.gift_from_pharaoh, resource = Resource.bricks, amount = 20)
-        t.chained.add(tag = 201, event = EventType.demand_increase, resource = Resource.papyrus, amount = 8,
-            ok = 202)
-        t.chained.add(tag = 202, event = EventType.reputation_increase, amount = 5)
-        t.chained.add(tag = 203, event = EventType.demand_decrease, resource = Resource.papyrus, amount = 8,
-            ok = 204)
-        t.chained.add(tag = 204, event = EventType.reputation_decrease, amount = 4)
-        t.chained.add(tag = 301, event = EventType.reputation_increase, amount = 9)
-        t.chained.add(tag = 302, event = EventType.reputation_decrease, amount = 6)
-        t.chained.add(tag = 303, event = EventType.reputation_decrease, amount = 6)
-        t.chained.add(tag = 401, event = EventType.reputation_increase, amount = 9)
-        t.chained.add(tag = 402, event = EventType.reputation_decrease, amount = 6)
-        t.chained.add(tag = 403, event = EventType.reputation_decrease, amount = 6)
+        t.chained.reputation(110, 5, ok = 113)
+        t.chained.reputation(111, -6)
+        t.chained.reputation(112, -6)
+        t.chained.gift(113, Resource.bricks, 20)
+        t.chained.demand_rises(201, Resource.papyrus, ok = 202)
+        t.chained.reputation(202, 5)
+        t.chained.demand_falls(203, Resource.papyrus, ok = 204)
+        t.chained.reputation(204, -4)
+        t.chained.reputation(301, 9)
+        t.chained.reputation(302, -6)
+        t.chained.reputation(303, -6)
+        t.chained.reputation(401, 9)
+        t.chained.reputation(402, -6)
+        t.chained.reputation(403, -6)
 
-        t.calendar.add(tag = 10, event = EventType.request, year = 6, month = Month.september, or_later = true,
-            resource = Resource.beer, amount = 9, months = 12, ok = 110, refused = 111, late = 112,
-            done = "pharaoh_requested_beer")
-        t.calendar.add(tag = 20, event = EventType.request, year = 8, month = Month.november, or_later = true,
-            resource = Resource.papyrus, amount = 8, months = 9, ok = 201, refused = 203, late = 203,
-            done = "pharaoh_requested_papyrus")
-        t.calendar.add(tag = 12, event = EventType.request, year = 10, month = Month.june, or_later = true,
-            resource = Resource.barley, amount = 10, months = 18, ok = 301, refused = 302, late = 303,
-            done = "pharaoh_requested_barley")
-        t.calendar.add(tag = 13, event = EventType.request, year = 15, month = Month.may, or_later = true,
-            resource = Resource.pottery, amount = 8, months = 12, ok = 401, refused = 402, late = 403,
-            done = "pharaoh_requested_pottery")
+        t.calendar.request(10, Resource.beer, 9, year = 6, month = Month.september, or_later = true, months = 12,
+            ok = 110, refused = 111, late = 112, done = "pharaoh_requested_beer")
+        t.calendar.request(20, Resource.papyrus, 8, year = 8, month = Month.november, or_later = true, months = 9,
+            ok = 201, refused = 203, late = 203, done = "pharaoh_requested_papyrus")
+        t.calendar.request(12, Resource.barley, 10, year = 10, month = Month.june, or_later = true, months = 18,
+            ok = 301, refused = 302, late = 303, done = "pharaoh_requested_barley")
+        t.calendar.request(13, Resource.pottery, 8, year = 15, month = Month.may, or_later = true, months = 12,
+            ok = 401, refused = 402, late = 403, done = "pharaoh_requested_pottery")
     }
 
     function on_start() {

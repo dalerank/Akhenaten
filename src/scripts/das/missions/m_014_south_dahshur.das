@@ -133,73 +133,60 @@ struct SouthDahshur : MissionBase {
         t.empire_access = EmpireAccess.open
         t.enemy = EnemyType.libian
 
-        t.scenario_events.add(tag = 7037, event = EventType.invasion, trigger = EventTriggerType.by_favour,
-            year = 0, month = Month.january, invader = EventInvader.pharaoh, amount = 49,
-            amount_range = int2(40, 50), months = 6, point = 1, ok = 1, ok_reason = EventReason.specific)
-        t.scenario_events.add(tag = 7038, event = EventType.invasion, trigger = EventTriggerType.only_via_event,
-            year = 0, month = Month.january, invader = EventInvader.pharaoh, amount = 21,
-            amount_range = int2(20, 30), point = 9)
+        t.invasion(0, EventInvader.pharaoh, 49, tag = 7037, by_favour = true, amount_range = int2(40, 50),
+            months = 6, point = 1, ok = 1, ok_reason = EventReason.specific)
+        t.invasion(1, EventInvader.pharaoh, 21, tag = 7038, amount_range = int2(20, 30), point = 9)
 
         t.chained_group("grain_kr_leaves_wired")
-        t.chained.add(tag = 1017, event = EventType.reputation_increase, amount = 8, months = 2)
-        t.chained.add(tag = 1018, event = EventType.reputation_decrease, amount = 8, months = 2)
-        t.chained.add(tag = 1019, event = EventType.reputation_decrease, amount = 4, months = 2)
+        t.chained.reputation(1017, 8)
+        t.chained.reputation(1018, -8)
+        t.chained.reputation(1019, -4)
 
         t.chained_group("limestone_gift_leaves_wired")
-        t.chained.add(tag = 1014, event = EventType.reputation_increase, amount = 8, months = 2, ok = 1034)
-        t.chained.add(tag = 1015, event = EventType.reputation_decrease, amount = 15, months = 2, ok = 1035)
-        t.chained.add(tag = 1016, event = EventType.reputation_decrease, amount = 5, months = 2, ok = 1036)
-        t.chained.add(tag = 1034, event = EventType.gift_from_pharaoh, resource = Resource.stone, amount = 64,
-            months = 2)
-        t.chained.add(tag = 1035, event = EventType.demand_decrease, resource = Resource.stone, amount = 8,
-            months = 2)
-        t.chained.add(tag = 1036, event = EventType.gift_from_pharaoh, resource = Resource.stone, amount = 32,
-            months = 2)
+        t.chained.reputation(1014, 8, ok = 1034)
+        t.chained.reputation(1015, -15, ok = 1035)
+        t.chained.reputation(1016, -5, ok = 1036)
+        t.chained.gift(1034, Resource.stone, 64)
+        t.chained.demand_falls(1035, Resource.stone)
+        t.chained.gift(1036, Resource.stone, 32)
 
         t.chained_group("oil_ladder_leaves_wired")
-        t.chained.add(tag = 1020, event = EventType.reputation_increase, amount = 6, months = 2)
-        t.chained.add(tag = 1021, event = EventType.reputation_increase, amount = 10, months = 2)
-        t.chained.add(tag = 1022, event = EventType.reputation_increase, amount = 12, months = 2)
-        t.chained.add(tag = 1023, event = EventType.reputation_increase, amount = 16, months = 2, ok = 1028)
-        t.chained.add(tag = 1024, event = EventType.reputation_decrease, amount = 20, months = 2, ok = 1028)
-        t.chained.add(tag = 1025, event = EventType.reputation_decrease, amount = 15, months = 2, ok = 1028)
-        t.chained.add(tag = 1026, event = EventType.reputation_decrease, amount = 10, months = 2, ok = 1028)
-        t.chained.add(tag = 1027, event = EventType.reputation_decrease, amount = 5, months = 2, ok = 1028)
-        t.chained.add(tag = 1028, event = EventType.city_status_change, amount = 8, months = 2,
-            subtype = EventSubtype.city_under_siege, city = "Dahshur", ok = 1029)
-        t.chained.add(tag = 1029, event = EventType.city_status_change, amount = 6, months = 2,
-            subtype = EventSubtype.city_fell_to_enemy, city = "Byblos", ok = 1030)
-        t.chained.add(tag = 1030, event = EventType.price_increase, resource = Resource.copper, amount = 100,
-            months = 2, ok = 1031)
-        t.chained.add(tag = 1031, event = EventType.price_increase, resource = Resource.gems, amount = 87,
-            months = 2, ok = 1032)
-        t.chained.add(tag = 1032, event = EventType.demand_decrease, resource = Resource.copper, amount = 5,
-            months = 2, ok = 1033)
-        t.chained.add(tag = 1033, event = EventType.demand_decrease, resource = Resource.gems, amount = 7,
-            months = 2)
-        t.chained.add(tag = 1003, event = EventType.request, resource = Resource.oil, amount = 1000, months = 12,
-            sender = EventSender.city, ok = 1021, refused = 1025)
-        t.chained.add(tag = 1004, event = EventType.request, resource = Resource.oil, amount = 2000, months = 12,
-            sender = EventSender.city, ok = 1022, refused = 1026)
-        t.chained.add(tag = 1005, event = EventType.request, resource = Resource.oil, amount = 4000, months = 12,
-            sender = EventSender.city, ok = 1023, refused = 1027, late = 1028)
-        t.chained.add(tag = 1006, event = EventType.request, resource = Resource.oil, amount = 2000, months = 12,
-            sender = EventSender.city, ok = 1004, refused = 1025)
-        t.chained.add(tag = 1007, event = EventType.request, resource = Resource.oil, amount = 4000, months = 12,
-            sender = EventSender.city, ok = 1005, refused = 1026)
-        t.chained.add(tag = 1008, event = EventType.request, resource = Resource.oil, amount = 8000, months = 12,
-            sender = EventSender.city, ok = 1023, refused = 1027, late = 1028)
+        t.chained.reputation(1020, 6)
+        t.chained.reputation(1021, 10)
+        t.chained.reputation(1022, 12)
+        t.chained.reputation(1023, 16, ok = 1028)
+        t.chained.reputation(1024, -20, ok = 1028)
+        t.chained.reputation(1025, -15, ok = 1028)
+        t.chained.reputation(1026, -10, ok = 1028)
+        t.chained.reputation(1027, -5, ok = 1028)
+        t.chained.city_status(1028, EventSubtype.city_under_siege, months = 2, city = "Dahshur", ok = 1029)
+        t.chained.city_status(1029, EventSubtype.city_fell_to_enemy, city = "Byblos", ok = 1030)
+        t.chained.price(1030, Resource.copper, 100, ok = 1031)
+        t.chained.price(1031, Resource.gems, 87, ok = 1032)
+        t.chained.demand_falls(1032, Resource.copper, ok = 1033)
+        t.chained.demand_falls(1033, Resource.gems)
+        t.chained.request(1003, Resource.oil, 1000, months = 12, sender = EventSender.city, ok = 1021,
+            refused = 1025)
+        t.chained.request(1004, Resource.oil, 2000, months = 12, sender = EventSender.city, ok = 1022,
+            refused = 1026)
+        t.chained.request(1005, Resource.oil, 4000, months = 12, sender = EventSender.city, ok = 1023,
+            refused = 1027, late = 1028)
+        t.chained.request(1006, Resource.oil, 2000, months = 12, sender = EventSender.city, ok = 1004,
+            refused = 1025)
+        t.chained.request(1007, Resource.oil, 4000, months = 12, sender = EventSender.city, ok = 1005,
+            refused = 1026)
+        t.chained.request(1008, Resource.oil, 8000, months = 12, sender = EventSender.city, ok = 1023,
+            refused = 1027, late = 1028)
 
-        t.calendar.add(tag = 2002, event = EventType.request, year = 1, month = Month.july, or_later = true,
-            resource = Resource.oil, amount = 500, months = 12, sender = EventSender.city, ok = 1020,
-            refused = 1024, late = 1006, done = "event2_oil_done")
-        t.calendar.add(tag = 3900, event = EventType.request, year = 2, month = Month.november, every_year = true,
-            or_later = true, resource = Resource.grain, amount = 10, months = 24, sender = EventSender.pharaoh,
-            ok = 1017, refused = 1018, late = 1019, gate = "grain_recurring", done = "event9_grain_last_year")
-        t.calendar.add(tag = 2010, event = EventType.request, year = 4, month = Month.september, or_later = true,
-            resource = Resource.limestone, amount = 32, months = 24, subtype = EventSubtype.construction_project,
-            sender = EventSender.city, ok = 1014, refused = 1015, late = 1016, done = "event10_limestone_done")
-        t.calendar.add(tag = 4100, event = EventType.wage_decrease, year = 5, month = Month.january,
-            every_year = true, or_later = true, amount = 1, done = "event11_wage_decrease_last_year")
+        t.calendar.request(2002, Resource.oil, 500, year = 1, month = Month.july, or_later = true, months = 12,
+            sender = EventSender.city, ok = 1020, refused = 1024, late = 1006, done = "event2_oil_done")
+        t.calendar.request(3900, Resource.grain, 10, year = 2, month = Month.november, every_year = true,
+            or_later = true, months = 24, sender = EventSender.pharaoh, ok = 1017, refused = 1018, late = 1019,
+            gate = "grain_recurring", done = "event9_grain_last_year")
+        t.calendar.request(2010, Resource.limestone, 32, year = 4, month = Month.september, or_later = true,
+            months = 24, subtype = EventSubtype.construction_project, sender = EventSender.city, ok = 1014,
+            refused = 1015, late = 1016, done = "event10_limestone_done")
+        t.calendar.wages(4100, -1, year = 5, month = Month.january, every_year = true, or_later = true,
+            done = "event11_wage_decrease_last_year")
     }
 }

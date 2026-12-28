@@ -188,101 +188,93 @@ struct Itjtawy : MissionBase {
         t.empire_access = EmpireAccess.open
         t.enemy = EnemyType.canaanite
 
-        t.scenario_events.add(tag = 7118, event = EventType.invasion, trigger = EventTriggerType.by_favour,
-            year = 0, month = Month.january, invader = EventInvader.egypt, amount = 50, months = 6, point = 1,
-            ok = 1, ok_reason = EventReason.specific)
-        t.scenario_events.add(tag = 7119, event = EventType.invasion, trigger = EventTriggerType.only_via_event,
-            year = 0, month = Month.january, invader = EventInvader.egypt, amount = 50, point = 2)
+        t.invasion(0, EventInvader.egypt, 50, tag = 7118, by_favour = true, months = 6, point = 1, ok = 1,
+            ok_reason = EventReason.specific)
+        t.invasion(1, EventInvader.egypt, 50, tag = 7119, point = 2)
 
-        t.chained.add(tag = 1005, event = EventType.reputation_decrease, amount = 10)
-        t.chained.add(tag = 1023, event = EventType.city_status_change, amount = 5,
-            subtype = EventSubtype.lost_trade_route, city = "Menat Khufu")
-        t.chained.add(tag = 1077, event = EventType.reputation_decrease, amount = 7)
+        t.chained.reputation(1005, -10)
+        t.chained.city_status(1023, EventSubtype.lost_trade_route, city = "Menat Khufu")
+        t.chained.reputation(1077, -7)
 
         t.chained_group("i0_leaves_wired")
-        t.chained.add(tag = 1006, event = EventType.reputation_increase, amount = 6, months = 2)
-        t.chained.add(tag = 1001, event = EventType.reputation_decrease, amount = 3, months = 2)
-        t.chained.add(tag = 1091, event = EventType.reputation_decrease, amount = 3, months = 2)
+        t.chained.reputation(1006, 6)
+        t.chained.reputation(1001, -3)
+        t.chained.reputation(1091, -3)
 
         t.chained_group("i17_leaves_wired")
-        t.chained.add(tag = 1047, event = EventType.reputation_increase, amount = 5, months = 2)
-        t.chained.add(tag = 1018, event = EventType.reputation_decrease, amount = 3, months = 2)
+        t.chained.reputation(1047, 5)
+        t.chained.reputation(1018, -3)
 
         t.chained_group("i48_leaves_wired")
-        t.chained.add(tag = 1057, event = EventType.city_status_change, amount = 5, months = 2,
-            subtype = EventSubtype.new_trade_route, city = "Kerma")
-        t.chained.add(tag = 1051, event = EventType.reputation_decrease, amount = 2, months = 2)
+        t.chained.city_status(1057, EventSubtype.new_trade_route, city = "Kerma")
+        t.chained.reputation(1051, -2)
 
         t.chained_group("i67_leaves_wired")
-        t.chained.add(tag = 1068, event = EventType.reputation_increase, amount = 1, months = 2)
-        t.chained.add(tag = 1069, event = EventType.reputation_decrease, amount = 3, months = 2)
-        t.chained.add(tag = 1114, event = EventType.gift_from_pharaoh, amount = 168, months = 2)
+        t.chained.reputation(1068, 1)
+        t.chained.reputation(1069, -3)
+        t.chained.gift(1114, Resource.none, 168)
 
         t.chained_group("i70_leaves_wired")
-        t.chained.add(tag = 1071, event = EventType.reputation_increase, amount = 7, months = 2, ok = 1072)
-        t.chained.add(tag = 1072, event = EventType.gift_from_pharaoh, amount = 1514, months = 2)
-        t.chained.add(tag = 1073, event = EventType.reputation_decrease, amount = 5, months = 2)
-        t.chained.add(tag = 1115, event = EventType.reputation_decrease, amount = 3, months = 2, ok = 1116)
-        t.chained.add(tag = 1116, event = EventType.gift_from_pharaoh, amount = 135, months = 2)
+        t.chained.reputation(1071, 7, ok = 1072)
+        t.chained.gift(1072, Resource.none, 1514)
+        t.chained.reputation(1073, -5)
+        t.chained.reputation(1115, -3, ok = 1116)
+        t.chained.gift(1116, Resource.none, 135)
 
         t.chained_group("i43_leaves_wired")
-        t.chained.add(tag = 1044, event = EventType.reputation_increase, amount = 3, months = 2, ok = 1046)
-        t.chained.add(tag = 1046, event = EventType.gift_from_pharaoh, amount = 1385, months = 2)
-        t.chained.add(tag = 1045, event = EventType.reputation_decrease, amount = 3, months = 2)
-        t.chained.add(tag = 1108, event = EventType.reputation_decrease, amount = 3, months = 2)
+        t.chained.reputation(1044, 3, ok = 1046)
+        t.chained.gift(1046, Resource.none, 1385)
+        t.chained.reputation(1045, -3)
+        t.chained.reputation(1108, -3)
 
-        t.gates.add(name = "linen_recurring", resource = Resource.linen)
+        t.gate("linen_recurring", Resource.linen)
 
-        t.calendar.add(tag = 2000, event = EventType.request, year = 2, month = Month.august,
-            resource = Resource.meat, amount = 9, months = 8, subtype = EventSubtype.famine, city = "Men-nefer",
-            ok = 1006, refused = 1001, late = 1091, done = "event0_meat_done")
-        t.calendar.add(tag = 2067, event = EventType.request, year = 2, month = Month.november,
-            resource = Resource.meat, amount = 2, months = 6, city = "Kerma", ok = 1068, refused = 1069,
-            late = 1114, done = "event67_meat_done")
-        t.calendar.add(tag = 2048, event = EventType.request, year = 2, month = Month.march,
-            resource = Resource.pottery, amount = 7, months = 8, city = "Kerma", ok = 1057, refused = 1051,
-            late = 1051, done = "event48_pottery_done")
-        t.calendar.add(tag = 2017, event = EventType.request, year = 5, month = Month.may,
-            resource = Resource.bricks, amount = 13, months = 10, subtype = EventSubtype.construction_project,
-            city = "Men-nefer", ok = 1047, refused = 1018, late = 1018, done = "event17_bricks_done")
-        t.calendar.add(tag = 2070, event = EventType.request, year = 6, month = Month.may,
-            resource = Resource.limestone, amount = 6, months = 10, subtype = EventSubtype.construction_project,
-            city = "Men-nefer", ok = 1071, refused = 1073, late = 1115, done = "event70_limestone_done")
-        t.calendar.add(tag = 7300, event = EventType.request, year = 14, month = Month.march, every_year = true,
-            resource = Resource.linen, amount = 15, months = 6, subtype = EventSubtype.festival,
-            city = "Menat Khufu", ok = 1044, refused = 1045, late = 1108, gate = "linen_recurring",
-            done = "event43_linen_last_year")
-        t.calendar.add(tag = 10800, event = EventType.land_trade_problem, year = 8, month = Month.april,
-            every_year = true, amount = 8, done = "event78_trade_last_year")
-        t.calendar.add(tag = 10900, event = EventType.land_trade_problem, year = 28, month = Month.may,
-            every_year = true, amount = 9, done = "event79_trade_last_year")
-        t.calendar.add(tag = 11000, event = EventType.land_trade_problem, year = 45, month = Month.april,
-            every_year = true, amount = 8, done = "event80_trade_last_year")
-        t.calendar.add(tag = 11200, event = EventType.land_trade_problem, year = 63, month = Month.april,
-            every_year = true, amount = 7, done = "event82_trade_last_year")
-        t.calendar.add(tag = 11300, event = EventType.land_trade_problem, year = 90, month = Month.april,
-            every_year = true, amount = 5, done = "event83_trade_last_year")
-        t.calendar.add(tag = 11400, event = EventType.wage_increase, year = 7, month = Month.november,
-            every_year = true, amount = 2, done = "event84_wage_last_year")
-        t.calendar.add(tag = 11500, event = EventType.wage_decrease, year = 13, month = Month.march,
-            every_year = true, amount = 2, done = "event85_wage_last_year")
-        t.calendar.add(tag = 11600, event = EventType.wage_increase, year = 22, month = Month.july,
-            every_year = true, amount = 7, done = "event86_wage_last_year")
-        t.calendar.add(tag = 11700, event = EventType.wage_decrease, year = 35, month = Month.october,
-            every_year = true, amount = 5, done = "event87_wage_last_year")
-        t.calendar.add(tag = 11800, event = EventType.contaminated_water, year = 4, month = Month.august,
-            every_year = true, amount = 7, done = "event88_water_last_year")
-        t.calendar.add(tag = 11900, event = EventType.contaminated_water, year = 30, month = Month.august,
-            every_year = true, amount = 7, done = "event89_water_last_year")
-        t.calendar.add(tag = 12000, event = EventType.contaminated_water, year = 85, month = Month.august,
-            every_year = true, amount = 6, done = "event90_water_last_year")
+        t.calendar.request(2000, Resource.meat, 9, year = 2, month = Month.august, months = 8,
+            subtype = EventSubtype.famine, city = "Men-nefer", ok = 1006, refused = 1001, late = 1091,
+            done = "event0_meat_done")
+        t.calendar.request(2067, Resource.meat, 2, year = 2, month = Month.november, months = 6, city = "Kerma",
+            ok = 1068, refused = 1069, late = 1114, done = "event67_meat_done")
+        t.calendar.request(2048, Resource.pottery, 7, year = 2, month = Month.march, months = 8, city = "Kerma",
+            ok = 1057, refused = 1051, late = 1051, done = "event48_pottery_done")
+        t.calendar.request(2017, Resource.bricks, 13, year = 5, month = Month.may, months = 10,
+            subtype = EventSubtype.construction_project, city = "Men-nefer", ok = 1047, refused = 1018, late = 1018,
+            done = "event17_bricks_done")
+        t.calendar.request(2070, Resource.limestone, 6, year = 6, month = Month.may, months = 10,
+            subtype = EventSubtype.construction_project, city = "Men-nefer", ok = 1071, refused = 1073, late = 1115,
+            done = "event70_limestone_done")
+        t.calendar.request(7300, Resource.linen, 15, year = 14, month = Month.march, every_year = true, months = 6,
+            subtype = EventSubtype.festival, city = "Menat Khufu", ok = 1044, refused = 1045, late = 1108,
+            gate = "linen_recurring", done = "event43_linen_last_year")
+        t.calendar.event(10800, EventType.land_trade_problem, year = 8, month = Month.april, every_year = true,
+            done = "event78_trade_last_year")
+        t.calendar.event(10900, EventType.land_trade_problem, year = 28, month = Month.may, every_year = true,
+            done = "event79_trade_last_year")
+        t.calendar.event(11000, EventType.land_trade_problem, year = 45, month = Month.april, every_year = true,
+            done = "event80_trade_last_year")
+        t.calendar.event(11200, EventType.land_trade_problem, year = 63, month = Month.april, every_year = true,
+            done = "event82_trade_last_year")
+        t.calendar.event(11300, EventType.land_trade_problem, year = 90, month = Month.april, every_year = true,
+            done = "event83_trade_last_year")
+        t.calendar.wages(11400, 2, year = 7, month = Month.november, every_year = true,
+            done = "event84_wage_last_year")
+        t.calendar.wages(11500, -2, year = 13, month = Month.march, every_year = true,
+            done = "event85_wage_last_year")
+        t.calendar.wages(11600, 7, year = 22, month = Month.july, every_year = true,
+            done = "event86_wage_last_year")
+        t.calendar.wages(11700, -5, year = 35, month = Month.october, every_year = true,
+            done = "event87_wage_last_year")
+        t.calendar.event(11800, EventType.contaminated_water, year = 4, month = Month.august, every_year = true,
+            done = "event88_water_last_year")
+        t.calendar.event(11900, EventType.contaminated_water, year = 30, month = Month.august, every_year = true,
+            done = "event89_water_last_year")
+        t.calendar.event(12000, EventType.contaminated_water, year = 85, month = Month.august, every_year = true,
+            done = "event90_water_last_year")
 
-        t.raids.add(key = "i3", id = 3, invader = EventInvader.egypt, size = 8, months = 5,
-            point_range = int2(1, 5), fires = 1005, ok_reason = EventReason.incidentally)
-        t.raids.add(key = "i22", id = 22, invader = EventInvader.egypt, size = 9, months = 8,
-            point_range = int2(1, 5), fires = 1023)
-        t.raids.add(key = "i76", id = 76, invader = EventInvader.egypt, size = 6, months = 6,
-            point_range = int2(1, 5), target = EventAttack.food, fires = 1077, ok_reason = EventReason.incidentally)
+        t.raid(3, EventInvader.egypt, 8, months = 5, point_range = int2(1, 5), fires = 1005,
+            ok_reason = EventReason.incidentally)
+        t.raid(22, EventInvader.egypt, 9, months = 8, point_range = int2(1, 5), fires = 1023)
+        t.raid(76, EventInvader.egypt, 6, months = 6, point_range = int2(1, 5), target = EventAttack.food,
+            fires = 1077, ok_reason = EventReason.incidentally)
     }
 
     function on_request_cleared(tag : int; outcome : RequestOutcome) {

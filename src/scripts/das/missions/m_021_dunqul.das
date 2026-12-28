@@ -204,53 +204,46 @@ struct Dunqul : MissionBase {
         t.empire_access = EmpireAccess.open
         t.enemy = EnemyType.kushite
 
-        t.scenario_events.add(tag = 7019, event = EventType.invasion, trigger = EventTriggerType.by_favour,
-            year = 0, month = Month.january, invader = EventInvader.pharaoh, amount = 66,
-            amount_range = int2(60, 80), months = 9, point = 3, point_range = int2(1, 8))
+        t.invasion(0, EventInvader.pharaoh, 66, tag = 7019, by_favour = true, amount_range = int2(60, 80),
+            months = 9, point = 3, point_range = int2(1, 8))
 
-        t.chained.add(tag = 1001, event = EventType.reputation_increase, amount = 5)
-        t.chained.add(tag = 1002, event = EventType.reputation_decrease, amount = 36)
-        t.chained.add(tag = 1003, event = EventType.reputation_decrease, amount = 5)
-        t.chained.add(tag = 1015, event = EventType.reputation_increase, amount = 8)
-        t.chained.add(tag = 1013, event = EventType.city_status_change, amount = 8, months = 2,
-            subtype = EventSubtype.new_trade_route, city = "Kerma")
-        t.chained.add(tag = 2010, event = EventType.city_status_change, amount = 7, months = 2,
-            subtype = EventSubtype.foreign_city_conquered, city = "Iunet", ok = 1013)
+        t.chained.reputation(1001, 5)
+        t.chained.reputation(1002, -36)
+        t.chained.reputation(1003, -5)
+        t.chained.reputation(1015, 8)
+        t.chained.city_status(1013, EventSubtype.new_trade_route, city = "Kerma")
+        t.chained.city_status(2010, EventSubtype.foreign_city_conquered, city = "Iunet", ok = 1013)
 
         t.chained_group("weapons_leaves_wired")
-        t.chained.add(tag = 1008, event = EventType.city_status_change, amount = 5, months = 2,
-            subtype = EventSubtype.city_under_siege, city = "Henen-nesw", ok = 1005)
-        t.chained.add(tag = 1009, event = EventType.city_status_change, amount = 9, months = 2,
-            subtype = EventSubtype.city_fell_to_enemy, city = "Djedu")
-        t.chained.add(tag = 1005, event = EventType.request, resource = Resource.weapons, amount = 60, months = 3,
-            sender = EventSender.city, ok = 1009, refused = 1009, late = 1009)
+        t.chained.city_status(1008, EventSubtype.city_under_siege, months = 2, city = "Henen-nesw", ok = 1005)
+        t.chained.city_status(1009, EventSubtype.city_fell_to_enemy, city = "Djedu")
+        t.chained.request(1005, Resource.weapons, 60, months = 3, sender = EventSender.city, ok = 1009,
+            refused = 1009, late = 1009)
 
-        t.gates.add(name = "gamemeat_recurring", resource = Resource.gamemeat)
-        t.gates.add(name = "granite_recurring", resource = Resource.granite)
+        t.gate("gamemeat_recurring", Resource.gamemeat)
+        t.gate("granite_recurring", Resource.granite)
 
-        t.calendar.add(tag = 2007, event = EventType.city_status_change, year = 1, month = Month.february,
-            amount = 12, months = 2, subtype = EventSubtype.lost_trade_route, city = "Henen-nesw", ok = 1008,
-            done = "event7_siege_done")
-        t.calendar.add(tag = 2010, year = 3, month = Month.january, done = "event10_troops_done")
-        t.calendar.add(tag = 3000, event = EventType.request, year = 2, month = Month.september, every_year = true,
-            resource = Resource.gamemeat, amount = 12, months = 7, subtype = EventSubtype.famine,
-            sender = EventSender.city, gate = "gamemeat_recurring", done = "event0_gamemeat_last_year")
-        t.calendar.add(tag = 3400, event = EventType.request, year = 2, month = Month.november, every_year = true,
-            resource = Resource.granite, amount = 12, months = 12, subtype = EventSubtype.construction_project,
-            sender = EventSender.pharaoh, gate = "granite_recurring", done = "event4_granite_last_year")
-        t.calendar.add(tag = 2020, event = EventType.city_status_change, year = 1, month = Month.october,
-            amount = 5, subtype = EventSubtype.new_trade_route, city = "Henen-nesw", done = "event20_trade_done")
-        t.calendar.add(tag = 2018, event = EventType.city_status_change, year = 10, month = Month.december,
-            amount = 8, subtype = EventSubtype.new_trade_route, city = "Kerma")
-        t.calendar.add(tag = 2021, event = EventType.demand_increase, year = 3, month = Month.october,
-            resource = Resource.timber, amount = 5, done = "event21_demand_done")
+        t.calendar.city_status(2007, EventSubtype.lost_trade_route, year = 1, month = Month.february,
+            city = "Henen-nesw", ok = 1008, done = "event7_siege_done")
+        t.calendar.due(2010, year = 3, month = Month.january, done = "event10_troops_done")
+        t.calendar.request(3000, Resource.gamemeat, 12, year = 2, month = Month.september, every_year = true,
+            months = 7, subtype = EventSubtype.famine, sender = EventSender.city, gate = "gamemeat_recurring",
+            done = "event0_gamemeat_last_year")
+        t.calendar.request(3400, Resource.granite, 12, year = 2, month = Month.november, every_year = true,
+            months = 12, subtype = EventSubtype.construction_project, sender = EventSender.pharaoh,
+            gate = "granite_recurring", done = "event4_granite_last_year")
+        t.calendar.city_status(2020, EventSubtype.new_trade_route, year = 1, month = Month.october,
+            city = "Henen-nesw", done = "event20_trade_done")
+        t.calendar.city_status(2018, EventSubtype.new_trade_route, year = 10, month = Month.december,
+            city = "Kerma")
+        t.calendar.demand_rises(2021, Resource.timber, year = 3, month = Month.october,
+            done = "event21_demand_done")
 
-        t.raids.add(key = "i11", id = 11, year = 1, month = Month.january, invader = EventInvader.beduins, size = 5,
-            months = 6, point = 8)
-        t.raids.add(key = "i12", id = 12, year = 3, month = Month.january, invader = EventInvader.beduins,
-            size = 12, months = 3, point_range = int2(1, 8), recurring = true, fires = 1001)
-        t.raids.add(key = "i14", id = 14, year = 4, month = Month.may, size = 43, months = 12,
-            point_range = int2(3, 6), recurring = true, fires = 1015)
+        t.raid(11, EventInvader.beduins, 5, year = 1, month = Month.january, months = 6, point = 8)
+        t.raid(12, EventInvader.beduins, 12, year = 3, month = Month.january, recurring = true, months = 3,
+            point_range = int2(1, 8), fires = 1001)
+        t.raid(14, EventInvader.enemy, 43, year = 4, month = Month.may, recurring = true, months = 12,
+            point_range = int2(3, 6), fires = 1015)
     }
 
     function on_month(year, month : int) {

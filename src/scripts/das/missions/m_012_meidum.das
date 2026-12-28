@@ -150,175 +150,130 @@ struct Meidum : MissionBase {
         t.empire_access = EmpireAccess.open
         t.enemy = EnemyType.libian
 
-        t.scenario_events.add(tag = 7071, event = EventType.invasion, trigger = EventTriggerType.by_favour,
-            year = 0, month = Month.january, invader = EventInvader.pharaoh, amount = 25, months = 9, point = 1,
-            ok = 1, ok_reason = EventReason.specific)
-        t.scenario_events.add(tag = 7072, event = EventType.invasion, trigger = EventTriggerType.only_via_event,
-            year = 0, month = Month.january, invader = EventInvader.pharaoh, amount = 60, point = 2)
+        t.invasion(0, EventInvader.pharaoh, 25, tag = 7071, by_favour = true, months = 9, point = 1, ok = 1,
+            ok_reason = EventReason.specific)
+        t.invasion(1, EventInvader.pharaoh, 60, tag = 7072, point = 2)
 
         t.chained_group("shared_kr_leaves_wired")
-        t.chained.add(tag = 1027, event = EventType.reputation_increase, amount = 8, months = 2)
-        t.chained.add(tag = 1028, event = EventType.reputation_decrease, amount = 5, months = 2)
-        t.chained.add(tag = 1029, event = EventType.reputation_increase, amount = 2, months = 2)
-        t.chained.add(tag = 1030, event = EventType.reputation_decrease, amount = 2, months = 2)
+        t.chained.reputation(1027, 8)
+        t.chained.reputation(1028, -5)
+        t.chained.reputation(1029, 2)
+        t.chained.reputation(1030, -2)
         t.chained_group("clay_chain_leaves_wired")
-        t.chained.add(tag = 1005, event = EventType.contaminated_water, amount = 9, months = 2)
-        t.chained.add(tag = 1008, event = EventType.demand_increase, resource = Resource.clay, amount = 6,
-            months = 2)
-        t.chained.add(tag = 1009, event = EventType.demand_decrease, resource = Resource.clay, amount = 7,
-            months = 2)
-        t.chained.add(tag = 1010, event = EventType.request, resource = Resource.clay, amount = 6, months = 6,
-            ok = 1008, late = 1030)
-        t.chained.add(tag = 1011, event = EventType.demand_decrease, resource = Resource.clay, amount = 8,
-            months = 2, ok = 1005)
+        t.chained.event(1005, EventType.contaminated_water)
+        t.chained.demand_rises(1008, Resource.clay)
+        t.chained.demand_falls(1009, Resource.clay)
+        t.chained.request(1010, Resource.clay, 6, months = 6, ok = 1008, late = 1030)
+        t.chained.demand_falls(1011, Resource.clay, ok = 1005)
         t.chained_group("timber_chain_leaves_wired")
-        t.chained.add(tag = 1020, event = EventType.demand_increase, resource = Resource.timber, amount = 9,
-            months = 2)
-        t.chained.add(tag = 1021, event = EventType.demand_decrease, resource = Resource.timber, amount = 8,
-            months = 2)
-        t.chained.add(tag = 1022, event = EventType.request, resource = Resource.timber, amount = 11, months = 2,
-            late = 1030)
-        t.chained.add(tag = 1023, event = EventType.wage_increase, amount = 10, months = 2)
-        t.chained.add(tag = 1024, event = EventType.demand_increase, resource = Resource.timber, amount = 8,
-            months = 2)
-        t.chained.add(tag = 1025, event = EventType.demand_decrease, resource = Resource.timber, amount = 5,
-            months = 2, ok = 1023)
+        t.chained.demand_rises(1020, Resource.timber)
+        t.chained.demand_falls(1021, Resource.timber)
+        t.chained.request(1022, Resource.timber, 11, months = 2, late = 1030)
+        t.chained.wages(1023, 10)
+        t.chained.demand_rises(1024, Resource.timber)
+        t.chained.demand_falls(1025, Resource.timber, ok = 1023)
         t.chained_group("grain_chain_leaves_wired")
-        t.chained.add(tag = 1042, event = EventType.demand_increase, resource = Resource.grain, amount = 7,
-            months = 2)
-        t.chained.add(tag = 1043, event = EventType.demand_decrease, resource = Resource.grain, amount = 5,
-            months = 2)
-        t.chained.add(tag = 1044, event = EventType.price_decrease, resource = Resource.grain, amount = 8,
-            months = 2)
-        t.chained.add(tag = 1045, event = EventType.wage_increase, amount = 6, months = 2)
+        t.chained.demand_rises(1042, Resource.grain)
+        t.chained.demand_falls(1043, Resource.grain)
+        t.chained.price(1044, Resource.grain, -8)
+        t.chained.wages(1045, 6)
         t.chained_group("papyrus_chain_leaves_wired")
-        t.chained.add(tag = 1054, event = EventType.demand_increase, resource = Resource.papyrus, amount = 6,
-            months = 2)
-        t.chained.add(tag = 1055, event = EventType.demand_increase, resource = Resource.papyrus, amount = 8,
-            months = 2)
-        t.chained.add(tag = 1056, event = EventType.price_decrease, resource = Resource.papyrus, amount = 22,
-            months = 2)
-        t.chained.add(tag = 1057, event = EventType.request, resource = Resource.papyrus, amount = 23, months = 12,
-            ok = 1055)
+        t.chained.demand_rises(1054, Resource.papyrus)
+        t.chained.demand_rises(1055, Resource.papyrus)
+        t.chained.price(1056, Resource.papyrus, -22)
+        t.chained.request(1057, Resource.papyrus, 23, months = 12, ok = 1055)
         t.chained_group("gift_leaves_wired")
-        t.chained.add(tag = 1050, event = EventType.gift_from_pharaoh, resource = Resource.luxury_goods,
-            amount = 25, months = 2)
-        t.chained.add(tag = 1061, event = EventType.gift_from_pharaoh, resource = Resource.luxury_goods,
-            amount = 28, months = 2)
-        t.chained.add(tag = 1064, event = EventType.gift_from_pharaoh, resource = Resource.oil, amount = 21,
-            months = 2)
+        t.chained.gift(1050, Resource.luxury_goods, 25)
+        t.chained.gift(1061, Resource.luxury_goods, 28)
+        t.chained.gift(1064, Resource.oil, 21)
 
-        t.gates.add(name = "pottery_recurring", resource = Resource.pottery)
-        t.gates.add(name = "grain_recurring", resource = Resource.grain)
-        t.gates.add(name = "timber_recurring", resource = Resource.timber)
+        t.gate("pottery_recurring", Resource.pottery)
+        t.gate("grain_recurring", Resource.grain)
+        t.gate("timber_recurring", Resource.timber)
 
-        t.calendar.add(tag = 2000, event = EventType.request, year = 3, month = Month.may, or_later = true,
-            resource = Resource.timber, amount = 10, months = 6, ok = 1027, refused = 1030, late = 1029,
-            done = "event0_timber_done")
-        t.calendar.add(tag = 2001, event = EventType.request, year = 5, month = Month.august, or_later = true,
-            resource = Resource.reeds, amount = 8, months = 4, ok = 1027, refused = 1028, late = 1029,
-            done = "event1_reeds_done")
-        t.calendar.add(tag = 3200, event = EventType.request, year = 11, month = Month.october, every_year = true,
-            resource = Resource.pottery, amount = 4, months = 5, ok = 1027, refused = 1028, late = 1029,
-            gate = "pottery_recurring", done = "event2_pottery_last_year")
-        t.calendar.add(tag = 2003, event = EventType.request, year = 13, month = Month.april, or_later = true,
-            resource = Resource.stone, amount = 10, months = 6, ok = 1027, refused = 1028, late = 1029,
-            done = "event3_stone_done")
-        t.calendar.add(tag = 2004, event = EventType.request, year = 12, month = Month.december, or_later = true,
-            resource = Resource.papyrus, amount = 13, months = 12, ok = 1027, refused = 1028, late = 1030,
-            done = "event4_papyrus_done")
-        t.calendar.add(tag = 2006, event = EventType.request, year = 13, month = Month.september, or_later = true,
-            resource = Resource.pottery, amount = 10, months = 6, done = "event6_pottery_bare_done")
-        t.calendar.add(tag = 3700, event = EventType.request, year = 8, month = Month.february, every_year = true,
-            resource = Resource.pottery, amount = 7, months = 2, ok = 1008, refused = 1009, late = 1009,
-            gate = "pottery_recurring", done = "event7_pottery_last_year")
-        t.calendar.add(tag = 4200, event = EventType.request, year = 13, month = Month.june, every_year = true,
-            resource = Resource.grain, amount = 10, months = 4, ok = 1027, refused = 1028, late = 1029,
-            gate = "grain_recurring", done = "event12_grain_last_year")
-        t.calendar.add(tag = 2013, event = EventType.request, year = 15, month = Month.november, or_later = true,
-            resource = Resource.papyrus, amount = 13, months = 4, ok = 1027, refused = 1028, late = 1029,
-            done = "event13_papyrus_done")
-        t.calendar.add(tag = 2014, event = EventType.wage_decrease, year = 5, month = Month.april, or_later = true,
-            amount = 5, done = "event14_wage_decrease_done")
-        t.calendar.add(tag = 4500, event = EventType.price_increase, year = 14, month = Month.may,
-            every_year = true, resource = Resource.stone, amount = 9,
-            subtype = EventSubtype.msg_distant_battle_lost, done = "event15_price_stone_last_year")
-        t.calendar.add(tag = 2016, event = EventType.failed_flood, year = 16, month = Month.october,
-            or_later = true, amount = 8, subtype = EventSubtype.city_under_siege,
+        t.calendar.request(2000, Resource.timber, 10, year = 3, month = Month.may, or_later = true, months = 6,
+            ok = 1027, refused = 1030, late = 1029, done = "event0_timber_done")
+        t.calendar.request(2001, Resource.reeds, 8, year = 5, month = Month.august, or_later = true, months = 4,
+            ok = 1027, refused = 1028, late = 1029, done = "event1_reeds_done")
+        t.calendar.request(3200, Resource.pottery, 4, year = 11, month = Month.october, every_year = true,
+            months = 5, ok = 1027, refused = 1028, late = 1029, gate = "pottery_recurring",
+            done = "event2_pottery_last_year")
+        t.calendar.request(2003, Resource.stone, 10, year = 13, month = Month.april, or_later = true, months = 6,
+            ok = 1027, refused = 1028, late = 1029, done = "event3_stone_done")
+        t.calendar.request(2004, Resource.papyrus, 13, year = 12, month = Month.december, or_later = true,
+            months = 12, ok = 1027, refused = 1028, late = 1030, done = "event4_papyrus_done")
+        t.calendar.request(2006, Resource.pottery, 10, year = 13, month = Month.september, or_later = true,
+            months = 6, done = "event6_pottery_bare_done")
+        t.calendar.request(3700, Resource.pottery, 7, year = 8, month = Month.february, every_year = true,
+            months = 2, ok = 1008, refused = 1009, late = 1009, gate = "pottery_recurring",
+            done = "event7_pottery_last_year")
+        t.calendar.request(4200, Resource.grain, 10, year = 13, month = Month.june, every_year = true, months = 4,
+            ok = 1027, refused = 1028, late = 1029, gate = "grain_recurring", done = "event12_grain_last_year")
+        t.calendar.request(2013, Resource.papyrus, 13, year = 15, month = Month.november, or_later = true,
+            months = 4, ok = 1027, refused = 1028, late = 1029, done = "event13_papyrus_done")
+        t.calendar.wages(2014, -5, year = 5, month = Month.april, or_later = true,
+            done = "event14_wage_decrease_done")
+        t.calendar.price(4500, Resource.stone, 9, year = 14, month = Month.may, every_year = true,
+            done = "event15_price_stone_last_year")
+        t.calendar.event(2016, EventType.failed_flood, year = 16, month = Month.october, or_later = true,
             done = "event16_failed_flood_done")
-        t.calendar.add(tag = 4700, event = EventType.clay_pit_flood, year = 18, month = Month.may,
-            every_year = true, amount = 9, done = "event17_clay_pit_flood_last_year")
-        t.calendar.add(tag = 4800, event = EventType.wage_increase, year = 15, month = Month.august,
-            every_year = true, amount = 6, done = "event18_wage_increase_last_year")
-        t.calendar.add(tag = 4900, event = EventType.request, year = 16, month = Month.august, every_year = true,
-            resource = Resource.timber, amount = 10, months = 5, ok = 1020, refused = 1021, late = 1030,
-            gate = "timber_recurring", done = "event19_timber_last_year")
-        t.calendar.add(tag = 2026, event = EventType.request, year = 18, month = Month.april, or_later = true,
-            resource = Resource.grain, amount = 22, months = 2, subtype = EventSubtype.festival, ok = 1027,
-            refused = 1028, late = 1029, done = "event26_grain_done")
-        t.calendar.add(tag = 6100, event = EventType.request, year = 23, month = Month.may, every_year = true,
-            resource = Resource.grain, amount = 12, months = 6, ok = 1029, refused = 1030, late = 1030,
-            gate = "grain_recurring", done = "event31_grain_last_year")
-        t.calendar.add(tag = 2032, event = EventType.request, year = 23, month = Month.may, or_later = true,
-            resource = Resource.pottery, amount = 11, months = 5, ok = 1027, refused = 1028, late = 1030,
-            done = "event32_pottery_done")
-        t.calendar.add(tag = 2033, event = EventType.request, year = 29, month = Month.september, or_later = true,
-            resource = Resource.stone, amount = 29, months = 12, ok = 1027, refused = 1028, late = 1030,
-            done = "event33_stone_done")
-        t.calendar.add(tag = 6400, event = EventType.clay_pit_flood, year = 33, month = Month.january,
-            every_year = true, amount = 5, subtype = EventSubtype.msg_distant_battle_lost,
-            done = "event34_clay_pit_flood2_last_year")
-        t.calendar.add(tag = 2035, event = EventType.request, year = 39, month = Month.june, or_later = true,
-            resource = Resource.pottery, amount = 10, months = 8, ok = 1027, refused = 1028, late = 1030,
-            done = "event35_pottery_done")
-        t.calendar.add(tag = 2036, event = EventType.failed_flood, year = 33, month = Month.september,
-            or_later = true, amount = 9, done = "event36_failed_flood_done")
-        t.calendar.add(tag = 6700, event = EventType.price_decrease, year = 41, month = Month.january,
-            every_year = true, resource = Resource.clay, amount = 15,
+        t.calendar.event(4700, EventType.clay_pit_flood, year = 18, month = Month.may, every_year = true,
+            amount = 9, done = "event17_clay_pit_flood_last_year")
+        t.calendar.wages(4800, 6, year = 15, month = Month.august, every_year = true,
+            done = "event18_wage_increase_last_year")
+        t.calendar.request(4900, Resource.timber, 10, year = 16, month = Month.august, every_year = true,
+            months = 5, ok = 1020, refused = 1021, late = 1030, gate = "timber_recurring",
+            done = "event19_timber_last_year")
+        t.calendar.request(2026, Resource.grain, 22, year = 18, month = Month.april, or_later = true, months = 2,
+            subtype = EventSubtype.festival, ok = 1027, refused = 1028, late = 1029, done = "event26_grain_done")
+        t.calendar.request(6100, Resource.grain, 12, year = 23, month = Month.may, every_year = true, months = 6,
+            ok = 1029, refused = 1030, late = 1030, gate = "grain_recurring", done = "event31_grain_last_year")
+        t.calendar.request(2032, Resource.pottery, 11, year = 23, month = Month.may, or_later = true, months = 5,
+            ok = 1027, refused = 1028, late = 1030, done = "event32_pottery_done")
+        t.calendar.request(2033, Resource.stone, 29, year = 29, month = Month.september, or_later = true,
+            months = 12, ok = 1027, refused = 1028, late = 1030, done = "event33_stone_done")
+        t.calendar.event(6400, EventType.clay_pit_flood, year = 33, month = Month.january, every_year = true,
+            amount = 5, done = "event34_clay_pit_flood2_last_year")
+        t.calendar.request(2035, Resource.pottery, 10, year = 39, month = Month.june, or_later = true, months = 8,
+            ok = 1027, refused = 1028, late = 1030, done = "event35_pottery_done")
+        t.calendar.event(2036, EventType.failed_flood, year = 33, month = Month.september, or_later = true,
+            done = "event36_failed_flood_done")
+        t.calendar.price(6700, Resource.clay, -15, year = 41, month = Month.january, every_year = true,
             done = "event37_price_decrease_clay_last_year")
-        t.calendar.add(tag = 6800, event = EventType.request, year = 44, month = Month.april, every_year = true,
-            resource = Resource.grain, amount = 12, months = 8, subtype = EventSubtype.festival, ok = 1029,
-            refused = 1030, gate = "grain_recurring", done = "event38_grain_last_year")
-        t.calendar.add(tag = 6900, event = EventType.perfect_flood, year = 48, month = Month.september,
-            every_year = true, amount = 5, done = "event39_perfect_flood_last_year")
-        t.calendar.add(tag = 7000, event = EventType.request, year = 52, month = Month.may, every_year = true,
-            resource = Resource.pottery, amount = 10, months = 8, ok = 1027, refused = 1028, late = 1030,
-            gate = "pottery_recurring", done = "event40_pottery_last_year")
-        t.calendar.add(tag = 7100, event = EventType.request, year = 56, month = Month.december, every_year = true,
-            resource = Resource.grain, amount = 15, months = 6, ok = 1042, refused = 1043, gate = "grain_recurring",
-            done = "event41_grain_last_year")
-        t.calendar.add(tag = 7700, event = EventType.sea_trade_problem, year = 61, month = Month.june,
-            every_year = true, amount = 5, subtype = EventSubtype.msg_acknowledgement,
+        t.calendar.request(6800, Resource.grain, 12, year = 44, month = Month.april, every_year = true, months = 8,
+            subtype = EventSubtype.festival, ok = 1029, refused = 1030, gate = "grain_recurring",
+            done = "event38_grain_last_year")
+        t.calendar.event(6900, EventType.perfect_flood, year = 48, month = Month.september, every_year = true,
+            done = "event39_perfect_flood_last_year")
+        t.calendar.request(7000, Resource.pottery, 10, year = 52, month = Month.may, every_year = true, months = 8,
+            ok = 1027, refused = 1028, late = 1030, gate = "pottery_recurring", done = "event40_pottery_last_year")
+        t.calendar.request(7100, Resource.grain, 15, year = 56, month = Month.december, every_year = true,
+            months = 6, ok = 1042, refused = 1043, gate = "grain_recurring", done = "event41_grain_last_year")
+        t.calendar.event(7700, EventType.sea_trade_problem, year = 61, month = Month.june, every_year = true,
             done = "event47_sea_trade_problem_last_year")
-        t.calendar.add(tag = 2048, event = EventType.request, year = 63, month = Month.march, or_later = true,
-            resource = Resource.papyrus, amount = 29, months = 12, ok = 1027, refused = 1028, late = 1030,
-            done = "event48_papyrus_done")
-        t.calendar.add(tag = 2049, event = EventType.request, year = 69, month = Month.august, or_later = true,
-            resource = Resource.stone, amount = 10, months = 2, subtype = EventSubtype.construction_project,
-            ok = 1050, refused = 1028, late = 1029, done = "event49_stone_gift_done")
-        t.calendar.add(tag = 2051, event = EventType.price_increase, year = 72, month = Month.september,
-            or_later = true, resource = Resource.clay, amount = 31, subtype = EventSubtype.city_under_siege,
+        t.calendar.request(2048, Resource.papyrus, 29, year = 63, month = Month.march, or_later = true, months = 12,
+            ok = 1027, refused = 1028, late = 1030, done = "event48_papyrus_done")
+        t.calendar.request(2049, Resource.stone, 10, year = 69, month = Month.august, or_later = true, months = 2,
+            subtype = EventSubtype.construction_project, ok = 1050, refused = 1028, late = 1029,
+            done = "event49_stone_gift_done")
+        t.calendar.price(2051, Resource.clay, 31, year = 72, month = Month.september, or_later = true,
             done = "event51_price_increase_clay_done")
-        t.calendar.add(tag = 2052, event = EventType.request, year = 74, month = Month.august, or_later = true,
-            resource = Resource.clay, amount = 30, months = 10, ok = 1027, refused = 1028, late = 1030,
-            done = "event52_clay_done")
-        t.calendar.add(tag = 2053, event = EventType.request, year = 78, month = Month.march, or_later = true,
-            resource = Resource.papyrus, amount = 35, months = 10, ok = 1054, refused = 1056,
-            done = "event53_papyrus_done")
-        t.calendar.add(tag = 8900, event = EventType.request, year = 82, month = Month.february, every_year = true,
-            resource = Resource.timber, amount = 29, months = 2, ok = 1027, refused = 1028, late = 1030,
-            gate = "timber_recurring", done = "event59_timber_last_year")
-        t.calendar.add(tag = 9000, event = EventType.request, year = 85, month = Month.october, every_year = true,
-            resource = Resource.grain, amount = 33, months = 2, subtype = EventSubtype.festival, ok = 1061,
-            refused = 1030, late = 1029, gate = "grain_recurring", done = "event60_grain_last_year")
-        t.calendar.add(tag = 2062, event = EventType.request, year = 90, month = Month.september, or_later = true,
-            resource = Resource.pottery, amount = 16, months = 10, ok = 1027, refused = 1028, late = 1030,
-            done = "event62_pottery_done")
-        t.calendar.add(tag = 9300, event = EventType.request, year = 95, month = Month.august, every_year = true,
-            resource = Resource.stone, amount = 12, months = 12, subtype = EventSubtype.construction_project,
-            ok = 1064, refused = 1028, late = 1030, done = "event63_stone_last_year")
+        t.calendar.request(2052, Resource.clay, 30, year = 74, month = Month.august, or_later = true, months = 10,
+            ok = 1027, refused = 1028, late = 1030, done = "event52_clay_done")
+        t.calendar.request(2053, Resource.papyrus, 35, year = 78, month = Month.march, or_later = true, months = 10,
+            ok = 1054, refused = 1056, done = "event53_papyrus_done")
+        t.calendar.request(8900, Resource.timber, 29, year = 82, month = Month.february, every_year = true,
+            months = 2, ok = 1027, refused = 1028, late = 1030, gate = "timber_recurring",
+            done = "event59_timber_last_year")
+        t.calendar.request(9000, Resource.grain, 33, year = 85, month = Month.october, every_year = true,
+            months = 2, subtype = EventSubtype.festival, ok = 1061, refused = 1030, late = 1029,
+            gate = "grain_recurring", done = "event60_grain_last_year")
+        t.calendar.request(2062, Resource.pottery, 16, year = 90, month = Month.september, or_later = true,
+            months = 10, ok = 1027, refused = 1028, late = 1030, done = "event62_pottery_done")
+        t.calendar.request(9300, Resource.stone, 12, year = 95, month = Month.august, every_year = true,
+            months = 12, subtype = EventSubtype.construction_project, ok = 1064, refused = 1028, late = 1030,
+            done = "event63_stone_last_year")
 
-        t.raids.add(key = "i70", id = 70, year = 7, month = Month.july, size = 17, months = 12, point = 1,
-            recurring = true)
+        t.raid(70, EventInvader.enemy, 17, year = 7, month = Month.july, recurring = true, months = 12, point = 1)
     }
 }

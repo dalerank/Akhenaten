@@ -137,70 +137,58 @@ struct SerabitKhadim : MissionBase {
         t.empire_map = 8
         t.empire_access = EmpireAccess.open
 
-        t.scenario_events.add(tag = 7031, event = EventType.invasion, trigger = EventTriggerType.by_favour,
-            year = 0, month = Month.january, invader = EventInvader.pharaoh, amount = 51,
-            amount_range = int2(45, 80), months = 8, point = 2, point_range = int2(1, 8))
+        t.invasion(0, EventInvader.pharaoh, 51, tag = 7031, by_favour = true, amount_range = int2(45, 80),
+            months = 8, point = 2, point_range = int2(1, 8))
 
-        t.chained.add(tag = 800, event = EventType.clay_pit_flood, amount = 6)
-        t.chained.add(tag = 801, event = EventType.clay_pit_flood, amount = 6)
-        t.chained.add(tag = 802, event = EventType.clay_pit_flood, amount = 8)
-        t.chained.add(tag = 803, event = EventType.clay_pit_flood, amount = 9)
-        t.chained.add(tag = 804, event = EventType.clay_pit_flood, amount = 7)
+        t.chained.event(800, EventType.clay_pit_flood, amount = 6)
+        t.chained.event(801, EventType.clay_pit_flood, amount = 6)
+        t.chained.event(802, EventType.clay_pit_flood, amount = 8)
+        t.chained.event(803, EventType.clay_pit_flood, amount = 9)
+        t.chained.event(804, EventType.clay_pit_flood, amount = 7)
         t.chained_group("shared_request_leaves_wired")
-        t.chained.add(tag = 21, event = EventType.reputation_increase, amount = 5, months = 2, city = "Men-nefer")
-        t.chained.add(tag = 23, event = EventType.reputation_decrease, amount = 10, months = 2, city = "Kerma")
-        t.chained.add(tag = 24, event = EventType.reputation_decrease, amount = 5, months = 2, city = "Kyrene")
-        t.chained.add(tag = 26, event = EventType.reputation_increase, amount = 6, months = 2,
-            subtype = EventSubtype.msg_acknowledgement, city = "Nekhen")
-        t.chained.add(tag = 25, event = EventType.reputation_decrease, amount = 8, months = 2, city = "Nekhen")
-        t.chained.add(tag = 28, event = EventType.demand_decrease, resource = Resource.copper, amount = 7,
-            months = 2, city = "Men-nefer", ok = 25)
-        t.chained.add(tag = 27, event = EventType.city_status_change, amount = 8, months = 2,
-            subtype = EventSubtype.city_under_siege, city = "Kerma", ok = 29)
-        t.chained.add(tag = 29, event = EventType.reputation_decrease, amount = 8, months = 2, city = "Nekhen",
-            ok = 30)
-        t.chained.add(tag = 30, event = EventType.city_status_change, amount = 5, months = 2,
-            subtype = EventSubtype.new_trade_route, city = "Nekhen")
+        t.chained.reputation(21, 5)
+        t.chained.reputation(23, -10)
+        t.chained.reputation(24, -5)
+        t.chained.reputation(26, 6)
+        t.chained.reputation(25, -8)
+        t.chained.demand_falls(28, Resource.copper, city = "Men-nefer", ok = 25)
+        t.chained.city_status(27, EventSubtype.city_under_siege, months = 2, city = "Kerma", ok = 29)
+        t.chained.reputation(29, -8, ok = 30)
+        t.chained.city_status(30, EventSubtype.new_trade_route, city = "Nekhen")
 
-        t.gates.add(name = "pharaoh_copper_recurring", resource = Resource.copper)
-        t.gates.add(name = "pharaoh_luxury_recurring", resource = Resource.luxury_goods)
+        t.gate("pharaoh_copper_recurring", Resource.copper)
+        t.gate("pharaoh_luxury_recurring", Resource.luxury_goods)
 
-        t.calendar.add(tag = 200, event = EventType.gift_from_pharaoh, year = 1, month = Month.august,
-            or_later = true, resource = Resource.chickpeas, amount = 32, months = 14, city = "Saqqara",
-            sender = EventSender.pharaoh, done = "pharaoh_gift_chickpeas_done")
-        t.calendar.add(tag = 1000, event = EventType.request, year = 1, month = Month.august, every_year = true,
-            resource = Resource.copper, amount = 8, months = 18, ok = 21, refused = 23, late = 24,
-            gate = "pharaoh_copper_recurring", done = "pharaoh_copper_recurring_last_year")
-        t.calendar.add(tag = 2, event = EventType.request, year = 3, month = Month.may, or_later = true,
-            resource = Resource.copper, amount = 11, months = 18, sender = EventSender.city, ok = 26, refused = 28,
-            late = 25, done = "pharaoh_requested_copper2")
-        t.calendar.add(tag = 300, event = EventType.land_trade_problem, year = 3, month = Month.may,
-            or_later = true, amount = 8, months = 14, city = "Saqqara", done = "land_trade_problem_done")
-        t.calendar.add(tag = 800, year = 1, month = Month.january, every_year = true,
-            done = "clay_pit_flood_last_year")
-        t.calendar.add(tag = 3, event = EventType.request, year = 5, month = Month.october, or_later = true,
-            resource = Resource.weapons, amount = 13, months = 18, sender = EventSender.city, ok = 26, refused = 28,
-            late = 25, done = "pharaoh_requested_weapons1")
-        t.calendar.add(tag = 2000, event = EventType.request, year = 7, month = Month.january, every_year = true,
-            resource = Resource.luxury_goods, amount = 16, months = 24, ok = 21, refused = 23, late = 24,
-            gate = "pharaoh_luxury_recurring", done = "pharaoh_luxury_recurring_last_year")
-        t.calendar.add(tag = 5, event = EventType.request, year = 8, month = Month.march, or_later = true,
-            resource = Resource.weapons, amount = 21, months = 12, sender = EventSender.city, ok = 26, refused = 27,
-            late = 25, done = "pharaoh_requested_weapons2")
+        t.calendar.gift(200, Resource.chickpeas, 32, year = 1, month = Month.august, or_later = true,
+            city = "Saqqara", sender = EventSender.pharaoh, done = "pharaoh_gift_chickpeas_done")
+        t.calendar.request(1000, Resource.copper, 8, year = 1, month = Month.august, every_year = true, months = 18,
+            ok = 21, refused = 23, late = 24, gate = "pharaoh_copper_recurring",
+            done = "pharaoh_copper_recurring_last_year")
+        t.calendar.request(2, Resource.copper, 11, year = 3, month = Month.may, or_later = true, months = 18,
+            sender = EventSender.city, ok = 26, refused = 28, late = 25, done = "pharaoh_requested_copper2")
+        t.calendar.event(300, EventType.land_trade_problem, year = 3, month = Month.may, or_later = true,
+            done = "land_trade_problem_done")
+        t.calendar.due(800, year = 1, month = Month.january, every_year = true, done = "clay_pit_flood_last_year")
+        t.calendar.request(3, Resource.weapons, 13, year = 5, month = Month.october, or_later = true, months = 18,
+            sender = EventSender.city, ok = 26, refused = 28, late = 25, done = "pharaoh_requested_weapons1")
+        t.calendar.request(2000, Resource.luxury_goods, 16, year = 7, month = Month.january, every_year = true,
+            months = 24, ok = 21, refused = 23, late = 24, gate = "pharaoh_luxury_recurring",
+            done = "pharaoh_luxury_recurring_last_year")
+        t.calendar.request(5, Resource.weapons, 21, year = 8, month = Month.march, or_later = true, months = 12,
+            sender = EventSender.city, ok = 26, refused = 27, late = 25, done = "pharaoh_requested_weapons2")
 
-        t.raids.add(key = "i5", id = 5, year = 2, month = Month.may, invader = EventInvader.beduins, size = 16,
-            point_range = int2(1, 4), recurring = true)
-        t.raids.add(key = "i6", id = 6, year = 1, month = Month.november, enemy = EnemyType.canaanite, size = 8,
-            months = 24, point = 4, target = EventAttack.vaults)
-        t.raids.add(key = "i8", id = 8, year = 3, month = Month.april, enemy = EnemyType.canaanite, size = 12,
-            months = 12, point = 3, target = EventAttack.best_buildings)
-        t.raids.add(key = "i9", id = 9, year = 4, month = Month.september, enemy = EnemyType.canaanite, size = 20,
+        t.raid(5, EventInvader.beduins, 16, year = 2, month = Month.may, recurring = true, point_range = int2(1, 4))
+        t.raid(6, EventInvader.enemy, 8, year = 1, month = Month.november, enemy = EnemyType.canaanite, months = 24,
+            point = 4, target = EventAttack.vaults)
+        t.raid(8, EventInvader.enemy, 12, year = 3, month = Month.april, enemy = EnemyType.canaanite, months = 12,
+            point = 3, target = EventAttack.best_buildings)
+        t.raid(9, EventInvader.enemy, 20, year = 4, month = Month.september, enemy = EnemyType.canaanite,
             months = 24, point = 4, target = EventAttack.food)
-        t.raids.add(key = "i12", id = 12, year = 6, month = Month.january, enemy = EnemyType.canaanite, size = 28,
+        t.raid(12, EventInvader.enemy, 28, year = 6, month = Month.january, enemy = EnemyType.canaanite,
             months = 24, point = 1, target = EventAttack.vaults)
-        t.raids.add(key = "i14", id = 14, year = 8, month = Month.july, enemy = EnemyType.canaanite, size = 28,
-            months = 18, point = 2)
-        t.raids.add(key = "i15", id = 15, year = 10, month = Month.february, enemy = EnemyType.canaanite, size = 32,
+        t.raid(14, EventInvader.enemy, 28, year = 8, month = Month.july, enemy = EnemyType.canaanite, months = 18,
+            point = 2)
+        t.raid(15, EventInvader.enemy, 32, year = 10, month = Month.february, enemy = EnemyType.canaanite,
             months = 24, point_range = int2(3, 4), target = EventAttack.best_buildings)
     }
 

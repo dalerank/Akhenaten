@@ -215,81 +215,64 @@ struct Sawu : MissionBase {
         t.empire_access = EmpireAccess.open
         t.enemy = EnemyType.canaanite
 
-        t.scenario_events.add(tag = 7032, event = EventType.invasion, trigger = EventTriggerType.by_favour,
-            year = 0, month = Month.january, invader = EventInvader.egypt, amount = 40, months = 6, point = 5,
+        t.invasion(0, EventInvader.egypt, 40, tag = 7032, by_favour = true, months = 6, point = 5,
             point_range = int2(1, 8), ok = 1, ok_reason = EventReason.specific)
-        t.scenario_events.add(tag = 7033, event = EventType.invasion, trigger = EventTriggerType.only_via_event,
-            year = 0, month = Month.january, invader = EventInvader.egypt, amount = 40, point = 3, ok = 2,
-            ok_reason = EventReason.specific)
-        t.scenario_events.add(tag = 7034, event = EventType.invasion, trigger = EventTriggerType.only_via_event,
-            year = 0, month = Month.january, invader = EventInvader.egypt, amount = 40, point = 8)
+        t.invasion(1, EventInvader.egypt, 40, tag = 7033, point = 3, ok = 2, ok_reason = EventReason.specific)
+        t.invasion(2, EventInvader.egypt, 40, tag = 7034, point = 8)
 
         t.chained_group("shared_leaves_wired")
-        t.chained.add(tag = 1001, event = EventType.reputation_increase, amount = 10, months = 2)
-        t.chained.add(tag = 1002, event = EventType.reputation_decrease, amount = 1, months = 2)
-        t.chained.add(tag = 1007, event = EventType.reputation_increase, amount = 5, months = 2)
-        t.chained.add(tag = 1008, event = EventType.reputation_decrease, amount = 15, months = 2)
-        t.chained.add(tag = 1013, event = EventType.city_status_change, amount = 8, months = 2,
-            subtype = EventSubtype.new_trade_route, city = "Buhen")
-        t.chained.add(tag = 1019, event = EventType.city_status_change, amount = 7, months = 2,
-            subtype = EventSubtype.new_trade_route, city = "Kerma")
+        t.chained.reputation(1001, 10)
+        t.chained.reputation(1002, -1)
+        t.chained.reputation(1007, 5)
+        t.chained.reputation(1008, -15)
+        t.chained.city_status(1013, EventSubtype.new_trade_route, city = "Buhen")
+        t.chained.city_status(1019, EventSubtype.new_trade_route, city = "Kerma")
 
         t.chained_group("kerma_chain_leaves_wired")
-        t.chained.add(tag = 1010, event = EventType.city_status_change, amount = 5, months = 2,
-            subtype = EventSubtype.foreign_city_conquered, city = "Iken", ok = 1001)
-        t.chained.add(tag = 1011, event = EventType.reputation_increase, amount = 5, months = 2, ok = 1010)
-        t.chained.add(tag = 1009, event = EventType.request, resource = Resource.weapons, amount = 17, months = 12,
-            city = "Iken", sender = EventSender.city, ok = 1010, ok_reason = EventReason.direct_result,
-            refused = 1008, late = 1011)
-        t.chained.add(tag = 1005, event = EventType.reputation_decrease, amount = 18, months = 2, ok = 1009,
-            ok_reason = EventReason.direct_result)
-        t.chained.add(tag = 1003, event = EventType.city_status_change, amount = 10, months = 2,
-            subtype = EventSubtype.city_fell_to_enemy, city = "Kerma", ok = 1005)
+        t.chained.city_status(1010, EventSubtype.foreign_city_conquered, city = "Iken", ok = 1001)
+        t.chained.reputation(1011, 5, ok = 1010)
+        t.chained.request(1009, Resource.weapons, 17, months = 12, city = "Iken", sender = EventSender.city,
+            ok = 1010, ok_reason = EventReason.direct_result, refused = 1008, late = 1011)
+        t.chained.reputation(1005, -18, ok = 1009, ok_reason = EventReason.direct_result)
+        t.chained.city_status(1003, EventSubtype.city_fell_to_enemy, city = "Kerma", ok = 1005)
 
-        t.gates.add(name = "troops_recurring", resource = Resource.troops)
-        t.gates.add(name = "henna_recurring", resource = Resource.henna)
-        t.gates.add(name = "beer_recurring", resource = Resource.beer)
+        t.gate("troops_recurring", Resource.troops)
+        t.gate("henna_recurring", Resource.henna)
+        t.gate("beer_recurring", Resource.beer)
 
-        t.calendar.add(tag = 2000, event = EventType.request, year = 1, month = Month.february,
-            resource = Resource.weapons, amount = 2, months = 9, city = "Kebet", sender = EventSender.city,
-            ok = 1001, refused = 1003, late = 1002, done = "event0_weapons_done")
-        t.calendar.add(tag = 2012, event = EventType.request, year = 2, month = Month.march,
-            resource = Resource.pottery, amount = 22, months = 12, city = "Iken", sender = EventSender.city,
-            ok = 1013, refused = 1008, late = 1013, done = "event12_pottery_done")
-        t.calendar.add(tag = 2004, event = EventType.gold_mine_collapse, year = 2, month = Month.september,
-            amount = 11, done = "event4_gold_mine_done")
-        t.calendar.add(tag = 2015, event = EventType.clay_pit_flood, year = 3, month = Month.april, amount = 7,
+        t.calendar.request(2000, Resource.weapons, 2, year = 1, month = Month.february, months = 9, city = "Kebet",
+            sender = EventSender.city, ok = 1001, refused = 1003, late = 1002, done = "event0_weapons_done")
+        t.calendar.request(2012, Resource.pottery, 22, year = 2, month = Month.march, months = 12, city = "Iken",
+            sender = EventSender.city, ok = 1013, refused = 1008, late = 1013, done = "event12_pottery_done")
+        t.calendar.event(2004, EventType.gold_mine_collapse, year = 2, month = Month.september, amount = 11,
+            done = "event4_gold_mine_done")
+        t.calendar.event(2015, EventType.clay_pit_flood, year = 3, month = Month.april, amount = 7,
             done = "event15_clay_pit_done")
-        t.calendar.add(tag = 2006, event = EventType.request, year = 3, month = Month.june,
-            resource = Resource.linen, amount = 11, months = 10, city = "Itjtawy", sender = EventSender.city,
-            ok = 1007, refused = 1008, late = 1002, done = "event6_linen_done")
-        t.calendar.add(tag = 4600, event = EventType.request, year = 4, month = Month.january, every_year = true,
-            resource = Resource.troops, amount = 16, months = 18, subtype = EventSubtype.city_asks_for_troops,
-            city = "Iken", sender = EventSender.city, ok = 1001, refused = 1003, late = 1002, defeat = 1008,
-            gate = "troops_recurring", done = "event16_troops_last_year")
-        t.calendar.add(tag = 4800, event = EventType.request, year = 7, month = Month.october, every_year = true,
-            resource = Resource.henna, amount = 24, months = 18, subtype = EventSubtype.distant_battle,
-            city = "Iken", sender = EventSender.city, ok = 1019, refused = 1008, late = 1008, defeat = 1008,
-            gate = "henna_recurring", done = "event18_henna_last_year")
-        t.calendar.add(tag = 5100, event = EventType.request, year = 9, month = Month.january, every_year = true,
-            resource = Resource.beer, amount = 21, months = 18, subtype = EventSubtype.festival, city = "Jericho",
-            sender = EventSender.city, ok = 1007, refused = 1008, late = 1002, gate = "beer_recurring",
-            done = "event21_beer_last_year")
-        t.calendar.add(tag = 5200, event = EventType.request, year = 11, month = Month.may, every_year = true,
-            resource = Resource.beer, amount = 15, months = 12, city = "Jericho", sender = EventSender.city,
-            ok = 1007, refused = 1008, late = 1002, gate = "beer_recurring", done = "event22_beer_last_year")
+        t.calendar.request(2006, Resource.linen, 11, year = 3, month = Month.june, months = 10, city = "Itjtawy",
+            sender = EventSender.city, ok = 1007, refused = 1008, late = 1002, done = "event6_linen_done")
+        t.calendar.request(4600, Resource.troops, 16, year = 4, month = Month.january, every_year = true,
+            months = 18, subtype = EventSubtype.city_asks_for_troops, city = "Iken", sender = EventSender.city,
+            ok = 1001, refused = 1003, late = 1002, defeat = 1008, gate = "troops_recurring",
+            done = "event16_troops_last_year")
+        t.calendar.request(4800, Resource.henna, 24, year = 7, month = Month.october, every_year = true,
+            months = 18, subtype = EventSubtype.distant_battle, city = "Iken", sender = EventSender.city, ok = 1019,
+            refused = 1008, late = 1008, defeat = 1008, gate = "henna_recurring", done = "event18_henna_last_year")
+        t.calendar.request(5100, Resource.beer, 21, year = 9, month = Month.january, every_year = true, months = 18,
+            subtype = EventSubtype.festival, city = "Jericho", sender = EventSender.city, ok = 1007, refused = 1008,
+            late = 1002, gate = "beer_recurring", done = "event21_beer_last_year")
+        t.calendar.request(5200, Resource.beer, 15, year = 11, month = Month.may, every_year = true, months = 12,
+            city = "Jericho", sender = EventSender.city, ok = 1007, refused = 1008, late = 1002,
+            gate = "beer_recurring", done = "event22_beer_last_year")
 
-        t.raids.add(key = "i23", id = 23, year = 4, month = Month.november, invader = EventInvader.beduins,
-            size = 9, months = 8, point = 3)
-        t.raids.add(key = "i24", id = 24, year = 12, month = Month.january, size = 5, months = 12, point = 9,
+        t.raid(23, EventInvader.beduins, 9, year = 4, month = Month.november, months = 8, point = 3)
+        t.raid(24, EventInvader.enemy, 5, year = 12, month = Month.january, months = 12, point = 9,
             target = EventAttack.troops, warships = 2)
-        t.raids.add(key = "i25", id = 25, year = 20, month = Month.january, invader = EventInvader.beduins,
-            size = 8, months = 8, point_range = int2(1, 2))
-        t.raids.add(key = "i26", id = 26, year = 23, month = Month.december, size = 8, months = 12, point = 9,
+        t.raid(25, EventInvader.beduins, 8, year = 20, month = Month.january, months = 8, point_range = int2(1, 2))
+        t.raid(26, EventInvader.enemy, 8, year = 23, month = Month.december, months = 12, point = 9,
             target = EventAttack.food, warships = 2)
-        t.raids.add(key = "i27", id = 27, year = 30, month = Month.january, invader = EventInvader.beduins,
-            size = 9, months = 8, point_range = int2(1, 2), recurring = true)
-        t.raids.add(key = "i28", id = 28, year = 45, month = Month.may, size = 9, months = 12, point = 9,
-            target = EventAttack.troops, warships = 2, recurring = true)
+        t.raid(27, EventInvader.beduins, 9, year = 30, month = Month.january, recurring = true, months = 8,
+            point_range = int2(1, 2))
+        t.raid(28, EventInvader.enemy, 9, year = 45, month = Month.may, recurring = true, months = 12, point = 9,
+            target = EventAttack.troops, warships = 2)
     }
 }

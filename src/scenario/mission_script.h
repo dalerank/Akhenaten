@@ -22,6 +22,7 @@ struct mission_script_t {
     static ptr find(int id);
     static ptr find(const mission_id_t& id) { return find(id._id); }
 
+    int trade_route(const xstring& city) const;
     void build_events();
     bool read_js(int id);
 

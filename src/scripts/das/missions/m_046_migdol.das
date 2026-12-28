@@ -4,7 +4,7 @@ require mission_base
 
 // Mission 46 — Migdol, "Repel the Assyrians". Rank 5 (Royal Mayor).
 //
-// - The numbers in ok, refused, late and defeat are indices of scenario_events, point is the trade route of a city.
+// - ok, refused, late and defeat are the first number of an event row.
 // - The raids are the invasions 6 to 9 of the original. The map has no invasion points, so they come in by the exit.
 // - The original allows almost no buildings; the list here follows the briefing (military, weapons trade).
 [mission(id = 46)]
@@ -136,32 +136,21 @@ struct Migdol : MissionBase {
         t.empire_access = EmpireAccess.open
         t.enemy = EnemyType.assyrian
 
-        t.scenario_events.add(event = EventType.gift_from_pharaoh, trigger = EventTriggerType.only_via_event,
-            year = 3, month = Month.january, resource = Resource.copper, amount = 10, months = 12, point = 2,
-            city = 7, sender = EventSender.pharaoh)
-        t.scenario_events.add(event = EventType.contaminated_water, year = 5, month = Month.july,
-            resource = Resource.grain, amount = 8, months = 12, point = 1, city = 5)
-        t.scenario_events.add(tag = 1002, event = EventType.city_status_change,
-            trigger = EventTriggerType.only_via_event, year = 2, month = Month.january, resource = Resource.grain,
-            amount = 8, months = 12, point = 1, subtype = EventSubtype.lost_trade_route, city = 4)
-        t.scenario_events.add(event = EventType.request, trigger = EventTriggerType.recurring, year = 3,
-            month = Month.july, resource = Resource.lettuce, amount = 6, months = 6, point = 2,
-            subtype = EventSubtype.famine, city = 8, ok = 0, refused = 4, late = 5)
-        t.scenario_events.add(event = EventType.demand_decrease, trigger = EventTriggerType.only_via_event,
-            year = 2, month = Month.january, resource = Resource.papyrus, amount = 7, months = 12, point = 2,
-            city = 7)
-        t.scenario_events.add(event = EventType.gift_from_pharaoh, trigger = EventTriggerType.only_via_event,
-            year = 1, month = Month.january, resource = Resource.weapons, amount = 5, months = 12, point = 2,
-            city = 7)
+        t.gift(0, Resource.copper, 10, delay = 3, city = "Men-nefer", sender = EventSender.pharaoh)
+        t.event(1, EventType.contaminated_water, year = 5, month = Month.july)
+        t.city_status(2, EventSubtype.lost_trade_route, tag = 1002, delay = 2, city = "Enkomi")
+        t.request(3, Resource.lettuce, 6, year = 3, month = Month.july, recurring = true, months = 6,
+            subtype = EventSubtype.famine, city = "Men-nefer", ok = 0, refused = 4, late = 5)
+        t.demand_falls(4, Resource.papyrus, delay = 2, city = "Men-nefer")
+        t.gift(5, Resource.weapons, 5, delay = 1, city = "Men-nefer")
 
-        t.raids.add(key = "i6", id = 6, year = 1, month = Month.may, size = 4, months = 1, point = 1,
+        t.raid(6, EventInvader.enemy, 4, year = 1, month = Month.may, months = 1, point = 1,
             target = EventAttack.troops)
-        t.raids.add(key = "i7", id = 7, year = 2, month = Month.september, size = 8, months = 4,
-            point_range = int2(1, 2), target = EventAttack.troops, fires = 1002,
-            ok_reason = EventReason.direct_result)
-        t.raids.add(key = "i8", id = 8, year = 4, month = Month.april, size = 15, months = 4,
-            point_range = int2(2, 3), target = EventAttack.food)
-        t.raids.add(key = "i9", id = 9, year = 5, month = Month.april, size = 25, months = 5,
-            point_range = int2(4, 5), target = EventAttack.best_buildings)
+        t.raid(7, EventInvader.enemy, 8, year = 2, month = Month.september, months = 4, point_range = int2(1, 2),
+            target = EventAttack.troops, fires = 1002, ok_reason = EventReason.direct_result)
+        t.raid(8, EventInvader.enemy, 15, year = 4, month = Month.april, months = 4, point_range = int2(2, 3),
+            target = EventAttack.food)
+        t.raid(9, EventInvader.enemy, 25, year = 5, month = Month.april, months = 5, point_range = int2(4, 5),
+            target = EventAttack.best_buildings)
     }
 }

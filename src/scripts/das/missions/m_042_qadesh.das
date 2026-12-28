@@ -326,58 +326,46 @@ struct Qadesh : MissionBase {
 
         t.empty_event_list = true
 
-        t.chained.add(tag = KINGDOM_UP, event = EventType.reputation_increase, amount = 3)
-        t.chained.add(tag = KINGDOM_DOWN, event = EventType.reputation_decrease, amount = 3)
+        t.chained.reputation(KINGDOM_UP, 3)
+        t.chained.reputation(KINGDOM_DOWN, -3)
         t.chained_group("chain_leaves_wired")
-        t.chained.add(tag = 1002, event = EventType.gift_from_pharaoh, resource = Resource.chickpeas, amount = 7,
-            months = 12)
-        t.chained.add(tag = 1004, event = EventType.gift_from_pharaoh, resource = Resource.fish, amount = 4,
-            months = 12)
-        t.chained.add(tag = 1006, event = EventType.city_status_change, amount = 9, months = 12,
-            subtype = EventSubtype.new_trade_route, city = "Waset")
-        t.chained.add(tag = 1007, event = EventType.gift_from_pharaoh, resource = Resource.pottery, amount = 5,
-            months = 12)
-        t.chained.add(tag = 1011, event = EventType.message, amount = 8, months = 12,
-            subtype = EventSubtype.msg_battle_won, city = "Jericho")
-        t.chained.add(tag = 1016, event = EventType.reputation_increase, amount = 3, months = 12)
-        t.chained.add(tag = 1012, event = EventType.message, amount = 8, months = 12,
-            subtype = EventSubtype.msg_distant_battle_lost, city = "Enkomi")
-        t.chained.add(tag = 1013, event = EventType.city_status_change, amount = 8, months = 12,
-            subtype = EventSubtype.lost_trade_route, city = "Enkomi")
-        t.chained.add(tag = 1030, event = EventType.reputation_decrease, amount = 3, months = 12)
-        t.chained.add(tag = 1015, event = EventType.gift_from_pharaoh, resource = Resource.lettuce, amount = 10,
-            months = 12)
-        t.chained.add(tag = 1018, event = EventType.demand_increase, resource = Resource.luxury_goods, amount = 8,
-            months = 12, city = "Waset")
+        t.chained.gift(1002, Resource.chickpeas, 7)
+        t.chained.gift(1004, Resource.fish, 4)
+        t.chained.city_status(1006, EventSubtype.new_trade_route, city = "Waset")
+        t.chained.gift(1007, Resource.pottery, 5)
+        t.chained.message(1011, EventSubtype.msg_battle_won, city = "Jericho")
+        t.chained.reputation(1016, 3)
+        t.chained.message(1012, EventSubtype.msg_distant_battle_lost, city = "Enkomi")
+        t.chained.city_status(1013, EventSubtype.lost_trade_route, city = "Enkomi")
+        t.chained.reputation(1030, -3)
+        t.chained.gift(1015, Resource.lettuce, 10)
+        t.chained.demand_rises(1018, Resource.luxury_goods, city = "Waset")
 
-        t.calendar.add(tag = 2000, event = EventType.request, year = 1, month = Month.july, or_later = true,
-            resource = Resource.luxury_goods, amount = 5, months = 8, city = "Waset", sender = EventSender.city,
-            ok = 1002, late = 1004, done = "event0_luxury_done")
-        t.calendar.add(tag = 2005, event = EventType.request, year = 4, month = Month.september, or_later = true,
-            resource = Resource.luxury_goods, amount = 7, months = 10, city = "Waset", sender = EventSender.city,
-            ok = 1006, late = 1007, done = "event5_luxury_done")
-        t.calendar.add(tag = 2010, event = EventType.request, year = 5, month = Month.june, or_later = true,
-            resource = Resource.troops, amount = 27, months = 4, subtype = EventSubtype.distant_battle,
-            city = "Jericho", sender = EventSender.city, ok = 1011, refused = 1012, late = 1011, defeat = 1012,
-            done = "event10_troops_done")
-        t.calendar.add(tag = 2014, event = EventType.request, year = 5, month = Month.july, or_later = true,
-            resource = Resource.beer, amount = 6, months = 7, subtype = EventSubtype.festival, city = "Qadesh",
-            sender = EventSender.city, ok = 1015, late = 1015, done = "event14_beer_done")
-        t.calendar.add(tag = 2017, event = EventType.request, year = 4, month = Month.november, or_later = true,
-            resource = Resource.gems, amount = 11, months = 8, city = "Enkomi", sender = EventSender.city,
-            ok = 1018, done = "event17_gems_done")
-        t.calendar.add(tag = 2020, event = EventType.land_trade_problem, year = 6, month = Month.april,
-            or_later = true, amount = 8, city = "Enkomi", done = "event20_trade_done")
-        t.calendar.add(tag = 2021, event = EventType.request, year = 5, month = Month.march, or_later = true,
-            resource = Resource.pomegranates, amount = 8, months = 6, subtype = EventSubtype.famine, city = "Waset",
-            sender = EventSender.city, done = "event21_pomegranates_done")
+        t.calendar.request(2000, Resource.luxury_goods, 5, year = 1, month = Month.july, or_later = true,
+            months = 8, city = "Waset", sender = EventSender.city, ok = 1002, late = 1004,
+            done = "event0_luxury_done")
+        t.calendar.request(2005, Resource.luxury_goods, 7, year = 4, month = Month.september, or_later = true,
+            months = 10, city = "Waset", sender = EventSender.city, ok = 1006, late = 1007,
+            done = "event5_luxury_done")
+        t.calendar.request(2010, Resource.troops, 27, year = 5, month = Month.june, or_later = true, months = 4,
+            subtype = EventSubtype.distant_battle, city = "Jericho", sender = EventSender.city, ok = 1011,
+            refused = 1012, late = 1011, defeat = 1012, done = "event10_troops_done")
+        t.calendar.request(2014, Resource.beer, 6, year = 5, month = Month.july, or_later = true, months = 7,
+            subtype = EventSubtype.festival, city = "Qadesh", sender = EventSender.city, ok = 1015, late = 1015,
+            done = "event14_beer_done")
+        t.calendar.request(2017, Resource.gems, 11, year = 4, month = Month.november, or_later = true, months = 8,
+            city = "Enkomi", sender = EventSender.city, ok = 1018, done = "event17_gems_done")
+        t.calendar.event(2020, EventType.land_trade_problem, year = 6, month = Month.april, or_later = true,
+            done = "event20_trade_done")
+        t.calendar.request(2021, Resource.pomegranates, 8, year = 5, month = Month.march, or_later = true,
+            months = 6, subtype = EventSubtype.famine, city = "Waset", sender = EventSender.city,
+            done = "event21_pomegranates_done")
 
-        t.raids.add(key = "i1", id = 1, year = 1, month = Month.may, size = 50, months = 12,
-            point_range = int2(1, 3), target = EventAttack.troops, next = "i19", next_delay = 0,
-            ok_reason = EventReason.no_cause)
-        t.raids.add(key = "i19", id = 19, size = 30, point_range = int2(4, 5), target = EventAttack.troops,
-            next = "i22", next_delay = 2, ok_reason = EventReason.no_cause)
-        t.raids.add(key = "i22", id = 22, size = 35, point_range = int2(1, 5))
+        t.raid(1, EventInvader.enemy, 50, year = 1, month = Month.may, months = 12, point_range = int2(1, 3),
+            target = EventAttack.troops, next = "i19", next_delay = 0, ok_reason = EventReason.no_cause)
+        t.raid(19, EventInvader.enemy, 30, point_range = int2(4, 5), target = EventAttack.troops, next = "i22",
+            next_delay = 2, ok_reason = EventReason.no_cause)
+        t.raid(22, EventInvader.enemy, 35, point_range = int2(1, 5))
     }
 
     function on_request_cleared(tag : int; outcome : RequestOutcome) {

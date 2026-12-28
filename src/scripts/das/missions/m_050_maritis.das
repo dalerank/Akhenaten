@@ -4,11 +4,11 @@ require mission_base
 
 // Mission 50 — Maritis, "Caesar and Cleopatra". Rank 1 (Village Noble).
 //
-// - The numbers in ok, refused, late and defeat are indices of scenario_events, point is the trade route of a city.
-// - The raids are the invasions 3, 4 and 13 of the original; their rows in scenario_events are empty to keep the
-//   indices. The map has no invasion points, so they come in by the exit.
+// - ok, refused, late and defeat are the first number of an event row.
+// - The raids are the invasions 3, 4 and 13 of the original, their numbers are left out. The map has no
+//   invasion points, so they come in by the exit.
 // - The scenario enemy is Roman, but only Egyptian armies are sent.
-// - The gifts with the indices 0, 1, 2 and 19 have already been given in the original, they only keep the indices.
+// - The gifts with the indices 0, 1, 2 and 19 have already been given in the original (spent).
 [mission(id = 50)]
 struct Maritis : MissionBase {
     function config(var m : mission_config_t) {
@@ -308,81 +308,44 @@ struct Maritis : MissionBase {
         t.empire_access = EmpireAccess.open
         t.enemy = EnemyType.roman
 
-        t.scenario_events.add(event = EventType.gift_from_pharaoh, trigger = EventTriggerType.already_fired,
-            year = 0, month = Month.february, resource = Resource.weapons, amount = 32, months = 12, point = 1,
-            city = 6, sender = EventSender.pharaoh)
-        t.scenario_events.add(event = EventType.gift_from_pharaoh, trigger = EventTriggerType.already_fired,
-            year = 1, month = Month.march, resource = Resource.meat, amount = 30, months = 12, point = 2, city = 8)
-        t.scenario_events.add(event = EventType.gift_from_pharaoh, trigger = EventTriggerType.already_fired,
-            year = 0, month = Month.april, resource = Resource.grain, amount = 30, months = 12, point = 2, city = 7)
-        t.scenario_events.add()
-        t.scenario_events.add()
-        t.scenario_events.add(event = EventType.request, year = 3, month = Month.may, resource = Resource.reeds,
-            amount = 11, months = 8, point = 4, city = 8, ok = 6, refused = 7, late = 8)
-        t.scenario_events.add(event = EventType.gift_from_pharaoh, trigger = EventTriggerType.only_via_event,
-            year = 3, month = Month.january, resource = Resource.pottery, amount = 11, months = 12, point = 4,
-            city = 6)
-        t.scenario_events.add(event = EventType.reputation_decrease, trigger = EventTriggerType.only_via_event,
-            year = 1, month = Month.january, resource = Resource.grain, amount = 7, months = 12, point = 1,
-            city = 4)
-        t.scenario_events.add(event = EventType.gift_from_pharaoh, trigger = EventTriggerType.only_via_event,
-            year = 3, month = Month.january, resource = Resource.pottery, amount = 5, months = 12, point = 4,
-            city = 5)
-        t.scenario_events.add(tag = 1009, event = EventType.request, year = 4, month = Month.may,
-            resource = Resource.troops, amount = 16, months = 9, point = 1,
-            subtype = EventSubtype.city_asks_for_troops, city = 4, sender = EventSender.pharaoh, ok = 10,
+        t.gift(0, Resource.weapons, 32, year = 0, month = Month.february, spent = true, city = "Alexandria",
+            sender = EventSender.pharaoh)
+        t.gift(1, Resource.meat, 30, year = 1, month = Month.march, spent = true, city = "Migdol")
+        t.gift(2, Resource.grain, 30, year = 0, month = Month.april, spent = true, city = "Migdol")
+        t.request(5, Resource.reeds, 11, year = 3, month = Month.may, months = 8, city = "Meidum", ok = 6,
+            refused = 7, late = 8)
+        t.gift(6, Resource.pottery, 11, delay = 3, city = "Meidum")
+        t.reputation(7, -7, delay = 1)
+        t.gift(8, Resource.pottery, 5, delay = 3, city = "Meidum")
+        t.request(9, Resource.troops, 16, tag = 1009, year = 4, month = Month.may, months = 9,
+            subtype = EventSubtype.city_asks_for_troops, city = "Alexandria", sender = EventSender.pharaoh, ok = 10,
             refused = 11, refused_reason = EventReason.direct_result, late = 12, defeat = 13)
-        t.scenario_events.add(event = EventType.reputation_increase, trigger = EventTriggerType.only_via_event,
-            year = 2, month = Month.january, resource = Resource.grain, amount = 8, months = 12, point = 1,
-            city = 5)
-        t.scenario_events.add(event = EventType.message, trigger = EventTriggerType.only_via_event, year = 3,
-            month = Month.january, resource = Resource.grain, amount = 8, months = 12, point = 1,
-            subtype = EventSubtype.msg_distant_battle_lost, city = 7, ok = 13,
+        t.reputation(10, 8, delay = 2)
+        t.message(11, EventSubtype.msg_distant_battle_lost, delay = 3, city = "Alexandria", ok = 13,
             ok_reason = EventReason.direct_result)
-        t.scenario_events.add(event = EventType.reputation_increase, trigger = EventTriggerType.only_via_event,
-            year = 2, month = Month.january, resource = Resource.grain, amount = 4, months = 12, point = 1,
-            city = 6)
-        t.scenario_events.add()
-        t.scenario_events.add(tag = 1014, event = EventType.city_status_change,
-            trigger = EventTriggerType.only_via_event, year = 4, month = Month.january, resource = Resource.grain,
-            amount = 8, months = 12, point = 2, subtype = EventSubtype.lost_trade_route, city = 4, ok = 15,
+        t.reputation(12, 4, delay = 2)
+        t.city_status(14, EventSubtype.lost_trade_route, tag = 1014, delay = 4, city = "Migdol", ok = 15,
             ok_reason = EventReason.no_cause)
-        t.scenario_events.add(event = EventType.city_status_change, trigger = EventTriggerType.only_via_event,
-            year = 1, month = Month.january, resource = Resource.grain, amount = 8, months = 12, point = 3,
-            subtype = EventSubtype.lost_trade_route, city = 4, ok = 16, ok_reason = EventReason.no_cause)
-        t.scenario_events.add(event = EventType.city_status_change, trigger = EventTriggerType.only_via_event,
-            year = 1, month = Month.january, resource = Resource.grain, amount = 8, months = 12, point = 4,
-            subtype = EventSubtype.lost_trade_route, city = 8)
-        t.scenario_events.add(tag = 1017, event = EventType.gift_from_pharaoh,
-            trigger = EventTriggerType.only_via_event, year = 2, month = Month.january, resource = Resource.weapons,
-            amount = 10, months = 12, point = 2, city = 4)
-        t.scenario_events.add(event = EventType.request, year = 5, month = Month.june, resource = Resource.papyrus,
-            amount = 6, months = 8, point = 1, city = 5, sender = EventSender.pharaoh, ok = 20, refused = 7,
-            late = 12)
-        t.scenario_events.add(event = EventType.gift_from_pharaoh, trigger = EventTriggerType.already_fired,
-            year = 1, month = Month.may, resource = Resource.timber, amount = 2, months = 12, point = 1, city = 8)
-        t.scenario_events.add(event = EventType.gift_from_pharaoh, trigger = EventTriggerType.only_via_event,
-            year = 1, month = Month.january, resource = Resource.pottery, amount = 7, months = 12, point = 1,
-            city = 7)
-        t.scenario_events.add(event = EventType.request, year = 6, month = Month.february, resource = Resource.fish,
-            amount = 8, months = 9, point = 6, city = 8, ok = 22, refused = 23, late = 24)
-        t.scenario_events.add(event = EventType.gift_from_pharaoh, trigger = EventTriggerType.only_via_event,
-            year = 2, month = Month.january, resource = Resource.luxury_goods, amount = 5, months = 12, point = 6,
-            city = 5)
-        t.scenario_events.add(event = EventType.city_status_change, trigger = EventTriggerType.only_via_event,
-            year = 1, month = Month.january, resource = Resource.grain, amount = 8, months = 12, point = 6,
-            subtype = EventSubtype.lost_trade_route, city = 7)
-        t.scenario_events.add(event = EventType.gift_from_pharaoh, trigger = EventTriggerType.only_via_event,
-            year = 2, month = Month.january, resource = Resource.luxury_goods, amount = 3, months = 12, point = 6,
-            city = 5)
+        t.city_status(15, EventSubtype.lost_trade_route, delay = 1, city = "Men-nefer", ok = 16,
+            ok_reason = EventReason.no_cause)
+        t.city_status(16, EventSubtype.lost_trade_route, delay = 1, city = "Meidum")
+        t.gift(17, Resource.weapons, 10, tag = 1017, delay = 2, city = "Migdol")
+        t.request(18, Resource.papyrus, 6, year = 5, month = Month.june, months = 8, city = "Alexandria",
+            sender = EventSender.pharaoh, ok = 20, refused = 7, late = 12)
+        t.gift(19, Resource.timber, 2, year = 1, month = Month.may, spent = true, city = "Alexandria")
+        t.gift(20, Resource.pottery, 7, delay = 1, city = "Alexandria")
+        t.request(21, Resource.fish, 8, year = 6, month = Month.february, months = 9, city = "Tyre", ok = 22,
+            refused = 23, late = 24)
+        t.gift(22, Resource.luxury_goods, 5, delay = 2, city = "Tyre")
+        t.city_status(23, EventSubtype.lost_trade_route, delay = 1, city = "Tyre")
+        t.gift(24, Resource.luxury_goods, 3, delay = 2, city = "Tyre")
 
-        t.raids.add(key = "i3", id = 3, year = 2, month = Month.august, invader = EventInvader.egypt, size = 30,
-            months = 6, point_range = int2(1, 5), target = EventAttack.troops, next = "i4", next_delay = 1,
-            ok_reason = EventReason.no_cause)
-        t.raids.add(key = "i4", id = 4, invader = EventInvader.egypt, size = 25, months = 6,
-            point_range = int2(1, 5), target = EventAttack.troops, fires = 1017, ok_reason = EventReason.no_cause)
-        t.raids.add(key = "i13", id = 13, invader = EventInvader.egypt, size = 26, months = 6,
-            point_range = int2(1, 5), fires = 1014, ok_reason = EventReason.direct_result)
+        t.raid(3, EventInvader.egypt, 30, year = 2, month = Month.august, months = 6, point_range = int2(1, 5),
+            target = EventAttack.troops, next = "i4", next_delay = 1, ok_reason = EventReason.no_cause)
+        t.raid(4, EventInvader.egypt, 25, months = 6, point_range = int2(1, 5), target = EventAttack.troops,
+            fires = 1017, ok_reason = EventReason.no_cause)
+        t.raid(13, EventInvader.egypt, 26, months = 6, point_range = int2(1, 5), fires = 1014,
+            ok_reason = EventReason.direct_result)
     }
 
     function on_request_cleared(tag : int; outcome : RequestOutcome) {

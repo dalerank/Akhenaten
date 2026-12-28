@@ -187,71 +187,50 @@ struct Khmun : MissionBase {
         t.empire_access = EmpireAccess.open
         t.enemy = EnemyType.hyksos
 
-        t.scenario_events.add(tag = 7020, event = EventType.invasion, trigger = EventTriggerType.by_favour,
-            year = 0, month = Month.january, invader = EventInvader.egypt, amount = 70, months = 5, point = 1,
-            ok = 1, ok_reason = EventReason.specific)
-        t.scenario_events.add(tag = 7022, event = EventType.invasion, trigger = EventTriggerType.only_via_event,
-            year = 0, month = Month.january, invader = EventInvader.egypt, amount = 35, point = 1,
-            point_range = int2(1, 8))
+        t.invasion(0, EventInvader.egypt, 70, tag = 7020, by_favour = true, months = 5, point = 1, ok = 1,
+            ok_reason = EventReason.specific)
+        t.invasion(1, EventInvader.egypt, 35, tag = 7022, point = 1, point_range = int2(1, 8))
 
         t.chained_group("chain_leaves_wired")
-        t.chained.add(tag = 1003, event = EventType.demand_increase, resource = Resource.beer, amount = 5,
-            months = 2, city = "Iken")
-        t.chained.add(tag = 1004, event = EventType.invasion, amount = 16, months = 9)
-        t.chained.add(tag = 1007, event = EventType.demand_decrease, resource = Resource.beer, amount = 5,
-            months = 2, city = "Kerma")
-        t.chained.add(tag = 1005, event = EventType.request, resource = Resource.troops, amount = 32, months = 6,
-            subtype = EventSubtype.city_asks_for_troops, city = "Itjtawy", sender = EventSender.city,
-            refused = 1007, late = 1007, defeat = 1007)
-        t.chained.add(tag = 1006, event = EventType.gift_from_pharaoh, resource = Resource.papyrus, amount = 16,
-            months = 2, city = "Iken")
-        t.chained.add(tag = 1008, event = EventType.request, resource = Resource.henna, amount = 32, months = 9,
-            subtype = EventSubtype.distant_battle, city = "Iken", sender = EventSender.city)
-        t.chained.add(tag = 1009, event = EventType.city_status_change, amount = 5, months = 2,
-            subtype = EventSubtype.foreign_city_conquered, city = "Itjtawy")
-        t.chained.add(tag = 1010, event = EventType.invasion, amount = 32, months = 3)
-        t.chained.add(tag = 1011, event = EventType.request, resource = Resource.henna, amount = 16, months = 6,
-            subtype = EventSubtype.distant_battle, city = "Iken", sender = EventSender.city, ok = 1009,
-            refused = 1008, late = 1008, defeat = 1008)
-        t.chained.add(tag = 1012, event = EventType.city_status_change, amount = 5, months = 2,
-            subtype = EventSubtype.new_trade_route, city = "Kerma")
-        t.chained.add(tag = 1013, event = EventType.invasion, amount = 48, months = 6)
-        t.chained.add(tag = 1014, event = EventType.request, resource = Resource.henna, amount = 48, months = 12,
-            subtype = EventSubtype.distant_battle, city = "Khmun", sender = EventSender.city)
-        t.chained.add(tag = 1015, event = EventType.city_status_change, amount = 5, months = 2,
-            subtype = EventSubtype.foreign_city_conquered, city = "Iken")
-        t.chained.add(tag = 1016, event = EventType.gift_from_pharaoh, resource = Resource.limestone, amount = 64,
-            months = 2, subtype = EventSubtype.distant_battle, city = "Khmun")
-        t.chained.add(tag = 1017, event = EventType.gift_from_pharaoh, resource = Resource.pottery, amount = 20,
-            months = 2, city = "Men-nefer")
-        t.chained.add(tag = 1018, event = EventType.invasion, amount = 29, months = 6,
-            subtype = EventSubtype.distant_battle)
-        t.chained.add(tag = 1019, event = EventType.invasion, amount = 39, months = 6)
-        t.chained.add(tag = 1021, event = EventType.message, amount = 8, months = 2,
-            subtype = EventSubtype.msg_city_saved, city = "Itjtawy", ok = 1006)
-        t.chained.add(tag = 1022, event = EventType.invasion, amount = 35, months = 0)
+        t.chained.demand_rises(1003, Resource.beer, city = "Iken")
+        t.chained.invasion(1004, 16, months = 9)
+        t.chained.demand_falls(1007, Resource.beer, city = "Kerma")
+        t.chained.request(1005, Resource.troops, 32, months = 6, subtype = EventSubtype.city_asks_for_troops,
+            city = "Itjtawy", sender = EventSender.city, refused = 1007, late = 1007, defeat = 1007)
+        t.chained.gift(1006, Resource.papyrus, 16, city = "Iken")
+        t.chained.request(1008, Resource.henna, 32, months = 9, subtype = EventSubtype.distant_battle,
+            city = "Iken", sender = EventSender.city)
+        t.chained.city_status(1009, EventSubtype.foreign_city_conquered, city = "Itjtawy")
+        t.chained.invasion(1010, 32, months = 3)
+        t.chained.request(1011, Resource.henna, 16, months = 6, subtype = EventSubtype.distant_battle,
+            city = "Iken", sender = EventSender.city, ok = 1009, refused = 1008, late = 1008, defeat = 1008)
+        t.chained.city_status(1012, EventSubtype.new_trade_route, city = "Kerma")
+        t.chained.invasion(1013, 48, months = 6)
+        t.chained.request(1014, Resource.henna, 48, months = 12, subtype = EventSubtype.distant_battle,
+            city = "Khmun", sender = EventSender.city)
+        t.chained.city_status(1015, EventSubtype.foreign_city_conquered, city = "Iken")
+        t.chained.gift(1016, Resource.limestone, 64, city = "Khmun")
+        t.chained.gift(1017, Resource.pottery, 20, city = "Men-nefer")
+        t.chained.invasion(1018, 29, months = 6)
+        t.chained.invasion(1019, 39, months = 6)
+        t.chained.message(1021, EventSubtype.msg_city_saved, city = "Itjtawy", ok = 1006)
+        t.chained.invasion(1022, 35, months = 0)
 
-        t.calendar.add(tag = 2000, event = EventType.city_status_change, year = 1, month = Month.january,
-            amount = 6, subtype = EventSubtype.city_fell_to_enemy, city = "Heh", queued = true,
-            done = "event0_heh_fell_done")
-        t.calendar.add(tag = 2001, event = EventType.city_status_change, year = 3, month = Month.april, amount = 5,
-            subtype = EventSubtype.city_fell_to_enemy, city = "Iken", queued = true, done = "event1_iken_fell_done")
-        t.calendar.add(tag = 2002, event = EventType.request, year = 2, month = Month.january,
-            resource = Resource.henna, amount = 16, months = 12, subtype = EventSubtype.distant_battle,
-            city = "Men-nefer", sender = EventSender.city, ok = 1003, refused = 1004, late = 1004, defeat = 1004,
-            queued = true, done = "event2_henna_done")
-        t.calendar.add(tag = 2023, event = EventType.city_status_change, year = 5, month = Month.january,
-            amount = 7, subtype = EventSubtype.new_trade_route, city = "Kerma", queued = true,
-            done = "event23_kerma_done")
+        t.calendar.city_status(2000, EventSubtype.city_fell_to_enemy, year = 1, month = Month.january, city = "Heh",
+            queued = true, done = "event0_heh_fell_done")
+        t.calendar.city_status(2001, EventSubtype.city_fell_to_enemy, year = 3, month = Month.april, city = "Iken",
+            queued = true, done = "event1_iken_fell_done")
+        t.calendar.request(2002, Resource.henna, 16, year = 2, month = Month.january, months = 12,
+            subtype = EventSubtype.distant_battle, city = "Men-nefer", sender = EventSender.city, ok = 1003,
+            refused = 1004, late = 1004, defeat = 1004, queued = true, done = "event2_henna_done")
+        t.calendar.city_status(2023, EventSubtype.new_trade_route, year = 5, month = Month.january, city = "Kerma",
+            queued = true, done = "event23_kerma_done")
 
-        t.raids.add(key = "i4", id = 4, size = 16, months = 9, point = 1, target = EventAttack.best_buildings,
-            fires = 1005)
-        t.raids.add(key = "i10", id = 10, size = 32, months = 3, point = 2, target = EventAttack.best_buildings,
-            fires = 1008)
-        t.raids.add(key = "i13", id = 13, size = 48, months = 6, point = 2, target = EventAttack.best_buildings,
-            fires = 1014)
-        t.raids.add(key = "i18", id = 18, size = 29, months = 6, point = 2, next = "i19", next_delay = 10)
-        t.raids.add(key = "i19", id = 19, size = 39, months = 6, point = 2, next = "i18", next_delay = 11)
+        t.raid(4, EventInvader.enemy, 16, months = 9, point = 1, target = EventAttack.best_buildings, fires = 1005)
+        t.raid(10, EventInvader.enemy, 32, months = 3, point = 2, target = EventAttack.best_buildings, fires = 1008)
+        t.raid(13, EventInvader.enemy, 48, months = 6, point = 2, target = EventAttack.best_buildings, fires = 1014)
+        t.raid(18, EventInvader.enemy, 29, months = 6, point = 2, next = "i19", next_delay = 10)
+        t.raid(19, EventInvader.enemy, 39, months = 6, point = 2, next = "i18", next_delay = 11)
     }
 
     function on_request_cleared(tag : int; outcome : RequestOutcome) {

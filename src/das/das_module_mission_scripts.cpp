@@ -71,9 +71,7 @@ namespace {
         }
         static void apply_settings(const mission_timeline_t& timeline) { timeline.apply_settings(); }
 
-        static void create_event(const mission_event_t& row, int32_t tag, bool chained) {
-            row.create(tag, chained ? row.trigger : EVENT_TRIGGER_ONCE);
-        }
+        static void create_event(const mission_event_t& row, int32_t tag, bool chained) { row.create(tag, chained); }
 
         static void load_raids() { states().read(scenario().vars.get_string(raids_var)); }
         static void save_raids() { scenario().vars.set_string(raids_var, states().text()); }
@@ -281,4 +279,5 @@ void das_bind_mission_scripts(das::Module& module, das::ModuleLibrary& lib) {
     addExtern<DAS_BIND_FUN(B::set_raid_cause)>(module, lib, "set_event_cause", write, "B::set_raid_cause")
       ->args({"raid"});
     addExtern<DAS_BIND_FUN(B::clear_cause)>(module, lib, "clear_event_cause", write, "B::clear_cause");
+    das_bind_mission_events(module);
 }

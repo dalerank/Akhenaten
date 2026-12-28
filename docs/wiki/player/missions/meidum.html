@@ -477,25 +477,25 @@
               </li>
               <li>
                 <span class="ev-name">t.chained_group</span>
-                <span class="ev-line">line 159</span>
+                <span class="ev-line">line 157</span>
                 <span class="ev-desc">The dormant <code>ONLY_VIA_EVENT</code> chain leaves reused across most requests: the four shared KR leaves (+8 / −5 / +2 / −2), plus the clay, timber, grain, and papyrus resource chains, plus the gift chains (luxury/oil). Nothing starts 1005, 1010, 1011, 1022 to 1025, 1044, 1045, 1055 and 1057, the links to them never worked.</span>
                 <span class="ev-fn">t.chained rows</span>
               </li>
               <li>
                 <span class="ev-name">Once calendar roots</span>
-                <span class="ev-line">line 215</span>
+                <span class="ev-line">line 194</span>
                 <span class="ev-desc">Fire a single request or state change the first time the game clock passes their pak year/month: timber y3m4, wage decrease y5m3, reeds y5m7, papyrus y12m11 / y15m10 / y63m2, stone y13m3 / y29m8, pottery y13m8 (bare, no KR chain) / y23m4 / y39m5 / y62m8, grain y18m3, failed floods y16m9 / y33m8, price changes y72m8 / y74m7, clay y74m7, and the stone→luxury gift root y69m7.</span>
                 <span class="ev-fn">t.calendar rows with or_later</span>
               </li>
               <li>
                 <span class="ev-name">Recurring calendar roots</span>
-                <span class="ev-line">line 211</span>
+                <span class="ev-line">line 190</span>
                 <span class="ev-desc">Re-fire yearly once their gate year is reached, guarded by <code>t.gates</code> so overlapping pottery/grain/timber requests never stack: pottery y8m1+ (clay chain) / y11m9+ / y40m4+ / y52m4+, grain y13m5+ / y23m4+ / y38m3+ / y41m11+ (grain chain) / y44m3+ / y56m11+ (grain chain) / y60m9+ (gift chain), timber y16m7+ (timber chain) / y59m1+ / y82m1+, stone y95m7+ (gift chain), plus price/wage swings, clay-pit floods, and the sea-trade problem (y61m5+).</span>
                 <span class="ev-fn">t.calendar rows with every_year, t.gates</span>
               </li>
               <li>
                 <span class="ev-name">Libyan raid + Pharaoh favour</span>
-                <span class="ev-line">line 321</span>
+                <span class="ev-line">line 277</span>
                 <span class="ev-desc">Recurring size-17 Libyan raid from y7m6+, comes back once the last one is over; the size-25 Pharaoh favour army and its size-60 chained wave are <code>t.scenario_events</code> rows the engine sends at Kingdom rating 0.</span>
                 <span class="ev-fn">t.raids row</span>
               </li>

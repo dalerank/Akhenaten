@@ -216,21 +216,20 @@ struct Alexandria : MissionBase {
         t.empty_event_list = true
 
         t.chained_group("bricks_leaves_wired")
-        t.chained.add(tag = 1001, event = EventType.reputation_increase, amount = 5, months = 2)
-        t.chained.add(tag = 1002, event = EventType.reputation_decrease, amount = 6, months = 2)
+        t.chained.reputation(1001, 5)
+        t.chained.reputation(1002, -6)
 
-        t.calendar.add(tag = 3000, event = EventType.request, year = 1, month = Month.may, every_year = true,
-            resource = Resource.bricks, amount = 11, months = 12, ok = 1001, refused = 1002, late = 1002,
-            done = "bricks_recurring_last_year")
-        t.calendar.add(tag = 3100, event = EventType.clay_pit_flood, year = 6, month = Month.june, every_year = true,
+        t.calendar.request(3000, Resource.bricks, 11, year = 1, month = Month.may, every_year = true, months = 12,
+            ok = 1001, refused = 1002, late = 1002, done = "bricks_recurring_last_year")
+        t.calendar.event(3100, EventType.clay_pit_flood, year = 6, month = Month.june, every_year = true,
             amount = 5, done = "clay_flood_last_year")
-        t.calendar.add(tag = 3200, event = EventType.gold_mine_collapse, year = 6, month = Month.may,
-            every_year = true, amount = 6, done = "gold_collapse_last_year")
-        t.calendar.add(tag = 3300, event = EventType.contaminated_water, year = 3, month = Month.october,
-            every_year = true, amount = 8, done = "contaminated_last_year")
+        t.calendar.event(3200, EventType.gold_mine_collapse, year = 6, month = Month.may, every_year = true,
+            amount = 6, done = "gold_collapse_last_year")
+        t.calendar.event(3300, EventType.contaminated_water, year = 3, month = Month.october, every_year = true,
+            done = "contaminated_last_year")
 
-        t.raids.add(key = "i6", id = 6, year = 8, month = Month.january, invader = EventInvader.beduins, size = 19,
-            months = 18, point_range = int2(1, 2), recurring = true)
+        t.raid(6, EventInvader.beduins, 19, year = 8, month = Month.january, recurring = true, months = 18,
+            point_range = int2(1, 2))
     }
 
     function create_groups() {

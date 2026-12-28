@@ -156,78 +156,65 @@ struct Saqqara : ChainMission {
         t.empire_map = 1
         t.empire_access = EmpireAccess.open
 
-        t.scenario_events.add(tag = 7030, event = EventType.invasion, trigger = EventTriggerType.by_favour,
-            year = 0, month = Month.january, invader = EventInvader.pharaoh, amount = 69,
-            amount_range = int2(45, 70), months = 9, point = 3, point_range = int2(1, 8))
+        t.invasion(0, EventInvader.pharaoh, 69, tag = 7030, by_favour = true, amount_range = int2(45, 70),
+            months = 9, point = 3, point_range = int2(1, 8))
 
-        t.chained.add(tag = 101, event = EventType.reputation_increase, amount = 5)
-        t.chained.add(tag = 102, event = EventType.reputation_decrease, amount = 5)
-        t.chained.add(tag = 301, event = EventType.demand_increase, resource = Resource.timber, amount = 8)
-        t.chained.add(tag = 302, event = EventType.demand_decrease, resource = Resource.timber, amount = 9)
-        t.chained.add(tag = 303, event = EventType.reputation_decrease, amount = 5)
-        t.chained.add(tag = 201, event = EventType.reputation_increase, amount = 5)
-        t.chained.add(tag = 202, event = EventType.reputation_decrease, amount = 5)
-        t.chained.add(tag = 1001, event = EventType.reputation_increase, amount = 5)
-        t.chained.add(tag = 1002, event = EventType.reputation_decrease, amount = 5)
-        t.chained.add(tag = 1201, event = EventType.demand_increase, resource = Resource.luxury_goods, amount = 6)
-        t.chained.add(tag = 1202, event = EventType.demand_decrease, resource = Resource.luxury_goods, amount = 5)
-        t.chained.add(tag = 1650, event = EventType.contaminated_water, amount = 8)
-        t.chained.add(tag = 1801, event = EventType.reputation_increase, amount = 5)
-        t.chained.add(tag = 1802, event = EventType.reputation_decrease, amount = 5)
-        t.chained.add(tag = 3010, event = EventType.reputation_increase, amount = 5)
-        t.chained.add(tag = 3011, event = EventType.reputation_decrease, amount = 5)
-        t.chained.add(tag = 3012, event = EventType.reputation_decrease, amount = 5)
-        t.chained.add(tag = 3301, event = EventType.reputation_increase, amount = 5)
-        t.chained.add(tag = 3302, event = EventType.reputation_decrease, amount = 5)
-        t.chained.add(tag = 3302, event = EventType.reputation_decrease, amount = 5)
-        t.chained.add(tag = 4401, event = EventType.demand_increase, resource = Resource.luxury_goods, amount = 11)
-        t.chained.add(tag = 4402, event = EventType.demand_decrease, resource = Resource.luxury_goods, amount = 6)
-        t.chained.add(tag = 4403, event = EventType.reputation_decrease, amount = 5)
-        t.chained.add(tag = 4601, event = EventType.demand_increase, resource = Resource.luxury_goods, amount = 5)
-        t.chained.add(tag = 4602, event = EventType.demand_decrease, resource = Resource.luxury_goods, amount = 9)
-        t.chained.add(tag = 4603, event = EventType.reputation_decrease, amount = 5)
+        t.chained.reputation(101, 5)
+        t.chained.reputation(102, -5)
+        t.chained.demand_rises(301, Resource.timber)
+        t.chained.demand_falls(302, Resource.timber)
+        t.chained.reputation(303, -5)
+        t.chained.reputation(201, 5)
+        t.chained.reputation(202, -5)
+        t.chained.reputation(1001, 5)
+        t.chained.reputation(1002, -5)
+        t.chained.demand_rises(1201, Resource.luxury_goods)
+        t.chained.demand_falls(1202, Resource.luxury_goods)
+        t.chained.event(1650, EventType.contaminated_water)
+        t.chained.reputation(1801, 5)
+        t.chained.reputation(1802, -5)
+        t.chained.reputation(3010, 5)
+        t.chained.reputation(3011, -5)
+        t.chained.reputation(3012, -5)
+        t.chained.reputation(3301, 5)
+        t.chained.reputation(3302, -5)
+        t.chained.reputation(3302, -5)
+        t.chained.demand_rises(4401, Resource.luxury_goods)
+        t.chained.demand_falls(4402, Resource.luxury_goods)
+        t.chained.reputation(4403, -5)
+        t.chained.demand_rises(4601, Resource.luxury_goods)
+        t.chained.demand_falls(4602, Resource.luxury_goods)
+        t.chained.reputation(4603, -5)
 
-        t.calendar.add(tag = 1, event = EventType.request, year = 1, month = Month.december, or_later = true,
-            resource = Resource.gamemeat, amount = 7, months = 4, ok = 101, refused = 102,
-            done = "pharaoh_requested_gamemeat")
-        t.calendar.add(tag = 300, event = EventType.gift_from_pharaoh, year = 3, month = Month.january,
-            or_later = true, resource = Resource.pomegranates, amount = 11,
-            subtype = EventSubtype.msg_acknowledgement, ok = 301, refused = 302, late = 303,
-            done = "pharaoh_gift_pomegranates_done")
-        t.calendar.add(tag = 2, event = EventType.request, year = 4, month = Month.november, or_later = true,
-            resource = Resource.oil, amount = 501, months = 2, ok = 201, refused = 202,
-            done = "pharaoh_requested_oil")
-        t.calendar.add(tag = 500, event = EventType.gold_mine_collapse, year = 5, month = Month.january,
-            every_year = true, amount = 9, done = "gold_collapse_early_last_year")
-        t.calendar.add(tag = 600, event = EventType.wage_decrease, year = 7, month = Month.january,
-            every_year = true, amount = 4, done = "wage_decrease_last_year")
-        t.calendar.add(tag = 700, event = EventType.land_trade_problem, year = 7, month = Month.january,
-            every_year = true, amount = 8, done = "land_trade_problem_last_year")
-        t.calendar.add(tag = 1000, event = EventType.request, year = 10, month = Month.july, every_year = true,
-            resource = Resource.stone, amount = 10, months = 6, ok = 1001, refused = 1002, late = 1001,
-            done = "pharaoh_stone_recurring_last_year")
-        t.calendar.add(tag = 1200, event = EventType.request, year = 12, month = Month.may, every_year = true,
-            resource = Resource.luxury_goods, amount = 3, months = 9, ok = 1201, refused = 1202, late = 1202,
-            done = "pharaoh_luxury_recurring_last_year")
-        t.calendar.add(tag = 1600, event = EventType.gold_mine_collapse, year = 16, month = Month.november,
-            every_year = true, amount = 5, ok = 1650, done = "gold_collapse_late_last_year")
-        t.calendar.add(tag = 1800, event = EventType.request, year = 18, month = Month.october, every_year = true,
-            resource = Resource.gamemeat, amount = 5, months = 3, ok = 1801, refused = 1802,
-            done = "pharaoh_gamemeat_recurring_last_year")
-        t.calendar.add(tag = 3, event = EventType.request, year = 20, month = Month.february, or_later = true,
-            resource = Resource.stone, amount = 8, months = 5, ok = 3010, refused = 3011, late = 3012,
-            done = "pharaoh_requested_stone_once")
-        t.calendar.add(tag = 2600, event = EventType.wage_increase, year = 26, month = Month.june, or_later = true,
-            amount = 9, done = "wage_increase_late_done")
-        t.calendar.add(tag = 3300, event = EventType.request, year = 33, month = Month.january, every_year = true,
-            resource = Resource.gamemeat, amount = 5, months = 3, ok = 3301, refused = 3302, late = 3302,
-            done = "pharaoh_gamemeat_y33_last_year")
-        t.calendar.add(tag = 4400, event = EventType.request, year = 44, month = Month.september, every_year = true,
-            resource = Resource.luxury_goods, amount = 7, months = 6, ok = 4401, refused = 4402, late = 4403,
-            done = "pharaoh_luxury_y44_last_year")
-        t.calendar.add(tag = 4600, event = EventType.request, year = 46, month = Month.may, every_year = true,
-            resource = Resource.luxury_goods, amount = 6, months = 6, ok = 4601, refused = 4602, late = 4603,
-            done = "pharaoh_luxury_y46_last_year")
+        t.calendar.request(1, Resource.gamemeat, 7, year = 1, month = Month.december, or_later = true, months = 4,
+            ok = 101, refused = 102, done = "pharaoh_requested_gamemeat")
+        t.calendar.gift(300, Resource.pomegranates, 11, year = 3, month = Month.january, or_later = true, ok = 301,
+            refused = 302, late = 303, done = "pharaoh_gift_pomegranates_done")
+        t.calendar.request(2, Resource.oil, 501, year = 4, month = Month.november, or_later = true, months = 2,
+            ok = 201, refused = 202, done = "pharaoh_requested_oil")
+        t.calendar.event(500, EventType.gold_mine_collapse, year = 5, month = Month.january, every_year = true,
+            amount = 9, done = "gold_collapse_early_last_year")
+        t.calendar.wages(600, -4, year = 7, month = Month.january, every_year = true,
+            done = "wage_decrease_last_year")
+        t.calendar.event(700, EventType.land_trade_problem, year = 7, month = Month.january, every_year = true,
+            done = "land_trade_problem_last_year")
+        t.calendar.request(1000, Resource.stone, 10, year = 10, month = Month.july, every_year = true, months = 6,
+            ok = 1001, refused = 1002, late = 1001, done = "pharaoh_stone_recurring_last_year")
+        t.calendar.request(1200, Resource.luxury_goods, 3, year = 12, month = Month.may, every_year = true,
+            months = 9, ok = 1201, refused = 1202, late = 1202, done = "pharaoh_luxury_recurring_last_year")
+        t.calendar.event(1600, EventType.gold_mine_collapse, year = 16, month = Month.november, every_year = true,
+            amount = 5, ok = 1650, done = "gold_collapse_late_last_year")
+        t.calendar.request(1800, Resource.gamemeat, 5, year = 18, month = Month.october, every_year = true,
+            months = 3, ok = 1801, refused = 1802, done = "pharaoh_gamemeat_recurring_last_year")
+        t.calendar.request(3, Resource.stone, 8, year = 20, month = Month.february, or_later = true, months = 5,
+            ok = 3010, refused = 3011, late = 3012, done = "pharaoh_requested_stone_once")
+        t.calendar.wages(2600, 9, year = 26, month = Month.june, or_later = true, done = "wage_increase_late_done")
+        t.calendar.request(3300, Resource.gamemeat, 5, year = 33, month = Month.january, every_year = true,
+            months = 3, ok = 3301, refused = 3302, late = 3302, done = "pharaoh_gamemeat_y33_last_year")
+        t.calendar.request(4400, Resource.luxury_goods, 7, year = 44, month = Month.september, every_year = true,
+            months = 6, ok = 4401, refused = 4402, late = 4403, done = "pharaoh_luxury_y44_last_year")
+        t.calendar.request(4600, Resource.luxury_goods, 6, year = 46, month = Month.may, every_year = true,
+            months = 6, ok = 4601, refused = 4602, late = 4603, done = "pharaoh_luxury_y46_last_year")
     }
 
     function run_event(row : mission_event_t; tag : int) {

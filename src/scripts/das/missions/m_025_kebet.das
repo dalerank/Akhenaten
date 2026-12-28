@@ -181,94 +181,73 @@ struct Kebet : MissionBase {
         t.empire_access = EmpireAccess.open
         t.enemy = EnemyType.nubian
 
-        t.scenario_events.add(tag = 7029, event = EventType.invasion, trigger = EventTriggerType.by_favour,
-            year = 0, month = Month.january, invader = EventInvader.pharaoh, amount = 60, months = 9, point = 2,
-            ok = 1, ok_reason = EventReason.specific)
-        t.scenario_events.add(tag = 7030, event = EventType.invasion, trigger = EventTriggerType.only_via_event,
-            year = 0, month = Month.january, invader = EventInvader.pharaoh, amount = 60, point = 4)
+        t.invasion(0, EventInvader.pharaoh, 60, tag = 7029, by_favour = true, months = 9, point = 2, ok = 1,
+            ok_reason = EventReason.specific)
+        t.invasion(1, EventInvader.pharaoh, 60, tag = 7030, point = 4)
 
         t.chained_group("flood_leaves_wired")
-        t.chained.add(tag = 1001, event = EventType.demand_decrease, resource = Resource.barley, amount = 88,
-            months = 9, city = "Buhen", ok = 1002)
-        t.chained.add(tag = 1002, event = EventType.price_increase, resource = Resource.barley, amount = 26,
-            months = 9)
-        t.chained.add(tag = 1004, event = EventType.demand_decrease, resource = Resource.beer, amount = 82,
-            months = 9, city = "Buhen", ok = 1005)
-        t.chained.add(tag = 1005, event = EventType.price_increase, resource = Resource.beer, amount = 74,
-            months = 9)
-        t.chained.add(tag = 1031, event = EventType.demand_increase, resource = Resource.barley, amount = 9,
-            months = 2, city = "Buhen", ok = 1032)
-        t.chained.add(tag = 1032, event = EventType.price_decrease, resource = Resource.barley, amount = 20,
-            months = 2)
-        t.chained.add(tag = 1034, event = EventType.price_decrease, resource = Resource.beer, amount = 71,
-            months = 2)
+        t.chained.demand_falls(1001, Resource.barley, city = "Buhen", ok = 1002)
+        t.chained.price(1002, Resource.barley, 26)
+        t.chained.demand_falls(1004, Resource.beer, city = "Buhen", ok = 1005)
+        t.chained.price(1005, Resource.beer, 74)
+        t.chained.demand_rises(1031, Resource.barley, city = "Buhen", ok = 1032)
+        t.chained.price(1032, Resource.barley, -20)
+        t.chained.price(1034, Resource.beer, -71)
 
         t.chained_group("food_leaves_wired")
-        t.chained.add(tag = 1008, event = EventType.demand_increase, resource = Resource.barley, amount = 24,
-            months = 2, city = "Kharga Oasis")
-        t.chained.add(tag = 1011, event = EventType.reputation_decrease, amount = 18, months = 2)
-        t.chained.add(tag = 1013, event = EventType.demand_increase, resource = Resource.figs, amount = 9,
-            months = 2, city = "Waset")
-        t.chained.add(tag = 1014, event = EventType.reputation_decrease, amount = 5, months = 2)
-        t.chained.add(tag = 1009, event = EventType.request, resource = Resource.fish, amount = 11, months = 6,
-            subtype = EventSubtype.famine, city = "Henen-nesw", sender = EventSender.city, ok = 1008,
-            refused = 1011, late = 1010)
-        t.chained.add(tag = 1010, event = EventType.request, resource = Resource.figs, amount = 12, months = 6,
-            subtype = EventSubtype.famine, city = "Dunqul Oasis", sender = EventSender.city, ok = 1008,
-            refused = 1011, late = 1011)
+        t.chained.demand_rises(1008, Resource.barley, city = "Kharga Oasis")
+        t.chained.reputation(1011, -18)
+        t.chained.demand_rises(1013, Resource.figs, city = "Waset")
+        t.chained.reputation(1014, -5)
+        t.chained.request(1009, Resource.fish, 11, months = 6, subtype = EventSubtype.famine, city = "Henen-nesw",
+            sender = EventSender.city, ok = 1008, refused = 1011, late = 1010)
+        t.chained.request(1010, Resource.figs, 12, months = 6, subtype = EventSubtype.famine, city = "Dunqul Oasis",
+            sender = EventSender.city, ok = 1008, refused = 1011, late = 1011)
 
         t.chained_group("henna_leaves_wired")
-        t.chained.add(tag = 1018, event = EventType.message, amount = 8, months = 2,
-            subtype = EventSubtype.msg_battle_won, city = "Henen-nesw", ok = 1016)
-        t.chained.add(tag = 1016, event = EventType.city_status_change, amount = 5, months = 2,
-            subtype = EventSubtype.foreign_city_conquered, city = "Khmun", ok = 1021)
-        t.chained.add(tag = 1021, event = EventType.city_status_change, amount = 5, months = 2,
-            subtype = EventSubtype.new_trade_route, city = "Khmun")
-        t.chained.add(tag = 1017, event = EventType.request, resource = Resource.henna, amount = 25, months = 6,
-            subtype = EventSubtype.distant_battle, city = "Henen-nesw", sender = EventSender.pharaoh, ok = 1018)
+        t.chained.message(1018, EventSubtype.msg_battle_won, city = "Henen-nesw", ok = 1016)
+        t.chained.city_status(1016, EventSubtype.foreign_city_conquered, city = "Khmun", ok = 1021)
+        t.chained.city_status(1021, EventSubtype.new_trade_route, city = "Khmun")
+        t.chained.request(1017, Resource.henna, 25, months = 6, subtype = EventSubtype.distant_battle,
+            city = "Henen-nesw", sender = EventSender.pharaoh, ok = 1018)
 
         t.chained_group("fish_i22_leaves_wired")
-        t.chained.add(tag = 1023, event = EventType.city_status_change, amount = 9, months = 2,
-            subtype = EventSubtype.new_trade_route, city = "Men-nefer")
+        t.chained.city_status(1023, EventSubtype.new_trade_route, city = "Men-nefer")
 
-        t.calendar.add(tag = 2000, event = EventType.failed_flood, year = 7, month = Month.april, amount = 60,
-            ok = 1001, done = "event0_flood_done")
-        t.calendar.add(tag = 2003, event = EventType.failed_flood, year = 9, month = Month.april, amount = 83,
-            ok = 1004, done = "event3_flood_done")
-        t.calendar.add(tag = 2006, event = EventType.demand_increase, year = 7, month = Month.december,
-            resource = Resource.figs, amount = 9, city = "Waset", done = "event6_demand_done")
-        t.calendar.add(tag = 2022, event = EventType.request, year = 9, month = Month.january,
-            resource = Resource.fish, amount = 13, months = 9, subtype = EventSubtype.famine, city = "Dunqul Oasis",
-            sender = EventSender.city, ok = 1023, refused = 1011, late = 1014, done = "event22_fish_done")
-        t.calendar.add(tag = 2007, event = EventType.request, year = 9, month = Month.december,
-            resource = Resource.figs, amount = 28, months = 9, subtype = EventSubtype.famine, city = "Kerma",
-            sender = EventSender.city, ok = 1008, refused = 1011, late = 1009, done = "event7_figs_done")
-        t.calendar.add(tag = 2012, event = EventType.request, year = 10, month = Month.march,
-            resource = Resource.weapons, amount = 21, months = 9, city = "Dunqul Oasis",
-            sender = EventSender.pharaoh, ok = 1013, refused = 1011, late = 1014, done = "event12_weapons_done")
-        t.calendar.add(tag = 2015, event = EventType.request, year = 11, month = Month.march,
-            resource = Resource.henna, amount = 56, months = 12, subtype = EventSubtype.distant_battle,
-            city = "Kerma", sender = EventSender.pharaoh, ok = 1018, late = 1017, defeat = 1017,
-            done = "event15_henna_done")
-        t.calendar.add(tag = 2035, event = EventType.perfect_flood, year = 13, month = Month.april, amount = 9,
-            ok = 1031, done = "event35_flood_done")
-        t.calendar.add(tag = 2033, event = EventType.demand_increase, year = 13, month = Month.september,
-            resource = Resource.beer, amount = 6, city = "Buhen", ok = 1034, done = "event33_demand_done")
+        t.calendar.event(2000, EventType.failed_flood, year = 7, month = Month.april, ok = 1001,
+            done = "event0_flood_done")
+        t.calendar.event(2003, EventType.failed_flood, year = 9, month = Month.april, ok = 1004,
+            done = "event3_flood_done")
+        t.calendar.demand_rises(2006, Resource.figs, year = 7, month = Month.december, city = "Waset",
+            done = "event6_demand_done")
+        t.calendar.request(2022, Resource.fish, 13, year = 9, month = Month.january, months = 9,
+            subtype = EventSubtype.famine, city = "Dunqul Oasis", sender = EventSender.city, ok = 1023,
+            refused = 1011, late = 1014, done = "event22_fish_done")
+        t.calendar.request(2007, Resource.figs, 28, year = 9, month = Month.december, months = 9,
+            subtype = EventSubtype.famine, city = "Kerma", sender = EventSender.city, ok = 1008, refused = 1011,
+            late = 1009, done = "event7_figs_done")
+        t.calendar.request(2012, Resource.weapons, 21, year = 10, month = Month.march, months = 9,
+            city = "Dunqul Oasis", sender = EventSender.pharaoh, ok = 1013, refused = 1011, late = 1014,
+            done = "event12_weapons_done")
+        t.calendar.request(2015, Resource.henna, 56, year = 11, month = Month.march, months = 12,
+            subtype = EventSubtype.distant_battle, city = "Kerma", sender = EventSender.pharaoh, ok = 1018,
+            late = 1017, defeat = 1017, done = "event15_henna_done")
+        t.calendar.event(2035, EventType.perfect_flood, year = 13, month = Month.april, ok = 1031,
+            done = "event35_flood_done")
+        t.calendar.demand_rises(2033, Resource.beer, year = 13, month = Month.september, city = "Buhen", ok = 1034,
+            done = "event33_demand_done")
 
-        t.raids.add(key = "i24", id = 24, year = 2, month = Month.may, invader = EventInvader.egypt, size = 17,
-            months = 6, point = 1, target = EventAttack.best_buildings)
-        t.raids.add(key = "i25", id = 25, year = 5, month = Month.february, invader = EventInvader.egypt, size = 33,
-            months = 6, point = 1, target = EventAttack.best_buildings)
-        t.raids.add(key = "i26", id = 26, year = 7, month = Month.october, invader = EventInvader.egypt, size = 55,
-            months = 6, point = 3)
-        t.raids.add(key = "i27", id = 27, year = 10, month = Month.january, invader = EventInvader.egypt, size = 70,
-            months = 6, point_range = int2(1, 3), next = "i28", next_delay = 0)
-        t.raids.add(key = "i28", id = 28, invader = EventInvader.egypt, size = 0, point = 9,
-            target = EventAttack.food, warships = 5)
-        t.raids.add(key = "i19", id = 19, invader = EventInvader.egypt, size = 60, months = 6, point = 1,
-            target = EventAttack.best_buildings, next = "i20", next_delay = 0, ok_reason = EventReason.no_cause)
-        t.raids.add(key = "i20", id = 20, invader = EventInvader.egypt, size = 60, point = 8,
+        t.raid(24, EventInvader.egypt, 17, year = 2, month = Month.may, months = 6, point = 1,
             target = EventAttack.best_buildings)
+        t.raid(25, EventInvader.egypt, 33, year = 5, month = Month.february, months = 6, point = 1,
+            target = EventAttack.best_buildings)
+        t.raid(26, EventInvader.egypt, 55, year = 7, month = Month.october, months = 6, point = 3)
+        t.raid(27, EventInvader.egypt, 70, year = 10, month = Month.january, months = 6, point_range = int2(1, 3),
+            next = "i28", next_delay = 0)
+        t.raid(28, EventInvader.egypt, 0, point = 9, target = EventAttack.food, warships = 5)
+        t.raid(19, EventInvader.egypt, 60, months = 6, point = 1, target = EventAttack.best_buildings, next = "i20",
+            next_delay = 0, ok_reason = EventReason.no_cause)
+        t.raid(20, EventInvader.egypt, 60, point = 8, target = EventAttack.best_buildings)
     }
 
     function on_request_cleared(tag : int; outcome : RequestOutcome) {

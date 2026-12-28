@@ -222,73 +222,65 @@ struct MenatKhufu : MissionBase {
         t.empire_access = EmpireAccess.open
         t.enemy = EnemyType.nubian
 
-        t.scenario_events.add(tag = 7038, event = EventType.invasion, trigger = EventTriggerType.by_favour,
-            year = 0, month = Month.january, invader = EventInvader.pharaoh, amount = 40, months = 9, point = 1,
-            ok = 1, ok_reason = EventReason.specific)
-        t.scenario_events.add(tag = 7039, event = EventType.invasion, trigger = EventTriggerType.only_via_event,
-            year = 0, month = Month.january, invader = EventInvader.pharaoh, amount = 40, point = 1)
+        t.invasion(0, EventInvader.pharaoh, 40, tag = 7038, by_favour = true, months = 9, point = 1, ok = 1,
+            ok_reason = EventReason.specific)
+        t.invasion(1, EventInvader.pharaoh, 40, tag = 7039, point = 1)
 
         t.chained_group("shared_kr_leaves_wired")
-        t.chained.add(tag = 1002, event = EventType.reputation_increase, amount = 5, months = 2)
-        t.chained.add(tag = 1003, event = EventType.reputation_decrease, amount = 13, months = 2)
-        t.chained.add(tag = 1005, event = EventType.reputation_increase, amount = 5, months = 2)
+        t.chained.reputation(1002, 5)
+        t.chained.reputation(1003, -13)
+        t.chained.reputation(1005, 5)
 
         t.chained_group("figs_i7_leaves_wired")
-        t.chained.add(tag = 1009, event = EventType.reputation_increase, amount = 5, months = 2)
-        t.chained.add(tag = 1010, event = EventType.reputation_decrease, amount = 18, months = 2)
-        t.chained.add(tag = 1012, event = EventType.reputation_increase, amount = 9, months = 2)
+        t.chained.reputation(1009, 5)
+        t.chained.reputation(1010, -18)
+        t.chained.reputation(1012, 9)
 
         t.chained_group("pome_i13_leaves_wired")
-        t.chained.add(tag = 1015, event = EventType.reputation_increase, amount = 5, months = 2)
-        t.chained.add(tag = 1016, event = EventType.reputation_decrease, amount = 13, months = 2)
-        t.chained.add(tag = 1018, event = EventType.reputation_increase, amount = 2, months = 2)
+        t.chained.reputation(1015, 5)
+        t.chained.reputation(1016, -13)
+        t.chained.reputation(1018, 2)
 
         t.chained_group("pome_i20_leaves_wired")
-        t.chained.add(tag = 1022, event = EventType.reputation_increase, amount = 5, months = 2)
-        t.chained.add(tag = 1023, event = EventType.reputation_decrease, amount = 12, months = 2)
-        t.chained.add(tag = 1025, event = EventType.reputation_increase, amount = 5, months = 2)
+        t.chained.reputation(1022, 5)
+        t.chained.reputation(1023, -12)
+        t.chained.reputation(1025, 5)
 
         t.chained_group("pome_i26_leaves_wired")
-        t.chained.add(tag = 1028, event = EventType.reputation_increase, amount = 5, months = 2)
-        t.chained.add(tag = 1029, event = EventType.reputation_decrease, amount = 11, months = 2)
-        t.chained.add(tag = 1031, event = EventType.reputation_increase, amount = 6, months = 2)
+        t.chained.reputation(1028, 5)
+        t.chained.reputation(1029, -11)
+        t.chained.reputation(1031, 6)
 
         t.chained_group("pome_i32_leaves_wired")
-        t.chained.add(tag = 1034, event = EventType.reputation_increase, amount = 7, months = 2)
-        t.chained.add(tag = 1035, event = EventType.reputation_decrease, amount = 22, months = 2)
-        t.chained.add(tag = 1037, event = EventType.reputation_increase, amount = 5, months = 2)
+        t.chained.reputation(1034, 7)
+        t.chained.reputation(1035, -22)
+        t.chained.reputation(1037, 5)
 
-        t.calendar.add(tag = 2000, event = EventType.request, year = 1, month = Month.march,
-            resource = Resource.pomegranates, amount = 11, months = 7, subtype = EventSubtype.famine,
-            city = "Jericho", sender = EventSender.city, ok = 1002, refused = 1003, late = 1005,
-            done = "event0_pome_done")
-        t.calendar.add(tag = 2040, event = EventType.request, year = 2, month = Month.october,
-            resource = Resource.figs, amount = 20, months = 7, subtype = EventSubtype.famine, city = "Kebet",
-            sender = EventSender.city, ok = 1002, refused = 1003, late = 1005, done = "event40_figs_done")
-        t.calendar.add(tag = 2041, event = EventType.request, year = 4, month = Month.january,
-            resource = Resource.pomegranates, amount = 20, months = 9, subtype = EventSubtype.famine,
-            city = "Dunqul Oasis", sender = EventSender.city, ok = 1002, refused = 1003, late = 1005,
-            done = "event41_pome_done")
-        t.calendar.add(tag = 2007, event = EventType.request, year = 6, month = Month.july,
-            resource = Resource.figs, amount = 24, months = 24, subtype = EventSubtype.famine, city = "Jericho",
-            sender = EventSender.city, ok = 1009, refused = 1010, late = 1012, done = "event7_figs_done")
-        t.calendar.add(tag = 2013, event = EventType.request, year = 11, month = Month.december,
-            resource = Resource.pomegranates, amount = 7, months = 12, subtype = EventSubtype.famine,
-            city = "Kerma", sender = EventSender.city, ok = 1015, refused = 1016, late = 1018,
-            done = "event13_pome_done")
-        t.calendar.add(tag = 2019, event = EventType.demand_increase, year = 12, month = Month.january,
-            resource = Resource.linen, amount = 7, city = "Dakhla Oasis", done = "event19_linen_demand_done")
-        t.calendar.add(tag = 2020, event = EventType.request, year = 14, month = Month.march,
-            resource = Resource.pomegranates, amount = 19, months = 18, subtype = EventSubtype.famine,
-            city = "Henen-nesw", sender = EventSender.city, ok = 1022, refused = 1023, late = 1025,
-            done = "event20_pome_done")
-        t.calendar.add(tag = 2026, event = EventType.request, year = 18, month = Month.july,
-            resource = Resource.pomegranates, amount = 11, months = 12, subtype = EventSubtype.famine,
-            city = "Jericho", sender = EventSender.city, ok = 1028, refused = 1029, late = 1031,
-            done = "event26_pome_done")
-        t.calendar.add(tag = 2032, event = EventType.request, year = 21, month = Month.october,
-            resource = Resource.pomegranates, amount = 24, months = 24, subtype = EventSubtype.famine,
-            city = "Jericho", sender = EventSender.pharaoh, ok = 1034, refused = 1035, late = 1037,
-            done = "event32_pome_done")
+        t.calendar.request(2000, Resource.pomegranates, 11, year = 1, month = Month.march, months = 7,
+            subtype = EventSubtype.famine, city = "Jericho", sender = EventSender.city, ok = 1002, refused = 1003,
+            late = 1005, done = "event0_pome_done")
+        t.calendar.request(2040, Resource.figs, 20, year = 2, month = Month.october, months = 7,
+            subtype = EventSubtype.famine, city = "Kebet", sender = EventSender.city, ok = 1002, refused = 1003,
+            late = 1005, done = "event40_figs_done")
+        t.calendar.request(2041, Resource.pomegranates, 20, year = 4, month = Month.january, months = 9,
+            subtype = EventSubtype.famine, city = "Dunqul Oasis", sender = EventSender.city, ok = 1002,
+            refused = 1003, late = 1005, done = "event41_pome_done")
+        t.calendar.request(2007, Resource.figs, 24, year = 6, month = Month.july, months = 24,
+            subtype = EventSubtype.famine, city = "Jericho", sender = EventSender.city, ok = 1009, refused = 1010,
+            late = 1012, done = "event7_figs_done")
+        t.calendar.request(2013, Resource.pomegranates, 7, year = 11, month = Month.december, months = 12,
+            subtype = EventSubtype.famine, city = "Kerma", sender = EventSender.city, ok = 1015, refused = 1016,
+            late = 1018, done = "event13_pome_done")
+        t.calendar.demand_rises(2019, Resource.linen, year = 12, month = Month.january, city = "Dakhla Oasis",
+            done = "event19_linen_demand_done")
+        t.calendar.request(2020, Resource.pomegranates, 19, year = 14, month = Month.march, months = 18,
+            subtype = EventSubtype.famine, city = "Henen-nesw", sender = EventSender.city, ok = 1022,
+            refused = 1023, late = 1025, done = "event20_pome_done")
+        t.calendar.request(2026, Resource.pomegranates, 11, year = 18, month = Month.july, months = 12,
+            subtype = EventSubtype.famine, city = "Jericho", sender = EventSender.city, ok = 1028, refused = 1029,
+            late = 1031, done = "event26_pome_done")
+        t.calendar.request(2032, Resource.pomegranates, 24, year = 21, month = Month.october, months = 24,
+            subtype = EventSubtype.famine, city = "Jericho", sender = EventSender.pharaoh, ok = 1034,
+            refused = 1035, late = 1037, done = "event32_pome_done")
     }
 }

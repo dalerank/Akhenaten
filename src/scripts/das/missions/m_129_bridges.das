@@ -64,7 +64,7 @@ struct Bridges : MissionBase {
 
         t.empty_event_list = true
 
-        t.raids.add(key = "i0", id = 1, year = 25, month = Month.january, invader = EventInvader.pharaoh, size = 16,
-            months = 1, point = 9, target = EventAttack.best_buildings, warships = 9)
+        t.raid(1, EventInvader.pharaoh, 16, key = "i0", year = 25, month = Month.january, months = 1, point = 9,
+            target = EventAttack.best_buildings, warships = 9)
     }
 }

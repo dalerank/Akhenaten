@@ -160,63 +160,47 @@ struct Bubastis : MissionBase {
         t.empire_access = EmpireAccess.open
         t.enemy = EnemyType.hyksos
 
-        t.scenario_events.add(tag = 7017, event = EventType.invasion, trigger = EventTriggerType.by_favour,
-            year = 0, month = Month.january, invader = EventInvader.egypt, amount = 50, months = 5, point = 1,
+        t.invasion(0, EventInvader.egypt, 50, tag = 7017, by_favour = true, months = 5, point = 1,
             target = EventAttack.food, ok = 1, ok_reason = EventReason.specific)
-        t.scenario_events.add(tag = 7018, event = EventType.invasion, trigger = EventTriggerType.only_via_event,
-            year = 0, month = Month.january, invader = EventInvader.egypt, amount = 50, point = 2, ok = 2,
-            ok_reason = EventReason.specific)
-        t.scenario_events.add(tag = 7019, event = EventType.invasion, trigger = EventTriggerType.only_via_event,
-            year = 0, month = Month.january, invader = EventInvader.egypt, amount = 20, point = 3)
+        t.invasion(1, EventInvader.egypt, 50, tag = 7018, point = 2, ok = 2, ok_reason = EventReason.specific)
+        t.invasion(2, EventInvader.egypt, 20, tag = 7019, point = 3)
 
         t.chained_group("misc_leaves_wired")
-        t.chained.add(tag = 1007, event = EventType.demand_increase, resource = Resource.beer, amount = 18,
-            months = 2, city = "Kerma")
-        t.chained.add(tag = 1008, event = EventType.demand_decrease, resource = Resource.beer, amount = 8,
-            months = 2, city = "Kerma")
-        t.chained.add(tag = 1010, event = EventType.demand_increase, resource = Resource.luxury_goods, amount = 7,
-            months = 2, city = "Kebet")
-        t.chained.add(tag = 1011, event = EventType.demand_decrease, resource = Resource.timber, amount = 8,
-            months = 2, city = "Kerma")
-        t.chained.add(tag = 1014, event = EventType.demand_increase, resource = Resource.granite, amount = 5,
-            months = 2, city = "Heh")
-        t.chained.add(tag = 1015, event = EventType.demand_decrease, resource = Resource.granite, amount = 7,
-            months = 2, city = "Kerma")
-        t.chained.add(tag = 1016, event = EventType.reputation_decrease, amount = 3, months = 2)
-        t.chained.add(tag = 1001, event = EventType.city_status_change, amount = 12, months = 2,
-            subtype = EventSubtype.new_trade_route, city = "Kerma")
-        t.chained.add(tag = 1005, event = EventType.message, amount = 17, months = 2,
-            subtype = EventSubtype.msg_distant_battle_lost, city = "Iken")
-        t.chained.add(tag = 1002, event = EventType.request, resource = Resource.troops, amount = 48, months = 12,
-            subtype = EventSubtype.city_asks_for_troops, city = "Itjtawy", sender = EventSender.city, ok = 1001,
-            refused = 1005, refused_reason = EventReason.direct_result, late = 1003, defeat = 1003)
-        t.chained.add(tag = 1003, event = EventType.request, resource = Resource.troops, amount = 16, months = 12,
-            subtype = EventSubtype.city_asks_for_troops, city = "Heh", sender = EventSender.city, ok = 1001,
-            refused = 1002, late = 1004, defeat = 1004)
-        t.chained.add(tag = 1004, event = EventType.request, resource = Resource.troops, amount = 8, months = 12,
-            subtype = EventSubtype.city_asks_for_troops, city = "Itjtawy", sender = EventSender.city, ok = 1001,
-            refused = 1002, late = 1003, defeat = 1003)
+        t.chained.demand_rises(1007, Resource.beer, city = "Kerma")
+        t.chained.demand_falls(1008, Resource.beer, city = "Kerma")
+        t.chained.demand_rises(1010, Resource.luxury_goods, city = "Kebet")
+        t.chained.demand_falls(1011, Resource.timber, city = "Kerma")
+        t.chained.demand_rises(1014, Resource.granite, city = "Heh")
+        t.chained.demand_falls(1015, Resource.granite, city = "Kerma")
+        t.chained.reputation(1016, -3)
+        t.chained.city_status(1001, EventSubtype.new_trade_route, city = "Kerma")
+        t.chained.message(1005, EventSubtype.msg_distant_battle_lost, city = "Iken")
+        t.chained.request(1002, Resource.troops, 48, months = 12, subtype = EventSubtype.city_asks_for_troops,
+            city = "Itjtawy", sender = EventSender.city, ok = 1001, refused = 1005,
+            refused_reason = EventReason.direct_result, late = 1003, defeat = 1003)
+        t.chained.request(1003, Resource.troops, 16, months = 12, subtype = EventSubtype.city_asks_for_troops,
+            city = "Heh", sender = EventSender.city, ok = 1001, refused = 1002, late = 1004, defeat = 1004)
+        t.chained.request(1004, Resource.troops, 8, months = 12, subtype = EventSubtype.city_asks_for_troops,
+            city = "Itjtawy", sender = EventSender.city, ok = 1001, refused = 1002, late = 1003, defeat = 1003)
 
-        t.gates.add(name = "timber_recurring", resource = Resource.timber)
-        t.gates.add(name = "fish_recurring", resource = Resource.fish)
+        t.gate("timber_recurring", Resource.timber)
+        t.gate("fish_recurring", Resource.fish)
 
-        t.calendar.add(tag = 2000, event = EventType.request, year = 5, month = Month.january,
-            resource = Resource.troops, amount = 32, months = 12, subtype = EventSubtype.city_asks_for_troops,
-            city = "Itjtawy", sender = EventSender.city, ok = 1001, refused = 1002, late = 1003, defeat = 1003,
-            queued = true, done = "event0_troops_done")
-        t.calendar.add(year = 8, month = Month.september, done = "event6_timber_armed")
-        t.calendar.add(tag = 3600, event = EventType.request, year = 8, month = Month.september, every_year = true,
-            resource = Resource.timber, amount = 24, months = 12, city = "Itjtawy", sender = EventSender.city,
-            ok = 1007, refused = 1008, late = 1008, queued = true, gate = "timber_recurring")
-        t.calendar.add(tag = 2009, event = EventType.request, year = 10, month = Month.august,
-            resource = Resource.weapons, amount = 8, months = 18, city = "Kebet", sender = EventSender.city,
-            ok = 1010, refused = 1010, late = 1011, queued = true, done = "event9_weapons_done")
-        t.calendar.add(year = 6, month = Month.march, done = "event13_fish_armed")
-        t.calendar.add(tag = 4300, event = EventType.request, year = 6, month = Month.march, every_year = true,
-            resource = Resource.fish, amount = 12, months = 12, city = "Kerma", sender = EventSender.city,
-            ok = 1014, refused = 1015, late = 1016, queued = true, gate = "fish_recurring")
-        t.calendar.add(tag = 2020, event = EventType.city_status_change, amount = 1,
-            subtype = EventSubtype.new_trade_route, city = "Gaza", queued = true)
+        t.calendar.request(2000, Resource.troops, 32, year = 5, month = Month.january, months = 12,
+            subtype = EventSubtype.city_asks_for_troops, city = "Itjtawy", sender = EventSender.city, ok = 1001,
+            refused = 1002, late = 1003, defeat = 1003, queued = true, done = "event0_troops_done")
+        t.calendar.flag("event6_timber_armed", year = 8, month = Month.september)
+        t.calendar.request(3600, Resource.timber, 24, year = 8, month = Month.september, every_year = true,
+            months = 12, city = "Itjtawy", sender = EventSender.city, ok = 1007, refused = 1008, late = 1008,
+            queued = true, gate = "timber_recurring")
+        t.calendar.request(2009, Resource.weapons, 8, year = 10, month = Month.august, months = 18, city = "Kebet",
+            sender = EventSender.city, ok = 1010, refused = 1010, late = 1011, queued = true,
+            done = "event9_weapons_done")
+        t.calendar.flag("event13_fish_armed", year = 6, month = Month.march)
+        t.calendar.request(4300, Resource.fish, 12, year = 6, month = Month.march, every_year = true, months = 12,
+            city = "Kerma", sender = EventSender.city, ok = 1014, refused = 1015, late = 1016, queued = true,
+            gate = "fish_recurring")
+        t.calendar.city_status(2020, EventSubtype.new_trade_route, city = "Gaza", queued = true)
     }
 
     function on_month(year, month : int) {

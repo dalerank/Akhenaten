@@ -247,7 +247,7 @@ void das_config_call::add_fields(std::vector<arg_t>& args, const config_reflect:
 }
 
 void das_config_call::bind_list(das::Module& module, das::TypeAnnotation* type, const container_info& list,
-  const das::TypeDeclPtr& row) {
+  const das::TypeDeclPtr& row, bool own_functions) {
     const auto modify = das::SideEffects::modifyArgument;
     const auto read = das::SideEffects::accessExternal;
     const auto void_type = [] { return new das::TypeDecl(das::Type::tVoid, das::LineInfo()); };
@@ -282,8 +282,10 @@ void das_config_call::bind_list(das::Module& module, das::TypeAnnotation* type, 
         } else if (list.shape == shape_array) {
             args.push_back({"index", int_type()});
         }
-        call.add_fields(args, *list.item.nested, 0);
-        call.bind(module, list.shape == shape_array ? "put" : "add", row_ref(false), args, modify);
+        if (!own_functions) {
+            call.add_fields(args, *list.item.nested, 0);
+            call.bind(module, list.shape == shape_array ? "put" : "add", row_ref(false), args, modify);
+        }
         if (list.shape != shape_map) {
             call.run = &run_row;
             for (const bool constant : {false, true}) {
@@ -309,6 +311,42 @@ void das_config_call::bind_list(das::Module& module, das::TypeAnnotation* type, 
             call.bind(module, "push", void_type(), {{"list", handle(type, false)}, {"value", value}}, modify);
         }
     }
+}
+
+void das_config_call::bind_row_function(das::Module& module, const das_row_list& list,
+  const das_row_function& function) {
+    das_config_call call;
+    call.run = &run_row_function;
+    call.list = list.rows;
+    call.row_list = list;
+    call.row_function = function;
+
+    std::vector<arg_t> args{{"rows", handle(list.owner, false)}};
+    if (list.place) {
+        das::TypeDeclPtr index = new das::TypeDecl(das::Type::tInt, das::LineInfo());
+        index->constant = true;
+        args.push_back({"index", index});
+    }
+    const std::vector<field_info>& row_fields = list.rows->item.nested->fields;
+    const auto add = [&](pcstr name, bool required) {
+        const auto field = std::find_if(row_fields.begin(), row_fields.end(),
+          [&](const field_info& f) { return !strcmp(f.name, name); });
+        if (field == row_fields.end()) {
+            return;
+        }
+        const das::TypeDeclPtr type = value_type(*field);
+        const auto* value = (const uint8_t*)list.rows->defaults + field->offset;
+        call.fields.push_back(*field);
+        args.push_back({das_field_name::to_das(name), type, required ? nullptr : value_init(*field, value, type)});
+    };
+    for (const pcstr name : function.required) {
+        add(name, true);
+    }
+    for (const pcstr name : function.optional) {
+        add(name, false);
+    }
+    call.bind(module, function.name, new das::TypeDecl(das::Type::tVoid, das::LineInfo()), args,
+      das::SideEffects::modifyArgument);
 }
 
 void das_config_call::bind_params(das::Module& module, const das::string& name, const das::TypeDeclPtr& base,
@@ -346,6 +384,27 @@ vec4f das_config_call::run_add(const das_config_call& call, vec4f* args) {
     void* container = das::cast<void*>::to(args[0]);
     void* row = call.list->add(container, "");
     return call.store_row(row ? row : call.full_row(container), args + 1);
+}
+
+vec4f das_config_call::run_row_function(const das_config_call& call, vec4f* args) {
+    void* owner = das::cast<void*>::to(args[0]);
+    void* rows = (uint8_t*)owner + call.row_list.offset;
+    const vec4f* values = args + 1;
+    void* row = nullptr;
+    if (call.row_list.place) {
+        row = call.row_list.place(owner, das::cast<int32_t>::to(*values++));
+        if (!row) {
+            return v_zero();
+        }
+    } else {
+        row = call.list->add(rows, "");
+        row = row ? row : call.full_row(rows);
+    }
+    call.store_row(row, values);
+    if (call.row_function.finish) {
+        call.row_function.finish(call.row_function, row);
+    }
+    return v_zero();
 }
 
 vec4f das_config_call::run_add_key(const das_config_call& call, vec4f* args) {

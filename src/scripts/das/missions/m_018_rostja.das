@@ -149,125 +149,102 @@ struct Rostja : MissionBase {
         t.empire_access = EmpireAccess.open
         t.enemy = EnemyType.libian
 
-        t.scenario_events.add(tag = 7018, event = EventType.invasion, trigger = EventTriggerType.by_favour,
-            year = 0, month = Month.january, invader = EventInvader.pharaoh, amount = 50, months = 9, point = 1,
-            ok = 1, ok_reason = EventReason.specific)
-        t.scenario_events.add(tag = 7040, event = EventType.invasion, trigger = EventTriggerType.only_via_event,
-            year = 0, month = Month.january, invader = EventInvader.pharaoh, amount = 20, point = 3, ok = 2,
+        t.invasion(0, EventInvader.pharaoh, 50, tag = 7018, by_favour = true, months = 9, point = 1, ok = 1,
             ok_reason = EventReason.specific)
-        t.scenario_events.add(tag = 7041, event = EventType.invasion, trigger = EventTriggerType.only_via_event,
-            year = 0, month = Month.january, invader = EventInvader.pharaoh, amount = 50, point = 8)
+        t.invasion(1, EventInvader.pharaoh, 20, tag = 7040, point = 3, ok = 2, ok_reason = EventReason.specific)
+        t.invasion(2, EventInvader.pharaoh, 50, tag = 7041, point = 8)
 
-        t.chained.add(tag = 4200, event = EventType.reputation_decrease, amount = 2)
-        t.chained.add(tag = 4100, event = EventType.request, resource = Resource.troops, amount = 47, months = 8,
-            subtype = EventSubtype.city_asks_for_troops, city = "Men-nefer", sender = EventSender.city, ok = 1032,
-            late = 1033, defeat = 1035)
+        t.chained.reputation(4200, -2)
+        t.chained.request(4100, Resource.troops, 47, months = 8, subtype = EventSubtype.city_asks_for_troops,
+            city = "Men-nefer", sender = EventSender.city, ok = 1032, late = 1033, defeat = 1035)
 
         t.chained_group("shared_kr_leaves_wired")
-        t.chained.add(tag = 1001, event = EventType.reputation_increase, amount = 4, months = 2)
-        t.chained.add(tag = 1002, event = EventType.reputation_decrease, amount = 1, months = 2)
-        t.chained.add(tag = 1003, event = EventType.reputation_increase, amount = 1, months = 24)
+        t.chained.reputation(1001, 4)
+        t.chained.reputation(1002, -1)
+        t.chained.reputation(1003, 1)
 
         t.chained_group("gems_ladder_leaves_wired")
-        t.chained.add(tag = 1020, event = EventType.city_status_change, amount = 6, months = 2,
-            subtype = EventSubtype.new_trade_route, city = "Men-nefer", ok = 1021)
-        t.chained.add(tag = 1021, event = EventType.request, resource = Resource.gems, amount = 14, months = 9,
-            sender = EventSender.city)
-        t.chained.add(tag = 1022, event = EventType.gift_from_pharaoh, resource = Resource.copper, amount = 23,
-            months = 2, refused = 1021, late = 1021)
-        t.chained.add(tag = 1023, event = EventType.reputation_decrease, amount = 5, months = 2, ok = 1024)
-        t.chained.add(tag = 1024, event = EventType.request, resource = Resource.luxury_goods, amount = 11,
-            months = 6, sender = EventSender.city, ok = 1020, refused = 1023)
-        t.chained.add(tag = 1025, event = EventType.reputation_increase, amount = 1, months = 2, ok = 1024)
+        t.chained.city_status(1020, EventSubtype.new_trade_route, city = "Men-nefer", ok = 1021)
+        t.chained.request(1021, Resource.gems, 14, months = 9, sender = EventSender.city)
+        t.chained.gift(1022, Resource.copper, 23, refused = 1021, late = 1021)
+        t.chained.reputation(1023, -5, ok = 1024)
+        t.chained.request(1024, Resource.luxury_goods, 11, months = 6, sender = EventSender.city, ok = 1020,
+            refused = 1023)
+        t.chained.reputation(1025, 1, ok = 1024)
 
         t.chained_group("pharaoh_gift_leaves_wired")
-        t.chained.add(tag = 1013, event = EventType.gift_from_pharaoh, resource = Resource.limestone, amount = 14,
-            months = 2)
-        t.chained.add(tag = 1017, event = EventType.gift_from_pharaoh, resource = Resource.timber, amount = 14,
-            months = 2)
-        t.chained.add(tag = 1039, event = EventType.gift_from_pharaoh, resource = Resource.pottery, amount = 7,
-            months = 2)
-        t.chained.add(tag = 1028, event = EventType.message, amount = 7, months = 2,
-            subtype = EventSubtype.msg_acknowledgement, city = "Nekhen")
-        t.chained.add(tag = 1029, event = EventType.reputation_decrease, amount = 1, months = 2)
+        t.chained.gift(1013, Resource.limestone, 14)
+        t.chained.gift(1017, Resource.timber, 14)
+        t.chained.gift(1039, Resource.pottery, 7)
+        t.chained.message(1028, EventSubtype.msg_acknowledgement, city = "Nekhen")
+        t.chained.reputation(1029, -1)
 
         t.chained_group("troops_chain_leaves_wired")
-        t.chained.add(tag = 1031, event = EventType.reputation_increase, amount = 3, months = 2, ok = 1032)
-        t.chained.add(tag = 1032, event = EventType.city_status_change, amount = 7, months = 2,
-            subtype = EventSubtype.new_trade_route, city = "Iunet")
-        t.chained.add(tag = 1033, event = EventType.sea_trade_problem, amount = 5, months = 2, ok = 1034)
-        t.chained.add(tag = 1035, event = EventType.invasion, amount = 0, months = 2)
-        t.chained.add(tag = 1034, event = EventType.request, resource = Resource.troops, amount = 47, months = 8,
-            subtype = EventSubtype.city_asks_for_troops, city = "Men-nefer", sender = EventSender.city, ok = 1032,
-            late = 1033, defeat = 1035)
+        t.chained.reputation(1031, 3, ok = 1032)
+        t.chained.city_status(1032, EventSubtype.new_trade_route, city = "Iunet")
+        t.chained.event(1033, EventType.sea_trade_problem, ok = 1034)
+        t.chained.invasion(1035, 0, months = 2)
+        t.chained.request(1034, Resource.troops, 47, months = 8, subtype = EventSubtype.city_asks_for_troops,
+            city = "Men-nefer", sender = EventSender.city, ok = 1032, late = 1033, defeat = 1035)
 
-        t.gates.add(name = "gems_recurring", resource = Resource.gems)
-        t.gates.add(name = "gamemeat_pharaoh_recurring", resource = Resource.gamemeat)
-        t.gates.add(name = "gamemeat_city_recurring", resource = Resource.gamemeat)
-        t.gates.add(name = "timber_recurring", resource = Resource.timber)
+        t.gate("gems_recurring", Resource.gems)
+        t.gate("gamemeat_pharaoh_recurring", Resource.gamemeat)
+        t.gate("gamemeat_city_recurring", Resource.gamemeat)
+        t.gate("timber_recurring", Resource.timber)
 
-        t.calendar.add(tag = 3000, event = EventType.request, year = 3, month = Month.october, every_year = true,
-            or_later = true, resource = Resource.gems, amount = 5, months = 9, sender = EventSender.pharaoh,
-            ok = 1001, refused = 1002, late = 1003, gate = "gems_recurring", done = "event0_gems_last_year")
-        t.calendar.add(tag = 2004, event = EventType.sea_trade_problem, year = 11, month = Month.april,
-            or_later = true, amount = 32, done = "event4_sea_done")
-        t.calendar.add(tag = 2005, event = EventType.wage_decrease, year = 11, month = Month.january,
-            or_later = true, amount = 2, done = "event5_wage_done")
-        t.calendar.add(tag = 2006, event = EventType.price_decrease, year = 15, month = Month.january,
-            or_later = true, resource = Resource.stone, amount = 15, city = "Iunet", done = "event6_price_done")
-        t.calendar.add(tag = 2007, event = EventType.price_increase, year = 17, month = Month.january,
-            or_later = true, resource = Resource.limestone, amount = 7, city = "On", done = "event7_price_done")
-        t.calendar.add(tag = 2008, event = EventType.demand_decrease, year = 19, month = Month.january,
-            or_later = true, resource = Resource.timber, amount = 7, city = "Kyrene", done = "event8_demand_done")
-        t.calendar.add(tag = 2009, event = EventType.price_increase, year = 20, month = Month.january,
-            or_later = true, resource = Resource.timber, amount = 5, done = "event9_price_done")
-        t.calendar.add(tag = 2010, event = EventType.demand_decrease, year = 23, month = Month.january,
-            or_later = true, resource = Resource.limestone, amount = 5, done = "event10_demand_done")
-        t.calendar.add(tag = 2011, event = EventType.price_increase, year = 24, month = Month.january,
-            or_later = true, resource = Resource.limestone, amount = 6, city = "Iunet", done = "event11_price_done")
-        t.calendar.add(tag = 2012, event = EventType.request, year = 16, month = Month.november, or_later = true,
-            resource = Resource.gamemeat, amount = 12, months = 18, subtype = EventSubtype.festival,
-            sender = EventSender.pharaoh, ok = 1013, refused = 1002, late = 1003, done = "event12_gamemeat_done")
-        t.calendar.add(tag = 2014, event = EventType.request, year = 22, month = Month.october, or_later = true,
-            resource = Resource.gems, amount = 16, months = 2, sender = EventSender.pharaoh, ok = 1013,
-            refused = 1002, late = 1003, done = "event14_gems_done")
-        t.calendar.add(tag = 2015, event = EventType.gift_from_pharaoh, year = 35, month = Month.december,
-            or_later = true, resource = Resource.limestone, amount = 19, done = "event15_gift_done")
-        t.calendar.add(tag = 4600, event = EventType.request, year = 44, month = Month.may, every_year = true,
-            or_later = true, resource = Resource.gamemeat, amount = 15, months = 9, subtype = EventSubtype.festival,
-            sender = EventSender.pharaoh, ok = 1017, refused = 1002, late = 1003,
-            gate = "gamemeat_pharaoh_recurring", done = "event16_gamemeat_last_year")
-        t.calendar.add(tag = 2019, event = EventType.request, year = 2, month = Month.june, or_later = true,
-            resource = Resource.gems, amount = 10, months = 6, sender = EventSender.city, ok = 1020, refused = 1023,
-            done = "event19_gems_done")
-        t.calendar.add(tag = 2027, event = EventType.request, year = 7, month = Month.january, or_later = true,
-            resource = Resource.gems, amount = 13, months = 3, subtype = EventSubtype.city_generic_trouble,
-            sender = EventSender.city, ok = 1028, refused = 1029, late = 1029, done = "event27_gems_done")
-        t.calendar.add(tag = 2030, event = EventType.request, year = 8, month = Month.april, or_later = true,
-            resource = Resource.troops, amount = 40, months = 12, subtype = EventSubtype.city_asks_for_troops,
-            city = "Men-nefer", sender = EventSender.city, ok = 1031, late = 1033, defeat = 1035,
-            done = "event30_troops_done")
-        t.calendar.add(tag = 6600, event = EventType.request, year = 12, month = Month.september, every_year = true,
-            or_later = true, resource = Resource.gamemeat, amount = 15, months = 8, sender = EventSender.city,
-            ok = 1001, refused = 1002, late = 1003, gate = "gamemeat_city_recurring",
-            done = "event36_gamemeat_last_year")
-        t.calendar.add(tag = 6800, event = EventType.request, year = 35, month = Month.may, every_year = true,
-            or_later = true, resource = Resource.timber, amount = 10, months = 9, sender = EventSender.pharaoh,
-            ok = 1039, refused = 1002, late = 1003, gate = "timber_recurring", done = "event38_timber_last_year")
-        t.calendar.add(tag = 2042, event = EventType.city_status_change, year = 5, month = Month.may,
-            or_later = true, amount = 7, subtype = EventSubtype.new_trade_route, city = "Iunet",
-            done = "event42_trade_done")
-        t.calendar.add(tag = 2043, event = EventType.city_status_change, year = 15, month = Month.june,
-            or_later = true, amount = 6, subtype = EventSubtype.new_trade_route, city = "Iunet",
-            done = "event43_trade_done")
+        t.calendar.request(3000, Resource.gems, 5, year = 3, month = Month.october, every_year = true,
+            or_later = true, months = 9, sender = EventSender.pharaoh, ok = 1001, refused = 1002, late = 1003,
+            gate = "gems_recurring", done = "event0_gems_last_year")
+        t.calendar.event(2004, EventType.sea_trade_problem, year = 11, month = Month.april, or_later = true,
+            done = "event4_sea_done")
+        t.calendar.wages(2005, -2, year = 11, month = Month.january, or_later = true, done = "event5_wage_done")
+        t.calendar.price(2006, Resource.stone, -15, year = 15, month = Month.january, or_later = true,
+            done = "event6_price_done")
+        t.calendar.price(2007, Resource.limestone, 7, year = 17, month = Month.january, or_later = true,
+            done = "event7_price_done")
+        t.calendar.demand_falls(2008, Resource.timber, year = 19, month = Month.january, or_later = true,
+            city = "Kyrene", done = "event8_demand_done")
+        t.calendar.price(2009, Resource.timber, 5, year = 20, month = Month.january, or_later = true,
+            done = "event9_price_done")
+        t.calendar.demand_falls(2010, Resource.limestone, year = 23, month = Month.january, or_later = true,
+            done = "event10_demand_done")
+        t.calendar.price(2011, Resource.limestone, 6, year = 24, month = Month.january, or_later = true,
+            done = "event11_price_done")
+        t.calendar.request(2012, Resource.gamemeat, 12, year = 16, month = Month.november, or_later = true,
+            months = 18, subtype = EventSubtype.festival, sender = EventSender.pharaoh, ok = 1013, refused = 1002,
+            late = 1003, done = "event12_gamemeat_done")
+        t.calendar.request(2014, Resource.gems, 16, year = 22, month = Month.october, or_later = true, months = 2,
+            sender = EventSender.pharaoh, ok = 1013, refused = 1002, late = 1003, done = "event14_gems_done")
+        t.calendar.gift(2015, Resource.limestone, 19, year = 35, month = Month.december, or_later = true,
+            done = "event15_gift_done")
+        t.calendar.request(4600, Resource.gamemeat, 15, year = 44, month = Month.may, every_year = true,
+            or_later = true, months = 9, subtype = EventSubtype.festival, sender = EventSender.pharaoh, ok = 1017,
+            refused = 1002, late = 1003, gate = "gamemeat_pharaoh_recurring", done = "event16_gamemeat_last_year")
+        t.calendar.request(2019, Resource.gems, 10, year = 2, month = Month.june, or_later = true, months = 6,
+            sender = EventSender.city, ok = 1020, refused = 1023, done = "event19_gems_done")
+        t.calendar.request(2027, Resource.gems, 13, year = 7, month = Month.january, or_later = true, months = 3,
+            subtype = EventSubtype.city_generic_trouble, sender = EventSender.city, ok = 1028, refused = 1029,
+            late = 1029, done = "event27_gems_done")
+        t.calendar.request(2030, Resource.troops, 40, year = 8, month = Month.april, or_later = true, months = 12,
+            subtype = EventSubtype.city_asks_for_troops, city = "Men-nefer", sender = EventSender.city, ok = 1031,
+            late = 1033, defeat = 1035, done = "event30_troops_done")
+        t.calendar.request(6600, Resource.gamemeat, 15, year = 12, month = Month.september, every_year = true,
+            or_later = true, months = 8, sender = EventSender.city, ok = 1001, refused = 1002, late = 1003,
+            gate = "gamemeat_city_recurring", done = "event36_gamemeat_last_year")
+        t.calendar.request(6800, Resource.timber, 10, year = 35, month = Month.may, every_year = true,
+            or_later = true, months = 9, sender = EventSender.pharaoh, ok = 1039, refused = 1002, late = 1003,
+            gate = "timber_recurring", done = "event38_timber_last_year")
+        t.calendar.city_status(2042, EventSubtype.new_trade_route, year = 5, month = Month.may, or_later = true,
+            city = "Iunet", done = "event42_trade_done")
+        t.calendar.city_status(2043, EventSubtype.new_trade_route, year = 15, month = Month.june, or_later = true,
+            city = "Iunet", done = "event43_trade_done")
 
-        t.raids.add(key = "i26", id = 26, year = 5, month = Month.august, size = 6, months = 10,
-            point_range = int2(1, 8), target = EventAttack.best_buildings)
-        t.raids.add(key = "i29", id = 29, size = 11, months = 6, point_range = int2(1, 8),
-            target = EventAttack.vaults)
-        t.raids.add(key = "i35", id = 35, size = 9, months = 9, point_range = int2(1, 8), target = EventAttack.food)
-        t.raids.add(key = "i37", id = 37, year = 26, month = Month.november, size = 10, months = 2,
-            point_range = int2(1, 8), target = EventAttack.food, recurring = true, fires = 1003)
+        t.raid(26, EventInvader.enemy, 6, year = 5, month = Month.august, months = 10, point_range = int2(1, 8),
+            target = EventAttack.best_buildings)
+        t.raid(29, EventInvader.enemy, 11, months = 6, point_range = int2(1, 8), target = EventAttack.vaults)
+        t.raid(35, EventInvader.enemy, 9, months = 9, point_range = int2(1, 8), target = EventAttack.food)
+        t.raid(37, EventInvader.enemy, 10, year = 26, month = Month.november, recurring = true, months = 2,
+            point_range = int2(1, 8), target = EventAttack.food, fires = 1003)
     }
 
     function on_raid(id, seq : int) {

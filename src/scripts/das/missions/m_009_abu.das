@@ -129,47 +129,37 @@ struct Abu : MissionBase {
         t.empire_map = 1
         t.empire_access = EmpireAccess.open
 
-        t.scenario_events.add(tag = 7015, event = EventType.invasion, trigger = EventTriggerType.by_favour,
-            year = 0, month = Month.january, invader = EventInvader.pharaoh, amount = 40, months = 9, point = 1,
+        t.invasion(0, EventInvader.pharaoh, 40, tag = 7015, by_favour = true, months = 9, point = 1,
             target = EventAttack.food, ok = 1, ok_reason = EventReason.specific)
-        t.scenario_events.add(tag = 7018, event = EventType.invasion, trigger = EventTriggerType.only_via_event,
-            year = 0, month = Month.january, invader = EventInvader.pharaoh, amount = 20, point = 2, ok = 2,
-            ok_reason = EventReason.specific)
-        t.scenario_events.add(tag = 7019, event = EventType.invasion, trigger = EventTriggerType.only_via_event,
-            year = 0, month = Month.january, invader = EventInvader.pharaoh, amount = 20, point = 1,
-            point_range = int2(1, 8))
+        t.invasion(1, EventInvader.pharaoh, 20, tag = 7018, point = 2, ok = 2, ok_reason = EventReason.specific)
+        t.invasion(2, EventInvader.pharaoh, 20, tag = 7019, point = 1, point_range = int2(1, 8))
 
-        t.chained.add(tag = 101, event = EventType.reputation_increase, amount = 6)
-        t.chained.add(tag = 102, event = EventType.reputation_decrease, amount = 7)
-        t.chained.add(tag = 103, event = EventType.reputation_decrease, amount = 3)
-        t.chained.add(tag = 611, event = EventType.city_status_change, amount = 7,
-            subtype = EventSubtype.new_trade_route, city = "Kyrene")
-        t.chained.add(tag = 701, event = EventType.demand_increase, resource = Resource.linen, amount = 9)
-        t.chained.add(tag = 201, event = EventType.reputation_increase, amount = 6)
-        t.chained.add(tag = 202, event = EventType.reputation_decrease, amount = 11)
-        t.chained.add(tag = 203, event = EventType.reputation_decrease, amount = 5)
+        t.chained.reputation(101, 6)
+        t.chained.reputation(102, -7)
+        t.chained.reputation(103, -3)
+        t.chained.city_status(611, EventSubtype.new_trade_route, city = "Kyrene")
+        t.chained.demand_rises(701, Resource.linen)
+        t.chained.reputation(201, 6)
+        t.chained.reputation(202, -11)
+        t.chained.reputation(203, -5)
 
-        t.calendar.add(tag = 500, event = EventType.land_trade_problem, year = 2, month = Month.may,
-            or_later = true, amount = 8, done = "land_trade_problem_done")
-        t.calendar.add(tag = 1, event = EventType.request, year = 4, month = Month.august, or_later = true,
-            resource = Resource.granite, amount = 13, months = 12, ok = 101, refused = 102, late = 103,
-            done = "pharaoh_requested_granite")
-        t.calendar.add(tag = 600, event = EventType.demand_increase, year = 6, month = Month.october,
-            or_later = true, resource = Resource.flax, amount = 8, ok = 1, done = "flax_demand_done")
-        t.calendar.add(tag = 610, event = EventType.city_status_change, year = 6, month = Month.may,
-            or_later = true, amount = 7, subtype = EventSubtype.foreign_city_conquered, city = "Selima Oasis",
-            ok = 611, done = "selima_trade_unlock_done")
-        t.calendar.add(tag = 700, event = EventType.message, year = 7, month = Month.february, or_later = true,
-            amount = 9, subtype = EventSubtype.msg_battle_won, city = "Nubt", ok = 701,
-            done = "nubt_conquered_msg_done")
-        t.calendar.add(tag = 2, event = EventType.request, year = 10, month = Month.january, or_later = true,
-            resource = Resource.sandstone, amount = 22, months = 16, subtype = EventSubtype.construction_project,
-            ok = 201, refused = 202, late = 203, done = "pharaoh_requested_sandstone")
-        t.calendar.add(tag = 800, event = EventType.contaminated_water, year = 13, month = Month.august,
-            or_later = true, amount = 6, done = "contaminated_water_done")
-        t.calendar.add(tag = 801, event = EventType.sea_trade_problem, year = 15, month = Month.november,
-            or_later = true, amount = 7, done = "sea_trade_problem_done")
-        t.calendar.add(tag = 900, event = EventType.demand_increase, year = 17, month = Month.january,
-            every_year = true, resource = Resource.gems, amount = 7)
+        t.calendar.event(500, EventType.land_trade_problem, year = 2, month = Month.may, or_later = true,
+            done = "land_trade_problem_done")
+        t.calendar.request(1, Resource.granite, 13, year = 4, month = Month.august, or_later = true, months = 12,
+            ok = 101, refused = 102, late = 103, done = "pharaoh_requested_granite")
+        t.calendar.demand_rises(600, Resource.flax, year = 6, month = Month.october, or_later = true, ok = 1,
+            done = "flax_demand_done")
+        t.calendar.city_status(610, EventSubtype.foreign_city_conquered, year = 6, month = Month.may,
+            or_later = true, city = "Selima Oasis", ok = 611, done = "selima_trade_unlock_done")
+        t.calendar.message(700, EventSubtype.msg_battle_won, year = 7, month = Month.february, or_later = true,
+            city = "Nubt", ok = 701, done = "nubt_conquered_msg_done")
+        t.calendar.request(2, Resource.sandstone, 22, year = 10, month = Month.january, or_later = true,
+            months = 16, subtype = EventSubtype.construction_project, ok = 201, refused = 202, late = 203,
+            done = "pharaoh_requested_sandstone")
+        t.calendar.event(800, EventType.contaminated_water, year = 13, month = Month.august, or_later = true,
+            done = "contaminated_water_done")
+        t.calendar.event(801, EventType.sea_trade_problem, year = 15, month = Month.november, or_later = true,
+            done = "sea_trade_problem_done")
+        t.calendar.demand_rises(900, Resource.gems, year = 17, month = Month.january, every_year = true)
     }
 }

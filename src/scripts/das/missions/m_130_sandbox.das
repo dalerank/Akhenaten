@@ -157,27 +157,17 @@ struct Sandbox : MissionBase {
     }
 
     function timeline(var t : mission_timeline_t) {
-        t.scenario_events.add(event = EventType.city_status_change, year = 1, month = Month.january,
-            resource = Resource.grain, amount = 5, months = 2, point = 3, subtype = EventSubtype.new_trade_route)
-        t.scenario_events.add(tag = 1, event = EventType.city_status_change, year = 3, month = Month.february,
-            resource = Resource.grain, amount = 7, months = 2, point = 4, subtype = EventSubtype.new_trade_route)
-        t.scenario_events.add(tag = 2, event = EventType.city_status_change, year = 5, month = Month.march,
-            resource = Resource.grain, amount = 7, months = 2, point = 5, subtype = EventSubtype.new_trade_route)
-        t.scenario_events.add(tag = 3, event = EventType.city_status_change, year = 12, month = Month.april,
-            resource = Resource.grain, amount = 8, months = 2, point = 6, subtype = EventSubtype.new_trade_route)
-        t.scenario_events.add(tag = 4, event = EventType.city_status_change, year = 18, month = Month.may,
-            resource = Resource.grain, amount = 6, months = 2, point = 7, subtype = EventSubtype.new_trade_route)
-        t.scenario_events.add(tag = 5, event = EventType.city_status_change, year = 25, month = Month.june,
-            resource = Resource.grain, amount = 9, months = 2, point = 8, subtype = EventSubtype.new_trade_route)
-        t.scenario_events.add(tag = 6, event = EventType.city_status_change, year = 30, month = Month.july,
-            resource = Resource.grain, amount = 7, months = 2, point = 9, subtype = EventSubtype.new_trade_route)
-        t.scenario_events.add(tag = 7, event = EventType.city_status_change, year = 45, month = Month.august,
-            resource = Resource.grain, amount = 9, months = 2, point = 10, subtype = EventSubtype.new_trade_route)
-        t.scenario_events.add(tag = 8, event = EventType.city_status_change, year = 54, month = Month.september,
-            resource = Resource.grain, amount = 8, months = 2, point = 11, subtype = EventSubtype.new_trade_route)
-        t.scenario_events.add(tag = 9, event = EventType.demand_increase, year = 9, month = Month.october,
-            resource = Resource.chickpeas, amount = 5, months = 2, point = 2)
-        t.scenario_events.add(tag = 10, event = EventType.demand_increase, year = 9, month = Month.november,
-            resource = Resource.granite, amount = 9, months = 2, point = 1)
+        t.city_status(0, EventSubtype.new_trade_route, year = 1, city = "Byblos")
+        t.city_status(1, EventSubtype.new_trade_route, tag = 1, year = 3, month = Month.february, city = "Meidum")
+        t.city_status(2, EventSubtype.new_trade_route, tag = 2, year = 5, month = Month.march, city = "Henen-nesw")
+        t.city_status(3, EventSubtype.new_trade_route, tag = 3, year = 12, month = Month.april, city = "Abedju")
+        t.city_status(4, EventSubtype.new_trade_route, tag = 4, year = 18, month = Month.may, city = "Kebet")
+        t.city_status(5, EventSubtype.new_trade_route, tag = 5, year = 25, month = Month.june,
+            city = "Dakhla Oasis")
+        t.city_status(6, EventSubtype.new_trade_route, tag = 6, year = 30, month = Month.july, city = "Behdet")
+        t.city_status(7, EventSubtype.new_trade_route, tag = 7, year = 45, month = Month.august, city = "Abu")
+        t.city_status(8, EventSubtype.new_trade_route, tag = 8, year = 54, month = Month.september, city = "Kerma")
+        t.demand_rises(9, Resource.chickpeas, tag = 9, year = 9, month = Month.october, city = "Men-nefer")
+        t.demand_rises(10, Resource.granite, tag = 10, year = 9, month = Month.november, city = "Waset")
     }
 }

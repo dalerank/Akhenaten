@@ -150,53 +150,40 @@ struct On : MissionBase {
         t.empire_access = EmpireAccess.open
         t.enemy = EnemyType.kushite
 
-        t.scenario_events.add(tag = 7015, event = EventType.invasion, trigger = EventTriggerType.by_favour,
-            year = 0, month = Month.january, invader = EventInvader.pharaoh, amount = 20, months = 9, point = 1,
-            ok = 1, ok_reason = EventReason.specific)
-        t.scenario_events.add(tag = 7016, event = EventType.invasion, trigger = EventTriggerType.only_via_event,
-            year = 0, month = Month.january, invader = EventInvader.pharaoh, amount = 20, point = 2, ok = 2,
+        t.invasion(0, EventInvader.pharaoh, 20, tag = 7015, by_favour = true, months = 9, point = 1, ok = 1,
             ok_reason = EventReason.specific)
-        t.scenario_events.add(tag = 7017, event = EventType.invasion, trigger = EventTriggerType.only_via_event,
-            year = 0, month = Month.january, invader = EventInvader.pharaoh, amount = 20, point = 3, ok = 3,
-            ok_reason = EventReason.specific)
-        t.scenario_events.add(tag = 7018, event = EventType.invasion, trigger = EventTriggerType.only_via_event,
-            year = 0, month = Month.january, invader = EventInvader.pharaoh, amount = 20, point = 4, ok = 4,
-            ok_reason = EventReason.specific)
-        t.scenario_events.add(tag = 7019, event = EventType.invasion, trigger = EventTriggerType.only_via_event,
-            year = 0, month = Month.january, invader = EventInvader.pharaoh, amount = 20, point = 5,
-            target = EventAttack.food)
+        t.invasion(1, EventInvader.pharaoh, 20, tag = 7016, point = 2, ok = 2, ok_reason = EventReason.specific)
+        t.invasion(2, EventInvader.pharaoh, 20, tag = 7017, point = 3, ok = 3, ok_reason = EventReason.specific)
+        t.invasion(3, EventInvader.pharaoh, 20, tag = 7018, point = 4, ok = 4, ok_reason = EventReason.specific)
+        t.invasion(4, EventInvader.pharaoh, 20, tag = 7019, point = 5, target = EventAttack.food)
 
-        t.chained.add(tag = 2002, event = EventType.clay_pit_flood, amount = 8)
+        t.chained.event(2002, EventType.clay_pit_flood, amount = 8)
 
         t.chained_group("limestone_leaves_wired")
-        t.chained.add(tag = 1009, event = EventType.reputation_increase, amount = 26, months = 2)
-        t.chained.add(tag = 1007, event = EventType.reputation_decrease, amount = 18, months = 2, ok = 1010,
-            ok_reason = EventReason.direct_result)
-        t.chained.add(tag = 1008, event = EventType.reputation_decrease, amount = 9, months = 2)
-        t.chained.add(tag = 1010, event = EventType.city_status_change, amount = 8, months = 2,
-            subtype = EventSubtype.lost_trade_route, city = "Kyrene")
+        t.chained.reputation(1009, 26)
+        t.chained.reputation(1007, -18, ok = 1010, ok_reason = EventReason.direct_result)
+        t.chained.reputation(1008, -9)
+        t.chained.city_status(1010, EventSubtype.lost_trade_route, city = "Kyrene")
 
         t.chained_group("gamemeat_leaves_wired")
-        t.chained.add(tag = 1012, event = EventType.reputation_increase, amount = 7, months = 2)
-        t.chained.add(tag = 1013, event = EventType.reputation_decrease, amount = 3, months = 2)
-        t.chained.add(tag = 1014, event = EventType.reputation_decrease, amount = 25, months = 2)
-        t.chained.add(tag = 1011, event = EventType.request, resource = Resource.gamemeat, amount = 9, months = 9,
-            subtype = EventSubtype.festival, sender = EventSender.pharaoh, ok = 1012, refused = 1014, late = 1013)
+        t.chained.reputation(1012, 7)
+        t.chained.reputation(1013, -3)
+        t.chained.reputation(1014, -25)
+        t.chained.request(1011, Resource.gamemeat, 9, months = 9, subtype = EventSubtype.festival,
+            sender = EventSender.pharaoh, ok = 1012, refused = 1014, late = 1013)
 
-        t.calendar.add(tag = 2000, event = EventType.demand_increase, year = 3, month = Month.march,
-            or_later = true, resource = Resource.limestone, amount = 6, city = "Dahshur",
-            done = "event0_demand_done")
-        t.calendar.add(tag = 3100, event = EventType.perfect_flood, year = 4, month = Month.august,
-            every_year = true, amount = 5, months = 2, ok = 1011, done = "event1_perfect_flood_last_year")
-        t.calendar.add(tag = 2002, year = 7, month = Month.october, or_later = true, done = "event2_clay_done")
-        t.calendar.add(tag = 2003, event = EventType.demand_increase, year = 8, month = Month.january,
-            or_later = true, resource = Resource.limestone, amount = 9, city = "Iunet", done = "event3_demand_done")
-        t.calendar.add(tag = 2004, event = EventType.wage_increase, year = 9, month = Month.january,
-            or_later = true, amount = 7, done = "event4_wage_done")
-        t.calendar.add(tag = 3500, event = EventType.request, year = 3, month = Month.june, every_year = true,
-            or_later = true, resource = Resource.limestone, amount = 25, months = 36,
-            subtype = EventSubtype.construction_project, sender = EventSender.city, ok = 1009, refused = 1007,
-            late = 1008, gate = "limestone_recurring", done = "event5_limestone_last_year")
+        t.calendar.demand_rises(2000, Resource.limestone, year = 3, month = Month.march, or_later = true,
+            city = "Dahshur", done = "event0_demand_done")
+        t.calendar.event(3100, EventType.perfect_flood, year = 4, month = Month.august, every_year = true,
+            ok = 1011, done = "event1_perfect_flood_last_year")
+        t.calendar.due(2002, year = 7, month = Month.october, or_later = true, done = "event2_clay_done")
+        t.calendar.demand_rises(2003, Resource.limestone, year = 8, month = Month.january, or_later = true,
+            city = "Iunet", done = "event3_demand_done")
+        t.calendar.wages(2004, 7, year = 9, month = Month.january, or_later = true, done = "event4_wage_done")
+        t.calendar.request(3500, Resource.limestone, 25, year = 3, month = Month.june, every_year = true,
+            or_later = true, months = 36, subtype = EventSubtype.construction_project, sender = EventSender.city,
+            ok = 1009, refused = 1007, late = 1008, gate = "limestone_recurring",
+            done = "event5_limestone_last_year")
     }
 
     function on_due(tag : int) {

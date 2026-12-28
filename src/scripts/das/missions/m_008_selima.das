@@ -127,64 +127,49 @@ struct Selima : ChainMission {
         t.empire_map = 0
         t.empire_access = EmpireAccess.open
 
-        t.scenario_events.add(tag = 7018, event = EventType.invasion, trigger = EventTriggerType.by_favour,
-            year = 0, month = Month.january, invader = EventInvader.pharaoh, amount = 63,
-            amount_range = int2(40, 75), months = 9, point = 1)
+        t.invasion(0, EventInvader.pharaoh, 63, tag = 7018, by_favour = true, amount_range = int2(40, 75),
+            months = 9, point = 1)
 
-        t.chained.add(tag = 10, event = EventType.request, resource = Resource.luxury_goods, amount = 2, months = 4,
-            ok = 11, refused = 12, late = 13)
-        t.chained.add(tag = 11, event = EventType.reputation_increase, amount = 10)
-        t.chained.add(tag = 12, event = EventType.reputation_decrease, amount = 19)
-        t.chained.add(tag = 13, event = EventType.reputation_increase, amount = 2, ok = 14)
-        t.chained.add(tag = 14, event = EventType.city_status_change, amount = 3,
-            subtype = EventSubtype.city_under_siege, city = "Kerma")
-        t.chained.add(tag = 310, event = EventType.message, amount = 2, subtype = EventSubtype.msg_city_saved,
-            city = "Nubt", ok = 311)
-        t.chained.add(tag = 311, event = EventType.city_status_change, amount = 4,
-            subtype = EventSubtype.new_trade_route, city = "Men-nefer")
-        t.chained.add(tag = 312, event = EventType.message, amount = 3,
-            subtype = EventSubtype.msg_distant_battle_lost, city = "Nubt", ok = 313)
-        t.chained.add(tag = 313, event = EventType.reputation_decrease, amount = 10)
-        t.chained.add(tag = 801, event = EventType.reputation_increase, amount = 2, ok = 710)
-        t.chained.add(tag = 710, event = EventType.city_status_change, amount = 3,
-            subtype = EventSubtype.city_under_siege, city = "Kerma")
-        t.chained.add(tag = 1011, event = EventType.reputation_increase, amount = 2)
+        t.chained.request(10, Resource.luxury_goods, 2, months = 4, ok = 11, refused = 12, late = 13)
+        t.chained.reputation(11, 10)
+        t.chained.reputation(12, -19)
+        t.chained.reputation(13, 2, ok = 14)
+        t.chained.city_status(14, EventSubtype.city_under_siege, months = 3, city = "Kerma")
+        t.chained.message(310, EventSubtype.msg_city_saved, city = "Nubt", ok = 311)
+        t.chained.city_status(311, EventSubtype.new_trade_route, city = "Men-nefer")
+        t.chained.message(312, EventSubtype.msg_distant_battle_lost, city = "Nubt", ok = 313)
+        t.chained.reputation(313, -10)
+        t.chained.reputation(801, 2, ok = 710)
+        t.chained.city_status(710, EventSubtype.city_under_siege, months = 3, city = "Kerma")
+        t.chained.reputation(1011, 2)
         t.chained_group("troops4_wired")
-        t.chained.add(tag = 4, event = EventType.request, resource = Resource.troops, amount = 4, months = 16,
-            subtype = EventSubtype.distant_battle, ok = 410, refused = 413, late = 415)
-        t.chained.add(tag = 410, event = EventType.message, amount = 5, subtype = EventSubtype.msg_battle_won,
-            city = "Men-nefer", ok = 411)
-        t.chained.add(tag = 411, event = EventType.city_status_change, amount = 2,
-            subtype = EventSubtype.new_trade_route, city = "Men-nefer", ok = 412)
-        t.chained.add(tag = 412, event = EventType.reputation_increase, amount = 2)
-        t.chained.add(tag = 413, event = EventType.message, amount = 7,
-            subtype = EventSubtype.msg_distant_battle_lost, city = "Kyrene", ok = 414)
-        t.chained.add(tag = 414, event = EventType.reputation_decrease, amount = 2)
-        t.chained.add(tag = 415, event = EventType.message, amount = 5,
-            subtype = EventSubtype.msg_distant_battle_lost, city = "Men-nefer")
+        t.chained.request(4, Resource.troops, 4, months = 16, subtype = EventSubtype.distant_battle, ok = 410,
+            refused = 413, late = 415)
+        t.chained.message(410, EventSubtype.msg_battle_won, city = "Men-nefer", ok = 411)
+        t.chained.city_status(411, EventSubtype.new_trade_route, city = "Men-nefer", ok = 412)
+        t.chained.reputation(412, 2)
+        t.chained.message(413, EventSubtype.msg_distant_battle_lost, city = "Kyrene", ok = 414)
+        t.chained.reputation(414, -2)
+        t.chained.message(415, EventSubtype.msg_distant_battle_lost, city = "Men-nefer")
 
-        t.calendar.add(tag = 901, event = EventType.price_decrease, year = 0, month = Month.march,
-            resource = Resource.luxury_goods, amount = 10, done = "luxury_price_decreased")
-        t.calendar.add(tag = 10, year = 1, month = Month.january, every_year = true)
-        t.calendar.add(tag = 700, event = EventType.city_status_change, year = 7, month = Month.september,
-            or_later = true, amount = 12, subtype = EventSubtype.city_under_siege, city = "Kerma",
-            done = "kerma_siege_done")
-        t.calendar.add(tag = 3, event = EventType.request, year = 7, month = Month.september, or_later = true,
-            resource = Resource.troops, amount = 7, months = 12, subtype = EventSubtype.city_asks_for_troops,
-            ok = 310, refused = 312, late = 310, done = "pharaoh_troops_requested_1")
-        t.calendar.add(tag = 902, event = EventType.price_increase, year = 8, month = Month.january,
-            or_later = true, resource = Resource.reeds, amount = 7, done = "reeds_price_increased")
-        t.calendar.add(tag = 910, event = EventType.demand_increase, year = 8, month = Month.september,
-            every_year = true, resource = Resource.timber, amount = 2)
-        t.calendar.add(tag = 904, event = EventType.wage_increase, year = 10, month = Month.may, or_later = true,
-            amount = 4, done = "wage_increase_done")
-        t.calendar.add(tag = 930, event = EventType.demand_increase, year = 19, month = Month.march,
-            every_year = true, resource = Resource.luxury_goods, amount = 3)
+        t.calendar.price(901, Resource.luxury_goods, -10, year = 0, month = Month.march,
+            done = "luxury_price_decreased")
+        t.calendar.due(10, year = 1, month = Month.january, every_year = true)
+        t.calendar.city_status(700, EventSubtype.city_under_siege, year = 7, month = Month.september,
+            or_later = true, months = 12, city = "Kerma", done = "kerma_siege_done")
+        t.calendar.request(3, Resource.troops, 7, year = 7, month = Month.september, or_later = true, months = 12,
+            subtype = EventSubtype.city_asks_for_troops, ok = 310, refused = 312, late = 310,
+            done = "pharaoh_troops_requested_1")
+        t.calendar.price(902, Resource.reeds, 7, year = 8, month = Month.january, or_later = true,
+            done = "reeds_price_increased")
+        t.calendar.demand_rises(910, Resource.timber, year = 8, month = Month.september, every_year = true)
+        t.calendar.wages(904, 4, year = 10, month = Month.may, or_later = true, done = "wage_increase_done")
+        t.calendar.demand_rises(930, Resource.luxury_goods, year = 19, month = Month.march, every_year = true)
 
-        t.raids.add(key = "i5", id = 5, year = 2, month = Month.may, enemy = EnemyType.libian, size = 9,
-            months = 12, point = 2, target = EventAttack.troops, recurring = true, fires = 1011)
-        t.raids.add(key = "i25", id = 25, year = 7, month = Month.january, enemy = EnemyType.libian, size = 22,
-            months = 4, point = 2, target = EventAttack.troops)
+        t.raid(5, EventInvader.enemy, 9, year = 2, month = Month.may, recurring = true, enemy = EnemyType.libian,
+            months = 12, point = 2, target = EventAttack.troops, fires = 1011)
+        t.raid(25, EventInvader.enemy, 22, year = 7, month = Month.january, enemy = EnemyType.libian, months = 4,
+            point = 2, target = EventAttack.troops)
     }
 
     function create_groups() {

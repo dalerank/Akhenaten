@@ -134,6 +134,7 @@ void das_bind_orders(das::Module& module, das::ModuleLibrary& lib);
 void das_bind_build_menu(das::Module& module, das::ModuleLibrary& lib);
 void das_bind_missions(das::Module& module, das::ModuleLibrary& lib);
 void das_bind_mission_scripts(das::Module& module, das::ModuleLibrary& lib);
+void das_bind_mission_events(das::Module& module);
 void das_bind_nature(das::Module& module, das::ModuleLibrary& lib);
 void das_bind_ceremonies(das::Module& module, das::ModuleLibrary& lib);
 void das_bind_crime(das::Module& module, das::ModuleLibrary& lib);

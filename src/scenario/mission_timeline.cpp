@@ -14,7 +14,20 @@
 #include <cstring>
 #include <string>
 
-event_ph_t mission_scenario_event_t::build() const {
+e_event_trigger_type mission_scenario_event_t::trigger() const {
+    if (spent) {
+        return EVENT_TRIGGER_ALREADY_FIRED;
+    }
+    if (by_favour) {
+        return EVENT_TRIGGER_BY_FAVOUR;
+    }
+    if (recurring) {
+        return EVENT_TRIGGER_RECURRING;
+    }
+    return year == not_set ? EVENT_TRIGGER_ONLY_VIA_EVENT : EVENT_TRIGGER_ONCE;
+}
+
+event_ph_t mission_scenario_event_t::build(int trade_route) const {
     event_ph_t e = {};
     e.type = event;
     if (event == EVENT_TYPE_NONE) {
@@ -25,11 +38,11 @@ event_ph_t mission_scenario_event_t::build() const {
         return event_ph_value{(int16_t)fixed, (int16_t)(rolled ? -1 : fixed), (int16_t)range.x, (int16_t)range.y};
     };
     const vec2i no_range = {-1, -1};
-    const event_ph_value from = value(point, point_range);
     const bool invasion = event == EVENT_TYPE_INVASION;
+    const event_ph_value from = invasion ? value(point, point_range) : value(trade_route, routes);
     e.tag_id = tag;
-    e.event_trigger_type = trigger;
-    e.time.year = year;
+    e.event_trigger_type = trigger();
+    e.time.year = year == not_set ? delay : year;
     e.time.month = month;
     e.item = value(invasion ? (int)invader : (int)resource, no_range);
     e.amount = value(amount, amount_range);
@@ -48,8 +61,11 @@ event_ph_t mission_scenario_event_t::build() const {
     return e;
 }
 
-void mission_event_t::create(int with_tag, e_event_trigger_type trigger) const {
+void mission_event_t::create(int with_tag, bool linked) const {
     event_manager_t& events = scenario().events;
+    const e_event_trigger_type trigger = !linked     ? EVENT_TRIGGER_ONCE
+                                         : recurring ? EVENT_TRIGGER_RECURRING
+                                                     : EVENT_TRIGGER_ONLY_VIA_EVENT;
     const int8_t city_id = city.empty() ? -1 : (int8_t)empire().find_city_name_id(city.c_str());
     event_ph_t* created = nullptr;
     if (event == EVENT_TYPE_REQUEST) {
@@ -220,6 +236,22 @@ int mission_raid_t::attack(const mission_raid_state_t& state, tile2i land_tile) 
     logs::info("akhenaten: mission raid %s id=%d enemy=%d size=%d location=%d warships=%d seq=%d", key.c_str(), id,
       opts.enemy_type, size, from_point, opts.warships, seq);
     return seq;
+}
+
+mission_scenario_event_t* mission_timeline_t::event_row(int index) {
+    if (index < 0 || index >= MAX_EVENTS) {
+        logs::error("[mission] event row %d is out of 0-%d", index, MAX_EVENTS - 1);
+        return nullptr;
+    }
+    if (index >= (int)scenario_events.size()) {
+        scenario_events.resize(index + 1);
+    }
+    mission_scenario_event_t& row = scenario_events[index];
+    if (row.event != EVENT_TYPE_NONE) {
+        logs::error("[mission] event row %d is given twice", index);
+        return nullptr;
+    }
+    return &row;
 }
 
 void mission_timeline_t::register_vars(settings_vars_t& vars) const {

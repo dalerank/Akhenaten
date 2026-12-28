@@ -173,107 +173,80 @@ struct PiYer : MissionBase {
         t.empty_event_list = true
 
         t.chained_group("chain_leaves_wired")
-        t.chained.add(tag = 1001, event = EventType.gift_from_pharaoh, resource = Resource.weapons, amount = 6,
-            months = 12)
-        t.chained.add(tag = 1002, event = EventType.price_increase, resource = Resource.luxury_goods, amount = 5,
-            months = 12)
-        t.chained.add(tag = 1003, event = EventType.gift_from_pharaoh, resource = Resource.timber, amount = 3,
-            months = 12)
-        t.chained.add(tag = 1006, event = EventType.request, resource = Resource.weapons, amount = 9, months = 5,
-            subtype = EventSubtype.city_generic_trouble, city = "Kyrene", sender = EventSender.city,
-            ok_reason = EventReason.incidentally, refused_reason = EventReason.direct_result,
-            late_reason = EventReason.in_spite_of)
-        t.chained.add(tag = 1007, event = EventType.request, resource = Resource.weapons, amount = 23, months = 4,
-            subtype = EventSubtype.city_generic_trouble, city = "Gaza", sender = EventSender.city,
-            ok_reason = EventReason.in_spite_of, refused_reason = EventReason.direct_result,
-            late_reason = EventReason.in_spite_of)
-        t.chained.add(tag = 1011, event = EventType.city_status_change, amount = 8, months = 12,
-            subtype = EventSubtype.lost_trade_route, city = "Farafra Oasis")
-        t.chained.add(tag = 1010, event = EventType.city_status_change, amount = 8, months = 9,
-            subtype = EventSubtype.lost_trade_route, city = "Kyrene")
-        t.chained.add(tag = 1013, event = EventType.reputation_increase, amount = 14, months = 12)
-        t.chained.add(tag = 1017, event = EventType.gift_from_pharaoh, resource = Resource.weapons, amount = 11,
-            months = 12)
-        t.chained.add(tag = 1014, event = EventType.message, amount = 6, months = 12,
-            subtype = EventSubtype.msg_distant_battle_lost, city = "Gaza")
-        t.chained.add(tag = 1015, event = EventType.reputation_increase, amount = 9, months = 12)
-        t.chained.add(tag = 1018, event = EventType.gift_from_pharaoh, resource = Resource.luxury_goods, amount = 7,
-            months = 12)
-        t.chained.add(tag = 1016, event = EventType.city_status_change, amount = 8, months = 12,
-            subtype = EventSubtype.lost_trade_route, city = "Jericho")
-        t.chained.add(tag = 1020, event = EventType.gift_from_pharaoh, resource = Resource.timber, amount = 9,
-            months = 12)
-        t.chained.add(tag = 1021, event = EventType.reputation_decrease, amount = 7, months = 12)
-        t.chained.add(tag = 1022, event = EventType.reputation_increase, amount = 5, months = 12)
-        t.chained.add(tag = 1024, event = EventType.gift_from_pharaoh, resource = Resource.copper, amount = 9,
-            months = 12)
-        t.chained.add(tag = 1025, event = EventType.city_status_change, amount = 8, months = 12,
-            subtype = EventSubtype.lost_trade_route, city = "Kyrene")
-        t.chained.add(tag = 1026, event = EventType.gift_from_pharaoh, resource = Resource.timber, amount = 7,
-            months = 12)
-        t.chained.add(tag = 1028, event = EventType.reputation_decrease, amount = 10, months = 12)
-        t.chained.add(tag = 1031, event = EventType.gift_from_pharaoh, resource = Resource.pottery, amount = 11,
-            months = 12)
-        t.chained.add(tag = 1032, event = EventType.gift_from_pharaoh, resource = Resource.pottery, amount = 5,
-            months = 12)
-        t.chained.add(tag = 1035, event = EventType.reputation_increase, amount = 2, months = 12)
-        t.chained.add(tag = 1038, event = EventType.city_status_change, amount = 8, months = 12,
-            subtype = EventSubtype.new_trade_route, city = "Kyrene")
+        t.chained.gift(1001, Resource.weapons, 6)
+        t.chained.price(1002, Resource.luxury_goods, 5)
+        t.chained.gift(1003, Resource.timber, 3)
+        t.chained.request(1006, Resource.weapons, 9, months = 5, subtype = EventSubtype.city_generic_trouble,
+            city = "Kyrene", sender = EventSender.city, ok_reason = EventReason.incidentally,
+            refused_reason = EventReason.direct_result, late_reason = EventReason.in_spite_of)
+        t.chained.request(1007, Resource.weapons, 23, months = 4, subtype = EventSubtype.city_generic_trouble,
+            city = "Gaza", sender = EventSender.city, ok_reason = EventReason.in_spite_of,
+            refused_reason = EventReason.direct_result, late_reason = EventReason.in_spite_of)
+        t.chained.city_status(1011, EventSubtype.lost_trade_route, city = "Farafra Oasis")
+        t.chained.city_status(1010, EventSubtype.lost_trade_route, city = "Kyrene")
+        t.chained.reputation(1013, 14)
+        t.chained.gift(1017, Resource.weapons, 11)
+        t.chained.message(1014, EventSubtype.msg_distant_battle_lost, city = "Gaza")
+        t.chained.reputation(1015, 9)
+        t.chained.gift(1018, Resource.luxury_goods, 7)
+        t.chained.city_status(1016, EventSubtype.lost_trade_route, city = "Jericho")
+        t.chained.gift(1020, Resource.timber, 9)
+        t.chained.reputation(1021, -7)
+        t.chained.reputation(1022, 5)
+        t.chained.gift(1024, Resource.copper, 9)
+        t.chained.city_status(1025, EventSubtype.lost_trade_route, city = "Kyrene")
+        t.chained.gift(1026, Resource.timber, 7)
+        t.chained.reputation(1028, -10)
+        t.chained.gift(1031, Resource.pottery, 11)
+        t.chained.gift(1032, Resource.pottery, 5)
+        t.chained.reputation(1035, 2)
+        t.chained.city_status(1038, EventSubtype.new_trade_route, city = "Kyrene")
 
-        t.gates.add(name = "chickpeas_recurring", resource = Resource.chickpeas)
-        t.gates.add(name = "papyrus_recurring", resource = Resource.papyrus)
+        t.gate("chickpeas_recurring", Resource.chickpeas)
+        t.gate("papyrus_recurring", Resource.papyrus)
 
-        t.calendar.add(tag = 3000, event = EventType.request, year = 3, month = Month.march, every_year = true,
-            resource = Resource.chickpeas, amount = 6, months = 10, city = "Farafra Oasis",
-            sender = EventSender.city, ok = 1001, refused = 1002, late = 1003, gate = "chickpeas_recurring",
-            done = "event0_chickpeas_last_year")
-        t.calendar.add(tag = 2005, event = EventType.request, year = 1, month = Month.march, or_later = true,
-            resource = Resource.copper, amount = 9, months = 7, subtype = EventSubtype.city_generic_trouble,
-            city = "Gaza", sender = EventSender.city, ok = 1006, ok_reason = EventReason.direct_result,
-            refused = 1011, refused_reason = EventReason.direct_result, late = 1006,
-            late_reason = EventReason.no_cause, done = "event5_copper_done")
-        t.calendar.add(tag = 2008, event = EventType.message, year = 3, month = Month.august, or_later = true,
-            amount = 8, months = 12, subtype = EventSubtype.msg_distant_battle_lost, city = "Farafra Oasis",
-            ok = 1010, ok_reason = EventReason.direct_result, done = "event8_message_done")
-        t.calendar.add(tag = 2012, event = EventType.request, year = 2, month = Month.july, or_later = true,
-            resource = Resource.troops, amount = 11, months = 10, subtype = EventSubtype.distant_battle,
-            city = "Men-nefer", sender = EventSender.pharaoh, ok = 1013, refused = 1014, late = 1015, defeat = 1016,
-            done = "event12_troops_done")
-        t.calendar.add(tag = 2019, event = EventType.request, year = 8, month = Month.april, or_later = true,
-            resource = Resource.papyrus, amount = 8, months = 10, city = "Jericho", sender = EventSender.city,
-            ok = 1020, refused = 1021, late = 1022, done = "event19_papyrus_done")
-        t.calendar.add(tag = 2023, event = EventType.request, year = 11, month = Month.september, or_later = true,
-            resource = Resource.grain, amount = 11, months = 7, subtype = EventSubtype.famine, city = "Gaza",
-            sender = EventSender.city, ok = 1024, refused = 1025, late = 1026, done = "event23_grain_done")
-        t.calendar.add(tag = 2027, event = EventType.request, year = 13, month = Month.january, or_later = true,
-            resource = Resource.troops, amount = 12, months = 5, subtype = EventSubtype.city_asks_for_troops,
-            city = "Gaza", sender = EventSender.pharaoh, ok = 1013, refused = 1028, late = 1021,
-            late_reason = EventReason.in_spite_of, done = "event27_troops_done")
-        t.calendar.add(tag = 6000, event = EventType.request, year = 14, month = Month.january, every_year = true,
-            resource = Resource.papyrus, amount = 6, months = 8, city = "Men-nefer", sender = EventSender.city,
-            ok = 1031, refused = 1021, late = 1032, gate = "papyrus_recurring", done = "event30_papyrus_last_year")
-        t.calendar.add(tag = 2033, event = EventType.wage_increase, year = 15, month = Month.may, or_later = true,
-            amount = 3, done = "event33_wage_done")
-        t.calendar.add(tag = 2034, event = EventType.request, year = 21, month = Month.march, or_later = true,
-            resource = Resource.bricks, amount = 19, months = 12, subtype = EventSubtype.construction_project,
-            city = "Men-nefer", sender = EventSender.pharaoh, ok = 1022, refused = 1021, late = 1035,
-            done = "event34_bricks_done")
-        t.calendar.add(tag = 2036, event = EventType.request, year = 24, month = Month.november, or_later = true,
-            resource = Resource.grain, amount = 9, months = 8, subtype = EventSubtype.famine,
-            city = "Farafra Oasis", sender = EventSender.city, ok = 1031, refused = 1021, late = 1022,
-            done = "event36_grain_done")
-        t.calendar.add(tag = 2037, event = EventType.request, year = 7, month = Month.november, or_later = true,
-            resource = Resource.bricks, amount = 8, months = 10, subtype = EventSubtype.construction_project,
-            city = "Farafra Oasis", sender = EventSender.city, ok = 1038,
-            refused_reason = EventReason.no_cause, late = 1038, late_reason = EventReason.in_spite_of,
+        t.calendar.request(3000, Resource.chickpeas, 6, year = 3, month = Month.march, every_year = true,
+            months = 10, city = "Farafra Oasis", sender = EventSender.city, ok = 1001, refused = 1002, late = 1003,
+            gate = "chickpeas_recurring", done = "event0_chickpeas_last_year")
+        t.calendar.request(2005, Resource.copper, 9, year = 1, month = Month.march, or_later = true, months = 7,
+            subtype = EventSubtype.city_generic_trouble, city = "Gaza", sender = EventSender.city, ok = 1006,
+            ok_reason = EventReason.direct_result, refused = 1011, refused_reason = EventReason.direct_result,
+            late = 1006, late_reason = EventReason.no_cause, done = "event5_copper_done")
+        t.calendar.message(2008, EventSubtype.msg_distant_battle_lost, year = 3, month = Month.august,
+            or_later = true, city = "Farafra Oasis", ok = 1010, ok_reason = EventReason.direct_result,
+            done = "event8_message_done")
+        t.calendar.request(2012, Resource.troops, 11, year = 2, month = Month.july, or_later = true, months = 10,
+            subtype = EventSubtype.distant_battle, city = "Men-nefer", sender = EventSender.pharaoh, ok = 1013,
+            refused = 1014, late = 1015, defeat = 1016, done = "event12_troops_done")
+        t.calendar.request(2019, Resource.papyrus, 8, year = 8, month = Month.april, or_later = true, months = 10,
+            city = "Jericho", sender = EventSender.city, ok = 1020, refused = 1021, late = 1022,
+            done = "event19_papyrus_done")
+        t.calendar.request(2023, Resource.grain, 11, year = 11, month = Month.september, or_later = true,
+            months = 7, subtype = EventSubtype.famine, city = "Gaza", sender = EventSender.city, ok = 1024,
+            refused = 1025, late = 1026, done = "event23_grain_done")
+        t.calendar.request(2027, Resource.troops, 12, year = 13, month = Month.january, or_later = true, months = 5,
+            subtype = EventSubtype.city_asks_for_troops, city = "Gaza", sender = EventSender.pharaoh, ok = 1013,
+            refused = 1028, late = 1021, late_reason = EventReason.in_spite_of, done = "event27_troops_done")
+        t.calendar.request(6000, Resource.papyrus, 6, year = 14, month = Month.january, every_year = true,
+            months = 8, city = "Men-nefer", sender = EventSender.city, ok = 1031, refused = 1021, late = 1032,
+            gate = "papyrus_recurring", done = "event30_papyrus_last_year")
+        t.calendar.wages(2033, 3, year = 15, month = Month.may, or_later = true, done = "event33_wage_done")
+        t.calendar.request(2034, Resource.bricks, 19, year = 21, month = Month.march, or_later = true, months = 12,
+            subtype = EventSubtype.construction_project, city = "Men-nefer", sender = EventSender.pharaoh,
+            ok = 1022, refused = 1021, late = 1035, done = "event34_bricks_done")
+        t.calendar.request(2036, Resource.grain, 9, year = 24, month = Month.november, or_later = true, months = 8,
+            subtype = EventSubtype.famine, city = "Farafra Oasis", sender = EventSender.city, ok = 1031,
+            refused = 1021, late = 1022, done = "event36_grain_done")
+        t.calendar.request(2037, Resource.bricks, 8, year = 7, month = Month.november, or_later = true, months = 10,
+            subtype = EventSubtype.construction_project, city = "Farafra Oasis", sender = EventSender.city,
+            ok = 1038, refused_reason = EventReason.no_cause, late = 1038, late_reason = EventReason.in_spite_of,
             done = "event37_bricks_done")
 
-        t.raids.add(key = "i4", id = 4, size = 17, months = 8, point = 9, target = EventAttack.best_buildings,
-            warships = 3, next = "i9", next_delay = 1)
-        t.raids.add(key = "i9", id = 9, size = 13, months = 2, point = 1, target = EventAttack.food)
-        t.raids.add(key = "i29", id = 29, invader = EventInvader.pharaoh, size = 12, months = 12, point = 2,
-            target = EventAttack.best_buildings)
-        t.raids.add(key = "i39", id = 39, size = 27, months = 6, point = 9, warships = 3)
+        t.raid(4, EventInvader.enemy, 17, months = 8, point = 9, target = EventAttack.best_buildings, warships = 3,
+            next = "i9", next_delay = 1)
+        t.raid(9, EventInvader.enemy, 13, months = 2, point = 1, target = EventAttack.food)
+        t.raid(29, EventInvader.pharaoh, 12, months = 12, point = 2, target = EventAttack.best_buildings)
+        t.raid(39, EventInvader.enemy, 27, months = 6, point = 9, warships = 3)
     }
 
     function on_request_cleared(tag : int; outcome : RequestOutcome) {

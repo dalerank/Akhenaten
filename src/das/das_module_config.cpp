@@ -389,6 +389,7 @@ namespace das {
         std::map<std::type_index, TypeAnnotation*> custom;
         std::map<std::type_index, string> list_names;
         std::set<string> params_names;
+        std::set<std::type_index> own_row_functions;
 
         ConfigStructAnnotation* bind(const config_reflect::struct_info* info,
           const config_reflect::struct_info* base = nullptr, uint32_t base_offset = 0) {
@@ -477,7 +478,8 @@ namespace das {
             auto* ann = new ConfigStructAnnotation(name, type.name(), container.size, container.align, lib);
             module.addAnnotation(ann);
             custom.emplace(std::type_index(type), ann);
-            das_config_call::bind_list(module, ann, container, item);
+            das_config_call::bind_list(module, ann, container, item,
+              own_row_functions.count(std::type_index(type)) != 0);
             return handle(ann);
         }
 
@@ -651,7 +653,10 @@ void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
     ConfigTypes types{module, lib};
     types.custom.emplace(std::type_index(typeid(tile2i)), (TypeAnnotation*)module.findAnnotation("Tile"));
     types.list_names = {{typeid(mastaba_parts_t), "mastaba_parts"}, {typeid(obelisk_stages_t), "obelisk_stages"},
-      {typeid(reference_rows_t), "reference_rows"}, {typeid(svector<vec2i, 8>), "point_list"}};
+      {typeid(reference_rows_t), "reference_rows"}, {typeid(svector<vec2i, 8>), "point_list"},
+      {typeid(mission_timeline_t::event_rows), "mission_events"}};
+    types.own_row_functions = {typeid(mission_timeline_t::scenario_rows), typeid(mission_timeline_t::event_rows),
+      typeid(mission_timeline_t::raid_rows), typeid(mission_timeline_t::gate_rows)};
     types.add_custom<xstring, XStringAnnotation>();
     types.add_custom<vec2i, Vec2iAnnotation>();
     types.add_custom<image_desc, ImageDescAnnotation>();

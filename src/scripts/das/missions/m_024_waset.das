@@ -176,109 +176,89 @@ struct Waset : MissionBase {
         t.empire_access = EmpireAccess.open
         t.enemy = EnemyType.nubian
 
-        t.scenario_events.add(tag = 7041, event = EventType.invasion, trigger = EventTriggerType.by_favour,
-            year = 0, month = Month.january, invader = EventInvader.egypt, amount = 66, amount_range = int2(60, 90),
-            months = 9, point = 1, ok = 1, ok_reason = EventReason.specific)
-        t.scenario_events.add(tag = 7043, event = EventType.invasion, trigger = EventTriggerType.only_via_event,
-            year = 0, month = Month.january, invader = EventInvader.egypt, amount = 40, point = 2, ok = 2,
-            ok_reason = EventReason.specific)
-        t.scenario_events.add(tag = 7044, event = EventType.invasion, trigger = EventTriggerType.only_via_event,
-            year = 0, month = Month.january, invader = EventInvader.egypt, amount = 40, point = 9, warships = 9)
+        t.invasion(0, EventInvader.egypt, 66, tag = 7041, by_favour = true, amount_range = int2(60, 90), months = 9,
+            point = 1, ok = 1, ok_reason = EventReason.specific)
+        t.invasion(1, EventInvader.egypt, 40, tag = 7043, point = 2, ok = 2, ok_reason = EventReason.specific)
+        t.invasion(2, EventInvader.egypt, 40, tag = 7044, point = 9, warships = 9)
 
         t.chained_group("fish_leaves_wired")
-        t.chained.add(tag = 1001, event = EventType.reputation_increase, amount = 9, months = 2)
-        t.chained.add(tag = 1002, event = EventType.reputation_decrease, amount = 8, months = 2)
-        t.chained.add(tag = 1003, event = EventType.reputation_increase, amount = 4, months = 2)
+        t.chained.reputation(1001, 9)
+        t.chained.reputation(1002, -8)
+        t.chained.reputation(1003, 4)
 
         t.chained_group("oil_i4_leaves_wired")
-        t.chained.add(tag = 1005, event = EventType.message, amount = 9, months = 2,
-            subtype = EventSubtype.msg_acknowledgement, city = "Nekhen", ok = 1006)
-        t.chained.add(tag = 1006, event = EventType.reputation_decrease, amount = 6, months = 2)
-        t.chained.add(tag = 1008, event = EventType.message, amount = 7, months = 2,
-            subtype = EventSubtype.msg_acknowledgement, city = "Nekhen", ok = 1009)
-        t.chained.add(tag = 1009, event = EventType.reputation_decrease, amount = 1, months = 2)
+        t.chained.message(1005, EventSubtype.msg_acknowledgement, city = "Nekhen", ok = 1006)
+        t.chained.reputation(1006, -6)
+        t.chained.message(1008, EventSubtype.msg_acknowledgement, city = "Nekhen", ok = 1009)
+        t.chained.reputation(1009, -1)
 
         t.chained_group("troops_i10_leaves_wired")
-        t.chained.add(tag = 1011, event = EventType.reputation_increase, amount = 7, months = 2)
-        t.chained.add(tag = 1012, event = EventType.reputation_decrease, amount = 7, months = 2)
-        t.chained.add(tag = 1013, event = EventType.reputation_increase, amount = 4, months = 2)
+        t.chained.reputation(1011, 7)
+        t.chained.reputation(1012, -7)
+        t.chained.reputation(1013, 4)
 
         t.chained_group("copper_i14_leaves_wired")
-        t.chained.add(tag = 1015, event = EventType.reputation_increase, amount = 8, months = 2)
-        t.chained.add(tag = 1016, event = EventType.reputation_decrease, amount = 9, months = 2)
-        t.chained.add(tag = 1017, event = EventType.reputation_increase, amount = 2, months = 2)
+        t.chained.reputation(1015, 8)
+        t.chained.reputation(1016, -9)
+        t.chained.reputation(1017, 2)
 
         t.chained_group("oil_i18_leaves_wired")
-        t.chained.add(tag = 1019, event = EventType.message, amount = 6, months = 2,
-            subtype = EventSubtype.msg_acknowledgement, city = "Nekhen", ok = 1020)
-        t.chained.add(tag = 1020, event = EventType.reputation_decrease, amount = 15, months = 2)
-        t.chained.add(tag = 1022, event = EventType.message, amount = 7, months = 2,
-            subtype = EventSubtype.msg_acknowledgement, city = "Nekhen", ok = 1023)
-        t.chained.add(tag = 1023, event = EventType.reputation_decrease, amount = 7, months = 2)
+        t.chained.message(1019, EventSubtype.msg_acknowledgement, city = "Nekhen", ok = 1020)
+        t.chained.reputation(1020, -15)
+        t.chained.message(1022, EventSubtype.msg_acknowledgement, city = "Nekhen", ok = 1023)
+        t.chained.reputation(1023, -7)
 
         t.chained_group("weapons_i25_leaves_wired")
-        t.chained.add(tag = 1026, event = EventType.reputation_increase, amount = 15, months = 2)
-        t.chained.add(tag = 1027, event = EventType.reputation_decrease, amount = 15, months = 2)
-        t.chained.add(tag = 1028, event = EventType.reputation_increase, amount = 9, months = 2)
+        t.chained.reputation(1026, 15)
+        t.chained.reputation(1027, -15)
+        t.chained.reputation(1028, 9)
 
         t.chained_group("troops_i29_leaves_wired")
-        t.chained.add(tag = 1030, event = EventType.message, amount = 5, months = 2,
-            subtype = EventSubtype.msg_city_saved, city = "Kharga Oasis", ok = 1031)
-        t.chained.add(tag = 1031, event = EventType.reputation_increase, amount = 25, months = 2)
-        t.chained.add(tag = 1032, event = EventType.message, amount = 5, months = 2,
-            subtype = EventSubtype.msg_distant_battle_lost, city = "Khmun", ok = 1033)
-        t.chained.add(tag = 1033, event = EventType.city_status_change, amount = 6, months = 2,
-            subtype = EventSubtype.city_fell_to_enemy, city = "Kharga Oasis", ok = 1034)
-        t.chained.add(tag = 1034, event = EventType.reputation_decrease, amount = 34, months = 2)
-        t.chained.add(tag = 1035, event = EventType.message, amount = 5, months = 2,
-            subtype = EventSubtype.msg_city_saved, city = "Nekhen", ok = 1036)
-        t.chained.add(tag = 1036, event = EventType.reputation_increase, amount = 16, months = 2)
+        t.chained.message(1030, EventSubtype.msg_city_saved, city = "Kharga Oasis", ok = 1031)
+        t.chained.reputation(1031, 25)
+        t.chained.message(1032, EventSubtype.msg_distant_battle_lost, city = "Khmun", ok = 1033)
+        t.chained.city_status(1033, EventSubtype.city_fell_to_enemy, city = "Kharga Oasis", ok = 1034)
+        t.chained.reputation(1034, -34)
+        t.chained.message(1035, EventSubtype.msg_city_saved, city = "Nekhen", ok = 1036)
+        t.chained.reputation(1036, 16)
 
         t.chained_group("granite_leaves_wired")
-        t.chained.add(tag = 1038, event = EventType.reputation_increase, amount = 16, months = 2)
-        t.chained.add(tag = 1039, event = EventType.reputation_decrease, amount = 11, months = 2)
-        t.chained.add(tag = 1040, event = EventType.reputation_increase, amount = 7, months = 2)
+        t.chained.reputation(1038, 16)
+        t.chained.reputation(1039, -11)
+        t.chained.reputation(1040, 7)
 
-        t.gates.add(name = "fish_recurring", resource = Resource.fish)
-        t.gates.add(name = "granite_recurring", resource = Resource.granite)
+        t.gate("fish_recurring", Resource.fish)
+        t.gate("granite_recurring", Resource.granite)
 
-        t.calendar.add(tag = 3000, event = EventType.request, year = 2, month = Month.april, every_year = true,
-            resource = Resource.fish, amount = 11, months = 12, subtype = EventSubtype.famine, city = "Nekhen",
-            sender = EventSender.city, ok = 1001, refused = 1002, late = 1003, gate = "fish_recurring",
-            done = "event0_fish_last_year")
-        t.calendar.add(tag = 6700, event = EventType.request, year = 19, month = Month.may, every_year = true,
-            resource = Resource.granite, amount = 20, months = 24, city = "Men-nefer", sender = EventSender.city,
-            ok = 1038, refused = 1039, late = 1040, gate = "granite_recurring", done = "event37_granite_last_year")
-        t.calendar.add(tag = 2004, event = EventType.request, year = 4, month = Month.november,
-            resource = Resource.oil, amount = 884, months = 18, subtype = EventSubtype.city_generic_trouble,
-            city = "Nekhen", sender = EventSender.city, ok = 1005, late = 1008, done = "event4_oil_done")
-        t.calendar.add(tag = 2010, event = EventType.request, year = 7, month = Month.march,
-            resource = Resource.troops, amount = 8, months = 12, subtype = EventSubtype.city_asks_for_troops,
-            city = "Nekhen", sender = EventSender.city, ok = 1011, refused = 1012, late = 1013,
-            done = "event10_troops_done")
-        t.calendar.add(tag = 2014, event = EventType.request, year = 9, month = Month.february,
-            resource = Resource.copper, amount = 7, months = 18, city = "Sauty", sender = EventSender.city,
-            ok = 1015, refused = 1016, late = 1017, done = "event14_copper_done")
-        t.calendar.add(tag = 2018, event = EventType.request, year = 10, month = Month.may, resource = Resource.oil,
-            amount = 238, months = 18, subtype = EventSubtype.city_generic_trouble, city = "Sauty",
-            sender = EventSender.city, ok = 1019, late = 1022, done = "event18_oil_done")
-        t.calendar.add(tag = 2024, event = EventType.failed_flood, year = 11, month = Month.june, amount = 8,
-            done = "event24_flood_done")
-        t.calendar.add(tag = 2025, event = EventType.request, year = 12, month = Month.february,
-            resource = Resource.weapons, amount = 16, months = 24, city = "Kharga Oasis", sender = EventSender.city,
-            ok = 1026, refused = 1027, late = 1028, done = "event25_weapons_done")
-        t.calendar.add(tag = 2029, event = EventType.request, year = 15, month = Month.february,
-            resource = Resource.troops, amount = 20, months = 24, subtype = EventSubtype.city_asks_for_troops,
-            city = "Men-nefer", sender = EventSender.city, ok = 1030, refused = 1032, late = 1035,
-            done = "event29_troops_done")
-        t.calendar.add(tag = 2042, event = EventType.city_status_change, year = 3, month = Month.february,
-            or_later = true, amount = 7, subtype = EventSubtype.new_trade_route, city = "Kerma",
-            done = "event42_trade_done")
+        t.calendar.request(3000, Resource.fish, 11, year = 2, month = Month.april, every_year = true, months = 12,
+            subtype = EventSubtype.famine, city = "Nekhen", sender = EventSender.city, ok = 1001, refused = 1002,
+            late = 1003, gate = "fish_recurring", done = "event0_fish_last_year")
+        t.calendar.request(6700, Resource.granite, 20, year = 19, month = Month.may, every_year = true, months = 24,
+            city = "Men-nefer", sender = EventSender.city, ok = 1038, refused = 1039, late = 1040,
+            gate = "granite_recurring", done = "event37_granite_last_year")
+        t.calendar.request(2004, Resource.oil, 884, year = 4, month = Month.november, months = 18,
+            subtype = EventSubtype.city_generic_trouble, city = "Nekhen", sender = EventSender.city, ok = 1005,
+            late = 1008, done = "event4_oil_done")
+        t.calendar.request(2010, Resource.troops, 8, year = 7, month = Month.march, months = 12,
+            subtype = EventSubtype.city_asks_for_troops, city = "Nekhen", sender = EventSender.city, ok = 1011,
+            refused = 1012, late = 1013, done = "event10_troops_done")
+        t.calendar.request(2014, Resource.copper, 7, year = 9, month = Month.february, months = 18, city = "Sauty",
+            sender = EventSender.city, ok = 1015, refused = 1016, late = 1017, done = "event14_copper_done")
+        t.calendar.request(2018, Resource.oil, 238, year = 10, month = Month.may, months = 18,
+            subtype = EventSubtype.city_generic_trouble, city = "Sauty", sender = EventSender.city, ok = 1019,
+            late = 1022, done = "event18_oil_done")
+        t.calendar.event(2024, EventType.failed_flood, year = 11, month = Month.june, done = "event24_flood_done")
+        t.calendar.request(2025, Resource.weapons, 16, year = 12, month = Month.february, months = 24,
+            city = "Kharga Oasis", sender = EventSender.city, ok = 1026, refused = 1027, late = 1028,
+            done = "event25_weapons_done")
+        t.calendar.request(2029, Resource.troops, 20, year = 15, month = Month.february, months = 24,
+            subtype = EventSubtype.city_asks_for_troops, city = "Men-nefer", sender = EventSender.city, ok = 1030,
+            refused = 1032, late = 1035, done = "event29_troops_done")
+        t.calendar.city_status(2042, EventSubtype.new_trade_route, year = 3, month = Month.february,
+            or_later = true, city = "Kerma", done = "event42_trade_done")
 
-        t.raids.add(key = "i7", id = 7, invader = EventInvader.egypt, size = 6, months = 2, point = 9,
-            target = EventAttack.vaults, warships = 1)
-        t.raids.add(key = "i21", id = 21, invader = EventInvader.egypt, size = 4, months = 3, point = 9,
-            target = EventAttack.vaults, warships = 1)
+        t.raid(7, EventInvader.egypt, 6, months = 2, point = 9, target = EventAttack.vaults, warships = 1)
+        t.raid(21, EventInvader.egypt, 4, months = 3, point = 9, target = EventAttack.vaults, warships = 1)
     }
 
     function on_request_cleared(tag : int; outcome : RequestOutcome) {

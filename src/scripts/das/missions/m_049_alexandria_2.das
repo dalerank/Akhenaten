@@ -4,7 +4,7 @@ require mission_base
 
 // Mission 49 — Ptolemy's Alexandria, "A Beacon of Light". Rank 10 (Pharaoh).
 //
-// - The numbers in ok, refused, late and defeat are indices of scenario_events, point is the trade route of a city.
+// - ok, refused, late and defeat are the first number of an event row.
 // - No army is sent, the scenario enemy is only set.
 [mission(id = 49)]
 struct Alexandria2 : MissionBase {
@@ -213,131 +213,68 @@ struct Alexandria2 : MissionBase {
         t.empire_access = EmpireAccess.open
         t.enemy = EnemyType.phoenician
 
-        t.scenario_events.add(event = EventType.request, year = 1, month = Month.march, resource = Resource.grain,
-            amount = 5, months = 8, point = 7, city = 5, ok = 1, refused = 2, late = 3)
-        t.scenario_events.add(event = EventType.gift_from_pharaoh, trigger = EventTriggerType.only_via_event,
-            year = 2, month = Month.january, resource = Resource.gems, amount = 4, months = 12, point = 7, city = 4,
-            refused = 4, refused_reason = EventReason.direct_result)
-        t.scenario_events.add(event = EventType.sea_trade_problem, trigger = EventTriggerType.only_via_event,
-            year = 3, month = Month.january, resource = Resource.grain, amount = 8, months = 12, point = 7,
-            city = 5)
-        t.scenario_events.add(event = EventType.gift_from_pharaoh, trigger = EventTriggerType.only_via_event,
-            year = 4, month = Month.january, resource = Resource.gems, amount = 2, months = 12, point = 7, city = 8,
-            refused = 4, refused_reason = EventReason.direct_result)
-        t.scenario_events.add(event = EventType.reputation_decrease, trigger = EventTriggerType.only_via_event,
-            year = 1, month = Month.january, resource = Resource.grain, amount = 4, months = 12, point = 1,
-            city = 6)
-        t.scenario_events.add(event = EventType.request, year = 4, month = Month.march, resource = Resource.troops,
-            amount = 12, months = 6, point = 9, subtype = EventSubtype.distant_battle, city = 8, ok = 6,
-            refused = 7, late = 8, defeat = 9)
-        t.scenario_events.add(event = EventType.reputation_increase, trigger = EventTriggerType.only_via_event,
-            year = 1, month = Month.january, resource = Resource.grain, amount = 6, months = 12, point = 1,
-            city = 8)
-        t.scenario_events.add(event = EventType.reputation_decrease, trigger = EventTriggerType.only_via_event,
-            year = 1, month = Month.january, resource = Resource.grain, amount = 7, months = 12, point = 1,
-            city = 8)
-        t.scenario_events.add(event = EventType.reputation_increase, trigger = EventTriggerType.only_via_event,
-            year = 2, month = Month.january, resource = Resource.grain, amount = 3, months = 12, point = 1,
-            city = 7)
-        t.scenario_events.add(event = EventType.land_trade_problem, trigger = EventTriggerType.only_via_event,
-            year = 1, month = Month.january, resource = Resource.grain, amount = 8, months = 12, point = 9,
-            subtype = EventSubtype.msg_distant_battle_lost, city = 8)
-        t.scenario_events.add(event = EventType.request, year = 7, month = Month.september,
-            resource = Resource.troops, amount = 19, months = 8, point = 7,
-            subtype = EventSubtype.city_asks_for_troops, city = 6, ok = 6, refused = 7, late = 8, defeat = 11)
-        t.scenario_events.add(event = EventType.request, trigger = EventTriggerType.only_via_event, year = 4,
-            month = Month.january, resource = Resource.troops, amount = 8, months = 8, point = 15,
-            subtype = EventSubtype.city_asks_for_troops, city = 7, ok = 3, ok_reason = EventReason.incidentally,
-            refused = 7, late = 8, defeat = 12, defeat_reason = EventReason.no_cause)
-        t.scenario_events.add(event = EventType.price_decrease, trigger = EventTriggerType.only_via_event, year = 2,
-            month = Month.january, resource = Resource.grain, amount = 7, months = 12, point = 1, city = 7)
-        t.scenario_events.add(event = EventType.request, year = 6, month = Month.august, resource = Resource.fish,
-            amount = 7, months = 6, point = 5, subtype = EventSubtype.famine, city = 6, ok = 14, refused = 7,
+        t.request(0, Resource.grain, 5, year = 1, month = Month.march, months = 8, city = "Iunet", ok = 1,
+            refused = 2, late = 3)
+        t.gift(1, Resource.gems, 4, delay = 2, city = "Iunet", refused = 4,
+            refused_reason = EventReason.direct_result)
+        t.event(2, EventType.sea_trade_problem, delay = 3)
+        t.gift(3, Resource.gems, 2, delay = 4, city = "Iunet", refused = 4,
+            refused_reason = EventReason.direct_result)
+        t.reputation(4, -4, delay = 1)
+        t.request(5, Resource.troops, 12, year = 4, month = Month.march, months = 6,
+            subtype = EventSubtype.distant_battle, city = "Serabit Khadim", ok = 6, refused = 7, late = 8,
+            defeat = 9)
+        t.reputation(6, 6, delay = 1)
+        t.reputation(7, -7, delay = 1)
+        t.reputation(8, 3, delay = 2)
+        t.event(9, EventType.land_trade_problem, delay = 1)
+        t.request(10, Resource.troops, 19, year = 7, month = Month.september, months = 8,
+            subtype = EventSubtype.city_asks_for_troops, city = "Iunet", ok = 6, refused = 7, late = 8, defeat = 11)
+        t.request(11, Resource.troops, 8, delay = 4, months = 8, subtype = EventSubtype.city_asks_for_troops,
+            ok = 3, ok_reason = EventReason.incidentally, refused = 7, late = 8, defeat = 12,
+            defeat_reason = EventReason.no_cause)
+        t.price(12, Resource.grain, -7, delay = 2)
+        t.request(13, Resource.fish, 7, year = 6, month = Month.august, months = 6, subtype = EventSubtype.famine,
+            city = "Meidum", ok = 14, refused = 7, late = 8)
+        t.gift(14, Resource.weapons, 7, delay = 2, city = "Meidum", refused = 4)
+        t.event(15, EventType.clay_pit_flood, year = 7, month = Month.september, amount = 8)
+        t.event(16, EventType.clay_pit_flood, year = 11, month = Month.august, amount = 8)
+        t.demand_rises(17, Resource.grain, year = 9, city = "Athens", routes = int2(1, 2))
+        t.request(18, Resource.troops, 12, year = 12, months = 6, subtype = EventSubtype.distant_battle,
+            city = "Gaza", ok = 19, refused = 20, late = 19, late_reason = EventReason.in_spite_of)
+        t.city_status(19, EventSubtype.new_trade_route, delay = 2, city = "Gaza", ok = 21,
+            ok_reason = EventReason.no_cause)
+        t.demand_falls(20, Resource.papyrus, delay = 1, city = "Byblos")
+        t.city_status(21, EventSubtype.new_trade_route, delay = 1, city = "Tyre", ok = 22)
+        t.request(22, Resource.papyrus, 6, delay = 16, months = 12, city = "Men-nefer", ok = 6, refused = 7,
             late = 8)
-        t.scenario_events.add(event = EventType.gift_from_pharaoh, trigger = EventTriggerType.only_via_event,
-            year = 2, month = Month.january, resource = Resource.weapons, amount = 7, months = 12, point = 5,
-            city = 5, refused = 4)
-        t.scenario_events.add(event = EventType.clay_pit_flood, year = 7, month = Month.september,
-            resource = Resource.grain, amount = 8, months = 12, point = 1, city = 5)
-        t.scenario_events.add(event = EventType.clay_pit_flood, year = 11, month = Month.august,
-            resource = Resource.grain, amount = 8, months = 12, point = 1, city = 7)
-        t.scenario_events.add(event = EventType.demand_increase, year = 9, month = Month.january,
-            resource = Resource.grain, amount = 8, months = 12, point = 1, point_range = int2(1, 2), city = 6)
-        t.scenario_events.add(event = EventType.request, year = 12, month = Month.january,
-            resource = Resource.troops, amount = 12, months = 6, point = 10, subtype = EventSubtype.distant_battle,
-            city = 8, ok = 19, refused = 20, late = 19, late_reason = EventReason.in_spite_of)
-        t.scenario_events.add(event = EventType.city_status_change, trigger = EventTriggerType.only_via_event,
-            year = 2, month = Month.january, resource = Resource.grain, amount = 11, months = 12, point = 10,
-            subtype = EventSubtype.new_trade_route, city = 5, ok = 21, ok_reason = EventReason.no_cause,
-            refused = 4, late = 21)
-        t.scenario_events.add(event = EventType.demand_decrease, trigger = EventTriggerType.only_via_event,
-            year = 1, month = Month.january, resource = Resource.papyrus, amount = 8, months = 12, point = 12,
-            city = 6)
-        t.scenario_events.add(event = EventType.city_status_change, trigger = EventTriggerType.only_via_event,
-            year = 1, month = Month.january, resource = Resource.grain, amount = 8, months = 12, point = 13,
-            subtype = EventSubtype.new_trade_route, city = 8, ok = 22)
-        t.scenario_events.add(event = EventType.request, trigger = EventTriggerType.only_via_event, year = 16,
-            month = Month.june, resource = Resource.papyrus, amount = 6, months = 12, point = 4, city = 7, ok = 6,
-            refused = 7, late = 8)
-        t.scenario_events.add(event = EventType.sea_trade_problem, year = 8, month = Month.january,
-            resource = Resource.grain, amount = 8, months = 12, point = 1, point_range = int2(1, 3),
-            subtype = EventSubtype.msg_acknowledgement, city = 7)
-        t.scenario_events.add(event = EventType.request, trigger = EventTriggerType.recurring, year = 9,
-            month = Month.may, resource = Resource.beer, amount = 11, months = 6, point = 4,
-            subtype = EventSubtype.festival, city = 6, ok = 25, refused = 7, late = 26)
-        t.scenario_events.add(event = EventType.gift_from_pharaoh, trigger = EventTriggerType.only_via_event,
-            year = 2, month = Month.january, resource = Resource.marble, amount = 8, months = 12, point = 4,
-            city = 7)
-        t.scenario_events.add(event = EventType.gift_from_pharaoh, trigger = EventTriggerType.only_via_event,
-            year = 4, month = Month.january, resource = Resource.marble, amount = 3, months = 12, point = 4,
-            city = 5)
-        t.scenario_events.add(event = EventType.request, trigger = EventTriggerType.recurring, year = 12,
-            month = Month.march, resource = Resource.pottery, amount = 8, months = 10, point = 7, city = 7, ok = 28,
-            refused = 4, late = 29)
-        t.scenario_events.add(event = EventType.gift_from_pharaoh, trigger = EventTriggerType.only_via_event,
-            year = 3, month = Month.january, resource = Resource.luxury_goods, amount = 7, months = 12, point = 7,
-            city = 4)
-        t.scenario_events.add(event = EventType.gift_from_pharaoh, trigger = EventTriggerType.only_via_event,
-            year = 4, month = Month.january, resource = Resource.luxury_goods, amount = 4, months = 12, point = 7,
-            city = 4)
-        t.scenario_events.add(event = EventType.wage_decrease, year = 9, month = Month.november,
-            resource = Resource.grain, amount = 2, months = 12, point = 1, city = 7)
-        t.scenario_events.add(event = EventType.wage_increase, year = 17, month = Month.september,
-            resource = Resource.grain, amount = 2, months = 12, point = 1, city = 8)
-        t.scenario_events.add(event = EventType.request, year = 15, month = Month.march, resource = Resource.grain,
-            amount = 12, months = 9, point = 9, city = 4, ok = 44, late = 44, late_reason = EventReason.in_spite_of)
-        t.scenario_events.add(event = EventType.clay_pit_flood, year = 24, month = Month.september,
-            resource = Resource.grain, amount = 8, months = 12, point = 1, city = 7)
-        t.scenario_events.add(event = EventType.request, year = 18, month = Month.january, resource = Resource.beer,
-            amount = 12, months = 6, point = 4, subtype = EventSubtype.festival, city = 5, ok = 36, refused = 7,
-            late = 37)
-        t.scenario_events.add(event = EventType.request, year = 20, month = Month.august, resource = Resource.grain,
-            amount = 13, months = 8, point = 6, subtype = EventSubtype.famine, city = 6, ok = 38, refused = 40,
-            late = 39)
-        t.scenario_events.add(event = EventType.gift_from_pharaoh, trigger = EventTriggerType.only_via_event,
-            year = 3, month = Month.january, resource = Resource.marble, amount = 15, months = 12, point = 4,
-            city = 6)
-        t.scenario_events.add(event = EventType.gift_from_pharaoh, trigger = EventTriggerType.only_via_event,
-            year = 3, month = Month.january, resource = Resource.marble, amount = 12, months = 12, point = 4,
-            city = 4)
-        t.scenario_events.add(event = EventType.gift_from_pharaoh, trigger = EventTriggerType.only_via_event,
-            year = 1, month = Month.january, resource = Resource.luxury_goods, amount = 7, months = 12, point = 6,
-            city = 4, sender = EventSender.pharaoh)
-        t.scenario_events.add(event = EventType.gift_from_pharaoh, trigger = EventTriggerType.only_via_event,
-            year = 2, month = Month.january, resource = Resource.gems, amount = 3, months = 12, point = 6, city = 8)
-        t.scenario_events.add(event = EventType.city_status_change, trigger = EventTriggerType.only_via_event,
-            year = 2, month = Month.january, resource = Resource.grain, amount = 8, months = 12, point = 6,
-            subtype = EventSubtype.lost_trade_route, city = 8)
-        t.scenario_events.add(event = EventType.request, trigger = EventTriggerType.recurring, year = 24,
-            month = Month.august, resource = Resource.papyrus, amount = 13, months = 9, point = 1,
-            point_range = int2(1, 3), city = 7, ok = 42, refused = 4, late = 8)
-        t.scenario_events.add(event = EventType.gift_from_pharaoh, trigger = EventTriggerType.only_via_event,
-            year = 3, month = Month.january, resource = Resource.marble, amount = 7, months = 12, point = 2,
-            city = 4)
-        t.scenario_events.add(event = EventType.hailstorm, year = 13, month = Month.april,
-            resource = Resource.grain, amount = 8, months = 12, point = 1, city = 5)
-        t.scenario_events.add(event = EventType.city_status_change, trigger = EventTriggerType.only_via_event,
-            year = 2, month = Month.january, resource = Resource.grain, amount = 8, months = 12, point = 9,
-            subtype = EventSubtype.new_trade_route, city = 8)
+        t.event(23, EventType.sea_trade_problem, year = 8)
+        t.request(24, Resource.beer, 11, year = 9, month = Month.may, recurring = true, months = 6,
+            subtype = EventSubtype.festival, city = "Men-nefer", ok = 25, refused = 7, late = 26)
+        t.gift(25, Resource.marble, 8, delay = 2, city = "Men-nefer")
+        t.gift(26, Resource.marble, 3, delay = 4, city = "Men-nefer")
+        t.request(27, Resource.pottery, 8, year = 12, month = Month.march, recurring = true, months = 10,
+            city = "Iunet", ok = 28, refused = 4, late = 29)
+        t.gift(28, Resource.luxury_goods, 7, delay = 3, city = "Iunet")
+        t.gift(29, Resource.luxury_goods, 4, delay = 4, city = "Iunet")
+        t.wages(30, -2, year = 9, month = Month.november)
+        t.wages(31, 2, year = 17, month = Month.september)
+        t.request(32, Resource.grain, 12, year = 15, month = Month.march, months = 9, city = "Serabit Khadim",
+            ok = 44, late = 44, late_reason = EventReason.in_spite_of)
+        t.event(33, EventType.clay_pit_flood, year = 24, month = Month.september, amount = 8)
+        t.request(34, Resource.beer, 12, year = 18, months = 6, subtype = EventSubtype.festival, city = "Men-nefer",
+            ok = 36, refused = 7, late = 37)
+        t.request(35, Resource.grain, 13, year = 20, month = Month.august, months = 8,
+            subtype = EventSubtype.famine, city = "Bahariya Oasis", ok = 38, refused = 40, late = 39)
+        t.gift(36, Resource.marble, 15, delay = 3, city = "Men-nefer")
+        t.gift(37, Resource.marble, 12, delay = 3, city = "Men-nefer")
+        t.gift(38, Resource.luxury_goods, 7, delay = 1, city = "Bahariya Oasis", sender = EventSender.pharaoh)
+        t.gift(39, Resource.gems, 3, delay = 2, city = "Bahariya Oasis")
+        t.city_status(40, EventSubtype.lost_trade_route, delay = 2, city = "Bahariya Oasis")
+        t.request(41, Resource.papyrus, 13, year = 24, month = Month.august, recurring = true, months = 9,
+            city = "Athens", routes = int2(1, 3), ok = 42, refused = 4, late = 8)
+        t.gift(42, Resource.marble, 7, delay = 3, city = "Enkomi")
+        t.event(43, EventType.hailstorm, year = 13, month = Month.april)
+        t.city_status(44, EventSubtype.new_trade_route, delay = 2, city = "Serabit Khadim")
     }
 }

@@ -149,47 +149,40 @@ struct Abydos : ChainMission {
         t.empire_map = 0
         t.empire_access = EmpireAccess.open
 
-        t.scenario_events.add(tag = 7019, event = EventType.invasion, trigger = EventTriggerType.by_favour,
-            year = 0, month = Month.january, invader = EventInvader.pharaoh, amount = 40, months = 10, point = 1,
-            ok = 1, ok_reason = EventReason.specific)
-        t.scenario_events.add(tag = 7020, event = EventType.invasion, trigger = EventTriggerType.only_via_event,
-            year = 0, month = Month.january, invader = EventInvader.pharaoh, amount = 40, point = 2)
+        t.invasion(0, EventInvader.pharaoh, 40, tag = 7019, by_favour = true, months = 10, point = 1, ok = 1,
+            ok_reason = EventReason.specific)
+        t.invasion(1, EventInvader.pharaoh, 40, tag = 7020, point = 2)
 
-        t.chained.add(tag = 101, event = EventType.reputation_increase, amount = 13, ok = 1701)
-        t.chained.add(tag = 102, event = EventType.reputation_decrease, amount = 14)
-        t.chained.add(tag = 103, event = EventType.reputation_decrease, amount = 6)
-        t.chained.add(tag = 1701, event = EventType.gift_from_pharaoh, resource = Resource.bricks, amount = 21)
-        t.chained.add(tag = 301, event = EventType.reputation_increase, amount = 10)
-        t.chained.add(tag = 302, event = EventType.reputation_decrease, amount = 10)
-        t.chained.add(tag = 303, event = EventType.reputation_decrease, amount = 9)
+        t.chained.reputation(101, 13, ok = 1701)
+        t.chained.reputation(102, -14)
+        t.chained.reputation(103, -6)
+        t.chained.gift(1701, Resource.bricks, 21)
+        t.chained.reputation(301, 10)
+        t.chained.reputation(302, -10)
+        t.chained.reputation(303, -9)
 
-        t.calendar.add(tag = 1800, event = EventType.perfect_flood, year = 2, month = Month.september,
-            every_year = true, amount = 8)
-        t.calendar.add(tag = 1, event = EventType.request, year = 2, month = Month.march, or_later = true,
-            resource = Resource.beer, amount = 9, months = 12, ok = 101, refused = 102, late = 103,
-            done = "pharaoh_beer_requested")
-        t.calendar.add(tag = 401, event = EventType.contaminated_water, year = 5, month = Month.april,
-            or_later = true, amount = 22, done = "contaminated_water_1")
-        t.calendar.add(tag = 501, event = EventType.sea_trade_problem, year = 7, month = Month.august,
-            or_later = true, amount = 19, done = "sea_trade_problem_done")
-        t.calendar.add(tag = 601, event = EventType.wage_increase, year = 8, month = Month.january, or_later = true,
-            amount = 5, done = "wage_increase_1")
-        t.calendar.add(tag = 701, event = EventType.demand_increase, year = 9, month = Month.august,
-            or_later = true, resource = Resource.linen, amount = 19, done = "linen_demand_increased")
-        t.calendar.add(tag = 801, event = EventType.demand_increase, year = 10, month = Month.december,
-            or_later = true, resource = Resource.beer, amount = 24, done = "beer_demand_increased")
-        t.calendar.add(tag = 3, event = EventType.request, year = 12, month = Month.february, or_later = true,
-            resource = Resource.fish, amount = 18, months = 12, ok = 301, refused = 302, late = 303,
-            done = "pharaoh_fish_requested")
-        t.calendar.add(tag = 1401, event = EventType.wage_increase, year = 15, month = Month.may, or_later = true,
-            amount = 8, done = "wage_increase_2")
-        t.calendar.add(tag = 1501, event = EventType.demand_decrease, year = 18, month = Month.july,
-            or_later = true, resource = Resource.fish, amount = 9, done = "fish_demand_decreased")
-        t.calendar.add(tag = 1601, event = EventType.contaminated_water, year = 19, month = Month.september,
-            or_later = true, amount = 2, done = "contaminated_water_2")
+        t.calendar.event(1800, EventType.perfect_flood, year = 2, month = Month.september, every_year = true)
+        t.calendar.request(1, Resource.beer, 9, year = 2, month = Month.march, or_later = true, months = 12,
+            ok = 101, refused = 102, late = 103, done = "pharaoh_beer_requested")
+        t.calendar.event(401, EventType.contaminated_water, year = 5, month = Month.april, or_later = true,
+            done = "contaminated_water_1")
+        t.calendar.event(501, EventType.sea_trade_problem, year = 7, month = Month.august, or_later = true,
+            done = "sea_trade_problem_done")
+        t.calendar.wages(601, 5, year = 8, month = Month.january, or_later = true, done = "wage_increase_1")
+        t.calendar.demand_rises(701, Resource.linen, year = 9, month = Month.august, or_later = true,
+            done = "linen_demand_increased")
+        t.calendar.demand_rises(801, Resource.beer, year = 10, month = Month.december, or_later = true,
+            done = "beer_demand_increased")
+        t.calendar.request(3, Resource.fish, 18, year = 12, month = Month.february, or_later = true, months = 12,
+            ok = 301, refused = 302, late = 303, done = "pharaoh_fish_requested")
+        t.calendar.wages(1401, 8, year = 15, month = Month.may, or_later = true, done = "wage_increase_2")
+        t.calendar.demand_falls(1501, Resource.fish, year = 18, month = Month.july, or_later = true,
+            done = "fish_demand_decreased")
+        t.calendar.event(1601, EventType.contaminated_water, year = 19, month = Month.september, or_later = true,
+            done = "contaminated_water_2")
 
-        t.raids.add(key = "i13", id = 13, year = 14, month = Month.october, enemy = EnemyType.nubian, size = 3,
-            months = 16, point = 9, warships = 1)
+        t.raid(13, EventInvader.enemy, 3, year = 14, month = Month.october, enemy = EnemyType.nubian, months = 16,
+            point = 9, warships = 1)
     }
 
     function run_event(row : mission_event_t; tag : int) {

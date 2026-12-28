@@ -192,133 +192,111 @@ struct Dakhla : MissionBase {
         t.empire_access = EmpireAccess.open
         t.enemy = EnemyType.nubian
 
-        t.scenario_events.add(tag = 7056, event = EventType.invasion, trigger = EventTriggerType.by_favour,
-            year = 0, month = Month.january, invader = EventInvader.pharaoh, amount = 90, months = 9, point = 4,
+        t.invasion(0, EventInvader.pharaoh, 90, tag = 7056, by_favour = true, months = 9, point = 4,
             point_range = int2(1, 8))
 
-        t.chained.add(tag = 1000, event = EventType.reputation_increase, amount = 6)
-        t.chained.add(tag = 1001, event = EventType.reputation_decrease, amount = 7)
-        t.chained.add(tag = 1055, event = EventType.reputation_decrease, amount = 4)
-        t.chained.add(tag = 1014, event = EventType.reputation_increase, amount = 17)
-        t.chained.add(tag = 1015, event = EventType.reputation_decrease, amount = 14)
-        t.chained.add(tag = 4601, event = EventType.reputation_increase, amount = 18)
-        t.chained.add(tag = 4602, event = EventType.reputation_decrease, amount = 27)
-        t.chained.add(tag = 9000, event = EventType.request, resource = Resource.luxury_goods, amount = 11,
-            months = 12, sender = EventSender.city)
-        t.chained.add(tag = 51000, event = EventType.demand_decrease, resource = Resource.luxury_goods, amount = 8)
-        t.chained.add(tag = 52000, event = EventType.demand_increase, resource = Resource.luxury_goods, amount = 9)
-        t.chained.add(tag = 53000, event = EventType.demand_decrease, resource = Resource.luxury_goods, amount = 5)
-        t.chained.add(tag = 54000, event = EventType.price_decrease, resource = Resource.luxury_goods, amount = 45)
-        t.chained.add(tag = 55000, event = EventType.wage_increase, amount = 5)
-        t.chained.add(tag = 56000, event = EventType.wage_decrease, amount = 4)
+        t.chained.reputation(1000, 6)
+        t.chained.reputation(1001, -7)
+        t.chained.reputation(1055, -4)
+        t.chained.reputation(1014, 17)
+        t.chained.reputation(1015, -14)
+        t.chained.reputation(4601, 18)
+        t.chained.reputation(4602, -27)
+        t.chained.request(9000, Resource.luxury_goods, 11, months = 12, sender = EventSender.city)
+        t.chained.demand_falls(51000, Resource.luxury_goods)
+        t.chained.demand_rises(52000, Resource.luxury_goods)
+        t.chained.demand_falls(53000, Resource.luxury_goods)
+        t.chained.price(54000, Resource.luxury_goods, -45)
+        t.chained.wages(55000, 5)
+        t.chained.wages(56000, -4)
 
         t.chained_group("timber23_leaves_wired")
-        t.chained.add(tag = 1024, event = EventType.gift_from_pharaoh, resource = Resource.meat, amount = 14,
-            months = 2, ok = 1025, refused = 1026, refused_reason = EventReason.direct_result, late = 1026)
-        t.chained.add(tag = 1025, event = EventType.city_status_change, amount = 5, months = 2,
-            subtype = EventSubtype.new_trade_route, city = "Selima Oasis")
-        t.chained.add(tag = 1026, event = EventType.gift_from_pharaoh, resource = Resource.gems, amount = 5,
-            months = 2, ok = 1025, refused = 1027, refused_reason = EventReason.direct_result, late = 1027)
-        t.chained.add(tag = 1027, event = EventType.gift_from_pharaoh, resource = Resource.oil, amount = 812,
-            months = 2, ok = 1025, refused = 1025, late = 1025)
-        t.chained.add(tag = 1028, event = EventType.reputation_decrease, amount = 28, months = 2, ok = 1057)
-        t.chained.add(tag = 1057, event = EventType.request, resource = Resource.bricks, amount = 17, months = 10,
-            sender = EventSender.city, ok = 1024, refused = 1028, late = 1025)
+        t.chained.gift(1024, Resource.meat, 14, ok = 1025, refused = 1026,
+            refused_reason = EventReason.direct_result, late = 1026)
+        t.chained.city_status(1025, EventSubtype.new_trade_route, city = "Selima Oasis")
+        t.chained.gift(1026, Resource.gems, 5, ok = 1025, refused = 1027,
+            refused_reason = EventReason.direct_result, late = 1027)
+        t.chained.gift(1027, Resource.oil, 812, ok = 1025, refused = 1025, late = 1025)
+        t.chained.reputation(1028, -28, ok = 1057)
+        t.chained.request(1057, Resource.bricks, 17, months = 10, sender = EventSender.city, ok = 1024,
+            refused = 1028, late = 1025)
 
-        t.gates.add(name = "grain_recurring", resource = Resource.grain)
-        t.gates.add(name = "bricks_recurring", resource = Resource.bricks)
-        t.gates.add(name = "luxury_recurring", resource = Resource.luxury_goods)
-        t.gates.add(name = "pottery_recurring", resource = Resource.pottery)
+        t.gate("grain_recurring", Resource.grain)
+        t.gate("bricks_recurring", Resource.bricks)
+        t.gate("luxury_recurring", Resource.luxury_goods)
+        t.gate("pottery_recurring", Resource.pottery)
 
-        t.calendar.add(tag = 2002, event = EventType.request, year = 7, month = Month.march,
-            resource = Resource.grain, amount = 4, months = 10, sender = EventSender.city, done = "event2_done")
-        t.calendar.add(tag = 2003, event = EventType.request, year = 10, month = Month.november,
-            resource = Resource.timber, amount = 4, months = 10, sender = EventSender.pharaoh, done = "event3_done")
-        t.calendar.add(tag = 2005, event = EventType.request, year = 16, month = Month.october,
-            resource = Resource.beer, amount = 8, months = 8, subtype = EventSubtype.festival,
-            sender = EventSender.city, done = "event5_done")
-        t.calendar.add(tag = 2006, event = EventType.request, year = 12, month = Month.august,
-            resource = Resource.grain, amount = 9, months = 10, subtype = EventSubtype.famine,
-            sender = EventSender.city, done = "event6_done")
-        t.calendar.add(tag = 2007, event = EventType.request, year = 14, month = Month.february,
-            resource = Resource.luxury_goods, amount = 5, months = 6, sender = EventSender.city,
-            done = "event7_done")
-        t.calendar.add(tag = 2011, event = EventType.request, year = 20, month = Month.january,
-            resource = Resource.luxury_goods, amount = 6, months = 8, sender = EventSender.city,
-            done = "event11_done")
-        t.calendar.add(tag = 2022, event = EventType.request, year = 30, month = Month.december,
-            resource = Resource.beer, amount = 5, months = 8, sender = EventSender.city, done = "event22_done")
-        t.calendar.add(tag = 2036, event = EventType.request, year = 55, month = Month.october,
-            resource = Resource.grain, amount = 23, months = 8, subtype = EventSubtype.festival,
-            sender = EventSender.city, done = "event36_done")
-        t.calendar.add(tag = 2037, event = EventType.request, year = 57, month = Month.april,
-            resource = Resource.beer, amount = 14, months = 8, sender = EventSender.pharaoh, done = "event37_done")
-        t.calendar.add(tag = 2052, event = EventType.request, year = 25, month = Month.may,
-            resource = Resource.grain, amount = 7, months = 6, sender = EventSender.city, done = "event52_done")
-        t.calendar.add(tag = 2053, event = EventType.request, year = 35, month = Month.august,
-            resource = Resource.grain, amount = 5, months = 8, subtype = EventSubtype.famine,
-            sender = EventSender.city, done = "event53_done")
-        t.calendar.add(tag = 2054, event = EventType.request, year = 47, month = Month.december,
-            resource = Resource.grain, amount = 9, months = 10, subtype = EventSubtype.famine,
-            sender = EventSender.city, done = "event54_done")
-        t.calendar.add(tag = 2004, event = EventType.wage_decrease, year = 11, month = Month.may, amount = 2,
-            done = "event4_wage_done")
-        t.calendar.add(tag = 2009, event = EventType.request, year = 18, month = Month.august,
-            resource = Resource.grain, amount = 11, months = 6, sender = EventSender.city, done = "event9_done")
-        t.calendar.add(tag = 2012, event = EventType.price_increase, year = 21, month = Month.september,
-            resource = Resource.stone, amount = 21, done = "event12_price_done")
-        t.calendar.add(tag = 2023, event = EventType.request, year = 3, month = Month.april,
-            resource = Resource.timber, amount = 18, months = 10, sender = EventSender.city, ok = 1024,
-            refused = 1028, late = 1025, done = "event23_timber_done")
-        t.calendar.add(tag = 2029, event = EventType.contaminated_water, year = 34, month = Month.september,
-            amount = 9, done = "event29_water_done")
-        t.calendar.add(tag = 2030, event = EventType.demand_increase, year = 35, month = Month.march,
-            resource = Resource.timber, amount = 5, done = "event30_demand_done")
-        t.calendar.add(tag = 2038, event = EventType.wage_increase, year = 60, month = Month.february, amount = 4,
-            done = "event38_wage_done")
-        t.calendar.add(tag = 2045, event = EventType.request, year = 71, month = Month.november,
-            resource = Resource.pottery, amount = 15, months = 10, sender = EventSender.pharaoh,
-            done = "event45_done")
-        t.calendar.add(tag = 2050, event = EventType.request, year = 84, month = Month.october,
-            resource = Resource.grain, amount = 27, months = 10, subtype = EventSubtype.festival,
-            sender = EventSender.city, done = "event50_done")
-        t.calendar.add(tag = 7900, event = EventType.request, year = 4, month = Month.january, every_year = true,
-            resource = Resource.grain, amount = 6, months = 5, subtype = EventSubtype.famine,
-            sender = EventSender.city, gate = "grain_recurring", done = "event49_grain_last_year")
-        t.calendar.add(tag = 4600, event = EventType.request, year = 25, month = Month.june, every_year = true,
-            resource = Resource.bricks, amount = 25, months = 12, subtype = EventSubtype.construction_project,
-            sender = EventSender.city, gate = "bricks_recurring", done = "event16_bricks_last_year")
-        t.calendar.add(tag = 4300, event = EventType.request, year = 23, month = Month.may, every_year = true,
-            resource = Resource.luxury_goods, amount = 18, months = 12, sender = EventSender.pharaoh,
-            gate = "luxury_recurring", done = "event13_luxury_last_year")
-        t.calendar.add(tag = 6100, event = EventType.request, year = 36, month = Month.august, every_year = true,
-            resource = Resource.luxury_goods, amount = 14, months = 12, sender = EventSender.city,
-            gate = "luxury_recurring", done = "event31_luxury_last_year")
-        t.calendar.add(tag = 6900, event = EventType.request, year = 65, month = Month.september, every_year = true,
-            resource = Resource.luxury_goods, amount = 25, months = 10, sender = EventSender.city,
-            gate = "luxury_recurring", done = "event39_luxury_last_year")
-        t.calendar.add(tag = 7800, event = EventType.request, year = 80, month = Month.august, every_year = true,
-            resource = Resource.pottery, amount = 47, months = 2, sender = EventSender.pharaoh,
-            gate = "pottery_recurring", done = "event48_pottery_last_year")
-        t.calendar.add(tag = 8100, event = EventType.request, year = 88, month = Month.september, every_year = true,
-            resource = Resource.grain, amount = 24, months = 6, sender = EventSender.city, gate = "grain_recurring",
-            done = "event51_grain_last_year")
-        t.calendar.add(tag = 3800, event = EventType.land_trade_problem, year = 17, month = Month.september,
-            every_year = true, amount = 6, done = "event8_trade_last_year")
-        t.calendar.add(tag = 5100, event = EventType.land_trade_problem, year = 28, month = Month.august,
-            every_year = true, amount = 8, done = "event21_trade_last_year")
-        t.calendar.add(tag = 6200, event = EventType.land_trade_problem, year = 42, month = Month.february,
-            every_year = true, amount = 5, done = "event32_trade_last_year")
-        t.calendar.add(tag = 7600, event = EventType.land_trade_problem, year = 72, month = Month.august,
-            every_year = true, amount = 6, done = "event46_trade_last_year")
-        t.calendar.add(tag = 6300, event = EventType.clay_pit_flood, year = 25, month = Month.july,
-            every_year = true, amount = 5, done = "event33_flood_last_year")
-        t.calendar.add(tag = 6400, event = EventType.clay_pit_flood, year = 34, month = Month.june,
-            every_year = true, amount = 9, done = "event34_flood_last_year")
-        t.calendar.add(tag = 6500, event = EventType.clay_pit_flood, year = 53, month = Month.july,
-            every_year = true, amount = 6, done = "event35_flood_last_year")
-        t.calendar.add(tag = 7700, event = EventType.clay_pit_flood, year = 81, month = Month.june,
-            every_year = true, amount = 9, done = "event47_flood_last_year")
+        t.calendar.request(2002, Resource.grain, 4, year = 7, month = Month.march, months = 10,
+            sender = EventSender.city, done = "event2_done")
+        t.calendar.request(2003, Resource.timber, 4, year = 10, month = Month.november, months = 10,
+            sender = EventSender.pharaoh, done = "event3_done")
+        t.calendar.request(2005, Resource.beer, 8, year = 16, month = Month.october, months = 8,
+            subtype = EventSubtype.festival, sender = EventSender.city, done = "event5_done")
+        t.calendar.request(2006, Resource.grain, 9, year = 12, month = Month.august, months = 10,
+            subtype = EventSubtype.famine, sender = EventSender.city, done = "event6_done")
+        t.calendar.request(2007, Resource.luxury_goods, 5, year = 14, month = Month.february, months = 6,
+            sender = EventSender.city, done = "event7_done")
+        t.calendar.request(2011, Resource.luxury_goods, 6, year = 20, month = Month.january, months = 8,
+            sender = EventSender.city, done = "event11_done")
+        t.calendar.request(2022, Resource.beer, 5, year = 30, month = Month.december, months = 8,
+            sender = EventSender.city, done = "event22_done")
+        t.calendar.request(2036, Resource.grain, 23, year = 55, month = Month.october, months = 8,
+            subtype = EventSubtype.festival, sender = EventSender.city, done = "event36_done")
+        t.calendar.request(2037, Resource.beer, 14, year = 57, month = Month.april, months = 8,
+            sender = EventSender.pharaoh, done = "event37_done")
+        t.calendar.request(2052, Resource.grain, 7, year = 25, month = Month.may, months = 6,
+            sender = EventSender.city, done = "event52_done")
+        t.calendar.request(2053, Resource.grain, 5, year = 35, month = Month.august, months = 8,
+            subtype = EventSubtype.famine, sender = EventSender.city, done = "event53_done")
+        t.calendar.request(2054, Resource.grain, 9, year = 47, month = Month.december, months = 10,
+            subtype = EventSubtype.famine, sender = EventSender.city, done = "event54_done")
+        t.calendar.wages(2004, -2, year = 11, month = Month.may, done = "event4_wage_done")
+        t.calendar.request(2009, Resource.grain, 11, year = 18, month = Month.august, months = 6,
+            sender = EventSender.city, done = "event9_done")
+        t.calendar.price(2012, Resource.stone, 21, year = 21, month = Month.september, done = "event12_price_done")
+        t.calendar.request(2023, Resource.timber, 18, year = 3, month = Month.april, months = 10,
+            sender = EventSender.city, ok = 1024, refused = 1028, late = 1025, done = "event23_timber_done")
+        t.calendar.event(2029, EventType.contaminated_water, year = 34, month = Month.september,
+            done = "event29_water_done")
+        t.calendar.demand_rises(2030, Resource.timber, year = 35, month = Month.march, done = "event30_demand_done")
+        t.calendar.wages(2038, 4, year = 60, month = Month.february, done = "event38_wage_done")
+        t.calendar.request(2045, Resource.pottery, 15, year = 71, month = Month.november, months = 10,
+            sender = EventSender.pharaoh, done = "event45_done")
+        t.calendar.request(2050, Resource.grain, 27, year = 84, month = Month.october, months = 10,
+            subtype = EventSubtype.festival, sender = EventSender.city, done = "event50_done")
+        t.calendar.request(7900, Resource.grain, 6, year = 4, month = Month.january, every_year = true, months = 5,
+            subtype = EventSubtype.famine, sender = EventSender.city, gate = "grain_recurring",
+            done = "event49_grain_last_year")
+        t.calendar.request(4600, Resource.bricks, 25, year = 25, month = Month.june, every_year = true, months = 12,
+            subtype = EventSubtype.construction_project, sender = EventSender.city, gate = "bricks_recurring",
+            done = "event16_bricks_last_year")
+        t.calendar.request(4300, Resource.luxury_goods, 18, year = 23, month = Month.may, every_year = true,
+            months = 12, sender = EventSender.pharaoh, gate = "luxury_recurring", done = "event13_luxury_last_year")
+        t.calendar.request(6100, Resource.luxury_goods, 14, year = 36, month = Month.august, every_year = true,
+            months = 12, sender = EventSender.city, gate = "luxury_recurring", done = "event31_luxury_last_year")
+        t.calendar.request(6900, Resource.luxury_goods, 25, year = 65, month = Month.september, every_year = true,
+            months = 10, sender = EventSender.city, gate = "luxury_recurring", done = "event39_luxury_last_year")
+        t.calendar.request(7800, Resource.pottery, 47, year = 80, month = Month.august, every_year = true,
+            months = 2, sender = EventSender.pharaoh, gate = "pottery_recurring",
+            done = "event48_pottery_last_year")
+        t.calendar.request(8100, Resource.grain, 24, year = 88, month = Month.september, every_year = true,
+            months = 6, sender = EventSender.city, gate = "grain_recurring", done = "event51_grain_last_year")
+        t.calendar.event(3800, EventType.land_trade_problem, year = 17, month = Month.september, every_year = true,
+            done = "event8_trade_last_year")
+        t.calendar.event(5100, EventType.land_trade_problem, year = 28, month = Month.august, every_year = true,
+            done = "event21_trade_last_year")
+        t.calendar.event(6200, EventType.land_trade_problem, year = 42, month = Month.february, every_year = true,
+            done = "event32_trade_last_year")
+        t.calendar.event(7600, EventType.land_trade_problem, year = 72, month = Month.august, every_year = true,
+            done = "event46_trade_last_year")
+        t.calendar.event(6300, EventType.clay_pit_flood, year = 25, month = Month.july, every_year = true,
+            amount = 5, done = "event33_flood_last_year")
+        t.calendar.event(6400, EventType.clay_pit_flood, year = 34, month = Month.june, every_year = true,
+            amount = 9, done = "event34_flood_last_year")
+        t.calendar.event(6500, EventType.clay_pit_flood, year = 53, month = Month.july, every_year = true,
+            amount = 6, done = "event35_flood_last_year")
+        t.calendar.event(7700, EventType.clay_pit_flood, year = 81, month = Month.june, every_year = true,
+            amount = 9, done = "event47_flood_last_year")
     }
 
     function on_request_cleared(tag : int; outcome : RequestOutcome) {

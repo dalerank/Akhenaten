@@ -110,46 +110,38 @@ struct Timna : ChainMission {
         t.empire_map = 1
         t.empire_access = EmpireAccess.open
 
-        t.scenario_events.add(tag = 7013, event = EventType.invasion, trigger = EventTriggerType.by_favour,
-            year = 0, month = Month.january, invader = EventInvader.pharaoh, amount = 45, months = 12, point = 3,
+        t.invasion(0, EventInvader.pharaoh, 45, tag = 7013, by_favour = true, months = 12, point = 3,
             point_range = int2(1, 4))
 
-        t.chained.add(tag = 101, event = EventType.reputation_increase, amount = 4)
-        t.chained.add(tag = 102, event = EventType.reputation_decrease, amount = 2)
-        t.chained.add(tag = 103, event = EventType.reputation_decrease, amount = 1)
-        t.chained.add(tag = 201, event = EventType.reputation_increase, amount = 4, ok = 204)
-        t.chained.add(tag = 202, event = EventType.reputation_decrease, amount = 2)
-        t.chained.add(tag = 203, event = EventType.reputation_decrease, amount = 1)
-        t.chained.add(tag = 204, event = EventType.city_status_change, subtype = EventSubtype.new_trade_route,
-            city = "Men-nefer")
-        t.chained.add(tag = 301, event = EventType.reputation_increase, amount = 4, ok = 304)
-        t.chained.add(tag = 302, event = EventType.reputation_decrease, amount = 2)
-        t.chained.add(tag = 303, event = EventType.reputation_decrease, amount = 3)
-        t.chained.add(tag = 304, event = EventType.gift_from_pharaoh, resource = Resource.chickpeas, amount = 16)
-        t.chained.add(tag = 401, event = EventType.reputation_increase, amount = 4, ok = 404)
-        t.chained.add(tag = 402, event = EventType.reputation_decrease, amount = 2)
-        t.chained.add(tag = 404, event = EventType.city_status_change, subtype = EventSubtype.new_trade_route,
-            city = "Men-nefer")
+        t.chained.reputation(101, 4)
+        t.chained.reputation(102, -2)
+        t.chained.reputation(103, -1)
+        t.chained.reputation(201, 4, ok = 204)
+        t.chained.reputation(202, -2)
+        t.chained.reputation(203, -1)
+        t.chained.city_status(204, EventSubtype.new_trade_route, city = "Men-nefer")
+        t.chained.reputation(301, 4, ok = 304)
+        t.chained.reputation(302, -2)
+        t.chained.reputation(303, -3)
+        t.chained.gift(304, Resource.chickpeas, 16)
+        t.chained.reputation(401, 4, ok = 404)
+        t.chained.reputation(402, -2)
+        t.chained.city_status(404, EventSubtype.new_trade_route, city = "Men-nefer")
 
-        t.calendar.add(tag = 1, event = EventType.request, year = 0, month = Month.september, or_later = true,
-            resource = Resource.copper, amount = 5, months = 9, ok = 101, refused = 102, late = 103,
-            done = "pharaoh_requested_copper")
-        t.calendar.add(tag = 2, event = EventType.request, year = 2, month = Month.may, or_later = true,
-            resource = Resource.gems, amount = 15, months = 12, ok = 201, refused = 202, late = 203,
-            done = "pharaoh_requested_gems")
-        t.calendar.add(tag = 3, event = EventType.request, year = 2, month = Month.september, or_later = true,
-            resource = Resource.deben, amount = 885, months = 12, ok = 301, refused = 302, late = 303,
-            done = "pharaoh_requested_deben")
-        t.calendar.add(tag = 4, event = EventType.request, year = 7, month = Month.april, or_later = true,
-            resource = Resource.weapons, amount = 11, months = 12, ok = 401, refused = 402,
-            done = "pharaoh_requested_weapons")
+        t.calendar.request(1, Resource.copper, 5, year = 0, month = Month.september, or_later = true, months = 9,
+            ok = 101, refused = 102, late = 103, done = "pharaoh_requested_copper")
+        t.calendar.request(2, Resource.gems, 15, year = 2, month = Month.may, or_later = true, months = 12,
+            ok = 201, refused = 202, late = 203, done = "pharaoh_requested_gems")
+        t.calendar.request(3, Resource.deben, 885, year = 2, month = Month.september, or_later = true, months = 12,
+            ok = 301, refused = 302, late = 303, done = "pharaoh_requested_deben")
+        t.calendar.request(4, Resource.weapons, 11, year = 7, month = Month.april, or_later = true, months = 12,
+            ok = 401, refused = 402, done = "pharaoh_requested_weapons")
 
-        t.raids.add(key = "i4", id = 4, year = 2, month = Month.august, invader = EventInvader.beduins, size = 9,
-            months = 12, point = 2)
-        t.raids.add(key = "i8", id = 8, year = 3, month = Month.october, invader = EventInvader.beduins, size = 16,
-            months = 9, point = 1, target = EventAttack.vaults, recurring = true)
-        t.raids.add(key = "i9", id = 9, year = 5, month = Month.january, invader = EventInvader.beduins, size = 24,
-            months = 7, point_range = int2(1, 4), target = EventAttack.vaults, recurring = true)
+        t.raid(4, EventInvader.beduins, 9, year = 2, month = Month.august, months = 12, point = 2)
+        t.raid(8, EventInvader.beduins, 16, year = 3, month = Month.october, recurring = true, months = 9,
+            point = 1, target = EventAttack.vaults)
+        t.raid(9, EventInvader.beduins, 24, year = 5, month = Month.january, recurring = true, months = 7,
+            point_range = int2(1, 4), target = EventAttack.vaults)
     }
 
     function goal_tooltip() : string {

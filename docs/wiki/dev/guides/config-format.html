@@ -305,16 +305,16 @@ struct Bahariya : MissionBase {
 
     function timeline(var t : mission_timeline_t) {             // what happens and when
         t.start_message = "message_mission_bahariya_oasis"
-        t.chained.add(tag = 1002, event = EventType.demand_increase, resource = Resource.timber, amount = 10)
-        t.calendar.add(tag = 2006, event = EventType.price_increase, year = 11, month = Month.october,
-            resource = Resource.timber, amount = 5, done = "event6_price_done")
-        t.raids.add(key = "i1", id = 1, year = 7, month = Month.may, size = 16, months = 2, point = 1,
+        t.chained.demand_rises(1002, Resource.timber)
+        t.calendar.price(2006, Resource.timber, 5, year = 11, month = Month.october, done = "event6_price_done")
+        t.raid(1, EventInvader.enemy, 16, year = 7, month = Month.may, months = 2, point = 1,
             target = EventAttack.food, fires = 1002)
         ...
     }
 }
 </pre>
       <p>The rows and their defaults are declared in <code>src/scenario/mission_config.h</code> and <code>src/scenario/mission_timeline.h</code>. Years count from the start of the mission. A row of <code>chained</code> waits until another row names its tag (<code>ok</code>, <code>refused</code>, <code>late</code>, <code>defeat</code>, <code>fires</code>). <code>done</code> names the mission variable that remembers in the save that the row has happened.</p>
+      <p>Every kind of event has its own function in <code>chained</code> and <code>calendar</code>, its first number is the tag: <code>request(tag, resource, amount)</code>, <code>gift(tag, resource, amount)</code>, <code>reputation(tag, amount)</code>, <code>price(tag, resource, amount)</code>, <code>wages(tag, amount)</code> (a negative amount is a fall), <code>demand_rises(tag, resource)</code>, <code>demand_falls(tag, resource)</code>, <code>city_status(tag, subtype)</code>, <code>message(tag, subtype)</code> and <code>event(tag, event)</code> for the other types. In <code>calendar</code>, <code>due(tag)</code> calls <code>on_due</code>, <code>fire(tag)</code> starts a chained row and <code>flag(name)</code> only sets a variable. Called on <code>t</code> itself (<code>t.request(12, Resource.linen, 8, year = 4, …)</code>, <code>t.invasion(…)</code>) the same functions fill the event table of the original, <code>t.scenario_events</code>: the first number is the row that <code>ok</code>, <code>refused</code>, <code>late</code> and <code>defeat</code> name, a row without <code>year</code> waits for another one and comes <code>delay</code> months after it. <code>t.raid(id, invader, size, …)</code> fills <code>t.raids</code>, <code>t.gate(name, resource)</code> fills <code>t.gates</code>. The functions are declared in <code>src/das/das_module_mission_events.cpp</code>.</p>
       <p>What rows cannot say is written as methods: <code>on_start()</code>, <code>on_month(year, month)</code>, <code>on_request_cleared(tag, outcome)</code>, <code>update_victory()</code>, <code>goal_tooltip()</code>, or <code>on_</code> + the name of any game event, whose arguments are the fields of the event. The data fields of the struct are the variables of the mission; they are kept in the save under their names. <code>m_002_perwadjyt.das</code> shows them.</p>
 
       <h2 id="reuse">Shared Objects and Globals</h2>

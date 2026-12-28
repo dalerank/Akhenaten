@@ -67,12 +67,16 @@ enum e_empire_access : uint8_t {
 
 struct mission_scenario_event_t {
     static constexpr int no_action = -1;
+    static constexpr int not_set = -1;
 
     int tag = 0;
     e_event_type event = EVENT_TYPE_NONE;
-    e_event_trigger_type trigger = EVENT_TRIGGER_ONCE;
-    int year = 0;
+    int year = not_set;
     e_month month = MONTH_JANUARY;
+    bool recurring = false;
+    int delay = 0;
+    bool by_favour = false;
+    bool spent = false;
     e_resource resource = RESOURCE_NONE;
     e_event_invader invader = EVENT_INVADER_ENEMY;
     int amount = 0;
@@ -83,7 +87,8 @@ struct mission_scenario_event_t {
     e_event_attack target = EVENT_ATTACK_TARGET_RANDOM;
     int warships = 0;
     e_event_subtype subtype = EVENT_SUBTYPE_MSG_CITY_SAVED;
-    int city = 0;
+    xstring city;
+    vec2i routes = {-1, -1};
     e_event_sender sender = EVENT_SENDER_USUAL;
     int ok = no_action;
     e_event_reason ok_reason = EVENT_REASON_AUTOMATIC;
@@ -94,22 +99,23 @@ struct mission_scenario_event_t {
     int defeat = no_action;
     e_event_reason defeat_reason = EVENT_REASON_AUTOMATIC;
 
-    event_ph_t build() const;
+    e_event_trigger_type trigger() const;
+    event_ph_t build(int trade_route) const;
 };
-ANK_CONFIG_REFLECT(mission_scenario_event_t, tag, event, trigger, year, month, resource, invader, amount, amount_range,
-  months, point, point_range, target, warships, subtype, city, sender, ok, ok_reason, refused, refused_reason, late,
-  late_reason, defeat, defeat_reason)
+ANK_CONFIG_REFLECT(mission_scenario_event_t, tag, event, year, month, recurring, delay, by_favour, spent, resource,
+  invader, amount, amount_range, months, point, point_range, target, warships, subtype, city, routes, sender, ok,
+  ok_reason, refused, refused_reason, late, late_reason, defeat, defeat_reason)
 
 struct mission_event_t {
     static constexpr int not_set = -1;
 
     int tag = 0;
     e_event_type event = EVENT_TYPE_NONE;
-    e_event_trigger_type trigger = EVENT_TRIGGER_ONLY_VIA_EVENT;
     int year = not_set;
     e_month month = MONTH_JANUARY;
     bool every_year = false;
     bool or_later = false;
+    bool recurring = false;
     e_resource resource = RESOURCE_NONE;
     int amount = 0;
     int months = not_set;
@@ -131,13 +137,13 @@ struct mission_event_t {
 
     bool is_due(int year_since_start, int month_now) const;
     void mark_done(int year_since_start) const;
-    void create(int with_tag, e_event_trigger_type trigger) const;
+    void create(int with_tag, bool linked) const;
     void link(int with_tag) const;
 
 private:
     bool gate_open(int now) const;
 };
-ANK_CONFIG_REFLECT(mission_event_t, tag, event, trigger, year, month, every_year, or_later, resource, amount, months,
+ANK_CONFIG_REFLECT(mission_event_t, tag, event, year, month, every_year, or_later, recurring, resource, amount, months,
   subtype, city, sender, ok, ok_reason, refused, refused_reason, late, late_reason, defeat, defeat_reason, fires,
   queued, gate, done)
 
@@ -205,6 +211,11 @@ ANK_CONFIG_REFLECT(mission_raid_t, key, id, year, month, invader, enemy, size, m
   warships, recurring, fires, next, next_delay, ok_reason)
 
 struct mission_timeline_t {
+    using scenario_rows = svector<mission_scenario_event_t, MAX_EVENTS>;
+    using event_rows = svector<mission_event_t, 64>;
+    using raid_rows = svector<mission_raid_t, 48>;
+    using gate_rows = svector<mission_gate_t, 8>;
+
     static constexpr e_climate climate_of_map = (e_climate)-1;
     static constexpr int no_empire_map = -1;
 
@@ -219,14 +230,15 @@ struct mission_timeline_t {
     e_enemy_type enemy = ENEMY_COUNT;
 
     bool empty_event_list = false;
-    svector<mission_scenario_event_t, MAX_EVENTS> scenario_events;
-    svector<mission_event_t, 64> chained;
+    scenario_rows scenario_events;
+    event_rows chained;
     svector<mission_chained_group_t, 16> chained_groups;
-    svector<mission_event_t, 64> calendar;
-    svector<mission_gate_t, 8> gates;
-    svector<mission_raid_t, 48> raids;
+    event_rows calendar;
+    gate_rows gates;
+    raid_rows raids;
     svector<vec2i, MAX_INVASION_POINTS_LAND> land_points;
 
+    mission_scenario_event_t* event_row(int index);
     void register_vars(settings_vars_t& vars) const;
     void apply_settings() const;
     void show_start_message() const;

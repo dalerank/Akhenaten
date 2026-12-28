@@ -163,116 +163,87 @@ struct Djedu : MissionBase {
         t.empire_access = EmpireAccess.open
         t.enemy = EnemyType.libian
 
-        t.scenario_events.add(tag = 7041, event = EventType.invasion, trigger = EventTriggerType.by_favour,
-            year = 0, month = Month.january, invader = EventInvader.pharaoh, amount = 25, months = 9, point = 1,
-            ok = 1, ok_reason = EventReason.specific)
-        t.scenario_events.add(tag = 7042, event = EventType.invasion, trigger = EventTriggerType.only_via_event,
-            year = 0, month = Month.january, invader = EventInvader.pharaoh, amount = 25, point = 2, ok = 2,
+        t.invasion(0, EventInvader.pharaoh, 25, tag = 7041, by_favour = true, months = 9, point = 1, ok = 1,
             ok_reason = EventReason.specific)
-        t.scenario_events.add(tag = 7043, event = EventType.invasion, trigger = EventTriggerType.only_via_event,
-            year = 0, month = Month.january, invader = EventInvader.pharaoh, amount = 25, point = 3, ok = 3,
-            ok_reason = EventReason.specific)
-        t.scenario_events.add(tag = 7044, event = EventType.invasion, trigger = EventTriggerType.only_via_event,
-            year = 0, month = Month.january, invader = EventInvader.pharaoh, amount = 45, point = 4)
+        t.invasion(1, EventInvader.pharaoh, 25, tag = 7042, point = 2, ok = 2, ok_reason = EventReason.specific)
+        t.invasion(2, EventInvader.pharaoh, 25, tag = 7043, point = 3, ok = 3, ok_reason = EventReason.specific)
+        t.invasion(3, EventInvader.pharaoh, 45, tag = 7044, point = 4)
 
         t.chained_group("oil_kr_leaves_wired")
-        t.chained.add(tag = 1001, event = EventType.reputation_increase, amount = 8, months = 2, ok = 1005)
-        t.chained.add(tag = 1002, event = EventType.reputation_decrease, amount = 6, months = 2)
-        t.chained.add(tag = 1003, event = EventType.reputation_increase, amount = 2, months = 2)
-        t.chained.add(tag = 1006, event = EventType.demand_increase, resource = Resource.sandstone, amount = 6,
-            months = 2)
-        t.chained.add(tag = 1007, event = EventType.city_status_change, amount = 6, months = 2,
-            subtype = EventSubtype.lost_trade_route, city = "Dahshur", ok = 1008)
-        t.chained.add(tag = 1010, event = EventType.reputation_decrease, amount = 6, months = 2, ok = 1008)
-        t.chained.add(tag = 1009, event = EventType.city_status_change, amount = 8, months = 2,
-            subtype = EventSubtype.new_trade_route, city = "Dunqul Oasis", ok = 1011)
-        t.chained.add(tag = 1008, event = EventType.request, resource = Resource.gamemeat, amount = 13, months = 6,
-            sender = EventSender.city, ok = 1009, refused = 1010, late = 1010)
-        t.chained.add(tag = 1011, event = EventType.request, resource = Resource.gamemeat, amount = 8, months = 3,
-            sender = EventSender.city, ok = 1006, refused = 1007, late = 1007)
-        t.chained.add(tag = 1005, event = EventType.request, resource = Resource.gamemeat, amount = 5, months = 6,
-            sender = EventSender.city, ok = 1006, refused = 1007, late = 1008)
+        t.chained.reputation(1001, 8, ok = 1005)
+        t.chained.reputation(1002, -6)
+        t.chained.reputation(1003, 2)
+        t.chained.demand_rises(1006, Resource.sandstone)
+        t.chained.city_status(1007, EventSubtype.lost_trade_route, city = "Dahshur", ok = 1008)
+        t.chained.reputation(1010, -6, ok = 1008)
+        t.chained.city_status(1009, EventSubtype.new_trade_route, city = "Dunqul Oasis", ok = 1011)
+        t.chained.request(1008, Resource.gamemeat, 13, months = 6, sender = EventSender.city, ok = 1009,
+            refused = 1010, late = 1010)
+        t.chained.request(1011, Resource.gamemeat, 8, months = 3, sender = EventSender.city, ok = 1006,
+            refused = 1007, late = 1007)
+        t.chained.request(1005, Resource.gamemeat, 5, months = 6, sender = EventSender.city, ok = 1006,
+            refused = 1007, late = 1008)
 
         t.chained_group("fish12_leaves_wired")
-        t.chained.add(tag = 1013, event = EventType.city_status_change, amount = 8, months = 2,
-            subtype = EventSubtype.new_trade_route, city = "Byblos", ok = 1014)
-        t.chained.add(tag = 1014, event = EventType.demand_increase, resource = Resource.meat, amount = 6,
-            months = 2, ok = 1015)
-        t.chained.add(tag = 1015, event = EventType.price_increase, resource = Resource.meat, amount = 10,
-            months = 2)
-        t.chained.add(tag = 1017, event = EventType.reputation_decrease, amount = 8, months = 2, ok = 1016)
-        t.chained.add(tag = 1016, event = EventType.request, resource = Resource.gamemeat, amount = 5, months = 6,
-            sender = EventSender.city, ok = 1013, refused = 1017, late = 1017)
+        t.chained.city_status(1013, EventSubtype.new_trade_route, city = "Byblos", ok = 1014)
+        t.chained.demand_rises(1014, Resource.meat, ok = 1015)
+        t.chained.price(1015, Resource.meat, 10)
+        t.chained.reputation(1017, -8, ok = 1016)
+        t.chained.request(1016, Resource.gamemeat, 5, months = 6, sender = EventSender.city, ok = 1013,
+            refused = 1017, late = 1017)
 
         t.chained_group("fish21_leaves_wired")
-        t.chained.add(tag = 1022, event = EventType.city_status_change, amount = 9, months = 2,
-            subtype = EventSubtype.new_trade_route, city = "Dahshur", ok = 1023)
-        t.chained.add(tag = 1023, event = EventType.demand_increase, resource = Resource.beer, amount = 5,
-            months = 2, ok = 1024)
-        t.chained.add(tag = 1024, event = EventType.price_increase, resource = Resource.beer, amount = 11,
-            months = 2, ok = 1025)
-        t.chained.add(tag = 1025, event = EventType.price_increase, resource = Resource.barley, amount = 4,
-            months = 2)
-        t.chained.add(tag = 1027, event = EventType.reputation_decrease, amount = 6, months = 2, ok = 1026)
-        t.chained.add(tag = 1026, event = EventType.request, resource = Resource.timber, amount = 12, months = 8,
-            sender = EventSender.city, ok = 1022, refused = 1027, late = 1027)
+        t.chained.city_status(1022, EventSubtype.new_trade_route, city = "Dahshur", ok = 1023)
+        t.chained.demand_rises(1023, Resource.beer, ok = 1024)
+        t.chained.price(1024, Resource.beer, 11, ok = 1025)
+        t.chained.price(1025, Resource.barley, 4)
+        t.chained.reputation(1027, -6, ok = 1026)
+        t.chained.request(1026, Resource.timber, 12, months = 8, sender = EventSender.city, ok = 1022,
+            refused = 1027, late = 1027)
 
         t.chained_group("timber28_leaves_wired")
-        t.chained.add(tag = 1029, event = EventType.city_status_change, amount = 6, months = 2,
-            subtype = EventSubtype.new_trade_route, city = "Dahshur", ok = 1030)
-        t.chained.add(tag = 1030, event = EventType.demand_increase, resource = Resource.timber, amount = 9,
-            months = 2, ok = 1031)
-        t.chained.add(tag = 1031, event = EventType.price_increase, resource = Resource.timber, amount = 8,
-            months = 2)
-        t.chained.add(tag = 1033, event = EventType.reputation_decrease, amount = 2, months = 2, ok = 1032)
-        t.chained.add(tag = 1032, event = EventType.request, resource = Resource.linen, amount = 10, months = 6,
-            sender = EventSender.city, ok = 1029, refused = 1033, late = 1033)
+        t.chained.city_status(1029, EventSubtype.new_trade_route, city = "Dahshur", ok = 1030)
+        t.chained.demand_rises(1030, Resource.timber, ok = 1031)
+        t.chained.price(1031, Resource.timber, 8)
+        t.chained.reputation(1033, -2, ok = 1032)
+        t.chained.request(1032, Resource.linen, 10, months = 6, sender = EventSender.city, ok = 1029,
+            refused = 1033, late = 1033)
 
         t.chained_group("fish34_leaves_wired")
-        t.chained.add(tag = 1035, event = EventType.city_status_change, amount = 6, months = 2,
-            subtype = EventSubtype.new_trade_route, city = "Dahshur", ok = 1036)
-        t.chained.add(tag = 1036, event = EventType.demand_increase, resource = Resource.timber, amount = 5,
-            months = 2, ok = 1037)
-        t.chained.add(tag = 1037, event = EventType.demand_increase, resource = Resource.timber, amount = 7,
-            months = 2, ok = 1031)
-        t.chained.add(tag = 1046, event = EventType.reputation_decrease, amount = 5, months = 2, ok = 1034,
-            ok_reason = EventReason.no_cause)
-        t.chained.add(tag = 1034, event = EventType.request, resource = Resource.fish, amount = 12, months = 9,
-            sender = EventSender.city, ok = 1035, refused = 1046, late = 1046)
+        t.chained.city_status(1035, EventSubtype.new_trade_route, city = "Dahshur", ok = 1036)
+        t.chained.demand_rises(1036, Resource.timber, ok = 1037)
+        t.chained.demand_rises(1037, Resource.timber, ok = 1031)
+        t.chained.reputation(1046, -5, ok = 1034, ok_reason = EventReason.no_cause)
+        t.chained.request(1034, Resource.fish, 12, months = 9, sender = EventSender.city, ok = 1035, refused = 1046,
+            late = 1046)
 
         t.chained_group("timber_recurring_ok_wired")
-        t.chained.add(tag = 1019, event = EventType.reputation_increase, amount = 1, months = 2, ok = 1020)
-        t.chained.add(tag = 1020, event = EventType.gift_from_pharaoh, resource = Resource.sandstone, amount = 13,
-            months = 2)
+        t.chained.reputation(1019, 1, ok = 1020)
+        t.chained.gift(1020, Resource.sandstone, 13)
 
         t.chained_group("linen_leaves_wired")
-        t.chained.add(tag = 1039, event = EventType.reputation_increase, amount = 7, months = 2)
-        t.chained.add(tag = 1040, event = EventType.land_trade_problem, amount = 6, months = 2)
+        t.chained.reputation(1039, 7)
+        t.chained.event(1040, EventType.land_trade_problem)
 
-        t.gates.add(name = "linen_recurring", resource = Resource.linen)
+        t.gate("linen_recurring", Resource.linen)
 
-        t.calendar.add(tag = 2000, event = EventType.request, year = 2, month = Month.january,
-            resource = Resource.oil, amount = 500, months = 6, subtype = EventSubtype.festival, ok = 1001,
-            refused = 1002, late = 1003, done = "event0_oil_done")
-        t.calendar.add(year = 4, month = Month.january, fires = 1005, done = "event5_gamemeat_done")
-        t.calendar.add(tag = 2012, event = EventType.request, year = 6, month = Month.february,
-            resource = Resource.fish, amount = 6, months = 6, sender = EventSender.city, ok = 1013, refused = 1016,
-            late = 1016, done = "event12_fish_done")
-        t.calendar.add(tag = 2021, event = EventType.request, year = 4, month = Month.april,
-            resource = Resource.fish, amount = 7, months = 12, sender = EventSender.city, ok = 1022, refused = 1026,
-            late = 1026, done = "event21_fish_done")
-        t.calendar.add(tag = 2028, event = EventType.request, year = 5, month = Month.may,
-            resource = Resource.timber, amount = 10, months = 12, sender = EventSender.city, ok = 1029,
-            refused = 1032, late = 1032, done = "event28_timber_done")
-        t.calendar.add(tag = 2045, event = EventType.contaminated_water, year = 16, month = Month.may, amount = 5,
-            ok = 1034, done = "event45_water_done")
-        t.calendar.add(tag = 3400, event = EventType.wage_increase, year = 10, month = Month.september,
-            every_year = true, amount = 2, done = "event4_wage_last_year")
-        t.calendar.add(tag = 4800, event = EventType.request, year = 43, month = Month.march, every_year = true,
-            resource = Resource.timber, amount = 15, months = 6, sender = EventSender.city, ok = 1019,
-            refused = 1002, late = 1002, done = "event18_timber_last_year")
-        t.calendar.add(tag = 6800, event = EventType.request, year = 31, month = Month.july, every_year = true,
-            resource = Resource.linen, amount = 9, months = 6, sender = EventSender.city, ok = 1039, refused = 1040,
-            late = 1002, gate = "linen_recurring", done = "event38_linen_last_year")
+        t.calendar.request(2000, Resource.oil, 500, year = 2, month = Month.january, months = 6,
+            subtype = EventSubtype.festival, ok = 1001, refused = 1002, late = 1003, done = "event0_oil_done")
+        t.calendar.fire(1005, year = 4, month = Month.january, done = "event5_gamemeat_done")
+        t.calendar.request(2012, Resource.fish, 6, year = 6, month = Month.february, months = 6,
+            sender = EventSender.city, ok = 1013, refused = 1016, late = 1016, done = "event12_fish_done")
+        t.calendar.request(2021, Resource.fish, 7, year = 4, month = Month.april, months = 12,
+            sender = EventSender.city, ok = 1022, refused = 1026, late = 1026, done = "event21_fish_done")
+        t.calendar.request(2028, Resource.timber, 10, year = 5, month = Month.may, months = 12,
+            sender = EventSender.city, ok = 1029, refused = 1032, late = 1032, done = "event28_timber_done")
+        t.calendar.event(2045, EventType.contaminated_water, year = 16, month = Month.may, ok = 1034,
+            done = "event45_water_done")
+        t.calendar.wages(3400, 2, year = 10, month = Month.september, every_year = true,
+            done = "event4_wage_last_year")
+        t.calendar.request(4800, Resource.timber, 15, year = 43, month = Month.march, every_year = true, months = 6,
+            sender = EventSender.city, ok = 1019, refused = 1002, late = 1002, done = "event18_timber_last_year")
+        t.calendar.request(6800, Resource.linen, 9, year = 31, month = Month.july, every_year = true, months = 6,
+            sender = EventSender.city, ok = 1039, refused = 1040, late = 1002, gate = "linen_recurring",
+            done = "event38_linen_last_year")
     }
 }

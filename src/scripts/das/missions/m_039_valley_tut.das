@@ -145,36 +145,20 @@ struct ValleyTut : MissionBase {
         t.empire_map = 21
         t.enemy = EnemyType.nubian
 
-        t.scenario_events.add(event = EventType.perfect_flood, year = 0, month = Month.november,
-            resource = Resource.grain, amount = 8, months = 12, point = 1, city = 7, ok = 9,
+        t.event(0, EventType.perfect_flood, year = 0, month = Month.november, ok = 9,
             ok_reason = EventReason.specific)
-        t.scenario_events.add(event = EventType.request, trigger = EventTriggerType.recurring, year = 1,
-            month = Month.february, resource = Resource.lettuce, amount = 4, months = 7, point = 2, city = 5,
-            ok = 2, refused = 3, late = 2)
-        t.scenario_events.add(event = EventType.reputation_increase, trigger = EventTriggerType.only_via_event,
-            year = 2, month = Month.january, resource = Resource.grain, amount = 3, months = 12, point = 1,
-            city = 4)
-        t.scenario_events.add(event = EventType.reputation_decrease, trigger = EventTriggerType.only_via_event,
-            year = 1, month = Month.january, resource = Resource.grain, amount = 3, months = 12, point = 1,
-            city = 8)
-        t.scenario_events.add(event = EventType.request, year = 2, month = Month.february,
-            resource = Resource.pottery, amount = 4, months = 8, point = 4, city = 4, ok = 5, refused = 6,
-            refused_reason = EventReason.direct_result, late = 5)
-        t.scenario_events.add(event = EventType.gift_from_pharaoh, trigger = EventTriggerType.only_via_event,
-            year = 1, month = Month.january, resource = Resource.oil, amount = 4, months = 12, point = 4, city = 4)
-        t.scenario_events.add(event = EventType.price_increase, trigger = EventTriggerType.only_via_event, year = 1,
-            month = Month.january, resource = Resource.luxury_goods, amount = 5, months = 12, point = 1, city = 7)
-        t.scenario_events.add(event = EventType.sea_trade_problem, year = 5, month = Month.may,
-            resource = Resource.grain, amount = 8, months = 12, point = 3, city = 6)
-        t.scenario_events.add(event = EventType.wage_decrease, year = 3, month = Month.march,
-            resource = Resource.grain, amount = 3, months = 12, point = 1, city = 6, ok = 54)
-        t.scenario_events.add(event = EventType.clay_pit_flood, trigger = EventTriggerType.only_via_event,
-            year = 10, month = Month.january, resource = Resource.grain, amount = 8, months = 12, point = 1,
-            city = 5)
-        t.scenario_events.add(event = EventType.request, year = 4, month = Month.january, resource = Resource.henna,
-            amount = 5, months = 8, point = 1, city = 4, ok = 11, refused = 3)
-        t.scenario_events.add(event = EventType.demand_increase, trigger = EventTriggerType.only_via_event,
-            year = 1, month = Month.january, resource = Resource.pottery, amount = 8, months = 12, point = 1,
-            city = 7)
+        t.request(1, Resource.lettuce, 4, year = 1, month = Month.february, recurring = true, months = 7,
+            city = "Itjtawy", ok = 2, refused = 3, late = 2)
+        t.reputation(2, 3, delay = 2)
+        t.reputation(3, -3, delay = 1)
+        t.request(4, Resource.pottery, 4, year = 2, month = Month.february, months = 8, city = "Sawu", ok = 5,
+            refused = 6, refused_reason = EventReason.direct_result, late = 5)
+        t.gift(5, Resource.oil, 4, delay = 1, city = "Sawu")
+        t.price(6, Resource.luxury_goods, 5, delay = 1)
+        t.event(7, EventType.sea_trade_problem, year = 5, month = Month.may)
+        t.wages(8, -3, year = 3, month = Month.march, ok = 54)
+        t.event(9, EventType.clay_pit_flood, delay = 10, amount = 8)
+        t.request(10, Resource.henna, 5, year = 4, months = 8, city = "Waset", ok = 11, refused = 3)
+        t.demand_rises(11, Resource.pottery, delay = 1, city = "Waset")
     }
 }

@@ -372,31 +372,31 @@ bricks_stored_needed : int = <span class="num">100</span></code></pre>
             <ul class="event-list">
               <li>
                 <span class="ev-name">event_mission_start</span>
-                <span class="ev-line">line 130</span>
+                <span class="ev-line">line 124</span>
                 <span class="ev-desc">The base shows <code>message_trade_on_the_water</code>, sets empire id 1 and keeps the map closed until papyrus; <code>on_start</code> closes the Military and Fleet advisors, Trade / Education / Monuments follow their variables, and restores the unlocks.</span>
                 <span class="ev-fn">on_start</span>
               </li>
               <li>
                 <span class="ev-name">event_advance_day</span>
-                <span class="ev-line">line 147</span>
+                <span class="ev-line">line 141</span>
                 <span class="ev-desc">Spacious Apartment → education buildings + popup.</span>
                 <span class="ev-fn">on_event_advance_day</span>
               </li>
               <li>
                 <span class="ev-name">event_storageyard_stocks_calculated</span>
-                <span class="ev-line">lines 194 / 205</span>
+                <span class="ev-line">lines 188 / 205</span>
                 <span class="ev-desc">100 papyrus → trade/dock; 100 bricks → mastaba guild.</span>
                 <span class="ev-fn">check_papyrus / check_bricks</span>
               </li>
               <li>
                 <span class="ev-name">event_advance_month</span>
-                <span class="ev-line">line 116</span>
+                <span class="ev-line">line 114</span>
                 <span class="ev-desc">Beer (+5→gift bricks 20); papyrus (demand± then KR); barley/pottery (+9/−6).</span>
                 <span class="ev-fn">t.calendar rows, outcomes in t.chained</span>
               </li>
               <li>
                 <span class="ev-name">event_update_victory_state</span>
-                <span class="ev-line">line 164</span>
+                <span class="ev-line">line 158</span>
                 <span class="ev-desc">Gates on apartment + papyrus + bricks flags and delay.</span>
                 <span class="ev-fn">update_victory</span>
               </li>

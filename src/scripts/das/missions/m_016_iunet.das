@@ -171,69 +171,53 @@ struct Iunet : MissionBase {
         t.empire_access = EmpireAccess.open
         t.enemy = EnemyType.kushite
 
-        t.scenario_events.add(tag = 7019, event = EventType.invasion, trigger = EventTriggerType.by_favour,
-            year = 0, month = Month.january, invader = EventInvader.pharaoh, amount = 15, months = 9, point = 1,
+        t.invasion(0, EventInvader.pharaoh, 15, tag = 7019, by_favour = true, months = 9, point = 1,
             target = EventAttack.food, ok = 1, ok_reason = EventReason.specific)
-        t.scenario_events.add(tag = 7020, event = EventType.invasion, trigger = EventTriggerType.only_via_event,
-            year = 0, month = Month.january, invader = EventInvader.pharaoh, amount = 45, point = 2, ok = 2,
-            ok_reason = EventReason.specific)
-        t.scenario_events.add(tag = 7021, event = EventType.invasion, trigger = EventTriggerType.only_via_event,
-            year = 0, month = Month.january, invader = EventInvader.pharaoh, amount = 30, point = 8, ok = 3,
-            ok_reason = EventReason.specific)
-        t.scenario_events.add(tag = 7022, event = EventType.invasion, trigger = EventTriggerType.only_via_event,
-            year = 0, month = Month.january, invader = EventInvader.pharaoh, amount = 30, point = 7)
+        t.invasion(1, EventInvader.pharaoh, 45, tag = 7020, point = 2, ok = 2, ok_reason = EventReason.specific)
+        t.invasion(2, EventInvader.pharaoh, 30, tag = 7021, point = 8, ok = 3, ok_reason = EventReason.specific)
+        t.invasion(3, EventInvader.pharaoh, 30, tag = 7022, point = 7)
 
-        t.chained.add(tag = 2009, event = EventType.clay_pit_flood, amount = 7)
+        t.chained.event(2009, EventType.clay_pit_flood, amount = 7)
 
         t.chained_group("shared_kr_leaves_wired")
-        t.chained.add(tag = 1002, event = EventType.reputation_decrease, amount = 10, months = 4)
+        t.chained.reputation(1002, -10)
 
         t.chained_group("fish_leaves_wired")
-        t.chained.add(tag = 1001, event = EventType.city_status_change, amount = 10, months = 4,
-            subtype = EventSubtype.new_trade_route, city = "Men-nefer")
+        t.chained.city_status(1001, EventSubtype.new_trade_route, city = "Men-nefer")
 
         t.chained_group("meat_leaves_wired")
-        t.chained.add(tag = 1005, event = EventType.reputation_increase, amount = 10, months = 18, ok = 1006)
-        t.chained.add(tag = 1006, event = EventType.city_status_change, amount = 16, months = 8,
-            subtype = EventSubtype.new_trade_route, city = "Abu")
-        t.chained.add(tag = 1007, event = EventType.reputation_decrease, amount = 5, months = 18)
+        t.chained.reputation(1005, 10, ok = 1006)
+        t.chained.city_status(1006, EventSubtype.new_trade_route, city = "Abu")
+        t.chained.reputation(1007, -5)
 
         t.chained_group("pottery_leaves_wired")
-        t.chained.add(tag = 1011, event = EventType.reputation_increase, amount = 10, months = 2)
+        t.chained.reputation(1011, 10)
 
         t.chained_group("limestone_leaves_wired")
-        t.chained.add(tag = 1015, event = EventType.gift_from_pharaoh, resource = Resource.meat, amount = 15,
-            months = 2)
-        t.chained.add(tag = 1018, event = EventType.reputation_decrease, amount = 40, months = 2)
+        t.chained.gift(1015, Resource.meat, 15)
+        t.chained.reputation(1018, -40)
 
-        t.calendar.add(tag = 2000, event = EventType.request, year = 1, month = Month.january, or_later = true,
-            resource = Resource.fish, amount = 4, months = 12, subtype = EventSubtype.festival,
-            sender = EventSender.pharaoh, ok = 1001, ok_reason = EventReason.incidentally, refused = 1002,
-            refused_reason = EventReason.incidentally, late = 1002, late_reason = EventReason.incidentally,
-            done = "event0_fish_done")
-        t.calendar.add(tag = 2004, event = EventType.request, year = 3, month = Month.march, or_later = true,
-            resource = Resource.meat, amount = 2, months = 12, sender = EventSender.city, ok = 1005, refused = 1002,
-            late = 1007, done = "event4_meat_done")
-        t.calendar.add(tag = 2009, year = 4, month = Month.february, or_later = true, done = "event9_clay_done")
-        t.calendar.add(tag = 2010, event = EventType.request, year = 5, month = Month.march, or_later = true,
-            resource = Resource.pottery, amount = 15, months = 12, sender = EventSender.city, ok = 1011,
-            refused = 1002, late = 1007, done = "event10_pottery_done")
-        t.calendar.add(tag = 2014, event = EventType.request, year = 10, month = Month.june, or_later = true,
-            resource = Resource.limestone, amount = 15, months = 12, subtype = EventSubtype.construction_project,
-            sender = EventSender.pharaoh, ok = 1015, refused = 1018, late = 1002, done = "event14_limestone_done")
+        t.calendar.request(2000, Resource.fish, 4, year = 1, month = Month.january, or_later = true, months = 12,
+            subtype = EventSubtype.festival, sender = EventSender.pharaoh, ok = 1001,
+            ok_reason = EventReason.incidentally, refused = 1002, refused_reason = EventReason.incidentally,
+            late = 1002, late_reason = EventReason.incidentally, done = "event0_fish_done")
+        t.calendar.request(2004, Resource.meat, 2, year = 3, month = Month.march, or_later = true, months = 12,
+            sender = EventSender.city, ok = 1005, refused = 1002, late = 1007, done = "event4_meat_done")
+        t.calendar.due(2009, year = 4, month = Month.february, or_later = true, done = "event9_clay_done")
+        t.calendar.request(2010, Resource.pottery, 15, year = 5, month = Month.march, or_later = true, months = 12,
+            sender = EventSender.city, ok = 1011, refused = 1002, late = 1007, done = "event10_pottery_done")
+        t.calendar.request(2014, Resource.limestone, 15, year = 10, month = Month.june, or_later = true,
+            months = 12, subtype = EventSubtype.construction_project, sender = EventSender.pharaoh, ok = 1015,
+            refused = 1018, late = 1002, done = "event14_limestone_done")
 
-        t.raids.add(key = "i3", id = 3, year = 2, month = Month.august, size = 0, months = 9, point = 9,
-            warships = 1)
-        t.raids.add(key = "i8", id = 8, year = 4, month = Month.january, size = 10, months = 9, point = 9,
-            warships = 2)
-        t.raids.add(key = "i12", id = 12, year = 5, month = Month.november, size = 20, months = 9, point = 9,
-            warships = 4)
-        t.raids.add(key = "i13", id = 13, year = 8, month = Month.january, size = 32, months = 12, point = 9,
+        t.raid(3, EventInvader.enemy, 0, year = 2, month = Month.august, months = 9, point = 9, warships = 1)
+        t.raid(8, EventInvader.enemy, 10, year = 4, month = Month.january, months = 9, point = 9, warships = 2)
+        t.raid(12, EventInvader.enemy, 20, year = 5, month = Month.november, months = 9, point = 9, warships = 4)
+        t.raid(13, EventInvader.enemy, 32, year = 8, month = Month.january, months = 12, point = 9,
             target = EventAttack.food, warships = 5)
-        t.raids.add(key = "i17", id = 17, year = 16, month = Month.november, size = 48, months = 18, point = 9,
+        t.raid(17, EventInvader.enemy, 48, year = 16, month = Month.november, months = 18, point = 9,
             target = EventAttack.food, warships = 8, fires = 1011)
-        t.raids.add(key = "i16", id = 16, invader = EventInvader.egypt, size = 24, months = 2, point = 10,
-            target = EventAttack.food, warships = 6)
+        t.raid(16, EventInvader.egypt, 24, months = 2, point = 10, target = EventAttack.food, warships = 6)
     }
 
     function on_due(tag : int) {

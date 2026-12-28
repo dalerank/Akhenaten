@@ -136,47 +136,42 @@ struct Behdet : ChainMission {
         t.empire_map = 1
         t.empire_access = EmpireAccess.open
 
-        t.scenario_events.add(tag = 7019, event = EventType.invasion, trigger = EventTriggerType.by_favour,
-            year = 0, month = Month.january, invader = EventInvader.pharaoh, amount = 45, months = 11, point = 7,
+        t.invasion(0, EventInvader.pharaoh, 45, tag = 7019, by_favour = true, months = 11, point = 7,
             point_range = int2(1, 8))
 
-        t.chained.add(tag = 101, event = EventType.reputation_increase, amount = 6)
-        t.chained.add(tag = 102, event = EventType.reputation_decrease, amount = 6)
-        t.chained.add(tag = 103, event = EventType.reputation_decrease, amount = 4)
-        t.chained.add(tag = 201, event = EventType.gift_from_pharaoh, resource = Resource.bricks, amount = 28)
-        t.chained.add(tag = 202, event = EventType.reputation_decrease, amount = 3)
-        t.chained.add(tag = 401, event = EventType.reputation_increase, amount = 7)
-        t.chained.add(tag = 402, event = EventType.reputation_decrease, amount = 10)
-        t.chained.add(tag = 403, event = EventType.reputation_decrease, amount = 3)
-        t.chained.add(tag = 501, event = EventType.reputation_increase, amount = 12)
-        t.chained.add(tag = 502, event = EventType.reputation_decrease, amount = 7)
-        t.chained.add(tag = 503, event = EventType.reputation_decrease, amount = 3)
-        t.chained.add(tag = 701, event = EventType.reputation_increase, amount = 8)
+        t.chained.reputation(101, 6)
+        t.chained.reputation(102, -6)
+        t.chained.reputation(103, -4)
+        t.chained.gift(201, Resource.bricks, 28)
+        t.chained.reputation(202, -3)
+        t.chained.reputation(401, 7)
+        t.chained.reputation(402, -10)
+        t.chained.reputation(403, -3)
+        t.chained.reputation(501, 12)
+        t.chained.reputation(502, -7)
+        t.chained.reputation(503, -3)
+        t.chained.reputation(701, 8)
 
-        t.calendar.add(tag = 601, event = EventType.demand_increase, year = 1, month = Month.january,
-            or_later = true, resource = Resource.papyrus, amount = 6, done = "papyrus_demand_increased")
-        t.calendar.add(tag = 1, event = EventType.request, year = 1, month = Month.august, or_later = true,
-            resource = Resource.pottery, amount = 14, months = 9, ok = 101, refused = 102, late = 103,
-            done = "pharaoh_pottery_requested")
-        t.calendar.add(tag = 2, event = EventType.request, year = 2, month = Month.january, or_later = true,
-            resource = Resource.beer, amount = 11, months = 12, ok = 201, refused = 202, late = 202,
-            done = "pharaoh_beer_requested")
-        t.calendar.add(tag = 4, event = EventType.request, year = 3, month = Month.april, or_later = true,
-            resource = Resource.fish, amount = 13, months = 12, ok = 401, refused = 402, late = 403,
-            done = "pharaoh_fish_requested")
-        t.calendar.add(tag = 5, event = EventType.request, year = 17, month = Month.january, or_later = true,
-            resource = Resource.beer, amount = 21, months = 16, ok = 501, refused = 502, late = 503,
-            done = "pharaoh_beer_late_requested")
-        t.calendar.add(tag = 801, event = EventType.clay_pit_flood, year = 8, month = Month.july, or_later = true,
-            amount = 8, done = "clay_pit_flood_done")
-        t.calendar.add(tag = 3800, event = EventType.failed_flood, year = 10, month = Month.january,
-            every_year = true, amount = 8, done = "failed_flood_last_year")
+        t.calendar.demand_rises(601, Resource.papyrus, year = 1, month = Month.january, or_later = true,
+            done = "papyrus_demand_increased")
+        t.calendar.request(1, Resource.pottery, 14, year = 1, month = Month.august, or_later = true, months = 9,
+            ok = 101, refused = 102, late = 103, done = "pharaoh_pottery_requested")
+        t.calendar.request(2, Resource.beer, 11, year = 2, month = Month.january, or_later = true, months = 12,
+            ok = 201, refused = 202, late = 202, done = "pharaoh_beer_requested")
+        t.calendar.request(4, Resource.fish, 13, year = 3, month = Month.april, or_later = true, months = 12,
+            ok = 401, refused = 402, late = 403, done = "pharaoh_fish_requested")
+        t.calendar.request(5, Resource.beer, 21, year = 17, month = Month.january, or_later = true, months = 16,
+            ok = 501, refused = 502, late = 503, done = "pharaoh_beer_late_requested")
+        t.calendar.event(801, EventType.clay_pit_flood, year = 8, month = Month.july, or_later = true, amount = 8,
+            done = "clay_pit_flood_done")
+        t.calendar.event(3800, EventType.failed_flood, year = 10, month = Month.january, every_year = true,
+            done = "failed_flood_last_year")
 
-        t.raids.add(key = "i9", id = 9, year = 5, month = Month.february, enemy = EnemyType.nubian, size = 5,
-            months = 18, point = 9, warships = 2, recurring = true)
-        t.raids.add(key = "i13", id = 13, year = 15, month = Month.january, enemy = EnemyType.nubian, size = 16,
-            months = 16, point = 9, target = EventAttack.troops, warships = 3, fires = 701)
-        t.raids.add(key = "i18", id = 18, year = 19, month = Month.may, enemy = EnemyType.nubian, size = 4,
-            months = 16, point = 9, target = EventAttack.best_buildings, warships = 2)
+        t.raid(9, EventInvader.enemy, 5, year = 5, month = Month.february, recurring = true,
+            enemy = EnemyType.nubian, months = 18, point = 9, warships = 2)
+        t.raid(13, EventInvader.enemy, 16, year = 15, month = Month.january, enemy = EnemyType.nubian, months = 16,
+            point = 9, target = EventAttack.troops, warships = 3, fires = 701)
+        t.raid(18, EventInvader.enemy, 4, year = 19, month = Month.may, enemy = EnemyType.nubian, months = 16,
+            point = 9, target = EventAttack.best_buildings, warships = 2)
     }
 }

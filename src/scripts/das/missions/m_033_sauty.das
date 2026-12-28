@@ -156,121 +156,85 @@ struct Sauty : MissionBase {
         t.empire_access = EmpireAccess.open
         t.enemy = EnemyType.hyksos
 
-        t.scenario_events.add(tag = 7046, event = EventType.invasion, trigger = EventTriggerType.by_favour,
-            year = 0, month = Month.january, invader = EventInvader.egypt, amount = 50, months = 9, point = 1,
-            ok = 1, ok_reason = EventReason.specific)
-        t.scenario_events.add(tag = 7047, event = EventType.invasion, trigger = EventTriggerType.only_via_event,
-            year = 0, month = Month.january, invader = EventInvader.egypt, amount = 50, point = 2)
+        t.invasion(0, EventInvader.egypt, 50, tag = 7046, by_favour = true, months = 9, point = 1, ok = 1,
+            ok_reason = EventReason.specific)
+        t.invasion(1, EventInvader.egypt, 50, tag = 7047, point = 2)
 
         t.chained_group("chain_leaves_wired")
-        t.chained.add(tag = 1002, event = EventType.request, resource = Resource.pomegranates, amount = 16,
-            months = 6, subtype = EventSubtype.festival, city = "Men-nefer", sender = EventSender.city)
-        t.chained.add(tag = 1003, event = EventType.city_status_change, amount = 33, months = 6,
-            subtype = EventSubtype.new_trade_route, city = "Men-nefer")
-        t.chained.add(tag = 1004, event = EventType.request, resource = Resource.pomegranates, amount = 16,
-            months = 6, subtype = EventSubtype.festival, city = "Men-nefer", sender = EventSender.city, ok = 1003,
-            refused = 1002, late = 1002, defeat = 1002)
-        t.chained.add(tag = 1005, event = EventType.request, resource = Resource.pomegranates, amount = 32,
-            months = 12, subtype = EventSubtype.famine, city = "Men-nefer", sender = EventSender.city)
-        t.chained.add(tag = 1006, event = EventType.gift_from_pharaoh, resource = Resource.oil, amount = 2500,
-            months = 6, city = "Menat Khufu")
-        t.chained.add(tag = 1007, event = EventType.city_status_change, amount = 38, months = 6,
-            subtype = EventSubtype.lost_trade_route, city = "Menat Khufu")
-        t.chained.add(tag = 1008, event = EventType.demand_increase, resource = Resource.linen, amount = 38,
-            months = 6, city = "Itjtawy")
-        t.chained.add(tag = 1009, event = EventType.price_increase, resource = Resource.linen, amount = 30,
-            months = 6, city = "Kerma")
-        t.chained.add(tag = 1011, event = EventType.request, resource = Resource.oil, amount = 1000, months = 6,
-            subtype = EventSubtype.city_generic_trouble, city = "Kerma", sender = EventSender.city)
-        t.chained.add(tag = 1012, event = EventType.request, resource = Resource.oil, amount = 1500, months = 6,
+        t.chained.request(1002, Resource.pomegranates, 16, months = 6, subtype = EventSubtype.festival,
+            city = "Men-nefer", sender = EventSender.city)
+        t.chained.city_status(1003, EventSubtype.new_trade_route, city = "Men-nefer")
+        t.chained.request(1004, Resource.pomegranates, 16, months = 6, subtype = EventSubtype.festival,
+            city = "Men-nefer", sender = EventSender.city, ok = 1003, refused = 1002, late = 1002, defeat = 1002)
+        t.chained.request(1005, Resource.pomegranates, 32, months = 12, subtype = EventSubtype.famine,
+            city = "Men-nefer", sender = EventSender.city)
+        t.chained.gift(1006, Resource.oil, 2500, city = "Menat Khufu")
+        t.chained.city_status(1007, EventSubtype.lost_trade_route, city = "Menat Khufu")
+        t.chained.demand_rises(1008, Resource.linen, city = "Itjtawy")
+        t.chained.price(1009, Resource.linen, 30)
+        t.chained.request(1011, Resource.oil, 1000, months = 6, subtype = EventSubtype.city_generic_trouble,
             city = "Kerma", sender = EventSender.city)
-        t.chained.add(tag = 1013, event = EventType.request, resource = Resource.oil, amount = 2000, months = 3,
-            subtype = EventSubtype.city_generic_trouble, city = "Menat Khufu", sender = EventSender.city)
-        t.chained.add(tag = 1014, event = EventType.request, resource = Resource.oil, amount = 2500, months = 6,
+        t.chained.request(1012, Resource.oil, 1500, months = 6, city = "Kerma", sender = EventSender.city)
+        t.chained.request(1013, Resource.oil, 2000, months = 3, subtype = EventSubtype.city_generic_trouble,
+            city = "Menat Khufu", sender = EventSender.city)
+        t.chained.request(1014, Resource.oil, 2500, months = 6, city = "Pwenet", sender = EventSender.city)
+        t.chained.demand_falls(1015, Resource.timber, city = "Itjtawy")
+        t.chained.request(1016, Resource.troops, 32, months = 6, subtype = EventSubtype.city_asks_for_troops,
             city = "Pwenet", sender = EventSender.city)
-        t.chained.add(tag = 1015, event = EventType.demand_decrease, resource = Resource.timber, amount = 47,
-            months = 6, city = "Itjtawy")
-        t.chained.add(tag = 1016, event = EventType.request, resource = Resource.troops, amount = 32, months = 6,
-            subtype = EventSubtype.city_asks_for_troops, city = "Pwenet", sender = EventSender.city)
-        t.chained.add(tag = 1017, event = EventType.city_status_change, amount = 29, months = 6,
-            subtype = EventSubtype.city_fell_to_enemy, city = "Menat Khufu")
-        t.chained.add(tag = 1018, event = EventType.city_status_change, amount = 16, months = 6,
-            subtype = EventSubtype.lost_trade_route, city = "Men-nefer")
-        t.chained.add(tag = 1019, event = EventType.demand_decrease, resource = Resource.bricks, amount = 17,
-            months = 6, city = "Itjtawy")
-        t.chained.add(tag = 1020, event = EventType.request, resource = Resource.troops, amount = 24, months = 9,
-            subtype = EventSubtype.city_asks_for_troops, city = "Menat Khufu", sender = EventSender.city)
-        t.chained.add(tag = 1021, event = EventType.city_status_change, amount = 8, months = 2,
-            subtype = EventSubtype.city_fell_to_enemy, city = "Kerma")
-        t.chained.add(tag = 1022, event = EventType.city_status_change, amount = 9, months = 2,
-            subtype = EventSubtype.lost_trade_route, city = "Pwenet")
-        t.chained.add(tag = 1023, event = EventType.request, resource = Resource.henna, amount = 16, months = 12,
-            subtype = EventSubtype.distant_battle, city = "Kerma", sender = EventSender.city)
-        t.chained.add(tag = 1024, event = EventType.request, resource = Resource.henna, amount = 24, months = 12,
-            subtype = EventSubtype.distant_battle, city = "Pwenet", sender = EventSender.city)
-        t.chained.add(tag = 1025, event = EventType.request, resource = Resource.henna, amount = 24, months = 12,
-            subtype = EventSubtype.distant_battle, city = "Pwenet", sender = EventSender.city, refused = 1024,
-            late = 1024, defeat = 1024)
-        t.chained.add(tag = 1026, event = EventType.city_status_change, amount = 9, months = 2,
-            subtype = EventSubtype.foreign_city_conquered, city = "Men-nefer")
-        t.chained.add(tag = 1027, event = EventType.city_status_change, amount = 6, months = 2,
-            subtype = EventSubtype.new_trade_route, city = "Pwenet")
-        t.chained.add(tag = 1028, event = EventType.request, resource = Resource.henna, amount = 16, months = 12,
-            subtype = EventSubtype.distant_battle, city = "Kerma", sender = EventSender.city, refused = 1021,
-            late = 1021, defeat = 1021)
-        t.chained.add(tag = 1029, event = EventType.demand_increase, resource = Resource.bricks, amount = 7,
-            months = 2, city = "Kerma")
-        t.chained.add(tag = 1030, event = EventType.request, resource = Resource.henna, amount = 32, months = 12,
-            subtype = EventSubtype.distant_battle, city = "Kerma", sender = EventSender.city, refused = 1019)
-        t.chained.add(tag = 1031, event = EventType.request, resource = Resource.henna, amount = 16, months = 6,
-            subtype = EventSubtype.distant_battle, city = "Menat Khufu", sender = EventSender.city, refused = 1019,
-            late = 1019, defeat = 1019)
-        t.chained.add(tag = 1032, event = EventType.request, resource = Resource.troops, amount = 20, months = 9,
-            subtype = EventSubtype.city_asks_for_troops, city = "Kerma", sender = EventSender.city, refused = 1017,
-            late = 1017, defeat = 1017)
-        t.chained.add(tag = 1033, event = EventType.demand_increase, resource = Resource.papyrus, amount = 5,
-            months = 2, city = "Pwenet")
-        t.chained.add(tag = 1034, event = EventType.city_status_change, amount = 7, months = 2,
-            subtype = EventSubtype.foreign_city_conquered, city = "Menat Khufu")
-        t.chained.add(tag = 1035, event = EventType.city_status_change, amount = 6, months = 2,
-            subtype = EventSubtype.new_trade_route, city = "Kerma", ok = 1033)
-        t.chained.add(tag = 1036, event = EventType.request, resource = Resource.henna, amount = 32, months = 12,
-            subtype = EventSubtype.distant_battle, city = "Itjtawy", sender = EventSender.city)
-        t.chained.add(tag = 1037, event = EventType.request, resource = Resource.henna, amount = 16, months = 9,
-            subtype = EventSubtype.distant_battle, city = "Men-nefer", sender = EventSender.city)
-        t.chained.add(tag = 1038, event = EventType.city_status_change, amount = 6, months = 2,
-            subtype = EventSubtype.foreign_city_conquered, city = "Men-nefer")
-        t.chained.add(tag = 1039, event = EventType.demand_increase, resource = Resource.papyrus, amount = 6,
-            months = 2, city = "Kerma")
-        t.chained.add(tag = 1040, event = EventType.request, resource = Resource.henna, amount = 32, months = 12,
-            subtype = EventSubtype.distant_battle, city = "Men-nefer", sender = EventSender.city)
-        t.chained.add(tag = 1041, event = EventType.request, resource = Resource.henna, amount = 16, months = 6,
-            subtype = EventSubtype.distant_battle, city = "Men-nefer", sender = EventSender.city)
-        t.chained.add(tag = 1042, event = EventType.city_status_change, amount = 8, months = 2,
-            subtype = EventSubtype.foreign_city_conquered, city = "Itjtawy")
-        t.chained.add(tag = 1043, event = EventType.demand_increase, trigger = EventTriggerType.recurring,
-            resource = Resource.meat, amount = 5, months = 2, city = "Men-nefer")
-        t.chained.add(tag = 1044, event = EventType.request, resource = Resource.henna, amount = 48, months = 12,
-            subtype = EventSubtype.distant_battle, city = "Menat Khufu", sender = EventSender.city, ok = 1042,
-            late = 1040, defeat = 1040)
-        t.chained.add(tag = 1045, event = EventType.request, resource = Resource.henna, amount = 48, months = 12,
-            subtype = EventSubtype.distant_battle, city = "Menat Khufu", sender = EventSender.city, ok = 1042,
-            refused = 1044, late = 1040, defeat = 1040)
+        t.chained.city_status(1017, EventSubtype.city_fell_to_enemy, city = "Menat Khufu")
+        t.chained.city_status(1018, EventSubtype.lost_trade_route, city = "Men-nefer")
+        t.chained.demand_falls(1019, Resource.bricks, city = "Itjtawy")
+        t.chained.request(1020, Resource.troops, 24, months = 9, subtype = EventSubtype.city_asks_for_troops,
+            city = "Menat Khufu", sender = EventSender.city)
+        t.chained.city_status(1021, EventSubtype.city_fell_to_enemy, city = "Kerma")
+        t.chained.city_status(1022, EventSubtype.lost_trade_route, city = "Pwenet")
+        t.chained.request(1023, Resource.henna, 16, months = 12, subtype = EventSubtype.distant_battle,
+            city = "Kerma", sender = EventSender.city)
+        t.chained.request(1024, Resource.henna, 24, months = 12, subtype = EventSubtype.distant_battle,
+            city = "Pwenet", sender = EventSender.city)
+        t.chained.request(1025, Resource.henna, 24, months = 12, subtype = EventSubtype.distant_battle,
+            city = "Pwenet", sender = EventSender.city, refused = 1024, late = 1024, defeat = 1024)
+        t.chained.city_status(1026, EventSubtype.foreign_city_conquered, city = "Men-nefer")
+        t.chained.city_status(1027, EventSubtype.new_trade_route, city = "Pwenet")
+        t.chained.request(1028, Resource.henna, 16, months = 12, subtype = EventSubtype.distant_battle,
+            city = "Kerma", sender = EventSender.city, refused = 1021, late = 1021, defeat = 1021)
+        t.chained.demand_rises(1029, Resource.bricks, city = "Kerma")
+        t.chained.request(1030, Resource.henna, 32, months = 12, subtype = EventSubtype.distant_battle,
+            city = "Kerma", sender = EventSender.city, refused = 1019)
+        t.chained.request(1031, Resource.henna, 16, months = 6, subtype = EventSubtype.distant_battle,
+            city = "Menat Khufu", sender = EventSender.city, refused = 1019, late = 1019, defeat = 1019)
+        t.chained.request(1032, Resource.troops, 20, months = 9, subtype = EventSubtype.city_asks_for_troops,
+            city = "Kerma", sender = EventSender.city, refused = 1017, late = 1017, defeat = 1017)
+        t.chained.demand_rises(1033, Resource.papyrus, city = "Pwenet")
+        t.chained.city_status(1034, EventSubtype.foreign_city_conquered, city = "Menat Khufu")
+        t.chained.city_status(1035, EventSubtype.new_trade_route, city = "Kerma", ok = 1033)
+        t.chained.request(1036, Resource.henna, 32, months = 12, subtype = EventSubtype.distant_battle,
+            city = "Itjtawy", sender = EventSender.city)
+        t.chained.request(1037, Resource.henna, 16, months = 9, subtype = EventSubtype.distant_battle,
+            city = "Men-nefer", sender = EventSender.city)
+        t.chained.city_status(1038, EventSubtype.foreign_city_conquered, city = "Men-nefer")
+        t.chained.demand_rises(1039, Resource.papyrus, city = "Kerma")
+        t.chained.request(1040, Resource.henna, 32, months = 12, subtype = EventSubtype.distant_battle,
+            city = "Men-nefer", sender = EventSender.city)
+        t.chained.request(1041, Resource.henna, 16, months = 6, subtype = EventSubtype.distant_battle,
+            city = "Men-nefer", sender = EventSender.city)
+        t.chained.city_status(1042, EventSubtype.foreign_city_conquered, city = "Itjtawy")
+        t.chained.demand_rises(1043, Resource.meat, recurring = true, city = "Men-nefer")
+        t.chained.request(1044, Resource.henna, 48, months = 12, subtype = EventSubtype.distant_battle,
+            city = "Menat Khufu", sender = EventSender.city, ok = 1042, late = 1040, defeat = 1040)
+        t.chained.request(1045, Resource.henna, 48, months = 12, subtype = EventSubtype.distant_battle,
+            city = "Menat Khufu", sender = EventSender.city, ok = 1042, refused = 1044, late = 1040, defeat = 1040)
 
-        t.calendar.add(tag = 2000, event = EventType.city_status_change, year = 1, month = Month.january,
-            amount = 8, subtype = EventSubtype.city_fell_to_enemy, city = "Heh", queued = true,
-            done = "event0_heh_fell_done")
-        t.calendar.add(tag = 2001, event = EventType.city_status_change, year = 3, month = Month.january,
-            amount = 5, subtype = EventSubtype.city_fell_to_enemy, city = "Iken", queued = true,
-            done = "event1_iken_fell_done")
-        t.calendar.add(tag = 2002, event = EventType.request, year = 3, month = Month.january,
-            resource = Resource.pomegranates, amount = 16, months = 6, subtype = EventSubtype.festival,
-            city = "Men-nefer", sender = EventSender.city, ok = 1004, refused = 1003, late = 1003, defeat = 1003,
-            queued = true, done = "event2_pom_done")
-        t.calendar.add(tag = 2010, event = EventType.request, year = 7, month = Month.august,
-            resource = Resource.oil, amount = 1000, months = 6, subtype = EventSubtype.city_generic_trouble,
-            city = "Men-nefer", sender = EventSender.city, ok = 1011, refused = 1015, late = 1015, defeat = 1015,
-            queued = true, done = "event10_oil_done")
+        t.calendar.city_status(2000, EventSubtype.city_fell_to_enemy, year = 1, month = Month.january, city = "Heh",
+            queued = true, done = "event0_heh_fell_done")
+        t.calendar.city_status(2001, EventSubtype.city_fell_to_enemy, year = 3, month = Month.january,
+            city = "Iken", queued = true, done = "event1_iken_fell_done")
+        t.calendar.request(2002, Resource.pomegranates, 16, year = 3, month = Month.january, months = 6,
+            subtype = EventSubtype.festival, city = "Men-nefer", sender = EventSender.city, ok = 1004,
+            refused = 1003, late = 1003, defeat = 1003, queued = true, done = "event2_pom_done")
+        t.calendar.request(2010, Resource.oil, 1000, year = 7, month = Month.august, months = 6,
+            subtype = EventSubtype.city_generic_trouble, city = "Men-nefer", sender = EventSender.city, ok = 1011,
+            refused = 1015, late = 1015, defeat = 1015, queued = true, done = "event10_oil_done")
     }
 
     function on_request_cleared(tag : int; outcome : RequestOutcome) {
