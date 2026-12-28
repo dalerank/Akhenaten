@@ -1,46 +1,45 @@
 #include "imagepak_holder.h"
 
 #include "core/image_groups.h"
+#include "core/log.h"
 #include "core/xvalue.h"
 #include "das/das_vm.h"
 
-struct image_pack_row {
-    e_pack id = PACK_NONE;
-    xstring name;
-    int index = -1;
-    bool system = false;
-    bool custom = false;
-    bool delayed = false;
-    bool compact = false;
-};
-ANK_CONFIG_STRUCT(image_pack_row, id, name, index, system, custom, delayed, compact)
-
-using image_packs_config_t = svector<image_pack_row, IMAGE_PAK_SLOTS>;
-static das_config_table_of<image_packs_config_t> image_packs_table("image_packs");
+static das_table_reset reset_image_packs([] { images().clear_packs(); });
 
 void ANK_REGISTER_CONFIG_ITERATOR(config_load_imagepaks_config) {
-    images().load_config();
+    images().packs_added();
 }
 
-void images_t::load_config() {
+void images_t::clear_packs() {
     if (common_inited) {
         return;
     }
-
-    image_packs_config_t packs;
-    image_packs_table.load(image_packs_table.name, packs);
-
     for (imagepak_slot& slot : pak_list) {
         slot.config = {};
         slot.config.name = "";
     }
-    for (const image_pack_row& pack : packs) {
-        bstring256 pak_name = pack.name.empty() ? "" : pack.name.c_str();
-        pak_list[pack.id].config = {pak_name.tolower().c_str(), (int16_t)pack.id, pack.index, pack.system, pack.custom,
-          pack.delayed, pack.compact};
+}
+
+void images_t::add_pack(const imagepak_config& config) {
+    if (common_inited) {
+        return;
+    }
+    if (config.id < 0 || config.id >= IMAGE_PAK_SLOTS) {
+        logs::warn("[images] pack %d %s is ignored, there are %d slots", config.id, config.name.c_str(),
+          IMAGE_PAK_SLOTS);
+        return;
+    }
+    imagepak_config& pack = pak_list[config.id].config;
+    pack = config;
+    pack.name = bstring256(config.name.c_str()).tolower().c_str();
+}
+
+void images_t::packs_added() {
+    if (common_inited) {
+        return;
     }
     layout_changed();
-
     common_inited = true;
 }
 

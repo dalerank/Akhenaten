@@ -72,7 +72,9 @@ public:
     void set_fonts_ready(bool ready) { _fonts_ready = ready; }
     bool startup_loading() const { return _startup_loading; }
 
-    void load_config();
+    void clear_packs();
+    void add_pack(const imagepak_config& config);
+    void packs_added();
     void load_all();
 
     imagepak_slot* slot(int pak_id);

@@ -70,6 +70,13 @@ struct font_letter_style {
     int ttf_shadow_passes = 0;
 };
 
+struct font_tables_t {
+    std::array<int, 256> sg3_glyphs{};
+    std::array<font_definition, FONT_TYPES_MAX> definitions{};
+    std::array<font_letter_style, FONT_TYPES_MAX> letter_styles{};
+    bool empty = true;
+};
+
 class fonts_t {
 public:
     fonts_t();
@@ -113,7 +120,11 @@ public:
     // True when styles alias one shared glyph atlas and are tinted at draw time.
     bool use_shared_rasters() const { return _shared_rasters; }
 
-    void load_tables();
+    void clear_tables();
+    void add_font(const font_definition& definition, const xstring& hint);
+    void add_font_shadow(e_font font, uint32_t color, vec2i offset, int bitmap_passes, int ttf_passes);
+    void add_glyph(uint32_t code, int glyph, const xstring& hint);
+    void apply_tables();
     void regenerate();
     void refresh();
     void update();
@@ -142,6 +153,7 @@ private:
     void alias_shared_rasters(const font_configs_t& font_configs);
     static bool same_definitions(const font_definition& a, const font_definition& b);
     static bool same_letter_styles(const font_letter_style& a, const font_letter_style& b);
+    static bool same_tables(const font_tables_t& a, const font_tables_t& b);
     static int glyph_id_budget(const imagepak_slot& font_pack);
     static void drop_symbols_over_id_budget(font_utf8_symbols_t& symbols, int raster_styles,
       const imagepak_slot& font_pack);
@@ -150,11 +162,9 @@ private:
     static int rasterized_styles(const font_configs_t& font_configs);
     static void upload_atlas(imagepak_slot& font_pack, int first_page, int first_image);
 
-    std::array<int, 256> _sg3_glyphs{};
-    std::array<font_definition, FONT_TYPES_MAX> _default_definitions{};
-    std::array<font_letter_style, FONT_TYPES_MAX> _letter_styles{};
+    font_tables_t _loaded_tables;
+    font_tables_t _tables;
     std::array<font_definition, FONT_TYPES_MAX> _font_definitions{};
-    bool _tables_loaded = false;
     font_mbsybols_t _mbsymbols;
     std::array<e_font, FONT_TYPES_MAX> _raster_of;
     std::set<uint32_t> _missing_glyphs;

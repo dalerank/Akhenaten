@@ -22,11 +22,23 @@ void ANK_REGISTER_APPLICATION_MODULE(register_localization_module) {
     textid::set_lookup([](int group, int index) { return localization().get_string(group, index); });
 }
 
-static das_config_table_of<game_languages_vec> game_languages_table("game_languages");
+static das_table_reset reset_languages([] { localization().clear_languages(); });
+
+void localization_t::clear_languages() {
+    _languages.clear();
+}
+
+game_language& localization_t::add_language(const xstring& lang) {
+    auto it
+      = std::find_if(_languages.begin(), _languages.end(), [&](const game_language& l) { return l.lang == lang; });
+    if (it == _languages.end()) {
+        return _languages.emplace_back(with_tables(lang));
+    }
+    logs::warn("language %s is listed twice, the last row is used", lang.c_str());
+    return *it = with_tables(lang);
+}
 
 void localization_t::load_config() {
-    game_languages_table.load(game_languages_table.name, _languages);
-
     const xstring lang = !!_current.lang ? _current.lang : game_features::gameopt_language.to_string();
     load(resolve_language(lang));
 }
@@ -228,18 +240,22 @@ bool localization_t::read_tables(const game_language& lang, tables_t& out) const
 }
 
 game_language localization_t::english() {
-    game_language lang;
-    lang.lang = "en";
-    lang.base_table = "localization_base_en";
-    lang.text_table = "localization_en";
-    lang.message_table = "eventmsg_en";
-    lang.game_messages = "game_messages_en";
-    return lang;
+    return with_tables("en");
+}
+
+game_language localization_t::with_tables(const xstring& lang) {
+    game_language language;
+    language.lang = lang;
+    language.base_table.printf("localization_base_%s", lang.c_str());
+    language.text_table.printf("localization_%s", lang.c_str());
+    language.message_table.printf("eventmsg_%s", lang.c_str());
+    language.game_messages.printf("game_messages_%s", lang.c_str());
+    return language;
 }
 
 game_language localization_t::resolve_language(const xstring& lang) const {
     if (_languages.empty()) {
-        logs::error("game_languages is empty, falling back to the built-in English tables");
+        logs::error("no language is defined in the scripts, falling back to the built-in English tables");
         return english();
     }
 

@@ -3,6 +3,7 @@
 
 #include "city/city_buildings.h"
 #include "core/core.h"
+#include "core/log.h"
 #include "grid/building.h"
 #include "grid/elevation.h"
 #include "grid/grid.h"
@@ -15,7 +16,9 @@
 #include "moisture.h"
 #include "scenario/earthquake.h"
 
+#include <algorithm>
 #include <array>
+#include <iterator>
 #include <vector>
 
 extern bool city_has_loaded;
@@ -28,14 +31,6 @@ struct terrain_image_context {
     unsigned char current_item_offset = 0;
 };
 
-struct image_context_row {
-    std::array<uint8_t, MAP_IMAGE_MAX_TILES> tiles{};
-    std::array<uint8_t, 4> offsets{};
-    uint8_t canal = 0;
-    uint8_t variants = 1;
-};
-ANK_CONFIG_STRUCT(image_context_row, tiles, offsets, canal, variants)
-
 // 0 = no match, 1 = match, 2 = don't care (in tiles[])
 // All image_context rows live in src/scripts/das/look/image_context.das
 //
@@ -46,57 +41,8 @@ ANK_CONFIG_STRUCT(image_context_row, tiles, offsets, canal, variants)
 
 using image_context_rows = std::vector<terrain_image_context>;
 
-using image_context_table = svector<image_context_row, 48>;
-
-struct image_contexts_config_t {
-    image_context_table water;
-    image_context_table wall;
-    image_context_table wall_gatehouse;
-    image_context_table elevation;
-    image_context_table earthquake;
-    image_context_table dirt_road;
-    image_context_table paved_road;
-    image_context_table canal;
-    image_context_table deepwater;
-    image_context_table floodsystem;
-    image_context_table grass_corners;
-};
-ANK_CONFIG_STRUCT(image_contexts_config_t, water, wall, wall_gatehouse, elevation, earthquake, dirt_road, paved_road,
-  canal, deepwater, floodsystem, grass_corners)
-
-struct image_contexts_t {
-    image_context_rows water;
-    image_context_rows wall;
-    image_context_rows wall_gatehouse;
-    image_context_rows elevation;
-    image_context_rows earthquake;
-    image_context_rows dirt_road;
-    image_context_rows paved_road;
-    image_context_rows canal;
-    image_context_rows deepwater;
-    image_context_rows floodsystem;
-    image_context_rows grass_corners;
-
-    image_context_rows& get(e_terrain_image_context group) {
-        switch (group) {
-        case CONTEXT_WATER: return water;
-        case CONTEXT_WALL: return wall;
-        case CONTEXT_WALL_GATEHOUSE: return wall_gatehouse;
-        case CONTEXT_ELEVATION: return elevation;
-        case CONTEXT_EARTHQUAKE: return earthquake;
-        case CONTEXT_DIRT_ROAD: return dirt_road;
-        case CONTEXT_PAVED_ROAD: return paved_road;
-        case CONTEXT_CANAL: return canal;
-        case CONTEXT_DEEPWATER: return deepwater;
-        case CONTEXT_FLOODSYSTEM: return floodsystem;
-        case CONTEXT_GRASSCORNERS: return grass_corners;
-        case CONTEXT_MAX_ITEMS: break;
-        }
-        return water;
-    }
-};
-
-static image_contexts_t g_contexts;
+static std::array<image_context_rows, CONTEXT_MAX_ITEMS> g_contexts;
+static das_table_reset reset_image_contexts([] { g_contexts = {}; });
 
 static void clear_current_offset(image_context_rows& rows) {
     for (auto& row : rows) {
@@ -104,39 +50,27 @@ static void clear_current_offset(image_context_rows& rows) {
     }
 }
 
-static void apply_image_context_rows(image_context_rows& rows, const image_context_table& table) {
-    rows.clear();
-    for (const image_context_row& entry : table) {
-        terrain_image_context item;
-        for (int t = 0; t < MAP_IMAGE_MAX_TILES; t++) {
-            item.tiles[t] = entry.tiles[t];
-        }
-        for (int o = 0; o < 4; o++) {
-            item.offset_for_orientation[o] = entry.offsets[o];
-        }
-        item.canal_offset = entry.canal;
-        item.max_item_offset = entry.variants;
-        rows.push_back(item);
+void map_image_context_add(e_terrain_image_context group, const std::vector<int>& tiles,
+  const std::vector<int>& offsets, int variants, int canal) {
+    terrain_image_context item;
+    if (group < 0 || group >= CONTEXT_MAX_ITEMS || tiles.size() != std::size(item.tiles)
+        || offsets.size() != std::size(item.offset_for_orientation)) {
+        logs::warn("[tiles] row of image context %d is ignored: %d neighbours and %d offsets instead of %d and %d",
+          (int)group, (int)tiles.size(), (int)offsets.size(), (int)std::size(item.tiles),
+          (int)std::size(item.offset_for_orientation));
+        return;
     }
-    verify_no_crash(!rows.empty() && "image_context table missing");
+    std::copy(tiles.begin(), tiles.end(), item.tiles);
+    std::copy(offsets.begin(), offsets.end(), item.offset_for_orientation);
+    item.canal_offset = canal;
+    item.max_item_offset = variants;
+    g_contexts[group].push_back(item);
 }
 
-static das_config_table_of<image_contexts_config_t> image_contexts_table("image_contexts");
-
 void ANK_REGISTER_CONFIG_ITERATOR(config_load_image_context) {
-    image_contexts_config_t config;
-    image_contexts_table.load(image_contexts_table.name, config);
-    apply_image_context_rows(g_contexts.water, config.water);
-    apply_image_context_rows(g_contexts.wall, config.wall);
-    apply_image_context_rows(g_contexts.wall_gatehouse, config.wall_gatehouse);
-    apply_image_context_rows(g_contexts.elevation, config.elevation);
-    apply_image_context_rows(g_contexts.earthquake, config.earthquake);
-    apply_image_context_rows(g_contexts.dirt_road, config.dirt_road);
-    apply_image_context_rows(g_contexts.paved_road, config.paved_road);
-    apply_image_context_rows(g_contexts.canal, config.canal);
-    apply_image_context_rows(g_contexts.deepwater, config.deepwater);
-    apply_image_context_rows(g_contexts.floodsystem, config.floodsystem);
-    apply_image_context_rows(g_contexts.grass_corners, config.grass_corners);
+    for (const image_context_rows& rows : g_contexts) {
+        verify_no_crash(!rows.empty() && "image_context table missing");
+    }
 
     if (city_has_loaded) {
         map_tiles_update_all_roads();
@@ -148,25 +82,17 @@ void ANK_REGISTER_CONFIG_ITERATOR(config_load_image_context) {
 }
 
 void map_image_context_init(void) {
-    clear_current_offset(g_contexts.water);
-    clear_current_offset(g_contexts.wall);
-    clear_current_offset(g_contexts.wall_gatehouse);
-    clear_current_offset(g_contexts.elevation);
-    clear_current_offset(g_contexts.earthquake);
-    clear_current_offset(g_contexts.dirt_road);
-    clear_current_offset(g_contexts.paved_road);
-    clear_current_offset(g_contexts.canal);
-    clear_current_offset(g_contexts.deepwater);
-    clear_current_offset(g_contexts.floodsystem);
-    clear_current_offset(g_contexts.grass_corners);
+    for (image_context_rows& rows : g_contexts) {
+        clear_current_offset(rows);
+    }
 }
 
 void map_image_context_reset_water(void) {
-    clear_current_offset(g_contexts.water);
+    clear_current_offset(g_contexts[CONTEXT_WATER]);
 }
 
 void map_image_context_reset_elevation(void) {
-    clear_current_offset(g_contexts.elevation);
+    clear_current_offset(g_contexts[CONTEXT_ELEVATION]);
 }
 
 bool map_image_context_context_matches_tiles(const terrain_image_context* context, const image_tiles_vec& tiles) {
@@ -194,7 +120,7 @@ terrain_image map_image_context_get_terrain_image(e_terrain_image_context group,
     terrain_image result;
 
     result.is_valid = 0;
-    auto& rows = g_contexts.get(group);
+    auto& rows = g_contexts[group];
     for (auto& context : rows) {
         if (map_image_context_context_matches_tiles(&context, tiles)) {
             context.current_item_offset++;

@@ -104,28 +104,25 @@ function hungarian_fonts(var fonts : font_config_table) {
     fonts.space(Font.menu_black_on_light, 1)
 }
 
-function language(var languages : game_language_list_16; lang, caption, key, symbols : string; bitmap : bool = false;
-    font : string = "data/neucha.ttf"; fonts : function<(var fonts : font_config_table) : void> = @@default_fonts) {
-    var added & = unsafe(languages.add(lang = lang, caption = caption, key = key, base_table = "localization_base_{lang}",
-        text_table = "localization_{lang}", message_table = "eventmsg_{lang}", game_messages = "game_messages_{lang}",
-        symbols = symbols, font = font, is_bitmap_font = bitmap))
-    invoke(fonts, added.font_configs)
+function language(lang, caption, key, symbols : string; bitmap : bool = false; font : string = "data/neucha.ttf";
+        fonts : function<(var fonts : font_config_table) : void> = @@default_fonts) {
+    invoke(fonts, add_language(lang, caption, key, symbols, bitmap, font))
 }
 
-[config_table]
-function game_languages(var languages : game_language_list_16) {
-    languages.language("en", "English", "english", LATIN, bitmap = true)
-    languages.language("ru", "Russian", "russian", CYRILLIC)
-    languages.language("ru_f", "Russian (Fargus)", "russian_fargus", CYRILLIC)
-    languages.language("de", "German", "german", "{LATIN},Ä,ä,Ö,ö,Ü,ü,É,é,À,à,È,è,ù")
-    languages.language("fr", "French", "french", "{LATIN},À,Â,Ç,É,È,Ê,Ë,Î,Ï,Ô,Œ,Ù,Û,Ü,à,â,ç,é,è,ê,ë,î,ï,ô,œ,ù,û,ü,«,»")
-    languages.language("it", "Italian", "italian", "{LATIN},À,È,É,Ì,Ò,Ù,à,è,é,ì,ò,ù")
-    languages.language("kr", "Korean", "korean", LATIN)
-    languages.language("po", "Polish", "polish", "{LATIN},Ą,ą,Ć,ć,Ę,ę,Ł,ł,Ń,ń,Ó,ó,Ś,ś,Ź,ź,Ż,ż,„,”,’,‘,–,—,…")
-    languages.language("pr", "Portugese", "portugese", LATIN)
-    languages.language("sp", "Spanish", "spanish", LATIN, bitmap = true, fonts = @@spanish_fonts)
-    languages.language("ci", "Chinese (Simple)", "chinese_s", LATIN)
-    languages.language("ch", "Chinese (Tradition)", "chinese_c", LATIN)
-    languages.language("hu", "Magyar", "hungarian", "A,Á,B,C,D,E,É,F,G,H,I,Í,J,K,L,M,N,O,Ó,Ö,Ő,P,Q,R,S,T,U,Ú,Ü,Ű,V,W,X,Y,Z,a,á,b,c,d,e,é,f,g,h,i,í,j,k,l,m,n,o,ó,ö,ő,p,q,r,s,t,u,ú,ü,ű,v,w,x,y,z", fonts = @@hungarian_fonts)
-    languages.language("zh", "中文 (简体)", "chinese_simplified", CHINESE, font = "data/NotoSansSC-Regular.ttf", fonts = @@chinese_fonts)
+[on_load]
+function load_languages() {
+    language("en", "English", "english", LATIN, bitmap = true)
+    language("ru", "Russian", "russian", CYRILLIC)
+    language("ru_f", "Russian (Fargus)", "russian_fargus", CYRILLIC)
+    language("de", "German", "german", "{LATIN},Ä,ä,Ö,ö,Ü,ü,É,é,À,à,È,è,ù")
+    language("fr", "French", "french", "{LATIN},À,Â,Ç,É,È,Ê,Ë,Î,Ï,Ô,Œ,Ù,Û,Ü,à,â,ç,é,è,ê,ë,î,ï,ô,œ,ù,û,ü,«,»")
+    language("it", "Italian", "italian", "{LATIN},À,È,É,Ì,Ò,Ù,à,è,é,ì,ò,ù")
+    language("kr", "Korean", "korean", LATIN)
+    language("po", "Polish", "polish", "{LATIN},Ą,ą,Ć,ć,Ę,ę,Ł,ł,Ń,ń,Ó,ó,Ś,ś,Ź,ź,Ż,ż,„,”,’,‘,–,—,…")
+    language("pr", "Portugese", "portugese", LATIN)
+    language("sp", "Spanish", "spanish", LATIN, bitmap = true, fonts = @@spanish_fonts)
+    language("ci", "Chinese (Simple)", "chinese_s", LATIN)
+    language("ch", "Chinese (Tradition)", "chinese_c", LATIN)
+    language("hu", "Magyar", "hungarian", "A,Á,B,C,D,E,É,F,G,H,I,Í,J,K,L,M,N,O,Ó,Ö,Ő,P,Q,R,S,T,U,Ú,Ü,Ű,V,W,X,Y,Z,a,á,b,c,d,e,é,f,g,h,i,í,j,k,l,m,n,o,ó,ö,ő,p,q,r,s,t,u,ú,ü,ű,v,w,x,y,z", fonts = @@hungarian_fonts)
+    language("zh", "中文 (简体)", "chinese_simplified", CHINESE, font = "data/NotoSansSC-Regular.ttf", fonts = @@chinese_fonts)
 }

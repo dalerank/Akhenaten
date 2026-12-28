@@ -1,9 +1,7 @@
 #pragma once
 
 #include "config/font_config.h"
-#include "core/archive.h"
 #include "core/string.h"
-#include "core/svector.h"
 #include "core/xstring.h"
 #include "game/text_file.h"
 #include "io/gamefiles/lang.h"
@@ -11,6 +9,7 @@
 #include <string_view>
 #include <unordered_map>
 #include <unordered_set>
+#include <vector>
 
 struct game_language {
     xstring key;
@@ -27,10 +26,6 @@ struct game_language {
 
     void decode_symbols(font_utf8_symbols_t& out) const;
 };
-ANK_CONFIG_STRUCT(game_language, lang, caption, key, base_table, text_table, message_table, game_messages, symbols,
-  font, is_bitmap_font, font_configs)
-
-using game_languages_vec = svector<game_language, 16>;
 
 struct loc_base_textid {
     size_t id;
@@ -89,10 +84,12 @@ public:
     using text_table = std::unordered_map<xstring_hash, loc_textid>;
     using game_messages_table = std::unordered_map<xstring, lang_message>;
 
+    void clear_languages();
+    game_language& add_language(const xstring& lang);
     void load_config();
     bool set_language(const xstring& lang);
 
-    const game_languages_vec& languages() const { return _languages; }
+    const std::vector<game_language>& languages() const { return _languages; }
     const game_language& current_language() const { return _current; }
 
     pcstr get_string(int group, int index) const;
@@ -129,8 +126,9 @@ private:
     void read_files(const game_language& lang, bool only_missing, tables_t& out) const;
     static lang_message read_message(const text_value& row);
     static void fill_missing(lang_message& message, const lang_message& english);
+    static game_language with_tables(const xstring& lang);
 
-    game_languages_vec _languages;
+    std::vector<game_language> _languages;
     game_language _current;
     tables_t _tables;
 };

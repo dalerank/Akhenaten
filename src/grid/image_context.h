@@ -2,6 +2,7 @@
 
 #include <cstdint>
 #include <array>
+#include <vector>
 
 #include "building/building_type.h"
 #include "core/point.h"
@@ -33,6 +34,8 @@ struct terrain_image {
     int canal_offset;
 };
 
+void map_image_context_add(e_terrain_image_context group, const std::vector<int>& tiles,
+  const std::vector<int>& offsets, int variants, int canal);
 void map_image_context_init();
 void map_image_context_reset_water();
 void map_image_context_reset_elevation();

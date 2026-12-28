@@ -16,6 +16,7 @@
 #include "figuretype/figure_transport_ship.h"
 #include "figuretype/figure_war_ship.h"
 #include "graphics/font.h"
+#include "grid/image_context.h"
 #include "grid/water_supply.h"
 #include "platform/app_updater.h"
 #include "window/window_city_mode.h"
@@ -252,6 +253,7 @@ namespace {
             add_range<e_labor_state, LABOR_STATE_NONE, LABOR_STATE_JUST_ENTERED>("e_labor_state");
             add_range<e_flood_state, FLOOD_STATE_IMMINENT, FLOOD_STATE_FARMABLE>("e_flood_state");
             add_range<e_ferry_placement, FERRY_PLACEMENT_NONE, FERRY_PLACEMENT_FIRST_EXISTING>("e_ferry_placement");
+            add_range<e_terrain_image_context, CONTEXT_WATER, CONTEXT_GRASSCORNERS>("e_terrain_image_context");
 
             const std::vector<token> transport_actions
               = {{"ACTION_211_TRANSPORT_SHIP_WAITING", ACTION_211_TRANSPORT_SHIP_WAITING},

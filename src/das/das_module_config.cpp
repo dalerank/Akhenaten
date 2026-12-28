@@ -20,6 +20,7 @@
 #include "building/construction/construction_warnings.h"
 #include "city/constants.h"
 #include "city/labor_category.h"
+#include "config/font_config.h"
 #include "core/animation.h"
 #include "core/image_groups.h"
 #include "core/log.h"
@@ -711,6 +712,7 @@ void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
     types.bind(config_reflect::reflect<mission_config_t>::info<>());
     types.bind(config_reflect::reflect<mission_timeline_t>::info<>());
     types.bind(config_reflect::reflect<mission_raid_states_t>::info<>());
+    types.field_type(config_reflect::describe<font_configs_t>("", 0));
     auto* table_types = new ConfigTableAnnotation();
     for (const das_config_table* table = das_config_table::tail; table; table = table->next) {
         table_types->types[table->name] = types.field_type(table->type())->annotation->name;

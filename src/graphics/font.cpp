@@ -29,40 +29,10 @@
 #include <string>
 #include <vector>
 
-struct font_definition_row {
-    e_font font = FONT_SMALL_PLAIN;
-    int32_t image_offset = 0;
-    int32_t multibyte_image_offset = 0;
-    int32_t space_width = 0;
-    int32_t letter_spacing = 0;
-    int32_t line_height = 0;
-    uint32_t tint = 0;
-    uint32_t shadow_color = 0;
-    vec2i shadow_offset;
-    int32_t bitmap_shadow_passes = 0;
-    int32_t ttf_shadow_passes = 0;
-    xstring hint;
-};
-ANK_CONFIG_STRUCT(font_definition_row, font, image_offset, multibyte_image_offset, space_width, letter_spacing,
-  line_height, tint, shadow_color, shadow_offset, bitmap_shadow_passes, ttf_shadow_passes, hint)
-
-struct font_glyph_row {
-    int32_t code = 0;
-    int32_t glyph = 0;
-    xstring hint;
-};
-ANK_CONFIG_STRUCT(font_glyph_row, code, glyph, hint)
-
-struct font_tables_t {
-    svector<font_definition_row, FONT_TYPES_MAX> definitions;
-    svector<font_glyph_row, 256> sg3_glyphs;
-};
-ANK_CONFIG_STRUCT(font_tables_t, definitions, sg3_glyphs)
-
-static das_config_table_of<font_tables_t> font_tables_source("font_tables");
+static das_table_reset reset_font_tables([] { fonts().clear_tables(); });
 
 void ANK_REGISTER_CONFIG_ITERATOR(config_load_external_fonts) {
-    fonts().load_tables();
+    fonts().apply_tables();
     fonts().refresh();
 }
 
@@ -96,53 +66,63 @@ bool fonts_t::same_letter_styles(const font_letter_style& a, const font_letter_s
            && a.bitmap_shadow_passes == b.bitmap_shadow_passes && a.ttf_shadow_passes == b.ttf_shadow_passes;
 }
 
-void fonts_t::load_tables() {
-    font_tables_t tables;
-    font_tables_source.load(font_tables_source.name, tables);
-    if (tables.definitions.empty()) {
-        logs::error("font: font_tables is missing from the scripts");
+bool fonts_t::same_tables(const font_tables_t& a, const font_tables_t& b) {
+    return a.empty == b.empty && a.sg3_glyphs == b.sg3_glyphs
+           && std::equal(a.definitions.begin(), a.definitions.end(), b.definitions.begin(), same_definitions)
+           && std::equal(a.letter_styles.begin(), a.letter_styles.end(), b.letter_styles.begin(), same_letter_styles);
+}
+
+void fonts_t::clear_tables() {
+    _loaded_tables = {};
+}
+
+void fonts_t::add_font(const font_definition& definition, const xstring& hint) {
+    if (definition.font < 0 || definition.font >= FONT_TYPES_MAX) {
+        logs::warn("font: font %d \"%s\" is ignored, there are %d fonts", (int)definition.font, hint.c_str(),
+          (int)FONT_TYPES_MAX);
+        return;
+    }
+    _loaded_tables.definitions[definition.font] = definition;
+    _loaded_tables.letter_styles[definition.font].tint = definition.tint;
+    _loaded_tables.empty = false;
+}
+
+void fonts_t::add_font_shadow(e_font font, uint32_t color, vec2i offset, int bitmap_passes, int ttf_passes) {
+    if (font < 0 || font >= FONT_TYPES_MAX) {
+        logs::warn("font: the shadow of font %d is ignored, there are %d fonts", (int)font, (int)FONT_TYPES_MAX);
+        return;
+    }
+    font_letter_style& style = _loaded_tables.letter_styles[font];
+    style = {style.tint, color, offset, bitmap_passes, ttf_passes};
+}
+
+void fonts_t::add_glyph(uint32_t code, int glyph, const xstring& hint) {
+    if (code >= _loaded_tables.sg3_glyphs.size()) {
+        logs::warn("font: glyph of code %d \"%s\" is ignored, codes are below %d", (int)code, hint.c_str(),
+          (int)_loaded_tables.sg3_glyphs.size());
+        return;
+    }
+    _loaded_tables.sg3_glyphs[code] = glyph;
+}
+
+void fonts_t::apply_tables() {
+    if (_loaded_tables.empty) {
+        logs::error("font: no font is defined in the scripts");
+        return;
+    }
+    if (same_tables(_loaded_tables, _tables)) {
         return;
     }
 
-    std::array<font_definition, FONT_TYPES_MAX> definitions{};
-    std::array<font_letter_style, FONT_TYPES_MAX> letter_styles{};
-    for (const auto& row : tables.definitions) {
-        if (row.font < 0 || row.font >= FONT_TYPES_MAX) {
-            continue;
-        }
-        definitions[row.font] = {
-          row.font, row.image_offset, row.multibyte_image_offset, row.space_width, row.letter_spacing, row.line_height};
-        letter_styles[row.font]
-          = {row.tint, row.shadow_color, row.shadow_offset, row.bitmap_shadow_passes, row.ttf_shadow_passes};
-    }
-
-    std::array<int, 256> glyphs{};
-    for (const auto& row : tables.sg3_glyphs) {
-        if (row.code >= 0 && row.code < (int)glyphs.size()) {
-            glyphs[row.code] = row.glyph;
-        }
-    }
-
-    const bool same
-      = glyphs == _sg3_glyphs
-        && std::equal(definitions.begin(), definitions.end(), _default_definitions.begin(), same_definitions)
-        && std::equal(letter_styles.begin(), letter_styles.end(), _letter_styles.begin(), same_letter_styles);
-    if (_tables_loaded && same) {
-        return;
-    }
-
-    _default_definitions = definitions;
-    _letter_styles = letter_styles;
-    _sg3_glyphs = glyphs;
-    _font_definitions = _default_definitions;
+    _dirty |= !_tables.empty;
+    _tables = _loaded_tables;
+    _font_definitions = _tables.definitions;
     resolve_letter_styles();
-    _dirty |= _tables_loaded;
-    _tables_loaded = true;
 }
 
 void fonts_t::resolve_letter_styles() {
     for (auto& def : _font_definitions) {
-        const font_letter_style& style = _letter_styles[def.font];
+        const font_letter_style& style = _tables.letter_styles[def.font];
         def.tint = style.tint;
         if (_shared_rasters) {
             // Glyphs are baked white and every style keeps its own colour in the definition.
@@ -215,21 +195,21 @@ font_glyph fonts_t::letter_id(const font_definition* def, const uint8_t* str, in
         return { 0xffffffff, -1 };
     } else if (*str >= 0x80) {
         const uint32_t code = encoding_utf8_decode(str, num_bytes);
-        if (code < 256 && _sg3_glyphs[code]) {
+        if (code < 256 && _tables.sg3_glyphs[code]) {
             font_glyph r;
             r.code = code;
-            r.imagid = _sg3_glyphs[code] + def->image_offset - 1;
+            r.imagid = _tables.sg3_glyphs[code] + def->image_offset - 1;
             return r;
         }
     } else {
         *num_bytes = 1;
-        if (!_sg3_glyphs[*str]) {
+        if (!_tables.sg3_glyphs[*str]) {
             return { 0xffffffff, -1 };
         }
 
         font_glyph r;
         r.code = *str;
-        r.imagid = _sg3_glyphs[*str] + def->image_offset - 1;
+        r.imagid = _tables.sg3_glyphs[*str] + def->image_offset - 1;
 
         return r;
     }
@@ -331,7 +311,7 @@ int fonts_t::raster_styles(const font_configs_t& font_configs) const {
 
 void fonts_t::apply_font_configs(const font_configs_t& font_configs) {
     // Reset before applying font_configs so a previous session's tweaks never leak into an EN run.
-    _font_definitions = _default_definitions;
+    _font_definitions = _tables.definitions;
 
     for (const auto& cfg : font_configs) {
         font_definition* def = definition_ref(cfg.type);
