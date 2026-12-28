@@ -100,6 +100,9 @@ e_cursor_look cursor_looks_t::pick_tool() const {
 }
 
 void cursor_looks_t::show(e_cursor_look look) {
+    if (input::is_touch()) {
+        return;
+    }
     const time_millis now = time_get_millis();
     if (look != shown) {
         shown = look;

@@ -53,6 +53,7 @@
 #include "graphics/video.h"
 #include "graphics/elements/ui.h"
 #include "graphics/elements/ui_js.h"
+#include "input/cursor_look.h"
 #include "io/file_types.h"
 #include <vector>
 #include <sstream>
@@ -567,8 +568,16 @@ xstring __game_version() { return get_version(); } ANK_FUNCTION(__game_version)
 xstring __game_recent_log_errors(int max_lines) { return logs::recent_errors(max_lines); } ANK_FUNCTION_1(__game_recent_log_errors)
 xstring __game_recent_log_tail(int max_lines) { return logs::recent_log_tail(max_lines); } ANK_FUNCTION_1(__game_recent_log_tail)
 int __game_io_file_schema_version() { return g_chunk_io.get_file_version(); } ANK_FUNCTION(__game_io_file_schema_version)
-bool __game_load_savegame(pcstr filename) { return GamestateIO::load_savegame(filename); } ANK_FUNCTION_1(__game_load_savegame)
-bool __game_write_savegame(pcstr filename_short) { return GamestateIO::write_savegame(filename_short); } ANK_FUNCTION_1(__game_write_savegame)
+bool __game_load_savegame(pcstr filename) {
+    cursor_looks().show(CURSOR_LOOK_WAIT);
+    return GamestateIO::load_savegame(filename);
+}
+ANK_FUNCTION_1(__game_load_savegame)
+bool __game_write_savegame(pcstr filename_short) {
+    cursor_looks().show(CURSOR_LOOK_WAIT);
+    return GamestateIO::write_savegame(filename_short);
+}
+ANK_FUNCTION_1(__game_write_savegame)
 bool __game_delete_savegame(pcstr filename_short) { return GamestateIO::delete_savegame(filename_short); } ANK_FUNCTION_1(__game_delete_savegame)
 bool __game_delete_map(pcstr filename_short) { return GamestateIO::delete_map(filename_short); } ANK_FUNCTION_1(__game_delete_map)
 bool __game_editor_load_scenario(pcstr path) { return game_file_editor_load_scenario(path) != 0; } ANK_FUNCTION_1(__game_editor_load_scenario)
@@ -594,8 +603,16 @@ void __scenario_editor_clear_invasion_points() {
 }
 ANK_FUNCTION(__scenario_editor_clear_invasion_points)
 void __video_stop() { video_stop(); } ANK_FUNCTION(__video_stop)
-void __game_load_mission(int scenario_id, int start_immediately) { GamestateIO::load_mission(scenario_id, !!start_immediately); } ANK_FUNCTION_2(__game_load_mission)
-bool __game_load_map(pcstr filename_short, int start_immediately) { return GamestateIO::load_map(filename_short, true, !!start_immediately); } ANK_FUNCTION_2(__game_load_map)
+void __game_load_mission(int scenario_id, int start_immediately) {
+    cursor_looks().show(CURSOR_LOOK_WAIT);
+    GamestateIO::load_mission(scenario_id, !!start_immediately);
+}
+ANK_FUNCTION_2(__game_load_mission)
+bool __game_load_map(pcstr filename_short, int start_immediately) {
+    cursor_looks().show(CURSOR_LOOK_WAIT);
+    return GamestateIO::load_map(filename_short, true, !!start_immediately);
+}
+ANK_FUNCTION_2(__game_load_map)
 void __game_start_loaded_file() { GamestateIO::start_loaded_file(); } ANK_FUNCTION(__game_start_loaded_file)
 bool __game_mission_is_valid(int scenario_id) {
     const mission_step_t* s = missions().scenario_step(scenario_id);

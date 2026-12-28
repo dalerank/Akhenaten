@@ -11,7 +11,6 @@
 #include "figuretype/figure_transport_ship.h"
 #include "grid/terrain.h"
 #include "input/cursor_look.h"
-#include "input/input.h"
 #include "widget/widget_city.h"
 #include "window/window_city_mode.h"
 
@@ -176,8 +175,6 @@ void input_cursor_update(xstring window) {
 #if defined(__SWITCH__) || defined(__vita__)
     mouse_set_cursor(shape);
 #else
-    if (!input::is_touch()) {
-        cursor_looks().show(cursor_looks().pick(shape, window == "window_city"));
-    }
+    cursor_looks().show(cursor_looks().pick(shape, window == "window_city"));
 #endif
 }
