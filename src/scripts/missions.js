@@ -300,7 +300,6 @@ function mission_request_outcome(ev) {
 	return "ok"
 }
 
-import mission.m_000_nubt
 import mission.m_023_thinis
 import mission.m_024_waset
 import mission.m_025_kebet

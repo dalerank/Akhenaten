@@ -353,7 +353,10 @@ struct HuntingLodge : BuildingBase {
 m.predators.add(<span class="kw">tile</span> = int2(<span class="num">61</span>, <span class="num">106</span>))
 m.predators.add(<span class="kw">tile</span> = int2(<span class="num">66</span>, <span class="num">110</span>))
 m.predators.add(<span class="kw">tile</span> = int2(<span class="num">41</span>, <span class="num">32</span>))
-m.prey.add(<span class="kw">tile</span> = int2(<span class="num">73</span>, <span class="num">97</span>))</code></pre>
+m.prey.add(<span class="kw">tile</span> = int2(<span class="num">73</span>, <span class="num">97</span>))
+
+<span class="cmt">// src/scripts/das/missions/m_000_nubt.das, the tutorial needs a fixed hunt</span>
+m.prey.add(<span class="kw">tile</span> = int2(<span class="num">44</span>, <span class="num">58</span>), <span class="kw">animal</span> = FigureType.ostrich, <span class="kw">count</span> = <span class="num">8</span>, <span class="kw">radius</span> = <span class="num">16</span>)</code></pre>
             <p>Ostriches, antelopes and birds belong in <code>prey</code>; other species go in <code>predators</code>. Omitting both leaves the mission without huntable wildlife — map/pak points are discarded on load, so the mission script is the only source. Optional <code>city_animals</code> / <code>create_herds</code> handlers can still call <code>add_animals_point</code> after spawn.</p>
           </div>
         </details>

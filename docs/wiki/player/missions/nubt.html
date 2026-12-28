@@ -387,123 +387,119 @@
         <p style="color:var(--text-muted);font-size:0.85rem">Collapsed sections below show exactly where each part of this mission lives in the source tree. All paths are relative to the repository root.</p>
 
         <details>
-          <summary>Mission script — <code>src/scripts/mission_0_nubt.js</code></summary>
+          <summary>Mission script — <code>src/scripts/das/missions/m_000_nubt.das</code></summary>
           <div class="details-body">
-            <p>The entire mission — configuration block, variables, and all event handlers — lives in one file:</p>
-            <p><span class="file-ref">src/scripts/mission_0_nubt.js</span></p>
-            <p>This file is imported by <span class="file-ref">src/scripts/missions.js</span> which loads all 38 campaign scripts. The <code>mission0 { … }</code> block at the top of the file is the static configuration parsed at startup:</p>
-            <pre><code><span class="cmt">// lines 3 – 45  (mission_0_nubt.js)</span>
-<span class="kw">mission0</span> {
-  <span class="kw">start_message</span> : <span class="str">"message_housing_and_roads"</span>   <span class="cmt">// first popup (ID 249)</span>
-  <span class="kw">env</span> {
-    <span class="kw">has_animals</span>       : <span class="num">true</span>
-    <span class="kw">gods_least_mood</span>   : <span class="num">50</span>
-    <span class="kw">marshland_grow</span>    : default_marshland_grow
-    <span class="kw">tree_grow</span>         : default_tree_grow
-    <span class="kw">hide_nilometer</span>    : <span class="num">true</span>        <span class="cmt">// hides flood meter</span>
-  }
-  <span class="kw">religion_enabled</span>  : <span class="num">false</span>
-  <span class="kw">player_rank</span>       : <span class="num">0</span>
+            <p>The entire mission — level data, variables and event handlers — lives in one daScript file:</p>
+            <p><span class="file-ref">src/scripts/das/missions/m_000_nubt.das</span></p>
+            <p>The game finds the file by its name; what all missions share (start message, empire access, calendar, raids) is in <span class="file-ref">src/scripts/das/missions/mission_base.das</span>. The fields at the top are the mission variables kept in the save, <code>config</code> and <code>timeline</code> fill the level data:</p>
+            <pre><code><span class="cmt">// lines 9 – 45  (m_000_nubt.das)</span>
+<span class="kw">struct</span> Nubt : MissionBase {
+    granary_open_population : int = <span class="num">150</span>
+    granary_meat_stored : int = <span class="num">400</span>
+    victory_last_action_delay : int = <span class="num">4</span>
+    population_cap : int = <span class="num">250</span>
+    tutorial_fire_handled : bool = <span class="num">false</span>
+    tutorial_collapsed_handled : bool = <span class="num">false</span>
+    tutorial_firehouse_built : bool = <span class="num">false</span>
+    tutorial_granary_opened : bool = <span class="num">false</span>
+    tutorial_gamemeat_stored : bool = <span class="num">false</span>
+    granary_built : bool = <span class="num">false</span>
+    last_action_time : int = <span class="num">0</span>
 
-  <span class="kw">initial_funds</span>  [<span class="num">5000</span>, <span class="num">2500</span>, <span class="num">2500</span>, <span class="num">2500</span>, <span class="num">1875</span>]  <span class="cmt">// Very Easy … Very Hard</span>
-  <span class="kw">rescue_loans</span>   [<span class="num">7500</span>, <span class="num">5000</span>, <span class="num">3750</span>, <span class="num">2500</span>, <span class="num">2000</span>]
+    <span class="kw">function</span> config(var m : mission_config_t) {
+        m.title = <span class="str">"Nubt"</span>
+        m.map_file = <span class="str">"data/maps/m_000_nubt.map"</span>
+        m.briefing_speech = <span class="str">"Voice/Mission/200_mission.mp3"</span>
+        m.victory_speech = <span class="str">"Voice/Mission/200_victory.mp3"</span>
 
-  <span class="kw">buildings</span> [                        <span class="cmt">// only these are available at start</span>
-    BUILDING_HOUSE_VACANT_LOT,
-    BUILDING_CLEAR_LAND,
-    BUILDING_ROAD
-  ]
+        m.player_rank = <span class="num">0</span>
+        m.initial_funds.set(<span class="num">5000</span>, <span class="num">2500</span>, <span class="num">2500</span>, <span class="num">2500</span>, <span class="num">1875</span>)
+        m.rescue_loans.set(<span class="num">7500</span>, <span class="num">5000</span>, <span class="num">3750</span>, <span class="num">2500</span>, <span class="num">2000</span>)
+        m.env.gods_least_mood = <span class="num">50</span>
+        m.env.hide_nilometer = <span class="num">true</span>
 
-  <span class="kw">win_criteria</span> {
-    <span class="kw">housing_count</span> { enabled : <span class="num">true</span>, goal : <span class="num">6</span> }
-    <span class="kw">housing_level</span> { enabled : <span class="num">true</span>, goal : <span class="num">2</span> }  <span class="cmt">// level 2 = Meager Shanty</span>
-  }
+        m.goals.housing_count = <span class="num">6</span>
+        m.goals.housing_level = <span class="num">2</span>
 
-  <span class="kw">vars</span> {
-    <span class="kw">granary_open_population</span>          : <span class="num">150</span>
-    <span class="kw">granary_meat_stored</span>              : <span class="num">400</span>
-    <span class="kw">victory_last_action_delay</span>        : <span class="num">4</span>
-    <span class="kw">population_cap</span>                   : <span class="num">250</span>
-    <span class="cmt">// boolean flags persist across saves (resume mid-tutorial)</span>
-    tutorial_fire_handled      : <span class="num">false</span>
-    tutorial_collapsed_handled : <span class="num">false</span>
-    tutorial_firehouse_built   : <span class="num">false</span>
-    tutorial_granary_opened    : <span class="num">false</span>
-    tutorial_gamemeat_stored   : <span class="num">false</span>
-    granary_built              : <span class="num">false</span>
-    last_action_time           : <span class="num">0</span>
-  }
-}</code></pre>
-            <p>To change difficulty starting money, edit the <code>initial_funds</code> array (index 0 = Very Easy, 4 = Very Hard). To adjust the population thresholds that trigger tutorial steps, edit the corresponding <code>vars</code> entries. First fire is not scripted — it comes from natural fire risk; the tutorial only reacts via <code>event_fire_damage</code>.</p>
+        m.buildings.set([BuildingType.house_crude_hut, BuildingType.clear_land, BuildingType.road])
+
+        m.prey.add(tile = int2(<span class="num">44</span>, <span class="num">58</span>), animal = FigureType.ostrich, count = <span class="num">8</span>, radius = <span class="num">16</span>)
+    }
+
+    <span class="kw">function</span> timeline(var t : mission_timeline_t) {
+        t.start_message = <span class="str">"message_housing_and_roads"</span>
+        t.empire_access = EmpireAccess.closed
+    }</code></pre>
+            <p>To change difficulty starting money, edit <code>m.initial_funds</code> (index 0 = Very Easy, 4 = Very Hard). To adjust the population thresholds that trigger tutorial steps, edit the fields at the top. First fire is not scripted — it comes from natural fire risk; the tutorial only reacts via <code>on_event_fire_damage</code>.</p>
           </div>
         </details>
 
         <details>
-          <summary>Event handlers — all functions in <code>mission_0_nubt.js</code></summary>
+          <summary>Event handlers — the other methods in <code>m_000_nubt.das</code></summary>
           <div class="details-body">
-            <p>Each function is bound to a game event via an attribute annotation on the line above it. Handlers are called by the scripting engine whenever that event fires, but only when <code>mission=mission0</code> is active.</p>
+            <p>A method named <code>on_</code> + event name runs on that game event while mission 0 is active; <code>mission_base.das</code> calls <code>on_start</code> and <code>update_victory</code>.</p>
             <ul class="event-list">
               <li>
                 <span class="ev-name">event_mission_start</span>
-                <span class="ev-line">line 82</span>
+                <span class="ev-line">line 47</span>
                 <span class="ev-desc">Restores mid-tutorial state on load/restart — re-unlocks any buildings whose tutorial step was already completed, so resuming a save never leaves the player without previously earned buildings.</span>
-                <span class="ev-fn">mission0_on_start</span>
+                <span class="ev-fn">on_start</span>
                 <span></span>
               </li>
               <li>
-                <span class="ev-name">mission config — herd_points_prey</span>
-                <span class="ev-line">mission0</span>
-                <span class="ev-desc">Places 8 ostriches at the map prey point (44, 58) with roam radius 16. The tutorial needs a predictable hunt, so type/count/radius are pinned in the config object instead of using the climate roll.</span>
-                <span class="ev-fn">herd_points_prey</span>
+                <span class="ev-name">mission config — m.prey</span>
+                <span class="ev-line">line 39</span>
+                <span class="ev-desc">Places 8 ostriches at the map prey point (44, 58) with roam radius 16. The tutorial needs a predictable hunt, so animal, count and radius are given instead of using the climate roll.</span>
+                <span class="ev-fn">config</span>
                 <span></span>
               </li>
               <li>
                 <span class="ev-name">event_fire_damage</span>
-                <span class="ev-line">line 118</span>
-                <span class="ev-desc">Responds to the first natural fire (accumulated fire risk); unlocks <code>BUILDING_FIREHOUSE</code> and shows <code>message_fire_in_the_village</code> (ID 252). Sets <code>tutorial_fire_handled = true</code>.</span>
-                <span class="ev-fn">mission0_handle_fire</span>
+                <span class="ev-line">line 69</span>
+                <span class="ev-desc">Responds to the first natural fire (accumulated fire risk); unlocks <code>BuildingType.firehouse</code> and shows <code>message_fire_in_the_village</code> (ID 252). Sets <code>tutorial_fire_handled = true</code>.</span>
+                <span class="ev-fn">on_event_fire_damage</span>
                 <span></span>
               </li>
               <li>
                 <span class="ev-name">event_collase_damage</span>
-                <span class="ev-line">line 131</span>
-                <span class="ev-desc">Unlocks <code>BUILDING_ARCHITECT_POST</code> and shows collapse tutorial message (ID 253) the first time any building collapses. Note: the event name has a typo in the engine (<code>collase</code> not <code>collapse</code>).</span>
-                <span class="ev-fn">mission0_handle_collapse</span>
+                <span class="ev-line">line 79</span>
+                <span class="ev-desc">Unlocks <code>BuildingType.architect_post</code> and shows collapse tutorial message (ID 253) the first time any building collapses. Note: the event name has a typo in the engine (<code>collase</code> not <code>collapse</code>).</span>
+                <span class="ev-fn">on_event_collase_damage</span>
                 <span></span>
               </li>
               <li>
                 <span class="ev-name">event_population_changed</span>
-                <span class="ev-line">line 144</span>
+                <span class="ev-line">line 89</span>
                 <span class="ev-desc">Triggers at population ≥ 150 (configurable via <code>granary_open_population</code>). Unlocks Hunting Lodge, Granary, and Bazaar; shows food tutorial (message ID 239); makes Population Advisor available.</span>
-                <span class="ev-fn">mission0_handle_population_for_granary</span>
+                <span class="ev-fn">on_event_population_changed</span>
                 <span></span>
               </li>
               <li>
-                <span class="ev-name">event_advance_day · build granary</span>
-                <span class="ev-line">line 165</span>
-                <span class="ev-desc">Watches daily for the first Granary to be placed and records <code>granary_built</code> (a victory step).</span>
-                <span class="ev-fn">mission0_on_build_granary</span>
+                <span class="ev-name">event_advance_day</span>
+                <span class="ev-line">line 58</span>
+                <span class="ev-desc">Watches daily for the first Firehouse and the first Granary to be placed and records <code>tutorial_firehouse_built</code> and <code>granary_built</code> (victory steps).</span>
+                <span class="ev-fn">on_event_advance_day</span>
                 <span></span>
               </li>
               <li>
                 <span class="ev-name">event_granary_resource_added</span>
-                <span class="ev-line">line 180</span>
-                <span class="ev-desc">Fires when food is added to any Granary. Once game meat in a single granary reaches 400 units (configurable via <code>granary_meat_stored</code>), unlocks <code>BUILDING_WATER_SUPPLY</code> and shows clean water tutorial (message ID 255).</span>
-                <span class="ev-fn">mission0_on_filled_granary</span>
+                <span class="ev-line">line 99</span>
+                <span class="ev-desc">Fires when food is added to any Granary. Once game meat in a single granary reaches 400 units (configurable via <code>granary_meat_stored</code>), unlocks <code>BuildingType.water_supply</code> and shows clean water tutorial (message ID 255).</span>
+                <span class="ev-fn">on_event_granary_resource_added</span>
                 <span></span>
               </li>
               <li>
                 <span class="ev-name">event_update_victory_state</span>
-                <span class="ev-line">line 200</span>
-                <span class="ev-desc">Called each tick to compute whether the win conditions are met. All four tutorial flags plus a cooldown since the last tutorial action must be true before victory is granted. Change <code>victory_last_action_delay</code> to shorten or lengthen the delay.</span>
-                <span class="ev-fn">mission0_handle_victory_state</span>
+                <span class="ev-line">line 113</span>
+                <span class="ev-desc">Called once a day to compute whether the win conditions are met: the four tutorial flags and a cooldown since the last tutorial action must all be true before victory is granted. Change <code>victory_last_action_delay</code> to shorten or lengthen the delay.</span>
+                <span class="ev-fn">update_victory</span>
                 <span></span>
               </li>
               <li>
                 <span class="ev-name">event_migration_update</span>
-                <span class="ev-line">line 211</span>
+                <span class="ev-line">line 109</span>
                 <span class="ev-desc">Caps unemployment swing at ±10 percentage points, preventing the early city from stalling on a bad immigration roll.</span>
-                <span class="ev-fn">mission0_handle_population_cap</span>
+                <span class="ev-fn">on_event_migration_update</span>
                 <span></span>
               </li>
             </ul>
@@ -533,25 +529,25 @@
                   <td><code>message_fire_in_the_village</code></td>
                   <td>252</td>
                   <td>3196</td>
-                  <td>Shown by <code>mission0_handle_fire</code> when first fire occurs</td>
+                  <td>Shown by <code>on_event_fire_damage</code> when first fire occurs</td>
                 </tr>
                 <tr>
                   <td><code>message_tutorial_collapsed_building</code></td>
                   <td>253</td>
                   <td>3204</td>
-                  <td>Shown by <code>mission0_handle_collapse</code> on first collapse</td>
+                  <td>Shown by <code>on_event_collase_damage</code> on first collapse</td>
                 </tr>
                 <tr>
                   <td><code>message_tutorial_food_or_famine</code></td>
                   <td>239</td>
                   <td>3047</td>
-                  <td>Shown by <code>mission0_handle_population_for_granary</code> at pop 150</td>
+                  <td>Shown by <code>on_event_population_changed</code> at pop 150</td>
                 </tr>
                 <tr>
                   <td><code>message_tutorial_clean_water</code></td>
                   <td>255</td>
                   <td>3222</td>
-                  <td>Shown by <code>mission0_on_filled_granary</code> when granary holds 400 meat</td>
+                  <td>Shown by <code>on_event_granary_resource_added</code> when granary holds 400 meat</td>
                 </tr>
               </tbody>
             </table>
@@ -564,8 +560,8 @@
           <div class="details-body">
             <p>The original Pharaoh save file that provides the map layout, terrain, and starting positions for Nubt is:</p>
             <p><span class="file-ref">bin_x64/Missions/mission_00.sav</span></p>
-            <p>This binary file is loaded by the engine before the JS script runs. It encodes the tile map, Nile course, predefined animal spawn zones (overridden by <code>event_register_mission_animals</code> in the script), and the kingdom road entry point. To replace the map entirely, swap the <code>.sav</code> file; the JS script will still apply on top of it.</p>
-            <p>The scripting system is loaded from <span class="file-ref">src/scripts/missions.js</span>, which imports <code>mission_0_nubt.js</code> by path. If you rename or move the file, update the import there.</p>
+            <p>This binary file is loaded by the engine before the mission script runs. It encodes the tile map, Nile course, and the kingdom road entry point. To replace the map entirely, swap the <code>.sav</code> file; the mission script will still apply on top of it.</p>
+            <p>The mission script is found by the number in its file name, <code>m_000_</code>; the rest of the name is free. Ostriches come from the <code>m.prey</code> row of the mission script.</p>
           </div>
         </details>
 
