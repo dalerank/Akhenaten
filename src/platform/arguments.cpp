@@ -455,10 +455,6 @@ int Arguments::get_cursor_scale_percentage() const {
     return 100; // default value
 }
 
-void Arguments::set_cursor_scale_percentage(int value) {
-    args_["cursor_scale_percentage"] = bvariant(std::clamp(value, 100, 200));
-}
-
 unsigned int Arguments::get_thread_count() const {
     if (!has_arg("threads")) {
         return 0; // 0 = auto (hardware_concurrency)
@@ -610,7 +606,7 @@ bool load(Arguments& arguments) {
         } else if (key == "display_scale_percentage") {
             arguments.set_display_scale_percentage(std::stoi(value));
         } else if (key == "cursor_scale_percentage") {
-            arguments.set_cursor_scale_percentage(std::stoi(value));
+            continue;
         } else if (key == "window_width") {
             auto v = arguments.get_window_size();
             v.x = std::stoi(value);
@@ -642,7 +638,6 @@ void store(Arguments const& arguments) {
         output << "renderer" << '=' << renderer.c_str() << '\n';
     }
     output << "display_scale_percentage" << '=' << arguments.get_display_scale_percentage() << '\n';
-    output << "cursor_scale_percentage" << '=' << arguments.get_cursor_scale_percentage() << '\n';
     output << "window_width" << '=' << arguments.get_window_size().x << '\n';
     output << "window_height" << '=' << arguments.get_window_size().y << '\n';
     if (!arguments.get_custom_font().empty()) {

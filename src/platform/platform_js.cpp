@@ -77,6 +77,11 @@ int __display_options_set_scale(int pct) {
 }
 ANK_FUNCTION_1(__display_options_set_scale)
 
+int __display_options_forced_cursor_scale() {
+    return g_args.has_arg("cursor_scale_percentage") ? g_args.get_cursor_scale_percentage() : 0;
+}
+ANK_FUNCTION(__display_options_forced_cursor_scale)
+
 void __display_options_save() {
     arguments::store(g_args);
 }

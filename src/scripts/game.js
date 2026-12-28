@@ -96,6 +96,7 @@ game_features {
     @gameui_prompt_save_on_exit {}
     @gameui_road_preview_in_map_order {}
     @gameui_enhanced_nilometer {}
+    @gameopt_cursor_scale {}
     @gameopt_scroll_speed {}
     @gameopt_middle_mouse_camera_pan {}
     @gameopt_middle_mouse_pan_speed {}

@@ -3,14 +3,19 @@ module display_options_window
 require window_base
 require strings
 
+let HEIGHT = 23
 let SCALE_STEP = 5
 let SCALE_MIN = 50
 let SCALE_MAX = 300
 let SIZE_SEPARATOR = " x "
+let CURSOR_OPTION = "gameopt_cursor_scale"
+let CURSOR_AUTO = 0
+let CURSOR_SCALES = fixed_array(CURSOR_AUTO, 100, 150, 200)
 
 [window(kind=window)]
 struct DisplayOptionsWindow : WindowBase {
     original_scale : int
+    original_cursor : float
     original_fullscreen : bool
     original_resolution : int2
     original_size : int2
@@ -21,7 +26,7 @@ struct DisplayOptionsWindow : WindowBase {
             draw_underlying = true
             defer_relayout = true
 
-            OuterPanel background { size = (24, 21) }
+            OuterPanel background { size = (24, HEIGHT) }
 
             Header title {
                 pos = (10, 10)
@@ -52,8 +57,22 @@ struct DisplayOptionsWindow : WindowBase {
                 font = Font.small_plain
             }
 
+            Text lbl_cursor {
+                pos = (16, 106)
+                text = "#display_options_cursor_size"
+                font = Font.normal_black_on_light
+            }
+
+            ArrowDown arrow_cursor_down { pos = (264, 102) }
+            ArrowUp arrow_cursor_up { pos = (288, 102) }
+
+            Text cursor_size {
+                pos = (326, 106)
+                font = Font.small_plain
+            }
+
             ScrollableList resolutions {
-                pos = (16, 100)
+                pos = (16, 132)
                 size = (20, 12)
                 view_items = 11
                 draw_scrollbar_always = true
@@ -78,11 +97,12 @@ struct DisplayOptionsWindow : WindowBase {
     }
 
     function centered() : int2 {
-        return int2(sw(-px(24)) / 2, sh(-px(21)) / 2)
+        return int2(sw(-px(24)) / 2, sh(-px(HEIGHT)) / 2)
     }
 
     function init() {
         original_scale = display_options_get_scale()
+        original_cursor = game_option(CURSOR_OPTION)
         original_fullscreen = display_options_is_fullscreen()
         original_resolution = game_option_size("gameopt_fullscreen_resolution")
         original_size = game_option_size("gameopt_display_size")
@@ -92,6 +112,12 @@ struct DisplayOptionsWindow : WindowBase {
         w.resolutions.enabled = desktop && windowed
         w.btnfullscreen.enabled = windowed
         w.videodriver.enabled = desktop
+        w.lbl_cursor.enabled = desktop
+        w.cursor_size.enabled = desktop
+        w.arrow_cursor_down.enabled = desktop
+        w.arrow_cursor_up.enabled = desktop
+        w.arrow_cursor_down.readonly = display_options_forced_cursor_scale() != 0
+        w.arrow_cursor_up.readonly = display_options_forced_cursor_scale() != 0
 
         if (desktop && windowed) {
             w.resolutions.clear_items()
@@ -108,6 +134,7 @@ struct DisplayOptionsWindow : WindowBase {
     function draw_background() {
         w.pos = self.centered()
         w.scale_pct.text = "{display_options_get_scale()}%"
+        w.cursor_size.text = self.cursor_size_text()
         if (w.btnfullscreen.enabled) {
             w.btnfullscreen.text = loc(42, display_options_is_fullscreen() ? 2 : 1)
         }
@@ -135,6 +162,30 @@ struct DisplayOptionsWindow : WindowBase {
 
     function on_arrow_scale_up() {
         self.change_scale(SCALE_STEP)
+    }
+
+    function cursor_size_text() : string {
+        let forced = display_options_forced_cursor_scale()
+        let percent = forced != 0 ? forced : int(game_option(CURSOR_OPTION))
+        return percent == CURSOR_AUTO ? loc("#display_options_cursor_auto") : "{percent}%"
+    }
+
+    function change_cursor(step : int) {
+        var at = 0
+        for (percent, i in CURSOR_SCALES, count()) {
+            if (percent == int(game_option(CURSOR_OPTION))) {
+                at = i
+            }
+        }
+        set_game_option(CURSOR_OPTION, float(CURSOR_SCALES[clamp(at + step, 0, length(CURSOR_SCALES) - 1)]))
+    }
+
+    function on_arrow_cursor_down() {
+        self.change_cursor(-1)
+    }
+
+    function on_arrow_cursor_up() {
+        self.change_cursor(1)
     }
 
     function on_toggle_fullscreen() {
@@ -168,6 +219,7 @@ struct DisplayOptionsWindow : WindowBase {
         if (original_scale != display_options_get_scale()) {
             self.set_scale(original_scale)
         }
+        set_game_option(CURSOR_OPTION, original_cursor)
         display_options_set_fullscreen_resolution(original_resolution.x, original_resolution.y)
         display_options_set_window_size_setting(original_size.x, original_size.y)
         if (display_options_is_fullscreen() != original_fullscreen) {

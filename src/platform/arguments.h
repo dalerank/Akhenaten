@@ -70,7 +70,6 @@ public:
     void set_display_scale_percentage(int value);
 
     [[nodiscard]] int get_cursor_scale_percentage() const;
-    void set_cursor_scale_percentage(int value);
 
     [[nodiscard]] const xstring &get_renderer() const { return get_str("renderer"); }
     void set_renderer(pcstr value);

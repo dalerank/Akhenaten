@@ -519,6 +519,8 @@ localization_ru = [
     { key:"#features_next_page", text:"Далее"}
     { key:"#features_page", text:"Стр."}
     { key:"#display_options_ui_scale", text:"Масштаб интерфейса"}
+    { key:"#display_options_cursor_size", text:"Размер курсора"}
+    { key:"#display_options_cursor_auto", text:"авто"}
     { key:"#popup_dialog_quit", text:"Выход" }
     { key:"#popup_dialog_open_trade", text:"Открыть торговый путь" }
     { key:"#popup_dialog_send_goods", text:"Отправить товары?" }
