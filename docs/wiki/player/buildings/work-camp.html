@@ -413,7 +413,7 @@ d.labor_state    = LABOR_STATE_JUST_ENTERED;
         <details>
           <summary>Farm interaction — <code>src/building/building_farm.cpp</code></summary>
           <div class="details-body">
-            <p>The <code>requested_workers()</code> method in <span class="file-ref">src/building/building_farm.cpp</span> (line 256) determines when a farm asks for a new laborer:</p>
+            <p>The <code>requested_workers()</code> method in <span class="file-ref">src/building/building_farm.cpp</span> determines when a farm asks for a new laborer:</p>
             <pre><code><span class="kw">bool</span> building_farm::<span class="fn">requested_workers</span>() <span class="kw">const</span> {
     <span class="kw">auto</span> &d = <span class="fn">runtime_data</span>();
     <span class="kw">return</span> !d.worker_id &amp;&amp; d.labor_days_left &lt;= <span class="num">47</span> &amp;&amp; !<span class="fn">num_workers</span>();

@@ -4,6 +4,7 @@
 #include "city/city.h"
 #include "core/calc.h"
 #include "core/profiler.h"
+#include "das/das_vm.h"
 #include "grid/floodplain.h"
 #include "js/js_game.h"
 
@@ -69,7 +70,10 @@ ANK_FUNCTION_1(__building_farm_fertility)
 
 int __building_farm_next_harvest_month(int bid) {
     building_farm* farm = building_get(bid)->dcast_farm();
-    return farm ? farm->next_harvest_month() : MONTH_JANUARY;
+    if (!farm) {
+        return MONTH_JANUARY;
+    }
+    return das_vm().script_call("farm_next_harvest_month", {bvariant((int32_t)bid)}).as_int32();
 }
 ANK_FUNCTION_1(__building_farm_next_harvest_month)
 

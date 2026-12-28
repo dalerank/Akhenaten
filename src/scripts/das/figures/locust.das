@@ -3,6 +3,7 @@ module locust
 require plague_random
 require figure_data
 require figure_config
+require ../buildings/farm.das
 
 enum Action {
     waiting = 120
@@ -68,7 +69,7 @@ function locusts_month(month : int) {
         var farm & = unsafe(get_building(id))
         if (farm.state != BuildingState.unused && farm.is_farm) {
             locusts += swarm(farm)
-            farm.dismiss_laborer()
+            dismiss_laborer(farm)
         }
     }
     play_soundtrack("plague_locusts")

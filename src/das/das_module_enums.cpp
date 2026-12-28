@@ -2,6 +2,7 @@
 
 #include "building/building.h"
 #include "building/building_house.h"
+#include "city/city_floods.h"
 #include "city/city_victory.h"
 #include "city/constants.h"
 #include "city/labor_category.h"
@@ -248,6 +249,8 @@ namespace {
             add_range<e_goal_monument, GOAL_MONUMENT_NONE, GOAL_MONUMENT_ABU_SIMBEL>("e_goal_monument");
             add_range<e_event_sender, EVENT_SENDER_USUAL, EVENT_SENDER_PHARAOH>("e_event_sender");
             add_range<e_empire_access, EMPIRE_ACCESS_UNCHANGED, EMPIRE_ACCESS_OPEN>("e_empire_access");
+            add_range<e_labor_state, LABOR_STATE_NONE, LABOR_STATE_JUST_ENTERED>("e_labor_state");
+            add_range<e_flood_state, FLOOD_STATE_IMMINENT, FLOOD_STATE_FARMABLE>("e_flood_state");
 
             const std::vector<token> transport_actions
               = {{"ACTION_211_TRANSPORT_SHIP_WAITING", ACTION_211_TRANSPORT_SHIP_WAITING},
@@ -303,7 +306,7 @@ void das_bind_enums(das::Module& module) {
         {"BUILDING_SLOT_BOAT", BUILDING_SLOT_BOAT}, {"BUILDING_SLOT_IMMIGRANT", BUILDING_SLOT_IMMIGRANT},
         {"BUILDING_SLOT_CLAIM", BUILDING_SLOT_CLAIM}, {"BUILDING_SLOT_BALLISTA", BUILDING_SLOT_BALLISTA},
         {"BUILDING_SLOT_GOVERNOR", BUILDING_SLOT_GOVERNOR}, {"BUILDING_SLOT_MUSICIAN", BUILDING_SLOT_MUSICIAN},
-        {"BUILDING_SLOT_DANCER", BUILDING_SLOT_DANCER}};
+        {"BUILDING_SLOT_DANCER", BUILDING_SLOT_DANCER}, {"BUILDING_SLOT_CARTPUSHER_2", BUILDING_SLOT_CARTPUSHER_2}};
     enums.add(typeid(e_building_slot), "e_building_slot", (int)sizeof(e_building_slot),
       std::is_signed_v<std::underlying_type_t<e_building_slot>>, slots);
 

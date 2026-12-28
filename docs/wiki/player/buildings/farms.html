@@ -401,7 +401,7 @@
         <details>
           <summary>Building config — <code>src/scripts/das/buildings/farms.das</code></summary>
           <div class="details-body">
-            <p>All 16 farm variants are defined in <span class="file-ref">src/scripts/das/buildings/farms.das</span>. A <code>Crop</code> holds what both variants of a crop share; <span class="file-ref">src/scripts/das/buildings/farm.das</span> holds what all farms share (<code>Farm</code>: price, desirability, workers, risks, preview) and the two variants (<code>FloodplainFarm</code>, <code>MeadowFarm</code>). Grain as an example:</p>
+            <p>All 16 farm variants are defined in <span class="file-ref">src/scripts/das/buildings/farms.das</span>. A <code>Crop</code> (<span class="file-ref">src/scripts/das/buildings/crops.das</span>) holds what both variants of a crop share, its harvest months included; <span class="file-ref">src/scripts/das/buildings/farm.das</span> holds what all farms share (<code>Farm</code>: price, desirability, workers, risks, preview, harvest, soil) and the two variants (<code>FloodplainFarm</code>, <code>MeadowFarm</code>). Grain as an example:</p>
             <pre><code><span class="kw">let</span> grain = Crop(
     resource = Resource.grain,
     second_resource = Resource.straw,  <span class="cmt">// harvest also spawns a fixed 100-load straw cart (OG)</span>
@@ -436,31 +436,29 @@
                 <tr><td>Henna</td><td>December</td><td>1</td></tr>
               </tbody>
             </table>
-            <p style="margin-top:0.6rem"><em>Note: for floodplain farms the month_harvest values are not the trigger — harvest is triggered by FLOOD_STATE_IMMINENT regardless of month. The month_harvest field is only used by meadow farms.</em></p>
+            <p style="margin-top:0.6rem"><em>Note: for floodplain farms the harvest months are not the trigger — harvest is triggered by FLOOD_STATE_IMMINENT regardless of month. Only meadow farms use them.</em></p>
           </div>
         </details>
 
         <details>
-          <summary>Farm C++ class — <code>src/building/building_farm.cpp</code></summary>
+          <summary>Harvest and soil — <code>src/scripts/das/buildings/farm.das</code></summary>
           <div class="details-body">
-            <p>All farm types share the <code>building_farm</code> base class in <span class="file-ref">src/building/building_farm.cpp</span>. Key methods:</p>
-            <pre><code><span class="cmt">// Yield calculation at harvest (floodplain):</span>
-<span class="kw">int</span> farm_fertility = map_get_fertility_for_farm(tile());   <span class="cmt">// 0–100</span>
-d.ready_production = d.progress * farm_fertility / <span class="num">100</span>;
-<span class="kw">int</span> yield = <span class="fn">expected_produce</span>();
-<span class="cmt">// expected_produce() = (progress / 2.5) * modifier</span>
-<span class="cmt">// floodplain + city Osiris double-yield flag → modifier = 2; else 1</span>
+            <p>The rules of all farms are in <span class="file-ref">src/scripts/das/buildings/farm.das</span>, their numbers in its <code>FarmConfig</code> and <code>FoodWarning</code>. The C++ class <code>building_farm</code> (<span class="file-ref">src/building/building_farm.cpp</span>) keeps the record, the tiles during a flood and the drawing. Key functions:</p>
+            <pre><code><span class="cmt">// When the harvest goes out: ripe(farm)</span>
+<span class="cmt">// floodplain: the flood is imminent (28 cycles before it starts)</span>
+<span class="cmt">// meadow: day 0 of a harvest month (days 0 and 1 with gameplay_change_farm_meadow_harvest_retry)</span>
+
+<span class="cmt">// Load of the cart: expected_produce(farm) = progress / 2.5</span>
+<span class="cmt">// progress is rounded down to 20 unless gameplay_fix_farm_produce_quantity is on</span>
+<span class="cmt">// floodplain + city Osiris double-yield flag: twice as much</span>
+<span class="cmt">// floodplain with gameplay_change_farm_harvest_fertility: progress * fertility / 100 first</span>
+
+<span class="cmt">// Soil after a floodplain harvest: deplete_soil(farm)</span>
+<span class="cmt">// deplete_soil_by_harvest: an irrigated farm keeps 50% of the fertility, a dry one 20%, never below 1</span>
+<span class="cmt">// deplete_soil_by_growth (gameplay_change_soil_depletion): the malus is the share of growth, up to -100</span>
 
 <span class="cmt">// Placement rule (build_planner): TERRAIN_MEADOW | TERRAIN_FLOODPLAIN within 1 tile of the footprint,
-// and the footprint is all floodplain or has none of it</span>
-
-<span class="cmt">// Soil depletion after harvest:</span>
-<span class="kw">void</span> building_farm::<span class="fn">deplete_soil</span>() {
-    <span class="cmt">// reduces each tile's fertility malus proportional to progress</span>
-    <span class="kw">int</span> new_fert = map_get_fertility(offset, FERT_WITH_MALUS) * <span class="num">0.2</span>f;
-    <span class="kw">int</span> malus = new_fert - map_get_fertility(offset, FERT_NO_MALUS);
-    map_soil_set_depletion(offset, malus);
-}</code></pre>
+// and the footprint is all floodplain or has none of it</span></code></pre>
             <p>The fertility tile image is chosen from 8 frames based on <code>clamp(fert_average / 14, 0, 7)</code> — so a fertility of 98+ shows the darkest, most fertile tile, and 0–13 shows the palest.</p>
           </div>
         </details>
@@ -485,7 +483,7 @@ d.ready_production = d.progress * farm_fertility / <span class="num">100</span>;
     FLOOD_STATE_RESTING     = <span class="num">5</span>,
     FLOOD_STATE_FARMABLE    = <span class="num">6</span>,  <span class="cmt">// Work Camp laborers dispatched; progress grows</span>
 };</code></pre>
-            <p><code>g_floods.state_is(FLOOD_STATE_FARMABLE)</code> is checked in <code>figure_worker::find_farm_task</code> (<span class="file-ref">src/figuretype/figure_worker.cpp</span>) before dispatching a laborer. <code>FLOOD_STATE_IMMINENT</code> is checked in <code>building_farm::time_to_deliver()</code> to trigger the cartpusher.</p>
+            <p><code>g_floods.state_is(FLOOD_STATE_FARMABLE)</code> is checked in <code>figure_worker::find_farm_task</code> (<span class="file-ref">src/figuretype/figure_worker.cpp</span>) before dispatching a laborer. <code>FLOOD_STATE_IMMINENT</code> is checked in <code>ripe()</code> (<span class="file-ref">src/scripts/das/buildings/farm.das</span>) to trigger the cartpusher.</p>
           </div>
         </details>
 

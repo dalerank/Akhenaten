@@ -54,7 +54,7 @@ g_highscores     // highscores_t — Save/highscore.jas table, one per installat
 ### METAINFO macro (building and figure registration)
 Both buildings and figures use a macro to register their type:
 ```cpp
-BUILDING_METAINFO(BUILDING_FARM, building_farm, building_industry)
+BUILDING_METAINFO(BUILDING_GRANARY, building_granary, building_storage)
 FIGURE_METAINFO(FIGURE_CARTPUSHER, figure_cartpusher)
 ```
 This sets `TYPE` constant and registers the type in the factory. Never skip it.

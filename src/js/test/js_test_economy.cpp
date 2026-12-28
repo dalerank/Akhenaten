@@ -1167,7 +1167,7 @@ void __test_farm_harvest_and_clear_osiris(int bid) {
         return;
     }
     b->has_road_access = true;
-    farm->spawn_figure_harvests();
+    das_vm().script_call("farm_harvest", {bvariant((int32_t)bid)});
     if (city_gods().osiris_double_farm_yield_used) {
         city_gods().osiris_double_farm_yield_days = 0;
         city_gods().osiris_double_farm_yield_used = false;
@@ -1176,7 +1176,7 @@ void __test_farm_harvest_and_clear_osiris(int bid) {
 ANK_FUNCTION_1(__test_farm_harvest_and_clear_osiris)
 
 int __test_farm_food_warning() {
-    return building_farm::food_warning();
+    return das_vm().script_call("farm_food_warning").as_int32();
 }
 ANK_FUNCTION(__test_farm_food_warning)
 

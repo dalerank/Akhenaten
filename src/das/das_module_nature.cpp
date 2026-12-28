@@ -105,21 +105,6 @@ namespace {
             }
         }
 
-        static void farm_dismiss_laborer(building& b) {
-            auto* farm = b.dcast_farm();
-            if (!farm || b.num_workers <= 0) {
-                return;
-            }
-            auto& d = farm->runtime_data();
-            d.labor_days_left = 0;
-            b.num_workers = 0;
-            figure* laborer = figure_get(d.worker_id);
-            if (d.worker_id && laborer->is_alive() && laborer->type == FIGURE_LABORER) {
-                laborer->poof();
-            }
-            d.worker_id = 0;
-        }
-
         static bool building_is_lived_in(const building& b) {
             const auto* house = const_cast<building&>(b).dcast_house();
             return house && house->is_valid() && house->hsize();
@@ -201,8 +186,6 @@ void das_bind_nature(das::Module& module, das::ModuleLibrary& lib) {
       "B::building_fill_slot")
       ->args({"b", "slot", "f"});
     addExtern<DAS_BIND_FUN(B::farm_update_tiles)>(module, lib, "update_farm_tiles", change, "B::farm_update_tiles")
-      ->args({"b"});
-    addExtern<DAS_BIND_FUN(B::farm_dismiss_laborer)>(module, lib, "dismiss_laborer", change, "B::farm_dismiss_laborer")
       ->args({"b"});
     addExtern<DAS_BIND_FUN(B::building_is_lived_in)>(module, lib, ".`is_lived_in", read, "B::building_is_lived_in")
       ->args({"b"});

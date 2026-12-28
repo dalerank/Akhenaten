@@ -4,7 +4,6 @@
 #include "building/building_artisans_guild.h"
 #include "building/building_bazaar.h"
 #include "building/building_bridge.h"
-#include "building/building_farm.h"
 #include "building/building_ferry.h"
 #include "building/building_fishing_wharf.h"
 #include "building/building_food_mill.h"
@@ -48,8 +47,6 @@
 
 using overlay_anims_t = std::unordered_map<xstring, building_overlay_anim>;
 using int8_list = svector<int8_t, 6>;
-using farm_tile_list = decltype(building_farm::farm_params_t::tile_offsets);
-using month_list = decltype(building_farm::farm_params_t::month_harvest);
 using pick_limits = decltype(building_bazaar::static_params::pick_food_below);
 using figure_type_list = svector<e_figure_type, 16>;
 using cycle_list = svector<uint8_t, 4>;
@@ -85,8 +82,6 @@ MAKE_TYPE_FACTORY(int_dcy, int_dcy);
 MAKE_TYPE_FACTORY(int8_dcy, int8_dcy);
 MAKE_TYPE_FACTORY(int16_dcy, int16_dcy);
 MAKE_TYPE_FACTORY(int8_list, int8_list);
-MAKE_TYPE_FACTORY(farm_tile_list, farm_tile_list);
-MAKE_TYPE_FACTORY(month_list, month_list);
 MAKE_TYPE_FACTORY(pick_limits, pick_limits);
 MAKE_TYPE_FACTORY(figure_type_list, figure_type_list);
 MAKE_TYPE_FACTORY(cycle_list, cycle_list);
@@ -120,7 +115,6 @@ MAKE_TYPE_FACTORY(building_granary_static_params, building_granary::static_param
 MAKE_TYPE_FACTORY(building_fishing_wharf_static_params, building_fishing_wharf::static_params);
 MAKE_TYPE_FACTORY(building_shipyard_static_params, building_shipyard::static_params);
 MAKE_TYPE_FACTORY(building_ferry_static_params, building_ferry::static_params);
-MAKE_TYPE_FACTORY(building_farm_grain_static_params, building_farm_grain::static_params);
 MAKE_TYPE_FACTORY(building_irrigation_ditch_static_params, building_irrigation_ditch::static_params);
 MAKE_TYPE_FACTORY(building_bazaar_static_params, building_bazaar::static_params);
 MAKE_TYPE_FACTORY(building_food_mill_static_params, building_food_mill::static_params);
@@ -255,19 +249,6 @@ namespace {
             return p.add_god(xstring(name ? name : ""));
         }
 
-        template <typename C>
-        static void points_push(C& list, das::int2 point) {
-            if (!list.full()) {
-                list.push_back({point.x, point.y});
-            }
-        }
-
-        static void months_push(month_list& list, e_month month) {
-            if (!list.full()) {
-                list.push_back(month);
-            }
-        }
-
         static void image_set(image_desc& image, e_pack pack, int32_t id, int32_t offset) {
             image = image_desc{(int16_t)pack, (int16_t)id, (int16_t)offset};
         }
@@ -372,14 +353,6 @@ namespace das {
 
     struct Int8ListAnnotation : ManagedStructureAnnotation<int8_list, false, false> {
         Int8ListAnnotation(ModuleLibrary& ml) : ManagedStructureAnnotation("int8_list", ml) {}
-    };
-
-    struct FarmTileListAnnotation : ManagedStructureAnnotation<farm_tile_list, false, false> {
-        FarmTileListAnnotation(ModuleLibrary& ml) : ManagedStructureAnnotation("farm_tile_list", ml) {}
-    };
-
-    struct MonthListAnnotation : ManagedStructureAnnotation<month_list, false, false> {
-        MonthListAnnotation(ModuleLibrary& ml) : ManagedStructureAnnotation("month_list", ml) {}
     };
 
     struct PickLimitsAnnotation : ManagedStructureAnnotation<pick_limits, false, false> {
@@ -680,8 +653,6 @@ void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
     types.add_custom<int8_dcy, Int8DcyAnnotation>();
     types.add_custom<int16_dcy, Int16DcyAnnotation>();
     types.add_custom<int8_list, Int8ListAnnotation>();
-    types.add_custom<farm_tile_list, FarmTileListAnnotation>();
-    types.add_custom<month_list, MonthListAnnotation>();
     types.add_custom<pick_limits, PickLimitsAnnotation>();
     types.add_custom<figure_type_list, FigureTypeListAnnotation>();
     types.add_list<cycle_list>("cycle_list");
@@ -723,7 +694,6 @@ void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
     add_class_params<building_fishing_wharf>(types, "fishing_wharf");
     add_class_params<building_shipyard>(types, "shipyard");
     add_class_params<building_ferry>(types, "ferry");
-    add_class_params<building_farm_grain>(types, "farm");
     add_class_params<building_irrigation_ditch>(types, "irrigation_ditch");
     add_class_params<building_bazaar>(types, "bazaar");
     add_class_params<building_food_mill>(types, "food_mill");
@@ -811,12 +781,6 @@ void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
     addExtern<DAS_BIND_FUN(das_config_bindings::house_params), SimNode_ExtFuncCallRef>(module, lib, ".`house_params",
       SideEffects::modifyArgument, "das_config_bindings::house_params")
       ->args({"p"});
-    addExtern<DAS_BIND_FUN(das_config_bindings::points_push<farm_tile_list>)>(module, lib, "push",
-      SideEffects::modifyArgument, "das_config_bindings::points_push")
-      ->args({"list", "point"});
-    addExtern<DAS_BIND_FUN(das_config_bindings::months_push)>(module, lib, "push", SideEffects::modifyArgument,
-      "das_config_bindings::months_push")
-      ->args({"list", "month"});
     addExtern<DAS_BIND_FUN(das_config_bindings::image_set)>(module, lib, "set", SideEffects::modifyArgument,
       "das_config_bindings::image_set")
       ->args({"image", "pack", "id", "offset"});

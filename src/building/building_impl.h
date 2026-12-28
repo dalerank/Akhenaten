@@ -109,7 +109,6 @@ public:
     virtual water_access_tiles get_water_access_tiles() const;
     virtual water_access_tiles get_water_output_tiles() const;
     virtual tile2i access_tile() const;
-    virtual void start_production() {}
 
     virtual void remove_worker(figure_id fid) {}
     virtual void add_workers(figure_id fid) {}

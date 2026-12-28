@@ -2,6 +2,7 @@ module farm_window
 
 require building_info_window
 require floods_text
+require ../buildings/crops.das
 
 [window(kind=building_info_window)]
 struct InfoWindowFarm : BuildingInfoWindow {
@@ -81,7 +82,7 @@ struct InfoWindowFarm : BuildingInfoWindow {
         if (floodplain) {
             w.flood_info.text = city().floods_water_high ? "" : "{loc(177, 2)} {flood_month_name()}"
         } else {
-            w.flood_info.text = "{loc(group, 14)} {loc(160, building_farm_next_harvest_month(bid))}"
+            w.flood_info.text = "{loc(group, 14)} {loc(160, crop_of(b).next_harvest(city().month, game_day()))}"
         }
         let in_basin = floodplain && game_feature("gameplay_enhanced_flood_basins") && b.tile.in_sealed_basin()
         w.basin_info.text = in_basin ? loc("#farm_in_flood_basin") : ""
