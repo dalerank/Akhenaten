@@ -448,13 +448,13 @@
     bazaar {
         max_search_distance = <span class="num">40</span>                  <span class="cmt">// tiles buyer will travel</span>
         max_buyers = <span class="num">2</span>                            <span class="cmt">// Enhanced multi-buyer cap (flag OFF = still 1)</span>
-        fancy_treshold_desirability = <span class="num">30</span>          <span class="cmt">// upgrade threshold (note: typo in original)</span>
+        fancy_treshold_desirability = uint8(settings.fancy_desirability)   <span class="cmt">// upgrade threshold, 30</span>
         minimal_pick_food_amount = <span class="num">1</span>              <span class="cmt">// a granary is a food source while it holds any of that food</span>
         pick_food_below = (<span class="num">600</span>, <span class="num">400</span>, <span class="num">200</span>, <span class="num">100</span>)    <span class="cmt">// buyer fetches food when stock drops below these levels</span>
         pick_good_below = (<span class="num">150</span>, <span class="num">100</span>, <span class="num">50</span>, <span class="num">25</span>)
     }
 }</code></pre>
-            <p>To change the buyer's maximum travel distance, edit <code>max_search_distance</code>. To adjust the upgrade threshold, edit <code>fancy_treshold_desirability</code>. The <code>pick_food_below</code> array controls at what stock level (per slot) the food buyer makes a new trip — lower values mean less frequent restocking.</p>
+            <p>To change the buyer's maximum travel distance, edit <code>max_search_distance</code>. To adjust the upgrade threshold, edit <code>fancy_desirability</code> in <code>settings</code>. The <code>pick_food_below</code> array controls at what stock level (per slot) the food buyer makes a new trip — lower values mean less frequent restocking.</p>
           </div>
         </details>
 
@@ -473,7 +473,7 @@
 };</code></pre>
             <p>Key methods:</p>
             <ul style="font-size:0.82rem;line-height:1.9;padding-left:1.2rem">
-              <li><code>spawn_figure()</code> — spawns buyer(s) and trader based on stock and staffing</li>
+              <li><code>send_og_buyer(slot, food)</code> — sends a buyer with a shopping list to one store; <code>send_buyer()</code> is the Enhanced one for a single product</li>
               <li><code>pick_next_buyer_destination()</code> — Enhanced complementary / same-group fallback pick</li>
               <li><code>get_storage_destination()</code> — returns the Granary or Storage Yard the buyer should walk to</li>
               <li><code>update_graphic()</code> — switches between <code>base</code> / <code>fancy</code> animation based on current desirability</li>
@@ -482,6 +482,7 @@
               <li><code>max_food_stock() / max_goods_stock()</code> — maximum inventory per category</li>
             </ul>
             <p>The scripts read the bazaar through <code>b.bazaar_stock(resource)</code>, <code>b.bazaar_slot_stock(slot)</code>, <code>b.bazaar_accepts(resource)</code>, <code>b.bazaar_desired_variety</code> and the like (<span class="file-ref">src/das/das_module_building_info.cpp</span>) and change its orders through <code>b.bazaar_toggle_good(resource)</code> and <code>b.bazaar_accept_none()</code> (<span class="file-ref">src/das/das_module_orders.cpp</span>).</p>
+            <p>Who goes out and when is decided in <span class="file-ref">src/scripts/das/buildings/bazaar.das</span>: <code>spawn_figure()</code> sends the trader, <code>keep_second_trader()</code> the second one of a fancy bazaar, <code>send_buyers()</code> the food and the goods buyer. The numbers are in <code>settings</code>: the desirability of a fancy bazaar, the days between two shopping trips and the radius in which houses are asked what they need.</p>
           </div>
         </details>
 

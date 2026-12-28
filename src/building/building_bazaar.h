@@ -44,14 +44,14 @@ public:
     virtual void on_map_start(const scenario_map_building_t& row) override;
     virtual void update_month() override;
     void sync_inventory_types();
-    virtual void spawn_figure() override;
     virtual void update_graphic() override;
     virtual bool draw_ornaments_and_animations_height(painter &ctx, vec2i point, tile2i tile, color color_mask) override;
     virtual void update_sprite_anims() override;
     const animation_t& work_anim() const;
     virtual void bind_dynamic(io_buffer* iob) override;
 
-    void maintain_fancy_second_trader();
+    void send_buyer();
+    void send_og_buyer(e_building_slot slot, bool food);
     void update_good_demands_from_houses(int radius = 10);
     int16_t second_trader_id() const { return runtime_data().second_trader_id; }
 

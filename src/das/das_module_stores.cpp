@@ -6,6 +6,7 @@
 #include "building/building_granary.h"
 #include "building/building_storage_yard.h"
 #include "city/city_buildings.h"
+#include "city/city_figures.h"
 #include "city/city_industry.h"
 #include "city/city_recorded_paths.h"
 #include "city/city_resource.h"
@@ -183,6 +184,32 @@ namespace {
             return building_storage_yard_for_storing(from, resource, entry_distance, network, &understaffed, road);
         }
 
+        static int32_t bazaar_second_trader_id(building& b) {
+            building_bazaar* bazaar = b.dcast_bazaar();
+            return bazaar ? bazaar->second_trader_id() : 0;
+        }
+        static void set_bazaar_second_trader_id(building& b, int32_t id) {
+            if (building_bazaar* bazaar = b.dcast_bazaar()) {
+                bazaar->runtime_data().second_trader_id = (int16_t)id;
+            }
+        }
+        static int32_t next_bazaar_turn() { return ++city_figures().bazaar_figure_pass_index; }
+        static void note_house_demands(building& b, int32_t radius) {
+            if (building_bazaar* bazaar = b.dcast_bazaar()) {
+                bazaar->update_good_demands_from_houses(radius);
+            }
+        }
+        static void send_bazaar_buyer(building& b) {
+            if (building_bazaar* bazaar = b.dcast_bazaar()) {
+                bazaar->send_buyer();
+            }
+        }
+        static void send_bazaar_shopper(building& b, e_building_slot slot, bool food) {
+            if (building_bazaar* bazaar = b.dcast_bazaar()) {
+                bazaar->send_og_buyer(slot, food);
+            }
+        }
+
         static void add_market_goods(building& b, int32_t item, int32_t amount) {
             auto* bazaar = b.dcast_bazaar();
             if (bazaar && item >= 0 && item < (int32_t)std::size(bazaar->runtime_data().inventory)) {
@@ -286,6 +313,21 @@ void das_bind_stores(das::Module& module, das::ModuleLibrary& lib) {
       ->args({"resource", "from", "network", "entry_distance"});
     addExtern<DAS_BIND_FUN(B::nearest_yard_room)>(module, lib, "nearest_yard_room", change, "B::nearest_yard_room")
       ->args({"resource", "from", "network", "entry_distance", "understaffed"});
+    addExtern<DAS_BIND_FUN(B::bazaar_second_trader_id)>(module, lib, ".`bazaar_second_trader_id", read,
+      "B::bazaar_second_trader_id")
+      ->args({"b"});
+    addExtern<DAS_BIND_FUN(B::set_bazaar_second_trader_id)>(module, lib, ".`bazaar_second_trader_id`clone", change,
+      "B::set_bazaar_second_trader_id")
+      ->args({"b", "id"});
+    addExtern<DAS_BIND_FUN(B::next_bazaar_turn)>(module, lib, "next_bazaar_turn", SideEffects::modifyExternal,
+      "B::next_bazaar_turn");
+    addExtern<DAS_BIND_FUN(B::note_house_demands)>(module, lib, "note_house_demands", change, "B::note_house_demands")
+      ->args({"b", "radius"});
+    addExtern<DAS_BIND_FUN(B::send_bazaar_buyer)>(module, lib, "send_bazaar_buyer", change, "B::send_bazaar_buyer")
+      ->args({"b"});
+    addExtern<DAS_BIND_FUN(B::send_bazaar_shopper)>(module, lib, "send_bazaar_shopper", change,
+      "B::send_bazaar_shopper")
+      ->args({"b", "slot", "food"});
     addExtern<DAS_BIND_FUN(B::add_market_goods)>(module, lib, "add_market_goods", change, "B::add_market_goods")
       ->args({"b", "item", "amount"});
 }

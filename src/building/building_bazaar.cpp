@@ -1,5 +1,4 @@
 #include "building_bazaar.h"
-#include "city/city_figures.h"
 #include "city/city_resource.h"
 
 #include "figure/figure.h"
@@ -20,10 +19,8 @@
 #include "grid/terrain.h"
 #include "grid/routing/routing.h"
 #include "building/building_granary.h"
-#include "game/simulation_time.h"
 #include "widget/city/ornaments.h"
 #include "js/js_register.h"
-#include <numeric>
 #include <algorithm>
 
 BUILDING_RUNTIME_DATA_IMPL(building_bazaar)
@@ -865,44 +862,6 @@ void building_bazaar::on_post_load() {
     }
 }
 
-void building_bazaar::maintain_fancy_second_trader() {
-    auto &d = runtime_data();
-    figure *cur = figure_get(d.second_trader_id);
-    const bool alive = cur && cur->is_alive()
-        && (cur->type == FIGURE_MARKET_TRADER || cur->type == FIGURE_LABOR_SEEKER)
-        && cur->has_home(id());
-    if (!alive) {
-        d.second_trader_id = 0;
-    }
-
-    // OG: second trader only while desirability > fancy threshold (image_bazaar_fancy).
-    const int desir = desirability().get(base.tile);
-    if (desir <= current_params().fancy_treshold_desirability) {
-        return;
-    }
-
-    if (d.second_trader_id != 0) {
-        return;
-    }
-
-    const int inventory = std::accumulate(d.inventory, d.inventory + INVENTORY_MAX, 0,
-                                          [](int sum, const resource_value &rv) { return sum + rv.value; });
-    if (inventory <= 0) {
-        return;
-    }
-
-    tile2i spawn_tile = base.road_access.valid() ? base.road_access : base.tile;
-    figure *f = figure_create(FIGURE_MARKET_TRADER, spawn_tile, base.figure_roam_direction);
-    f->action_state = ACTION_125_ROAMER_ROAMING;
-    f->set_home(base.id);
-    f->init_roaming_from_building(base.figure_roam_direction);
-    base.figure_roam_direction += 2;
-    if (base.figure_roam_direction > 6) {
-        base.figure_roam_direction = 0;
-    }
-    d.second_trader_id = (int16_t)f->id;
-}
-
 void building_bazaar::update_good_demands_from_houses(int radius) {
     auto &d = runtime_data();
     buildings_house_do([&](building_house *house) {
@@ -953,100 +912,40 @@ void building_bazaar::update_og_buyer_storages(int nearest_out[INVENTORY_MAX]) {
     }
 }
 
-void building_bazaar::spawn_figure() {
-    check_labor_problem();
-    if (!base.has_road_access) {
+void building_bazaar::send_buyer() {
+    if (count_market_buyers() >= effective_max_buyers()) {
         return;
     }
-
-    common_spawn_labor_seeker(current_params().min_houses_coverage);
-
-    // OG maintains the fancy second trader every visit (not behind spawn_delay).
-    maintain_fancy_second_trader();
-
-    // OG bazaar_index: counted for every road-connected bazaar in the generate pass.
-    city_figures().bazaar_figure_pass_index++;
-
-    int spawn_delay = figure_spawn_timer();
-    if (spawn_delay == -1) {
+    const e_building_slot slot = free_market_buyer_slot();
+    if (slot != BUILDING_SLOT_MARKET_BUYER && slot != BUILDING_SLOT_MARKET_BUYER_2) {
         return;
     }
-
-    base.figure_spawn_delay++;
-    const bool spawn_due = base.figure_spawn_delay > spawn_delay;
-    if (spawn_due) {
-        base.figure_spawn_delay = 0;
+    reclaim_inactive_buyer_slot(slot);
+    building* dest = pick_next_buyer_destination();
+    if (!dest->id) {
+        return;
     }
+    figure* f = create_figure_with_destination(FIGURE_MARKET_BUYER, dest,
+      (e_figure_action)ACTION_145_MARKET_BUYER_GOING_TO_STORAGE, slot);
+    f->collecting_item_id = runtime_data().fetch_inventory_id;
+}
 
-    const auto &d = runtime_data();
-    const int inventory = std::accumulate(d.inventory, d.inventory + INVENTORY_MAX, 0,
-                                          [](int sum, const resource_value &rv) { return sum + rv.value; });
-    bool trader_alive = base.has_figure_of_type(BUILDING_SLOT_SERVICE, FIGURE_MARKET_TRADER);
-    if (!trader_alive && d.second_trader_id > 0) {
-        figure *second = figure_get(d.second_trader_id);
-        trader_alive = second && second->is_alive() && second->type == FIGURE_MARKET_TRADER;
+void building_bazaar::send_og_buyer(e_building_slot slot, bool food) {
+    if (base.has_figure_of_type(slot, FIGURE_MARKET_BUYER) && is_active_market_buyer(base.get_figure(slot))) {
+        return;
     }
-
-    // OG: when a trader is out or the bazaar is empty, scan houses in radius 10 for goods demand.
-    // Remake flag: demand is set only when a trader visits a house.
-    if (!game_features::gameplay_change_bazaar_demand_from_trader.to_bool()) {
-        if (trader_alive || inventory == 0) {
-            update_good_demands_from_houses(10);
-        }
+    reclaim_inactive_buyer_slot(slot);
+    int8_t items[4] = {-1, -1, -1, -1};
+    building* dest = food ? get_og_food_destination(items) : get_og_goods_destination(items);
+    if (!dest->id) {
+        return;
     }
-
-    const bool multi = !!game_features::gameplay_change_bazaar_multi_buyers;
-    const bool remake_buyer_timer = !!game_features::gameplay_change_bazaar_buyer_spawn_timer;
-    // OG: day % 8 == bazaar_index % 8. Remake flag: buyers share labor spawn_due.
-    const bool buyers_due
-      = remake_buyer_timer ? spawn_due : ((simtime().day % 8) == (city_figures().bazaar_figure_pass_index % 8));
-
-    if (buyers_due) {
-        if (multi) {
-            const int alive_buyers = count_market_buyers();
-            if (alive_buyers < effective_max_buyers()) {
-                e_building_slot slot = free_market_buyer_slot();
-                if (slot == BUILDING_SLOT_MARKET_BUYER || slot == BUILDING_SLOT_MARKET_BUYER_2) {
-                    reclaim_inactive_buyer_slot(slot);
-                    building *dest = pick_next_buyer_destination();
-                    if (dest->id) {
-                        figure *f = create_figure_with_destination(FIGURE_MARKET_BUYER, dest,
-                                                                       (e_figure_action)ACTION_145_MARKET_BUYER_GOING_TO_STORAGE, slot);
-                        f->collecting_item_id = d.fetch_inventory_id;
-                    }
-                }
-            }
-        } else {
-            // OG: dedicated food buyer (slot 1) + goods buyer (slot 2), shopping-list trips.
-            auto try_og_buyer = [&](e_building_slot slot, bool food) {
-                figure *cur = base.get_figure(slot);
-                const bool busy = base.has_figure_of_type(slot, FIGURE_MARKET_BUYER) && is_active_market_buyer(cur);
-                if (busy) {
-                    return;
-                }
-                reclaim_inactive_buyer_slot(slot);
-                int8_t items[4] = { -1, -1, -1, -1 };
-                building *dest = food ? get_og_food_destination(items) : get_og_goods_destination(items);
-                if (!dest->id) {
-                    return;
-                }
-                figure *f = create_figure_with_destination(FIGURE_MARKET_BUYER, dest,
-                                                           (e_figure_action)ACTION_145_MARKET_BUYER_GOING_TO_STORAGE, slot);
-                if (auto *buyer = f->dcast_market_buyer()) {
-                    buyer->init_og_trip(items, food);
-                } else {
-                    f->collecting_item_id = d.fetch_inventory_id;
-                }
-            };
-            try_og_buyer(BUILDING_SLOT_MARKET_BUYER, true);
-            try_og_buyer(BUILDING_SLOT_MARKET_BUYER_2, false);
-        }
-    }
-
-    if (spawn_due && !base.has_figure_of_type(BUILDING_SLOT_SERVICE, FIGURE_MARKET_TRADER)) {
-        if (inventory > 0) {
-            create_roaming_figure(FIGURE_MARKET_TRADER, ACTION_125_ROAMER_ROAMING, BUILDING_SLOT_SERVICE);
-        }
+    figure* f = create_figure_with_destination(FIGURE_MARKET_BUYER, dest,
+      (e_figure_action)ACTION_145_MARKET_BUYER_GOING_TO_STORAGE, slot);
+    if (auto* buyer = f->dcast_market_buyer()) {
+        buyer->init_og_trip(items, food);
+    } else {
+        f->collecting_item_id = runtime_data().fetch_inventory_id;
     }
 }
 
