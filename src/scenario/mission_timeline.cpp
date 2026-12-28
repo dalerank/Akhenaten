@@ -38,7 +38,7 @@ event_ph_t mission_scenario_event_t::build() const {
     e.invasion_attack_target = invasion ? (int8_t)target : 0;
     e.phrase_var = invasion ? (int8_t)warships : 0;
     e.subtype = subtype;
-    e.city_id = city;
+    e.city_id = -1;
     e.sender_faction = sender == EVENT_SENDER_PHARAOH;
     e.on_completed_action = ok;
     e.on_refusal_action = refused;

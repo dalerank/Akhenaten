@@ -391,7 +391,6 @@ private:
     static int nearest_water_distance(tile2i t, const std::vector<tile2i>& water, int limit);
     static bool map_figure_chain_has(tile2i tile, int figure_id);
     static void city_blood_river_start(event_ph_t& event);
-    static int city_status_event_city(const event_ph_t& event);
     static event_ph_t city_message_event(const event_ph_t& event, int city_id);
     static int gift_store_anywhere(e_resource resource, int amount, bool count_only);
     static int gift_room(const event_ph_t& e);

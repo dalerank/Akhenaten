@@ -774,10 +774,9 @@ bool event_manager_t::is_valid_event_index(int id) {
 }
 
 int event_manager_t::event_city(const event_ph_t& event) {
-    if (event.type == EVENT_TYPE_CITY_STATUS_CHANGE) {
-        return city_status_event_city(event);
-    }
-    return event.city_id > 0 || event.type == EVENT_TYPE_INVASION ? event.city_id : event.location_fields[0] - 1;
+    const int trade_route = event.location_fields[0];
+    const bool has_route = event.type != EVENT_TYPE_INVASION && trade_route >= 0;
+    return has_route ? empire().get_city_for_trade_route(trade_route) : event.city_id;
 }
 
 xstring event_manager_t::msg_text(int group_id, int index) {
@@ -981,17 +980,10 @@ bool event_manager_t::blood_river_sweep_active() const {
     return false;
 }
 
-int event_manager_t::city_status_event_city(const event_ph_t& event) {
-    if (event.location_fields[0] >= 0) {
-        return empire().get_city_for_trade_route(event.location_fields[0]);
-    }
-    return event.city_id;
-}
-
 event_ph_t event_manager_t::city_message_event(const event_ph_t& event, int city_id) {
     event_ph_t message_event = event;
     message_event.city_id = (int8_t)city_id;
-    message_event.location_fields[0] = (int16_t)(city_id + 1);
+    message_event.location_fields[0] = -1;
     return message_event;
 }
 
@@ -1006,11 +998,7 @@ void event_manager_t::process_event_distant_battle(const event_ph_t& event, int 
 }
 
 void event_manager_t::process_event_city_under_siege(const event_ph_t& event, int caller_event_id) {
-    // Prefer explicit location, then city_id from create_chain_event({ city: "…" }).
-    int8_t cityid = event.location_fields[0];
-    if (cityid < 0 && event.city_id >= 0) {
-        cityid = event.city_id;
-    }
+    const int cityid = event_city(event);
     if (cityid < 0) {
         logs::debug("CITY_UNDER_SIEGE: no valid trade city found");
         return;
@@ -1024,8 +1012,7 @@ void event_manager_t::process_event_city_under_siege(const event_ph_t& event, in
     empire_city_handle city{ static_cast<uint8_t>(cityid) };
     city.set_under_siege((uint8_t)months);
 
-    event_ph_t copy_event = event;
-    copy_event.location_fields[0] = (cityid + 1);
+    const event_ph_t copy_event = city_message_event(event, cityid);
     uint16_t reason = copy_event.first_reason();
     if (reason == 0xffff) {
         reason = PHRASE_trade_city_siege_no_reason_A;
@@ -1512,7 +1499,7 @@ void event_manager_t::process_event(int id, bool via_event_trigger, int chain_ac
         break;
 
     case EVENT_TYPE_CITY_STATUS_CHANGE: {
-        const int city_id = city_status_event_city(event);
+        const int city_id = event_city(event);
         empire_city* city = empire().city(city_id);
         if (!city || !city->in_use) {
             logs::debug("EVENT_TYPE_CITY_STATUS_CHANGE: no city for route=%d id=%d subtype=%d",

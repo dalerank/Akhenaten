@@ -215,7 +215,7 @@ static void fill_from_event(city_message &msg, const event_ph_t *event, int pare
     if (msg.req_amount < 100) {
         msg.req_amount *= 100;
     }
-    msg.req_city = event->city_id > 0 ? event->city_id : event->location_fields[0] - 1;
+    msg.req_city = event_manager_t::event_city(*event);
 
     if (event->is_active) {
         msg.req_months_left = event->quest_months_left;

@@ -190,7 +190,7 @@ void scenario_requests_t::request_active(event_ph_t& event, int caller_event_id)
 }
 
 int scenario_requests_t::route(const event_ph_t& e) const {
-    empire_city* city = e.city_id >= 0 ? empire().city(e.city_id) : nullptr;
+    const empire_city* city = empire().city(event_manager_t::event_city(e));
     if (!city || !city->in_use || city->route_id <= 0) {
         return -1;
     }
