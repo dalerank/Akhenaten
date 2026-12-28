@@ -136,10 +136,10 @@ struct Migdol : MissionBase {
         t.empire_access = EmpireAccess.open
         t.enemy = EnemyType.assyrian
 
-        t.gift(0, Resource.copper, 10, delay = 3, city = "Men-nefer", sender = EventSender.pharaoh)
+        t.gift(0, Resource.copper, 10, delay_range = int2(2, 4), city = "Men-nefer", sender = EventSender.pharaoh)
         t.event(1, EventType.contaminated_water, year = 5, month = Month.july)
-        t.city_status(2, EventSubtype.lost_trade_route, tag = 1002, delay = 2, city = "Enkomi")
-        t.request(3, Resource.lettuce, 6, year = 3, month = Month.july, recurring = true, months = 6,
+        t.city_status(2, EventSubtype.lost_trade_route, tag = 1002, delay_range = int2(2, 4), city = "Enkomi")
+        t.request(3, Resource.lettuce, 6, year_range = int2(2, 4), month = Month.july, recurring = true, months = 6,
             subtype = EventSubtype.famine, city = "Men-nefer", ok = 0, refused = 4, late = 5)
         t.demand_falls(4, Resource.papyrus, delay = 2, city = "Men-nefer")
         t.gift(5, Resource.weapons, 5, delay = 1, city = "Men-nefer")

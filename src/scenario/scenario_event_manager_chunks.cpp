@@ -22,8 +22,8 @@ static void bind_event_ph(io_buffer* iob, event_ph_t& event) {
     iob->bind(BIND_SIGNATURE_INT16, &event.amount.f_max);
     iob->bind(BIND_SIGNATURE_INT16, &event.time.year);
     iob->bind____skip(2); // (BIND_SIGNATURE_INT16, &event.time.unk01);
-    iob->bind(BIND_SIGNATURE_INT16, &event.time.unk02);
-    iob->bind(BIND_SIGNATURE_INT16, &event.time.unk03);
+    iob->bind(BIND_SIGNATURE_INT16, &event.time.year_min);
+    iob->bind(BIND_SIGNATURE_INT16, &event.time.year_max);
     iob->bind(BIND_SIGNATURE_INT16, &event.location_fields[0]);
     iob->bind(BIND_SIGNATURE_INT16, &event.location_fields[1]);
     iob->bind(BIND_SIGNATURE_INT16, &event.location_fields[2]);

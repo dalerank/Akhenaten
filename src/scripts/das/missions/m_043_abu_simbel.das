@@ -169,15 +169,17 @@ struct AbuSimbel : MissionBase {
         t.event(0, EventType.blood_river, year = 4, month = Month.november, amount = 3)
         t.event(1, EventType.frogs, year = 10, month = Month.may, amount = 4)
         t.wages(2, 2, year = 3, month = Month.april)
-        t.request(3, Resource.sandstone, 34, year = 5, month = Month.february, recurring = true, months = 12,
-            subtype = EventSubtype.construction_project, sender = EventSender.pharaoh, ok = 4, refused = 7,
+        t.request(3, Resource.sandstone, 34, year_range = int2(3, 6), month = Month.february, recurring = true,
+            months = 12, subtype = EventSubtype.construction_project, sender = EventSender.pharaoh, ok = 4, refused = 7,
             late = 6)
         t.reputation(4, 2, delay = 1)
         t.reputation(5, 4, delay = 1)
         t.reputation(6, -2, delay = 1)
         t.reputation(7, -5, delay = 2)
-        t.gift(8, Resource.linen, 15, year = 2, month = Month.november, recurring = true, city = "Waset", ok = 9)
-        t.request(9, Resource.luxury_goods, 9, months = 11, city = "Waset", ok = 5, refused = 7, late = 4)
+        t.gift(8, Resource.linen, 15, year_range = int2(2, 5), month = Month.november, recurring = true, city = "Waset",
+            ok = 9)
+        t.request(9, Resource.luxury_goods, 9, delay_range = int2(0, 2), months = 11, city = "Waset", ok = 5,
+            refused = 7, late = 4)
         t.request(10, Resource.figs, 7, tag = 2010, year = 5, month = Month.april, months = 6, city = "Kerma",
             ok = 11, refused = 12, late = 13)
         t.gift(11, Resource.deben, 334, delay = 1, city = "Kerma")
@@ -188,14 +190,14 @@ struct AbuSimbel : MissionBase {
         t.city_status(15, EventSubtype.new_trade_route, delay = 1, city = "Kharga Oasis")
         t.event(16, EventType.clay_pit_flood, year = 14, month = Month.july, amount = 8)
         t.wages(17, 2, year = 4)
-        t.request(18, Resource.luxury_goods, 6, year = 7, month = Month.november, recurring = true, months = 9,
-            sender = EventSender.pharaoh, ok = 19, refused = 7, late = 4)
+        t.request(18, Resource.luxury_goods, 6, year_range = int2(6, 10), month = Month.november, recurring = true,
+            months = 9, sender = EventSender.pharaoh, ok = 19, refused = 7, late = 4)
         t.gift(19, Resource.linen, 10, delay = 1, sender = EventSender.pharaoh, ok = 5,
             ok_reason = EventReason.incidentally, refused = 4, refused_reason = EventReason.no_cause, late = 4,
             late_reason = EventReason.no_cause)
         t.invasion(20, EventInvader.enemy, 27, year = 8, month = Month.february, months = 9, point = 3,
             target = EventAttack.troops, ok = 21, ok_reason = EventReason.direct_result)
-        t.city_status(21, EventSubtype.lost_trade_route, delay = 2, city = "Heh", ok = 22,
+        t.city_status(21, EventSubtype.lost_trade_route, delay_range = int2(1, 3), city = "Heh", ok = 22,
             ok_reason = EventReason.direct_result)
         t.request(22, Resource.troops, 12, delay = 12, months = 8, subtype = EventSubtype.distant_battle,
             city = "Heh", sender = EventSender.pharaoh, ok = 23, refused = 7)

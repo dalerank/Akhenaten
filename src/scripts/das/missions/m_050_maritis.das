@@ -314,7 +314,7 @@ struct Maritis : MissionBase {
         t.gift(2, Resource.grain, 30, year = 0, month = Month.april, spent = true, city = "Migdol")
         t.request(5, Resource.reeds, 11, year = 3, month = Month.may, months = 8, city = "Meidum", ok = 6,
             refused = 7, late = 8)
-        t.gift(6, Resource.pottery, 11, delay = 3, city = "Meidum")
+        t.gift(6, Resource.pottery, 11, delay_range = int2(2, 4), city = "Meidum")
         t.reputation(7, -7, delay = 1)
         t.gift(8, Resource.pottery, 5, delay = 3, city = "Meidum")
         t.request(9, Resource.troops, 16, tag = 1009, year = 4, month = Month.may, months = 9,
@@ -324,7 +324,7 @@ struct Maritis : MissionBase {
         t.message(11, EventSubtype.msg_distant_battle_lost, delay = 3, city = "Alexandria", ok = 13,
             ok_reason = EventReason.direct_result)
         t.reputation(12, 4, delay = 2)
-        t.city_status(14, EventSubtype.lost_trade_route, tag = 1014, delay = 4, city = "Migdol", ok = 15,
+        t.city_status(14, EventSubtype.lost_trade_route, tag = 1014, delay_range = int2(2, 8), city = "Migdol", ok = 15,
             ok_reason = EventReason.no_cause)
         t.city_status(15, EventSubtype.lost_trade_route, delay = 1, city = "Men-nefer", ok = 16,
             ok_reason = EventReason.no_cause)

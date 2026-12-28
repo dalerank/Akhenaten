@@ -202,14 +202,14 @@ struct ValleySeti : MissionBase {
         t.reputation(9, -4, delay = 1)
         t.request(10, Resource.linen, 9, year = 4, month = Month.february, months = 10, city = "Men-nefer",
             sender = EventSender.pharaoh, ok = 7, refused = 9, late = 6)
-        t.event(11, EventType.locusts, year = 11, month = Month.march, recurring = true, ok = 12)
+        t.event(11, EventType.locusts, year_range = int2(5, 15), month = Month.march, recurring = true, ok = 12)
         t.gift(12, Resource.grain, 16, delay = 5, city = "Men-nefer", sender = EventSender.pharaoh, ok = 13)
         t.request(13, Resource.linen, 8, delay = 1, months = 9, city = "Men-nefer", sender = EventSender.pharaoh,
             ok = 6, refused = 9, late = 8, late_reason = EventReason.in_spite_of)
         t.request(14, Resource.bricks, 8, year = 6, month = Month.april, months = 12,
             subtype = EventSubtype.construction_project, city = "Dakhla Oasis", ok = 15, late = 15)
         t.city_status(15, EventSubtype.new_trade_route, delay = 3, city = "Dakhla Oasis")
-        t.request(16, Resource.beer, 11, year = 5, month = Month.july, recurring = true, months = 5,
+        t.request(16, Resource.beer, 11, year_range = int2(5, 9), month = Month.july, recurring = true, months = 5,
             subtype = EventSubtype.festival, city = "Waset", sender = EventSender.pharaoh, ok = 17, refused = 9,
             late = 8, late_reason = EventReason.in_spite_of)
         t.gift(17, Resource.weapons, 2, delay = 1, city = "Waset", sender = EventSender.pharaoh, ok = 18,

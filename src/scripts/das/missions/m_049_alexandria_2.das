@@ -217,26 +217,26 @@ struct Alexandria2 : MissionBase {
             refused = 2, late = 3)
         t.gift(1, Resource.gems, 4, delay = 2, city = "Iunet", refused = 4,
             refused_reason = EventReason.direct_result)
-        t.event(2, EventType.sea_trade_problem, delay = 3)
-        t.gift(3, Resource.gems, 2, delay = 4, city = "Iunet", refused = 4,
+        t.event(2, EventType.sea_trade_problem, delay_range = int2(2, 5))
+        t.gift(3, Resource.gems, 2, delay_range = int2(3, 5), city = "Iunet", refused = 4,
             refused_reason = EventReason.direct_result)
         t.reputation(4, -4, delay = 1)
         t.request(5, Resource.troops, 12, year = 4, month = Month.march, months = 6,
             subtype = EventSubtype.distant_battle, city = "Serabit Khadim", ok = 6, refused = 7, late = 8,
             defeat = 9)
-        t.reputation(6, 6, delay = 1)
+        t.reputation(6, 6, delay_range = int2(1, 3))
         t.reputation(7, -7, delay = 1)
-        t.reputation(8, 3, delay = 2)
+        t.reputation(8, 3, delay_range = int2(1, 3))
         t.event(9, EventType.land_trade_problem, delay = 1)
         t.request(10, Resource.troops, 19, year = 7, month = Month.september, months = 8,
             subtype = EventSubtype.city_asks_for_troops, city = "Iunet", ok = 6, refused = 7, late = 8, defeat = 11)
-        t.request(11, Resource.troops, 8, delay = 4, months = 8, subtype = EventSubtype.city_asks_for_troops,
-            ok = 3, ok_reason = EventReason.incidentally, refused = 7, late = 8, defeat = 12,
-            defeat_reason = EventReason.no_cause)
+        t.request(11, Resource.troops, 8, delay_range = int2(4, 6), months = 8,
+            subtype = EventSubtype.city_asks_for_troops, ok = 3, ok_reason = EventReason.incidentally, refused = 7,
+            late = 8, defeat = 12, defeat_reason = EventReason.no_cause)
         t.price(12, Resource.grain, -7, delay = 2)
         t.request(13, Resource.fish, 7, year = 6, month = Month.august, months = 6, subtype = EventSubtype.famine,
             city = "Meidum", ok = 14, refused = 7, late = 8)
-        t.gift(14, Resource.weapons, 7, delay = 2, city = "Meidum", refused = 4)
+        t.gift(14, Resource.weapons, 7, delay_range = int2(2, 4), city = "Meidum", refused = 4)
         t.event(15, EventType.clay_pit_flood, year = 7, month = Month.september, amount = 8)
         t.event(16, EventType.clay_pit_flood, year = 11, month = Month.august, amount = 8)
         t.demand_rises(17, Resource.grain, year = 9, city = "Athens", routes = int2(1, 2))
@@ -249,14 +249,14 @@ struct Alexandria2 : MissionBase {
         t.request(22, Resource.papyrus, 6, delay = 16, months = 12, city = "Men-nefer", ok = 6, refused = 7,
             late = 8)
         t.event(23, EventType.sea_trade_problem, year = 8)
-        t.request(24, Resource.beer, 11, year = 9, month = Month.may, recurring = true, months = 6,
+        t.request(24, Resource.beer, 11, year_range = int2(9, 11), month = Month.may, recurring = true, months = 6,
             subtype = EventSubtype.festival, city = "Men-nefer", ok = 25, refused = 7, late = 26)
         t.gift(25, Resource.marble, 8, delay = 2, city = "Men-nefer")
         t.gift(26, Resource.marble, 3, delay = 4, city = "Men-nefer")
-        t.request(27, Resource.pottery, 8, year = 12, month = Month.march, recurring = true, months = 10,
-            city = "Iunet", ok = 28, refused = 4, late = 29)
-        t.gift(28, Resource.luxury_goods, 7, delay = 3, city = "Iunet")
-        t.gift(29, Resource.luxury_goods, 4, delay = 4, city = "Iunet")
+        t.request(27, Resource.pottery, 8, year_range = int2(11, 14), month = Month.march, recurring = true,
+            months = 10, city = "Iunet", ok = 28, refused = 4, late = 29)
+        t.gift(28, Resource.luxury_goods, 7, delay_range = int2(2, 4), city = "Iunet")
+        t.gift(29, Resource.luxury_goods, 4, delay_range = int2(3, 6), city = "Iunet")
         t.wages(30, -2, year = 9, month = Month.november)
         t.wages(31, 2, year = 17, month = Month.september)
         t.request(32, Resource.grain, 12, year = 15, month = Month.march, months = 9, city = "Serabit Khadim",
@@ -266,13 +266,14 @@ struct Alexandria2 : MissionBase {
             ok = 36, refused = 7, late = 37)
         t.request(35, Resource.grain, 13, year = 20, month = Month.august, months = 8,
             subtype = EventSubtype.famine, city = "Bahariya Oasis", ok = 38, refused = 40, late = 39)
-        t.gift(36, Resource.marble, 15, delay = 3, city = "Men-nefer")
-        t.gift(37, Resource.marble, 12, delay = 3, city = "Men-nefer")
-        t.gift(38, Resource.luxury_goods, 7, delay = 1, city = "Bahariya Oasis", sender = EventSender.pharaoh)
+        t.gift(36, Resource.marble, 15, delay_range = int2(2, 5), city = "Men-nefer")
+        t.gift(37, Resource.marble, 12, delay_range = int2(3, 5), city = "Men-nefer")
+        t.gift(38, Resource.luxury_goods, 7, delay_range = int2(1, 3), city = "Bahariya Oasis",
+            sender = EventSender.pharaoh)
         t.gift(39, Resource.gems, 3, delay = 2, city = "Bahariya Oasis")
-        t.city_status(40, EventSubtype.lost_trade_route, delay = 2, city = "Bahariya Oasis")
-        t.request(41, Resource.papyrus, 13, year = 24, month = Month.august, recurring = true, months = 9,
-            city = "Athens", routes = int2(1, 3), ok = 42, refused = 4, late = 8)
+        t.city_status(40, EventSubtype.lost_trade_route, delay_range = int2(1, 3), city = "Bahariya Oasis")
+        t.request(41, Resource.papyrus, 13, year_range = int2(22, 25), month = Month.august, recurring = true,
+            months = 9, city = "Athens", routes = int2(1, 3), ok = 42, refused = 4, late = 8)
         t.gift(42, Resource.marble, 7, delay = 3, city = "Enkomi")
         t.event(43, EventType.hailstorm, year = 13, month = Month.april)
         t.city_status(44, EventSubtype.new_trade_route, delay = 2, city = "Serabit Khadim")

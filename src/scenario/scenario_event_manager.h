@@ -194,8 +194,10 @@ ANK_CONFIG_STRUCT(event_ph_value, value)
 struct event_ph_date {
     int16_t year;
     int16_t month;
-    int16_t unk02;
-    int16_t unk03;
+    int16_t year_min;
+    int16_t year_max;
+
+    int roll_year() const;
 };
 ANK_CONFIG_STRUCT(event_ph_date, year, month)
 
@@ -385,6 +387,9 @@ private:
     static void editor_fill_from_event(const event_ph_t& e, editor_request* out);
     static void editor_apply_to_event(event_ph_t& e, const editor_request* in, int event_id, int tag_id);
     static void update_randomized_values(event_ph_t& event);
+    static bool uses_trade_city(e_event_type type);
+    static void inherit_route(event_ph_t& child, const event_ph_t& parent);
+    static void rearm(event_ph_t& event);
     static building* destroy_disaster_buildings(e_building_type type, int amount, e_disaster_destroy_mode mode);
     static bool hailstorm_hits_as_fighter(figure* f);
     static void city_hailstorm_start();

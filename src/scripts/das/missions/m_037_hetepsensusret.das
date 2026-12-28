@@ -306,8 +306,8 @@ struct Hetepsensusret : MissionBase {
     }
 
     function events_60_to_68(var t : mission_timeline_t) {
-        t.request(60, Resource.papyrus, 14, delay = 72, months = 9, city = "Dakhla Oasis", routes = int2(6, 9),
-            ok = 61, refused = 62, late = 62)
+        t.request(60, Resource.papyrus, 14, delay_range = int2(72, 96), months = 9, city = "Dakhla Oasis",
+            routes = int2(6, 9), ok = 61, refused = 62, late = 62)
         t.reputation(61, 2, delay = 9, ok = 60, ok_reason = EventReason.no_cause)
         t.reputation(62, -5, delay = 9, ok = 60, ok_reason = EventReason.no_cause)
         t.invasion(63, EventInvader.egypt, 40, by_favour = true, months = 9, point = 1, ok = 64,
@@ -315,7 +315,8 @@ struct Hetepsensusret : MissionBase {
         t.invasion(64, EventInvader.egypt, 40, point = 2, ok = 65, ok_reason = EventReason.specific)
         t.invasion(65, EventInvader.egypt, 40, point = 3)
         t.message(66, EventSubtype.msg_distant_battle_lost, delay = 4, city = "Abu")
-        t.gift(67, Resource.bricks, 96, year = 26, recurring = true, city = "Menat Khufu")
-        t.gift(68, Resource.limestone, 96, year = 46, month = Month.july, recurring = true, city = "Waset")
+        t.gift(67, Resource.bricks, 96, year_range = int2(25, 40), recurring = true, city = "Menat Khufu")
+        t.gift(68, Resource.limestone, 96, year_range = int2(30, 50), month = Month.july, recurring = true,
+            city = "Waset")
     }
 }

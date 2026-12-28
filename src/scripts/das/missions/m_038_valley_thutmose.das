@@ -167,7 +167,7 @@ struct ValleyThutmose : MissionBase {
         t.event(6, EventType.failed_flood, year = 4, month = Month.july)
         t.request(7, Resource.linen, 5, year = 4, month = Month.april, months = 8, city = "Sawu", ok = 8,
             refused = 4, late = 9)
-        t.city_status(8, EventSubtype.new_trade_route, delay = 1, city = "Sawu")
+        t.city_status(8, EventSubtype.new_trade_route, delay_range = int2(1, 3), city = "Sawu")
         t.gift(9, Resource.oil, 5, delay = 3, city = "Sawu")
         t.request(10, Resource.paint, 7, year = 5, month = Month.may, months = 10, city = "Itjtawy", ok = 11,
             ok_reason = EventReason.direct_result, refused = 12, refused_reason = EventReason.direct_result,

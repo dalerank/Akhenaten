@@ -215,10 +215,10 @@ struct RamsesInTheValley : MissionBase {
             late = 0)
         t.event(11, EventType.clay_pit_flood, delay = 1, amount = 8, ok = 12)
         t.event(12, EventType.clay_pit_flood, amount = 8)
-        t.request(13, Resource.beer, 7, year = 4, month = Month.november, recurring = true, months = 6,
+        t.request(13, Resource.beer, 7, year_range = int2(3, 5), month = Month.november, recurring = true, months = 6,
             subtype = EventSubtype.festival, city = "Piramesse", sender = EventSender.pharaoh, ok = 1, refused = 3,
             late = 2, late_reason = EventReason.in_spite_of)
-        t.request(14, Resource.bricks, 10, year = 5, month = Month.may, recurring = true, months = 9,
+        t.request(14, Resource.bricks, 10, year_range = int2(4, 7), month = Month.may, recurring = true, months = 9,
             subtype = EventSubtype.construction_project, city = "Piramesse", ok = 1, refused = 3, late = 0)
         t.request(15, Resource.paint, 7, year = 8, month = Month.april, months = 11, city = "Enkomi", ok = 16,
             refused = 17, late = 16)

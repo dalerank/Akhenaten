@@ -146,7 +146,7 @@ struct Tanis : MissionBase {
         t.request(1, Resource.papyrus, 7, year = 2, month = Month.august, months = 6, city = "Men-nefer",
             sender = EventSender.pharaoh, ok = 2, refused = 4, late = 3, late_reason = EventReason.direct_result)
         t.gift(2, Resource.chickpeas, 7, delay = 1, city = "Men-nefer")
-        t.price(3, Resource.chickpeas, 4, delay = 1, ok = 0)
+        t.price(3, Resource.chickpeas, 4, delay_range = int2(1, 3), ok = 0)
         t.city_status(4, EventSubtype.lost_trade_route, delay = 1, city = "Men-nefer", ok = 17,
             ok_reason = EventReason.no_cause)
         t.event(6, EventType.locusts, year = 5, month = Month.may)
@@ -154,16 +154,16 @@ struct Tanis : MissionBase {
             refused = 9, late = 10)
         t.reputation(8, 5, delay = 1)
         t.city_status(9, EventSubtype.lost_trade_route, delay = 2, city = "Athens")
-        t.demand_falls(10, Resource.pomegranates, delay = 1, city = "Athens")
+        t.demand_falls(10, Resource.pomegranates, delay_range = int2(1, 3), city = "Athens")
         t.city_status(11, EventSubtype.lost_trade_route, year = 7, month = Month.june, city = "Enkomi")
-        t.request(13, Resource.fish, 9, year = 5, month = Month.april, recurring = true, months = 8,
-            subtype = EventSubtype.festival, city = "Men-nefer", sender = EventSender.pharaoh, ok = 14,
-            refused = 15, late = 16)
+        t.request(13, Resource.fish, 9, year_range = int2(5, 7), month = Month.april, recurring = true, months = 8,
+            subtype = EventSubtype.festival, city = "Men-nefer", sender = EventSender.pharaoh, ok = 14, refused = 15,
+            late = 16)
         t.gift(14, Resource.weapons, 11, delay = 3, city = "Men-nefer", ok = 16)
         t.reputation(15, -4, delay = 1)
         t.reputation(16, 4, delay = 2)
-        t.request(17, Resource.reeds, 10, delay = 8, months = 12, city = "Men-nefer", ok = 18, refused = 15,
-            late = 18, late_reason = EventReason.in_spite_of)
+        t.request(17, Resource.reeds, 10, delay_range = int2(7, 10), months = 12, city = "Men-nefer", ok = 18,
+            refused = 15, late = 18, late_reason = EventReason.in_spite_of)
         t.city_status(18, EventSubtype.new_trade_route, delay = 1, city = "Men-nefer")
         t.invasion(19, EventInvader.pharaoh, 26, by_favour = true, months = 11, point = 1, point_range = int2(1, 2))
 

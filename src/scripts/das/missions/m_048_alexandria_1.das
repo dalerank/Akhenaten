@@ -218,7 +218,7 @@ struct Alexandria1 : MissionBase {
         t.empire_access = EmpireAccess.open
         t.enemy = EnemyType.phoenician
 
-        t.request(0, Resource.grain, 8, year = 6, month = Month.february, recurring = true, months = 9,
+        t.request(0, Resource.grain, 8, year_range = int2(2, 8), month = Month.february, recurring = true, months = 9,
             city = "Bahariya Oasis", routes = int2(4, 7), ok = 1, refused = 2, late = 3, defeat = 0)
         t.reputation(1, 4)
         t.reputation(2, -3)
@@ -227,17 +227,17 @@ struct Alexandria1 : MissionBase {
         t.price(6, Resource.grain, 7, delay = 2)
         t.request(7, Resource.beer, 6, year = 7, month = Month.june, months = 6, subtype = EventSubtype.festival,
             city = "Men-nefer", ok = 8, refused = 9, late = 10)
-        t.gift(8, Resource.gems, 9, delay = 3, city = "Men-nefer")
-        t.reputation(9, -7, delay = 1, ok = 0)
-        t.gift(10, Resource.papyrus, 5, delay = 4, city = "Men-nefer")
+        t.gift(8, Resource.gems, 9, delay_range = int2(2, 4), city = "Men-nefer")
+        t.reputation(9, -7, delay_range = int2(1, 3), ok = 0)
+        t.gift(10, Resource.papyrus, 5, delay_range = int2(3, 5), city = "Men-nefer")
         t.city_status(12, EventSubtype.new_trade_route, year = 3, month = Month.june, city = "On")
         t.request(13, Resource.troops, 10, year = 5, month = Month.april, months = 8,
             subtype = EventSubtype.distant_battle, city = "Serabit Khadim", sender = EventSender.pharaoh, ok = 14,
             refused = 15, late = 16, defeat = 17)
-        t.gift(14, Resource.deben, 41, delay = 4, city = "On")
+        t.gift(14, Resource.deben, 41, delay_range = int2(3, 5), city = "On")
         t.reputation(15, -3, delay = 1)
-        t.gift(16, Resource.deben, 34, delay = 3, city = "Men-nefer")
-        t.message(17, EventSubtype.msg_distant_battle_lost, delay = 3, city = "Serabit Khadim", ok = 18,
+        t.gift(16, Resource.deben, 34, delay_range = int2(3, 5), city = "Men-nefer")
+        t.message(17, EventSubtype.msg_distant_battle_lost, delay_range = int2(3, 5), city = "Serabit Khadim", ok = 18,
             ok_reason = EventReason.incidentally)
         t.event(18, EventType.land_trade_problem, delay = 1)
         t.city_status(19, EventSubtype.new_trade_route, year = 3, month = Month.september, city = "Bahariya Oasis")
@@ -250,23 +250,23 @@ struct Alexandria1 : MissionBase {
         t.request(23, Resource.pomegranates, 7, tag = 1023, delay = 2, months = 6, city = "Meidum", ok = 25,
             refused = 26, refused_reason = EventReason.direct_result, late = 27)
         t.gift(24, Resource.deben, 25, delay = 2, city = "Iunet")
-        t.gift(25, Resource.deben, 27, delay = 1, city = "Meidum")
+        t.gift(25, Resource.deben, 27, delay_range = int2(1, 3), city = "Meidum")
         t.gift(27, Resource.deben, 21, delay = 3, city = "Men-nefer")
         t.event(28, EventType.land_trade_problem, tag = 1028, delay = 1)
         t.request(29, Resource.troops, 9, year = 9, month = Month.may, months = 7,
             subtype = EventSubtype.distant_battle, ok = 30, refused = 31, late = 32, defeat = 33)
-        t.gift(30, Resource.deben, 49, delay = 2, city = "Men-nefer", sender = EventSender.pharaoh)
+        t.gift(30, Resource.deben, 49, delay_range = int2(1, 3), city = "Men-nefer", sender = EventSender.pharaoh)
         t.reputation(31, -5, delay = 1)
-        t.gift(32, Resource.deben, 31, delay = 2, city = "Men-nefer", sender = EventSender.pharaoh)
-        t.message(33, EventSubtype.msg_distant_battle_lost, delay = 3)
+        t.gift(32, Resource.deben, 31, delay_range = int2(2, 4), city = "Men-nefer", sender = EventSender.pharaoh)
+        t.message(33, EventSubtype.msg_distant_battle_lost, delay_range = int2(3, 5))
         t.request(34, Resource.beer, 8, year = 10, month = Month.april, months = 6, city = "Men-nefer", ok = 35,
             refused = 36, late = 37)
         t.gift(35, Resource.deben, 36, delay = 2, city = "Men-nefer")
-        t.reputation(36, -4, delay = 1)
+        t.reputation(36, -4, delay_range = int2(1, 3))
         t.gift(37, Resource.deben, 26, delay = 3, city = "Men-nefer")
         t.gift(38, Resource.deben, 37, year = 7, month = Month.march, city = "Men-nefer",
             sender = EventSender.pharaoh, ok = 39)
-        t.request(39, Resource.reeds, 8, delay = 3, months = 10, city = "Men-nefer", ok = 1, refused = 2)
+        t.request(39, Resource.reeds, 8, delay_range = int2(2, 4), months = 10, city = "Men-nefer", ok = 1, refused = 2)
 
         t.raid(4, EventInvader.enemy, 7, year = 3, month = Month.march, months = 8, point_range = int2(9, 11),
             warships = 3, fires = 1005, ok_reason = EventReason.direct_result)

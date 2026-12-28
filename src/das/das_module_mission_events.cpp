@@ -50,7 +50,8 @@ namespace {
                 join({{"spent"}, city, sender, ok, refused, late})},
               {"invasion", EVENT_TYPE_INVASION, EVENT_TYPE_NONE, {"invader", "amount"},
                 join({{"by_favour", "amount_range", "months", "point", "point_range", "target", "warships"}, ok})},
-              {"reputation", EVENT_TYPE_REPUTATION_INCREASE, EVENT_TYPE_REPUTATION_DECREASE, {"amount"}, ok},
+              {"reputation", EVENT_TYPE_REPUTATION_INCREASE, EVENT_TYPE_REPUTATION_DECREASE, {"amount"},
+                join({city, ok})},
               {"price", EVENT_TYPE_PRICE_INCREASE, EVENT_TYPE_PRICE_DECREASE, {"resource", "amount"}, ok},
               {"wages", EVENT_TYPE_WAGE_INCREASE, EVENT_TYPE_WAGE_DECREASE, {"amount"}, ok},
               {"demand_rises", EVENT_TYPE_DEMAND_INCREASE, EVENT_TYPE_NONE, {"resource"}, join({city, ok})},
@@ -110,7 +111,7 @@ namespace {
 
             bind_kinds<mission_scenario_event_t>(module,
               {{timeline, config_reflect::container_of<mission_timeline_t::scenario_rows>(), 0, &event_row},
-                {"tag", "year", "month", "recurring", "delay"}, {}});
+                {"tag", "year", "year_range", "month", "recurring", "delay", "delay_range"}, {}});
 
             const das_row_list raids{timeline, config_reflect::container_of<mission_timeline_t::raid_rows>(),
               offsetof(mission_timeline_t, raids)};

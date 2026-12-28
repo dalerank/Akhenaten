@@ -8,7 +8,6 @@ require mission_base
 //   ok, refused, late and defeat use. Its invasions do nothing, except Pharaoh's army (58 to 61): the raids are the
 //   t.raid rows, their id is the row number of the event.
 // - Points 1 to 8 are land points, 9 to 16 sea points.
-// - Troops request 6 comes as raid 8 attacks, or by the calendar when that raid never came.
 // - The briefing speaks of two mausoleums; the monuments of the original scenario are kept.
 [mission(id = 36)]
 struct Rowarty : MissionBase {
@@ -195,8 +194,6 @@ struct Rowarty : MissionBase {
         self.events_40_to_59(t)
         self.events_60_to_61(t)
 
-        t.calendar.fire(6, year = 8, month = Month.april, done = "henna6_fired")
-
         t.raid(0, EventInvader.enemy, 20, year = 3, month = Month.february, months = 6, point_range = int2(9, 13),
             target = EventAttack.food, warships = 2)
         t.raid(1, EventInvader.enemy, 35, year = 5, month = Month.september, months = 6, point_range = int2(9, 15),
@@ -208,13 +205,6 @@ struct Rowarty : MissionBase {
         t.raid(11, EventInvader.enemy, 56, year = 45, month = Month.november, recurring = true, months = 6,
             point_range = int2(9, 13), warships = 6)
         t.raid(56, EventInvader.enemy, 72, months = 6, point_range = int2(9, 16), warships = 12)
-    }
-
-    function on_raid(id, seq : int) {
-        if (id == 8 && !mission_flag("henna6_fired")) {
-            set_mission_flag("henna6_fired", true)
-            self.fire(6)
-        }
     }
 
     function on_request_cleared(tag : int; outcome : RequestOutcome) {
@@ -234,93 +224,88 @@ struct Rowarty : MissionBase {
         t.reputation(4, -1, tag = 4)
         t.invasion(5, EventInvader.enemy, 44, tag = 5, year = 7, month = Month.february, months = 6, point = 10,
             point_range = int2(9, 13), target = EventAttack.food, warships = 8)
-        t.request(6, Resource.troops, 42, tag = 6, delay = 8, months = 9, subtype = EventSubtype.distant_battle,
-            city = "Qadesh", ok = 7, refused = 18, late = 18, defeat = 18)
+        t.request(6, Resource.troops, 42, tag = 6, year = 8, month = Month.april, months = 9,
+            subtype = EventSubtype.distant_battle, city = "Qadesh", ok = 7, refused = 18, late = 18, defeat = 18)
         t.city_status(7, EventSubtype.foreign_city_conquered, tag = 7, delay = 1, city = "Qadesh", ok = 9,
             ok_reason = EventReason.direct_result)
         t.invasion(8, EventInvader.enemy, 38, tag = 8, year = 2, month = Month.september, months = 5, point = 9,
             point_range = int2(9, 13), target = EventAttack.vaults, warships = 5, ok = 6)
-        t.request(9, Resource.deben, 656, tag = 9, delay = 12, months = 2, subtype = EventSubtype.festival,
-            city = "Qadesh", ok = 10, refused = 20, late = 20)
+        t.request(9, Resource.deben, 656, tag = 9, delay_range = int2(6, 18), months = 2,
+            subtype = EventSubtype.festival, city = "Qadesh", ok = 10, refused = 20, late = 20)
         t.city_status(10, EventSubtype.new_trade_route, tag = 10, routes = int2(0, 2), ok = 21)
         t.invasion(11, EventInvader.enemy, 56, tag = 11, year = 45, month = Month.november, recurring = true,
             months = 6, point = 12, point_range = int2(9, 13), warships = 6)
         t.request(12, Resource.troops, 93, tag = 12, year = 10, month = Month.december, months = 12,
             subtype = EventSubtype.distant_battle, city = "Kerma", ok = 13, refused = 16, late = 16, defeat = 16)
         t.city_status(13, EventSubtype.foreign_city_conquered, tag = 13, delay = 1, city = "Kerma", ok = 14)
-        t.request(14, Resource.troops, 48, tag = 14, delay = 22, months = 12,
-            subtype = EventSubtype.city_asks_for_troops, city = "Kerma", ok = 15, refused = 16, late = 16,
-            defeat = 16)
+        t.request(14, Resource.troops, 48, tag = 14, delay_range = int2(18, 24), months = 12,
+            subtype = EventSubtype.city_asks_for_troops, city = "Kerma", ok = 15, refused = 16, late = 16, defeat = 16)
         t.city_status(15, EventSubtype.new_trade_route, tag = 15, delay = 1, city = "Kerma", ok = 25)
         t.reputation(16, -5, tag = 16, delay = 1, ok = 17)
-        t.request(17, Resource.troops, 84, tag = 17, delay = 21, months = 12, subtype = EventSubtype.distant_battle,
-            city = "Kerma", ok = 13, refused = 16, late = 16, defeat = 16)
+        t.request(17, Resource.troops, 84, tag = 17, delay_range = int2(18, 24), months = 12,
+            subtype = EventSubtype.distant_battle, city = "Kerma", ok = 13, refused = 16, late = 16, defeat = 16)
         t.reputation(18, -2, tag = 18, delay = 1, ok = 19)
-        t.request(19, Resource.troops, 86, tag = 19, delay = 18, months = 3, subtype = EventSubtype.distant_battle,
-            city = "Qadesh", ok = 7, refused = 18, late = 18, defeat = 18)
+        t.request(19, Resource.troops, 86, tag = 19, delay_range = int2(18, 30), months = 3,
+            subtype = EventSubtype.distant_battle, city = "Qadesh", ok = 7, refused = 18, late = 18, defeat = 18)
     }
 
     function events_20_to_39(var t : mission_timeline_t) {
         t.reputation(20, -3, tag = 20, delay = 1, ok = 9)
-        t.request(21, Resource.troops, 96, tag = 21, delay = 49, months = 6,
-            subtype = EventSubtype.city_asks_for_troops, city = "Qadesh", ok = 22, refused = 23, late = 23,
-            defeat = 24)
+        t.request(21, Resource.troops, 96, tag = 21, delay_range = int2(36, 60), months = 6,
+            subtype = EventSubtype.city_asks_for_troops, city = "Qadesh", ok = 22, refused = 23, late = 23, defeat = 24)
         t.demand_rises(22, Resource.granite, tag = 22, delay = 1, city = "Qadesh")
-        t.event(23, EventType.land_trade_problem, tag = 23, delay = 2)
-        t.city_status(24, EventSubtype.lost_trade_route, tag = 24, delay = 2, city = "Qadesh", ok = 9)
-        t.request(25, Resource.troops, 58, tag = 25, delay = 25, months = 12,
-            subtype = EventSubtype.city_asks_for_troops, city = "Kerma", ok = 26, refused = 27, late = 27,
-            defeat = 28)
-        t.price(26, Resource.luxury_goods, -28, tag = 26, delay = 4)
-        t.event(27, EventType.sea_trade_problem, tag = 27, delay = 4)
+        t.event(23, EventType.land_trade_problem, tag = 23, delay_range = int2(2, 6))
+        t.city_status(24, EventSubtype.lost_trade_route, tag = 24, delay_range = int2(1, 4), city = "Qadesh", ok = 9)
+        t.request(25, Resource.troops, 58, tag = 25, delay_range = int2(24, 48), months = 12,
+            subtype = EventSubtype.city_asks_for_troops, city = "Kerma", ok = 26, refused = 27, late = 27, defeat = 28)
+        t.price(26, Resource.luxury_goods, -28, tag = 26, delay_range = int2(2, 5))
+        t.event(27, EventType.sea_trade_problem, tag = 27, delay_range = int2(1, 6))
         t.city_status(28, EventSubtype.lost_trade_route, tag = 28, delay = 1, city = "Kerma", ok = 14)
-        t.request(29, Resource.grain, 6, tag = 29, year = 23, month = Month.june, recurring = true, months = 6,
-            city = "Mycenae", ok = 30, refused = 31, late = 31)
+        t.request(29, Resource.grain, 6, tag = 29, year_range = int2(13, 39), month = Month.june, recurring = true,
+            months = 6, city = "Mycenae", ok = 30, refused = 31, late = 31)
         t.reputation(30, 4, tag = 30, delay = 1)
         t.reputation(31, -3, tag = 31, delay = 1)
         t.request(32, Resource.deben, 19, tag = 32, year = 34, month = Month.august, months = 6, city = "Mycenae",
             ok = 33, refused = 34, late = 35)
-        t.city_status(33, EventSubtype.new_trade_route, tag = 33, delay = 2, city = "Mycenae", ok = 36)
+        t.city_status(33, EventSubtype.new_trade_route, tag = 33, delay_range = int2(1, 3), city = "Mycenae", ok = 36)
         t.reputation(34, -2, tag = 34, delay = 1, ok = 35)
-        t.request(35, Resource.deben, 8, tag = 35, delay = 17, months = 6, city = "Mycenae", ok = 33, refused = 34,
-            late = 34)
-        t.price(36, Resource.luxury_goods, -28, tag = 36, delay = 20)
-        t.request(37, Resource.weapons, 6, tag = 37, year = 42, month = Month.may, recurring = true, months = 9,
-            city = "Qadesh", routes = int2(1, 4), ok = 30, refused = 31, late = 31)
-        t.request(38, Resource.timber, 6, tag = 38, year = 39, month = Month.march, recurring = true, months = 3,
-            city = "Abu", ok = 39, refused = 4, late = 3)
+        t.request(35, Resource.deben, 8, tag = 35, delay_range = int2(9, 18), months = 6, city = "Mycenae", ok = 33,
+            refused = 34, late = 34)
+        t.price(36, Resource.luxury_goods, -28, tag = 36, delay_range = int2(12, 24))
+        t.request(37, Resource.weapons, 6, tag = 37, year_range = int2(16, 48), month = Month.may, recurring = true,
+            months = 9, city = "Qadesh", routes = int2(1, 4), ok = 30, refused = 31, late = 31)
+        t.request(38, Resource.timber, 6, tag = 38, year_range = int2(19, 42), month = Month.march, recurring = true,
+            months = 3, city = "Abu", ok = 39, refused = 4, late = 3)
         t.gift(39, Resource.sandstone, 7, tag = 39, delay = 1, city = "Abu")
     }
 
     function events_40_to_59(var t : mission_timeline_t) {
-        t.request(40, Resource.grain, 6, tag = 40, year = 24, month = Month.october, recurring = true, months = 6,
-            city = "Itjtawy", ok = 41, refused = 4, late = 3)
+        t.request(40, Resource.grain, 6, tag = 40, year_range = int2(16, 48), month = Month.october, recurring = true,
+            months = 6, city = "Itjtawy", ok = 41, refused = 4, late = 3)
         t.gift(41, Resource.limestone, 10, tag = 41, delay = 1, city = "Itjtawy")
         t.request(42, Resource.troops, 80, tag = 42, year = 22, month = Month.february, months = 6,
             subtype = EventSubtype.city_asks_for_troops, city = "Byblos", ok = 43, refused = 44, late = 44,
             defeat = 44)
         t.gift(43, Resource.granite, 7, tag = 43, delay = 1, city = "Byblos")
-        t.event(44, EventType.sea_trade_problem, tag = 44, delay = 2, ok = 45)
-        t.request(45, Resource.troops, 57, tag = 45, delay = 3, months = 6,
-            subtype = EventSubtype.city_asks_for_troops, city = "Byblos", ok = 43, refused = 46, late = 46,
-            defeat = 46)
+        t.event(44, EventType.sea_trade_problem, tag = 44, delay_range = int2(2, 4), ok = 45)
+        t.request(45, Resource.troops, 57, tag = 45, delay_range = int2(3, 6), months = 6,
+            subtype = EventSubtype.city_asks_for_troops, city = "Byblos", ok = 43, refused = 46, late = 46, defeat = 46)
         t.city_status(46, EventSubtype.lost_trade_route, tag = 46, delay = 2, city = "Byblos", ok = 47)
         t.request(47, Resource.troops, 42, tag = 47, delay = 1, months = 3,
             subtype = EventSubtype.city_asks_for_troops, city = "Byblos", ok = 48, refused = 49, late = 49,
             defeat = 49)
-        t.city_status(48, EventSubtype.new_trade_route, tag = 48, delay = 4, city = "Byblos", ok = 45)
+        t.city_status(48, EventSubtype.new_trade_route, tag = 48, delay_range = int2(2, 5), city = "Byblos", ok = 45)
         t.city_status(49, EventSubtype.city_fell_to_enemy, tag = 49, delay = 1, city = "Byblos", ok = 50)
         t.reputation(50, -18, tag = 50, delay = 1, ok = 51)
-        t.request(51, Resource.troops, 51, tag = 51, delay = 33, months = 6, subtype = EventSubtype.distant_battle,
-            city = "Byblos", ok = 52, refused = 50, late = 50, defeat = 50)
+        t.request(51, Resource.troops, 51, tag = 51, delay_range = int2(24, 60), months = 6,
+            subtype = EventSubtype.distant_battle, city = "Byblos", ok = 52, refused = 50, late = 50, defeat = 50)
         t.city_status(52, EventSubtype.foreign_city_conquered, tag = 52, delay = 1, city = "Byblos", ok = 53)
-        t.request(53, Resource.troops, 56, tag = 53, delay = 57, months = 6,
-            subtype = EventSubtype.city_asks_for_troops, city = "Byblos", ok = 48, refused = 49, late = 49,
-            defeat = 49)
-        t.request(54, Resource.troops, 70, tag = 54, year = 52, month = Month.may, recurring = true, months = 9,
-            subtype = EventSubtype.city_asks_for_troops, routes = int2(1, 8), ok = 55, refused = 56, late = 56,
-            defeat = 56)
-        t.reputation(55, 7, tag = 55, delay = 1, ok = 57)
+        t.request(53, Resource.troops, 56, tag = 53, delay_range = int2(36, 72), months = 6,
+            subtype = EventSubtype.city_asks_for_troops, city = "Byblos", ok = 48, refused = 49, late = 49, defeat = 49)
+        t.request(54, Resource.troops, 70, tag = 54, year_range = int2(32, 64), month = Month.may, recurring = true,
+            months = 9, subtype = EventSubtype.city_asks_for_troops, routes = int2(1, 8), ok = 55, refused = 56,
+            late = 56, defeat = 56)
+        t.reputation(55, 7, tag = 55, delay = 1, routes = int2(1, 8), ok = 57)
         t.invasion(56, EventInvader.enemy, 72, tag = 56, delay = 9, months = 6, point = 10,
             point_range = int2(9, 16), warships = 12)
         t.gift(57, Resource.deben, 8, tag = 57, delay = 1, city = "Kerma", routes = int2(1, 8))

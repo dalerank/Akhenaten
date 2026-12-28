@@ -177,6 +177,8 @@ void event_ph_t::archive_load(archive arch) {
     if (resource != RESOURCE_NONE) {
         item.value = resource;
     }
+    time.year_min = time.year;
+    time.year_max = time.year;
     if (type == EVENT_TYPE_EARTHQUAKE) {
         data.earthquake.delay = (int16_t)arch.r_int("delay", 0);
     }
@@ -198,8 +200,13 @@ void event_manager_t::load_mission_metadata(const mission_id_t& missionid) {
 
     sc_events.event_list = script->events;
     for (int i = 0; i < (int)sc_events.event_list.size(); ++i) {
-        sc_events.event_list[i].event_id = i;
-        sc_events.event_list[i].parent_id = -1;
+        event_ph_t& event = sc_events.event_list[i];
+        event.event_id = i;
+        event.parent_id = -1;
+        if (event.event_trigger_type == EVENT_TRIGGER_ONCE || event.event_trigger_type == EVENT_TRIGGER_RECURRING) {
+            update_randomized_values(event);
+            event.time.year = event.time.roll_year();
+        }
     }
 
     // first element should contain number of all elements
@@ -448,8 +455,7 @@ int event_manager_t::create_invasion(const invasion_event_desc &desc) {
     event.type = EVENT_TYPE_INVASION;
     event.tag_id = desc.tag;
     event.event_trigger_type = desc.trigger;
-    event.time.year = desc.year;
-    event.time.month = desc.month;
+    event.time = {(int16_t)desc.year, (int16_t)desc.month, (int16_t)desc.year, (int16_t)desc.year};
     event.item = {(int16_t)desc.invader, (int16_t)desc.invader, -1, -1};
     event.amount = {(int16_t)desc.amount, (int16_t)desc.amount, -1, -1};
     event.months_initial = desc.months_initial;
@@ -702,13 +708,61 @@ void event_manager_t::update_randomized_values(event_ph_t& event) {
     int seed = 1; // not sure what this is used for...
     randomize_event_fields((int16_t*)&event.item, &seed);
     randomize_event_fields((int16_t*)&event.amount, &seed);
-    randomize_event_fields((int16_t*)&event.time, &seed);
     randomize_event_fields(event.location_fields.data(), &seed);
     randomize_event_fields(event.route_fields.data(), &seed);
 
     // some other unknown stuff also happens here.........
     random_generate_next();
     random_generate_next();
+}
+
+int event_ph_date::roll_year() const {
+    if (year_max <= year_min) {
+        return year_min;
+    }
+    random_generate_next();
+    return year_min + random_short() % (year_max - year_min);
+}
+
+bool event_manager_t::uses_trade_city(e_event_type type) {
+    switch (type) {
+    case EVENT_TYPE_REQUEST:
+    case EVENT_TYPE_SEA_TRADE_PROBLEM:
+    case EVENT_TYPE_LAND_TRADE_PROBLEM:
+    case EVENT_TYPE_WAGE_INCREASE:
+    case EVENT_TYPE_WAGE_DECREASE:
+    case EVENT_TYPE_DEMAND_INCREASE:
+    case EVENT_TYPE_DEMAND_DECREASE:
+    case EVENT_TYPE_REPUTATION_INCREASE:
+    case EVENT_TYPE_REPUTATION_DECREASE:
+    case EVENT_TYPE_CITY_STATUS_CHANGE:
+    case EVENT_TYPE_MESSAGE:
+    case EVENT_TYPE_GIFT_FROM_PHARAOH:
+        return true;
+    default:
+        return false;
+    }
+}
+
+void event_manager_t::inherit_route(event_ph_t& child, const event_ph_t& parent) {
+    if (!uses_trade_city(child.type) || !uses_trade_city(parent.type)) {
+        return;
+    }
+    const auto& [route, fixed, min, max] = child.location_fields;
+    const int16_t parent_route = parent.location_fields[0];
+    if (fixed < 0 && parent_route >= min && parent_route <= max) {
+        child.location_fields[0] = parent_route;
+    }
+}
+
+void event_manager_t::rearm(event_ph_t& event) {
+    event.event_state = e_event_state_initial;
+    event.is_overdue = false;
+    event.can_comply_dialog_shown = false;
+    event.invasion_warnings_shown = 0;
+    event.parent_id = -1;
+    update_randomized_values(event);
+    event.time.year = event.time.roll_year() + simtime().years_since_start();
 }
 
 event_ph_t* event_manager_t::create(const event_ph_t* master, const event_ph_t* parent,
@@ -727,26 +781,14 @@ event_ph_t* event_manager_t::create(const event_ph_t* master, const event_ph_t* 
     update_randomized_values(*child);
     child->parent_id = parent->event_id;
     child->invasion_warnings_shown = 0;
+    inherit_route(*child, *parent);
 
-    if ((child->type == EVENT_TYPE_INVASION && invasion_runs_og(*child)) || child->type == EVENT_TYPE_EARTHQUAKE) {
-        // OG scenario_event_chain: a child's delay (months, in time.year) counts from the current month.
-        // Read from the template: update_randomized_values treats time as {year, month, ...} value/fixed/min/max.
-        const int delay = master->time.year;
-        const game_date_t now = simtime().date();
-        const int month_abs = now.year * 12 + now.month + delay;
-        child->time.year = month_abs / 12;
-        child->time.month = month_abs % 12;
-        child->quest_months_left = delay;
-        return child;
-    }
-
-    // calculate date of activation
-    int month_abs_parent = parent->time.year * 12 + parent->time.month; // field is YEARS in parent
-    int month_abs_child = month_abs_parent + child->time.year;     // field is MONTHS in child
-    child->time.year = month_abs_child / 12;            // relinquish previous field (the child needs this for storing the YEAR)
-    child->time.month = month_abs_child % 12; // update proper month value relative to the year
-    child->quest_months_left = month_abs_child - month_abs_parent;
-
+    const int delay = child->time.roll_year();
+    const game_date_t now = simtime().date();
+    const int month_abs = now.year * 12 + now.month + delay;
+    child->time.year = month_abs / 12;
+    child->time.month = month_abs % 12;
+    child->quest_months_left = delay;
     return child;
 }
 
@@ -1293,13 +1335,10 @@ void event_manager_t::process_event(int id, bool via_event_trigger, int chain_ac
         return; // scenario_earthquake_process() runs these every tick
     }
 
-    // check if the trigger time has come, if not return.
-    // for ACTIVE EVENTS (requests?): ignore specific time of the year IF quest is active.
-    // ACTIVATED_8/12 are children spawned by chain propagation — their date copies the master's
-    // creation date which is in the past, so fire immediately instead of waiting for date match.
+    const game_date_t now = simtime().date();
     const bool activated_child = event.event_trigger_type == EVENT_TRIGGER_ACTIVATED_8
                               || event.event_trigger_type == EVENT_TRIGGER_ACTIVATED_12;
-    const bool should_handle = !event.is_active && (activated_child || event.date() == simtime().date());
+    const bool should_handle = !event.is_active && (activated_child ? !(now < event.date()) : event.date() == now);
     if (!(should_handle)) {
         return;
     }
@@ -1385,18 +1424,27 @@ void event_manager_t::process_event(int id, bool via_event_trigger, int chain_ac
     case EVENT_TYPE_DEMAND_DECREASE: {
             const e_resource resource = (e_resource)event.item.value;
             const bool is_rise = (event.type == EVENT_TYPE_DEMAND_INCREASE);
-            int touched_city_id = 0;
-            for (auto& city : empire().get_cities()) {
-                if (!city.in_use || !city.is_open || city.route_id <= 0) {
-                    continue;
-                }
-                if (!city.buys_resource[resource] && !city.sells_resource[resource]) {
-                    continue;
-                }
+            const auto change_limit = [&](const empire_city& city) {
                 auto& route = empire().get_route(city.route_id);
-                const bool changed = is_rise ? route.increase_limit(resource) : route.decrease_limit(resource);
-                if (changed && !touched_city_id) {
-                    touched_city_id = city.name_id;
+                return is_rise ? route.increase_limit(resource) : route.decrease_limit(resource);
+            };
+            int touched_city_id = 0;
+            if (const empire_city* city = empire().city(event_city(event))) {
+                if (city->route_id <= 0 || !change_limit(*city) || !city->is_open) {
+                    break;
+                }
+                touched_city_id = city->name_id;
+            } else {
+                for (const empire_city& open_city : empire().get_cities()) {
+                    if (!open_city.in_use || !open_city.is_open || open_city.route_id <= 0) {
+                        continue;
+                    }
+                    if (!open_city.buys_resource[resource] && !open_city.sells_resource[resource]) {
+                        continue;
+                    }
+                    if (change_limit(open_city) && !touched_city_id) {
+                        touched_city_id = open_city.name_id;
+                    }
                 }
             }
             if (is_rise) {
@@ -1667,6 +1715,8 @@ void event_manager_t::process_event(int id, bool via_event_trigger, int chain_ac
      || event.event_trigger_type == EVENT_TRIGGER_ACTIVATED_8
      || event.event_trigger_type == EVENT_TRIGGER_ACTIVATED_12) {
         event.event_trigger_type = EVENT_TRIGGER_ALREADY_FIRED;
+    } else if (event.event_trigger_type == EVENT_TRIGGER_RECURRING && !event.is_active) {
+        event.event_state = e_event_state_already_fired;
     }
 }
 
@@ -1950,9 +2000,7 @@ void event_manager_t::update_kingdom_favour() {
     }
 
     const int master_id = master->event_id;
-    master->time.year = 0;
-    master->time.unk02 = -1;
-    master->time.unk03 = -1;
+    master->time = {0, master->time.month, 0, 0};
     if (event_ph_t* child = create(&*master, &*master, EVENT_TRIGGER_ACTIVATED_12)) {
         logs::info("[invasion-event] favour army event=%d from=%d amount=%d", child->event_id, master_id,
           child->amount.value);
@@ -1978,12 +2026,8 @@ void event_manager_t::process_invasions() {
             e.is_active = false;
         }
         process_invasion(e);
-        // OG event_manager.c scenario_events_rearm: a recurring invasion comes back the same years later.
         if (e.event_trigger_type == EVENT_TRIGGER_RECURRING && invasion_fired(e) && !e.is_active) {
-            e.event_state = e_event_state_initial;
-            e.invasion_warnings_shown = 0;
-            e.parent_id = -1;
-            e.time.year += simtime().years_since_start();
+            rearm(e);
         }
     }
 }
@@ -2018,11 +2062,10 @@ void event_manager_t::process_events() {
         process_event(i, false, -1);
     }
 
-    // secondly, update random value fields for recurring events
-    for (int i = 0; i < events_count(); i++) {
-        event_ph_t &event = data.event_list[i];
-        if (event.event_trigger_type == EVENT_TRIGGER_RECURRING) {
-            update_randomized_values(event);
+    for (event_ph_t& event : data.event_list) {
+        if (event.event_trigger_type == EVENT_TRIGGER_RECURRING && !event.is_active
+            && event.event_state != e_event_state_initial) {
+            rearm(event);
         }
     }
 

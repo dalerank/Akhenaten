@@ -27,6 +27,14 @@ e_event_trigger_type mission_scenario_event_t::trigger() const {
     return year == not_set ? EVENT_TRIGGER_ONLY_VIA_EVENT : EVENT_TRIGGER_ONCE;
 }
 
+event_ph_date mission_scenario_event_t::date() const {
+    const bool chained = year == not_set && !recurring;
+    const int fixed = chained ? delay : year;
+    const vec2i range = chained ? delay_range : year_range;
+    const vec2i years = range.x >= 0 ? range : vec2i{fixed, fixed};
+    return {(int16_t)years.x, (int16_t)month, (int16_t)years.x, (int16_t)years.y};
+}
+
 event_ph_t mission_scenario_event_t::build(int trade_route) const {
     event_ph_t e = {};
     e.type = event;
@@ -42,8 +50,7 @@ event_ph_t mission_scenario_event_t::build(int trade_route) const {
     const event_ph_value from = invasion ? value(point, point_range) : value(trade_route, routes);
     e.tag_id = tag;
     e.event_trigger_type = trigger();
-    e.time.year = year == not_set ? delay : year;
-    e.time.month = month;
+    e.time = date();
     e.item = value(invasion ? (int)invader : (int)resource, no_range);
     e.amount = value(amount, amount_range);
     e.months_initial = months;

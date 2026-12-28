@@ -72,9 +72,11 @@ struct mission_scenario_event_t {
     int tag = 0;
     e_event_type event = EVENT_TYPE_NONE;
     int year = not_set;
+    vec2i year_range = {-1, -1};
     e_month month = MONTH_JANUARY;
     bool recurring = false;
     int delay = 0;
+    vec2i delay_range = {-1, -1};
     bool by_favour = false;
     bool spent = false;
     e_resource resource = RESOURCE_NONE;
@@ -100,11 +102,12 @@ struct mission_scenario_event_t {
     e_event_reason defeat_reason = EVENT_REASON_AUTOMATIC;
 
     e_event_trigger_type trigger() const;
+    event_ph_date date() const;
     event_ph_t build(int trade_route) const;
 };
-ANK_CONFIG_REFLECT(mission_scenario_event_t, tag, event, year, month, recurring, delay, by_favour, spent, resource,
-  invader, amount, amount_range, months, point, point_range, target, warships, subtype, city, routes, sender, ok,
-  ok_reason, refused, refused_reason, late, late_reason, defeat, defeat_reason)
+ANK_CONFIG_REFLECT(mission_scenario_event_t, tag, event, year, year_range, month, recurring, delay, delay_range,
+  by_favour, spent, resource, invader, amount, amount_range, months, point, point_range, target, warships, subtype,
+  city, routes, sender, ok, ok_reason, refused, refused_reason, late, late_reason, defeat, defeat_reason)
 
 struct mission_event_t {
     static constexpr int not_set = -1;

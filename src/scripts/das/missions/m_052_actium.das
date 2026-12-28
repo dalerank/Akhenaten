@@ -133,20 +133,20 @@ struct Actium : MissionBase {
         t.request(4, Resource.copper, 6, year = 2, month = Month.may, months = 12, city = "Kyrene", ok = 5,
             refused = 6, late = 7, late_reason = EventReason.in_spite_of)
         t.city_status(5, EventSubtype.new_trade_route, delay = 2, city = "Kyrene")
-        t.demand_falls(6, Resource.timber, delay = 2, city = "Alexandria", ok = 0)
-        t.city_status(7, EventSubtype.new_trade_route, delay = 4, city = "Kyrene")
+        t.demand_falls(6, Resource.timber, delay_range = int2(2, 4), city = "Alexandria", ok = 0)
+        t.city_status(7, EventSubtype.new_trade_route, delay_range = int2(3, 5), city = "Kyrene")
         t.request(8, Resource.fish, 5, year = 3, month = Month.march, months = 6, subtype = EventSubtype.famine,
             city = "Kyrene", ok = 9, refused = 10, late = 11)
-        t.gift(9, Resource.weapons, 5, delay = 3, city = "Kyrene", ok = 11)
+        t.gift(9, Resource.weapons, 5, delay_range = int2(2, 4), city = "Kyrene", ok = 11)
         t.city_status(10, EventSubtype.lost_trade_route, delay = 2, city = "Alexandria")
-        t.reputation(11, 6, delay = 4)
+        t.reputation(11, 6, delay_range = int2(3, 5))
         t.invasion(12, EventInvader.enemy, 19, year = 4, month = Month.may, months = 4, point = 9,
             point_range = int2(9, 11), target = EventAttack.troops, warships = 5, ok = 17)
         t.request(13, Resource.timber, 16, year = 3, month = Month.august, recurring = true, months = 10,
             city = "Alexandria", ok = 14, refused = 19, late = 16)
         t.gift(14, Resource.weapons, 7, delay = 2, city = "Alexandria")
         t.event(15, EventType.sea_trade_problem, year = 3, month = Month.september)
-        t.gift(16, Resource.weapons, 5, delay = 3, city = "Alexandria")
+        t.gift(16, Resource.weapons, 5, delay_range = int2(3, 5), city = "Alexandria")
         t.invasion(17, EventInvader.enemy, 40, delay = 2, months = 1, point = 9, point_range = int2(9, 11),
             target = EventAttack.troops, warships = 4, ok = 18)
         t.city_status(18, EventSubtype.lost_trade_route, tag = 18, delay = 1, city = "Athens")
