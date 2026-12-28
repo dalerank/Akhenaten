@@ -59,11 +59,11 @@ function run_test() {
         finish()
         return
     }
-    var grain_before = __granary_get_amount(granary, RESOURCE_GRAIN)
+    var grain_before = __test_granary_amount(granary, RESOURCE_GRAIN)
     var treas_before = city.finance.treasury | 0
     __city_finance_pay_monthly_wages()
     var drain_off = treas_before - (city.finance.treasury | 0)
-    var grain_off = __granary_get_amount(granary, RESOURCE_GRAIN)
+    var grain_off = __test_granary_amount(granary, RESOURCE_GRAIN)
     var grain_deben_off = city.finance.wages_grain_deben_so_far | 0
     if (drain_off != monthly || grain_off != grain_before || grain_deben_off != 0) {
         __log_info_native('[test:075] OFF path mismatch monthly=' + monthly
@@ -82,11 +82,11 @@ function run_test() {
         finish()
         return
     }
-    grain_before = __granary_get_amount(granary, RESOURCE_GRAIN)
+    grain_before = __test_granary_amount(granary, RESOURCE_GRAIN)
     treas_before = city.finance.treasury | 0
     __city_finance_pay_monthly_wages()
     var drain_on = treas_before - (city.finance.treasury | 0)
-    var grain_on = __granary_get_amount(granary, RESOURCE_GRAIN)
+    var grain_on = __test_granary_amount(granary, RESOURCE_GRAIN)
     var grain_deben = city.finance.wages_grain_deben_so_far | 0
     var wages_so_far = city.finance.wages_so_far | 0
 

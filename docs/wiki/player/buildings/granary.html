@@ -392,9 +392,10 @@
               <li><code>granary_task()</code> in <code>granary.das</code> — what the granary's carts do next: empty a food, fetch one, or nothing; staff limits are in <code>Config</code> there</li>
               <li><code>building_granary_for_storing()</code> — free function; 2-pass search: Accept-mode granaries first, then Get-mode</li>
             </ul>
-            <p>JavaScript bindings (<span class="file-ref">src/building/building_granary_js.cpp</span>) expose:</p>
-            <pre><code><span class="fn">__granary_get_amount</span>(bid, resource)   <span class="cmt">// units of a specific food</span>
-<span class="fn">__granary_get_total_stored</span>(bid)        <span class="cmt">// total units across all foods</span></code></pre>
+            <p>The scripts read a granary, a food mill or a storage yard through properties of the building (<span class="file-ref">src/das/das_module_stores.cpp</span>):</p>
+            <pre><code>b.<span class="fn">stock</span>(resource)   <span class="cmt">// units of a specific food</span>
+b.store_total       <span class="cmt">// total units across all foods</span>
+b.store_room        <span class="cmt">// free space in units</span></code></pre>
           </div>
         </details>
 

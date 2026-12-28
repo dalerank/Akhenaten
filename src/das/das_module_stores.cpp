@@ -82,6 +82,16 @@ namespace {
             return store ? store->freespace() : 0;
         }
 
+        static int32_t store_total(building& b) {
+            const building_storage* store = b.dcast_storage();
+            return store ? store->total_stored() : 0;
+        }
+
+        static int32_t food_variety(building& b) {
+            const building_food_mill* mill = b.dcast_food_mill();
+            return mill ? mill->food_variety() : 0;
+        }
+
         static int32_t accepting_amount(building& b, e_resource resource) {
             building_storage* store = b.dcast_storage();
             return store ? store->accepting_amount(resource) : 0;
@@ -272,6 +282,8 @@ void das_bind_stores(das::Module& module, das::ModuleLibrary& lib) {
     addExtern<DAS_BIND_FUN(B::is_store)>(module, lib, ".`is_store", read, "B::is_store")->args({"b"});
     addExtern<DAS_BIND_FUN(B::stock)>(module, lib, "stock", read, "B::stock")->args({"b", "resource"});
     addExtern<DAS_BIND_FUN(B::store_room)>(module, lib, ".`store_room", read, "B::store_room")->args({"b"});
+    addExtern<DAS_BIND_FUN(B::store_total)>(module, lib, ".`store_total", read, "B::store_total")->args({"b"});
+    addExtern<DAS_BIND_FUN(B::food_variety)>(module, lib, ".`food_variety", read, "B::food_variety")->args({"b"});
     addExtern<DAS_BIND_FUN(B::accepting_amount)>(module, lib, "accepting_amount", read, "B::accepting_amount")
       ->args({"b", "resource"});
     addExtern<DAS_BIND_FUN(B::is_getting)>(module, lib, "is_getting", read, "B::is_getting")->args({"b", "resource"});

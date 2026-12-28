@@ -7,7 +7,6 @@
 #include "building/building_dock.h"
 #include "building/building_entertainment.h"
 #include "building/building_farm.h"
-#include "building/building_granary.h"
 #include "building/building_roadblock.h"
 #include "building/building_industry.h"
 #include "building/building_storage_yard.h"
@@ -58,12 +57,6 @@ void __building_create_roaming_figure(int bid, int type, int action, int slot) {
     b->dcast()->create_roaming_figure((e_figure_type)type, (e_figure_action)action, (e_building_slot)slot);
 }
 ANK_FUNCTION_4(__building_create_roaming_figure)
-
-bool __building_is_granary(int bid) {
-    building *b = building_get(bid);
-    return b && b->is_placed() && b->dcast_granary();
-}
-ANK_FUNCTION_1(__building_is_granary)
 
 bool __building_is_dock(int bid) {
     building *b = building_get(bid);

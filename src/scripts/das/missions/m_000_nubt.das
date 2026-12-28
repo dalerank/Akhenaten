@@ -97,7 +97,7 @@ struct Nubt : MissionBase {
     }
 
     function on_event_granary_resource_added(bid : int) {
-        if (tutorial_gamemeat_stored || granary_get_amount(bid, int(Resource.gamemeat)) < granary_meat_stored) {
+        if (tutorial_gamemeat_stored || get_building(bid).stock(Resource.gamemeat) < granary_meat_stored) {
             return
         }
         tutorial_gamemeat_stored = true

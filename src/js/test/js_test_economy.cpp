@@ -948,6 +948,16 @@ static int __test_granary_set_resource(int bid, int resource, int amount) {
 }
 ANK_FUNCTION_3(__test_granary_set_resource);
 
+static int __test_granary_amount(int bid, int resource) {
+    building* b = building_get(bid);
+    auto* granary = b ? b->dcast_granary() : nullptr;
+    if (!granary || !b->is_valid()) {
+        return -1;
+    }
+    return granary->amount((e_resource)resource);
+}
+ANK_FUNCTION_2(__test_granary_amount);
+
 static int __test_granary_clear_allowed_food(int bid, int food_index) {
     building* b = building_get(bid);
     auto* granary = b ? b->dcast_granary() : nullptr;

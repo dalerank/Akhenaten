@@ -44,15 +44,11 @@ struct FoodStoreWindow : BuildingInfoWindow {
         }
     }
 
-    function amount(bid : int; food : Resource) : int {
-        return 0
-    }
-
-    function show_foods(bid, slots : int) {
+    function show_foods(var store : Building; slots : int) {
         var slot = 0
         for (food in fixed_array(Resource.grain, Resource.meat, Resource.lettuce, Resource.chickpeas,
             Resource.pomegranates, Resource.figs, Resource.fish, Resource.gamemeat)) {
-            let stored = self.amount(bid, food)
+            let stored = store.stock(food)
             if (stored == 0 || slot >= slots) {
                 continue
             }
@@ -64,8 +60,7 @@ struct FoodStoreWindow : BuildingInfoWindow {
             w.element("food{empty_slot}_icon").resource = Resource.none
             w.element("food{empty_slot}_text").text = ""
         }
-        let b & = get_building(bid)
-        w.workers_text.text = "{b.num_workers} {loc(8, 12)} ({int(b.max_workers)} {loc(69, 0)}"
+        w.workers_text.text = "{store.num_workers} {loc(8, 12)} ({int(store.max_workers)} {loc(69, 0)}"
     }
 
     function on_open_orders_window() {
@@ -135,21 +130,18 @@ struct InfoWindowGranary : FoodStoreWindow {
         }
     }
 
-    function amount(bid : int; food : Resource) : int {
-        return granary_get_amount(bid, int(food))
-    }
-
     function init(bid : int) {
         log_marker("window_show:info_window_granary")
+        var granary & = get_building(bid)
         w.warning_text.text = (
-            !get_building(bid).has_road_access ? loc("#granary_no_road_access")
+            !granary.has_road_access ? loc("#granary_no_road_access")
             : kingdom_supplies_grain() ? loc("#granary_kingdom_supplies_grain")
             : ""
         )
         let units = loc("#granary_units")
-        w.storing.text = "{loc("#granary_storing")} {granary_get_total_stored(bid)} {units}"
-        w.free_space.text = "{loc("#granary_space_for")} {granary_get_freespace(bid)} {units}"
-        self.show_foods(bid, 6)
+        w.storing.text = "{loc("#granary_storing")} {granary.store_total} {units}"
+        w.free_space.text = "{loc("#granary_space_for")} {granary.store_room} {units}"
+        self.show_foods(granary, 6)
     }
 }
 
@@ -214,21 +206,18 @@ struct InfoWindowFoodMill : FoodStoreWindow {
         }
     }
 
-    function amount(bid : int; food : Resource) : int {
-        return food_mill_get_amount(bid, int(food))
-    }
-
     function init(bid : int) {
         log_marker("window_show:info_window_food_mill")
-        w.warning_text.text = loc(get_building(bid).has_road_access
+        var mill & = get_building(bid)
+        w.warning_text.text = loc(mill.has_road_access
             ? "#building_food_mill_info" : "#food_mill_no_road_access")
-        let variety = clamp(food_mill_food_variety(bid), 0, 4)
+        let variety = mill.food_variety
         let quality = fixed_array("none", "bland", "plain", "appetizing", "tasty")[variety]
         let quality_name = "#food_mill_variety_{quality}"
         w.variety.text = "{loc("#food_mill_quality_now")} {loc(quality_name)} ({variety})"
         let units = loc("#food_mill_units")
-        w.storing.text = "{loc("#food_mill_storing")} {food_mill_get_total_stored(bid)} {units}"
-        w.free_space.text = "{loc("#food_mill_space_for")} {food_mill_get_freespace(bid)} {units}"
-        self.show_foods(bid, 4)
+        w.storing.text = "{loc("#food_mill_storing")} {mill.store_total} {units}"
+        w.free_space.text = "{loc("#food_mill_space_for")} {mill.store_room} {units}"
+        self.show_foods(mill, 4)
     }
 }
