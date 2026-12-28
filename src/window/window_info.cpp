@@ -164,7 +164,6 @@ void object_info::reset(tile2i tile) {
     go_to_advisor_left_b = ADVISOR_NONE;
     bid = pyramid_entry_tiles().monument_at(map_building_at(tile));
     terrain_type = terrain_info_none;
-    figure_drawn = 0;
     help_id = 0;
     help_link = {};
 }

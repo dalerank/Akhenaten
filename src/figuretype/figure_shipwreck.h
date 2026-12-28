@@ -7,7 +7,5 @@ public:
     FIGURE_METAINFO(FIGURE_SHIPWRECK, figure_shipwreck)
     figure_shipwreck(figure* f) : figure_das_hooks(f) {}
 
-    virtual bool window_info_image(int& image_id) override;
-
     static void create(tile2i tile);
 };

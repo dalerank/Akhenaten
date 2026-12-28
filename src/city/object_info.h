@@ -67,7 +67,6 @@ struct object_info {
     e_advisor go_to_advisor_left_b = ADVISOR_NONE;
 
     uint8_t figure_selected_index = 0;
-    bool figure_drawn = false;
     svector<figure_id, 7> figure_ids;
 
     void reset(tile2i tile);

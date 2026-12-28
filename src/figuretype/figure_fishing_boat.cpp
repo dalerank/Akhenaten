@@ -104,11 +104,6 @@ void figure_fishing_boat::kill() {
     figure_impl::kill();
 }
 
-bool figure_fishing_boat::window_info_image(int &image_id) {
-    image_id = anim(animkeys().big_image).first_img();
-    return true;
-}
-
 void figure_fishing_boat::update_animation() {
     pcstr anim_key = "walk";
     switch (action_state()) {

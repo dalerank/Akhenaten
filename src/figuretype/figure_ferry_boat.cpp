@@ -396,11 +396,6 @@ void figure_ferry_boat::kill() {
     sink();
 }
 
-bool figure_ferry_boat::window_info_image(int &image_id) {
-    image_id = anim(animkeys().big_image).first_img();
-    return true;
-}
-
 void figure_ferry_boat::update_animation() {
     if (action_state() == FIGURE_ACTION_149_CORPSE) {
         // OG: sinking strip until sinking_ticks, then bubbles on the same figure.
