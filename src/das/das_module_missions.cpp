@@ -13,6 +13,7 @@
 #include "js/js_register.h"
 #include "scenario/mission_script.h"
 #include "scenario/scenario.h"
+#include "scenario/scenario_event_manager.h"
 #include "window/victory_video.h"
 
 #include <vector>
@@ -99,6 +100,9 @@ namespace {
         }
         static void add_custom_map(int32_t scenario_id, const char* filename) {
             missions().add_custom_map(scenario_id, filename ? filename : "");
+        }
+        static void add_event_auto_phrases(int32_t id, const char* hint, const das::TArray<int32_t>& phrases) {
+            event_manager_t::add_auto_phrases(id, hint ? hint : "", numbers(phrases));
         }
 
         static void keep_savings(int32_t amount) { city_kingdome().campaign_carry_personal_savings = amount; }
@@ -220,6 +224,8 @@ void das_bind_missions(das::Module& module, das::ModuleLibrary& lib) {
     add_mission_call<DAS_BIND_FUN(B::add_campaign)>(module, lib, "add_campaign", {"id", "scenarios", "hint"}, action);
     add_mission_call<DAS_BIND_FUN(B::add_custom_map)>(module, lib, "add_custom_map", {"scenario_id", "filename"},
       action);
+    add_mission_call<DAS_BIND_FUN(B::add_event_auto_phrases)>(module, lib, "add_event_auto_phrases",
+      {"id", "hint", "phrases"}, action);
     add_mission_call<DAS_BIND_FUN(B::keep_savings)>(module, lib, "keep_savings_for_campaign", {"amount"}, action);
     add_mission_call<DAS_BIND_FUN(city_restore_campaign_player_name)>(module, lib, "restore_campaign_player_name", {},
       action);

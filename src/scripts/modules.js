@@ -16,7 +16,6 @@ import missions
 import figures
 import ui
 import migration
-import eventmsg_phrase_auto
 import figure_names_en
 import empire
 import mods

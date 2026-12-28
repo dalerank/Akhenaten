@@ -326,6 +326,7 @@ struct event_manager_t {
     event_ph_t* create(const event_ph_t* master, const event_ph_t* parent, e_event_trigger_type trigger_type);
     bool is_valid_event_index(int id);
     int get_auto_reason_phrase_id(int param_1, int param_2);
+    static void add_auto_phrases(int id, const xstring& hint, const std::vector<int>& phrases);
 
     xstring msg_text(int group_id, int index);
     void load_mission_metadata(const mission_id_t &missionid);

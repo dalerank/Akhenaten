@@ -87,8 +87,7 @@ bool localization_t::is_text_file(pcstr path) {
     }
     const std::string_view name(*path == ':' ? path + 1 : path);
     const auto starts_with = [name](std::string_view prefix) { return name.substr(0, prefix.size()) == prefix; };
-    return starts_with("localization_") || starts_with("game_messages_")
-           || (starts_with("eventmsg_") && !starts_with("eventmsg_phrase_"));
+    return starts_with("localization_") || starts_with("game_messages_") || starts_with("eventmsg_");
 }
 
 bool localization_t::read_table(const xstring& table, const text_file_t::row_callback& on_row, int* errors) const {

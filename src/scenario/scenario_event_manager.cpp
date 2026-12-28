@@ -54,6 +54,7 @@
 #include "core/svector.h"
 
 #include <algorithm>
+#include <array>
 #include <climits>
 #include <cmath>
 #include <cstdlib>
@@ -63,6 +64,7 @@ static bool is_favour_trigger(e_event_trigger_type t) {
     return t == EVENT_TRIGGER_BY_FAVOUR || t == EVENT_TRIGGER_BY_FAVOUR_IN_USE;
 }
 constexpr int NUM_AUTO_PHRASE_VARIANTS = 54;
+constexpr int NUM_AUTO_PHRASES = 36;
 
 const e_event_type_tokens_t ANK_CONFIG_ENUM(e_event_type_tokens);
 const e_event_state_tokens_t e_event_state_tokens;
@@ -91,27 +93,12 @@ void register_event_subtype_aliases(config::type_enum e) {
     js_register_token(EVENT_SUBTYPE_CONSTRUCTION_PROJECT, "EVENT_SUBTYPE_CONSTRUCTION_PROJECT");
 }
 
-struct auto_phrase {
-    uint8_t id;
-    xstring text;
-    svector<uint8_t, 36> phrase_ids;
-};
-ANK_CONFIG_STRUCT(auto_phrase, id, text, phrase_ids)
+static std::array<std::array<uint8_t, NUM_AUTO_PHRASES>, NUM_AUTO_PHRASE_VARIANTS> auto_phrases;
 
-template <>
-struct stable_array_max_elements<auto_phrase>{
-    enum { max_elements = NUM_AUTO_PHRASE_VARIANTS };
-};
-
-template<>
-struct std::hash<auto_phrase> {
-    [[nodiscard]] size_t operator()(const auto_phrase &p) const noexcept {
-        return p.id;
-    }
-};
-
-using auto_phrases_t = stable_array<auto_phrase>;
-auto_phrases_t ANK_VARIABLE(eventmsg_auto_phrases);
+void ANK_REGISTER_CONFIG_ITERATOR(config_load_event_auto_phrases) {
+    auto_phrases = {};
+    das_vm().script_call("load_event_auto_phrases");
+}
 
 struct invader_phrases_t {
     e_phrase_message title;
@@ -793,7 +780,16 @@ bool event_manager_t::is_valid_event_index(int id) {
 }
 
 int event_manager_t::get_auto_reason_phrase_id(int param_1, int param_2) {
-    return eventmsg_auto_phrases[param_1].phrase_ids[param_2];
+    return auto_phrases[param_1][param_2];
+}
+
+void event_manager_t::add_auto_phrases(int id, const xstring& hint, const std::vector<int>& phrases) {
+    if (id < 0 || id >= NUM_AUTO_PHRASE_VARIANTS || phrases.size() != NUM_AUTO_PHRASES) {
+        logs::warn("[events] auto phrases %d \"%s\" ignored: ids are 0..%d, %d phrases each", id, hint.c_str(),
+          NUM_AUTO_PHRASE_VARIANTS - 1, NUM_AUTO_PHRASES);
+        return;
+    }
+    std::copy(phrases.begin(), phrases.end(), auto_phrases[id].begin());
 }
 
 xstring event_manager_t::msg_text(int group_id, int index) {

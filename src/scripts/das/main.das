@@ -109,6 +109,7 @@ require city/building_rotation
 require city/build_menu
 require city/campaigns
 require city/request_rules
+require city/event_auto_phrases
 require city/mission_flow
 require city/mission_info
 require city/industry_management
