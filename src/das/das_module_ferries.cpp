@@ -6,6 +6,8 @@
 #include "city/city_figures.h"
 #include "das/das_types.h"
 #include "figure/figure.h"
+#include "grid/grid.h"
+#include "grid/terrain.h"
 
 #include <algorithm>
 
@@ -32,6 +34,28 @@ namespace {
         static int32_t queue_pop(building& b) {
             building_ferry* ferry = ferry_of(b);
             return ferry ? ferry->queue_pop() : 0;
+        }
+
+        static void queue_reset(building& b) {
+            if (building_ferry* ferry = ferry_of(b)) {
+                ferry->queue_reset();
+            }
+        }
+
+        static int32_t linked_ferry(const building& b) {
+            const building_ferry* ferry = ferry_of(b);
+            return ferry ? ferry->linked_building_id() : building_ferry::FERRY_LINK_NONE;
+        }
+
+        static void set_linked_ferry(building& b, int32_t id) {
+            if (building_ferry* ferry = ferry_of(b)) {
+                ferry->set_linked_building_id(id);
+            }
+        }
+
+        static int32_t raw_terrain(const tile2i& tile) {
+            const int offset = tile.grid_offset();
+            return map_grid_is_valid_offset(offset) ? map_terrain_get(offset) : 0;
         }
 
         static bool dying(const figure& f) { return f.state == FIGURE_STATE_DYING; }
@@ -92,6 +116,11 @@ void das_bind_ferries(das::Module& module, das::ModuleLibrary& lib) {
       ->args({"b"});
     addExtern<DAS_BIND_FUN(B::queue_size)>(module, lib, ".`queue_size", read, "B::queue_size")->args({"b"});
     addExtern<DAS_BIND_FUN(B::queue_pop)>(module, lib, "queue_pop", change, "B::queue_pop")->args({"b"});
+    addExtern<DAS_BIND_FUN(B::queue_reset)>(module, lib, "queue_reset", change, "B::queue_reset")->args({"b"});
+    addExtern<DAS_BIND_FUN(B::linked_ferry)>(module, lib, ".`linked_ferry", read, "B::linked_ferry")->args({"b"});
+    addExtern<DAS_BIND_FUN(B::set_linked_ferry)>(module, lib, ".`linked_ferry`clone", change, "B::set_linked_ferry")
+      ->args({"b", "id"});
+    addExtern<DAS_BIND_FUN(B::raw_terrain)>(module, lib, ".`raw_terrain", read, "B::raw_terrain")->args({"tile"});
     addExtern<DAS_BIND_FUN(B::dying)>(module, lib, ".`dying", read, "B::dying")->args({"f"});
     addExtern<DAS_BIND_FUN(B::leading_figure)>(module, lib, ".`leading_figure", read, "B::leading_figure")->args({"f"});
     addExtern<DAS_BIND_FUN(B::sled_train_leader)>(module, lib, "sled_train_leader", read, "B::sled_train_leader")
@@ -116,4 +145,6 @@ void das_bind_ferries(das::Module& module, das::ModuleLibrary& lib) {
     addExtern<DAS_BIND_FUN(B::set_directed_image)>(module, lib, "set_directed_image", modify, "B::set_directed_image")
       ->args({"f", "direction"});
     addConstant(module, "MOVE_WATER", (int32_t)EMOVE_WATER);
+    addConstant(module, "FERRY_LINK_UNKNOWN", (int32_t)building_ferry::FERRY_LINK_UNKNOWN);
+    addConstant(module, "FERRY_LINK_NONE", (int32_t)building_ferry::FERRY_LINK_NONE);
 }

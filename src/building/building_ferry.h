@@ -40,18 +40,11 @@ public:
     virtual building_ferry *dcast_ferry() override { return this; }
     virtual building_routeblock *dcast_routeblock() override { return this; }
 
-    virtual void on_create(int orientation) override;
-    virtual void update_month() override;
-    virtual void on_place_update_tiles(int orientation, int variant) override;
-    virtual void update_map_orientation(int orientation) override;
     virtual void bind_dynamic(io_buffer* iob) override;
     virtual bool draw_ornaments_and_animations_height(painter &ctx, vec2i point, tile2i tile, color color_mask) override;
     virtual bool target_route_tile_blocked(int grid_offset) const override;
-    virtual void on_destroy() override;
 
     virtual bool get_permission(e_permission p) override { return false; }
-
-    virtual void spawn_figure() override;
 
     tile2i dock_tile() const;
     building* partner();
@@ -66,7 +59,7 @@ public:
     bool queue_contains(figure_id fid) const;
     bool queue_push(figure_id fid);
     figure_id queue_pop();
-    void queue_release_waiting();
+    void queue_reset();
 
     // OG figure_route_find_ferry_on_path: 1 = partner ahead + staffed, 0 = partner ahead unstaffed, 2 = not on path.
     static int route_find_partner_on_path(const figure &f, building *ferry);

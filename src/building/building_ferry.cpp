@@ -339,45 +339,8 @@ static int __ferry_partner_id(int bid) {
 }
 ANK_FUNCTION_1(__ferry_partner_id);
 
-void building_ferry::on_create(int orientation) {
-    base.orientation = orientation;
-    auto& d = runtime_data();
-    d.queue_head = 0;
-    d.queue_count = 0;
-    d.linked_building_id = FERRY_LINK_UNKNOWN;
-    memset(d.queue, 0, sizeof(d.queue));
-}
-
-void building_ferry::update_month() {
-    building_impl::update_month();
-
-    map_water_update_docking_points(base, get_orientation(), 2);
-}
-
 bool building_ferry::target_route_tile_blocked(int grid_offset) const {
     return false;
-}
-
-void building_ferry::on_place_update_tiles(int orientation, int variant) {
-    int img_id = base_img() + orientation;
-    map_water_add_building(id(), tile(), size(), img_id);
-    map_building_tiles_add(id(), tile(), size(), img_id, TERRAIN_BUILDING | TERRAIN_ROAD | TERRAIN_FERRY_ROUTE);
-}
-
-void building_ferry::update_map_orientation(int orientation) {
-    int image_offset = map_view_relative_orientation(base.orientation);
-    int image_id = base_img() + image_offset;
-    map_water_add_building(id(), tile(), size(), image_id);
-}
-
-void building_ferry::on_destroy() {
-    queue_release_waiting();
-    if (linked_building_id() > 0) {
-        if (building_ferry* other = building_get(linked_building_id())->dcast_ferry()) {
-            other->set_linked_building_id(FERRY_LINK_NONE);
-        }
-    }
-    building_impl::on_destroy();
 }
 
 bool building_ferry::draw_ornaments_and_animations_height(painter& ctx, vec2i point, tile2i tile, color color_mask) {
@@ -588,23 +551,7 @@ figure_id building_ferry::queue_pop() {
     return fid;
 }
 
-void building_ferry::queue_release_waiting() {
-    // OG quirk: loop vs shrinking size releases about half — keep that behaviour.
-    while (queue_size() > 0) {
-        const int before = queue_size();
-        for (int i = 0; i < before; i++) {
-            figure_id fid = queue_pop();
-            figure *f = figure_get(fid);
-            if (!f || !f->is_alive()) {
-                continue;
-            }
-            if (f->action_state == f->dcast()->ferry_wait_action()) {
-                f->action_state = f->action_state_before_attack;
-                f->route_remove();
-            }
-        }
-        break;
-    }
+void building_ferry::queue_reset() {
     auto &d = runtime_data();
     d.queue_head = 0;
     d.queue_count = 0;
@@ -705,64 +652,4 @@ bool figure_is_queued_for_ferry(figure_id fid) {
         }
     });
     return found;
-}
-
-void building_ferry::spawn_figure() {
-    check_labor_problem();
-
-    if (!has_road_access()) {
-        return;
-    }
-
-    common_spawn_labor_seeker(current_params().min_houses_coverage);
-
-    if (num_workers() <= 0) {
-        queue_release_waiting();
-        return;
-    }
-
-    // OG spawn_ferry: need a partner route before the worker-% delay gate.
-    if (!partner()) {
-        return;
-    }
-
-    // OG delays: 100%→3, 75%→7, 50%→15, 25%→29, 1%→-1 (immediate).
-    const int pct = worker_percentage();
-    int delay;
-    if (pct >= 100) {
-        delay = 3;
-    } else if (pct >= 75) {
-        delay = 7;
-    } else if (pct >= 50) {
-        delay = 15;
-    } else if (pct >= 25) {
-        delay = 29;
-    } else if (pct >= 1) {
-        delay = -1;
-    } else {
-        return;
-    }
-
-    const int days = ++base.figure_spawn_delay;
-    if (days <= delay) {
-        return;
-    }
-    base.figure_spawn_delay = 0;
-
-    if (base.get_figure_id(BUILDING_SLOT_BOAT) > 0) {
-        return;
-    }
-
-    tile2i dock = dock_tile();
-    if (!dock.valid() || !map_terrain_is(dock, TERRAIN_WATER)) {
-        return;
-    }
-
-    figure *f = figure_create(FIGURE_FERRY_BOAT, dock, DIR_4_BOTTOM_LEFT);
-    if (!f) {
-        return;
-    }
-    f->action_state = ACTION_0_FERRY_BOAT_CREATED;
-    f->set_home(id());
-    base.set_figure(BUILDING_SLOT_BOAT, f);
 }
