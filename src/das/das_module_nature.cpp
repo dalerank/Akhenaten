@@ -141,6 +141,7 @@ void das_bind_nature(das::Module& module, das::ModuleLibrary& lib) {
     const auto change_external = SideEffects::modifyExternal;
 
     module.addAnnotation(new PlaguesAnnotation(lib));
+    addConstant(module, "MOVE_WATER", (int32_t)EMOVE_WATER);
     addConstant(module, "MOVE_DEEPWATER", (int32_t)EMOVE_DEEPWATER);
     addConstant(module, "DIR_BOTTOM_LEFT", (int32_t)DIR_4_BOTTOM_LEFT);
     addConstant(module, "FIGURE_FLAG_CRIMINAL", (int32_t)e_figure_flag_criminal);

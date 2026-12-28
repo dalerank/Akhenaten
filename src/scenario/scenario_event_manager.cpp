@@ -48,7 +48,6 @@
 #include "figure/enemy_army.h"
 #include "figure/formation.h"
 #include "figuretype/figure_enemy_transport.h"
-#include "figuretype/figure_fishing_boat.h"
 #include "grid/figure.h"
 #include "grid/terrain.h"
 #include "game/game_config.h"

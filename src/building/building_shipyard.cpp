@@ -5,7 +5,6 @@ BUILDING_RUNTIME_DATA_IMPL(building_shipyard)
 #include "building/building.h"
 #include "building/building_fishing_wharf.h"
 #include "building/building_wharf.h"
-#include "figuretype/figure_fishing_boat.h"
 #include "figuretype/figure_war_ship.h"
 #include "figuretype/figure_transport_ship.h"
 #include "city/object_info.h"

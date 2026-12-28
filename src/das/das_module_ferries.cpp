@@ -268,7 +268,6 @@ void das_bind_ferries(das::Module& module, das::ModuleLibrary& lib) {
       ->args({"f"});
     addExtern<DAS_BIND_FUN(B::set_directed_image)>(module, lib, "set_directed_image", modify, "B::set_directed_image")
       ->args({"f", "direction"});
-    addConstant(module, "MOVE_WATER", (int32_t)EMOVE_WATER);
     addConstant(module, "FERRY_LINK_UNKNOWN", (int32_t)building_ferry::FERRY_LINK_UNKNOWN);
     addConstant(module, "FERRY_LINK_NONE", (int32_t)building_ferry::FERRY_LINK_NONE);
     addConstant(module, "FERRY_LINK_PENDING", (int32_t)building_ferry::FERRY_LINK_PENDING);

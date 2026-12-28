@@ -186,12 +186,6 @@ struct FishingWharf : Wharf {
                 }
                 Anim minimap { pack = Pack.general; id = 149; offset = 160 }
             }
-
-            fishing_wharf {
-                max_storage = 400
-                wait_time_multiplier = 5
-                wait_time_base = 102
-            }
         }
     }
 

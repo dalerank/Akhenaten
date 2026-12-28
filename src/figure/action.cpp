@@ -23,6 +23,7 @@
 const e_common_action_tokens_t ANK_CONFIG_ENUM(e_common_action_tokens);
 const e_roamer_action_tokens_t ANK_CONFIG_ENUM(e_roamer_action_tokens);
 const e_lumberjack_action_tokens_t ANK_CONFIG_ENUM(e_lumberjack_action_tokens);
+const e_fishing_boat_action_tokens_t ANK_CONFIG_ENUM(e_fishing_boat_action_tokens);
 const e_ostrich_hunter_action_tokens_t ANK_CONFIG_ENUM(e_ostrich_hunter_action_tokens);
 const e_immigrant_action_tokens_t ANK_CONFIG_ENUM(e_immigrant_action_tokens);
 const e_ferry_boat_action_tokens_t ANK_CONFIG_ENUM(e_ferry_boat_action_tokens);

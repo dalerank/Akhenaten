@@ -1,11 +1,20 @@
 #include "daScript/daScript.h"
 #include "daScript/ast/ast_handle.h"
 
+#include "building/building_wharf.h"
 #include "city/buildings.h"
+#include "city/city_buildings.h"
+#include "city/city_fishing_points.h"
 #include "das/das_types.h"
 #include "figure/figure.h"
+#include "game/game_config.h"
 #include "grid/grid.h"
 #include "grid/terrain.h"
+#include "grid/water.h"
+#include "scenario/scenario.h"
+
+#include <algorithm>
+#include <iterator>
 
 namespace {
 
@@ -64,6 +73,49 @@ namespace {
         }
 
         static void request_fishing_boat() { city_building_stats().request_fishing_boat(); }
+
+        static building* first_wharf(const das::TBlock<bool, building&>& block, das::Context* context,
+          das::LineInfoArg* at) {
+            building_wharf* found = building_first_ex<building_wharf>([&](building_wharf* wharf) {
+                return das::das_invoke<bool>::invoke<building&>(context, at, block, wharf->base);
+            });
+            return found ? &found->base : nullptr;
+        }
+
+        static bool is_fishing_point(const tile2i& tile) {
+            const auto& points = scenario().fishing_points;
+            return std::any_of(std::begin(points), std::end(points),
+              [&](const tile2i& point) { return point.valid() && point == tile; });
+        }
+
+        static tile2i closest_fishing_point(const tile2i& from, const tile2i& exclude) {
+            return city_fishing_points().closest_fishing_point(from, false, exclude);
+        }
+
+        static tile2i random_fishing_point(const tile2i& from) {
+            return city_fishing_points().random_fishing_point(from, true);
+        }
+
+        static tile2i other_fishing_tile(figure& f) {
+            tile2i tile;
+            map_water_find_alternative_fishing_boat_tile(f, tile);
+            return tile;
+        }
+
+        static bool fishing_boat_remake() { return game_features::gameplay_change_fishing_boat_remake.to_bool(); }
+
+        static building* home_fishing_wharf(figure& f) {
+            building* home = f.home();
+            return home->type == BUILDING_FISHING_WHARF ? home : nullptr;
+        }
+
+        static bool is_worn_out(const figure& f) { return f.damage >= f.max_damage(); }
+        static void set_damage(figure& f, int32_t value) { f.damage = (uint16_t)value; }
+
+        static int32_t turned_image(figure& f, int32_t direction) {
+            return f.animctx.start_frame() + f.figure_image_normalize_direction(direction)
+                   + 8 * f.animctx.current_frame();
+        }
     };
 
 } // namespace
@@ -83,4 +135,25 @@ void das_bind_fishing(das::Module& module, das::ModuleLibrary& lib) {
       ->args({"f", "to", "terrain"});
     addExtern<DAS_BIND_FUN(B::request_fishing_boat)>(module, lib, "request_fishing_boat", SideEffects::modifyExternal,
       "B::request_fishing_boat");
+    addExtern<DAS_BIND_FUN(B::first_wharf)>(module, lib, "first_wharf", change, "B::first_wharf")
+      ->args({"block", "context", "at"});
+    addExtern<DAS_BIND_FUN(B::is_fishing_point)>(module, lib, "is_fishing_point", read, "B::is_fishing_point")
+      ->args({"tile"});
+    addExtern<DAS_BIND_FUN(B::closest_fishing_point), SimNode_ExtFuncCallAndCopyOrMove>(module, lib,
+      "closest_fishing_point", read, "B::closest_fishing_point")
+      ->args({"from", "exclude"});
+    addExtern<DAS_BIND_FUN(B::random_fishing_point), SimNode_ExtFuncCallAndCopyOrMove>(module, lib,
+      "random_fishing_point", read, "B::random_fishing_point")
+      ->args({"from"});
+    addExtern<DAS_BIND_FUN(B::other_fishing_tile), SimNode_ExtFuncCallAndCopyOrMove>(module, lib, "other_fishing_tile",
+      change, "B::other_fishing_tile")
+      ->args({"f"});
+    addExtern<DAS_BIND_FUN(B::fishing_boat_remake)>(module, lib, "fishing_boat_remake", read, "B::fishing_boat_remake");
+    addExtern<DAS_BIND_FUN(B::home_fishing_wharf)>(module, lib, ".`fishing_wharf", change, "B::home_fishing_wharf")
+      ->args({"f"});
+    addExtern<DAS_BIND_FUN(B::is_worn_out)>(module, lib, ".`worn_out", read, "B::is_worn_out")->args({"f"});
+    addExtern<DAS_BIND_FUN(B::set_damage)>(module, lib, "set_damage", SideEffects::modifyArgument, "B::set_damage")
+      ->args({"f", "value"});
+    addExtern<DAS_BIND_FUN(B::turned_image)>(module, lib, "turned_image", change, "B::turned_image")
+      ->args({"f", "direction"});
 }

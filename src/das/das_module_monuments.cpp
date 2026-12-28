@@ -45,6 +45,10 @@ namespace {
                 message.help_text_id = localization().message_uid(xstring(help_link));
             }
         }
+
+        static void post_delayed_message(e_mesage_category category, const char* text, int32_t delay) {
+            message_manager().post_with_message_delay(category, 1, xstring(text), delay);
+        }
     };
 
 } // namespace
@@ -66,4 +70,7 @@ void das_bind_monuments(das::Module& module, das::ModuleLibrary& lib) {
       ->args({"resource", "amount"});
     addExtern<DAS_BIND_FUN(B::post_city_message)>(module, lib, "post_city_message", write, "B::post_city_message")
       ->args({"category", "text", "param1", "tile", "hide_image", "help_link"});
+    addExtern<DAS_BIND_FUN(B::post_delayed_message)>(module, lib, "post_delayed_message", write,
+      "B::post_delayed_message")
+      ->args({"category", "text", "delay"});
 }

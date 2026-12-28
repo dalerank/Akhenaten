@@ -44,6 +44,23 @@ enum e_lumberjack_action : uint16_t {
 using e_lumberjack_action_tokens_t
   = token_holder<e_lumberjack_action, ACTION_0_LUMBERJACK_CREATED, ACTION_5_LUMBERJACK_MAX>;
 
+enum e_fishing_boat_action : uint16_t {
+    ACTION_0_FISHING_BOAT_CREATED = 0,
+    ACTION_1_FISHING_BOAT_GOING_TO_FISH = 1,
+    ACTION_2_FISHING_BOAT_FISHING = 2,
+    ACTION_3_FISHING_BOAT_GOING_TO_WHARF = 3,
+    ACTION_4_FISHING_BOAT_AT_WHARF = 4,
+    ACTION_5_FISHING_BOAT_RETURNING_WITH_FISH = 5,
+    // Remake-only (gameplay_change_fishing_boat_remake).
+    ACTION_6_FISHING_BOAT_RANDOM_FPOINT = 6,
+    ACTION_7_FISHING_BOAT_FIND_RANDOM_WHARF_FOR_RETURN = 7,
+    ACTION_8_FISHING_BOAT_RETURN_TO_RANDOM_WHARF = 8,
+
+    ACTION_9_FISHING_BOAT_MAX
+};
+using e_fishing_boat_action_tokens_t
+  = token_holder<e_fishing_boat_action, ACTION_0_FISHING_BOAT_CREATED, ACTION_9_FISHING_BOAT_MAX>;
+
 enum e_reed_gatherer_action {
     ACTION_8_REED_GATHERER_RECALCULATE = 8,
     ACTION_9_REED_GATHERER_GOTO_RESOURCE = 9,
