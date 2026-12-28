@@ -47,10 +47,6 @@ struct DanceSchool : Entertainment {
         }
     }
 
-    function conservatories_help() : bool {
-        return game_feature("gameplay_conservatory_helps_dance_school")
-    }
-
     function on_tick(refresh_only : int) {
         b.base_on_tick(refresh_only)
         var school = b.entertainment()

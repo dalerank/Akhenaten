@@ -32,6 +32,7 @@ public:
         uint32_t latched_venue_add_grid_offset;
         uint8_t conservatory_help;
         bool spawned_special_figure;
+        uint8_t months_until_square_send;
         e_resource consume_material_id;
         uint16_t visitors_today;
         uint16_t visitors_month;

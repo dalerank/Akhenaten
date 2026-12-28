@@ -240,6 +240,12 @@ namespace das {
             addField<DAS_BIND_MANAGED_FIELD(dancer_visited)>("dancer_visited", "dancer_visited");
             addField<DAS_BIND_MANAGED_FIELD(play_index)>("play_index", "play_index");
             addField<DAS_BIND_MANAGED_FIELD(conservatory_help)>("conservatory_help", "conservatory_help");
+            addField<DAS_BIND_MANAGED_FIELD(spawned_entertainer_days)>("spawned_entertainer_days",
+              "spawned_entertainer_days");
+            addField<DAS_BIND_MANAGED_FIELD(spawned_special_figure)>("spawned_special_figure",
+              "spawned_special_figure");
+            addField<DAS_BIND_MANAGED_FIELD(months_until_square_send)>("months_until_square_send",
+              "months_until_square_send");
         }
     };
 

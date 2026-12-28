@@ -302,7 +302,8 @@ void das_bind_enums(das::Module& module) {
         {"BUILDING_SLOT_JUGGLER", BUILDING_SLOT_JUGGLER}, {"BUILDING_SLOT_DRUNKARD", BUILDING_SLOT_DRUNKARD},
         {"BUILDING_SLOT_BOAT", BUILDING_SLOT_BOAT}, {"BUILDING_SLOT_IMMIGRANT", BUILDING_SLOT_IMMIGRANT},
         {"BUILDING_SLOT_CLAIM", BUILDING_SLOT_CLAIM}, {"BUILDING_SLOT_BALLISTA", BUILDING_SLOT_BALLISTA},
-        {"BUILDING_SLOT_GOVERNOR", BUILDING_SLOT_GOVERNOR}};
+        {"BUILDING_SLOT_GOVERNOR", BUILDING_SLOT_GOVERNOR}, {"BUILDING_SLOT_MUSICIAN", BUILDING_SLOT_MUSICIAN},
+        {"BUILDING_SLOT_DANCER", BUILDING_SLOT_DANCER}};
     enums.add(typeid(e_building_slot), "e_building_slot", (int)sizeof(e_building_slot),
       std::is_signed_v<std::underlying_type_t<e_building_slot>>, slots);
 

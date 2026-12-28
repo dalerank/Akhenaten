@@ -230,9 +230,9 @@
         </details>
 
         <details>
-          <summary>C++ implementation — <code>src/building/building_jugler_school.h / .cpp</code></summary>
+          <summary>Behaviour</summary>
           <div class="details-body">
-            <p><span class="file-ref">src/building/building_jugler_school.h</span> declares <code>building_juggler_school</code> (inherits <code>building_entertainment</code>), registered with <code>BUILDING_METAINFO(BUILDING_JUGGLER_SCHOOL, …)</code>. Its behaviour is in <span class="file-ref">juggler_school.das</span>:</p>
+            <p>The school has no C++ class of its own: <code>JugglerSchool</code> derives from <code>Entertainment</code>, so its record is the one of <span class="file-ref">src/building/building_entertainment.h</span>. The behaviour is in <span class="file-ref">juggler_school.das</span>:</p>
             <ul style="font-size:0.82rem;line-height:1.9;padding-left:1.2rem">
               <li><code>spawn_figure()</code> — counts the days by <code>worker_percentage</code>, then asks <code>b.venue_destination()</code> for a pavilion, bandstand or booth. With a venue it sends a juggler there (<code>ACTION_2_ENTERTAINER_GOING_TO_VENUE</code>), otherwise a roaming one (<code>ACTION_0_ENTERTAINER_AT_SCHOOL_CREATED</code>). With <code>gameplay_juggler_school_one_walker</code> on, the school keeps at most one living juggler.</li>
             </ul>

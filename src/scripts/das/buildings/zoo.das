@@ -1,6 +1,6 @@
 module zoo
 
-require service
+require entertainment
 require building_config
 require trade_hints
 
@@ -12,7 +12,7 @@ struct Config {
 let settings = Config()
 
 [building(type=zoo)]
-struct Zoo : ServiceBuilding {
+struct Zoo : Entertainment {
     function config(var p : building_static_params) {
         p {
             building_size = 6
@@ -100,6 +100,14 @@ struct Zoo : ServiceBuilding {
         }
         show_construction_warning("#building_needs_straw")
         self.hint_straw()
+    }
+
+    function add_resource(resource : int; amount : int) {
+        if (resource == int(Resource.straw)) {
+            b.store_resource(Resource.straw, amount)
+        } elif (resource == int(Resource.gamemeat)) {
+            b.store_resource(Resource.gamemeat, amount)
+        }
     }
 
     function has_feed(amount : int) : bool {

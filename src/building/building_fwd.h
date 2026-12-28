@@ -13,13 +13,11 @@ class building;
 // used to be written out by hand and had already drifted apart.
 #define BUILDING_CLASS_LIST(X) \
     X(farm)                    \
-    X(juggler_school)          \
     X(storage_yard)            \
     X(storage_room)            \
     X(bazaar)                  \
     X(booth)                   \
     X(granary)                 \
-    X(conservatory)            \
     X(dock)                    \
     X(mastaba)                 \
     X(small_mastaba)           \

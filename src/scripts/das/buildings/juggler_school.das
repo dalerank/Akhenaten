@@ -1,6 +1,6 @@
 module juggler_school
 
-require service
+require entertainment
 require building_config
 
 struct Config {
@@ -10,7 +10,7 @@ struct Config {
 let settings = Config()
 
 [building(type=juggler_school)]
-struct JugglerSchool : ServiceBuilding {
+struct JugglerSchool : Entertainment {
     function config(var p : building_static_params) {
         p {
             building_size = 2

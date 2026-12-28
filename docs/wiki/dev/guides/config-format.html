@@ -83,17 +83,17 @@
       <h2 id="loading">How C++ Reads a Config</h2>
       <p>Every building and figure class is registered with a metainfo macro. Its class name is also the name of the script object that configures it:</p>
       <pre class="wiki-code">
-// src/building/building_conservatory.h
-class building_conservatory : public building_entertainment {
+// src/building/building_granary.h
+class building_granary : public building_storage {
 public:
-    BUILDING_METAINFO(BUILDING_CONSERVATORY, building_conservatory, building_entertainment)
+    BUILDING_METAINFO(BUILDING_GRANARY, building_granary, building_storage)
     ...
 };
 
-// src/building/building_conservatory.cpp
-REPLICATE_STATIC_PARAMS_FROM_CONFIG(building_conservatory);
+// src/building/building_granary.cpp
+REPLICATE_STATIC_PARAMS_FROM_CONFIG(building_granary);
 </pre>
-      <p>At startup, <code>REPLICATE_STATIC_PARAMS_FROM_CONFIG</code> makes the model loader (<code>buildings::model_t::static_params_load</code> in <code>building_model.h</code>) look up the global script object named <code>building_conservatory</code> and read it twice:</p>
+      <p>At startup, <code>REPLICATE_STATIC_PARAMS_FROM_CONFIG</code> makes the model loader (<code>buildings::model_t::static_params_load</code> in <code>building_model.h</code>) look up the global script object named <code>building_granary</code> and read it twice:</p>
       <ol class="wiki-list">
         <li>into the shared <code>building_static_params</code> (cost, size, labor, animations, flags…), then</li>
         <li>into the class's own <code>static_params</code> struct, if the class declares extra fields.</li>
@@ -133,7 +133,7 @@ building_conservatory {
     work { pos[52, -18], pack:PACK_SPR_AMBIENT, id:10,  // working animation, offset from the base
            max_frames:11, duration:4 }
   }
-  spawn_interval : 10                                   // building_conservatory::static_params
+  spawn_interval : 10                                   // a field of its own, now Config.days_between_musicians
   labor_category : LABOR_CATEGORY_ENTERTAINMENT
   min_houses_coverage : 50
   building_size : 3
@@ -221,14 +221,14 @@ building_conservatory {
       <h2 id="custom-fields">Type-Specific Fields</h2>
       <p>A class that needs more parameters declares its own <code>static_params</code> and lists the new fields:</p>
       <pre class="wiki-code">
-// src/building/building_conservatory.h
-struct static_params : public building_static_params {
-    uint8_t spawn_interval;
+// src/building/building_granary.h
+struct static_params : building_static_params {
+    uint8_t min_workers_percent_for_tasks;
 } BUILDING_STATIC_DATA_T;
 ...
-ANK_CONFIG_STRUCT(building_conservatory::static_params, spawn_interval)
+ANK_CONFIG_STRUCT(building_granary::static_params, min_workers_percent_for_tasks, …)
 </pre>
-      <p>C++ reads them with <code>current_params().spawn_interval</code>.</p>
+      <p>C++ reads them with <code>current_params().min_workers_percent_for_tasks</code>.</p>
       <p>Fields that no <code>ANK_CONFIG_STRUCT</code> lists are still part of the script object, so script code can use them. That is the usual place for values that only script logic needs.</p>
 
       <h2 id="figures">Figure Configs</h2>

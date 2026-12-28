@@ -4,7 +4,6 @@
 #include "building/building_artisans_guild.h"
 #include "building/building_bazaar.h"
 #include "building/building_bridge.h"
-#include "building/building_conservatory.h"
 #include "building/building_farm.h"
 #include "building/building_ferry.h"
 #include "building/building_fishing_wharf.h"
@@ -117,7 +116,6 @@ MAKE_TYPE_FACTORY(model_house, model_house);
 MAKE_TYPE_FACTORY(building_house_house_params_t, building_house::house_params_t);
 MAKE_TYPE_FACTORY(figure_sounds_t, figure_sounds_t);
 MAKE_TYPE_FACTORY(figure_sound_t, figure_sound_t);
-MAKE_TYPE_FACTORY(building_conservatory_static_params, building_conservatory::static_params);
 MAKE_TYPE_FACTORY(building_granary_static_params, building_granary::static_params);
 MAKE_TYPE_FACTORY(building_fishing_wharf_static_params, building_fishing_wharf::static_params);
 MAKE_TYPE_FACTORY(building_shipyard_static_params, building_shipyard::static_params);
@@ -717,7 +715,6 @@ void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
       ->addFieldEx(terrain.name, terrain.name, terrain.offset, types.field_type(terrain));
     types.bind(config_reflect::reflect<building_house::house_params_t>::info<>());
 
-    add_class_params<building_conservatory>(types, "conservatory");
     addExtern<DAS_BIND_FUN(das_config_bindings::animation_set_internal_offset)>(module, lib, "set_internal_offset",
       SideEffects::modifyArgument, "das_config_bindings::animation_set_internal_offset")
       ->args({"anim", "value"});
