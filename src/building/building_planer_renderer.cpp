@@ -236,6 +236,12 @@ int building_planer_renderer::construction_place(build_planner &planer, tile2i s
         return planer.construction_update_items;
     }
 
+    return place_building(planer, end, orientation, variant) ? 1 : 0;
+}
+
+building* building_planer_renderer::place_building(build_planner& planer, tile2i end, int orientation,
+  int variant) const {
+    const auto& params = building_static_params::get(planer.build_type);
     // by default, get size from building's properties
     verify_no_crash(params.building_size > 0);
 
@@ -259,13 +265,20 @@ int building_planer_renderer::construction_place(build_planner &planer, tile2i s
     building* b = city_buildings().create(planer.build_type, end, orientation);
     game_undo_add_building(b);
     if (b->id <= 0) { // building creation failed????
-        return 0;
+        return nullptr;
     }
 
     add_building(b, orientation, variant);
     planer.last_created_building = b;
 
-    return 1;
+    return b;
+}
+
+int building_planer_renderer::finalize_cost(build_planner& planer, int cost) const {
+    das_planner_preview preview{planer, planer.draw_ctx, planer.end, {}, true};
+    preview.cost = cost;
+    das_vm().building_preview(DAS_BUILDING_FINALIZE_COST, planer.build_type, preview);
+    return preview.cost;
 }
 
 int building_planer_renderer::update_building_variant(build_planner &planer) const {

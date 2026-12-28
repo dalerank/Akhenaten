@@ -16,4 +16,5 @@ struct das_planner_preview {
     int state = 0;
     tile2i start = tile2i::invalid;
     int items = 0;
+    int cost = 0;
 };

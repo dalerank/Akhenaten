@@ -30,13 +30,6 @@ public:
         int16_t linked_building_id;
     } BUILDING_RUNTIME_DATA_T;
 
-    struct preview : building_planer_renderer {
-        virtual int can_place(build_planner& p, tile2i tile, tile2i end, int state) const override;
-        virtual int construction_place(build_planner& p, tile2i tile, tile2i end, int orientation,
-          int variant) const override;
-        virtual int finalize_cost(build_planner& p, int cost) const override;
-    };
-
     virtual building_ferry *dcast_ferry() override { return this; }
     virtual building_routeblock *dcast_routeblock() override { return this; }
 

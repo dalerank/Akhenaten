@@ -2,6 +2,7 @@
 
 #include "building/building.h"
 #include "building/building_house.h"
+#include "building/construction/build_planner.h"
 #include "city/city_floods.h"
 #include "city/city_victory.h"
 #include "city/constants.h"
@@ -251,6 +252,7 @@ namespace {
             add_range<e_empire_access, EMPIRE_ACCESS_UNCHANGED, EMPIRE_ACCESS_OPEN>("e_empire_access");
             add_range<e_labor_state, LABOR_STATE_NONE, LABOR_STATE_JUST_ENTERED>("e_labor_state");
             add_range<e_flood_state, FLOOD_STATE_IMMINENT, FLOOD_STATE_FARMABLE>("e_flood_state");
+            add_range<e_ferry_placement, FERRY_PLACEMENT_NONE, FERRY_PLACEMENT_FIRST_EXISTING>("e_ferry_placement");
 
             const std::vector<token> transport_actions
               = {{"ACTION_211_TRANSPORT_SHIP_WAITING", ACTION_211_TRANSPORT_SHIP_WAITING},

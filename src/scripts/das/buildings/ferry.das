@@ -1,5 +1,6 @@
 module ferry
 
+require ferry_routes
 require service
 require waterside
 
@@ -10,12 +11,46 @@ struct Config {
 
 let settings = Config()
 
+let CORNER = fixed_array(int2(0, 0), int2(-1, 0), int2(-1, -1), int2(0, -1))
+
+function site_corner(p : PlannerPreview) : Tile {
+    return p.tile + CORNER[view_orientation() / 2] * (LANDING_SIZE - 1)
+}
+
+function pick_landing(var p : PlannerPreview; var hovered : Building) : bool {
+    if (hovered.linked_ferry != FERRY_LINK_NONE) {
+        return false
+    }
+    if (p.ferry_placement == FerryPlacement.none) {
+        p.ferry_placement = FerryPlacement.first_existing
+        p.first_landing = hovered
+        return true
+    }
+    var first = p.first_landing
+    if (p.ferry_placement != FerryPlacement.first_placed || first == null || first.id == hovered.id
+        || !route_to_first(hovered.tile, hovered.orientation, *first)) {
+        return false
+    }
+    link_landings(hovered, *first)
+    p.ferry_placement = FerryPlacement.none
+    update_ferry_routes()
+    return true
+}
+
+function has_opposite_bank(p : PlannerPreview; site : Tile; facing : int) : bool {
+    if (p.ferry_placement == FerryPlacement.none) {
+        return has_far_bank(site, facing)
+    }
+    let first = p.first_landing
+    return first != null && route_to_first(site, facing, *first)
+}
+
 [building(type=ferry)]
 struct Ferry : Waterside {
     function config(var p : building_static_params) {
         self.waterside_config(p)
         p {
-            building_size = 2
+            building_size = LANDING_SIZE
             cost = (8, 15, 30, 50, 100)
             laborers = 5
             fire_risk = 0
@@ -116,6 +151,55 @@ struct Ferry : Waterside {
         b.figure_spawn_delay = 0
         if (!b.has_figure(BuildingSlot.boat)) {
             self.launch_boat()
+        }
+    }
+
+    function can_place(var p : PlannerPreview) {
+        if (follows_remake()) {
+            return
+        }
+        let site = p.site_corner()
+        var hovered = landing_at(site)
+        if (hovered != null) {
+            if (p.pick_landing(*hovered)) {
+                p.set_warning("")
+                p.state = CAN_NOT_PLACE
+            }
+            return
+        }
+        let facing = site.shore_facing(LANDING_SIZE)
+        if (facing >= 0 && !p.has_opposite_bank(site, facing)) {
+            p.set_warning("#no_valid_spot_for_ferry_landing")
+            p.state = CAN_NOT_PLACE
+        }
+    }
+
+    function construction_place(var p : PlannerPreview) {
+        var landing = p.place_building()
+        p.items = landing != null ? 1 : 0
+        if (landing == null || follows_remake()) {
+            return
+        }
+        if (p.ferry_placement == FerryPlacement.none) {
+            landing.linked_ferry = FERRY_LINK_PENDING
+            p.first_landing = *landing
+            p.ferry_placement = FerryPlacement.first_placed
+            send_city_warning("#place_other_ferry_landing")
+            return
+        }
+        var first = p.first_landing
+        if (first != null) {
+            link_landings(*landing, *first)
+            if (p.ferry_placement == FerryPlacement.first_placed) {
+                first.remember_for_undo()
+            }
+        }
+        p.ferry_placement = FerryPlacement.none
+    }
+
+    function finalize_cost(var p : PlannerPreview) {
+        if (!follows_remake() && p.ferry_placement == FerryPlacement.none) {
+            p.cost = 0
         }
     }
 }

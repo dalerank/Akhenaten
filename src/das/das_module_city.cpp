@@ -685,6 +685,7 @@ const std::array<das_hook_spec, DAS_BUILDING_HOOKS> das_building_hook_specs = {{
   {"on_place", 2},
   {"on_post_load", 0},
   {"on_map_start", 1},
+  {"finalize_cost", 0, "PlannerPreview"},
 }};
 
 const das_es_kind das_figure_es = {0, "figure", "Figure", "f", "type", "types", "FIGURE_", FIGURE_MAX,
