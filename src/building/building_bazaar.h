@@ -10,9 +10,7 @@ public:
 
     struct static_params : public building_static_params {
         uint8_t fancy_treshold_desirability;
-        uint8_t minimal_pick_food_amount;
         uint8_t food_variety_target; // Slice B: prefer foods until this many food slots stocked
-        std::array<uint16_t, 4> pick_food_below;
     } BUILDING_STATIC_DATA_T;
 
     struct runtime_data_t {
@@ -40,8 +38,6 @@ public:
 
     int16_t second_trader_id() const { return runtime_data().second_trader_id; }
 
-    static bool is_active_market_buyer(figure *f);
-
     uint16_t get_idx_amount(uint8_t index) const { return runtime_data().inventory[index].value; }
     uint16_t get_resource_amount(e_resource res) const;
     int max_food_stock();
@@ -58,5 +54,4 @@ public:
     inline int allow_food_types() const { return 4; }
 };
 ANK_CONFIG_PROPERTY(building_bazaar::runtime_data_t, desired_variety, min_variety)
-ANK_CONFIG_STRUCT(building_bazaar::static_params, fancy_treshold_desirability, minimal_pick_food_amount,
-  food_variety_target, pick_food_below)
+ANK_CONFIG_STRUCT(building_bazaar::static_params, fancy_treshold_desirability, food_variety_target)

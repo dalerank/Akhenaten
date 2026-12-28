@@ -15,6 +15,7 @@ struct ShoppingConfig {
     full_main_food : int = 800
     full_food : int = 600
     full_goods : int = 400
+    demand_days : int = 10
 }
 
 struct Shelf {
@@ -58,6 +59,10 @@ function shelf_of(food : bool) : Shelf {
 
 function full_shelf(slot : int) : int {
     return slot == 0 ? shopping.full_main_food : slot < food_slots.y ? shopping.full_food : shopping.full_goods
+}
+
+function item_of(slot : int) : Resource {
+    return slot < food_slots.y ? allowed_food(slot) : bazaar_goods[slot - goods_slots.x]
 }
 
 function next_level(house : Building) : int {
@@ -188,12 +193,12 @@ function find_shopper_stores(var bazaar : Building; food : bool) : StoreOffers {
     return offers
 }
 
-function lowest_slot(offers : StoreOffers; bazaar : Building; slots : range; is_low : block<(slot, stock : int) : bool>) : int {
+function lowest_slot(bazaar : Building; slots : range; fits : block<(slot, stock : int) : bool>) : int {
     var chosen = -1
     var lowest = 0
     for (slot in slots) {
         let stock = bazaar.bazaar_slot_stock(slot)
-        if (offers.store_of(slot) != 0 && invoke(is_low, slot, stock) && (chosen == -1 || stock < lowest)) {
+        if ((chosen == -1 || stock < lowest) && invoke(fits, slot, stock)) {
             chosen = slot
             lowest = stock
         }
@@ -206,8 +211,8 @@ function errand_for(offers : StoreOffers; slot : int) : Errand {
 }
 
 function first_errand(offers : StoreOffers; bazaar : Building; shelf : Shelf) : Errand {
-    var chosen = offers.lowest_slot(bazaar, shelf.slots, $(slot, stock : int) : bool {
-        return stock < shelf.urgent_below
+    var chosen = bazaar.lowest_slot(shelf.slots, $(slot, stock : int) : bool {
+        return offers.store_of(slot) != 0 && stock < shelf.urgent_below
     })
     if (chosen == -1) {
         for (slot in shelf.slots) {
@@ -260,12 +265,6 @@ function next_store(var buyer : Figure; trip : BuyerTrip) : int {
         }
     }
     return store_id
-}
-
-[script_call]
-function next_buyer_store(id : int) : int {
-    var buyer & = unsafe(get_figure(id))
-    return next_store(buyer, *buyer.data(type<BuyerTrip>))
 }
 
 function is_working(f : Figure) : bool {
@@ -338,8 +337,8 @@ function next_errand(var bazaar : Building) : Errand {
         }
     }
     let lowest <- $(slots : range) : int {
-        return offers.lowest_slot(bazaar, slots, $(slot, stock : int) : bool {
-            return stock <= top_up_at[slot]
+        return bazaar.lowest_slot(slots, $(slot, stock : int) : bool {
+            return offers.store_of(slot) != 0 && stock <= top_up_at[slot]
         })
     }
     var slot = -1

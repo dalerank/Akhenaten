@@ -68,6 +68,13 @@ enum TaxCollectorAction {
     returning = 3
 }
 
+enum MarketBuyerAction {
+    created = 144
+    going_to_storage = 145
+    returning = 146
+    attacked = 150
+}
+
 enum MarketTraderAction {
     roaming = 125
     returning = 126

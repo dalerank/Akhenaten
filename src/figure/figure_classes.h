@@ -21,7 +21,6 @@ class figure_enemy_transport;
 class figure_missile;
 class figure_priest;
 class figure_animal;
-class figure_market_buyer;
 class figure_bricklayer;
 class figure_carpenter;
 class figure_tomb_artisan;

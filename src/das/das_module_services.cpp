@@ -11,7 +11,6 @@
 #include "figure/figure.h"
 #include "figure/service.h"
 #include "figure/visited_houses.h"
-#include "figuretype/figure_market_buyer.h"
 #include "figuretype/figure_plagued_citizen.h"
 #include "grid/road_access.h"
 #include "grid/terrain.h"
@@ -52,12 +51,13 @@ namespace {
         static bool move_cross_country(figure& f, int32_t ticks) { return f.move_ticks_cross_country(ticks); }
         static void set_destination_building(figure& f, int32_t id) { f.set_destination((building_id)id); }
 
-        static void hand_path_to_home(figure& f) {
-            const building* home = f.home();
-            if (home->params().flags.keeps_visitor_paths) {
-                recorded_paths().handoff_to_building(f, home->main()->id);
+        static void hand_path_to(figure& f, building& target) {
+            if (target.params().flags.keeps_visitor_paths) {
+                recorded_paths().handoff_to_building(f, target.main()->id);
             }
         }
+
+        static void hand_path_to_home(figure& f) { hand_path_to(f, *f.home()); }
 
         static tile2i closest_road(const building& b, int32_t radius) {
             const tile2i road = map_closest_road_within_radius(b.tile, b.size, radius);
@@ -126,6 +126,19 @@ namespace {
               [&](building* b, figure*) { das::das_invoke<void>::invoke<building&>(context, at, block, *b); });
         }
 
+        static int32_t each_inhabited_house_near(const figure& f, const das::TBlock<void, building&>& block,
+          das::Context* context, das::LineInfoArg* at) {
+            int houses = 0;
+            figure_provide_service(f.tile, nullptr, [&](building* b, figure*) {
+                const auto* house = b->dcast_house();
+                if (house && house->house_population() > 0) {
+                    das::das_invoke<void>::invoke<building&>(context, at, block, *b);
+                    houses++;
+                }
+            });
+            return houses;
+        }
+
         static bool visit_house(const figure& f, const building& house) {
             return visited_houses().visit(f.id, house.id);
         }
@@ -157,7 +170,6 @@ namespace {
             }
         }
 
-        static int32_t sell_market_goods(figure& f) { return provide_market_goods(f.home(), f.tile); }
         static bool blood_river_active() { return scenario().events.blood_river_sweep_active(); }
     };
 
@@ -192,6 +204,7 @@ void das_bind_services(das::Module& module, das::ModuleLibrary& lib) {
     addExtern<DAS_BIND_FUN(B::set_destination_building)>(module, lib, "set_destination_building", change,
       "B::set_destination_building")
       ->args({"f", "id"});
+    addExtern<DAS_BIND_FUN(B::hand_path_to)>(module, lib, "hand_path_to", change, "B::hand_path_to")->args({"f", "b"});
     addExtern<DAS_BIND_FUN(B::hand_path_to_home)>(module, lib, "hand_path_to_home", change, "B::hand_path_to_home")
       ->args({"f"});
     addExtern<DAS_BIND_FUN(B::closest_road), SimNode_ExtFuncCallAndCopyOrMove>(module, lib, "closest_road", read,
@@ -226,6 +239,9 @@ void das_bind_services(das::Module& module, das::ModuleLibrary& lib) {
       ->args({"f", "coverage"});
     addExtern<DAS_BIND_FUN(B::each_building_near)>(module, lib, "each_building_near", change, "B::each_building_near")
       ->args({"f", "block", "context", "at"});
+    addExtern<DAS_BIND_FUN(B::each_inhabited_house_near)>(module, lib, "each_inhabited_house_near", change,
+      "B::each_inhabited_house_near")
+      ->args({"f", "block", "context", "at"});
     addExtern<DAS_BIND_FUN(B::visit_house)>(module, lib, "visit_house", change, "B::visit_house")->args({"f", "house"});
     addExtern<DAS_BIND_FUN(B::forget_houses)>(module, lib, "forget_houses", change, "B::forget_houses")->args({"f"});
     addExtern<DAS_BIND_FUN(B::reduce_crime)>(module, lib, "reduce_crime", change, "B::reduce_crime")
@@ -241,7 +257,5 @@ void das_bind_services(das::Module& module, das::ModuleLibrary& lib) {
       ->args({"f", "radius"});
     addExtern<DAS_BIND_FUN(B::cure_plague)>(module, lib, "cure_plague", SideEffects::modifyArgument, "B::cure_plague")
       ->args({"b"});
-    addExtern<DAS_BIND_FUN(B::sell_market_goods)>(module, lib, "sell_market_goods", change, "B::sell_market_goods")
-      ->args({"f"});
     addExtern<DAS_BIND_FUN(B::blood_river_active)>(module, lib, "blood_river_active", read, "B::blood_river_active");
 }

@@ -1,4 +1,3 @@
-#include "building/building_bazaar.h"
 #include "building/building_das.h"
 #include "building/building_gatehouse.h"
 #include "building/building_granary.h"
@@ -35,7 +34,6 @@ namespace {
     using overlay_anims_t = std::unordered_map<xstring, building_overlay_anim>;
     using int8_list = svector<int8_t, 6>;
     using vec2i_list = decltype(building_granary::static_params::res_image_offsets);
-    using pick_limits = decltype(building_bazaar::static_params::pick_food_below);
     using staff_tier_list = decltype(building_stonemason_guild::static_params::staff_tiers);
     using figure_type_list = svector<e_figure_type, 16>;
     using warning_rules = construction_warnings_t::static_params;
@@ -235,8 +233,6 @@ namespace {
                 compare_list(*(const figure_type_list*)a, *(const figure_type_list*)b, path);
             } else if (type == typeid(staff_tier_list)) {
                 compare_rows(*(const staff_tier_list*)a, *(const staff_tier_list*)b, path);
-            } else if (type == typeid(pick_limits)) {
-                compare_list(*(const pick_limits*)a, *(const pick_limits*)b, path);
             } else if (type == typeid(animations_t)) {
                 compare_map<animation_t>(((const animations_t*)a)->data, ((const animations_t*)b)->data, path);
             } else if (type == typeid(overlay_anims_t)) {

@@ -50,7 +50,6 @@
 
 using overlay_anims_t = std::unordered_map<xstring, building_overlay_anim>;
 using int8_list = svector<int8_t, 6>;
-using pick_limits = decltype(building_bazaar::static_params::pick_food_below);
 using figure_type_list = svector<e_figure_type, 16>;
 using cycle_list = svector<uint8_t, 4>;
 using temple_type_list = decltype(figure_priest::god_params::temples);
@@ -85,7 +84,6 @@ MAKE_TYPE_FACTORY(int_dcy, int_dcy);
 MAKE_TYPE_FACTORY(int8_dcy, int8_dcy);
 MAKE_TYPE_FACTORY(int16_dcy, int16_dcy);
 MAKE_TYPE_FACTORY(int8_list, int8_list);
-MAKE_TYPE_FACTORY(pick_limits, pick_limits);
 MAKE_TYPE_FACTORY(figure_type_list, figure_type_list);
 MAKE_TYPE_FACTORY(cycle_list, cycle_list);
 MAKE_TYPE_FACTORY(temple_type_list, temple_type_list);
@@ -254,9 +252,6 @@ namespace {
         static void image_set(image_desc& image, e_pack pack, int32_t id, int32_t offset) {
             image = image_desc{(int16_t)pack, (int16_t)id, (int16_t)offset};
         }
-        static void pick_limits_set(pick_limits& list, int32_t a, int32_t b, int32_t c, int32_t d) {
-            list = {(uint16_t)a, (uint16_t)b, (uint16_t)c, (uint16_t)d};
-        }
 
         static void speech_file_push(speech_file_list& list, const char* file) {
             list_push(list, xstring(file ? file : ""));
@@ -355,10 +350,6 @@ namespace das {
 
     struct Int8ListAnnotation : ManagedStructureAnnotation<int8_list, false, false> {
         Int8ListAnnotation(ModuleLibrary& ml) : ManagedStructureAnnotation("int8_list", ml) {}
-    };
-
-    struct PickLimitsAnnotation : ManagedStructureAnnotation<pick_limits, false, false> {
-        PickLimitsAnnotation(ModuleLibrary& ml) : ManagedStructureAnnotation("pick_limits", ml) {}
     };
 
     struct FigureTypeListAnnotation : ManagedStructureAnnotation<figure_type_list, false, false> {
@@ -664,7 +655,6 @@ void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
     types.add_custom<int8_dcy, Int8DcyAnnotation>();
     types.add_custom<int16_dcy, Int16DcyAnnotation>();
     types.add_custom<int8_list, Int8ListAnnotation>();
-    types.add_custom<pick_limits, PickLimitsAnnotation>();
     types.add_custom<figure_type_list, FigureTypeListAnnotation>();
     types.add_list<cycle_list>("cycle_list");
     types.add_list<temple_type_list>("temple_type_list");
@@ -795,9 +785,6 @@ void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
     addExtern<DAS_BIND_FUN(das_config_bindings::image_set)>(module, lib, "set", SideEffects::modifyArgument,
       "das_config_bindings::image_set")
       ->args({"image", "pack", "id", "offset"});
-    addExtern<DAS_BIND_FUN(das_config_bindings::pick_limits_set)>(module, lib, "set", SideEffects::modifyArgument,
-      "das_config_bindings::pick_limits_set")
-      ->args({"list", "a", "b", "c", "d"});
     addExtern<DAS_BIND_FUN(das_config_bindings::animations_add), SimNode_ExtFuncCallRef>(module, lib, "add",
       SideEffects::modifyArgument, "das_config_bindings::animations_add")
       ->args({"anims", "key"});

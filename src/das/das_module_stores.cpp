@@ -4,6 +4,7 @@
 #include "building/building_bazaar.h"
 #include "building/building_food_mill.h"
 #include "building/building_granary.h"
+#include "building/building_house.h"
 #include "building/building_storage_yard.h"
 #include "city/city_buildings.h"
 #include "city/city_figures.h"
@@ -229,6 +230,19 @@ namespace {
             return store && store->get_permission(BUILDING_STORAGE_PERMISSION_MARKET);
         }
 
+        static void give_to_house(building& b, building& target, int32_t slot, int32_t amount) {
+            building_bazaar* bazaar = b.dcast_bazaar();
+            building_house* house = target.dcast_house();
+            if (!bazaar || !house || amount <= 0 || slot < 0 || slot >= INVENTORY_MAX) {
+                return;
+            }
+            uint16_t& stock = bazaar->runtime_data().inventory[slot].value;
+            auto& d = house->runtime_data();
+            const uint16_t given = (uint16_t)std::min<int32_t>(amount, stock);
+            stock -= given;
+            (slot < INVENTORY_MAX_FOOD ? d.foods : d.inventory)[slot] += given;
+        }
+
         static void add_market_goods(building& b, int32_t item, int32_t amount) {
             auto* bazaar = b.dcast_bazaar();
             if (bazaar && item >= 0 && item < (int32_t)std::size(bazaar->runtime_data().inventory)) {
@@ -353,6 +367,8 @@ void das_bind_stores(das::Module& module, das::ModuleLibrary& lib) {
       "B::set_bazaar_fetch_slot")
       ->args({"b", "slot"});
     addExtern<DAS_BIND_FUN(B::serves_bazaars)>(module, lib, ".`serves_bazaars", read, "B::serves_bazaars")->args({"b"});
+    addExtern<DAS_BIND_FUN(B::give_to_house)>(module, lib, "give_to_house", change, "B::give_to_house")
+      ->args({"b", "house", "slot", "amount"});
     addExtern<DAS_BIND_FUN(B::add_market_goods)>(module, lib, "add_market_goods", change, "B::add_market_goods")
       ->args({"b", "item", "amount"});
 }

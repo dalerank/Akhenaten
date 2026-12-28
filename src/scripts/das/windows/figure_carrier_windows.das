@@ -1,6 +1,7 @@
 module figure_carrier_windows
 
 require figure_info_window
+require ../figures/walker_actions.das
 
 struct GoodsCarrierWindow : FigureInfoWindow {
     function config(var ui : WindowParams) {
@@ -87,7 +88,7 @@ struct FigureMarketBuyerWindow : FigureInfoWindow {
 
             ResourceIcon resource_image { pos = (240, 92) }
 
-            self.add_text(ui, "resource_text", int2(92, 170), "$\{figure.action_tip\}")
+            self.add_text(ui, "resource_text", int2(92, 170))
         }
     }
 
@@ -98,8 +99,13 @@ struct FigureMarketBuyerWindow : FigureInfoWindow {
 
     function draw_background() {
         self.show_figure()
-        w.resource_text.text = object_info().figure.action_tip
+        w.resource_text.text = loc(buyer_tip(int(object_info().figure.action_state)))
     }
+}
+
+function buyer_tip(action : int) : string {
+    return (action == int(MarketBuyerAction.going_to_storage) ? "#market_buyer_collecting"
+        : action == int(MarketBuyerAction.returning) ? "#market_buyer_returning_to" : "#market_buyer_idle")
 }
 
 let DIRECTION_REROUTE = 9

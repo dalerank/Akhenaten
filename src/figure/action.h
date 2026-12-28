@@ -100,6 +100,11 @@ enum e_crime_action {
     ACTION_120_RIOTER_CREATED = 120,
 };
 
+enum e_market_buyer_action {
+    ACTION_145_MARKET_BUYER_GOING_TO_STORAGE = 145,
+    ACTION_146_MARKET_BUYER_RETURNING = 146,
+};
+
 enum e_warehouse_cart_action {
     ACTION_9_WAREHOUSECART_DELIVERING_GOODS = 9,
     ACTION_50_WAREHOUSECART_CREATED = 50,

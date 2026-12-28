@@ -9,7 +9,6 @@ struct Config {
     fancy_desirability : int = 30
     buyer_days : int = 8
     demand_radius : int = 10
-    demand_days : int = 10
 }
 
 let settings = Config()
@@ -21,7 +20,7 @@ function note_house_demands(var bazaar : Building) {
         }
         for (slot, need in goods_slots, goods_needs(next_level(house))) {
             if (need != 0) {
-                bazaar.set_bazaar_demand(slot, settings.demand_days)
+                bazaar.set_bazaar_demand(slot, shopping.demand_days)
             }
         }
     })
@@ -153,8 +152,6 @@ struct Bazaar : BuildingBase {
             bazaar {
                 fancy_treshold_desirability = uint8(settings.fancy_desirability)
                 food_variety_target = 2
-                minimal_pick_food_amount = uint8(shopping.least_stock)
-                pick_food_below = (600, 400, 200, 100)
             }
         }
     }

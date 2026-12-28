@@ -490,6 +490,19 @@
         </details>
 
         <details>
+          <summary>The buyer and the trader — <code>src/scripts/das/figures/market_buyer_walker.das</code>, <code>market_trader_walker.das</code>, <code>market_hand_out.das</code></summary>
+          <div class="details-body">
+            <ul style="font-size:0.82rem;line-height:1.9;padding-left:1.2rem">
+              <li><code>shop_by_list(buyer, store)</code> — the original buyer: buys what is on the list, goes on to the next store, returns when something was bought and disappears when nothing was</li>
+              <li><code>run_errand(buyer, store)</code> — the buyer of the multi buyers option: one product, at a Food Mill several foods up to the desired variety</li>
+              <li><code>take_goods()</code> — takes the goods out of the store and calls one delivery boy per load of 100; <code>rest_bazaar()</code> — the pause of the bazaar after its last buyer is home</li>
+              <li><code>hand_out_market_goods(walker)</code> — what the houses passed by a trader or a buyer get: <code>give_rations()</code> and <code>give_goods()</code> of the original, <code>fill_one_food()</code> with <code>gameplay_change_market_distribute_remake</code></li>
+            </ul>
+            <p>The numbers are in <code>settings</code> of the buyer (loads per store, the pause after a trip) and in <code>hand_out</code>: food for how many times the people of a house it may hold (<code>food_reserve</code>, 6), how much one visit gives (<code>food_ration</code>, 2 per person, half of it for all foods but grain and fish), how much of a product a house stores (<code>goods_reserve</code>, twice its need, <code>big_house_goods</code> times more for houses larger than one tile).</p>
+          </div>
+        </details>
+
+        <details>
           <summary>Info window — <code>src/scripts/das/windows/bazaar_window.das</code></summary>
           <div class="details-body">
             <p>The right-click panel is defined in <span class="file-ref">src/scripts/das/windows/bazaar_window.das</span> as <code>BazaarInfoWindow</code> bound to both <code>BUILDING_BAZAAR</code> and <code>BUILDING_BAZAAR_UP</code> (the upgraded variant). Window size: <strong>29×17 tiles</strong>.</p>

@@ -3,6 +3,7 @@ module market_trader_walker
 require service_walker
 require walker_actions
 require figure_config
+require market_hand_out
 
 struct Config {
     out_of_stock_roam_length : int = 96
@@ -66,7 +67,7 @@ struct MarketTraderWalker : ServiceWalker {
     }
 
     function provide_service() : int {
-        let houses = f.sell_market_goods()
+        let houses = hand_out_market_goods(*f)
         f.cover_inhabited_houses(HouseCoverage.bazaar)
         return houses
     }

@@ -114,10 +114,6 @@ void building_bazaar::unaccept_all_goods() {
     runtime_data().market_goods.set_zero();
 }
 
-bool building_bazaar::is_active_market_buyer(figure *f) {
-    return f && f->is_alive() && f->action_state >= 0;
-}
-
 void building_bazaar::update_graphic() {
     if (base.state != BUILDING_STATE_VALID) {
         return;

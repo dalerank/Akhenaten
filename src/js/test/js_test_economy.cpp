@@ -45,7 +45,6 @@
 #include "figuretype/figure_enemy_transport.h"
 #include "figuretype/figure_enemy_warship.h"
 #include "figuretype/figure_kingdome_trader.h"
-#include "figuretype/figure_market_buyer.h"
 #include "figuretype/figure_plagued_citizen.h"
 #include "figuretype/figure_trader_ship.h"
 #include "figuretype/figure_transport_ship.h"
@@ -451,6 +450,18 @@ static void __test_empire_trader_release(int handle) {
 }
 ANK_FUNCTION_1(__test_empire_trader_release);
 
+struct test_buyer_trip_t {
+    int8_t slots[4];
+    uint16_t bought[4];
+    uint8_t stops;
+    uint8_t buys_food;
+};
+
+static test_buyer_trip_t* test_buyer_trip(int fid) {
+    figure* f = figure_get(fid);
+    return f && f->type == FIGURE_MARKET_BUYER ? (test_buyer_trip_t*)f->runtime_data : nullptr;
+}
+
 // Attach FIGURE_MARKET_BUYER to a bazaar slot and run before_action.
 // Returns figure id if still alive, else 0.
 static int __test_bazaar_attach_buyer(int bid, int slot, int collecting_item) {
@@ -466,46 +477,30 @@ static int __test_bazaar_attach_buyer(int bid, int slot, int collecting_item) {
     f->collecting_item_id = (uint8_t)std::clamp(collecting_item, 0, INVENTORY_MAX - 1);
     f->advance_action(ACTION_145_MARKET_BUYER_GOING_TO_STORAGE);
     bazaar->base.set_figure(slot, f->id);
-    if (auto* buyer = f->dcast_market_buyer()) {
-        if (figure_market_buyer::use_og_trip()) {
-            int8_t items[4] = {-1, -1, -1, -1};
-            items[0] = (int8_t)f->collecting_item_id;
-            const bool food = f->collecting_item_id <= INVENTORY_FOOD4;
-            buyer->init_og_trip(items, food);
-        }
-        buyer->figure_before_action();
+    if (!game_features::gameplay_change_bazaar_multi_buyers.to_bool()) {
+        const bool food = f->collecting_item_id <= INVENTORY_FOOD4;
+        *test_buyer_trip(f->id) = {{(int8_t)f->collecting_item_id, -1, -1, -1}, {}, 0, (uint8_t)food};
     }
+    f->dcast()->figure_before_action();
     return f->is_alive() ? f->id : 0;
 }
 ANK_FUNCTION_3(__test_bazaar_attach_buyer);
 
 static int __test_market_buyer_og_resources(int fid, int index) {
-    figure* f = figure_get(fid);
-    if (!f || f->type != FIGURE_MARKET_BUYER || index < 0 || index > 3) {
-        return -2;
-    }
-    auto* buyer = f->dcast_market_buyer();
-    return buyer ? buyer->runtime_data().resources[index] : -2;
+    const test_buyer_trip_t* trip = test_buyer_trip(fid);
+    return trip && index >= 0 && index <= 3 ? trip->slots[index] : -2;
 }
 ANK_FUNCTION_2(__test_market_buyer_og_resources);
 
 static int __test_market_buyer_og_storages_visited(int fid) {
-    figure* f = figure_get(fid);
-    if (!f || f->type != FIGURE_MARKET_BUYER) {
-        return -1;
-    }
-    auto* buyer = f->dcast_market_buyer();
-    return buyer ? buyer->runtime_data().storages_visited : -1;
+    const test_buyer_trip_t* trip = test_buyer_trip(fid);
+    return trip ? trip->stops : -1;
 }
 ANK_FUNCTION_1(__test_market_buyer_og_storages_visited);
 
 static int __test_market_buyer_og_is_food_trip(int fid) {
-    figure* f = figure_get(fid);
-    if (!f || f->type != FIGURE_MARKET_BUYER) {
-        return -1;
-    }
-    auto* buyer = f->dcast_market_buyer();
-    return buyer ? buyer->runtime_data().is_food_trip : -1;
+    const test_buyer_trip_t* trip = test_buyer_trip(fid);
+    return trip ? trip->buys_food : -1;
 }
 ANK_FUNCTION_1(__test_market_buyer_og_is_food_trip);
 
@@ -549,12 +544,8 @@ static int __test_bazaar_on_buyer_returned(int fid) {
     if (!f || f->type != FIGURE_MARKET_BUYER) {
         return -1;
     }
-    if (auto* buyer = f->dcast_market_buyer()) {
-        buyer->apply_return_home_spawn_cooldown();
-        building* h = f->home();
-        return h ? h->figure_spawn_delay : -1;
-    }
-    return -1;
+    das_vm().script_call("buyer_comes_home", {bvariant((int32_t)fid)});
+    return f->home()->figure_spawn_delay;
 }
 ANK_FUNCTION_1(__test_bazaar_on_buyer_returned);
 
@@ -630,13 +621,12 @@ static int __test_market_buyer_take_food(int fid, int market_id, int storage_id)
     if (!f || f->type != FIGURE_MARKET_BUYER) {
         return -1;
     }
-    auto* buyer = f->dcast_market_buyer();
-    building* market = building_get(market_id);
-    building* storage = building_get(storage_id);
-    if (!buyer || !market || !storage) {
+    if (f->home() != building_get(market_id)) {
         return -1;
     }
-    return buyer->take_food_from_storage(market, storage);
+    return das_vm()
+      .script_call("buyer_fetches_food", {bvariant((int32_t)fid), bvariant((int32_t)storage_id)})
+      .as_bool();
 }
 ANK_FUNCTION_3(__test_market_buyer_take_food);
 
