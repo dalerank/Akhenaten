@@ -3,7 +3,7 @@ log_info("akhenaten: eventmsg polish started")
 eventmsg_po = [
   { key:PHRASE_egyptian_city_attacked_title_P, text: "Miasto egipskie atakowane" }
   { key:PHRASE_egyptian_city_attacked_title_C, text: "Miasto egipskie atakowane" }
-  { key:PHRASE_egyptian_city_attacked_initial_announcement_P, text: 	"[greeting] [player_name],[reason_phrase] niewierni atakują. Wszechmocny Faraon rozkazuje ci wysłać oddziały wojskowe do [city_name] by zwalczyć wroga. Powinieneś wyekspediować wojsko tak szybko, jak to możliwe." }
+  { key:PHRASE_egyptian_city_attacked_initial_announcement_P, text: 	"[greeting] [player_name],[reason_phrase] niewierni atakują. Wszechmocny Faraon rozkazuje ci wysłać oddziały wojskowe do [city_name] by zwalczyć wroga. Powinieneś wyekspediować wojsko w ciągu [travel_time] miesięcy." }
   { key:PHRASE_egyptian_city_attacked_initial_announcement_C, text: 	"[greeting] [player_name], [reason_phrase] [city_name], miasto egipskie, jest atakowane i potrzebuje twojej pomocy. Powinieneś wyekspediować wojsko w ciągu [travel_time] miesięcy." }
   { key:PHRASE_egyptian_city_attacked_first_reminder_P, text: 	"[greeting] [player_name], armie boskiego Faraona wciąż walczą z agresorami w [city_name]. Wyekspediuj posiłki w ciągu następnych sześciu miesięcy lub licz się ze ściągnięciem na siebie gniewu Faraona." }
   { key:PHRASE_egyptian_city_attacked_first_reminder_C, text: 	"[greeting] [player_name], zapomniałeś o [city_name]? Wyślij oddziały wojskowe w ciągu następnych sześciu miesięcy, albo konsekwencje mogą być okropne." }
