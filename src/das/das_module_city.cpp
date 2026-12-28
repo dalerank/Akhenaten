@@ -636,6 +636,7 @@ const std::array<das_hook_spec, DAS_FIGURE_HOOKS> das_figure_hook_specs = {{
   {"roaming", 0},
   {"provide_service", 0, nullptr, das::Type::tInt},
   {"destroy", 0},
+  {"kill", 0},
 }};
 
 const std::array<das_hook_spec, DAS_BUILDING_HOOKS> das_building_hook_specs = {{
@@ -1738,6 +1739,7 @@ public:
         das_bind_military(*this, lib);
         das_bind_estates(*this, lib);
         das_bind_venues(*this, lib);
+        das_bind_ferries(*this, lib);
         das_bind_debug(*this, lib);
         das_bind_hooks(*this);
     }

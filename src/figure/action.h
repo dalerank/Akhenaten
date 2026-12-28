@@ -63,6 +63,20 @@ enum e_immigrant_action : uint16_t {
 using e_immigrant_action_tokens_t
   = token_holder<e_immigrant_action, ACTION_0_IMMIGRANT_CREATED, ACTION_4_IMMIGRANT_MAX>;
 
+enum e_ferry_boat_action : uint16_t {
+    ACTION_0_FERRY_BOAT_CREATED = 0,
+    ACTION_1_FERRY_BOAT_GOING_TO_DESTINATION = 1,
+    ACTION_2_FERRY_BOAT_AT_DESTINATION = 2,
+    ACTION_3_FERRY_BOAT_RETURNING = 3,
+    ACTION_4_FERRY_BOAT_WAITING = 4,
+    ACTION_5_FERRY_BOAT_UNLOAD_HOME = 5,
+    ACTION_6_FERRY_BOAT_LOAD_AWAY = 6,
+
+    ACTION_7_FERRY_BOAT_MAX
+};
+using e_ferry_boat_action_tokens_t
+  = token_holder<e_ferry_boat_action, ACTION_0_FERRY_BOAT_CREATED, ACTION_7_FERRY_BOAT_MAX>;
+
 enum e_crime_action {
     ACTION_8_PROTESTOR_WAITING = 8,
     ACTION_10_ROBBER_FLEEING = 10,

@@ -1,6 +1,5 @@
 // FIG_FERRY_BOAT OG sink + staff slowness (boats.c ferry_sink / ferry_move).
 // Markers:
-//   [test-marker] test196_config_defaults
 //   [test-marker] test196_unstaffed_waiting_sinks
 //   [test-marker] test196_created_unstaffed_sinks
 //   [test-marker] test196_no_partner_sinks
@@ -34,15 +33,6 @@ function run_test() {
     test_reload_city_session('data/default.map')
     __test_set_treasury(10000)
     __scenario_building_allow(BUILDING_FERRY, true)
-
-    var defaults = { sinking_ticks: 33, bubbles_frames: 23, slowness_min: 2, slowness_step: 10, tick_counter_limit: 100 }
-    for (var field in defaults) {
-        var value = __figure_get_static_params_property(FIGURE_FERRY_BOAT, field)
-        if (value != defaults[field]) {
-            return test196_fail('config ' + field + ' want ' + defaults[field] + ' got ' + value)
-        }
-    }
-    __log_marker('test196_config_defaults')
 
     var bid = (test_ferry_pair_place() || {}).first
     if (!bid) {
@@ -165,7 +155,6 @@ function run_test() {
 
 function check_valid() {
     return __test196_ok
-        && __test_find_inlog('[test-marker] test196_config_defaults')
         && __test_find_inlog('[test-marker] test196_unstaffed_waiting_sinks')
         && __test_find_inlog('[test-marker] test196_created_unstaffed_sinks')
         && __test_find_inlog('[test-marker] test196_no_partner_sinks')

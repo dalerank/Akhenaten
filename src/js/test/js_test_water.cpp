@@ -18,7 +18,6 @@
 #include "figure/formation.h"
 #include "figure/route.h"
 #include "figuretype/figure_docker.h"
-#include "figuretype/figure_ferry_boat.h"
 #include "figuretype/figure_plagued_citizen.h"
 #include "game/resource.h"
 #include "grid/figure.h"
@@ -29,7 +28,9 @@
 #include "grid/water.h"
 #include "scenario/scenario.h"
 
+#include <algorithm>
 #include <array>
+#include <cstring>
 
 static void __test_shipyard_set_water_access_to_figure(int bid, int fid) {
     building* b = building_get(bid);
@@ -180,63 +181,39 @@ static void __test_fishing_wharf_set_fish_caught(int bid, int value) {
 }
 ANK_FUNCTION_2(__test_fishing_wharf_set_fish_caught);
 
-static int __test_ferry_boat_board_passenger(int boat_fid, int passenger_fid) {
-    figure* boat_f = figure_get(boat_fid);
-    figure* p = figure_get(passenger_fid);
-    auto* boat = boat_f ? boat_f->dcast_ferry_boat() : nullptr;
-    if (!boat || !boat->is_alive() || !p || !p->is_alive() || !p->dcast()) {
-        return 0;
-    }
-    auto& d = boat->runtime_data();
-    for (int i = 0; i < figure_ferry_boat::PASSENGER_SLOTS; i++) {
-        if (d.passengers[i] > 0) {
-            continue;
-        }
-        d.passengers[i] = (figure_id)passenger_fid;
-        p->action_state = p->dcast()->ferry_ride_action();
-        p->main_image_id = 0;
-        p->cart_image_id = 0;
-        p->set_flag(e_figure_flag_invisible, true);
-        p->route_remove();
-        p->map_figure_remove();
-        return 1;
-    }
-    return 0;
+static figure* test_ferry_boat(int fid) {
+    figure* f = figure_get(fid);
+    return f && f->is_alive() && f->type == FIGURE_FERRY_BOAT ? f : nullptr;
 }
-ANK_FUNCTION_2(__test_ferry_boat_board_passenger);
-
-static int __test_ferry_boat_slowness_step(int boat_fid) {
-    figure* boat_f = figure_get(boat_fid);
-    auto* boat = boat_f ? boat_f->dcast_ferry_boat() : nullptr;
-    if (!boat || !boat->is_alive()) {
-        return -1;
-    }
-    building* home = boat->home();
-    if (!home || !home->is_valid()) {
-        return -1;
-    }
-    boat->move_with_staff_slowness(home);
-    return boat_f->wait_ticks;
-}
-ANK_FUNCTION_1(__test_ferry_boat_slowness_step);
 
 static int __test_ferry_boat_passenger_count(int boat_fid) {
-    figure* boat_f = figure_get(boat_fid);
-    auto* boat = boat_f ? boat_f->dcast_ferry_boat() : nullptr;
-    if (!boat) {
+    constexpr int passengers_offset = 24;
+    constexpr int passenger_slots = 4;
+    const figure* f = figure_get(boat_fid);
+    if (!f || f->type != FIGURE_FERRY_BOAT) {
         return -1;
     }
-    return boat->passenger_count();
+    figure_id passengers[passenger_slots];
+    memcpy(passengers, (const uint8_t*)f->runtime_data + passengers_offset, sizeof(passengers));
+    return passenger_slots - (int)std::count(std::begin(passengers), std::end(passengers), 0);
 }
 ANK_FUNCTION_1(__test_ferry_boat_passenger_count);
 
-static void __test_ferry_boat_sink(int boat_fid) {
-    figure* boat_f = figure_get(boat_fid);
-    auto* boat = boat_f ? boat_f->dcast_ferry_boat() : nullptr;
-    if (!boat || (!boat_f->is_alive() && boat_f->state != FIGURE_STATE_DYING)) {
-        return;
+static int __test_ferry_boat_slowness_step(int boat_fid) {
+    figure* boat = test_ferry_boat(boat_fid);
+    if (!boat || !boat->home()->is_valid()) {
+        return -1;
     }
-    boat->sink();
+    das_vm().script_call("row_ferry_boat", {bvariant(boat_fid)});
+    return boat->wait_ticks;
+}
+ANK_FUNCTION_1(__test_ferry_boat_slowness_step);
+
+static void __test_ferry_boat_sink(int boat_fid) {
+    figure* f = figure_get(boat_fid);
+    if (f && f->type == FIGURE_FERRY_BOAT && (f->is_alive() || f->state == FIGURE_STATE_DYING)) {
+        f->dcast()->kill();
+    }
 }
 ANK_FUNCTION_1(__test_ferry_boat_sink);
 
@@ -409,25 +386,28 @@ static int __test_ferry_landing_enqueue(int bid, int fid) {
 ANK_FUNCTION_2(__test_ferry_landing_enqueue);
 
 static int __test_ferry_boat_load(int boat_fid, int bid) {
-    figure* boat_f = figure_get(boat_fid);
-    auto* boat = boat_f ? boat_f->dcast_ferry_boat() : nullptr;
     building* b = building_get(bid);
-    auto* landing = b ? b->dcast_ferry() : nullptr;
-    if (!boat || !landing) {
+    if (!test_ferry_boat(boat_fid) || !b || !b->dcast_ferry()) {
         return -1;
     }
-    boat->load_passengers(landing, figure_ferry_boat::PASSENGER_SLOTS);
-    return boat->passenger_count();
+    das_vm().script_call("load_ferry_boat", {bvariant(boat_fid), bvariant(bid)});
+    return __test_ferry_boat_passenger_count(boat_fid);
 }
 ANK_FUNCTION_2(__test_ferry_boat_load);
 
 static void __test_ferry_boat_unload(int boat_fid, int bid) {
-    figure* boat_f = figure_get(boat_fid);
-    auto* boat = boat_f ? boat_f->dcast_ferry_boat() : nullptr;
     building* b = building_get(bid);
-    auto* landing = b ? b->dcast_ferry() : nullptr;
-    if (boat && landing) {
-        boat->unload_passengers(landing);
+    if (test_ferry_boat(boat_fid) && b && b->dcast_ferry()) {
+        das_vm().script_call("unload_ferry_boat", {bvariant(boat_fid), bvariant(bid)});
     }
 }
 ANK_FUNCTION_2(__test_ferry_boat_unload);
+
+static int __test_ferry_boat_board_passenger(int boat_fid, int passenger_fid) {
+    figure* boat = test_ferry_boat(boat_fid);
+    if (!boat || !__test_ferry_landing_enqueue(boat->home()->id, passenger_fid)) {
+        return 0;
+    }
+    return __test_ferry_boat_load(boat_fid, boat->home()->id) > 0 ? 1 : 0;
+}
+ANK_FUNCTION_2(__test_ferry_boat_board_passenger);

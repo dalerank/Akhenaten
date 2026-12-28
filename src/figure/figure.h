@@ -205,7 +205,6 @@ public:
     ALLOW_SMART_CAST_FIGURE(animal)
     ALLOW_SMART_CAST_FIGURE(market_buyer)
     ALLOW_SMART_CAST_FIGURE(bricklayer)
-    ALLOW_SMART_CAST_FIGURE(ferry_boat)
     ALLOW_SMART_CAST_FIGURE(soldier)
     ALLOW_SMART_CAST_FIGURE(enemy)
     ALLOW_SMART_CAST_FIGURE(worker)

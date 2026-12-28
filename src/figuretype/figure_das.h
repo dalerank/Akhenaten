@@ -19,6 +19,12 @@ public:
         das_vm().figure_call(DAS_FIGURE_DESTROY, this->base);
     }
 
+    virtual void kill() override {
+        if (!das_vm().figure_call(DAS_FIGURE_KILL, this->base)) {
+            Base::kill();
+        }
+    }
+
     virtual void on_post_load() override {
         if (!das_vm().figure_call(DAS_FIGURE_POST_LOAD, this->base)) {
             Base::on_post_load();

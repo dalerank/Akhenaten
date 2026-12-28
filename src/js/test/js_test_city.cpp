@@ -47,7 +47,6 @@
 #include "figuretype/figure_enemy_spearman.h"
 #include "figuretype/figure_enemy_transport.h"
 #include "figuretype/figure_enemy_warship.h"
-#include "figuretype/figure_ferry_boat.h"
 #include "figuretype/figure_kingdome_trader.h"
 #include "figuretype/figure_trader_ship.h"
 #include "figuretype/figure_transport_ship.h"
