@@ -347,3 +347,13 @@ function unlock_buildings() {
 function crashme() {
     debug_crash()
 }
+
+[console_command]
+function killfishboats() {
+    for (id in range(1, MAX_FIGURES)) {
+        let boat = figure_view(id)
+        if (boat.valid && boat.figure_type == FigureType.fishing_boat) {
+            get_figure(id).poof()
+        }
+    }
+}

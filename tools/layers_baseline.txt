@@ -10,7 +10,6 @@ building/building_booth.cpp -> widget/city/ornaments.h
 building/building_bridge.h -> graphics/view/view.h
 building/building_dock.cpp -> graphics/elements/lang_text.h
 building/building_farm.cpp -> graphics/view/view.h
-building/building_fishing_wharf.cpp -> widget/city/ornaments.h
 building/building_food_mill.cpp -> graphics/text.h
 building/building_food_mill.cpp -> graphics/view/view.h
 building/building_fort.cpp -> graphics/view/lookup.h

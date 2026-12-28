@@ -1,6 +1,7 @@
 #include "daScript/daScript.h"
 #include "daScript/ast/ast_handle.h"
 
+#include "city/buildings.h"
 #include "das/das_types.h"
 #include "figure/figure.h"
 #include "grid/grid.h"
@@ -61,6 +62,8 @@ namespace {
             f.direction = direction;
             return false;
         }
+
+        static void request_fishing_boat() { city_building_stats().request_fishing_boat(); }
     };
 
 } // namespace
@@ -78,4 +81,6 @@ void das_bind_fishing(das::Module& module, das::ModuleLibrary& lib) {
       ->args({"f", "terrain"});
     addExtern<DAS_BIND_FUN(B::turn_across)>(module, lib, "turn_across", change, "B::turn_across")
       ->args({"f", "to", "terrain"});
+    addExtern<DAS_BIND_FUN(B::request_fishing_boat)>(module, lib, "request_fishing_boat", SideEffects::modifyExternal,
+      "B::request_fishing_boat");
 }

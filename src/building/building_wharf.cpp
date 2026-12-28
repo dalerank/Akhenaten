@@ -1,8 +1,5 @@
 ﻿#include "building_wharf.h"
-#include "grid/orientation.h"
 
-#include "grid/water.h"
-#include "grid/building.h"
 #include "graphics/graphics.h"
 #include "graphics/image.h"
 
@@ -10,28 +7,6 @@ BUILDING_RUNTIME_DATA_IMPL(building_wharf)
 
 building_wharf* building_wharf::of_type(building* b, e_building_type type) {
     return b && b->type == type ? b->dcast_wharf() : nullptr;
-}
-
-void building_wharf::on_create(int orientation) {
-    base.orientation = orientation;
-}
-
-void building_wharf::on_place(int orientation, int variant) {
-    int orientation_rel = map_view_relative_orientation(orientation);
-    map_water_add_building(id(), tile(), current_params().building_size, base_img() + orientation_rel);
-
-    building_impl::on_place(orientation, variant);
-}
-
-void building_wharf::on_place_update_tiles(int orientation, int variant) {
-    int orientation_rel = map_view_relative_orientation(orientation);
-    map_water_add_building(id(), tile(), size(), base_img() + orientation_rel);
-}
-
-void building_wharf::update_map_orientation(int orientation) {
-    int image_offset = map_view_relative_orientation(base.orientation);
-    int image_id = base_img() + image_offset;
-    map_water_add_building(id(), tile(), size(), image_id);
 }
 
 void building_wharf::on_tick(bool refresh_only) {

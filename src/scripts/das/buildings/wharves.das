@@ -1,10 +1,23 @@
 module wharves
 
 require waterside
+require building_data
 
 struct Config {
     max_warship_wharves : int = 6
     docking_offset : int = 2
+    fishing_docking_offset : int = 1
+    fish_load : int = 100
+    max_boat_spawn_delay : int = 255
+    max_first_wait : int = 30
+}
+
+struct WharfData {
+    reserved : int
+    docker_frame : uint8
+    fish_caught : uint8
+    no_fishing_points_warning : uint8
+    boat_spawn_delay : uint8
 }
 
 let settings = Config()
@@ -23,6 +36,51 @@ struct Wharf : Pier {
             show_construction_warning("#warning_shipwright_needed")
         }
     }
+
+    function ship() : FigureType {
+        return FigureType.none
+    }
+
+    function docking_offset() : int {
+        return settings.docking_offset
+    }
+
+    function drop_lost_ship() {
+        let boat = b.slot_figure(BuildingSlot.boat)
+        if (boat == null || boat.figure_type != self.ship()) {
+            b.clear_slot(BuildingSlot.boat)
+        }
+    }
+
+    function place_on_map(orientation : int) {
+        b.place_water_tiles(b.params().first_image("base") + view_orientation(orientation))
+    }
+
+    function on_create(orientation : int) {
+        b.orientation = orientation
+    }
+
+    function on_place_update_tiles(orientation, style : int) {
+        self.place_on_map(orientation)
+    }
+
+    function update_map_orientation(orientation : int) {
+        self.place_on_map(b.orientation)
+    }
+
+    function on_undo() {
+        b.clear_slot(BuildingSlot.boat)
+    }
+
+    function update_day() {
+        b.base_update_day()
+        self.drop_lost_ship()
+    }
+
+    function update_month() {
+        b.base_update_month()
+        b.update_docking_points(self.docking_offset())
+    }
 }
 
 struct MilitaryWharf : Wharf {
@@ -36,22 +94,7 @@ struct MilitaryWharf : Wharf {
         }
     }
 
-    function ship() : FigureType {
-        return FigureType.none
-    }
-
     function request_ship() {
-    }
-
-    function drop_lost_ship() {
-        let boat = b.slot_figure(BuildingSlot.boat)
-        if (boat == null || boat.figure_type != self.ship()) {
-            b.clear_slot(BuildingSlot.boat)
-        }
-    }
-
-    function on_undo() {
-        b.clear_slot(BuildingSlot.boat)
     }
 
     function spawn_figure() {
@@ -60,16 +103,6 @@ struct MilitaryWharf : Wharf {
         if (b.has_road_access) {
             b.common_spawn_labor_seeker(int(b.params().min_houses_coverage))
         }
-    }
-
-    function update_day() {
-        b.base_update_day()
-        self.drop_lost_ship()
-    }
-
-    function update_month() {
-        b.base_update_month()
-        b.update_docking_points(settings.docking_offset)
     }
 
     function update_count() {
@@ -171,6 +204,79 @@ struct FishingWharf : Wharf {
         b.base_update_graphic()
         let boat = b.slot_figure(BuildingSlot.boat)
         self.animate_mooring(boat != null && int(boat.action_state) == int(FishingBoatAction.at_wharf))
+    }
+
+    function ship() : FigureType {
+        return FigureType.fishing_boat
+    }
+
+    function docking_offset() : int {
+        return settings.fishing_docking_offset
+    }
+
+    function update_count() {
+        if (b.num_workers > 0 && b.has_open_water_access && !game_feature("gameplay_fishing_wharf_spawn_boats")
+                && b.slot_figure(BuildingSlot.boat) == null) {
+            request_fishing_boat()
+        }
+        count_industry(Resource.fish, b.num_workers > 0)
+    }
+
+    function launch_boat() {
+        let dock = b.water_access_tile(0)
+        if (!dock.valid || !dock.has_terrain(TERRAIN_WATER)) {
+            return
+        }
+        var boat = figure_create(FigureType.fishing_boat, dock, DIR_BOTTOM_LEFT)
+        boat.action_state = int16(int(FishingBoatAction.created))
+        boat.home_building_id = b.id
+        b.fill_slot(BuildingSlot.boat, *boat)
+        random_next()
+        boat.wait_ticks = int16(random_short() % settings.max_first_wait)
+    }
+
+    function spawn_boat() {
+        let delay = b.figure_spawn_timer()
+        if (delay == -1 || b.slot_figure(BuildingSlot.boat) != null) {
+            return
+        }
+        var d = b.data(type<WharfData>)
+        d.boat_spawn_delay = uint8(min(int(d.boat_spawn_delay) + 1, settings.max_boat_spawn_delay))
+        if (int(d.boat_spawn_delay) > delay) {
+            d.boat_spawn_delay = uint8(0)
+            self.launch_boat()
+        }
+    }
+
+    function send_catch() {
+        if (b.get_figure(BuildingSlot.cartpusher).figure_type == FigureType.cart_pusher || b.figure_spawn_delay == 0) {
+            return
+        }
+        b.figure_spawn_delay = 0
+        b.data(type<WharfData>).fish_caught = uint8(0)
+        let blessed = temple_complex_has_oracle(BuildingType.temple_complex_osiris)
+        let cart = b.create_cartpusher(Resource.fish, blessed ? settings.fish_load * 2 : settings.fish_load,
+            int(CartpusherAction.initial), BuildingSlot.cartpusher)
+        if (cart != null) {
+            b.produced_resources(Resource.fish, cart.resource_amount)
+        }
+    }
+
+    function spawn_figure() {
+        b.check_labor_problem()
+        self.drop_lost_ship()
+        if (!b.has_road_access) {
+            return
+        }
+        b.common_spawn_labor_seeker(int(b.params().min_houses_coverage))
+        if (game_feature("gameplay_fishing_wharf_spawn_boats")) {
+            self.spawn_boat()
+        }
+        if (game_feature("gameplay_change_fishing_boat_remake")) {
+            b.spawn_goods_cartpusher()
+        } else {
+            self.send_catch()
+        }
     }
 }
 
