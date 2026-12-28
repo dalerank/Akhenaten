@@ -380,7 +380,7 @@ function test440_older_missions() {
         [15, 8, 24, 9, E, L, 6, [1, -1, 1, 2], 0, T.food],
         [20, 7, 24, 10, E, L, 11, [1, -1, 1, 2], 0, T.vaults],
         [21, 3, 24, 8, E, L, 6, [1, -1, 1, 2], 0, T.best]
-    ]), [{ y: 2, m: 3, tag: 4102 }])
+    ]), [{ y: 2, m: 3, tag: 2011 }])
     var K = ENEMY_4_KUSHITE
     test440_mission('iunet', 16, 'mission16_raids', 'mission16_on_request_cleared', test440_rows([
         [2, 7, 9, 3, E, K, 0, [9, 9, -1, -1], 1, T.random],
