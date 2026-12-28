@@ -111,11 +111,6 @@ namespace {
 
         static bool is_worn_out(const figure& f) { return f.damage >= f.max_damage(); }
         static void set_damage(figure& f, int32_t value) { f.damage = (uint16_t)value; }
-
-        static int32_t turned_image(figure& f, int32_t direction) {
-            return f.animctx.start_frame() + f.figure_image_normalize_direction(direction)
-                   + 8 * f.animctx.current_frame();
-        }
     };
 
 } // namespace
@@ -154,6 +149,4 @@ void das_bind_fishing(das::Module& module, das::ModuleLibrary& lib) {
     addExtern<DAS_BIND_FUN(B::is_worn_out)>(module, lib, ".`worn_out", read, "B::is_worn_out")->args({"f"});
     addExtern<DAS_BIND_FUN(B::set_damage)>(module, lib, "set_damage", SideEffects::modifyArgument, "B::set_damage")
       ->args({"f", "value"});
-    addExtern<DAS_BIND_FUN(B::turned_image)>(module, lib, "turned_image", change, "B::turned_image")
-      ->args({"f", "direction"});
 }

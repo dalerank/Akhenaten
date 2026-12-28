@@ -155,7 +155,6 @@ namespace {
         }
 
         static bool dying(const figure& f) { return f.state == FIGURE_STATE_DYING; }
-        static int32_t leading_figure(const figure& f) { return f.leading_figure_id; }
 
         static int32_t sled_train_leader(const figure& f) {
             int position = 0;
@@ -179,7 +178,6 @@ namespace {
         static int32_t ferry_wait_action(figure& f) { return f.dcast()->ferry_wait_action(); }
         static int32_t ferry_ride_action(figure& f) { return f.dcast()->ferry_ride_action(); }
         static int32_t action_before_attack(const figure& f) { return f.action_state_before_attack; }
-        static void set_cart_image(figure& f, int32_t image) { f.cart_image_id = (uint16_t)image; }
         static void leave_map(figure& f) { f.map_figure_remove(); }
 
         static void enter_map(figure& f) { f.map_figure_add(); }
@@ -246,7 +244,6 @@ void das_bind_ferries(das::Module& module, das::ModuleLibrary& lib) {
       ->args({"p", "b"});
     addExtern<DAS_BIND_FUN(B::place_building)>(module, lib, "place_building", change, "B::place_building")->args({"p"});
     addExtern<DAS_BIND_FUN(B::dying)>(module, lib, ".`dying", read, "B::dying")->args({"f"});
-    addExtern<DAS_BIND_FUN(B::leading_figure)>(module, lib, ".`leading_figure", read, "B::leading_figure")->args({"f"});
     addExtern<DAS_BIND_FUN(B::sled_train_leader)>(module, lib, "sled_train_leader", read, "B::sled_train_leader")
       ->args({"f"});
     addExtern<DAS_BIND_FUN(B::next_follower)>(module, lib, "next_follower", read, "B::next_follower")->args({"id"});
@@ -257,8 +254,6 @@ void das_bind_ferries(das::Module& module, das::ModuleLibrary& lib) {
     addExtern<DAS_BIND_FUN(B::action_before_attack)>(module, lib, ".`action_before_attack", read,
       "B::action_before_attack")
       ->args({"f"});
-    addExtern<DAS_BIND_FUN(B::set_cart_image)>(module, lib, "set_cart_image", modify, "B::set_cart_image")
-      ->args({"f", "image"});
     addExtern<DAS_BIND_FUN(B::leave_map)>(module, lib, "leave_map", change, "B::leave_map")->args({"f"});
     addExtern<DAS_BIND_FUN(B::enter_map)>(module, lib, "enter_map", change, "B::enter_map")->args({"f"});
     addExtern<DAS_BIND_FUN(B::place_off_map)>(module, lib, "place_off_map", modify, "B::place_off_map")

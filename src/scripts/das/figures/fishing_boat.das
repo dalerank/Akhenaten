@@ -497,7 +497,7 @@ struct FishingBoat : Boat {
         if (state == int(FishingBoatAction.fishing)) {
             direction -= boat_settings.fishing_turn
         }
-        f.main_image_id = uint16(f.turned_image(direction))
+        f.set_directed_image(direction)
     }
 
     function action_phrase() : string {

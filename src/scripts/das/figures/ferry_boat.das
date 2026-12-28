@@ -30,7 +30,7 @@ let settings = Config()
 function chain_head(follower : Figure) : int {
     var id = int(follower.id)
     for (_ in range(settings.longest_train)) {
-        id = figure_record(id).leading_figure
+        id = figure_record(id).leading_figure_id
         if (id <= 0) {
             return 0
         }
@@ -67,7 +67,7 @@ function each_follower(leader_id : int; blk : block<(var f : Figure) : void>) {
 function go_aboard(var passenger : Figure) {
     passenger.action_state = int16(passenger.ferry_ride_action)
     passenger.main_image_id = uint16(0)
-    passenger.set_cart_image(0)
+    passenger.cart_image_id = 0
     passenger.set_flag(FIGURE_FLAG_INVISIBLE, true)
     passenger.route_remove()
     passenger.leave_map()

@@ -101,11 +101,6 @@ namespace {
             return store && store->is_emptying(resource);
         }
 
-        static bool empties_all(building& b) {
-            const building_storage* store = b.dcast_storage();
-            return store && store->is_empty_all();
-        }
-
         static e_resource goods_in_room(const building& b) {
             const resource_value& goods = b.stored_first();
             return goods.value > 0 ? goods.type : RESOURCE_NONE;
@@ -257,7 +252,6 @@ void das_bind_stores(das::Module& module, das::ModuleLibrary& lib) {
       ->args({"b", "resource"});
     addExtern<DAS_BIND_FUN(B::is_emptying)>(module, lib, "is_emptying", read, "B::is_emptying")
       ->args({"b", "resource"});
-    addExtern<DAS_BIND_FUN(B::empties_all)>(module, lib, ".`empties_all", read, "B::empties_all")->args({"b"});
     addExtern<DAS_BIND_FUN(B::goods_in_room)>(module, lib, ".`goods_in_room", read, "B::goods_in_room")->args({"b"});
     addExtern<DAS_BIND_FUN(B::load_in_room)>(module, lib, ".`load_in_room", read, "B::load_in_room")->args({"b"});
     addExtern<DAS_BIND_FUN(B::is_stockpiled)>(module, lib, ".`is_stockpiled", read, "B::is_stockpiled")
