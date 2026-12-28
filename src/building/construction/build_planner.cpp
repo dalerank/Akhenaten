@@ -23,7 +23,6 @@
 #include "building/building_mansion.h"
 #include "city/city_industry.h"
 #include "building/building_ferry.h"
-#include "building/building_fort.h"
 #include "building/building.h"
 #include "city/campaign_carry.h"
 #include "building/building_temple_complex.h"
@@ -85,11 +84,6 @@ static void city_planner_subscribe_events() {
     city_planner().subscribe_events();
 }
 static events::session_subscriber g_city_planner_session(&city_planner_subscribe_events);
-
-static const vec2i FORT_OFFSET[4][4] = {{{3, -1}, {4, -1}, {4, 0}, {3, 0}},
-                                        {{-1, -4}, {0, -4}, {0, -3}, {-1, -3}},
-                                        {{-4, 0}, {-3, 0}, {-3, 1}, {-4, 1}},
-                                        {{0, 3}, {1, 3}, {1, 4}, {0, 4}}};
 
 const vec2i VIEW_OFFSETS[] = {                    {0, 0},
                                        {-30,15}, {30, 15}, {0,30},
@@ -710,19 +704,6 @@ void build_planner::construction_update(tile2i tile) {
 
     case BUILDING_RESERVED_TRIUMPHAL_ARCH_56:
         mark_construction(tile, { 3, 3 }, ~TERRAIN_ROAD, false);
-        break;
-
-    case BUILDING_FORT_ARCHERS:
-    case BUILDING_FORT_CHARIOTEERS:
-    case BUILDING_FORT_INFANTRY:
-        if (formations().num_batalions < formations().max_forts()) {
-            vec2i offset = FORT_OFFSET[building_fort::placement_rotation()][map_view_orientation() / 2];
-            tile2i ground = tile.shifted(offset.x, offset.y);
-            if (map_building_tiles_are_clear(tile, 3, TERRAIN_ALL)
-                && map_building_tiles_are_clear(ground, 4, TERRAIN_ALL)) {
-                mark_construction(tile, { 3, 3 }, TERRAIN_ALL, false);
-            }
-        }
         break;
 
     default:

@@ -1,7 +1,6 @@
 #include "game/reference_governor.h"
 
 #include "building/building.h"
-#include "building/building_fort.h"
 #include "building/building_static_params.h"
 #include "city/buildings.h"
 #include "city/city_buildings.h"
@@ -10,6 +9,7 @@
 #include "city/city_resource_handle.h"
 #include "city/map.h"
 #include "core/calc.h"
+#include "das/das_vm.h"
 #include "figure/figure.h"
 #include "figure/formation.h"
 #include "game/game_environment.h"
@@ -129,7 +129,8 @@ tile2i reference_governor_t::defence_site(const governor_threat_t& threat) const
     return center;
 }
 
-void reference_governor_t::defence_area(e_building_type type, tile2i tile, tile2i& from, tile2i& to) {
+void reference_governor_t::defence_area(e_building_type type, vec2i yard_offset, tile2i tile, tile2i& from,
+  tile2i& to) {
     const int size = building_static_params::get(type).building_size;
     from = tile;
     to = tile2i(tile.x() + size - 1, tile.y() + size - 1);
@@ -137,7 +138,7 @@ void reference_governor_t::defence_area(e_building_type type, tile2i tile, tile2
         return;
     }
     const int yard = building_static_params::get(BUILDING_FORT_GROUND).building_size;
-    const tile2i ground = tile.shifted(building_fort::ground_offset(building_fort::placement_rotation()));
+    const tile2i ground = tile.shifted(yard_offset);
     from = tile2i(std::min(from.x(), ground.x()), std::min(from.y(), ground.y()));
     to = tile2i(std::max(to.x(), ground.x() + yard - 1), std::max(to.y(), ground.y() + yard - 1));
 }
@@ -160,10 +161,11 @@ int reference_governor_t::place_defence(reference_playthrough_t& ref, e_building
     placement_t wish{type, site, _rules.army.radius, _rules.army.link, _rules.army.link_cost};
     wish.civic = true;
     governor_ground_t& ground = ground_near(site);
-    wish.fits = [this, &ref, &ground, type](tile2i tile) {
+    const vec2i yard_offset = das_vm().script_call("fort_ground_offset").vec2i_or_def({});
+    wish.fits = [this, &ref, &ground, type, yard_offset](tile2i tile) {
         tile2i from;
         tile2i to;
-        defence_area(type, tile, from, to);
+        defence_area(type, yard_offset, tile, from, to);
         for (int y = from.y(); y <= to.y(); ++y) {
             for (int x = from.x(); x <= to.x(); ++x) {
                 const tile2i at(x, y);

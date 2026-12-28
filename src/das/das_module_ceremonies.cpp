@@ -20,7 +20,7 @@ namespace {
     struct das_ceremony_bindings {
         static tile2i festival_square_tile() { return city_building_stats().festival_square; }
         static figure& figure_record(int32_t id) { return *figure_get(id); }
-        static void figure_set_home(figure& f, building& b) { f.set_home(&b); }
+        static void figure_set_home(figure& f, building& b) { f.set_home(b.id); }
         static void figure_take_name(figure& f, e_figure_type type) { f.name = figure_name_get(type, f.id); }
 
         static tile2i building_road_access_tile(const building& b) { return map_get_road_access_tile(b.tile, b.size); }

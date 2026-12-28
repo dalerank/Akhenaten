@@ -204,6 +204,9 @@ namespace das {
             addField<DAS_BIND_MANAGED_FIELD(ship_figure_id)>("ship_figure_id", "ship_figure_id");
             addField<DAS_BIND_MANAGED_FIELD(batalion_recruit_type)>("recruit_type", "batalion_recruit_type");
             addField<DAS_BIND_MANAGED_FIELD(building_id)>("building_id", "building_id");
+            addField<DAS_BIND_MANAGED_FIELD(faction_id)>("faction_id", "faction_id");
+            addField<DAS_BIND_MANAGED_FIELD(is_at_fort)>("is_at_fort", "is_at_fort");
+            addField<DAS_BIND_MANAGED_FIELD(standard_figure_id)>("standard_figure_id", "standard_figure_id");
         }
     };
 

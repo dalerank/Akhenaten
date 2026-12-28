@@ -10,7 +10,6 @@
 #include "io/io_buffer.h"
 #include "city/campaign_carry.h"
 #include "city/city.h"
-#include "building/building_fort.h"
 #include "building/building_gatehouse.h"
 #include "building/building_house.h"
 #include "building/building_temple_complex.h"
@@ -454,8 +453,8 @@ bool scenario_data_t::map_building_fits(const scenario_map_building_t& row) cons
         areas.push_back({row.origin(), {3, 3}});
     } else if (params.flags.is_fort) {
         areas.push_back({row.origin(), {3, 3}});
-        areas.push_back(
-          {row.origin().shifted(building_fort::ground_offset(building_fort::placement_rotation())), {4, 4}});
+        const vec2i ground = das_vm().script_call("fort_ground_offset").vec2i_or_def({});
+        areas.push_back({row.origin().shifted(ground), {4, 4}});
     } else if (params.flags.is_temple_complex) {
         const auto decor = building_temple_complex::decor_area(row.origin(), row.orientation);
         areas.push_back({decor.origin, decor.size});

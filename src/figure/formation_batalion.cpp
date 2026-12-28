@@ -15,7 +15,6 @@
 #include "grid/grid.h"
 #include "grid/routing/routing.h"
 #include "scenario/distant_battle.h"
-#include "building/building_fort.h"
 
 bool formations_t::batalion_recruits_needed() const {
     for (int i = 1; i < MAX_FORMATIONS; i++) {
@@ -26,35 +25,6 @@ bool formations_t::batalion_recruits_needed() const {
     }
 
     return false;
-}
-
-void formations_t::update_batalion_recruit_status(building* b) {
-    formation* m = get(b->formation_id);
-    m->batalion_recruit_type = BATALION_RECRUIT_NONE;
-    if (!m->is_at_fort || m->cursed_by_seth || m->num_figures == m->max_figures) {
-        return;
-    }
-
-    if (m->num_figures < m->max_figures) {
-        building_fort *fort = b->dcast_fort();
-        e_figure_type type = fort->runtime_data().figure_type;
-        if (type == FIGURE_INFANTRY)
-            m->batalion_recruit_type = BATALION_RECRUIT_INFANTRY;
-        else if (type == FIGURE_ARCHER)
-            m->batalion_recruit_type = BATALION_RECRUIT_ARCHER;
-        else if (type == FIGURE_FCHARIOTEER)
-            m->batalion_recruit_type = BATALION_RECRUIT_CHARIOTEER;
-
-    } else { // too many figures
-        int too_many = m->num_figures - m->max_figures;
-        for (int i = formation::max_figures_count - 1; i >= 0 && too_many > 0; i--) {
-            if (m->figures[i]) {
-                figure_get(m->figures[i])->action_state = ACTION_2_SOLDIER_RETURNING_TO_BARRACKS;
-                too_many--;
-            }
-        }
-        calculate_figures();
-    }
 }
 
 void formation::change_layout(e_formation_layout new_layout) {

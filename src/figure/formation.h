@@ -256,7 +256,6 @@ struct formations_t {
     void update_all(bool skip_morale);
 
     bool batalion_recruits_needed() const;
-    void update_batalion_recruit_status(building* fort);
     bool curse_batalion();
     formation_id batalion_at(tile2i tile) const;
     int batalion_at_building(int grid_offset) const;

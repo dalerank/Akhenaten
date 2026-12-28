@@ -175,6 +175,9 @@ void building_impl::base_on_post_load() {
 }
 
 void building_impl::on_map_start(const scenario_map_building_t& row) {
+    if (das_hook(DAS_BUILDING_ON_MAP_START, row.soldiers)) {
+        return;
+    }
     base.progress = row.progress;
     for (const auto& stored : row.stored) {
         base.store_resource(stored.type, stored.value);

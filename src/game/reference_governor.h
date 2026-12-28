@@ -180,7 +180,7 @@ private:
     e_building_type army_fort() const;
     tile2i invasion_point(int route) const;
     tile2i defence_site(const governor_threat_t& threat) const;
-    static void defence_area(e_building_type type, tile2i tile, tile2i& from, tile2i& to);
+    static void defence_area(e_building_type type, vec2i yard_offset, tile2i tile, tile2i& from, tile2i& to);
     bool crowded(tile2i from, tile2i to) const;
     int place_defence(reference_playthrough_t& ref, e_building_type type, tile2i site);
     void arm_infantry(reference_playthrough_t& ref, tile2i site);

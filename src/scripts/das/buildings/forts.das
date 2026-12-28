@@ -2,9 +2,27 @@ module forts
 
 require building_base
 require building_config
+require building_data
 require ghost_tiles
+require ../figures/batalions.das
+require ../figures/walker_actions.das
+
+struct FortData {
+    formation : uint8
+    soldier : uint16
+}
+
+struct Garrison {
+    fort : BuildingType
+    soldier : FigureType
+    recruits : Recruits
+}
 
 struct Config {
+    player_faction : int = 1
+    soldiers : int = 16
+    morale : int = 50
+    most_batalions : int = 9
     fort_view_offset : int2[4] = fixed_array(int2(-55, 20), int2(-55, -35), int2(-55, -35), int2(-60, -40))
     ground_view_offset : int2[4] = fixed_array(int2(35, 65), int2(5, -70), int2(-200, -55), int2(-180, 46))
     ground_tile_offset : int2[16] = fixed_array(
@@ -16,6 +34,122 @@ struct Config {
 }
 
 let settings = Config()
+let garrisons = fixed_array(
+    Garrison(fort = BuildingType.fort_archers, soldier = FigureType.archer, recruits = Recruits.archers),
+    Garrison(fort = BuildingType.fort_infantry, soldier = FigureType.infantry, recruits = Recruits.infantry),
+    Garrison(fort = BuildingType.fort_charioteers, soldier = FigureType.fcharioteer, recruits = Recruits.charioteers)
+)
+
+function fort_rotation() : int {
+    return game_feature("gameplay_change_fort_rotation") ? city_planner().global_rotation : 0
+}
+
+[script_call]
+function fort_ground_offset() : int2 {
+    return settings.ground_tile_offset[fort_rotation() * 4]
+}
+
+function garrison_of(fort : BuildingType) : FigureType {
+    for (garrison in garrisons) {
+        if (garrison.fort == fort) {
+            return garrison.soldier
+        }
+    }
+    return FigureType.none
+}
+
+function recruits_of(soldier : int) : Recruits {
+    for (garrison in garrisons) {
+        if (int(garrison.soldier) == soldier) {
+            return garrison.recruits
+        }
+    }
+    return Recruits.none
+}
+
+function is_batalion_number_taken(number : int) : bool {
+    var taken = false
+    each_batalion($(m : Formation) {
+        taken ||= int(m.batalion_id) == number
+    })
+    return taken
+}
+
+function free_batalion_number() : int {
+    for (number in range(1, min(city().max_forts, settings.most_batalions) + 1)) {
+        if (!is_batalion_number_taken(number)) {
+            return number
+        }
+    }
+    return 1
+}
+
+function raise_batalion(var fort : Building; yard : Building; soldier : FigureType) : int {
+    count_batalions()
+    let id = free_formation()
+    if (id == 0) {
+        return 0
+    }
+    clear_formation(id)
+    var m & = unsafe(get_formation(id))
+    m.faction_id = uint8(settings.player_faction)
+    m.in_use = true
+    m.own_batalion = true
+    m.figure_type = soldier
+    m.building_id = fort.id
+    m.layout = FORMATION_DOUBLE_LINE_1
+    m.morale = int16(settings.morale)
+    m.is_at_fort = true
+    m.batalion_id = uint8(free_batalion_number())
+    m.max_figures = uint8(settings.soldiers)
+    m.settle(yard.tile)
+
+    var bearer = figure_create(FigureType.standard_bearer, Tile(0, 0), DIR_TOP_RIGHT)
+    m.standard_figure_id = bearer.id
+    bearer.formation_id = int16(id)
+    bearer.set_home(fort)
+    return id
+}
+
+function disband_batalion(id : int) {
+    if (id <= 0) {
+        return
+    }
+    let m & = unsafe(get_formation(id))
+    if (!m.in_use) {
+        return
+    }
+    if (int(m.standard_figure_id) != 0) {
+        get_figure(int(m.standard_figure_id)).poof()
+    }
+    clear_formation(id)
+    count_batalions()
+}
+
+function dismiss_soldiers(m : Formation; count : int) {
+    var left = count
+    for (place in 0..FORMATION_FIGURES) {
+        let id = m.figure_at_place(FORMATION_FIGURES - 1 - place)
+        if (left > 0 && id != 0) {
+            get_figure(id).action_state = int16(int(SoldierAction.returning_to_barracks))
+            left--
+        }
+    }
+    count_formation_figures()
+}
+
+function call_recruits(var m : Formation; wanted : Recruits) {
+    m.recruit_type = uint8(int(Recruits.none))
+    let missing = int(m.max_figures) - int(m.num_figures)
+    if (!m.is_at_fort || int(m.cursed_by_seth) != 0 || missing == 0) {
+        return
+    }
+    if (missing > 0) {
+        m.recruit_type = uint8(int(wanted))
+    } else {
+        m.dismiss_soldiers(-missing)
+    }
+}
 
 struct MilitarySite : BuildingBase {
     function military_config(var p : building_static_params) {
@@ -31,6 +165,8 @@ struct MilitarySite : BuildingBase {
 }
 
 struct Fort : MilitarySite {
+    d : FortData?
+
     function fort_config(var p : building_static_params; picture : int) {
         self.military_config(p)
         p {
@@ -46,12 +182,8 @@ struct Fort : MilitarySite {
         }
     }
 
-    function rotation(p : PlannerPreview) : int {
-        return game_feature("gameplay_change_fort_rotation") ? p.global_rotation : 0
-    }
-
     function ground_tile(p : PlannerPreview) : Tile {
-        let offset = settings.ground_tile_offset[self.rotation(p) * 4 + camera_orientation() / 2]
+        let offset = settings.ground_tile_offset[fort_rotation() * 4 + camera_orientation() / 2]
         return Tile(p.tile.x + offset.x, p.tile.y + offset.y)
     }
 
@@ -94,7 +226,7 @@ struct Fort : MilitarySite {
             return
         }
 
-        let view = (2 * self.rotation(p) + camera_orientation()) % 8 / 2
+        let view = (2 * fort_rotation() + camera_orientation()) % 8 / 2
         let fort_pixel = p.pixel + settings.fort_view_offset[view]
         let ground_pixel = p.pixel + settings.ground_view_offset[view]
         let fort_image = building_params(p.building_type).first_image("base")
@@ -114,6 +246,62 @@ struct Fort : MilitarySite {
 
     function ghost_blocked(var p : PlannerPreview) {
         self.draw_ghost(p)
+    }
+
+    function construction_update(var p : PlannerPreview) {
+        let size = int(building_params(p.building_type).building_size)
+        p.items = 1
+        if (!self.no_more_forts() && p.tile.is_area_clear(size, TERRAIN_ALL)
+            && self.ground_tile(p).is_area_clear(self.ground_size(), TERRAIN_ALL)) {
+            p.mark_construction(p.tile, size, TERRAIN_ALL)
+        }
+    }
+
+    function on_place_update_tiles(orientation, style : int) {
+        b.prev_part_building_id = uint16(0)
+        b.base_on_place_update_tiles(orientation, style)
+
+        let soldier = garrison_of(b.building_type)
+        let offset = fort_ground_offset()
+        var yard & = unsafe(add_building(BuildingType.fort_ground, Tile(b.tile.x + offset.x, b.tile.y + offset.y)))
+        yard.remember_for_undo()
+        yard.prev_part_building_id = b.id
+        yard.next_part_building_id = uint16(0)
+        yard.place_tiles(b.params().first_image("ground"), TERRAIN_BUILDING)
+        b.next_part_building_id = yard.id
+        d.soldier = uint16(int(soldier))
+
+        let id = raise_batalion(*b, yard, soldier)
+        b.formation_id = int16(id)
+        yard.formation_id = int16(id)
+        unsafe(get_formation(id)).fill_from_campaign(b.building_type)
+    }
+
+    function on_map_start(soldiers : int) {
+        let m & = unsafe(get_formation(int(b.formation_id)))
+        let yard = get_building(int(b.next_part_building_id)).tile
+        for (_ in range(min(soldiers, int(m.max_figures)))) {
+            var f = figure_create(m.figure_type, yard, DIR_TOP_RIGHT)
+            f.formation_id = int16(int(m.id))
+            f.formation_at_rest = uint8(1)
+            f.advance_action(int(SoldierAction.going_to_fort))
+        }
+        count_formation_figures()
+    }
+
+    function on_destroy() {
+        if (game_feature("gameplay_change_fort_refund_carry_troops")) {
+            refund_campaign_troops(b.building_type)
+        }
+        disband_batalion(int(b.formation_id))
+    }
+
+    function spawn_figure() {
+        get_formation(int(b.formation_id)).call_recruits(recruits_of(int(d.soldier)))
+    }
+
+    function highlight_waypoints() {
+        clear_highlights()
     }
 }
 

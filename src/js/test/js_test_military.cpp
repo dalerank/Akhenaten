@@ -542,7 +542,7 @@ ANK_FUNCTION_1(__test_recruiter_create_tower_sentry);
 static void __test_fort_update_recruit_status(int bid) {
     building* b = building_get(bid);
     if (b && b->is_valid() && b->dcast_fort()) {
-        formations().update_batalion_recruit_status(b);
+        b->dcast()->spawn_figure();
     }
 }
 ANK_FUNCTION_1(__test_fort_update_recruit_status);

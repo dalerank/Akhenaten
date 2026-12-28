@@ -218,7 +218,6 @@ namespace {
         static formation* battalion(int32_t index) {
             return formations().get(formations().get_battalion_id_from_index(index + 1));
         }
-        static bool formation_at_fort(const formation& f) { return f.is_at_fort; }
         static bool formation_in_service(const formation& f) { return f.empire_service; }
 
         static const scenario_request& kingdom_request(int32_t index) {
@@ -510,7 +509,6 @@ void das_bind_advisors(das::Module& module, das::ModuleLibrary& lib) {
     add_value<DAS_BIND_FUN(B::god_complex)>(module, lib, "god_complex", {"god"});
     add_value<DAS_BIND_FUN(B::rite_celebrated)>(module, lib, "rite_celebrated", {"month"});
     add_value<DAS_BIND_FUN(B::battalion)>(module, lib, "battalion", {"index"});
-    add_value<DAS_BIND_FUN(B::formation_at_fort)>(module, lib, ".`is_at_fort", {"f"});
     add_value<DAS_BIND_FUN(B::formation_in_service)>(module, lib, ".`empire_service", {"f"});
     add_value<DAS_BIND_FUN(B::request_goods)>(module, lib, ".`goods", {"r"});
     add_value<DAS_BIND_FUN(B::food_supply_percentage)>(module, lib, "food_supply_percentage");

@@ -3,6 +3,10 @@
 
 #include "building/building.h"
 #include "building/building_wall.h"
+#include "building/construction/build_planner.h"
+#include "building/planner_preview.h"
+#include "city/campaign_carry.h"
+#include "city/city_buildings.h"
 #include "city/military.h"
 #include "das/das_types.h"
 #include "figure/combat.h"
@@ -10,11 +14,14 @@
 #include "figure/figure.h"
 #include "figure/formation.h"
 #include "figuretype/figure_missile.h"
+#include "game/undo.h"
+#include "grid/building.h"
 #include "grid/building_tiles.h"
 #include "grid/grid.h"
 #include "grid/routing/routing.h"
 
 MAKE_TYPE_FACTORY(figure_static_params, figure_static_params);
+MAKE_TYPE_FACTORY(PlannerPreview, das_planner_preview);
 
 namespace {
 
@@ -89,6 +96,40 @@ namespace {
         }
 
         static void count_formation_figures() { formations().calculate_figures(); }
+
+        static void settle(formation& m, const tile2i& tile) {
+            m.home = tile;
+            m.tile = tile;
+            m.standard_tile = tile;
+        }
+
+        static int32_t formation_layout(const formation& m) { return m.layout; }
+        static void set_formation_layout(formation& m, int32_t layout) { m.layout = (e_formation_layout)layout; }
+        static int32_t free_formation() { return formations().get_free(1)->id; }
+        static void clear_formation(int32_t id) { formations().clear(id); }
+        static void count_batalions() { formations().calculate_batalion_totals(); }
+
+        static void fill_from_campaign(formation& m, e_building_type fort) {
+            campaign_carry().try_apply_to_fort(fort, m.id);
+        }
+
+        static void refund_campaign_troops(e_building_type fort) { campaign_carry().refund_fort_if_applied(fort); }
+
+        static building& add_building(e_building_type type, const tile2i& tile) {
+            return *city_buildings().create(type, tile, 0);
+        }
+
+        static void remember_for_undo(building& b) { game_undo_add_building(&b); }
+
+        static bool is_area_clear(const tile2i& tile, int32_t size, int32_t terrain) {
+            return map_building_tiles_are_clear(tile, size, terrain) != 0;
+        }
+
+        static void mark_construction(das_planner_preview& p, const tile2i& tile, int32_t size, int32_t terrain) {
+            p.planner.mark_construction(tile, {size, size}, terrain, false);
+        }
+
+        static void clear_highlights() { map_clear_highlights(); }
     };
 
 } // namespace
@@ -145,4 +186,33 @@ void das_bind_military(das::Module& module, das::ModuleLibrary& lib) {
       ->args({"m", "place"});
     addExtern<DAS_BIND_FUN(B::count_formation_figures)>(module, lib, "count_formation_figures",
       SideEffects::modifyExternal, "B::count_formation_figures");
+
+    addConstant(module, "FORMATION_DOUBLE_LINE_1", (int32_t)FORMATION_DOUBLE_LINE_1);
+    addExtern<DAS_BIND_FUN(B::settle)>(module, lib, "settle", modify, "B::settle")->args({"m", "tile"});
+    addExtern<DAS_BIND_FUN(B::formation_layout)>(module, lib, ".`layout", read, "B::formation_layout")->args({"m"});
+    addExtern<DAS_BIND_FUN(B::set_formation_layout)>(module, lib, ".`layout`clone", modify, "B::set_formation_layout")
+      ->args({"m", "layout"});
+    addExtern<DAS_BIND_FUN(B::free_formation)>(module, lib, "free_formation", read, "B::free_formation");
+    addExtern<DAS_BIND_FUN(B::clear_formation)>(module, lib, "clear_formation", SideEffects::modifyExternal,
+      "B::clear_formation")
+      ->args({"id"});
+    addExtern<DAS_BIND_FUN(B::count_batalions)>(module, lib, "count_batalions", SideEffects::modifyExternal,
+      "B::count_batalions");
+    addExtern<DAS_BIND_FUN(B::fill_from_campaign)>(module, lib, "fill_from_campaign", change, "B::fill_from_campaign")
+      ->args({"m", "fort"});
+    addExtern<DAS_BIND_FUN(B::refund_campaign_troops)>(module, lib, "refund_campaign_troops",
+      SideEffects::modifyExternal, "B::refund_campaign_troops")
+      ->args({"fort"});
+    addExtern<DAS_BIND_FUN(B::add_building), SimNode_ExtFuncCallRef>(module, lib, "add_building",
+      SideEffects::modifyExternal, "B::add_building")
+      ->args({"type", "tile"});
+    addExtern<DAS_BIND_FUN(B::remember_for_undo)>(module, lib, "remember_for_undo", SideEffects::modifyExternal,
+      "B::remember_for_undo")
+      ->args({"b"});
+    addExtern<DAS_BIND_FUN(B::is_area_clear)>(module, lib, "is_area_clear", read, "B::is_area_clear")
+      ->args({"tile", "size", "terrain"});
+    addExtern<DAS_BIND_FUN(B::mark_construction)>(module, lib, "mark_construction", change, "B::mark_construction")
+      ->args({"p", "tile", "size", "terrain"});
+    addExtern<DAS_BIND_FUN(B::clear_highlights)>(module, lib, "clear_highlights", SideEffects::modifyExternal,
+      "B::clear_highlights");
 }
