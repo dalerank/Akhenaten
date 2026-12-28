@@ -3,7 +3,6 @@
 #include "game/sim_schedule.h"
 
 #include "scenario/scenario.h"
-#include "figuretype/figure_fishing_point.h"
 #include "das/das_vm.h"
 #include "city/city.h"
 #include "city/city_figures.h"
@@ -15,6 +14,7 @@
 #include <random>
 #include "core/calc.h"
 #include "core/app_module.h"
+#include "core/console_command.h"
 #include "core/random.h"
 #include "core/xvalue.h"
 #include "game/game_config.h"
@@ -25,11 +25,17 @@ city_fishing_points_t& city_fishing_points() {
     return xvalue<city_fishing_points_t>::ref();
 }
 
+declare_console_command_p(addfishpoints) {
+    int count = args.next_int(0);
+
+    city_fishing_points().update_month(count);
+}
+
 void city_fishing_points_t::create() {
     scenario().foreach_fishing_point([](tile2i tile) {
         // OG: create_flotsam spawns FIGURE_SEAGULLS; create_fishing_points spawns JUMPING_FISH.
         das_vm().script_call("spawn_seagulls", {bvariant(tile)});
-        figure_fishing_point::create(tile);
+        das_vm().script_call("spawn_fishing_point", {bvariant(tile)});
     });
 }
 

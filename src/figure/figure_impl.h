@@ -90,7 +90,6 @@ public:
     ALLOW_SMART_CAST_FIGURE_I(soldier)
     ALLOW_SMART_CAST_FIGURE_I(enemy)
     ALLOW_SMART_CAST_FIGURE_I(fishing_boat)
-    ALLOW_SMART_CAST_FIGURE_I(fishing_point)
     ALLOW_SMART_CAST_FIGURE_I(caravan_donkey)
     ALLOW_SMART_CAST_FIGURE_I(trade_caravan)
     ALLOW_SMART_CAST_FIGURE_I(warship)
@@ -176,7 +175,6 @@ public:
 
 GENERATE_SMART_CAST(figure_impl)
 #define GENERATE_SMART_CAST_FIGURE(type) GENERATE_SMART_CAST_CUSTOM(figure_##type, type)
-GENERATE_SMART_CAST_FIGURE(fishing_point)
 GENERATE_SMART_CAST_FIGURE(cartpusher)
 GENERATE_SMART_CAST_FIGURE(storageyard_cart)
 GENERATE_SMART_CAST_FIGURE(trade_ship)

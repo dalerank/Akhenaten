@@ -23,7 +23,6 @@
 #include "figure/formation.h"
 #include "figure/formation_layout.h"
 #include "figuretype/figure_animal.h"
-#include "figuretype/figure_fishing_point.h"
 #include "figuretype/figure_missile.h"
 #include "figuretype/figure_plagued_citizen.h"
 #include "grid/grid.h"
@@ -405,33 +404,32 @@ static int __test_figure_name_counter(int slot) {
 ANK_FUNCTION_1(__test_figure_name_counter);
 
 static int __test_fishing_spot_create(int x, int y) {
-    figure* f = figure_fishing_point::create(tile2i(x, y));
-    return (f && f->id > 0 && f->type == FIGURE_FISHING_POINT) ? f->id : 0;
+    return das_vm().script_call("spawn_fishing_point", {bvariant(tile2i(x, y))}).as_int32();
 }
 ANK_FUNCTION_2(__test_fishing_spot_create);
 
-static figure_fishing_point* test_fishing_spot(int fid) {
+static figure* test_fishing_spot(int fid) {
     figure* f = figure_get(fid);
-    return (f && f->id > 0 && f->is_alive()) ? f->dcast<figure_fishing_point>() : nullptr;
+    return (f && f->id > 0 && f->is_alive() && f->type == FIGURE_FISHING_POINT) ? f : nullptr;
 }
 
-// frame | spot_wait_ticks << 8 | pause_ticks << 16, or -1 for a figure that is not a live fishing spot.
+// frame | pause << 8 | pause_ticks << 16, or -1 for a figure that is not a live fishing spot.
 static int __test_fishing_spot_state(int fid) {
-    auto* spot = test_fishing_spot(fid);
-    if (!spot) {
+    const figure* f = test_fishing_spot(fid);
+    if (!f) {
         return -1;
     }
-    const auto& d = spot->runtime_data();
-    return d.spot_frame | (d.spot_wait_ticks << 8) | (d.spot_pause_ticks << 16);
+    const uint8_t* counters = (const uint8_t*)f->runtime_data + 3 * sizeof(int16_t);
+    return counters[0] | (counters[1] << 8) | (counters[2] << 16);
 }
 ANK_FUNCTION_1(__test_fishing_spot_state);
 
 static int __test_fishing_spot_og_tick(int fid) {
-    auto* spot = test_fishing_spot(fid);
-    if (!spot) {
+    figure* f = test_fishing_spot(fid);
+    if (!f) {
         return 0;
     }
-    spot->spot_tick();
+    f->dcast()->figure_action();
     return 1;
 }
 ANK_FUNCTION_1(__test_fishing_spot_og_tick);

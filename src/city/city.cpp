@@ -55,7 +55,6 @@
 #include "building/building_temple_complex.h"
 #include "figure/figure.h"
 #include "figuretype/figure_native.h"
-#include "figuretype/figure_fishing_point.h"
 #include "grid/image.h"
 #include "grid/random.h"
 #include "grid/terrain.h"

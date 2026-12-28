@@ -128,24 +128,6 @@ struct Seagulls : Scenery {
     }
 }
 
-[figure(type=fishing_point)]
-struct FishingPoint : FigureRecord {
-    function config(var p : figure_static_params) {
-        p {
-            category = FigureCategory.inactive
-            max_damage = 100
-            terrain_usage = TerrainUsage.any
-            render_on_flat_tiles = true
-
-            animations {
-                Anim point { pack = Pack.spr_ambient; id = 8; max_frames = 22; duration = 4 }
-                Anim bubbles { pack = Pack.spr_ambient; id = 11; max_frames = 22; duration = 4 }
-                Anim big_image { pack = Pack.unloaded; id = 25; offset = 95 }
-            }
-        }
-    }
-}
-
 [figure(type=bubbles)]
 struct Bubbles : Scenery {
     function config(var p : figure_static_params) {

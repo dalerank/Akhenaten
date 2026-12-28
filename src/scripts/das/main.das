@@ -54,6 +54,7 @@ require figures/sled
 require figures/hunter_walker
 require figures/hunter_spear
 require figures/fishing_boat
+require figures/fishing_point
 require figures/ferry_boat
 require figures/transport_ship
 require figures/warship
