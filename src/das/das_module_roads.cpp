@@ -2,6 +2,7 @@
 #include "daScript/ast/ast_handle.h"
 
 #include "building/building_bridge.h"
+#include "building/building_dike.h"
 #include "building/building_irrigation_ditch.h"
 #include "building/building_road.h"
 #include "building/construction/build_planner.h"
@@ -9,6 +10,7 @@
 #include "building/planner_preview.h"
 #include "city/city_animals.h"
 #include "city/city_finance.h"
+#include "city/city_flood_basins.h"
 #include "city/city_fog_of_war.h"
 #include "core/calc.h"
 #include "core/image_groups.h"
@@ -120,6 +122,14 @@ namespace {
             const routed_building_result result = place_routed_building(start, end, mode);
             return result.ok ? result.items : 0;
         }
+        static bool place_routed_items(e_routed_mode mode, const tile2i& start, const tile2i& end, int32_t& items) {
+            const routed_building_result result = place_routed_building(start, end, mode);
+            items = result.items;
+            return result.ok;
+        }
+        static void update_land_routing() { routing().update_land(); }
+        static bool tile_can_place_dike(const tile2i& tile) { return building_dike::can_place_on_tile(tile); }
+        static void rebuild_flood_basins() { flood_basins().rebuild(); }
         static void update_canal_images() { map_canal_update_all_tiles(0); }
         static void update_canal_images_in_area(const tile2i& tmin, const tile2i& tmax) {
             map_tiles_update_region_canals(tmin, tmax);
@@ -220,6 +230,14 @@ void das_bind_roads(das::Module& module, das::ModuleLibrary& lib) {
       ->args({"mode", "start"});
     addExtern<DAS_BIND_FUN(B::place_routed)>(module, lib, "place_routed", write, "B::place_routed")
       ->args({"mode", "start", "end"});
+    addExtern<DAS_BIND_FUN(B::place_routed_items)>(module, lib, "place_routed", change, "B::place_routed_items")
+      ->args({"mode", "start", "end", "items"});
+    addExtern<DAS_BIND_FUN(B::update_land_routing)>(module, lib, "update_land_routing", write,
+      "B::update_land_routing");
+    addExtern<DAS_BIND_FUN(B::tile_can_place_dike)>(module, lib, "can_place_dike", read, "B::tile_can_place_dike")
+      ->args({"tile"});
+    addExtern<DAS_BIND_FUN(B::rebuild_flood_basins)>(module, lib, "rebuild_flood_basins", write,
+      "B::rebuild_flood_basins");
     addExtern<DAS_BIND_FUN(B::update_canal_images)>(module, lib, "update_canal_images", write,
       "B::update_canal_images");
     addExtern<DAS_BIND_FUN(B::update_canal_images_in_area)>(module, lib, "update_canal_images", write,

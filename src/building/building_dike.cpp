@@ -1,18 +1,12 @@
 #include "building_dike.h"
 
-#include "construction/routed.h"
-#include "game/game_config.h"
-#include "game/undo.h"
 #include "grid/building.h"
 #include "grid/image.h"
 #include "grid/image_context.h"
 #include "grid/property.h"
-#include "grid/routing/routing.h"
 #include "grid/terrain.h"
 #include "grid/tiles.h"
 #include "js/js_register.h"
-
-#include "city/city_flood_basins.h"
 
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(building_dike);
 
@@ -102,46 +96,4 @@ void building_dike::update_area_dikes(tile2i tile, int size) {
     tile2i start = tile.shifted(-1, -1);
     tile2i end = tile.shifted(size, size);
     map_tiles_foreach_region_tile_ex(start, end, [](tile2i t) { set_image(t); });
-}
-
-int building_dike::place_dike(bool measure_only, tile2i start, tile2i end) {
-    if (!game_features::gameplay_enhanced_flood_basins.to_bool()) {
-        return 0;
-    }
-
-    game_undo_restore_map(0);
-
-    if (!can_place_on_tile(start) || !can_place_on_tile(end)) {
-        return 0;
-    }
-
-    if (!routing().calculate_distances_for_building(ROUTED_BUILDING_DIKE, start)) {
-        return 0;
-    }
-
-    auto result = place_routed_building(start, end, ROUTED_BUILDING_DIKE);
-    if (result.ok && !measure_only) {
-        routing().update_land();
-        flood_basins().rebuild();
-    }
-
-    return result.ok ? result.items : 0;
-}
-
-int building_dike::preview::construction_update(build_planner &p, tile2i start, tile2i end) const {
-    return place_dike(true, start, end);
-}
-
-int building_dike::preview::construction_place(build_planner &planer, tile2i start, tile2i end, int orientation, int variant) const {
-    return place_dike(false, start, end);
-}
-
-bool building_dike::preview::can_construction_start(build_planner &p, tile2i start) const {
-    if (!game_features::gameplay_enhanced_flood_basins.to_bool()) {
-        return false;
-    }
-    if (!can_place_on_tile(start)) {
-        return false;
-    }
-    return routing().calculate_distances_for_building(ROUTED_BUILDING_DIKE, start);
 }

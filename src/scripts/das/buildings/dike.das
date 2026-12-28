@@ -26,4 +26,32 @@ struct Dike : BuildingBase {
             }
         }
     }
+
+    function can_construction_start(var p : PlannerPreview) {
+        let start = p.drag_start
+        p.allow = game_feature("gameplay_enhanced_flood_basins") && start.can_place_dike() && find_build_route(RoutedMode.dike, start)
+    }
+
+    function place(var p : PlannerPreview) : bool {
+        if (!game_feature("gameplay_enhanced_flood_basins")) {
+            return false
+        }
+        restore_map_before_build(false)
+        let start = p.drag_start
+        if (!start.can_place_dike() || !p.tile.can_place_dike() || !find_build_route(RoutedMode.dike, start)) {
+            return false
+        }
+        return place_routed(RoutedMode.dike, start, p.tile, p.items)
+    }
+
+    function construction_update(var p : PlannerPreview) {
+        self.place(p)
+    }
+
+    function construction_place(var p : PlannerPreview) {
+        if (self.place(p)) {
+            update_land_routing()
+            rebuild_flood_basins()
+        }
+    }
 }
