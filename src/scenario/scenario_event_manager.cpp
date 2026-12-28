@@ -234,7 +234,8 @@ bool event_manager_t::is_disposable(const event_ph_t& e) const {
     case EVENT_TYPE_DISTANT_BATTLE_WON:
         return false;
     case EVENT_TYPE_REQUEST:
-        return e.item.value != RESOURCE_TROOPS;
+        return e.item.value != RESOURCE_TROOPS || e.event_state == e_event_state_received
+               || e.event_state == e_event_state_failed;
     case EVENT_TYPE_BLOOD_RIVER:
         return e.data.sweep.countdown <= 0;
     default:
@@ -258,10 +259,10 @@ bool event_manager_t::is_repeated_template(const event_ph_t& e) const {
 
 bool event_manager_t::is_referenced(const event_ph_t& e) const {
     const auto& list = scenario_events_data().event_list;
-    return std::any_of(list.begin(), list.end(), [id = e.event_id](const event_ph_t& other) {
+    return std::any_of(list.begin(), list.end(), [this, id = e.event_id](const event_ph_t& other) {
         return other.event_id != id
-               && (other.parent_id == id || other.on_completed_action == id || other.on_refusal_action == id
-                   || other.on_too_late_action == id || other.on_defeat_action == id);
+               && ((other.parent_id == id && !is_finished(other)) || other.on_completed_action == id
+                   || other.on_refusal_action == id || other.on_too_late_action == id || other.on_defeat_action == id);
     });
 }
 
