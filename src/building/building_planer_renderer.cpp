@@ -74,6 +74,9 @@ bool building_planer_renderer::is_need_flag(build_planner &planer, e_building_ne
     case PLANNER_RULE_NEARBY_WATER: result = needs.nearby_water; break;
     case PLANNER_RULE_GROUNDWATER: result = needs.groundwater; break;
     case PLANNER_RULE_SHORELINE: result = needs.shoreline; break;
+    case PLANNER_RULE_RIVER_ACCESS:
+        result = needs.river_access;
+        break;
     case PLANNER_RULE_CANALS: result = needs.canals; break;
     case PLANNER_RULE_FLOODPLAIN_SHORE: result = needs.floodplain_shoreline; break;
     }

@@ -177,12 +177,17 @@ void building_dock::bind_dynamic(io_buffer* iob) {
 
 bool map_tile_is_connected_to_open_water(tile2i tile) {
     const tile2i river_entry = scenario().map.river_entry_point;
-    if (!river_entry.valid()) {
+    if (!river_entry.valid() || !map_terrain_is_adjacent_to_water(tile, 3)) {
         return false;
     }
 
+    auto& distances = grids().get(e_grid_id::routing_distance);
+    auto& distances_backup = grids().get(e_grid_id::routing_distance_backup);
+    distances.copy_to(distances_backup);
     routing().calculate_distances_water_boat(river_entry);
-    return map_terrain_is_adjacent_to_open_water(tile, 3);
+    const bool connected = map_terrain_is_adjacent_to_open_water(tile, 3);
+    distances_backup.copy_to(distances);
+    return connected;
 }
 
 void building_dock::unaccept_all_goods() {

@@ -101,11 +101,12 @@ struct building_planner_need_rule {
     bool canals;
     bool floodplain_shoreline;
     bool water_access;
+    bool river_access;
 };
-ANK_CONFIG_STRUCT(building_planner_need_rule, meadow, rock, ore, altar, oracle,
-    nearby_water, groundwater, shoreline, canals, floodplain_shoreline, water_access)
+ANK_CONFIG_STRUCT(building_planner_need_rule, meadow, rock, ore, altar, oracle, nearby_water, groundwater, shoreline,
+  canals, floodplain_shoreline, water_access, river_access)
 ANK_CONFIG_PROPERTY(building_planner_need_rule, meadow, rock, ore, altar, oracle, nearby_water, groundwater, shoreline,
-  canals, floodplain_shoreline, water_access)
+  canals, floodplain_shoreline, water_access, river_access)
 
 struct building_flags_rule {
     bool is_monument;

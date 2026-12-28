@@ -109,6 +109,7 @@ enum e_grid_data_type {
     X(soldier_strength, FS_UINT8)          \
     X(hyena_strength, FS_UINT8)            \
     X(routing_distance, FS_INT16)          \
+    X(routing_distance_backup, FS_INT16)   \
     X(water_drag, FS_UINT8)                \
     X(routing_land_citizen, FS_INT8)       \
     X(routing_land_noncitizen, FS_INT8)    \

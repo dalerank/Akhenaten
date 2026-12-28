@@ -206,7 +206,7 @@
       </table>
 
       <h2 id="placement">Placement</h2>
-      <p>The planner requires <strong>shoreline</strong>, <strong>water access</strong>, and a route to <strong>open water</strong> (same sea-access check as docks). An inland lake with no river entry fails with <code>#inland_lake_has_no_sea_access</code>. Orientation is relative to the water edge. A city may have at most <strong>six</strong> Warship Wharves; attempting a seventh shows <code>#full_complement_of_warship_wharves</code>.</p>
+      <p>The planner requires <strong>shoreline</strong>, <strong>water access</strong>, and a route to <strong>open water</strong> (same sea-access check as docks and the shipyard). An inland lake that boats cannot reach from the river entry fails with <code>#inland_lake_has_no_sea_access</code>. Orientation is relative to the water edge. A city may have at most <strong>six</strong> Warship Wharves; attempting a seventh shows <code>#full_complement_of_warship_wharves</code>.</p>
       <p><strong>Road access</strong> is mandatory for labor. Pair the wharf with a Shipwright that has timber. When selected, the game highlights the two water-access / docking tiles in green.</p>
 
       <h2 id="tips">Tips</h2>
@@ -233,6 +233,7 @@
         laborers = <span class="num">15</span>
 
         meta { text_id = <span class="num">175</span>; help_link = <span class="str">"message_building_warship_wharf"</span> }
+        needs { river_access = <span class="kw">true</span> }
         desirability { value = <span class="num">-4</span>; step = <span class="num">1</span>; step_size = <span class="num">1</span>; radius = <span class="num">4</span> }
 
         animations {

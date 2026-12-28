@@ -19,6 +19,7 @@ struct Shipyard : Waterside {
 
             meta { text_id = 100; help_link = "message_building_shipwright" }
             flags { is_industry = true }
+            needs { river_access = true }
             desirability { value = -12; step = 2; step_size = 2; radius = 6 }
             input { resource = Resource.timber }
 

@@ -249,14 +249,13 @@ void build_planner::update_requirements_check() {
         }
     }
 
+    if (needRiverAccess() && can_place == CAN_PLACE && !map_tile_is_connected_to_open_water(north_tile)) {
+        immediate_warning = "#inland_lake_has_no_sea_access";
+        can_place = CAN_NOT_PLACE;
+    }
+
     const auto& preview = placement_rules_of(build_type);
     can_place = preview.can_place(*this, start, end, can_place);
-
-    if (needRiverAccess()) {
-        if (!map_tile_is_connected_to_open_water(end)) {
-            immediate_warning = "#inland_lake_has_no_sea_access";
-        }
-    }
 }
 
 void build_planner::update_special_case_orientations_check() {

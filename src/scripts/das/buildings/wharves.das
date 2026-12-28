@@ -320,6 +320,7 @@ struct WarshipWharf : MilitaryWharf {
             laborers = 15
 
             meta { text_id = 175; help_link = "message_building_warship_wharf" }
+            needs { river_access = true }
             desirability { value = -4; step = 1; step_size = 1; radius = 4 }
 
             animations {
@@ -329,19 +330,10 @@ struct WarshipWharf : MilitaryWharf {
         }
     }
 
-    function refuse(var p : PlannerPreview; reason : string) {
-        p.set_warning(reason)
-        p.state = CAN_NOT_PLACE
-    }
-
     function can_place(var p : PlannerPreview) {
-        if (p.state != CAN_PLACE) {
-            return
-        }
-        if (count_buildings(BuildingType.warship_wharf) >= settings.max_warship_wharves) {
-            self.refuse(p, "#full_complement_of_warship_wharves")
-        } elif (!p.tile.is_connected_to_open_water()) {
-            self.refuse(p, "#inland_lake_has_no_sea_access")
+        if (p.state == CAN_PLACE && count_buildings(BuildingType.warship_wharf) >= settings.max_warship_wharves) {
+            p.set_warning("#full_complement_of_warship_wharves")
+            p.state = CAN_NOT_PLACE
         }
     }
 

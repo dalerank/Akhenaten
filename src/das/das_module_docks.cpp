@@ -59,10 +59,6 @@ namespace {
         static void tile_highlight(const tile2i& tile, e_highlight_mode mode) { map_highlight_set(tile, mode); }
         static int32_t tile_image(const tile2i& tile) { return map_image_at(tile); }
 
-        static bool tile_connected_to_open_water(const tile2i& tile) {
-            return map_tile_is_connected_to_open_water(tile);
-        }
-
         static int32_t count_active_buildings(e_building_type type) { return city_building_stats().count_active(type); }
 
         static void preview_set_warning(das_planner_preview& p, const char* id) {
@@ -99,9 +95,6 @@ void das_bind_docks(das::Module& module, das::ModuleLibrary& lib) {
     addExtern<DAS_BIND_FUN(B::tile_highlight)>(module, lib, "highlight", write, "B::tile_highlight")
       ->args({"tile", "mode"});
     addExtern<DAS_BIND_FUN(B::tile_image)>(module, lib, "image", read, "B::tile_image")->args({"tile"});
-    addExtern<DAS_BIND_FUN(B::tile_connected_to_open_water)>(module, lib, "is_connected_to_open_water", write,
-      "B::tile_connected_to_open_water")
-      ->args({"tile"});
     addExtern<DAS_BIND_FUN(B::count_active_buildings)>(module, lib, "count_active_buildings", read,
       "B::count_active_buildings")
       ->args({"type"});
