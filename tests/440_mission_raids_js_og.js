@@ -485,7 +485,6 @@ function test440_older_missions() {
     test440_table_mission('meidum', 12, [
         [4, 9, 6, 12, 70, E, 17, [1, 1, -1, -1], 0, T.random, -1]
     ], [])
-    var L = ENEMY_5_LIBIAN
     test440_table_mission('north_dahshur', 15, [
         [4, 7, 8, 2, 6, B, 10, [1, -1, 1, 3], 0, T.random, -1],
         [3, 3, 11, 18, 7, E, 5, [1, -1, 1, 2], 0, T.food, 8],
@@ -494,7 +493,6 @@ function test440_older_missions() {
         [20, 20, 7, 24, 10, E, 11, [1, -1, 1, 2], 0, T.vaults, -1],
         [36, 36, -1, 30, 30, E, 12, [1, -1, 1, 2], 0, T.best, -1]
     ], [[2, 3, 30, 13]])
-    var K = ENEMY_4_KUSHITE
     test440_table_mission('iunet', 16, [
         [2, 2, 7, 9, 3, E, 0, [9, 9, -1, -1], 1, T.random, -1],
         [4, 4, 0, 9, 8, E, 10, [9, 9, -1, -1], 2, T.random, -1],
@@ -509,7 +507,6 @@ function test440_older_missions() {
         [6, 8, -1, 9, 35, E, 9, [1, -1, 1, 8], 0, T.food, 34],
         [22, 27, 10, 2, 37, E, 10, [1, -1, 1, 8], 0, T.food, 3]
     ], [[7, 1, 29, 27], [9, 0, 35, 30]])
-    var C = ENEMY_7_CANAANITE
     test440_table_mission('bahariya', 19, [
         [5, 5, 9, 0, 0, E, 8, [1, 1, -1, -1], 0, T.random, 1],
         [7, 7, 4, 2, 1, E, 16, [1, 1, -1, -1], 0, T.food, 2],
@@ -545,7 +542,6 @@ function test440_older_missions() {
         [30, 30, 0, 8, 27, B, 9, [1, -1, 1, 2], 0, T.random, -1],
         [45, 45, 4, 12, 28, E, 9, [9, 9, -1, -1], 2, T.troops, -1]
     ], [])
-    var N = ENEMY_6_NUBIAN
     test440_table_mission('heh', 30, [
         [6, 6, 11, 6, 18, E, 16, [10, 10, -1, -1], 2, T.random, -1],
         [8, 8, 4, 9, 20, E, 38, [9, 9, -1, -1], 6, T.random, -1],
@@ -560,7 +556,6 @@ function test440_older_missions() {
         [50, 50, 7, 12, 30, E, 72, [9, 9, -1, -1], 6, T.random, -1],
         [60, 60, 10, 12, 31, E, 72, [9, 9, -1, -1], 7, T.random, -1]
     ], [])
-    var HT = ENEMY_2_HITTITE
     test440_table_mission('byblos', 34, [
         [2, 2, 0, 6, 0, E, 28, [1, -1, 1, 4], 0, T.best, -1],
         [9, 14, -1, 9, 4, E, 64, [1, -1, 1, 4], 0, T.food, 2],
@@ -572,26 +567,26 @@ function test440_older_missions() {
         [22, 22, 8, 18, 33, E, 119, [1, -1, 1, 8], 0, T.vaults, -1],
         [28, 30, 8, 6, 37, E, 141, [9, -1, 9, 13], 12, T.food, -1]
     ], [[4, 1, 4, 1], [7, 2, 12, 9], [13, 5, 27, 25]])
-    test440_mission('sumur', 41, 'mission41_raids', 'mission41_on_request_cleared', test440_rows([
-        [5, 2, 10, 11, E, HT, 42, [2, -1, 1, 3], 0, T.random],
-        [12, 3, 7, 31, E, HT, 33, [5, 5, -1, -1], 0, T.best]
-    ]), [{ y: 5, m: 2, tag: 2009 }])
-    test440_mission('qadesh', 42, 'mission42_raids', null, test440_rows([
-        [1, 4, 12, 1, E, HT, 50, [1, -1, 1, 3], 0, T.troops],
-        [2, 4, 0, 19, E, HT, 30, [4, -1, 4, 5], 0, T.troops],
-        [2, 6, 0, 22, E, HT, 35, [1, -1, 1, 5], 0, T.random]
-    ]))
+    test440_table_mission('sumur', 41, [
+        [0, 0, -1, 10, 11, E, 42, [1, -1, 1, 3], 0, T.random, -1],
+        [11, 12, 3, 7, 31, E, 33, [5, 5, -1, -1], 0, T.best, -1]
+    ], [[5, 2, 11, 12]])
+    test440_table_mission('qadesh', 42, [
+        [1, 1, 4, 12, 1, E, 50, [1, -1, 1, 3], 0, T.troops, 19],
+        [0, 0, -1, 0, 19, E, 30, [4, -1, 4, 5], 0, T.troops, 22],
+        [2, 2, -1, 0, 22, E, 35, [1, -1, 1, 5], 0, T.random, -1]
+    ], [])
     test440_mission('abu_simbel', 43, 'mission43_raids', 'mission43_on_request_cleared', test440_rows([
         [5, 10, 6, 12, E, ENEMY_6_NUBIAN, 25, [2, -1, 1, 3], 0, T.random],
         [8, 1, 9, 20, E, ENEMY_6_NUBIAN, 27, [3, 3, -1, -1], 0, T.troops, -1]
     ]), [{ y: 5, m: 9, tag: 2010 }])
     var S = ENEMY_1_SEAPEOPLE
-    test440_mission('pi_yer', 45, 'mission45_raids', 'mission45_on_request_cleared', test440_rows([
-        [1, 4, 8, 4, E, S, 17, [9, 9, -1, -1], 3, T.best],
-        [2, 1, 2, 9, E, S, 13, [1, 1, -1, -1], 0, T.food],
-        [9, 5, 6, 39, E, S, 27, [9, 9, -1, -1], 3, T.random],
-        [13, 10, 12, 29, EVENT_INVADER_PHARAOH, ENEMY_12_EGYPTIAN, 12, [2, 2, -1, -1], 0, T.best]
-    ]), [{ y: 1, m: 3, tag: 2005 }, { y: 8, m: 6, tag: 2037 }, { y: 13, m: 6, tag: 2027 }])
+    test440_table_mission('pi_yer', 45, [
+        [1, 1, -1, 8, 4, E, 17, [9, 9, -1, -1], 3, T.best, 9],
+        [1, 1, -1, 2, 9, E, 13, [1, 1, -1, -1], 0, T.food, -1],
+        [4, 5, -1, 12, 29, PH, 12, [2, 2, -1, -1], 0, T.best, -1],
+        [9, 14, -1, 6, 39, E, 27, [9, 9, -1, -1], 3, T.random, -1]
+    ], [[1, 3, 4, 11], [8, 6, 39, 37], [13, 6, 29, 28]])
     test440_mission('actium', 52, 'mission52_raids', null, test440_rows([
         [4, 4, 4, 12, E, ENEMY_9_ROMAN, 19, [9, -1, 9, 11], 5, T.troops],
         [4, 10, 1, 17, E, ENEMY_9_ROMAN, 40, [9, -1, 9, 11], 4, T.troops, 1]
@@ -604,12 +599,10 @@ function test440_older_missions() {
         [45, 10, 6, 11, E, S, 56, [12, -1, 9, 13], 6, T.random],
         [53, 1, 6, 56, E, S, 72, [10, -1, 9, 16], 12, T.random]
     ]), [{ y: 52, m: 4, tag: 54 }])
-    var EG = EVENT_INVADER_EGYPT
     test440_table_mission('waset', 24, [
         [3, 4, -1, 2, 7, EG, 6, [9, 9, -1, -1], 1, T.vaults, -1],
         [4, 5, -1, 3, 21, EG, 4, [9, 9, -1, -1], 1, T.vaults, -1]
     ], [[4, 10, 7, 4], [11, 4, 21, 18]])
-    var G = ENEMY_12_EGYPTIAN
     test440_table_mission('kebet', 25, [
         [2, 2, -1, 6, 19, EG, 60, [1, 1, -1, -1], 0, T.best, 20],
         [0, 0, -1, 0, 20, EG, 60, [8, 8, -1, -1], 0, T.best, -1],

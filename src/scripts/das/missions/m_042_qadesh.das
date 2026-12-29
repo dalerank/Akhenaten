@@ -2,21 +2,13 @@ module m_042_qadesh
 
 require mission_base
 
-let KINGDOM_UP = 1
-let KINGDOM_DOWN = 2
-
 // Mission 42 — Qadesh, "The Battle of Qadesh". Rank 10 (Pharaoh).
 //
+// - The numbered rows are the event table of the original scenario, run by the event manager. ok, refused, late and
+//   defeat are row numbers.
 // - The map has no invasion points, so raids come in by the map exit.
-// - A raid attacks "months" after its date, with warnings in between.
-// - Tags: 1000 + i events that only another event starts, 2000 + i calendar events, 8000 + kr_seq kingdom changes after
-//   a request; i and the raid ids are event indices of the original scenario.
-// - Nothing starts 1013, 1016 and 1030. In the original 1011 goes on to 1016, 1012 to 1013 and 1013 to 1030; here these
-//   links have never worked.
 [mission(id = 42)]
 struct Qadesh : MissionBase {
-    kr_seq : int = 0
-
     function config(var m : mission_config_t) {
         m.title = "Qadesh"
         m.map_file = "data/maps/m_042_qadesh.map"
@@ -324,65 +316,46 @@ struct Qadesh : MissionBase {
         t.empire_access = EmpireAccess.open
         t.enemy = EnemyType.hittite
 
-        t.empty_event_list = true
 
-        t.chained.reputation(KINGDOM_UP, 3)
-        t.chained.reputation(KINGDOM_DOWN, -3)
-        t.chained_group("chain_leaves_wired")
-        t.chained.gift(1002, Resource.chickpeas, 7)
-        t.chained.gift(1004, Resource.fish, 4)
-        t.chained.city_status(1006, EventSubtype.new_trade_route, city = "Waset")
-        t.chained.gift(1007, Resource.pottery, 5)
-        t.chained.message(1011, EventSubtype.msg_battle_won, city = "Jericho")
-        t.chained.reputation(1016, 3)
-        t.chained.message(1012, EventSubtype.msg_distant_battle_lost, city = "Enkomi")
-        t.chained.city_status(1013, EventSubtype.lost_trade_route, city = "Enkomi")
-        t.chained.reputation(1030, -3)
-        t.chained.gift(1015, Resource.lettuce, 10)
-        t.chained.demand_rises(1018, Resource.luxury_goods, city = "Waset")
-
-        t.calendar.request(2000, Resource.luxury_goods, 5, year = 1, month = Month.july, or_later = true,
-            months = 8, city = "Waset", sender = EventSender.city, ok = 1002, late = 1004,
-            done = "event0_luxury_done")
-        t.calendar.request(2005, Resource.luxury_goods, 7, year = 4, month = Month.september, or_later = true,
-            months = 10, city = "Waset", sender = EventSender.city, ok = 1006, late = 1007,
-            done = "event5_luxury_done")
-        t.calendar.request(2010, Resource.troops, 27, year = 5, month = Month.june, or_later = true, months = 4,
-            subtype = EventSubtype.distant_battle, city = "Jericho", sender = EventSender.city, ok = 1011,
-            refused = 1012, late = 1011, defeat = 1012, done = "event10_troops_done")
-        t.calendar.request(2014, Resource.beer, 6, year = 5, month = Month.july, or_later = true, months = 7,
-            subtype = EventSubtype.festival, city = "Qadesh", sender = EventSender.city, ok = 1015, late = 1015,
-            done = "event14_beer_done")
-        t.calendar.request(2017, Resource.gems, 11, year = 4, month = Month.november, or_later = true, months = 8,
-            city = "Enkomi", sender = EventSender.city, ok = 1018, done = "event17_gems_done")
-        t.calendar.event(2020, EventType.land_trade_problem, year = 6, month = Month.april, or_later = true,
-            done = "event20_trade_done")
-        t.calendar.request(2021, Resource.pomegranates, 8, year = 5, month = Month.march, or_later = true,
-            months = 6, subtype = EventSubtype.famine, city = "Waset", sender = EventSender.city,
-            done = "event21_pomegranates_done")
-
-        t.raid(1, EventInvader.enemy, 50, year = 1, month = Month.may, months = 12, point_range = int2(1, 3),
-            target = EventAttack.troops, next = "i19", next_delay = 0, ok_reason = EventReason.no_cause)
-        t.raid(19, EventInvader.enemy, 30, point_range = int2(4, 5), target = EventAttack.troops, next = "i22",
-            next_delay = 2, ok_reason = EventReason.no_cause)
-        t.raid(22, EventInvader.enemy, 35, point_range = int2(1, 5))
-    }
-
-    function on_request_cleared(tag : int; outcome : RequestOutcome) {
-        let asks_goods = tag == 2000 || tag == 2005 || tag == 2014 || tag == 2017 || tag == 2021
-        if (asks_goods && outcome == RequestOutcome.refused) {
-            self.change_kingdom(KINGDOM_DOWN)
-        } elif (tag == 2021 && outcome == RequestOutcome.ok) {
-            self.change_kingdom(KINGDOM_UP)
-        }
-    }
-
-    function change_kingdom(change : int) {
-        kr_seq++
-        for (i in 0..plan.first_grouped()) {
-            if (plan.chained[i].tag == change) {
-                self.run_event(plan.chained[i], 8000 + kr_seq)
-            }
-        }
+        t.request(0, Resource.luxury_goods, 5, year = 1, month = Month.july, months = 8, city = "Men-nefer", ok = 2,
+            ok_reason = EventReason.direct_result, refused = 3, refused_reason = EventReason.direct_result, late = 4,
+            late_reason = EventReason.in_spite_of)
+        t.invasion(1, EventInvader.enemy, 50, year = 1, month = Month.may, months = 12, point = 1,
+            point_range = int2(1, 3), target = EventAttack.troops, ok = 19, ok_reason = EventReason.no_cause)
+        t.gift(2, Resource.chickpeas, 7, delay = 1, city = "Men-nefer")
+        t.reputation(3, -3, delay = 1)
+        t.gift(4, Resource.fish, 4, delay = 1, city = "Men-nefer")
+        t.request(5, Resource.luxury_goods, 7, year = 4, month = Month.september, months = 10, city = "Waset", ok = 6,
+            ok_reason = EventReason.direct_result, refused = 3, refused_reason = EventReason.direct_result, late = 7,
+            late_reason = EventReason.in_spite_of)
+        t.city_status(6, EventSubtype.new_trade_route, delay = 2, city = "Waset")
+        t.gift(7, Resource.pottery, 5, delay = 4, city = "Waset")
+        t.gift(8, Resource.chariots, 32, year = 0, month = Month.april, spent = true, city = "Sumur")
+        t.gift(9, Resource.pomegranates, 32, year = 0, month = Month.april, spent = true, city = "Men-nefer")
+        t.request(10, Resource.troops, 27, year = 5, month = Month.june, months = 4,
+            subtype = EventSubtype.distant_battle, city = "Jericho", ok = 11, ok_reason = EventReason.direct_result,
+            refused = 12, refused_reason = EventReason.direct_result, late = 11,
+            late_reason = EventReason.in_spite_of, defeat = 12)
+        t.message(11, EventSubtype.msg_battle_won, delay = 3, city = "Jericho", ok = 16,
+            ok_reason = EventReason.direct_result)
+        t.message(12, EventSubtype.msg_distant_battle_lost, delay = 3, city = "Jericho", ok = 13,
+            ok_reason = EventReason.direct_result)
+        t.city_status(13, EventSubtype.lost_trade_route, city = "Jericho", ok = 3,
+            ok_reason = EventReason.direct_result)
+        t.request(14, Resource.beer, 6, year = 5, month = Month.july, months = 7, subtype = EventSubtype.festival,
+            city = "Migdol", ok = 15, ok_reason = EventReason.direct_result, refused = 3,
+            refused_reason = EventReason.direct_result, late = 15, late_reason = EventReason.in_spite_of)
+        t.gift(15, Resource.lettuce, 10, delay_range = int2(3, 5), city = "Migdol")
+        t.reputation(16, 3, delay = 1)
+        t.request(17, Resource.gems, 11, year = 4, month = Month.november, months = 8, city = "Men-nefer", ok = 18,
+            ok_reason = EventReason.direct_result, refused = 3, refused_reason = EventReason.direct_result)
+        t.demand_rises(18, Resource.luxury_goods, delay = 1, city = "Men-nefer")
+        t.invasion(19, EventInvader.enemy, 30, point = 4, point_range = int2(4, 5), target = EventAttack.troops,
+            ok = 22, ok_reason = EventReason.no_cause)
+        t.event(20, EventType.land_trade_problem, year = 6, month = Month.april)
+        t.request(21, Resource.pomegranates, 8, year = 5, month = Month.march, months = 6,
+            subtype = EventSubtype.famine, city = "Waset", ok = 16, ok_reason = EventReason.direct_result,
+            refused = 3, refused_reason = EventReason.direct_result)
+        t.invasion(22, EventInvader.enemy, 35, delay = 2, point = 1, point_range = int2(1, 5))
     }
 }
