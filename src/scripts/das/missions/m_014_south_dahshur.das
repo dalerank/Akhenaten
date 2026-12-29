@@ -4,12 +4,9 @@ require mission_base
 
 // Mission 14 — South Dahshur, "Snofru's Bent Pyramid". Rank 5 (Royal Mayor).
 //
-// - The original's four clay pit floods are dated year 24 and are left out.
+// - The numbered rows are the event table of the original scenario, run by the event manager. ok, refused, late and
+//   defeat are row numbers.
 // - The scenario enemy is Libyan, but no Libyan army is sent.
-// - Seven links of the original's ladder of money requests are missing here (20 to 3, 21 to 4, 22 to 5, 3 and 6 to 7,
-//   4 and 7 to 8), so requests 3, 5, 7 and 8 never come; 6 comes when 2 is late, 4 when 6 is met.
-// - Tags: 1000 + i chained events and requests, 2000 + i calendar events, 3000 + i * 100 + year yearly events,
-//   7000 + i Pharaoh's army; i is the event index of the original scenario.
 [mission(id = 14)]
 struct SouthDahshur : MissionBase {
     function config(var m : mission_config_t) {
@@ -133,61 +130,62 @@ struct SouthDahshur : MissionBase {
         t.empire_access = EmpireAccess.open
         t.enemy = EnemyType.libian
 
-        t.invasion(0, EventInvader.pharaoh, 49, tag = 7037, by_favour = true, amount_range = int2(40, 50),
-            months = 6, point = 1, ok = 1, ok_reason = EventReason.specific)
-        t.invasion(1, EventInvader.pharaoh, 21, tag = 7038, amount_range = int2(20, 30), point = 9)
+        self.events_0_to_19(t)
+        self.events_20_to_38(t)
+    }
 
-        t.chained_group("grain_kr_leaves_wired")
-        t.chained.reputation(1017, 8)
-        t.chained.reputation(1018, -8)
-        t.chained.reputation(1019, -4)
+    function events_0_to_19(var t : mission_timeline_t) {
+        t.event(0, EventType.clay_pit_flood, delay = 24, amount = 8)
+        t.event(1, EventType.clay_pit_flood, year = 24, amount = 5)
+        t.request(2, Resource.deben, 500, year = 1, month = Month.july, months = 12, city = "Serabit Khadim", ok = 20,
+            refused = 24, late = 6)
+        t.request(3, Resource.deben, 1000, delay = 24, months = 12, city = "Serabit Khadim", ok = 21, refused = 25,
+            late = 7)
+        t.request(4, Resource.deben, 2000, delay = 24, months = 12, city = "Serabit Khadim", ok = 22, refused = 26,
+            late = 8)
+        t.request(5, Resource.deben, 4000, delay = 24, months = 12, city = "Serabit Khadim", ok = 23, refused = 27,
+            late = 28)
+        t.request(6, Resource.deben, 2000, delay_range = int2(12, 18), months = 12, city = "Serabit Khadim", ok = 4,
+            refused = 25, late = 7)
+        t.request(7, Resource.deben, 4000, delay_range = int2(12, 18), months = 12, city = "Serabit Khadim", ok = 5,
+            refused = 26, late = 8)
+        t.request(8, Resource.deben, 8000, delay_range = int2(12, 18), months = 12, city = "Serabit Khadim", ok = 23,
+            refused = 27, late = 28)
+        t.request(9, Resource.grain, 10, year_range = int2(2, 4), month = Month.november, recurring = true,
+            months = 24, city = "Men-nefer", sender = EventSender.pharaoh, ok = 17, refused = 18, late = 19)
+        t.request(10, Resource.limestone, 32, year = 4, month = Month.september, months = 24,
+            subtype = EventSubtype.construction_project, city = "Meidum", ok = 14, refused = 15, late = 16)
+        t.wages(11, -1, year_range = int2(3, 6), recurring = true)
+        t.event(12, EventType.clay_pit_flood, delay = 24, amount = 6)
+        t.event(13, EventType.clay_pit_flood, delay = 24, amount = 9)
+        t.reputation(14, 8, delay = 2, ok = 34)
+        t.reputation(15, -15, delay = 2, ok = 35)
+        t.reputation(16, -5, delay = 2, ok = 36)
+        t.reputation(17, 8, delay = 1)
+        t.reputation(18, -8, delay = 2)
+        t.reputation(19, -4, delay = 1)
+    }
 
-        t.chained_group("limestone_gift_leaves_wired")
-        t.chained.reputation(1014, 8, ok = 1034)
-        t.chained.reputation(1015, -15, ok = 1035)
-        t.chained.reputation(1016, -5, ok = 1036)
-        t.chained.gift(1034, Resource.stone, 64, city = "Meidum")
-        t.chained.demand_falls(1035, Resource.stone, city = "Meidum")
-        t.chained.gift(1036, Resource.stone, 32, city = "Meidum")
-
-        t.chained_group("oil_ladder_leaves_wired")
-        t.chained.reputation(1020, 6)
-        t.chained.reputation(1021, 10)
-        t.chained.reputation(1022, 12)
-        t.chained.reputation(1023, 16, ok = 1028)
-        t.chained.reputation(1024, -20, ok = 1028)
-        t.chained.reputation(1025, -15, ok = 1028)
-        t.chained.reputation(1026, -10, ok = 1028)
-        t.chained.reputation(1027, -5, ok = 1028)
-        t.chained.city_status(1028, EventSubtype.city_under_siege, months = 2, city = "Serabit Khadim", ok = 1029)
-        t.chained.city_status(1029, EventSubtype.city_fell_to_enemy, city = "Serabit Khadim", ok = 1030)
-        t.chained.price(1030, Resource.copper, 100, ok = 1031)
-        t.chained.price(1031, Resource.gems, 87, ok = 1032)
-        t.chained.demand_falls(1032, Resource.copper, city = "Serabit Khadim", ok = 1033)
-        t.chained.demand_falls(1033, Resource.gems, city = "Serabit Khadim")
-        t.chained.request(1003, Resource.deben, 1000, months = 12, city = "Serabit Khadim",
-            sender = EventSender.city, ok = 1021, refused = 1025)
-        t.chained.request(1004, Resource.deben, 2000, months = 12, city = "Serabit Khadim",
-            sender = EventSender.city, ok = 1022, refused = 1026)
-        t.chained.request(1005, Resource.deben, 4000, months = 12, city = "Serabit Khadim",
-            sender = EventSender.city, ok = 1023, refused = 1027, late = 1028)
-        t.chained.request(1006, Resource.deben, 2000, months = 12, city = "Serabit Khadim",
-            sender = EventSender.city, ok = 1004, refused = 1025)
-        t.chained.request(1007, Resource.deben, 4000, months = 12, city = "Serabit Khadim",
-            sender = EventSender.city, ok = 1005, refused = 1026)
-        t.chained.request(1008, Resource.deben, 8000, months = 12, city = "Serabit Khadim",
-            sender = EventSender.city, ok = 1023, refused = 1027, late = 1028)
-
-        t.calendar.request(2002, Resource.deben, 500, year = 1, month = Month.july, or_later = true, months = 12,
-            city = "Serabit Khadim", sender = EventSender.city, ok = 1020, refused = 1024, late = 1006,
-            done = "event2_oil_done")
-        t.calendar.request(3900, Resource.grain, 10, year = 2, month = Month.november, every_year = true,
-            or_later = true, months = 24, city = "Men-nefer", sender = EventSender.pharaoh, ok = 1017,
-            refused = 1018, late = 1019, gate = "grain_recurring", done = "event9_grain_last_year")
-        t.calendar.request(2010, Resource.limestone, 32, year = 4, month = Month.september, or_later = true,
-            months = 24, subtype = EventSubtype.construction_project, city = "Meidum", sender = EventSender.city,
-            ok = 1014, refused = 1015, late = 1016, done = "event10_limestone_done")
-        t.calendar.wages(4100, -1, year = 5, month = Month.january, every_year = true, or_later = true,
-            done = "event11_wage_decrease_last_year")
+    function events_20_to_38(var t : mission_timeline_t) {
+        t.reputation(20, 6, delay = 1, ok = 3)
+        t.reputation(21, 10, delay = 1, ok = 4)
+        t.reputation(22, 12, delay = 1, ok = 5)
+        t.reputation(23, 16, delay = 1, ok = 28)
+        t.reputation(24, -20, delay = 1, ok = 28)
+        t.reputation(25, -15, delay = 1, ok = 28)
+        t.reputation(26, -10, delay = 1, ok = 28)
+        t.reputation(27, -5, delay = 1, ok = 28)
+        t.city_status(28, EventSubtype.city_under_siege, delay = 4, months = 2, city = "Serabit Khadim", ok = 29)
+        t.city_status(29, EventSubtype.city_fell_to_enemy, delay = 12, city = "Serabit Khadim", ok = 30)
+        t.price(30, Resource.copper, 100, ok = 31)
+        t.price(31, Resource.gems, 87, ok = 32)
+        t.demand_falls(32, Resource.copper, city = "Serabit Khadim", ok = 33)
+        t.demand_falls(33, Resource.gems, city = "Serabit Khadim")
+        t.gift(34, Resource.stone, 64, city = "Meidum", late = 0)
+        t.demand_falls(35, Resource.stone, city = "Meidum")
+        t.gift(36, Resource.stone, 32, city = "Meidum", late = 0)
+        t.invasion(37, EventInvader.pharaoh, 49, by_favour = true, amount_range = int2(40, 50), months = 6, point = 1,
+            ok = 38, ok_reason = EventReason.specific)
+        t.invasion(38, EventInvader.pharaoh, 21, amount_range = int2(20, 30), point = 9)
     }
 }

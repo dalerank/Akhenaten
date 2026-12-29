@@ -174,14 +174,34 @@
       </div>
 
       <h2 id="events">Scripted events</h2>
-      <p>Full empire redefine verified against original campaign scenario 17 (2026-07-26). Empire id <strong>1</strong>. Scenario enemy <strong>Kushite</strong> (no timed raids). Favour Pharaoh <strong>20×5</strong>.</p>
-      <div class="tutorial-step"><span class="step-tag">Year 3 · month 2</span><span>Limestone demand +6 at Dahshur.</span></div>
-      <div class="tutorial-step"><span class="step-tag">Year 3 · month 5+</span><span><strong>Limestone ×25</strong> / 36 months recurring (ok KR+26; refuse −18 → LOST_TRADE Kyrene; late −9).</span></div>
-      <div class="tutorial-step"><span class="step-tag">Year 4 · month 7+</span><span>Perfect flood (annual) → chain <strong>game meat ×9</strong> / 9 months (ok KR+7; refuse −25; late −3).</span></div>
-      <div class="tutorial-step"><span class="step-tag">Year 7 · month 9</span><span>Clay pit flood (8% of pits).</span></div>
-      <div class="tutorial-step"><span class="step-tag">Year 8</span><span>Limestone demand +9 at Iunet.</span></div>
-      <div class="tutorial-step"><span class="step-tag">Year 9</span><span>Wage increase +7.</span></div>
-      <div class="tutorial-step"><span class="step-tag">Favour collapse</span><span>At rating 0: Pharaoh army 20, then four more armies of 20 with it.</span></div>
+      <p>Not in the table: row 2 of the original, a clay pit flood in October of year 7; it hits 8% of the clay pits. There are no raids. The numbers are those of the event table of the original. A linked event comes the given time after the event that leads to it, a range is rolled anew each time. A recurring event comes again the given number of years after its last one is over.</p>
+      <p>Kingdom army: when the kingdom rating falls to <strong>0</strong>, Pharaoh announces his army; armies linked to it attack together with it. It is called off if the rating reaches <strong>15</strong> before the attack and can come again 12 months later.</p>
+      <div class="wiki-table-wrap">
+        <table class="wiki-table">
+          <thead><tr><th>No.</th><th>When</th><th>Event</th><th>Leads to</th></tr></thead>
+          <tbody>
+            <tr><td>0</td><td>Year 3, March</td><td>Saqqara trades more limestone</td><td>&ndash;</td></tr>
+            <tr><td>1</td><td>Year 4, August; again 4 years later</td><td>Perfect flood</td><td>&rarr; 11</td></tr>
+            <tr><td>3</td><td>Year 8, January</td><td>Saqqara trades more limestone</td><td>&ndash;</td></tr>
+            <tr><td>4</td><td>Year 9, January</td><td>Wages +7 Db</td><td>&ndash;</td></tr>
+            <tr><td>5</td><td>Year 3&ndash;4, June; again 3&ndash;4 years later</td><td>Dahshur asks for 25 limestone, 36 months (construction)</td><td>done &rarr; 9 &middot; late &rarr; 8 &middot; refused &rarr; 7</td></tr>
+            <tr><td>6</td><td>Never: no event leads to it</td><td>Message: thanks (Saqqara)</td><td>&rarr; 9</td></tr>
+            <tr><td>7</td><td>2 months after 5</td><td>Kingdom rating &minus;18</td><td>&rarr; 10</td></tr>
+            <tr><td>8</td><td>3 months after 5</td><td>Kingdom rating &minus;9</td><td>&ndash;</td></tr>
+            <tr><td>9</td><td>3&ndash;4 months after 5, 6</td><td>Kingdom rating +26</td><td>&ndash;</td></tr>
+            <tr><td>10</td><td>1 month after 7</td><td>Saqqara stops trading</td><td>&ndash;</td></tr>
+            <tr><td>11</td><td>1 month after 1</td><td>Pharaoh asks for 9 game meat, 9 months (festival)</td><td>done &rarr; 12 &middot; late &rarr; 13 &middot; refused &rarr; 14</td></tr>
+            <tr><td>12</td><td>3 months after 11</td><td>Kingdom rating +7</td><td>&ndash;</td></tr>
+            <tr><td>13</td><td>3 months after 11</td><td>Kingdom rating &minus;3</td><td>&ndash;</td></tr>
+            <tr><td>14</td><td>3 months after 11</td><td>Kingdom rating &minus;25</td><td>&ndash;</td></tr>
+            <tr><td>15</td><td>Kingdom rating 0</td><td>Pharaoh&rsquo;s army &times;20, attacks 9 months after the announcement</td><td>&rarr; 16</td></tr>
+            <tr><td>16</td><td>With the attack of 15</td><td>Pharaoh&rsquo;s army &times;20, attacks without a warning</td><td>&rarr; 17</td></tr>
+            <tr><td>17</td><td>With the attack of 16</td><td>Pharaoh&rsquo;s army &times;20, attacks without a warning</td><td>&rarr; 18</td></tr>
+            <tr><td>18</td><td>With the attack of 17</td><td>Pharaoh&rsquo;s army &times;20, attacks without a warning</td><td>&rarr; 19</td></tr>
+            <tr><td>19</td><td>With the attack of 18</td><td>Pharaoh&rsquo;s army &times;20, against food, attacks without a warning</td><td>&ndash;</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="strategy">Strategy</h2>
       <p>On trades military pressure for economic and cultural demands: culture 40, three mastabas, and a limestone-export economy. Keep kingdom rating above zero — favour is five waves of size 20.</p>
@@ -226,7 +246,8 @@
         <details>
           <summary>Mission script — <code>src/scripts/das/missions/m_017_on.das</code></summary>
           <div class="details-body">
-            <p>The game finds the file by the number in its name; what all missions share (start message, empire access, calendar, raids) is in <span class="file-ref">src/scripts/das/missions/mission_base.das</span>. Key parts of <code>config</code>:</p>
+            <p>The game finds the file by the number in its name; what all missions share (start message, empire access) is in <span class="file-ref">src/scripts/das/missions/mission_base.das</span>. Key parts of <code>config</code>:</p>
+            <p>Events: the rows of <code>timeline</code> are the event table of the original, the row number is the event number there. <code>event_manager_t</code> (<span class="file-ref">src/scenario/scenario_event_manager.cpp</span>) runs them, the invasions in <code>process_invasions</code>. The columns of a row are explained in the <a href="../../dev/guides/config-format.html#missions">config guide</a>.</p>
             <pre><code><span class="kw">struct</span> On : MissionBase {
     <span class="kw">function</span> config(<span class="kw">var</span> m : mission_config_t) {
         m.next_mission = <span class="num">18</span>
@@ -250,9 +271,11 @@
           <summary>Events — <code>timeline</code> and the methods in <code>m_017_on.das</code></summary>
           <div class="details-body">
             <ul class="event-list">
-              <li><span class="ev-name">event_mission_start</span><span class="ev-desc">Start message; empire map 1; <code>mission_base.das</code> creates the limestone / gamemeat chains up front.</span><span class="ev-fn">timeline</span></li>
-              <li><span class="ev-name">Requests / floods</span><span class="ev-desc">limestone×25 y3m5+; perfect flood→gamemeat×9; clay 8% y7m9.</span><span class="ev-fn">t.calendar 3500 / 3100 / 2002 with on_due</span></li>
-              <li><span class="ev-name">Demand / wage / favour</span><span class="ev-desc">demand +6/+9; wage +7; favour 20×5.</span><span class="ev-fn">t.calendar 2000 / 2003 / 2004 / t.scenario_events</span></li>
+              <li><span class="ev-name">event_mission_start</span><span class="ev-desc">Start message; empire map 1.</span><span class="ev-fn">on_event_mission_start (mission_base.das)</span></li>
+              <li><span class="ev-name">Requests / floods</span><span class="ev-desc">limestone×25 and the perfect flood → gamemeat×9, both recurring.</span><span class="ev-fn">rows 1, 5, 7–14</span></li>
+              <li><span class="ev-name">Clay</span><span class="ev-desc">i=2, 8% of the clay pits in October of year 7.</span><span class="ev-fn">t.calendar.due 2002 / on_due</span></li>
+              <li><span class="ev-name">Demand / wage</span><span class="ev-desc">limestone trade up twice; wages +7.</span><span class="ev-fn">rows 0, 3, 4</span></li>
+              <li><span class="ev-name">Favour</span><span class="ev-desc">20×5, sent by the engine at Kingdom rating 0.</span><span class="ev-fn">event_manager_t::update_kingdom_favour</span></li>
             </ul>
           </div>
         </details>
@@ -267,12 +290,10 @@
               </tbody>
             </table>
             <ul style="margin-top:0.75rem">
-              <li><strong>MESSAGE i=6</strong> (orphan chain_only acknowledgement) skipped.</li>
               <li><strong>Men-nefer route 7</strong> — no pak polyline; 2-pt stub + deviation.</li>
               <li><strong>Empty map_obj idx=9</strong> skipped.</li>
               <li><strong>Briefing Byblos ivory</strong> — Byblos is non-trade foreign on this map; luxury via Saqqara.</li>
               <li><strong>Favour</strong> — Kingdom army: at Kingdom rating 0 the engine sends the <code>EVENT_TRIGGER_BY_FAVOUR</code> invasion from <code>t.scenario_events</code> (<code>update_kingdom_favour</code>, <code>src/scenario/scenario_event_manager.cpp</code>): warnings for its <code>months</code>, then the attack; its <code>ok</code> chain joins at the attack. Called off if the rating reaches 15 before it attacks; it can come again 12 months later. Chain pak i=15→16→17→18→19, 20 each; the last wave targets food.</li>
-              <li><strong>LOST_TRADE Kyrene</strong> on limestone refuse — Kyrene is already non-trading foreign (pak as-is).</li>
             </ul>
           </div>
         </details>

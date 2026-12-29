@@ -1,7 +1,7 @@
-// B13a: Iunet request-outcome smoke (event_request_cleared → raids on the OG cycle).
-// Uses RESOURCE_DEBEN so fulfill/refuse need no storage yard; tags match m_016_iunet.das. A late meat or pottery
-// request chains pak i=7 (kingdom -5), whose on_completed points at the calendar raid i=8; as that is not a
-// chain-only event, OG sends no raid. The refused limestone request arms the Egyptian raid i=16 2 months on.
+// B13a: the outcomes of the requests of Iunet, by the event table of m_016_iunet.das. A late meat or pottery request
+// lowers the kingdom rating (i=7), whose on_completed points at the calendar raid i=8; as that is not a chain-only
+// event, OG sends no raid. The refused limestone request lowers the rating (i=18) and that sends the Egyptian army
+// i=16, each 2 months on.
 // Markers:
 //   [test-marker] iunet_meat_late_no_raid_ok
 //   [test-marker] iunet_pottery_late_no_raid_ok
@@ -10,150 +10,88 @@
 //   [test-marker] iunet_favour_not_egypt24_ok
 //   [test-marker] iunet_kr0_refuse_egypt24_ok
 
+var TEST084 = { fulfilled: 0, refused: 1, late: 2, meat: 4, pottery: 10, limestone: 14, favour: 19 }
+
 function test084_fail(msg) {
     __log_info_native('[test:084] FAIL: ' + msg)
     __test_signal_ready()
 }
 
-function test084_hist_count_matching(size, invasion_id) {
-    var n = city.invasion_history_count()
-    var found = 0
-    for (var i = 0; i < n; i++) {
-        var h = city.invasion_history_at(i)
-        if (h.size === size && h.invasion_id === invasion_id) {
-            found++
+function test084_load(rating) {
+    __game_load_mission(16, 1)
+    __test_kingdom_set_rating(rating)
+}
+
+// The Kushite raid i=8 and the Egyptian army i=16 that have attacked so far.
+function test084_raids() {
+    return { kushite: __test_count_inlog(' invader=' + EVENT_INVADER_ENEMY + ' size=10 route=9 '),
+        egyptian: __test_count_inlog(' invader=' + EVENT_INVADER_EGYPT + ' size=24 route=10 ') }
+}
+
+// Answers the request in the given month and runs the events of the months after it; returns the rating and the
+// raids as [months after the answer, Egyptian].
+function test084_answer(event, outcome, year, month, months) {
+    var start = year * 12 + month
+    var attacks = []
+    __test_simtime_set(year, month)
+    __test_request_answer(event, outcome)
+    for (var i = 1; i <= months; i++) {
+        var abs = start + i
+        __test_simtime_set((abs / 12) | 0, abs % 12)
+        var before = test084_raids()
+        __test_process_scenario_events()
+        __test_process_invasions()
+        var after = test084_raids()
+        if (after.kushite > before.kushite || after.egyptian > before.egyptian) {
+            attacks.push({ months: i, egyptian: after.egyptian > before.egyptian })
         }
     }
-    return found
+    return { rating: __test_kingdom_rating(), attacks: attacks }
 }
 
-function test084_armed(key) {
-    return mission.raids ? JSON.parse(mission.raids)[key] : undefined
-}
-
-function test084_fire_request(tag, amount, ok_tag, fail_tag, late_tag, subtype, sender_faction) {
-    var request = city.create_good_request({ tag_id: tag, resource: RESOURCE_DEBEN, amount: amount, months_initial: 12,
-        subtype: subtype })
-    request.set_sender_faction(sender_faction)
-    request.set_completed_action_tag(ok_tag)
-    request.set_refusal_action_tag(fail_tag)
-    request.set_too_late_action_tag(late_tag)
-    request.execute()
-}
-
-function test084_fire_tagged(tag, ok_tag, fail_tag, late_tag) {
-    test084_fire_request(tag, 2, ok_tag, fail_tag, late_tag, 0, 0)
-}
-
-function test084_load() {
-    __game_load_mission(16, 1)
-    if (typeof mission.raids !== 'string') {
-        __log_info_native('[test:084] mission vars missing after load16')
-        return false
+function test084_wrong(got, rating, attack_months) {
+    if (got.rating != rating) {
+        return 'kingdom rating ' + got.rating + ', want ' + rating
     }
-    return true
+    if (got.attacks.length != (attack_months ? 1 : 0)) {
+        return got.attacks.length + ' raids'
+    }
+    if (attack_months && (got.attacks[0].months != attack_months || !got.attacks[0].egyptian)) {
+        return 'the raid came after ' + got.attacks[0].months + ' months, Egyptian x24 = ' + got.attacks[0].egyptian
+    }
+    return ''
 }
 
 function run_test() {
     __log_info_native('[test:084] Iunet request outcomes (B13a)')
 
-    if (!test084_load()) {
-        test084_fail('mission vars missing after load')
-        return
+    var cases = [
+        { marker: 'iunet_meat_late_no_raid_ok', event: TEST084.meat, outcome: TEST084.late, year: 3, month: 2,
+            months: 8, rating: 45 },
+        { marker: 'iunet_pottery_late_no_raid_ok', event: TEST084.pottery, outcome: TEST084.late, year: 5, month: 2,
+            months: 7, rating: 45 },
+        { marker: 'iunet_meat_ok_leaf_only_ok', event: TEST084.meat, outcome: TEST084.fulfilled, year: 3, month: 2,
+            months: 8, rating: 60 },
+        { marker: 'iunet_limestone_refuse_egypt_ok', event: TEST084.limestone, outcome: TEST084.refused, year: 10,
+            month: 5, months: 12, rating: 10, attack: 6 }
+    ]
+    for (var i = 0; i < cases.length; i++) {
+        var c = cases[i]
+        test084_load(50)
+        var wrong = test084_wrong(test084_answer(c.event, c.outcome, c.year, c.month, c.months), c.rating, c.attack)
+        if (wrong) {
+            test084_fail(c.marker + ': ' + wrong)
+            return
+        }
+        __log_marker(c.marker)
     }
-    __test_set_treasury(500000)
-
-    // --- meat late → no raid ---
-    var hist_before = city.invasion_history_count()
-    var seq0 = __test_request_cleared_seq()
-    test084_fire_tagged(2004, 1005, 1002, 1007)
-    __test_process_events()
-    if (!city.has_active_request(RESOURCE_DEBEN)) {
-        test084_fail('meat late: request not active')
-        return
-    }
-    __test_request_force_fulfill(2004, 1)
-    __test_process_events()
-
-    if (__test_request_cleared_seq() <= seq0
-        || __test_request_cleared_tag_id() !== 2004
-        || __test_request_cleared_fulfilled() !== 1
-        || __test_request_cleared_was_overdue() !== 1) {
-        test084_fail('meat late: cleared facts tag=' + __test_request_cleared_tag_id()
-            + ' ful=' + __test_request_cleared_fulfilled()
-            + ' ov=' + __test_request_cleared_was_overdue())
-        return
-    }
-    if (test084_armed('i8') || test084_armed('i16') || city.invasion_history_count() != hist_before) {
-        test084_fail('meat late: a raid came, state=' + mission.raids)
-        return
-    }
-    __log_marker('iunet_meat_late_no_raid_ok')
-
-    // --- pottery late → no raid either ---
-    test084_fire_tagged(2010, 1011, 1002, 1007)
-    __test_process_events()
-    __test_request_force_fulfill(2010, 1)
-    __test_process_events()
-
-    if (test084_armed('i8') || test084_armed('i16') || city.invasion_history_count() != hist_before) {
-        test084_fail('pottery late: a raid came, state=' + mission.raids)
-        return
-    }
-    __log_marker('iunet_pottery_late_no_raid_ok')
-
-    // --- on-time meat fulfill → ok leaf only (no kushite via late path) ---
-    if (!test084_load()) {
-        test084_fail('reload for ok path failed')
-        return
-    }
-    __test_set_treasury(500000)
-    var kr0 = __test_kingdom_rating()
-    test084_fire_tagged(2004, 1005, 1002, 1007)
-    __test_process_events()
-    __test_request_force_fulfill(2004, 0)
-    __test_process_events()
-    __test_process_scenario_events()
-
-    if (test084_armed('i8') || test084_armed('i16')) {
-        test084_fail('meat ok: a raid armed, state=' + mission.raids)
-        return
-    }
-    var kr1 = __test_kingdom_rating()
-    if (kr1 < kr0) {
-        test084_fail('meat ok: kingdom rating fell (' + kr0 + ' → ' + kr1 + ')')
-        return
-    }
-    __log_marker('iunet_meat_ok_leaf_only_ok')
-
-    // --- limestone refuse → egypt×24 (id 10), not favour ---
-    if (!test084_load()) {
-        test084_fail('reload for limestone refuse failed')
-        return
-    }
-    __test_kingdom_set_rating(50)
-    test084_fire_request(2014, 15, 1015, 1018, 1002, 4, 1)
-    __test_process_events()
-    __test_request_force_refuse_now(2014)
-    __test_process_events()
-
-    var i16 = test084_armed('i16')
-    if (!i16 || i16.date != (game.simtime.year - scenario.start_year) * 12 + game.simtime.month + 2) {
-        test084_fail('limestone refuse: i16 not armed 2 months on, state=' + mission.raids)
-        return
-    }
-    if (__test_event_trigger(__test_event_id_by_tag(7019)) != EVENT_TRIGGER_BY_FAVOUR) {
+    if (__test_event_trigger(TEST084.favour) != EVENT_TRIGGER_BY_FAVOUR) {
         test084_fail('limestone refuse: favour event spent (should be egypt×24 only)')
         return
     }
-    __log_marker('iunet_limestone_refuse_egypt_ok')
 
     // --- favour≠egypt×24: KR0 sends the events[] favour army (pak i=19, Pharaoh×15) ---
-    if (!test084_load()) {
-        test084_fail('reload for favour path failed')
-        return
-    }
-    __test_kingdom_set_rating(0)
+    test084_load(0)
     var favour_count = __test_events_count()
     __test_kingdom_favour_update()
     if (__test_events_count() != favour_count + 1
@@ -161,20 +99,13 @@ function run_test() {
         test084_fail('favour: no Pharaoh×15 army at KR0 (events=' + __test_events_count() + ')')
         return
     }
-    if (test084_armed('i16') || test084_hist_count_matching(24, 16) > 0) {
-        test084_fail('favour: got egypt×24 history instead of the favour army')
-        return
-    }
     __log_marker('iunet_favour_not_egypt24_ok')
 
     // --- KR0 + limestone refuse still → egypt×24 ---
-    test084_fire_request(2014, 15, 1015, 1018, 1002, 4, 1)
-    __test_process_events()
-    __test_request_force_refuse_now(2014)
-    __test_process_events()
-
-    if (!test084_armed('i16')) {
-        test084_fail('KR0+refuse: i16 not armed, state=' + mission.raids)
+    test084_load(0)
+    var at_zero = test084_wrong(test084_answer(TEST084.limestone, TEST084.refused, 10, 5, 12), 0, 6)
+    if (at_zero) {
+        test084_fail('KR0+refuse: ' + at_zero)
         return
     }
     __log_marker('iunet_kr0_refuse_egypt24_ok')

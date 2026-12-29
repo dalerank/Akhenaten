@@ -1,14 +1,13 @@
 module m_010_saqqara
 
-require mission_tools
+require mission_base
 
 // Mission 10 — Saqqara, "The First Pyramid". Rank 1 (Village Noble).
 //
-// - A yearly request adds 10 per year to its tag and to the tags of its outcomes, the other yearly events add 1.
-// - The original sends the stone request to its reward also when it is late.
-// - The refused and late outcome of the year 33 request is made twice, as in the original script: two events, one tag.
+// - The numbered rows are the event table of the original scenario, run by the event manager. ok, refused, late and
+//   defeat are row numbers.
 [mission(id = 10)]
-struct Saqqara : ChainMission {
+struct Saqqara : MissionBase {
     function config(var m : mission_config_t) {
         m.title = "Saqqara"
         m.map_file = "data/maps/m_010_saqqara.map"
@@ -156,72 +155,48 @@ struct Saqqara : ChainMission {
         t.empire_map = 1
         t.empire_access = EmpireAccess.open
 
-        t.invasion(0, EventInvader.pharaoh, 69, tag = 7030, by_favour = true, amount_range = int2(45, 70),
-            months = 9, point = 3, point_range = int2(1, 8))
-
-        t.chained.reputation(101, 5)
-        t.chained.reputation(102, -5)
-        t.chained.demand_rises(301, Resource.timber, city = "Selima Oasis")
-        t.chained.demand_falls(302, Resource.timber, city = "Selima Oasis")
-        t.chained.reputation(303, -5)
-        t.chained.reputation(201, 5)
-        t.chained.reputation(202, -5)
-        t.chained.reputation(1001, 5)
-        t.chained.reputation(1002, -5)
-        t.chained.demand_rises(1201, Resource.luxury_goods)
-        t.chained.demand_falls(1202, Resource.luxury_goods)
-        t.chained.event(1650, EventType.contaminated_water)
-        t.chained.reputation(1801, 5)
-        t.chained.reputation(1802, -5)
-        t.chained.reputation(3010, 5)
-        t.chained.reputation(3011, -5)
-        t.chained.reputation(3012, -5)
-        t.chained.reputation(3301, 5)
-        t.chained.reputation(3302, -5)
-        t.chained.reputation(3302, -5)
-        t.chained.demand_rises(4401, Resource.luxury_goods, city = "Kerma")
-        t.chained.demand_falls(4402, Resource.luxury_goods, city = "Kerma")
-        t.chained.reputation(4403, -5)
-        t.chained.demand_rises(4601, Resource.luxury_goods, city = "Men-nefer")
-        t.chained.demand_falls(4602, Resource.luxury_goods, city = "Men-nefer")
-        t.chained.reputation(4603, -5)
-
-        t.calendar.request(1, Resource.gamemeat, 7, year = 1, month = Month.december, or_later = true, months = 4,
-            city = "Men-nefer", ok = 101, refused = 102, done = "pharaoh_requested_gamemeat")
-        t.calendar.gift(300, Resource.pomegranates, 11, year = 3, month = Month.january, or_later = true,
-            city = "Selima Oasis", ok = 301, refused = 302, late = 303, done = "pharaoh_gift_pomegranates_done")
-        t.calendar.request(2, Resource.deben, 501, year = 4, month = Month.november, or_later = true, months = 2,
-            city = "Men-nefer", ok = 201, refused = 202, done = "pharaoh_requested_oil")
-        t.calendar.event(500, EventType.gold_mine_collapse, year = 5, month = Month.january, every_year = true,
-            amount = 9, done = "gold_collapse_early_last_year")
-        t.calendar.wages(600, -4, year = 7, month = Month.january, every_year = true,
-            done = "wage_decrease_last_year")
-        t.calendar.event(700, EventType.land_trade_problem, year = 7, month = Month.january, every_year = true,
-            done = "land_trade_problem_last_year")
-        t.calendar.request(1000, Resource.stone, 10, year = 10, month = Month.july, every_year = true, months = 6,
-            city = "Men-nefer", ok = 1001, refused = 1002, late = 1001, done = "pharaoh_stone_recurring_last_year")
-        t.calendar.request(1200, Resource.luxury_goods, 3, year = 12, month = Month.may, every_year = true,
-            months = 9, ok = 1201, refused = 1202, late = 1202, done = "pharaoh_luxury_recurring_last_year")
-        t.calendar.event(1600, EventType.gold_mine_collapse, year = 16, month = Month.november, every_year = true,
-            amount = 5, ok = 1650, done = "gold_collapse_late_last_year")
-        t.calendar.request(1800, Resource.gamemeat, 5, year = 18, month = Month.october, every_year = true,
-            months = 3, city = "Abedju", ok = 1801, refused = 1802, done = "pharaoh_gamemeat_recurring_last_year")
-        t.calendar.request(3, Resource.stone, 8, year = 20, month = Month.february, or_later = true, months = 5,
-            ok = 3010, refused = 3011, late = 3012, done = "pharaoh_requested_stone_once")
-        t.calendar.wages(2600, 9, year = 26, month = Month.june, or_later = true, done = "wage_increase_late_done")
-        t.calendar.request(3300, Resource.gamemeat, 5, year = 33, month = Month.january, every_year = true,
-            months = 3, city = "Abu", sender = EventSender.city, ok = 3301, refused = 3302, late = 3302,
-            done = "pharaoh_gamemeat_y33_last_year")
-        t.calendar.request(4400, Resource.luxury_goods, 7, year = 44, month = Month.september, every_year = true,
-            months = 6, city = "Kerma", sender = EventSender.city, ok = 4401, refused = 4402, late = 4403,
-            done = "pharaoh_luxury_y44_last_year")
-        t.calendar.request(4600, Resource.luxury_goods, 6, year = 46, month = Month.may, every_year = true,
-            months = 6, city = "Men-nefer", sender = EventSender.city, ok = 4601, refused = 4602, late = 4603,
-            done = "pharaoh_luxury_y46_last_year")
-    }
-
-    function run_event(row : mission_event_t; tag : int) {
-        let year = tag - row.tag
-        super.run_event(row, row.event == EventType.request ? row.tag + year * 10 : tag)
+        t.reputation(0, 5, delay_range = int2(1, 8))
+        t.reputation(1, -5, delay_range = int2(1, 6))
+        t.wages(2, 6, delay = 2)
+        t.wages(3, -10, delay = 2)
+        t.price(4, Resource.luxury_goods, 10, delay = 6)
+        t.price(5, Resource.chickpeas, -8, delay = 2)
+        t.demand_rises(6, Resource.luxury_goods, delay = 2, city = "Men-nefer")
+        t.demand_falls(7, Resource.luxury_goods, delay = 1, city = "Men-nefer")
+        t.demand_rises(8, Resource.luxury_goods, delay_range = int2(2, 5), city = "Kerma")
+        t.demand_falls(9, Resource.luxury_goods, delay_range = int2(1, 5), city = "Kerma")
+        t.demand_rises(10, Resource.luxury_goods, delay_range = int2(2, 4))
+        t.demand_falls(11, Resource.luxury_goods, delay_range = int2(2, 4))
+        t.request(12, Resource.luxury_goods, 3, year_range = int2(8, 15), month = Month.may, recurring = true,
+            months = 9, sender = EventSender.pharaoh, ok = 10, refused = 11, late = 11)
+        t.request(13, Resource.deben, 501, year = 4, month = Month.november, months = 2, city = "Men-nefer",
+            sender = EventSender.pharaoh, ok = 0, refused = 1)
+        t.request(14, Resource.stone, 10, year = 10, month = Month.july, recurring = true, months = 6,
+            city = "Men-nefer", sender = EventSender.pharaoh, ok = 0, refused = 1, late = 0)
+        t.request(15, Resource.gamemeat, 5, year_range = int2(12, 20), month = Month.october, recurring = true,
+            months = 3, city = "Abedju", sender = EventSender.pharaoh, ok = 0, refused = 1, late = 0)
+        t.request(16, Resource.stone, 8, year_range = int2(20, 22), month = Month.february, months = 5,
+            sender = EventSender.pharaoh, ok = 0, refused = 1, late = 1)
+        t.event(17, EventType.gold_mine_collapse, year_range = int2(4, 8), recurring = true, amount = 9)
+        t.gift(18, Resource.pomegranates, 11, year_range = int2(2, 8), city = "Selima Oasis", ok = 20, refused = 19,
+            late = 1)
+        t.demand_falls(19, Resource.timber, delay_range = int2(1, 5), city = "Selima Oasis")
+        t.demand_rises(20, Resource.timber, delay = 1, city = "Selima Oasis")
+        t.request(21, Resource.gamemeat, 7, year = 1, month = Month.december, months = 4, city = "Men-nefer",
+            sender = EventSender.pharaoh, ok = 0, refused = 1, late = 0)
+        t.wages(22, 9, year_range = int2(25, 27), month = Month.june)
+        t.wages(23, -4, year_range = int2(1, 10), recurring = true)
+        t.event(24, EventType.contaminated_water, delay_range = int2(1, 6))
+        t.event(25, EventType.gold_mine_collapse, year_range = int2(12, 20), month = Month.november, recurring = true,
+            amount = 5, ok = 24)
+        t.event(26, EventType.land_trade_problem, year_range = int2(6, 8), recurring = true)
+        t.request(27, Resource.gamemeat, 5, year_range = int2(30, 35), recurring = true, months = 3, city = "Abu",
+            ok = 0, refused = 1, late = 1)
+        t.request(28, Resource.luxury_goods, 7, year_range = int2(25, 45), month = Month.september, recurring = true,
+            months = 6, city = "Kerma", ok = 8, refused = 9, late = 1)
+        t.request(29, Resource.luxury_goods, 6, year_range = int2(36, 48), month = Month.may, recurring = true,
+            months = 6, city = "Men-nefer", ok = 6, refused = 7, late = 1)
+        t.invasion(30, EventInvader.pharaoh, 69, by_favour = true, amount_range = int2(45, 70), months = 9, point = 3,
+            point_range = int2(1, 8))
     }
 }

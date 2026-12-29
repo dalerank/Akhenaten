@@ -335,43 +335,87 @@
 
       <!-- ─── Scripted events ───────────────────────────────── -->
       <h2 id="events">Scripted events</h2>
-      <p>Full empire redefine + event schedule verified against original campaign scenario 12 (2026-07-25 dump). Empire id <strong>1</strong>. Scenario enemy is <strong>Libyan</strong> (<code>ENEMY_5_LIBIAN</code>). Favour-KR Pharaoh army size <strong>25</strong>, with a chained second wave of <strong>60</strong> (<code>BY_FAVOUR</code> events in <code>t.scenario_events</code>, pak i=71→72). At Kingdom rating 0 the engine sends the <code>BY_FAVOUR</code> invasion from <code>t.scenario_events</code> (OG <code>city/kingdom.c</code>): warnings over its <code>months</code>, then the attack; the chained wave attacks together with it. It is called off if the rating reaches 15 before the attack, and can come again 12 months later. Timed raids are the <code>t.raids</code> rows of the mission script.</p>
-
-      <div class="tutorial-step">
-        <span class="step-tag">Year 3 · month 4</span>
-        <span>Pharaoh requests <strong>10 timber</strong> / 6 months. Completion +8 kingdom rating; refusal −2 (the small shared leaf, not the usual −5); lateness +2.</span>
-      </div>
-      <div class="tutorial-step">
-        <span class="step-tag">Year 5 · month 3</span>
-        <span>Wage decrease of 5.</span>
-      </div>
-      <div class="tutorial-step">
-        <span class="step-tag">Year 5 · month 7</span>
-        <span>Pharaoh requests <strong>8 reeds</strong> / 4 months. +8 / −5 / +2 kingdom rating (the usual shared leaves).</span>
-      </div>
-      <div class="tutorial-step">
-        <span class="step-tag">Year 7+ · month 6</span>
-        <span><strong>Libyan raid</strong>, size <strong>17</strong>, recurring roughly yearly for as long as no enemy formation remains on the map. Pharaoh's favour separately sends an army of 25 (with a chained 60) if the kingdom rating hits 0.</span>
-      </div>
-      <div class="tutorial-step">
-        <span class="step-tag">Year 8+ · month 1</span>
-        <span>Pharaoh requests <strong>7 pottery</strong> / 2 months, recurring — kicks off the clay demand chain (contaminated water, demand swings).</span>
-      </div>
-      <div class="tutorial-step">
-        <span class="step-tag">Year 11+ · month 9</span>
-        <span>Pharaoh requests <strong>4 pottery</strong> / 5 months, recurring.</span>
-      </div>
-      <div class="tutorial-step">
-        <span class="step-tag">Year 12 · month 11</span>
-        <span>Pharaoh requests <strong>13 papyrus</strong> / 12 months.</span>
-      </div>
-      <div class="tutorial-step">
-        <span class="step-tag">Year 13</span>
-        <span>Three requests land in the same year: <strong>10 stone</strong> / 6 months (month 3), the first recurring <strong>grain</strong> slot (10 / 4 months, month 5+), and a bare <strong>10 pottery</strong> / 6 months request (month 8) with no kingdom-rating chain attached.</span>
-      </div>
-      <div class="tutorial-step">
-        <span class="step-tag">Year 14 onward</span>
-        <span>The schedule fills in with recurring wage/price swings (stone and clay prices, both directions), clay-pit floods, a timber demand chain from year 16, and a steady stream of grain/pottery/papyrus/stone requests through year 95. Sea-trade problems start year 61+. Two requests pay out gifts instead of kingdom rating: a stone request at year 69 grants <strong>25 luxury goods</strong>, and a recurring stone request from year 95+ grants <strong>21 deben</strong>; a recurring grain request from year 85+ grants <strong>28 luxury goods</strong>. See the Developer Reference for the full pak event index.</span>
+      <p>The numbers are those of the event table of the original. A linked event comes the given time after the event that leads to it, a range is rolled anew each time. A recurring event comes again the given number of years after its last one is over.</p>
+      <p>Kingdom army: when the kingdom rating falls to <strong>0</strong>, Pharaoh announces his army; armies linked to it attack together with it. It is called off if the rating reaches <strong>15</strong> before the attack and can come again 12 months later.</p>
+      <div class="wiki-table-wrap">
+        <table class="wiki-table">
+          <thead><tr><th>No.</th><th>When</th><th>Event</th><th>Leads to</th></tr></thead>
+          <tbody>
+            <tr><td>0</td><td>Year 3, May</td><td>Pharaoh asks for 10 timber, 6 months</td><td>done &rarr; 27 &middot; late &rarr; 29 &middot; refused &rarr; 30</td></tr>
+            <tr><td>1</td><td>Year 4&ndash;5, August</td><td>Serabit Khadim asks for 8 reeds, 4 months</td><td>done &rarr; 27 &middot; late &rarr; 29 &middot; refused &rarr; 28</td></tr>
+            <tr><td>2</td><td>Year 6&ndash;11, October; again 6&ndash;11 years later</td><td>Men-nefer asks for 4 pottery, 5 months</td><td>done &rarr; 27 &middot; late &rarr; 29 &middot; refused &rarr; 28</td></tr>
+            <tr><td>3</td><td>Year 12&ndash;14, April</td><td>Pharaoh asks for 10 stone, 6 months</td><td>done &rarr; 27 &middot; late &rarr; 29 &middot; refused &rarr; 28</td></tr>
+            <tr><td>4</td><td>Year 12, December</td><td>Pharaoh asks for 13 papyrus, 12 months</td><td>done &rarr; 27 &middot; late &rarr; 30 &middot; refused &rarr; 28</td></tr>
+            <tr><td>5</td><td>10 months after 11</td><td>Contaminated water</td><td>&ndash;</td></tr>
+            <tr><td>6</td><td>Year 13, September</td><td>Pharaoh asks for 10 pottery, 6 months</td><td>&ndash;</td></tr>
+            <tr><td>7</td><td>Year 8, February; again 8 years later</td><td>Abu asks for 7 pottery, 2 months</td><td>done &rarr; 8 &middot; late &rarr; 9 &middot; refused &rarr; 9</td></tr>
+            <tr><td>8</td><td>2&ndash;7 months after 7, 10</td><td>Abu trades more clay</td><td>&ndash;</td></tr>
+            <tr><td>9</td><td>1 month after 7</td><td>Abu trades less clay</td><td>&rarr; 10</td></tr>
+            <tr><td>10</td><td>28&ndash;35 months after 9</td><td>Abu asks for 6 clay, 6 months</td><td>done &rarr; 8 &middot; late &rarr; 30 &middot; refused &rarr; 11</td></tr>
+            <tr><td>11</td><td>2 months after 10</td><td>Abu trades less clay</td><td>&rarr; 5</td></tr>
+            <tr><td>12</td><td>Year 13&ndash;14, June; again 13&ndash;14 years later</td><td>Pharaoh asks for 10 grain, 4 months</td><td>done &rarr; 27 &middot; late &rarr; 29 &middot; refused &rarr; 28</td></tr>
+            <tr><td>13</td><td>Year 15, November</td><td>Pharaoh asks for 13 papyrus, 4 months</td><td>done &rarr; 27 &middot; late &rarr; 29 &middot; refused &rarr; 28</td></tr>
+            <tr><td>14</td><td>Year 5, April</td><td>Wages &minus;5 Db</td><td>&ndash;</td></tr>
+            <tr><td>15</td><td>Year 14, May; again 14 years later</td><td>Price of stone +9 Db</td><td>&ndash;</td></tr>
+            <tr><td>16</td><td>Year 16, October</td><td>Failed flood</td><td>&ndash;</td></tr>
+            <tr><td>17</td><td>Year 12&ndash;23, May; again 12&ndash;23 years later</td><td>Clay pit flood</td><td>&ndash;</td></tr>
+            <tr><td>18</td><td>Year 15, August; again 15 years later</td><td>Wages +6 Db</td><td>&ndash;</td></tr>
+            <tr><td>19</td><td>Year 16, August; again 16 years later</td><td>Behdet asks for 10 timber, 5 months</td><td>done &rarr; 20 &middot; late &rarr; 30 &middot; refused &rarr; 21</td></tr>
+            <tr><td>20</td><td>2 months after 19</td><td>Behdet trades more timber</td><td>&ndash;</td></tr>
+            <tr><td>21</td><td>1 month after 19</td><td>Behdet trades less timber</td><td>&rarr; 22</td></tr>
+            <tr><td>22</td><td>12&ndash;35 months after 21</td><td>Behdet asks for 11 timber, 2 months</td><td>done &rarr; 24 &middot; late &rarr; 30 &middot; refused &rarr; 25</td></tr>
+            <tr><td>23</td><td>5&ndash;7 months after 25</td><td>Wages +10 Db</td><td>&ndash;</td></tr>
+            <tr><td>24</td><td>2 months after 22</td><td>Behdet trades more timber</td><td>&ndash;</td></tr>
+            <tr><td>25</td><td>3 months after 22</td><td>Behdet trades less timber</td><td>&rarr; 23</td></tr>
+            <tr><td>26</td><td>Year 18, April</td><td>Pharaoh asks for 22 grain, 2 months (festival)</td><td>done &rarr; 27 &middot; late &rarr; 29 &middot; refused &rarr; 28</td></tr>
+            <tr><td>27</td><td>1 month after 0, 1, 2, 3, 4, 12, 13, 26, 32, 33, 35, 40, 48, 52, 59, 62, 66</td><td>Kingdom rating +8</td><td>&ndash;</td></tr>
+            <tr><td>28</td><td>1 month after 1, 2, 3, 4, 12, 13, 26, 32, 33, 35, 40, 48, 49, 52, 59, 62, 63, 66, 68</td><td>Kingdom rating &minus;5</td><td>&ndash;</td></tr>
+            <tr><td>29</td><td>1&ndash;2 months after 0, 1, 2, 3, 12, 13, 26, 31, 38, 49, 60</td><td>Kingdom rating +2</td><td>&ndash;</td></tr>
+            <tr><td>30</td><td>1&ndash;2 months after 0, 4, 10, 19, 22, 31, 32, 33, 35, 38, 40, 48, 52, 59, 60, 62, 63, 66, 68</td><td>Kingdom rating &minus;2</td><td>&ndash;</td></tr>
+            <tr><td>31</td><td>Year 20&ndash;24, May; again 20&ndash;24 years later</td><td>Saqqara asks for 12 grain, 6 months</td><td>done &rarr; 29 &middot; late &rarr; 30 &middot; refused &rarr; 30</td></tr>
+            <tr><td>32</td><td>Year 23, May</td><td>Pharaoh asks for 11 pottery, 5 months</td><td>done &rarr; 27 &middot; late &rarr; 30 &middot; refused &rarr; 28</td></tr>
+            <tr><td>33</td><td>Year 29, September</td><td>Pharaoh asks for 29 stone, 12 months</td><td>done &rarr; 27 &middot; late &rarr; 30 &middot; refused &rarr; 28</td></tr>
+            <tr><td>34</td><td>Year 33&ndash;44, January; again 33&ndash;44 years later</td><td>Clay pit flood</td><td>&ndash;</td></tr>
+            <tr><td>35</td><td>Year 38&ndash;39, June</td><td>Pharaoh asks for 10 pottery, 8 months</td><td>done &rarr; 27 &middot; late &rarr; 30 &middot; refused &rarr; 28</td></tr>
+            <tr><td>36</td><td>Year 29&ndash;34, September</td><td>Failed flood</td><td>&ndash;</td></tr>
+            <tr><td>37</td><td>Year 41, January; again 41 years later</td><td>Price of clay &minus;15 Db</td><td>&ndash;</td></tr>
+            <tr><td>38</td><td>Year 44, April; again 44 years later</td><td>Saqqara asks for 12 grain, 8 months (festival)</td><td>done &rarr; 29 &middot; refused &rarr; 30</td></tr>
+            <tr><td>39</td><td>Year 45&ndash;49, September; again 45&ndash;49 years later</td><td>Perfect flood</td><td>&ndash;</td></tr>
+            <tr><td>40</td><td>Year 52, May; again 52 years later</td><td>Pharaoh asks for 10 pottery, 8 months</td><td>done &rarr; 27 &middot; late &rarr; 30 &middot; refused &rarr; 28</td></tr>
+            <tr><td>41</td><td>Year 56, December; again 56 years later</td><td>Serabit Khadim asks for 15 grain, 6 months</td><td>done &rarr; 42 &middot; refused &rarr; 43</td></tr>
+            <tr><td>42</td><td>2&ndash;3 months after 41</td><td>Serabit Khadim trades more grain</td><td>&ndash;</td></tr>
+            <tr><td>43</td><td>1 month after 41</td><td>Serabit Khadim trades less grain</td><td>&rarr; 44</td></tr>
+            <tr><td>44</td><td>6&ndash;8 months after 43</td><td>Price of grain &minus;8 Db</td><td>&rarr; 45</td></tr>
+            <tr><td>45</td><td>12&ndash;14 months after 44</td><td>Wages +6 Db</td><td>&ndash;</td></tr>
+            <tr><td>46</td><td>Never: no event leads to it</td><td>Kingdom rating +7</td><td>&ndash;</td></tr>
+            <tr><td>47</td><td>Year 60&ndash;61, June; again 60&ndash;61 years later</td><td>Sea trade problems</td><td>&ndash;</td></tr>
+            <tr><td>48</td><td>Year 62&ndash;64, March</td><td>Pharaoh asks for 29 papyrus, 12 months</td><td>done &rarr; 27 &middot; late &rarr; 30 &middot; refused &rarr; 28</td></tr>
+            <tr><td>49</td><td>Year 67&ndash;69, August</td><td>Pharaoh asks for 10 stone, 2 months (construction)</td><td>done &rarr; 50 &middot; late &rarr; 29 &middot; refused &rarr; 28</td></tr>
+            <tr><td>50</td><td>6&ndash;11 months after 49</td><td>Gift of 25 luxury goods from Pharaoh</td><td>&ndash;</td></tr>
+            <tr><td>51</td><td>Year 72, September</td><td>Price of clay +31 Db</td><td>&ndash;</td></tr>
+            <tr><td>52</td><td>Year 73&ndash;74, August</td><td>Pharaoh asks for 30 clay, 10 months</td><td>done &rarr; 27 &middot; late &rarr; 30 &middot; refused &rarr; 28</td></tr>
+            <tr><td>53</td><td>Year 78&ndash;79, March</td><td>Nekhen asks for 35 papyrus, 10 months</td><td>done &rarr; 54 &middot; refused &rarr; 56</td></tr>
+            <tr><td>54</td><td>4 months after 53</td><td>Nekhen trades more papyrus</td><td>&rarr; 55</td></tr>
+            <tr><td>55</td><td>1 month after 54, 57</td><td>Nekhen trades more papyrus</td><td>&ndash;</td></tr>
+            <tr><td>56</td><td>5&ndash;6 months after 53</td><td>Price of papyrus &minus;22 Db</td><td>&rarr; 57</td></tr>
+            <tr><td>57</td><td>83&ndash;84 months after 56</td><td>Nekhen asks for 23 papyrus, 12 months</td><td>done &rarr; 55</td></tr>
+            <tr><td>58</td><td>Never: no event leads to it</td><td>Price of papyrus &minus;12 Db</td><td>&ndash;</td></tr>
+            <tr><td>59</td><td>Year 82, February; again 82 years later</td><td>Pharaoh asks for 29 timber, 2 months</td><td>done &rarr; 27 &middot; late &rarr; 30 &middot; refused &rarr; 28</td></tr>
+            <tr><td>60</td><td>Year 85, October; again 85 years later</td><td>Pharaoh asks for 33 grain, 2 months (festival)</td><td>done &rarr; 61 &middot; late &rarr; 29 &middot; refused &rarr; 30</td></tr>
+            <tr><td>61</td><td>8&ndash;14 months after 60</td><td>Gift of 28 luxury goods from Pharaoh</td><td>&ndash;</td></tr>
+            <tr><td>62</td><td>Year 88&ndash;90, September</td><td>Pharaoh asks for 16 pottery, 10 months</td><td>done &rarr; 27 &middot; late &rarr; 30 &middot; refused &rarr; 28</td></tr>
+            <tr><td>63</td><td>Year 94&ndash;95, August; again 94&ndash;95 years later</td><td>Pharaoh asks for 12 stone, 12 months (construction)</td><td>done &rarr; 64 &middot; late &rarr; 30 &middot; refused &rarr; 28</td></tr>
+            <tr><td>64</td><td>5&ndash;9 months after 63</td><td>Gift of 21 deben from Pharaoh</td><td>&ndash;</td></tr>
+            <tr><td>65</td><td>Year 99&ndash;101, September; again 99&ndash;101 years later</td><td>Failed flood</td><td>&ndash;</td></tr>
+            <tr><td>66</td><td>Year 98, February</td><td>Pharaoh asks for 31 reeds, 2 months</td><td>done &rarr; 27 &middot; late &rarr; 30 &middot; refused &rarr; 28</td></tr>
+            <tr><td>67</td><td>Year 101, May</td><td>Wages +10 Db</td><td>&ndash;</td></tr>
+            <tr><td>68</td><td>Year 120, August; again 120 years later</td><td>Pharaoh asks for 100 papyrus, 8 months</td><td>done &rarr; 69 &middot; late &rarr; 30 &middot; refused &rarr; 28</td></tr>
+            <tr><td>69</td><td>8&ndash;17 months after 68</td><td>Gift of 158 luxury goods from Pharaoh</td><td>&ndash;</td></tr>
+            <tr><td>70</td><td>Year 4&ndash;9, July; again 4&ndash;9 years later</td><td>Libyan army &times;17, attacks 12 months after the announcement</td><td>&ndash;</td></tr>
+            <tr><td>71</td><td>Kingdom rating 0</td><td>Pharaoh&rsquo;s army &times;25, attacks 9 months after the announcement</td><td>&rarr; 72</td></tr>
+            <tr><td>72</td><td>With the attack of 71</td><td>Pharaoh&rsquo;s army &times;60, attacks without a warning</td><td>&ndash;</td></tr>
+          </tbody>
+        </table>
       </div>
 
       <!-- ─── Strategy ──────────────────────────────────────── -->
@@ -385,7 +429,7 @@
       <p>Lay out the small stepped pyramid and the stepped pyramid complex early — they take years to finish. Stone Quarries plus a Work Camp and the Stonemasons' Guild drive construction; the Carpenters' and Bricklayers' Guilds are needed for the early phases. Keep a dedicated Storage Yard for plain stone next to the sites. Mastabas for the nobles can be added alongside — they contribute a little to the monument rating but are not required for the goal. The complex needs a clear causeway path to water (temples not built yet).</p>
 
       <h3>Phase 3 — Defense against the Libyans</h3>
-      <p>Starting around year 7, Libyan raiders land near the pak invasion point at roughly tile [114, 79] and return each year once the previous force is cleared. Build a Recruiter and Weaponsmith in advance and keep one company of infantry and one of archers ready; a Transport Wharf and warships help intercept along the river. Pharaoh's favour can also send a Pharaoh-aligned army of 25 (with a chained 60) if the kingdom rating hits 0, so a healthy KR is part of your defense plan too.</p>
+      <p>Between year 5 and year 10 Libyan raiders land near the pak invasion point at roughly tile [114, 79]; the next ones are announced four to nine years after the last force is cleared. Build a Recruiter and Weaponsmith in advance and keep one company of infantry and one of archers ready; a Transport Wharf and warships help intercept along the river. Pharaoh's favour can also send a Pharaoh-aligned army of 25 (with a chained 60) if the kingdom rating hits 0, so a healthy KR is part of your defense plan too.</p>
 
       <h3>Phase 4 — Culture and prosperity</h3>
       <p>Culture 25 needs schools, libraries, temples, and entertainment coverage; prosperity 25 needs housing beyond the basic levels — import gems from Serabit Khadim, craft jewelry, and let the luxury goods raise home values. Hold festivals for Osiris and Ptah to keep the gods content while the pyramids consume the city's labor.</p>
@@ -435,7 +479,7 @@
           <div class="details-body">
             <p>The entire mission — level data, variables and event handlers — lives in one daScript file:</p>
             <p><span class="file-ref">src/scripts/das/missions/m_012_meidum.das</span></p>
-            <p>The game finds the file by its name; what all missions share (start message, empire access, calendar, raids) is in <span class="file-ref">src/scripts/das/missions/mission_base.das</span>. <code>config</code>, <code>empire</code> and <code>timeline</code> fill the level data:</p>
+            <p>The game finds the file by its name; what all missions share (start message, empire access) is in <span class="file-ref">src/scripts/das/missions/mission_base.das</span>. <code>config</code>, <code>empire</code> and <code>timeline</code> fill the level data:</p>
             <pre><code><span class="cmt">// lines 14 – 35  (m_012_meidum.das)</span>
 <span class="kw">struct</span> Meidum : MissionBase {
     <span class="kw">function</span> config(var m : mission_config_t) {
@@ -460,44 +504,38 @@
         m.goals.kingdom = <span class="num">40</span>
         m.goals.housing_level = <span class="num">11</span></code></pre>
             <p>The monument goal of <strong>39</strong> matches pak: small stepped (3) + stepped complex (36) → <code>trunc(6.32 × √39 + 0.5) = 39</code> (see <span class="file-ref">src/scripts/das/city/monument_rating.das</span>). Causeway placement for the complex is still open. All other goals (pop 3000, culture 25, prosperity 25, kingdom 40) and the funds/debt-interest ladders match pak exactly. Trade: Abu / Behdet / Nekhen (sea, 650–1050 Db), Saqqara / Serabit Khadim (land, 200–350 Db) — all start closed. Men-nefer is a display-only Pharaoh route (no goods). Display: Byblos, Kerma, Kyrene, Selima Oasis.</p>
-            <p>Raids: the <code>t.raids</code> rows run through <code>raids_month</code> (<span class="file-ref">src/scripts/das/missions/mission_base.das</span>) on the OG invasion cycle: the OG warnings with the invader&rsquo;s phrases from the event&rsquo;s month, the attack <code>months</code> months later, the point rolled from <code>point_range</code>, its <code>fires</code> chain as it attacks; a recurring raid comes back its year plus the years since start later. i=70 ×17 announced y7m6 &rarr; attacks y8m6, recurring.</p>
+            <p>Events: the rows of <code>timeline</code> are the event table of the original, the row number is the event number there. <code>event_manager_t</code> (<span class="file-ref">src/scenario/scenario_event_manager.cpp</span>) runs them, the invasions in <code>process_invasions</code>. The columns of a row are explained in the <a href="../../dev/guides/config-format.html#missions">config guide</a>.</p>
           </div>
         </details>
 
         <details>
-          <summary>Events — the rows in <code>m_012_meidum.das</code></summary>
+          <summary>Events — the rows of <code>timeline</code> in <code>m_012_meidum.das</code></summary>
           <div class="details-body">
-            <p>Every event index of the original scenario (<code>i=0…71</code>) that isn't skipped junk is one row. The base fires the rows; a row fires once or every year, its <code>done</code> variable keeps that. They group into:</p>
+            <p>Every event of the original scenario (<code>i=0…72</code>) is one row with the same number.</p>
             <ul class="event-list">
               <li>
                 <span class="ev-name">event_mission_start</span>
-                <span class="ev-line">line 146</span>
-                <span class="ev-desc">The shared handler shows the start message, opens empire map 1, sets the scenario enemy (<code>t.enemy = EnemyType.libian</code>) and makes every dormant chain leaf up front (<code>t.chained_group</code>).</span>
+                <span class="ev-line">line 143</span>
+                <span class="ev-desc">The shared handler shows the start message, opens empire map 1 and sets the scenario enemy (<code>t.enemy = EnemyType.libian</code>).</span>
                 <span class="ev-fn">on_event_mission_start (mission_base.das)</span>
               </li>
               <li>
-                <span class="ev-name">t.chained_group</span>
-                <span class="ev-line">line 157</span>
-                <span class="ev-desc">The dormant <code>ONLY_VIA_EVENT</code> chain leaves reused across most requests: the four shared KR leaves (+8 / −5 / +2 / −2), plus the clay, timber, grain, and papyrus resource chains, plus the gift chains (luxury/deben). Nothing starts 1005, 1010, 1011, 1022 to 1025, 1044, 1045, 1055 and 1057, the links to them never worked.</span>
-                <span class="ev-fn">t.chained rows</span>
+                <span class="ev-name">event table</span>
+                <span class="ev-line">lines 156&ndash;273</span>
+                <span class="ev-desc">One row for each event of the original; <code>ok</code>, <code>refused</code>, <code>late</code> and <code>defeat</code> are row numbers. A row with a year comes at its date, one without waits for the event that names it and then its <code>delay</code>.</span>
+                <span class="ev-fn">timeline, run by event_manager_t::process_events</span>
               </li>
               <li>
-                <span class="ev-name">Once calendar roots</span>
-                <span class="ev-line">line 197</span>
-                <span class="ev-desc">Fire a single request or state change the first time the game clock passes their pak year/month: timber y3m4, wage decrease y5m3, reeds y5m7, papyrus y12m11 / y15m10 / y63m2, stone y13m3 / y29m8, pottery y13m8 (bare, no KR chain) / y23m4 / y39m5 / y62m8, grain y18m3, failed floods y16m9 / y33m8, price changes y72m8 / y74m7, clay y74m7, and the stone→luxury gift root y69m7.</span>
-                <span class="ev-fn">t.calendar rows with or_later</span>
+                <span class="ev-name">invasions</span>
+                <span class="ev-line">from line 269</span>
+                <span class="ev-desc">Recurring Libyan raid of 17, the last <code>t.invasion</code> row before the kingdom army.</span>
+                <span class="ev-fn">event_manager_t::process_invasions</span>
               </li>
               <li>
-                <span class="ev-name">Recurring calendar roots</span>
-                <span class="ev-line">line 193</span>
-                <span class="ev-desc">Re-fire yearly once their gate year is reached, guarded by <code>t.gates</code> so overlapping pottery/grain/timber requests never stack: pottery y8m1+ (clay chain) / y11m9+ / y40m4+ / y52m4+, grain y13m5+ / y23m4+ / y38m3+ / y41m11+ (grain chain) / y44m3+ / y56m11+ (grain chain) / y60m9+ (gift chain), timber y16m7+ (timber chain) / y59m1+ / y82m1+, stone y95m7+ (gift chain), plus price/wage swings, clay-pit floods, and the sea-trade problem (y61m5+).</span>
-                <span class="ev-fn">t.calendar rows with every_year, t.gates</span>
-              </li>
-              <li>
-                <span class="ev-name">Libyan raid + Pharaoh favour</span>
-                <span class="ev-line">line 283</span>
-                <span class="ev-desc">Recurring size-17 Libyan raid from y7m6+, comes back once the last one is over; the size-25 Pharaoh favour army and its size-60 chained wave are <code>t.scenario_events</code> rows the engine sends at Kingdom rating 0.</span>
-                <span class="ev-fn">t.raids row</span>
+                <span class="ev-name">kingdom army</span>
+                <span class="ev-line">line 271</span>
+                <span class="ev-desc">Size 25, a second army of 60 attacks together with it. Sent by the engine at Kingdom rating 0.</span>
+                <span class="ev-fn">event_manager_t::update_kingdom_favour</span>
               </li>
             </ul>
           </div>
@@ -533,9 +571,7 @@
           <div class="details-body">
             <ul>
               <li><strong>Monument goal:</strong> 39 = pak (small + stepped pyramid complex, weights 3 + 36 → <code>trunc(6.32·√39+0.5)</code>); the complex counts its full weight while on-land. Causeway open.</li>
-              <li><strong>Invasions</strong> are <code>t.raids</code> rows run by the script base rather than the native <code>EVENT_TYPE_INVASION</code>. <strong>Pharaoh's favour</strong> is native: <code>t.scenario_events</code> pak i=71 (<code>BY_FAVOUR</code>, 25) → i=72 (60), sent by <code>event_manager_t::update_kingdom_favour</code> at Kingdom rating 0.</li>
-              <li><strong>Skipped pak junk:</strong> empire route 47 (orphan, no city references it) and map object index 7 (an empty stub at position 0,0) are omitted. Pak events with <code>years_since_start &gt;= 98</code> (a failed flood, a reeds request, a wage change, and a papyrus request with its gift chain) are dead data past any realistic playthrough length and are not wired.</li>
-              <li><strong>Orphan chain-only leaves</strong> with no inbound reference (pak i=46 KR+7, i=58 papyrus price-decrease) are left out of the script — nothing in the fired schedule ever routes to them.</li>
+              <li><strong>Skipped pak junk:</strong> empire route 47 (orphan, no city references it) and map object index 7 (an empty stub at position 0,0) are omitted.</li>
             </ul>
           </div>
         </details>

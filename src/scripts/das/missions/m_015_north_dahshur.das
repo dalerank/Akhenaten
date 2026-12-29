@@ -4,12 +4,13 @@ require mission_base
 
 // Mission 15 — North Dahshur, "The True Pyramid". Rank 6 (Royal Governor).
 //
-// - The original dates the clay pit floods at year 24; here they come every year. A flood hits the given percent of the
-//   clay pits.
+// - The numbered rows are the event table of the original scenario, run by the event manager. ok, refused, late and
+//   defeat are row numbers.
+// - The original dates the clay pit floods, rows 0 and 1, at year 24; here they come every year (on_due). A flood
+//   hits the given percent of the clay pits.
 // - The two Libyan raids 8 and 9 bring each other without end, as in the original.
 // - The map has no invasion points, so raids come in by the map exit.
-// - Tags: 1000 + i chained events and requests, 3000 + i * 100 + year yearly events, 4000 + year * 20 + wave * 10 + n
-//   clay pit floods, 7000 + i Pharaoh's army; i and the raid ids are event indices of the original scenario.
+// - Tags of the clay pit floods: 4000 + year * 20 + wave * 10 + n.
 [mission(id = 15)]
 struct NorthDahshur : MissionBase {
     function config(var m : mission_config_t) {
@@ -150,77 +151,57 @@ struct NorthDahshur : MissionBase {
         t.empire_access = EmpireAccess.open
         t.enemy = EnemyType.libian
 
-        t.invasion(0, EventInvader.pharaoh, 75, tag = 7031, by_favour = true, amount_range = int2(60, 80),
-            months = 2, point = 4, point_range = int2(1, 8))
+        t.request(2, Resource.grain, 8, year_range = int2(2, 5), recurring = true, months = 18, city = "Men-nefer",
+            sender = EventSender.pharaoh, ok = 20, refused = 21, late = 22)
+        t.gift(3, Resource.stone, 48, year_range = int2(12, 14), month = Month.april, recurring = true,
+            city = "Meidum", ok = 4)
+        t.request(4, Resource.limestone, 24, delay = 1, months = 24, subtype = EventSubtype.construction_project,
+            city = "Meidum", ok = 17, refused = 18, late = 19)
+        t.request(5, Resource.grain, 18, year = 17, month = Month.may, recurring = true, months = 18,
+            subtype = EventSubtype.famine, city = "Selima Oasis", ok = 25, refused = 26, late = 27)
+        t.invasion(6, EventInvader.beduins, 10, year_range = int2(4, 8), month = Month.september, recurring = true,
+            months = 2, point = 2, point_range = int2(1, 3))
+        t.invasion(7, EventInvader.enemy, 5, year = 3, month = Month.december, months = 18, point = 1,
+            point_range = int2(1, 2), target = EventAttack.food, ok = 8)
+        t.invasion(8, EventInvader.enemy, 6, delay_range = int2(36, 54), months = 24, point = 1,
+            point_range = int2(1, 2), target = EventAttack.best_buildings, ok = 9)
+        t.invasion(9, EventInvader.enemy, 6, delay_range = int2(40, 60), months = 24, point = 1,
+            point_range = int2(1, 2), target = EventAttack.food, ok = 8)
+        t.invasion(10, EventInvader.enemy, 11, year = 20, month = Month.august, months = 24, point = 1,
+            point_range = int2(1, 2), target = EventAttack.vaults)
+        t.request(11, Resource.troops, 8, year = 24, month = Month.february, months = 24,
+            subtype = EventSubtype.distant_battle, sender = EventSender.pharaoh, ok = 12, refused = 13, late = 14,
+            defeat = 15)
+        t.message(12, EventSubtype.msg_battle_won, delay = 2, ok = 16)
+        t.reputation(13, -40, ok = 30)
+        t.reputation(14, -20, delay = 1, ok = 30)
+        t.message(15, EventSubtype.msg_distant_battle_lost, delay = 2)
+        t.reputation(16, 25)
+        t.reputation(17, 6, delay = 1)
+        t.reputation(18, -12, delay = 1, ok = 24)
+        t.reputation(19, -1, delay = 1)
+        t.reputation(20, 5, delay = 1, ok = 23)
+        t.reputation(21, -10, delay = 1)
+        t.gift(22, Resource.stone, 24, delay = 2, city = "Meidum")
+        t.gift(23, Resource.stone, 48, city = "Meidum")
+        t.demand_falls(24, Resource.stone, city = "Meidum")
+        t.reputation(25, 3, delay = 2, ok = 28)
+        t.reputation(26, -15, delay = 2, ok = 29)
+        t.reputation(27, -5, delay = 2)
+        t.gift(28, Resource.copper, 24, city = "Selima Oasis")
+        t.city_status(29, EventSubtype.lost_trade_route, city = "Selima Oasis")
+        t.invasion(30, EventInvader.enemy, 12, delay = 36, months = 30, point = 1, point_range = int2(1, 2),
+            target = EventAttack.best_buildings)
+        t.invasion(31, EventInvader.pharaoh, 75, by_favour = true, amount_range = int2(60, 80), months = 2, point = 4,
+            point_range = int2(1, 8))
 
         t.chained.event(1000, EventType.clay_pit_flood, amount = 8)
         t.chained.event(1001, EventType.clay_pit_flood, amount = 8)
-
-        t.chained_group("grain_kr_leaves_wired")
-        t.chained.reputation(1020, 5, ok = 1023)
-        t.chained.reputation(1021, -10)
-        t.chained.gift(1022, Resource.stone, 24, city = "Meidum")
-        t.chained.gift(1023, Resource.stone, 48, city = "Meidum")
-
-        t.chained_group("limestone_leaves_wired")
-        t.chained.reputation(1017, 6)
-        t.chained.reputation(1018, -12, ok = 1024)
-        t.chained.reputation(1019, -1)
-        t.chained.demand_falls(1024, Resource.stone, city = "Meidum")
-        t.chained.request(1004, Resource.limestone, 24, months = 24, subtype = EventSubtype.construction_project,
-            city = "Meidum", sender = EventSender.city, ok = 1017, refused = 1018, late = 1019)
-
-        t.chained_group("grain2_leaves_wired")
-        t.chained.reputation(1025, 3, ok = 1028)
-        t.chained.reputation(1026, -15, ok = 1029)
-        t.chained.reputation(1027, -5)
-        t.chained.gift(1028, Resource.copper, 24, city = "Selima Oasis")
-        t.chained.city_status(1029, EventSubtype.lost_trade_route, city = "Selima Oasis")
-
-        t.chained_group("henna_leaves_wired")
-        t.chained.reputation(1016, 25)
-        t.chained.reputation(1013, -40)
-        t.chained.reputation(1014, -20)
-        t.chained.message(1012, EventSubtype.msg_battle_won, ok = 1016)
-        t.chained.message(1015, EventSubtype.msg_distant_battle_lost)
-
         t.calendar.due(4000, year = 1, month = Month.january, every_year = true, done = "clay_pit_flood_last_year")
-        t.calendar.request(3200, Resource.grain, 8, year = 4, month = Month.january, every_year = true,
-            or_later = true, months = 18, city = "Men-nefer", sender = EventSender.pharaoh, ok = 1020,
-            refused = 1021, late = 1022, gate = "grain_recurring", done = "event2_grain_last_year")
-        t.calendar.gift(3300, Resource.stone, 48, year = 13, month = Month.april, every_year = true,
-            or_later = true, city = "Meidum", ok = 1004, done = "event3_gift_last_year")
-        t.calendar.request(3500, Resource.grain, 18, year = 17, month = Month.may, every_year = true,
-            or_later = true, months = 18, subtype = EventSubtype.famine, city = "Selima Oasis",
-            sender = EventSender.city, ok = 1025, refused = 1026, late = 1027, gate = "grain2_recurring",
-            done = "event5_grain_last_year")
-
-        t.calendar.request(2011, Resource.troops, 8, year = 24, month = Month.february, months = 24,
-            subtype = EventSubtype.distant_battle, sender = EventSender.pharaoh, ok = 1012, refused = 1013,
-            late = 1014, defeat = 1015, done = "event11_troops_done")
-
-        t.raid(6, EventInvader.beduins, 10, year = 6, month = Month.september, recurring = true, months = 2,
-            point_range = int2(1, 3))
-        t.raid(7, EventInvader.enemy, 5, year = 3, month = Month.december, months = 18, point_range = int2(1, 2),
-            target = EventAttack.food, next = "i8", next_delay = 43)
-        t.raid(8, EventInvader.enemy, 6, months = 24, point_range = int2(1, 2), target = EventAttack.best_buildings,
-            next = "i9", next_delay = 56)
-        t.raid(9, EventInvader.enemy, 6, months = 24, point_range = int2(1, 2), target = EventAttack.food,
-            next = "i8", next_delay = 43)
-        t.raid(10, EventInvader.enemy, 11, year = 20, month = Month.august, months = 24, point_range = int2(1, 2),
-            target = EventAttack.vaults)
-        t.raid(30, EventInvader.enemy, 12, months = 30, point_range = int2(1, 2),
-            target = EventAttack.best_buildings)
     }
 
     function on_due(tag : int) {
         self.flood_clay_pits(tag - 4000)
-    }
-
-    function on_request_cleared(tag : int; outcome : RequestOutcome) {
-        if (tag == 2011 && (outcome == RequestOutcome.refused || outcome == RequestOutcome.late)) {
-            self.schedule_raid("i30", 36, outcome == RequestOutcome.refused ? 1013 : 1014)
-        }
     }
 
     function flood_clay_pits(year : int) {

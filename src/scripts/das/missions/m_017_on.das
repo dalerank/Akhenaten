@@ -4,9 +4,11 @@ require mission_base
 
 // Mission 17 — On (Heliopolis), "Ivory from the East". Rank 6 (Royal Governor).
 //
+// - The numbered rows are the event table of the original scenario, run by the event manager. ok, refused, late and
+//   defeat are row numbers.
 // - The scenario enemy is Kushite, but no Kushite army is sent.
-// - Tags: 1000 + i chained events and requests, 2000 + i calendar events, 2002 + n clay pit floods,
-//   3000 + i * 100 + year yearly events, 7000 + i Pharaoh's army; i is the event index of the original scenario.
+// - The clay pit flood, row 2 of the original, hits the given percent of the clay pits (on_due). Its tags are 2002 +
+//   n.
 [mission(id = 17)]
 struct On : MissionBase {
     function config(var m : mission_config_t) {
@@ -150,40 +152,32 @@ struct On : MissionBase {
         t.empire_access = EmpireAccess.open
         t.enemy = EnemyType.kushite
 
-        t.invasion(0, EventInvader.pharaoh, 20, tag = 7015, by_favour = true, months = 9, point = 1, ok = 1,
+        t.demand_rises(0, Resource.limestone, year = 3, month = Month.march, city = "Saqqara")
+        t.event(1, EventType.perfect_flood, year = 4, month = Month.august, recurring = true, ok = 11,
+            ok_reason = EventReason.direct_result)
+        t.demand_rises(3, Resource.limestone, year = 8, city = "Saqqara")
+        t.wages(4, 7, year = 9)
+        t.request(5, Resource.limestone, 25, year_range = int2(3, 5), month = Month.june, recurring = true,
+            months = 36, subtype = EventSubtype.construction_project, city = "Dahshur", ok = 9, refused = 7, late = 8)
+        t.message(6, EventSubtype.msg_acknowledgement, delay_range = int2(2, 4), city = "Saqqara", ok = 9)
+        t.reputation(7, -18, delay = 2, ok = 10, ok_reason = EventReason.direct_result)
+        t.reputation(8, -9, delay = 3)
+        t.reputation(9, 26, delay_range = int2(3, 5))
+        t.city_status(10, EventSubtype.lost_trade_route, delay = 1, city = "Saqqara")
+        t.request(11, Resource.gamemeat, 9, delay = 1, months = 9, subtype = EventSubtype.festival,
+            city = "Men-nefer", sender = EventSender.pharaoh, ok = 12, refused = 14, late = 13)
+        t.reputation(12, 7, delay = 3)
+        t.reputation(13, -3, delay = 3)
+        t.reputation(14, -25, delay = 3)
+        t.invasion(15, EventInvader.pharaoh, 20, by_favour = true, months = 9, point = 1, ok = 16,
             ok_reason = EventReason.specific)
-        t.invasion(1, EventInvader.pharaoh, 20, tag = 7016, point = 2, ok = 2, ok_reason = EventReason.specific)
-        t.invasion(2, EventInvader.pharaoh, 20, tag = 7017, point = 3, ok = 3, ok_reason = EventReason.specific)
-        t.invasion(3, EventInvader.pharaoh, 20, tag = 7018, point = 4, ok = 4, ok_reason = EventReason.specific)
-        t.invasion(4, EventInvader.pharaoh, 20, tag = 7019, point = 5, target = EventAttack.food)
+        t.invasion(16, EventInvader.pharaoh, 20, point = 2, ok = 17, ok_reason = EventReason.specific)
+        t.invasion(17, EventInvader.pharaoh, 20, point = 3, ok = 18, ok_reason = EventReason.specific)
+        t.invasion(18, EventInvader.pharaoh, 20, point = 4, ok = 19, ok_reason = EventReason.specific)
+        t.invasion(19, EventInvader.pharaoh, 20, point = 5, target = EventAttack.food)
 
         t.chained.event(2002, EventType.clay_pit_flood, amount = 8)
-
-        t.chained_group("limestone_leaves_wired")
-        t.chained.reputation(1009, 26)
-        t.chained.reputation(1007, -18, ok = 1010, ok_reason = EventReason.direct_result)
-        t.chained.reputation(1008, -9)
-        t.chained.city_status(1010, EventSubtype.lost_trade_route, city = "Saqqara")
-
-        t.chained_group("gamemeat_leaves_wired")
-        t.chained.reputation(1012, 7)
-        t.chained.reputation(1013, -3)
-        t.chained.reputation(1014, -25)
-        t.chained.request(1011, Resource.gamemeat, 9, months = 9, subtype = EventSubtype.festival,
-            city = "Men-nefer", sender = EventSender.pharaoh, ok = 1012, refused = 1014, late = 1013)
-
-        t.calendar.demand_rises(2000, Resource.limestone, year = 3, month = Month.march, or_later = true,
-            city = "Saqqara", done = "event0_demand_done")
-        t.calendar.event(3100, EventType.perfect_flood, year = 4, month = Month.august, every_year = true,
-            ok = 1011, done = "event1_perfect_flood_last_year")
         t.calendar.due(2002, year = 7, month = Month.october, or_later = true, done = "event2_clay_done")
-        t.calendar.demand_rises(2003, Resource.limestone, year = 8, month = Month.january, or_later = true,
-            city = "Saqqara", done = "event3_demand_done")
-        t.calendar.wages(2004, 7, year = 9, month = Month.january, or_later = true, done = "event4_wage_done")
-        t.calendar.request(3500, Resource.limestone, 25, year = 3, month = Month.june, every_year = true,
-            or_later = true, months = 36, subtype = EventSubtype.construction_project, city = "Dahshur",
-            sender = EventSender.city, ok = 1009, refused = 1007, late = 1008, gate = "limestone_recurring",
-            done = "event5_limestone_last_year")
     }
 
     function on_due(tag : int) {

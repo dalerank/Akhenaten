@@ -4,13 +4,15 @@ require mission_base
 
 // Mission 16 — Iunet (Dendera), "The defense of Egypt". Rank 6 (Royal Governor).
 //
-// - Kushite raids sail from the first sea point, the Egyptian one, sent when the limestone is refused, from the second.
-// - In the original a late meat or pottery delivery leads to raid 8. That raid is on the calendar and no chained event,
-//   so nothing more is sent for it, as in the original.
-// - The two events that open routes name Iunet itself in the original; they are pointed at Men-nefer and Abu, whose
-//   goods are filled in because the original leaves them empty.
-// - Tags: 1000 + i chained events, 2000 + i calendar events, 2009 + n clay pit floods, 7000 + i Pharaoh's army; i and
-//   the raid ids are event indices of the original scenario.
+// - The numbered rows are the event table of the original scenario, run by the event manager. ok, refused, late and
+//   defeat are row numbers.
+// - Kushite raids sail from the first sea point, the Egyptian one, sent when the limestone is refused, from the
+//   second.
+// - Row 7 leads to raid 8 in the original. That raid is on the calendar and no chained event, so nothing more is
+//   sent for it, as in the original.
+// - Men-nefer and Abu have no goods in the original; they are filled in, because rows 1 and 6 open their routes.
+// - The clay pit flood, row 9 of the original, hits the given percent of the clay pits (on_due). Its tags are 2009 +
+//   n.
 [mission(id = 16)]
 struct Iunet : MissionBase {
     function config(var m : mission_config_t) {
@@ -171,54 +173,40 @@ struct Iunet : MissionBase {
         t.empire_access = EmpireAccess.open
         t.enemy = EnemyType.kushite
 
-        t.invasion(0, EventInvader.pharaoh, 15, tag = 7019, by_favour = true, months = 9, point = 1,
-            target = EventAttack.food, ok = 1, ok_reason = EventReason.specific)
-        t.invasion(1, EventInvader.pharaoh, 45, tag = 7020, point = 2, ok = 2, ok_reason = EventReason.specific)
-        t.invasion(2, EventInvader.pharaoh, 30, tag = 7021, point = 8, ok = 3, ok_reason = EventReason.specific)
-        t.invasion(3, EventInvader.pharaoh, 30, tag = 7022, point = 7)
+        t.request(0, Resource.fish, 4, year = 1, months = 12, subtype = EventSubtype.festival, city = "Men-nefer",
+            sender = EventSender.pharaoh, ok = 1, ok_reason = EventReason.incidentally, refused = 2,
+            refused_reason = EventReason.incidentally, late = 2, late_reason = EventReason.incidentally)
+        t.city_status(1, EventSubtype.new_trade_route, delay_range = int2(3, 7), city = "Abu")
+        t.reputation(2, -10, delay = 2, ok = 1, ok_reason = EventReason.no_cause)
+        t.invasion(3, EventInvader.enemy, 0, year = 2, month = Month.august, months = 9, point = 9, warships = 1)
+        t.request(4, Resource.meat, 2, year = 3, month = Month.march, months = 12, ok = 5, refused = 2, late = 7)
+        t.reputation(5, 10, delay_range = int2(2, 4), ok = 6)
+        t.city_status(6, EventSubtype.new_trade_route, delay = 2, city = "Men-nefer")
+        t.reputation(7, -5, delay = 2)
+        t.invasion(8, EventInvader.enemy, 10, year = 4, months = 9, point = 9, warships = 2)
+        t.request(10, Resource.pottery, 15, year = 5, month = Month.march, months = 12, city = "Selima Oasis",
+            ok = 11, refused = 2, late = 7)
+        t.reputation(11, 10, delay = 1)
+        t.invasion(12, EventInvader.enemy, 20, year = 5, month = Month.november, months = 9, point = 9, warships = 4)
+        t.invasion(13, EventInvader.enemy, 32, year = 8, months = 12, point = 9, target = EventAttack.food,
+            warships = 5)
+        t.request(14, Resource.limestone, 15, year = 10, month = Month.june, months = 12,
+            subtype = EventSubtype.construction_project, city = "Men-nefer", sender = EventSender.pharaoh, ok = 15,
+            refused = 18, late = 2)
+        t.gift(15, Resource.meat, 15, delay = 1, city = "Men-nefer")
+        t.invasion(16, EventInvader.egypt, 24, delay = 2, months = 2, point = 10, target = EventAttack.food,
+            warships = 6)
+        t.invasion(17, EventInvader.enemy, 48, year = 16, month = Month.november, months = 18, point = 9,
+            target = EventAttack.food, warships = 8, ok = 11)
+        t.reputation(18, -40, delay = 2, ok = 16)
+        t.invasion(19, EventInvader.pharaoh, 15, by_favour = true, months = 9, point = 1, target = EventAttack.food,
+            ok = 20, ok_reason = EventReason.specific)
+        t.invasion(20, EventInvader.pharaoh, 45, point = 2, ok = 21, ok_reason = EventReason.specific)
+        t.invasion(21, EventInvader.pharaoh, 30, point = 8, ok = 22, ok_reason = EventReason.specific)
+        t.invasion(22, EventInvader.pharaoh, 30, point = 7)
 
         t.chained.event(2009, EventType.clay_pit_flood, amount = 7)
-
-        t.chained_group("shared_kr_leaves_wired")
-        t.chained.reputation(1002, -10)
-
-        t.chained_group("fish_leaves_wired")
-        t.chained.city_status(1001, EventSubtype.new_trade_route, city = "Abu")
-
-        t.chained_group("meat_leaves_wired")
-        t.chained.reputation(1005, 10, ok = 1006)
-        t.chained.city_status(1006, EventSubtype.new_trade_route, city = "Men-nefer")
-        t.chained.reputation(1007, -5)
-
-        t.chained_group("pottery_leaves_wired")
-        t.chained.reputation(1011, 10)
-
-        t.chained_group("limestone_leaves_wired")
-        t.chained.gift(1015, Resource.meat, 15, city = "Men-nefer")
-        t.chained.reputation(1018, -40)
-
-        t.calendar.request(2000, Resource.fish, 4, year = 1, month = Month.january, or_later = true, months = 12,
-            subtype = EventSubtype.festival, city = "Men-nefer", sender = EventSender.pharaoh, ok = 1001,
-            ok_reason = EventReason.incidentally, refused = 1002, refused_reason = EventReason.incidentally,
-            late = 1002, late_reason = EventReason.incidentally, done = "event0_fish_done")
-        t.calendar.request(2004, Resource.meat, 2, year = 3, month = Month.march, or_later = true, months = 12,
-            sender = EventSender.city, ok = 1005, refused = 1002, late = 1007, done = "event4_meat_done")
         t.calendar.due(2009, year = 4, month = Month.february, or_later = true, done = "event9_clay_done")
-        t.calendar.request(2010, Resource.pottery, 15, year = 5, month = Month.march, or_later = true, months = 12,
-            city = "Selima Oasis", sender = EventSender.city, ok = 1011, refused = 1002, late = 1007,
-            done = "event10_pottery_done")
-        t.calendar.request(2014, Resource.limestone, 15, year = 10, month = Month.june, or_later = true,
-            months = 12, subtype = EventSubtype.construction_project, city = "Men-nefer",
-            sender = EventSender.pharaoh, ok = 1015, refused = 1018, late = 1002, done = "event14_limestone_done")
-
-        t.raid(3, EventInvader.enemy, 0, year = 2, month = Month.august, months = 9, point = 9, warships = 1)
-        t.raid(8, EventInvader.enemy, 10, year = 4, month = Month.january, months = 9, point = 9, warships = 2)
-        t.raid(12, EventInvader.enemy, 20, year = 5, month = Month.november, months = 9, point = 9, warships = 4)
-        t.raid(13, EventInvader.enemy, 32, year = 8, month = Month.january, months = 12, point = 9,
-            target = EventAttack.food, warships = 5)
-        t.raid(17, EventInvader.enemy, 48, year = 16, month = Month.november, months = 18, point = 9,
-            target = EventAttack.food, warships = 8, fires = 1011)
-        t.raid(16, EventInvader.egypt, 24, months = 2, point = 10, target = EventAttack.food, warships = 6)
     }
 
     function on_due(tag : int) {
@@ -226,12 +214,6 @@ struct Iunet : MissionBase {
         let pits = city_count_total_buildings(int(BuildingType.clay_pit))
         for (i in 0..(pits * flood.amount + 99) / 100) {
             self.run_event(flood, tag + i)
-        }
-    }
-
-    function on_request_cleared(tag : int; outcome : RequestOutcome) {
-        if (tag == 2014 && outcome == RequestOutcome.refused) {
-            self.schedule_raid("i16", 2, 1018)
         }
     }
 }

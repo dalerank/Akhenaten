@@ -173,16 +173,37 @@
       </ul>
 
       <h2 id="events">Scripted events</h2>
-      <p>Full empire redefine verified against original campaign scenario 16 (2026-07-26). Empire id <strong>1</strong>. Enemy <strong>Kushite</strong>. Favour Pharaoh <strong>15→45→30→30</strong>.</p>
-      <div class="tutorial-step"><span class="step-tag">Year 1</span><span>Pharaoh <strong>fish ×4</strong> / 12 months → ok opens <strong>Men-nefer</strong> trade; refuse/late KR−10.</span></div>
-      <div class="tutorial-step"><span class="step-tag">Year 3 · month 2</span><span><strong>Meat ×2</strong> / 12 months → ok KR+10 then opens <strong>Abu</strong> trade; refuse −10; late −5 then Kushite×10 (if not already fired).</span></div>
-      <div class="tutorial-step"><span class="step-tag">Year 4</span><span>Kushite raid size <strong>10</strong>; clay flood (7% of pits).</span></div>
-      <div class="tutorial-step"><span class="step-tag">Year 5 · month 2</span><span><strong>Pottery ×15</strong> / 12 months.</span></div>
-      <div class="tutorial-step"><span class="step-tag">Year 5 · month 10</span><span>Kushite size <strong>20</strong>.</span></div>
-      <div class="tutorial-step"><span class="step-tag">Year 8</span><span>Kushite size <strong>32</strong>.</span></div>
-      <div class="tutorial-step"><span class="step-tag">Year 10 · month 5</span><span><strong>Limestone ×15</strong> → ok meat gift ×15; refuse KR−40 then <strong>Egyptian army ×24</strong>.</span></div>
-      <div class="tutorial-step"><span class="step-tag">Year 16 · month 10</span><span>Kushite size <strong>48</strong> → wipe KR+10 / flee KR−10.</span></div>
-      <div class="tutorial-step"><span class="step-tag">Favour collapse</span><span>At rating 0: Pharaoh army 15, then 45 → 30 → 30 with it.</span></div>
+      <p>Not in the table: row 9 of the original, a clay pit flood in February of year 4; it hits 7% of the clay pits. Row 7 leads to raid 8 in the original, but raid 8 has a date of its own and no other event can bring it. The numbers are those of the event table of the original. A linked event comes the given time after the event that leads to it, a range is rolled anew each time.</p>
+      <p>Kingdom army: when the kingdom rating falls to <strong>0</strong>, Pharaoh announces his army; armies linked to it attack together with it. It is called off if the rating reaches <strong>15</strong> before the attack and can come again 12 months later.</p>
+      <div class="wiki-table-wrap">
+        <table class="wiki-table">
+          <thead><tr><th>No.</th><th>When</th><th>Event</th><th>Leads to</th></tr></thead>
+          <tbody>
+            <tr><td>0</td><td>Year 1, January</td><td>Pharaoh asks for 4 fish, 12 months (festival)</td><td>done &rarr; 1 &middot; late &rarr; 2 &middot; refused &rarr; 2</td></tr>
+            <tr><td>1</td><td>3&ndash;6 months after 0, 2</td><td>Abu opens for trade</td><td>&ndash;</td></tr>
+            <tr><td>2</td><td>2 months after 0, 4, 10, 14</td><td>Kingdom rating &minus;10</td><td>&rarr; 1</td></tr>
+            <tr><td>3</td><td>Year 2, August</td><td>Kushite ships, 1 warship, attacks 9 months after the announcement</td><td>&ndash;</td></tr>
+            <tr><td>4</td><td>Year 3, March</td><td>Pharaoh asks for 2 meat, 12 months</td><td>done &rarr; 5 &middot; late &rarr; 7 &middot; refused &rarr; 2</td></tr>
+            <tr><td>5</td><td>2&ndash;3 months after 4</td><td>Kingdom rating +10</td><td>&rarr; 6</td></tr>
+            <tr><td>6</td><td>2 months after 5</td><td>Men-nefer opens for trade</td><td>&ndash;</td></tr>
+            <tr><td>7</td><td>2 months after 4, 10</td><td>Kingdom rating &minus;5</td><td>&ndash;</td></tr>
+            <tr><td>8</td><td>Year 4, January</td><td>Kushite army &times;10, 2 warships, attacks 9 months after the announcement</td><td>&ndash;</td></tr>
+            <tr><td>10</td><td>Year 5, March</td><td>Selima Oasis asks for 15 pottery, 12 months</td><td>done &rarr; 11 &middot; late &rarr; 7 &middot; refused &rarr; 2</td></tr>
+            <tr><td>11</td><td>1 month after 10, 17</td><td>Kingdom rating +10</td><td>&ndash;</td></tr>
+            <tr><td>12</td><td>Year 5, November</td><td>Kushite army &times;20, 4 warships, attacks 9 months after the announcement</td><td>&ndash;</td></tr>
+            <tr><td>13</td><td>Year 8, January</td><td>Kushite army &times;32, 5 warships, against food, attacks 12 months after the announcement</td><td>&ndash;</td></tr>
+            <tr><td>14</td><td>Year 10, June</td><td>Pharaoh asks for 15 limestone, 12 months (construction)</td><td>done &rarr; 15 &middot; late &rarr; 2 &middot; refused &rarr; 18</td></tr>
+            <tr><td>15</td><td>1 month after 14</td><td>Gift of 15 meat from Men-nefer</td><td>&ndash;</td></tr>
+            <tr><td>16</td><td>2 months after 18</td><td>Egyptian army &times;24, 6 warships, against food, attacks 2 months after the announcement</td><td>&ndash;</td></tr>
+            <tr><td>17</td><td>Year 16, November</td><td>Kushite army &times;48, 8 warships, against food, attacks 18 months after the announcement</td><td>&rarr; 11</td></tr>
+            <tr><td>18</td><td>2 months after 14</td><td>Kingdom rating &minus;40</td><td>&rarr; 16</td></tr>
+            <tr><td>19</td><td>Kingdom rating 0</td><td>Pharaoh&rsquo;s army &times;15, against food, attacks 9 months after the announcement</td><td>&rarr; 20</td></tr>
+            <tr><td>20</td><td>With the attack of 19</td><td>Pharaoh&rsquo;s army &times;45, attacks without a warning</td><td>&rarr; 21</td></tr>
+            <tr><td>21</td><td>With the attack of 20</td><td>Pharaoh&rsquo;s army &times;30, attacks without a warning</td><td>&rarr; 22</td></tr>
+            <tr><td>22</td><td>With the attack of 21</td><td>Pharaoh&rsquo;s army &times;30, attacks without a warning</td><td>&ndash;</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="strategy">Strategy</h2>
       <p>Population 4 000, housing 16, and escalating Kushite pressure around a single mastaba. Open Dahshur for straw; Byblos for luxury/timber.</p>
@@ -224,8 +245,8 @@
         m.goals.kingdom = <span class="num">65</span>
         m.goals.housing_level = <span class="num">16</span>
     }</code></pre>
-            <p>The game finds the file by the number in its name; what all missions share (start message, empire access, calendar, raids) is in <span class="file-ref">src/scripts/das/missions/mission_base.das</span>. Empire id <strong>1</strong> by <code>t.empire_map</code>. Enemy Kushite.</p>
-            <p>Raids: the <code>t.raids</code> rows run through <code>raids_month</code> (<span class="file-ref">src/scripts/das/missions/mission_base.das</span>) on the OG invasion cycle: the OG warnings with the invader&rsquo;s phrases from the event&rsquo;s month, the attack <code>months</code> months later, the point rolled from <code>point_range</code>, its <code>fires</code> chain as it attacks; a recurring raid comes back its year plus the years since start later. i=3 ×0 with 1 warships announced y2m7 &rarr; attacks y3m4 · i=8 ×10 with 2 warships announced y4m0 &rarr; attacks y4m9 · i=12 ×20 with 4 warships announced y5m10 &rarr; attacks y6m7 · i=13 ×32 with 5 warships announced y8m0 &rarr; attacks y9m0 · i=17 ×48 with 8 warships announced y16m10 &rarr; attacks y18m4.</p>
+            <p>The game finds the file by the number in its name; what all missions share (start message, empire access) is in <span class="file-ref">src/scripts/das/missions/mission_base.das</span>. Empire id <strong>1</strong> by <code>t.empire_map</code>. Enemy Kushite.</p>
+            <p>Events: the rows of <code>timeline</code> are the event table of the original, the row number is the event number there. <code>event_manager_t</code> (<span class="file-ref">src/scenario/scenario_event_manager.cpp</span>) runs them, the invasions in <code>process_invasions</code>. The columns of a row are explained in the <a href="../../dev/guides/config-format.html#missions">config guide</a>.</p>
           </div>
         </details>
 
@@ -233,10 +254,11 @@
           <summary>Events — <code>timeline</code> and the methods in <code>m_016_iunet.das</code></summary>
           <div class="details-body">
             <ul class="event-list">
-              <li><span class="ev-name">event_mission_start</span><span class="ev-desc">Start message; empire map 1; enemy Kushite; <code>mission_base.das</code> creates the KR chains up front.</span><span class="ev-fn">timeline</span></li>
-              <li><span class="ev-name">Requests</span><span class="ev-desc">fish×4 y1; meat×2 y3m2; pottery×15 y5m2; limestone×15 y10m5.</span><span class="ev-fn">t.calendar 2000 / 2004 / 2010 / 2014</span></li>
-              <li><span class="ev-name">Request cleared</span><span class="ev-desc">limestone refuse→egypt×24; a late meat or pottery delivery sends no raid.</span><span class="ev-fn">on_request_cleared</span></li>
-              <li><span class="ev-name">Kushite + clay + favour</span><span class="ev-desc">size 10/20/32/48 (×48 bind KR±10); clay 7% y4m1; favour 15→45→30→30.</span><span class="ev-fn">t.raids i8–i17 / on_due (clay) / t.scenario_events</span></li>
+              <li><span class="ev-name">event_mission_start</span><span class="ev-desc">Start message; empire map 1; enemy Kushite.</span><span class="ev-fn">on_event_mission_start (mission_base.das)</span></li>
+              <li><span class="ev-name">Requests</span><span class="ev-desc">fish×4 year 1; meat×2 year 3; pottery×15 year 5; limestone×15 year 10.</span><span class="ev-fn">rows 0, 4, 10, 14</span></li>
+              <li><span class="ev-name">Raids</span><span class="ev-desc">Kushite ships, 10/20/32/48; Egypt×24 two months after the loss of rating for refused limestone.</span><span class="ev-fn">rows 3, 8, 12, 13, 16, 17, event_manager_t::process_invasions</span></li>
+              <li><span class="ev-name">Clay</span><span class="ev-desc">i=9, 7% of the clay pits in February of year 4.</span><span class="ev-fn">t.calendar.due 2009 / on_due</span></li>
+              <li><span class="ev-name">Favour</span><span class="ev-desc">15→45→30→30, sent by the engine at Kingdom rating 0.</span><span class="ev-fn">event_manager_t::update_kingdom_favour</span></li>
             </ul>
           </div>
         </details>
@@ -258,12 +280,11 @@
           <summary>Known deviations from the original (tracked)</summary>
           <div class="details-body">
             <ul>
-              <li><strong>NEW_TRADE i=1/6</strong> — pak city=Iunet + ok=999/99 junk; remapped to Men-nefer (fish ok) / Abu (meat ok) with filled sells/buys.</li>
-              <li><strong>Invasion i=3 amount=0</strong> is OG&rsquo;s warship-only raid: 1 Kushite warship at y2m7, no soldiers (<code>t.raids</code> i3).</li>
-              <li><strong>Egypt×24 on limestone refuse</strong> / <strong>Kushite×10 on meat|pottery late</strong> — the Egyptian raid i16 is armed by <code>on_request_cleared</code>; a late meat or pottery delivery sends nothing, as in OG (raid 8 is no chained event). Smoke: <code>tests/084_iunet_request_outcomes.js</code> (B13a).</li>
-              <li><strong>Shared leaf 1011</strong> (pottery ok KR+10 ≡ Kushite×48 wipe) re-fires — engine clone-on-fire (B14). Smoke: <code>tests/092_shared_leaf_refire.js</code>.</li>
+              <li><strong>Invasion i=3 amount=0</strong> is OG&rsquo;s warship-only raid: 1 Kushite warship, announced in August of year 2, no soldiers.</li>
+              <li><strong>Egypt×24 on limestone refuse</strong> — row 14 refused → 18 (KR−40) → 16. A late meat or pottery delivery sends nothing, as in OG (raid 8 has its own date and is no linked event). Smoke: <code>tests/084_iunet_request_outcomes.js</code> (B13a).</li>
+              <li><strong>Row 11</strong> (KR+10 after the pottery and after the attack of Kushite×48) comes once for each cause. Smoke: <code>tests/092_shared_leaf_refire.js</code>.</li>
               <li><strong>Orphan route 15</strong> / empty map_obj idx=9 skipped; Saqqara/Nekhen route 5/8 have no polyline.</li>
-              <li><strong>Sea invasions</strong> &mdash; OG sends a pak invasion with loc 9+ by sea from sea point loc&nbsp;&minus;&nbsp;9, with the event&rsquo;s <code>phrase_var</code> warships; a <code>t.raids</code> row has <code>point</code> 9+ and <code>warships</code>: Kushite i=3 ×0 / 1 warship, i=8 ×10 / 2, i=12 ×20 / 4, i=13 ×32 / 5, i=17 ×48 / 8 (loc 9 &rarr; sea[0]); Egypt i=16 ×24 / 6 (loc 10 &rarr; sea[1]).</li>
+              <li><strong>Sea invasions</strong> &mdash; OG sends a pak invasion with loc 9+ by sea from sea point loc&nbsp;&minus;&nbsp;9, with the event&rsquo;s <code>phrase_var</code> warships; a <code>t.invasion</code> row has <code>point</code> 9+ and <code>warships</code>: Kushite i=3 ×0 / 1 warship, i=8 ×10 / 2, i=12 ×20 / 4, i=13 ×32 / 5, i=17 ×48 / 8 (loc 9 &rarr; sea[0]); Egypt i=16 ×24 / 6 (loc 10 &rarr; sea[1]).</li>
               <li><strong>Favour</strong> — Kingdom army: at Kingdom rating 0 the engine sends the <code>EVENT_TRIGGER_BY_FAVOUR</code> invasion from <code>t.scenario_events</code> (<code>update_kingdom_favour</code>, <code>src/scenario/scenario_event_manager.cpp</code>): warnings for its <code>months</code>, then the attack; its <code>ok</code> chain joins at the attack. Called off if the rating reaches 15 before it attacks; it can come again 12 months later. Chain pak i=19→20→21→22 (15 → 45 → 30 → 30); the three follow-up armies land when the first attacks.</li>
             </ul>
           </div>

@@ -4,12 +4,8 @@ require mission_base
 
 // Mission 12 — Meidum, "A Royal Necropolis". Rank 4 (Royal Judge).
 //
-// - Tags: 1000 + i events that only another event starts, 2000 + i calendar events, 3000 + i * 100 + year yearly ones; i is
-//   the event index of the original scenario.
-// - The pottery, grain and timber requests of every year never stack (gates).
-// - Nothing starts the rows 1005, 1010, 1011, 1022 to 1025, 1044, 1045, 1055 and 1057: the links to them never worked.
-// - Left out from the original: events dated year 98 and later, an orphan route on the empire map and two follow-up events
-//   nothing points at.
+// - The numbered rows are the event table of the original scenario, run by the event manager. ok, refused, late and
+//   defeat are row numbers.
 [mission(id = 12)]
 struct Meidum : MissionBase {
     function config(var m : mission_config_t) {
@@ -150,136 +146,130 @@ struct Meidum : MissionBase {
         t.empire_access = EmpireAccess.open
         t.enemy = EnemyType.libian
 
-        t.invasion(0, EventInvader.pharaoh, 25, tag = 7071, by_favour = true, months = 9, point = 1, ok = 1,
+        self.events_0_to_19(t)
+        self.events_20_to_39(t)
+        self.events_40_to_59(t)
+        self.events_60_to_72(t)
+    }
+
+    function events_0_to_19(var t : mission_timeline_t) {
+        t.request(0, Resource.timber, 10, year = 3, month = Month.may, months = 6, sender = EventSender.pharaoh,
+            ok = 27, refused = 30, late = 29)
+        t.request(1, Resource.reeds, 8, year_range = int2(4, 6), month = Month.august, months = 4,
+            city = "Serabit Khadim", ok = 27, refused = 28, late = 29)
+        t.request(2, Resource.pottery, 4, year_range = int2(6, 12), month = Month.october, recurring = true,
+            months = 5, city = "Men-nefer", ok = 27, refused = 28, late = 29)
+        t.request(3, Resource.stone, 10, year_range = int2(12, 15), month = Month.april, months = 6,
+            sender = EventSender.pharaoh, ok = 27, refused = 28, late = 29)
+        t.request(4, Resource.papyrus, 13, year = 12, month = Month.december, months = 12,
+            sender = EventSender.pharaoh, ok = 27, refused = 28, late = 30)
+        t.event(5, EventType.contaminated_water, delay = 10)
+        t.request(6, Resource.pottery, 10, year = 13, month = Month.september, months = 6,
+            sender = EventSender.pharaoh)
+        t.request(7, Resource.pottery, 7, year = 8, month = Month.february, recurring = true, months = 2,
+            city = "Abu", ok = 8, refused = 9, late = 9)
+        t.demand_rises(8, Resource.clay, delay_range = int2(2, 8), city = "Abu")
+        t.demand_falls(9, Resource.clay, delay = 1, city = "Abu", ok = 10)
+        t.request(10, Resource.clay, 6, delay_range = int2(28, 36), months = 6, city = "Abu", ok = 8, refused = 11,
+            late = 30)
+        t.demand_falls(11, Resource.clay, delay = 2, city = "Abu", ok = 5)
+        t.request(12, Resource.grain, 10, year_range = int2(13, 15), month = Month.june, recurring = true, months = 4,
+            sender = EventSender.pharaoh, ok = 27, refused = 28, late = 29)
+        t.request(13, Resource.papyrus, 13, year = 15, month = Month.november, months = 4,
+            sender = EventSender.pharaoh, ok = 27, refused = 28, late = 29)
+        t.wages(14, -5, year = 5, month = Month.april)
+        t.price(15, Resource.stone, 9, year = 14, month = Month.may, recurring = true)
+        t.event(16, EventType.failed_flood, year = 16, month = Month.october)
+        t.event(17, EventType.clay_pit_flood, year_range = int2(12, 24), month = Month.may, recurring = true,
+            amount = 9)
+        t.wages(18, 6, year = 15, month = Month.august, recurring = true)
+        t.request(19, Resource.timber, 10, year = 16, month = Month.august, recurring = true, months = 5,
+            city = "Behdet", ok = 20, refused = 21, late = 30)
+    }
+
+    function events_20_to_39(var t : mission_timeline_t) {
+        t.demand_rises(20, Resource.timber, delay = 2, city = "Behdet")
+        t.demand_falls(21, Resource.timber, delay = 1, city = "Behdet", ok = 22)
+        t.request(22, Resource.timber, 11, delay_range = int2(12, 36), months = 2, city = "Behdet", ok = 24,
+            refused = 25, late = 30)
+        t.wages(23, 10, delay_range = int2(5, 8))
+        t.demand_rises(24, Resource.timber, delay = 2, city = "Behdet")
+        t.demand_falls(25, Resource.timber, delay = 3, city = "Behdet", ok = 23)
+        t.request(26, Resource.grain, 22, year = 18, month = Month.april, months = 2, subtype = EventSubtype.festival,
+            sender = EventSender.pharaoh, ok = 27, refused = 28, late = 29)
+        t.reputation(27, 8, delay = 1)
+        t.reputation(28, -5, delay = 1)
+        t.reputation(29, 2, delay_range = int2(1, 3))
+        t.reputation(30, -2, delay_range = int2(1, 3))
+        t.request(31, Resource.grain, 12, year_range = int2(20, 25), month = Month.may, recurring = true, months = 6,
+            city = "Saqqara", ok = 29, refused = 30, late = 30)
+        t.request(32, Resource.pottery, 11, year = 23, month = Month.may, months = 5, city = "Abu",
+            sender = EventSender.pharaoh, ok = 27, refused = 28, late = 30)
+        t.request(33, Resource.stone, 29, year = 29, month = Month.september, months = 12,
+            sender = EventSender.pharaoh, ok = 27, refused = 28, late = 30)
+        t.event(34, EventType.clay_pit_flood, year_range = int2(33, 45), recurring = true, amount = 5)
+        t.request(35, Resource.pottery, 10, year_range = int2(38, 40), month = Month.june, months = 8,
+            city = "Serabit Khadim", sender = EventSender.pharaoh, ok = 27, refused = 28, late = 30)
+        t.event(36, EventType.failed_flood, year_range = int2(29, 35), month = Month.september)
+        t.price(37, Resource.clay, -15, year = 41, recurring = true)
+        t.request(38, Resource.grain, 12, year = 44, month = Month.april, recurring = true, months = 8,
+            subtype = EventSubtype.festival, city = "Saqqara", ok = 29, refused = 30)
+        t.event(39, EventType.perfect_flood, year_range = int2(45, 50), month = Month.september, recurring = true)
+    }
+
+    function events_40_to_59(var t : mission_timeline_t) {
+        t.request(40, Resource.pottery, 10, year = 52, month = Month.may, recurring = true, months = 8,
+            sender = EventSender.pharaoh, ok = 27, refused = 28, late = 30)
+        t.request(41, Resource.grain, 15, year = 56, month = Month.december, recurring = true, months = 6,
+            city = "Serabit Khadim", ok = 42, refused = 43)
+        t.demand_rises(42, Resource.grain, delay_range = int2(2, 4), city = "Serabit Khadim")
+        t.demand_falls(43, Resource.grain, delay = 1, city = "Serabit Khadim", ok = 44)
+        t.price(44, Resource.grain, -8, delay_range = int2(6, 9), ok = 45)
+        t.wages(45, 6, delay_range = int2(12, 15))
+        t.reputation(46, 7, delay_range = int2(5, 9))
+        t.event(47, EventType.sea_trade_problem, year_range = int2(60, 62), month = Month.june, recurring = true)
+        t.request(48, Resource.papyrus, 29, year_range = int2(62, 65), month = Month.march, months = 12,
+            sender = EventSender.pharaoh, ok = 27, refused = 28, late = 30)
+        t.request(49, Resource.stone, 10, year_range = int2(67, 70), month = Month.august, months = 2,
+            subtype = EventSubtype.construction_project, sender = EventSender.pharaoh, ok = 50, refused = 28,
+            late = 29)
+        t.gift(50, Resource.luxury_goods, 25, delay_range = int2(6, 12))
+        t.price(51, Resource.clay, 31, year = 72, month = Month.september)
+        t.request(52, Resource.clay, 30, year_range = int2(73, 75), month = Month.august, months = 10,
+            sender = EventSender.pharaoh, ok = 27, refused = 28, late = 30)
+        t.request(53, Resource.papyrus, 35, year_range = int2(78, 80), month = Month.march, months = 10,
+            city = "Nekhen", ok = 54, refused = 56)
+        t.demand_rises(54, Resource.papyrus, delay = 4, city = "Nekhen", ok = 55)
+        t.demand_rises(55, Resource.papyrus, delay = 1, city = "Nekhen")
+        t.price(56, Resource.papyrus, -22, delay_range = int2(5, 7), ok = 57)
+        t.request(57, Resource.papyrus, 23, delay_range = int2(83, 85), months = 12, city = "Nekhen", ok = 55)
+        t.price(58, Resource.papyrus, -12, delay_range = int2(6, 10))
+        t.request(59, Resource.timber, 29, year = 82, month = Month.february, recurring = true, months = 2,
+            sender = EventSender.pharaoh, ok = 27, refused = 28, late = 30)
+    }
+
+    function events_60_to_72(var t : mission_timeline_t) {
+        t.request(60, Resource.grain, 33, year = 85, month = Month.october, recurring = true, months = 2,
+            subtype = EventSubtype.festival, sender = EventSender.pharaoh, ok = 61, refused = 30, late = 29)
+        t.gift(61, Resource.luxury_goods, 28, delay_range = int2(8, 15))
+        t.request(62, Resource.pottery, 16, year_range = int2(88, 91), month = Month.september, months = 10,
+            city = "Nekhen", sender = EventSender.pharaoh, ok = 27, refused = 28, late = 30)
+        t.request(63, Resource.stone, 12, year_range = int2(94, 96), month = Month.august, recurring = true,
+            months = 12, subtype = EventSubtype.construction_project, sender = EventSender.pharaoh, ok = 64,
+            refused = 28, late = 30)
+        t.gift(64, Resource.deben, 21, delay_range = int2(5, 10))
+        t.event(65, EventType.failed_flood, year_range = int2(99, 102), month = Month.september, recurring = true)
+        t.request(66, Resource.reeds, 31, year = 98, month = Month.february, months = 2, city = "Men-nefer",
+            sender = EventSender.pharaoh, ok = 27, refused = 28, late = 30)
+        t.wages(67, 10, year = 101, month = Month.may)
+        t.request(68, Resource.papyrus, 100, year = 120, month = Month.august, recurring = true, months = 8,
+            sender = EventSender.pharaoh, ok = 69, refused = 28, late = 30)
+        t.gift(69, Resource.luxury_goods, 158, delay_range = int2(8, 18), city = "Serabit Khadim",
+            sender = EventSender.pharaoh)
+        t.invasion(70, EventInvader.enemy, 17, year_range = int2(4, 10), month = Month.july, recurring = true,
+            months = 12, point = 1)
+        t.invasion(71, EventInvader.pharaoh, 25, by_favour = true, months = 9, point = 1, ok = 72,
             ok_reason = EventReason.specific)
-        t.invasion(1, EventInvader.pharaoh, 60, tag = 7072, point = 2)
-
-        t.chained_group("shared_kr_leaves_wired")
-        t.chained.reputation(1027, 8)
-        t.chained.reputation(1028, -5)
-        t.chained.reputation(1029, 2)
-        t.chained.reputation(1030, -2)
-        t.chained_group("clay_chain_leaves_wired")
-        t.chained.event(1005, EventType.contaminated_water)
-        t.chained.demand_rises(1008, Resource.clay, city = "Abu")
-        t.chained.demand_falls(1009, Resource.clay, city = "Abu")
-        t.chained.request(1010, Resource.clay, 6, months = 6, city = "Abu", sender = EventSender.city, ok = 1008,
-            late = 1030)
-        t.chained.demand_falls(1011, Resource.clay, city = "Abu", ok = 1005)
-        t.chained_group("timber_chain_leaves_wired")
-        t.chained.demand_rises(1020, Resource.timber, city = "Behdet")
-        t.chained.demand_falls(1021, Resource.timber, city = "Behdet")
-        t.chained.request(1022, Resource.timber, 11, months = 2, city = "Behdet", sender = EventSender.city,
-            late = 1030)
-        t.chained.wages(1023, 10)
-        t.chained.demand_rises(1024, Resource.timber, city = "Behdet")
-        t.chained.demand_falls(1025, Resource.timber, city = "Behdet", ok = 1023)
-        t.chained_group("grain_chain_leaves_wired")
-        t.chained.demand_rises(1042, Resource.grain, city = "Serabit Khadim")
-        t.chained.demand_falls(1043, Resource.grain, city = "Serabit Khadim")
-        t.chained.price(1044, Resource.grain, -8)
-        t.chained.wages(1045, 6)
-        t.chained_group("papyrus_chain_leaves_wired")
-        t.chained.demand_rises(1054, Resource.papyrus, city = "Nekhen")
-        t.chained.demand_rises(1055, Resource.papyrus, city = "Nekhen")
-        t.chained.price(1056, Resource.papyrus, -22)
-        t.chained.request(1057, Resource.papyrus, 23, months = 12, city = "Nekhen", sender = EventSender.city,
-            ok = 1055)
-        t.chained_group("gift_leaves_wired")
-        t.chained.gift(1050, Resource.luxury_goods, 25)
-        t.chained.gift(1061, Resource.luxury_goods, 28)
-        t.chained.gift(1064, Resource.deben, 21)
-
-        t.gate("pottery_recurring", Resource.pottery)
-        t.gate("grain_recurring", Resource.grain)
-        t.gate("timber_recurring", Resource.timber)
-
-        t.calendar.request(2000, Resource.timber, 10, year = 3, month = Month.may, or_later = true, months = 6,
-            ok = 1027, refused = 1030, late = 1029, done = "event0_timber_done")
-        t.calendar.request(2001, Resource.reeds, 8, year = 5, month = Month.august, or_later = true, months = 4,
-            city = "Serabit Khadim", sender = EventSender.city, ok = 1027, refused = 1028, late = 1029,
-            done = "event1_reeds_done")
-        t.calendar.request(3200, Resource.pottery, 4, year = 11, month = Month.october, every_year = true,
-            months = 5, city = "Men-nefer", sender = EventSender.city, ok = 1027, refused = 1028, late = 1029,
-            gate = "pottery_recurring", done = "event2_pottery_last_year")
-        t.calendar.request(2003, Resource.stone, 10, year = 13, month = Month.april, or_later = true, months = 6,
-            ok = 1027, refused = 1028, late = 1029, done = "event3_stone_done")
-        t.calendar.request(2004, Resource.papyrus, 13, year = 12, month = Month.december, or_later = true,
-            months = 12, ok = 1027, refused = 1028, late = 1030, done = "event4_papyrus_done")
-        t.calendar.request(2006, Resource.pottery, 10, year = 13, month = Month.september, or_later = true,
-            months = 6, done = "event6_pottery_bare_done")
-        t.calendar.request(3700, Resource.pottery, 7, year = 8, month = Month.february, every_year = true,
-            months = 2, city = "Abu", sender = EventSender.city, ok = 1008, refused = 1009, late = 1009,
-            gate = "pottery_recurring", done = "event7_pottery_last_year")
-        t.calendar.request(4200, Resource.grain, 10, year = 13, month = Month.june, every_year = true, months = 4,
-            ok = 1027, refused = 1028, late = 1029, gate = "grain_recurring", done = "event12_grain_last_year")
-        t.calendar.request(2013, Resource.papyrus, 13, year = 15, month = Month.november, or_later = true,
-            months = 4, ok = 1027, refused = 1028, late = 1029, done = "event13_papyrus_done")
-        t.calendar.wages(2014, -5, year = 5, month = Month.april, or_later = true,
-            done = "event14_wage_decrease_done")
-        t.calendar.price(4500, Resource.stone, 9, year = 14, month = Month.may, every_year = true,
-            done = "event15_price_stone_last_year")
-        t.calendar.event(2016, EventType.failed_flood, year = 16, month = Month.october, or_later = true,
-            done = "event16_failed_flood_done")
-        t.calendar.event(4700, EventType.clay_pit_flood, year = 18, month = Month.may, every_year = true,
-            amount = 9, done = "event17_clay_pit_flood_last_year")
-        t.calendar.wages(4800, 6, year = 15, month = Month.august, every_year = true,
-            done = "event18_wage_increase_last_year")
-        t.calendar.request(4900, Resource.timber, 10, year = 16, month = Month.august, every_year = true,
-            months = 5, city = "Behdet", sender = EventSender.city, ok = 1020, refused = 1021, late = 1030,
-            gate = "timber_recurring", done = "event19_timber_last_year")
-        t.calendar.request(2026, Resource.grain, 22, year = 18, month = Month.april, or_later = true, months = 2,
-            subtype = EventSubtype.festival, ok = 1027, refused = 1028, late = 1029, done = "event26_grain_done")
-        t.calendar.request(6100, Resource.grain, 12, year = 23, month = Month.may, every_year = true, months = 6,
-            city = "Saqqara", sender = EventSender.city, ok = 1029, refused = 1030, late = 1030,
-            gate = "grain_recurring", done = "event31_grain_last_year")
-        t.calendar.request(2032, Resource.pottery, 11, year = 23, month = Month.may, or_later = true, months = 5,
-            city = "Abu", ok = 1027, refused = 1028, late = 1030, done = "event32_pottery_done")
-        t.calendar.request(2033, Resource.stone, 29, year = 29, month = Month.september, or_later = true,
-            months = 12, ok = 1027, refused = 1028, late = 1030, done = "event33_stone_done")
-        t.calendar.event(6400, EventType.clay_pit_flood, year = 33, month = Month.january, every_year = true,
-            amount = 5, done = "event34_clay_pit_flood2_last_year")
-        t.calendar.request(2035, Resource.pottery, 10, year = 39, month = Month.june, or_later = true, months = 8,
-            city = "Serabit Khadim", ok = 1027, refused = 1028, late = 1030, done = "event35_pottery_done")
-        t.calendar.event(2036, EventType.failed_flood, year = 33, month = Month.september, or_later = true,
-            done = "event36_failed_flood_done")
-        t.calendar.price(6700, Resource.clay, -15, year = 41, month = Month.january, every_year = true,
-            done = "event37_price_decrease_clay_last_year")
-        t.calendar.request(6800, Resource.grain, 12, year = 44, month = Month.april, every_year = true, months = 8,
-            subtype = EventSubtype.festival, city = "Saqqara", sender = EventSender.city, ok = 1029, refused = 1030,
-            gate = "grain_recurring", done = "event38_grain_last_year")
-        t.calendar.event(6900, EventType.perfect_flood, year = 48, month = Month.september, every_year = true,
-            done = "event39_perfect_flood_last_year")
-        t.calendar.request(7000, Resource.pottery, 10, year = 52, month = Month.may, every_year = true, months = 8,
-            ok = 1027, refused = 1028, late = 1030, gate = "pottery_recurring", done = "event40_pottery_last_year")
-        t.calendar.request(7100, Resource.grain, 15, year = 56, month = Month.december, every_year = true,
-            months = 6, city = "Serabit Khadim", sender = EventSender.city, ok = 1042, refused = 1043,
-            gate = "grain_recurring", done = "event41_grain_last_year")
-        t.calendar.event(7700, EventType.sea_trade_problem, year = 61, month = Month.june, every_year = true,
-            done = "event47_sea_trade_problem_last_year")
-        t.calendar.request(2048, Resource.papyrus, 29, year = 63, month = Month.march, or_later = true, months = 12,
-            ok = 1027, refused = 1028, late = 1030, done = "event48_papyrus_done")
-        t.calendar.request(2049, Resource.stone, 10, year = 69, month = Month.august, or_later = true, months = 2,
-            subtype = EventSubtype.construction_project, ok = 1050, refused = 1028, late = 1029,
-            done = "event49_stone_gift_done")
-        t.calendar.price(2051, Resource.clay, 31, year = 72, month = Month.september, or_later = true,
-            done = "event51_price_increase_clay_done")
-        t.calendar.request(2052, Resource.clay, 30, year = 74, month = Month.august, or_later = true, months = 10,
-            ok = 1027, refused = 1028, late = 1030, done = "event52_clay_done")
-        t.calendar.request(2053, Resource.papyrus, 35, year = 78, month = Month.march, or_later = true, months = 10,
-            city = "Nekhen", sender = EventSender.city, ok = 1054, refused = 1056, done = "event53_papyrus_done")
-        t.calendar.request(8900, Resource.timber, 29, year = 82, month = Month.february, every_year = true,
-            months = 2, ok = 1027, refused = 1028, late = 1030, gate = "timber_recurring",
-            done = "event59_timber_last_year")
-        t.calendar.request(9000, Resource.grain, 33, year = 85, month = Month.october, every_year = true,
-            months = 2, subtype = EventSubtype.festival, ok = 1061, refused = 1030, late = 1029,
-            gate = "grain_recurring", done = "event60_grain_last_year")
-        t.calendar.request(2062, Resource.pottery, 16, year = 90, month = Month.september, or_later = true,
-            months = 10, city = "Nekhen", ok = 1027, refused = 1028, late = 1030, done = "event62_pottery_done")
-        t.calendar.request(9300, Resource.stone, 12, year = 95, month = Month.august, every_year = true,
-            months = 12, subtype = EventSubtype.construction_project, ok = 1064, refused = 1028, late = 1030,
-            done = "event63_stone_last_year")
-
-        t.raid(70, EventInvader.enemy, 17, year = 7, month = Month.july, recurring = true, months = 12, point = 1)
+        t.invasion(72, EventInvader.pharaoh, 60, point = 2)
     }
 }

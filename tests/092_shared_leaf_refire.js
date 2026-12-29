@@ -1,4 +1,4 @@
-// B14: ONLY_VIA leaf stays a template — second via re-fires (Iunet 1011 pottery/Kushite×48).
+// B14: ONLY_VIA leaf stays a template — second via re-fires (Iunet event 11: pottery and Kushite×48).
 // Markers:
 //   [test-marker] shared_leaf_kr_twice_ok
 //   [test-marker] shared_leaf_iunet_1011_twice_ok
@@ -61,22 +61,18 @@ function run_test() {
     __log_marker('shared_leaf_burned_revive_ok')
 
     __game_load_mission(16, 1)
-    if (!mission.pottery_leaves_wired) {
-        test092_fail('the pottery events of Iunet are missing after load')
-        return
-    }
     __test_kingdom_set_rating(50)
-    __city_event_fire_chain(1011)
-    __test_process_scenario_events()
-    if (__test_kingdom_rating() !== 60) {
-        test092_fail('iunet 1011 first want KR=60 got=' + __test_kingdom_rating())
-        return
-    }
-    __city_event_fire_chain(1011)
-    __test_process_scenario_events()
-    if (__test_kingdom_rating() !== 70) {
-        test092_fail('iunet 1011 second want KR=70 got=' + __test_kingdom_rating())
-        return
+    var causes = [10, 17]
+    for (var i = 0; i < causes.length; i++) {
+        __test_simtime_set(6, i)
+        __test_event_chain(11, causes[i])
+        __test_simtime_set(6, i + 1)
+        __test_process_scenario_events()
+        if (__test_kingdom_rating() !== 60 + i * 10) {
+            test092_fail('iunet event 11 after event ' + causes[i] + ' want KR=' + (60 + i * 10) + ' got='
+                + __test_kingdom_rating())
+            return
+        }
     }
     __log_marker('shared_leaf_iunet_1011_twice_ok')
 

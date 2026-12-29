@@ -1,123 +1,53 @@
-// B12/B13d: North Dahshur troops request refuse/late → Libyan×12 via event_request_cleared.
-// The tag is the troops request of m_015_north_dahshur.das. RESOURCE_DEBEN for fulfill path.
+// B12/B13d: North Dahshur troops request (i=11 of m_015_north_dahshur.das) refused / late → kingdom rating −40 (i=13)
+// / −20 (i=14) → Libyan×12 (i=30), announced 36 months later and attacking 30 months after that.
 // Markers:
 //   [test-marker] nd_henna_refuse_libyan_ok
 //   [test-marker] nd_henna_late_libyan_ok
 //   [test-marker] nd_henna_ok_no_raid_ok
+
+var TEST091_TROOPS_REQUEST = 11
 
 function test091_fail(msg) {
     __log_info_native('[test:091] FAIL: ' + msg)
     __test_signal_ready()
 }
 
-function test091_load() {
+// Answers the troops request in its month; returns the months until the Libyan×12 raid, 0 = none in 80 months.
+function test091_raid_after(outcome) {
     __game_load_mission(15, 1)
-    if (typeof mission.raids !== 'string') {
-        __log_info_native('[test:091] mission vars missing after load')
-        return false
-    }
-    return true
-}
-
-var TEST091_TROOPS_TAG = 2011
-
-function test091_ask_for_troops(tag) {
-    var request = city.create_good_request({ tag_id: tag, resource: RESOURCE_DEBEN, amount: 12, months_initial: 24,
-        subtype: 2 })
-    request.set_sender_faction(1)
-    request.set_completed_action_tag(1016)
-    request.set_refusal_action_tag(1013)
-    request.set_too_late_action_tag(1014)
-    request.execute()
-}
-
-function test091_hist_size12() {
-    var n = city.invasion_history_count()
-    var found = 0
-    for (var i = 0; i < n; i++) {
-        var h = city.invasion_history_at(i)
-        if (h.size === 12 && h.invasion_id === 30) {
-            found++
+    var start = 24 * 12 + 1
+    __test_simtime_set(24, 1)
+    __test_request_answer(TEST091_TROOPS_REQUEST, outcome)
+    for (var i = 1; i <= 80; i++) {
+        __test_simtime_set(((start + i) / 12) | 0, (start + i) % 12)
+        __test_clear_enemy_formations()
+        var raids = __test_count_inlog(' invader=' + EVENT_INVADER_ENEMY + ' size=12 ')
+        __test_process_scenario_events()
+        __test_process_invasions()
+        if (__test_count_inlog(' invader=' + EVENT_INVADER_ENEMY + ' size=12 ') > raids) {
+            return i
         }
     }
-    return found
+    return 0
 }
 
 function run_test() {
     __log_info_native('[test:091] North Dahshur troops request → libyan×12 (B12)')
 
-    if (!test091_load()) {
-        test091_fail('load mission15 failed')
-        return
-    }
-    __test_set_treasury(500000)
-
-    var tag_refuse = TEST091_TROOPS_TAG
-    test091_ask_for_troops(tag_refuse)
-    __test_process_events()
-    if (!city.has_active_request(RESOURCE_DEBEN)) {
-        test091_fail('refuse: request not active')
-        return
-    }
-    var hist0 = test091_hist_size12()
-    __test_request_force_refuse_now(tag_refuse)
-    __test_process_events()
-    if (test091_hist_size12() < hist0 + 1) {
-        // Flag/log path: handler must have run (history may miss if spawn tile invalid).
-        if (__test_request_cleared_tag_id() !== tag_refuse
-            || __test_request_cleared_fulfilled() !== 0) {
-            test091_fail('refuse: cleared facts tag=' + __test_request_cleared_tag_id()
-                + ' ful=' + __test_request_cleared_fulfilled())
+    var cases = [
+        { marker: 'nd_henna_ok_no_raid_ok', outcome: 0, first: 0, last: 0 },
+        { marker: 'nd_henna_refuse_libyan_ok', outcome: 1, first: 66, last: 67 },
+        { marker: 'nd_henna_late_libyan_ok', outcome: 2, first: 67, last: 68 }
+    ]
+    for (var i = 0; i < cases.length; i++) {
+        var months = test091_raid_after(cases[i].outcome)
+        if (months < cases[i].first || months > cases[i].last) {
+            test091_fail(cases[i].marker + ': raid after ' + months + ' months, want ' + cases[i].first + ' to '
+                + cases[i].last)
             return
         }
-        __log_info_native('[test:091] warn: no history size=12 id=30 after refuse (cleared ok)')
+        __log_marker(cases[i].marker)
     }
-    __log_marker('nd_henna_refuse_libyan_ok')
-
-    if (!test091_load()) {
-        test091_fail('reload for late failed')
-        return
-    }
-    __test_set_treasury(500000)
-    var tag_late = TEST091_TROOPS_TAG
-    test091_ask_for_troops(tag_late)
-    __test_process_events()
-    hist0 = test091_hist_size12()
-    __test_request_force_fulfill(tag_late, 1)
-    __test_process_events()
-    if (__test_request_cleared_tag_id() !== tag_late
-        || __test_request_cleared_was_overdue() !== 1) {
-        test091_fail('late: cleared facts tag=' + __test_request_cleared_tag_id()
-            + ' ov=' + __test_request_cleared_was_overdue())
-        return
-    }
-    if (test091_hist_size12() < hist0 + 1) {
-        __log_info_native('[test:091] warn: no history size=12 id=30 after late (cleared ok)')
-    }
-    __log_marker('nd_henna_late_libyan_ok')
-
-    if (!test091_load()) {
-        test091_fail('reload for ok path failed')
-        return
-    }
-    __test_set_treasury(500000)
-    var tag_ok = TEST091_TROOPS_TAG
-    test091_ask_for_troops(tag_ok)
-    __test_process_events()
-    hist0 = test091_hist_size12()
-    __test_request_force_fulfill(tag_ok, 0)
-    __test_process_events()
-    if (__test_request_cleared_tag_id() !== tag_ok
-        || __test_request_cleared_fulfilled() !== 1
-        || __test_request_cleared_was_overdue() !== 0) {
-        test091_fail('ok: cleared facts bad')
-        return
-    }
-    if (test091_hist_size12() !== hist0) {
-        test091_fail('ok: libyan×12 fired on on-time fulfill')
-        return
-    }
-    __log_marker('nd_henna_ok_no_raid_ok')
 
     __log_info_native('[test:091] PASS')
     __test_signal_ready()

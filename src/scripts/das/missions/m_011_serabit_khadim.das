@@ -4,11 +4,8 @@ require mission_base
 
 // Mission 11 — Serabit Khadim, "The Bedouin of the East". Rank 5 (Royal Mayor).
 //
-// - A yearly request adds 10 per year to its tag. The copper and luxury requests never stack (gates).
-// - The outcomes 21 to 30 keep the event index of the original. They are made by the first request that fires.
-// - The rows 800 to 804 are the clay pits that flood together every January.
-// - Left out from the original: a clay pit flood dated year 100 and a follow-up of the +6 reward that points at a missing
-//   event.
+// - The numbered rows are the event table of the original scenario, run by the event manager. ok, refused, late and
+//   defeat are row numbers.
 // - The map has no invasion points, so raids come in by the map exit.
 [mission(id = 11)]
 struct SerabitKhadim : MissionBase {
@@ -136,82 +133,51 @@ struct SerabitKhadim : MissionBase {
         t.image_packs.set([Pack.enemy_canaanite, Pack.enemy_egyptian])
         t.empire_map = 8
         t.empire_access = EmpireAccess.open
+        t.enemy = EnemyType.canaanite
 
-        t.invasion(0, EventInvader.pharaoh, 51, tag = 7031, by_favour = true, amount_range = int2(45, 80),
-            months = 8, point = 2, point_range = int2(1, 8))
-
-        t.chained.event(800, EventType.clay_pit_flood, amount = 6)
-        t.chained.event(801, EventType.clay_pit_flood, amount = 6)
-        t.chained.event(802, EventType.clay_pit_flood, amount = 8)
-        t.chained.event(803, EventType.clay_pit_flood, amount = 9)
-        t.chained.event(804, EventType.clay_pit_flood, amount = 7)
-        t.chained_group("shared_request_leaves_wired")
-        t.chained.reputation(21, 5)
-        t.chained.reputation(23, -10)
-        t.chained.reputation(24, -5)
-        t.chained.reputation(26, 6)
-        t.chained.reputation(25, -8)
-        t.chained.demand_falls(28, Resource.copper, city = "Selima Oasis", ok = 25)
-        t.chained.city_status(27, EventSubtype.city_under_siege, months = 2, city = "Selima Oasis", ok = 29)
-        t.chained.reputation(29, -8, ok = 30)
-        t.chained.city_status(30, EventSubtype.new_trade_route, city = "Selima Oasis")
-
-        t.gate("pharaoh_copper_recurring", Resource.copper)
-        t.gate("pharaoh_luxury_recurring", Resource.luxury_goods)
-
-        t.calendar.gift(200, Resource.chickpeas, 32, year = 1, month = Month.august, or_later = true,
-            city = "Men-nefer", sender = EventSender.pharaoh, done = "pharaoh_gift_chickpeas_done")
-        t.calendar.request(1000, Resource.copper, 8, year = 1, month = Month.august, every_year = true, months = 18,
-            city = "Men-nefer", ok = 21, refused = 23, late = 24, gate = "pharaoh_copper_recurring",
-            done = "pharaoh_copper_recurring_last_year")
-        t.calendar.request(2, Resource.copper, 11, year = 3, month = Month.may, or_later = true, months = 18,
-            city = "Selima Oasis", sender = EventSender.city, ok = 26, refused = 28, late = 25,
-            done = "pharaoh_requested_copper2")
-        t.calendar.event(300, EventType.land_trade_problem, year = 3, month = Month.may, or_later = true,
-            done = "land_trade_problem_done")
-        t.calendar.due(800, year = 1, month = Month.january, every_year = true, done = "clay_pit_flood_last_year")
-        t.calendar.request(3, Resource.weapons, 13, year = 5, month = Month.october, or_later = true, months = 18,
-            city = "Selima Oasis", sender = EventSender.city, ok = 26, refused = 28, late = 25,
-            done = "pharaoh_requested_weapons1")
-        t.calendar.request(2000, Resource.luxury_goods, 16, year = 7, month = Month.january, every_year = true,
-            months = 24, city = "Men-nefer", ok = 21, refused = 23, late = 24, gate = "pharaoh_luxury_recurring",
-            done = "pharaoh_luxury_recurring_last_year")
-        t.calendar.request(5, Resource.weapons, 21, year = 8, month = Month.march, or_later = true, months = 12,
-            city = "Selima Oasis", sender = EventSender.city, ok = 26, refused = 27, late = 25,
-            done = "pharaoh_requested_weapons2")
-
-        t.raid(5, EventInvader.beduins, 16, year = 2, month = Month.may, recurring = true, point_range = int2(1, 4))
-        t.raid(6, EventInvader.enemy, 8, year = 1, month = Month.november, enemy = EnemyType.canaanite, months = 24,
-            point = 4, target = EventAttack.vaults)
-        t.raid(8, EventInvader.enemy, 12, year = 3, month = Month.april, enemy = EnemyType.canaanite, months = 12,
-            point = 3, target = EventAttack.best_buildings)
-        t.raid(9, EventInvader.enemy, 20, year = 4, month = Month.september, enemy = EnemyType.canaanite,
-            months = 24, point = 4, target = EventAttack.food)
-        t.raid(12, EventInvader.enemy, 28, year = 6, month = Month.january, enemy = EnemyType.canaanite,
-            months = 24, point = 1, target = EventAttack.vaults)
-        t.raid(14, EventInvader.enemy, 28, year = 8, month = Month.july, enemy = EnemyType.canaanite, months = 18,
-            point = 2)
-        t.raid(15, EventInvader.enemy, 32, year = 10, month = Month.february, enemy = EnemyType.canaanite,
-            months = 24, point_range = int2(3, 4), target = EventAttack.best_buildings)
-    }
-
-    function create_groups() {
-    }
-
-    function run_event(row : mission_event_t; tag : int) {
-        if (row.event != EventType.request) {
-            super.run_event(row, tag)
-            return
-        }
-        let year = tag - row.tag
-        super.create_groups()
-        super.run_event(row, row.tag + year * 10)
-    }
-
-    function on_due(tag : int) {
-        let year = tag - 800
-        for (i in 0..plan.first_grouped()) {
-            self.run_event(plan.chained[i], plan.chained[i].tag + year * 10)
-        }
+        t.event(0, EventType.clay_pit_flood, year = 100, month = Month.may, amount = 8)
+        t.event(1, EventType.clay_pit_flood, year = 100, month = Month.may, amount = 8)
+        t.request(2, Resource.copper, 8, year = 1, month = Month.august, recurring = true, months = 18,
+            city = "Men-nefer", sender = EventSender.pharaoh, ok = 21, refused = 23, late = 24)
+        t.gift(3, Resource.chickpeas, 32, year = 1, month = Month.august, city = "Men-nefer",
+            sender = EventSender.pharaoh)
+        t.event(4, EventType.land_trade_problem, year_range = int2(2, 9), month = Month.may)
+        t.invasion(5, EventInvader.beduins, 16, year_range = int2(1, 3), month = Month.may, recurring = true,
+            point = 1, point_range = int2(1, 4))
+        t.invasion(6, EventInvader.enemy, 8, year = 1, month = Month.november, months = 24, point = 4,
+            target = EventAttack.vaults)
+        t.request(7, Resource.copper, 11, year = 3, month = Month.may, months = 18, city = "Selima Oasis", ok = 26,
+            refused = 28, late = 25)
+        t.invasion(8, EventInvader.enemy, 12, year = 3, month = Month.april, months = 12, point = 3,
+            target = EventAttack.best_buildings)
+        t.invasion(9, EventInvader.enemy, 20, year = 4, month = Month.september, months = 24, point = 4,
+            target = EventAttack.food)
+        t.request(10, Resource.weapons, 13, year = 5, month = Month.october, months = 18, city = "Selima Oasis",
+            ok = 26, refused = 28, late = 25)
+        t.request(11, Resource.luxury_goods, 16, year = 7, recurring = true, months = 24, city = "Men-nefer",
+            sender = EventSender.pharaoh, ok = 21, refused = 23, late = 24)
+        t.invasion(12, EventInvader.enemy, 28, year = 6, months = 24, point = 1, target = EventAttack.vaults)
+        t.request(13, Resource.weapons, 21, year = 8, month = Month.march, months = 12, city = "Selima Oasis",
+            ok = 26, refused = 27, late = 25)
+        t.invasion(14, EventInvader.enemy, 28, year_range = int2(7, 9), month = Month.july, months = 18, point = 2)
+        t.invasion(15, EventInvader.enemy, 32, year = 10, month = Month.february, months = 24, point = 3,
+            point_range = int2(3, 4), target = EventAttack.best_buildings)
+        t.event(16, EventType.clay_pit_flood, year = 1, recurring = true, amount = 6)
+        t.event(17, EventType.clay_pit_flood, year = 1, recurring = true, amount = 6)
+        t.event(18, EventType.clay_pit_flood, year = 1, recurring = true, amount = 8)
+        t.event(19, EventType.clay_pit_flood, year = 1, recurring = true, amount = 9)
+        t.event(20, EventType.clay_pit_flood, year = 1, recurring = true, amount = 7)
+        t.reputation(21, 5, delay = 1)
+        t.reputation(22, 6)
+        t.reputation(23, -10, delay = 1)
+        t.reputation(24, -5, delay = 1)
+        t.reputation(25, -8, delay = 2)
+        t.reputation(26, 6, delay = 2)
+        t.city_status(27, EventSubtype.city_under_siege, delay = 2, months = 2, city = "Selima Oasis", ok = 29)
+        t.demand_falls(28, Resource.copper, delay = 2, city = "Selima Oasis", ok = 25)
+        t.reputation(29, -8, ok = 30)
+        t.city_status(30, EventSubtype.new_trade_route, delay = 24, city = "Selima Oasis")
+        t.invasion(31, EventInvader.pharaoh, 51, by_favour = true, amount_range = int2(45, 80), months = 8, point = 2,
+            point_range = int2(1, 8))
     }
 }

@@ -334,10 +334,125 @@ function test440_rows(rows) {
     return out
 }
 
+// An invasion that runs from the event table of the mission, a row of the original event:
+// [first, last, month, months_initial, id, invader, amount, location_fields, warships, target, ok].
+// Its event comes in `month` of the years first..last; a linked one (month -1) first..last months after its cause.
+// ok = the event its attack starts, -1 = none.
+function test440_table_rows(rows) {
+    return rows.map(function(r) {
+        return { first: r[0], last: r[1], month: r[2], mi: r[3], id: r[4], invader: r[5], amount: r[6], loc: r[7],
+            warships: r[8], target: r[9], ok: r[10] }
+    })
+}
+
+function test440_table_raid(name, raid, event, since, unit) {
+    var date = __test_event_date(event)
+    var first = since + raid.first * unit
+    var last = since + raid.last * unit
+    if (date < first || date > last) {
+        test440_fail(name + ' event ' + raid.id + ': comes in month ' + date + ', want ' + first + ' to ' + last)
+    }
+    return { raid: raid, invader: raid.invader, event: event, date: date, attack: date + raid.mi }
+}
+
+function test440_table_attacks(run, end) {
+    return test440_candidates(run.raid.loc).reduce(function(sum, point) {
+        return sum + __test_count_inlog('[invasion-event] attack event=' + run.event + ' invader=' + run.raid.invader
+            + ' size=' + run.raid.amount + ' route=' + point + ' seq=' + end)
+    }, 0)
+}
+
+function test440_linked_event(cause) {
+    var id = __test_events_count() - 1
+    while (id >= 0 && __test_event_parent(id) != cause) {
+        id--
+    }
+    return id
+}
+
+// Runs the invasions of the event table month by month until each row has attacked. `links` [year, month, id, cause]
+// start a linked invasion as its request or message would.
+function test440_table_mission(name, id, rows, links) {
+    __game_load_mission(id, 1)
+    __test_clear_enemy_formations()
+    var raids = test440_table_rows(rows)
+    var by_id = {}
+    var runs = []
+    var attacked = {}
+    var waiting = {}
+    raids.forEach(function(raid) {
+        by_id[raid.id] = raid
+        waiting[raid.id] = true
+        if (raid.month >= 0) {
+            runs.push(test440_table_raid(name, raid, raid.id, raid.month, 12))
+        }
+    })
+    for (var abs = 0; Object.keys(waiting).length; abs++) {
+        var when = name + ' y' + ((abs / 12) | 0) + 'm' + abs % 12
+        if (abs > 1200 || test440_failed) {
+            test440_fail(when + ': no attack of ' + Object.keys(waiting))
+            return
+        }
+        __test_simtime_set((abs / 12) | 0, abs % 12)
+        __test_clear_enemy_formations()
+        var warships = __test_count_enemy_warships()
+        var messages = __city_message_count()
+        var lines = __test_count_inlog('[invasion-event] attack event=')
+        var events = __test_events_count()
+        for (var l = 0; l < links.length; l++) {
+            if (links[l][0] * 12 + links[l][1] == abs) {
+                var linked = __test_event_chain(links[l][2], links[l][3])
+                runs.push(test440_table_raid(name, by_id[links[l][2]], linked, abs, 1))
+                events++
+            }
+        }
+        __test_process_invasions()
+        var attacks = []
+        var warned = []
+        var want_ships = 0
+        for (var i = 0; i < runs.length; i++) {
+            var run = runs[i]
+            if (run.attack == abs) {
+                attacks.push(run)
+                attacked[run.event] = (attacked[run.event] || 0) + 1
+                delete waiting[run.raid.id]
+                want_ships += test440_candidates(run.raid.loc)[0] >= 9 ? run.raid.warships : 0
+                if (test440_table_attacks(run, '') != attacked[run.event] || test440_table_attacks(run, '0') != 0) {
+                    test440_fail(when + ': event ' + run.raid.id + ' did not attack as wanted')
+                }
+                if (run.raid.ok >= 0) {
+                    events++
+                    if (by_id[run.raid.ok]) {
+                        runs.push(test440_table_raid(name, by_id[run.raid.ok], test440_linked_event(run.event), abs, 1))
+                    }
+                }
+            } else if (abs >= run.date && abs < run.attack && test440_slot(abs - run.date, run.raid.mi) >= 0) {
+                warned.push(run)
+            } else if (abs > run.attack && __test_event_date(run.event) != run.date) {
+                runs[i] = test440_table_raid(name, run.raid, run.event, abs - abs % 12 + run.raid.month, 12)
+            }
+        }
+        var got = __test_count_inlog('[invasion-event] attack event=') - lines
+        var alerts = test440_raid_messages(messages, raids, true)
+        var warnings = test440_raid_messages(messages, raids, false)
+        if (got != attacks.length || alerts != test440_invaders(attacks) || warnings != test440_invaders(warned)) {
+            test440_fail(when + ': ' + got + ' attacks, want ' + attacks.length + '; alerts of ' + alerts + ', want '
+                + test440_invaders(attacks) + '; warnings of ' + warnings + ', want ' + test440_invaders(warned))
+        }
+        if (__test_count_enemy_warships() - warships != want_ships || __test_events_count() != events) {
+            test440_fail(when + ': warships +' + (__test_count_enemy_warships() - warships) + ' want +' + want_ships
+                + ', events ' + __test_events_count() + ' want ' + events)
+        }
+    }
+    __log_marker('raids_' + name + '_ok')
+}
+
 // The older JS raids moved onto the shared cycle, with the OG events' fields.
 function test440_older_missions() {
     var E = EVENT_INVADER_ENEMY
     var B = EVENT_INVADER_BEDUINS
+    var EG = EVENT_INVADER_EGYPT
+    var PH = EVENT_INVADER_PHARAOH
     var D = ENEMY_13_BEDOUIN
     var T = { food: EVENT_ATTACK_TARGET_FOOD, vaults: EVENT_ATTACK_TARGET_VAULTS,
         best: EVENT_ATTACK_TARGET_BEST_BUILDINGS, troops: EVENT_ATTACK_TARGET_TROOPS, random: EVENT_ATTACK_TARGET_RANDOM }
@@ -358,38 +473,36 @@ function test440_older_missions() {
         [2, 4, 12, 5, E, ENEMY_5_LIBIAN, 9, [2, 2, -1, -1], 0, T.troops, 2],
         [7, 0, 4, 25, E, ENEMY_5_LIBIAN, 22, [2, 2, -1, -1], 0, T.troops, -1]
     ]))
-    test440_mission('serabit', 11, 'mission11_raids', null, test440_rows([
-        [1, 10, 24, 6, E, ENEMY_7_CANAANITE, 8, [4, 4, -1, -1], 0, T.vaults],
-        [2, 4, 0, 5, B, D, 16, [1, -1, 1, 4], 0, T.random],
-        [3, 3, 12, 8, E, ENEMY_7_CANAANITE, 12, [3, 3, -1, -1], 0, T.best],
-        [4, 8, 24, 9, E, ENEMY_7_CANAANITE, 20, [4, 4, -1, -1], 0, T.food],
-        [6, 0, 24, 12, E, ENEMY_7_CANAANITE, 28, [1, 1, -1, -1], 0, T.vaults],
-        [8, 6, 18, 14, E, ENEMY_7_CANAANITE, 28, [2, 2, -1, -1], 0, T.random],
-        [10, 1, 24, 15, E, ENEMY_7_CANAANITE, 32, [3, -1, 3, 4], 0, T.best]
-    ]))
-    test440_mission('meidum', 12, 'mission12_raids', null, test440_rows([
-        [7, 6, 12, 70, E, ENEMY_5_LIBIAN, 17, [1, 1, -1, -1], 0, T.random]
-    ]))
+    test440_table_mission('serabit', 11, [
+        [1, 2, 4, 0, 5, B, 16, [1, -1, 1, 4], 0, T.random, -1],
+        [1, 1, 10, 24, 6, E, 8, [4, 4, -1, -1], 0, T.vaults, -1],
+        [3, 3, 3, 12, 8, E, 12, [3, 3, -1, -1], 0, T.best, -1],
+        [4, 4, 8, 24, 9, E, 20, [4, 4, -1, -1], 0, T.food, -1],
+        [6, 6, 0, 24, 12, E, 28, [1, 1, -1, -1], 0, T.vaults, -1],
+        [7, 8, 6, 18, 14, E, 28, [2, 2, -1, -1], 0, T.random, -1],
+        [10, 10, 1, 24, 15, E, 32, [3, -1, 3, 4], 0, T.best, -1]
+    ], [])
+    test440_table_mission('meidum', 12, [
+        [4, 9, 6, 12, 70, E, 17, [1, 1, -1, -1], 0, T.random, -1]
+    ], [])
     var L = ENEMY_5_LIBIAN
-    test440_mission('north_dahshur', 15, 'mission15_raids', 'mission15_on_request_cleared', test440_rows([
-        [3, 11, 18, 7, E, L, 5, [1, -1, 1, 2], 0, T.food],
-        [5, 3, 30, 30, E, L, 12, [1, -1, 1, 2], 0, T.best],
-        [6, 8, 2, 6, B, D, 10, [2, -1, 1, 3], 0, T.random],
-        // i=7 attacks y5m5 and chains i=8 43 months on, which chains i=9 56 months after its attack, and so on.
-        [9, 0, 24, 8, E, L, 6, [1, -1, 1, 2], 0, T.best],
-        [15, 8, 24, 9, E, L, 6, [1, -1, 1, 2], 0, T.food],
-        [20, 7, 24, 10, E, L, 11, [1, -1, 1, 2], 0, T.vaults],
-        [21, 3, 24, 8, E, L, 6, [1, -1, 1, 2], 0, T.best]
-    ]), [{ y: 2, m: 3, tag: 2011 }])
+    test440_table_mission('north_dahshur', 15, [
+        [4, 7, 8, 2, 6, B, 10, [1, -1, 1, 3], 0, T.random, -1],
+        [3, 3, 11, 18, 7, E, 5, [1, -1, 1, 2], 0, T.food, 8],
+        [36, 53, -1, 24, 8, E, 6, [1, -1, 1, 2], 0, T.best, 9],
+        [40, 59, -1, 24, 9, E, 6, [1, -1, 1, 2], 0, T.food, 8],
+        [20, 20, 7, 24, 10, E, 11, [1, -1, 1, 2], 0, T.vaults, -1],
+        [36, 36, -1, 30, 30, E, 12, [1, -1, 1, 2], 0, T.best, -1]
+    ], [[2, 3, 30, 13]])
     var K = ENEMY_4_KUSHITE
-    test440_mission('iunet', 16, 'mission16_raids', 'mission16_on_request_cleared', test440_rows([
-        [2, 7, 9, 3, E, K, 0, [9, 9, -1, -1], 1, T.random],
-        [4, 0, 9, 8, E, K, 10, [9, 9, -1, -1], 2, T.random],
-        [5, 10, 9, 12, E, K, 20, [9, 9, -1, -1], 4, T.random],
-        [8, 0, 12, 13, E, K, 32, [9, 9, -1, -1], 5, T.food],
-        [10, 8, 2, 16, EVENT_INVADER_EGYPT, ENEMY_12_EGYPTIAN, 24, [10, 10, -1, -1], 6, T.food],
-        [16, 10, 18, 17, E, K, 48, [9, 9, -1, -1], 8, T.food, -1]
-    ]), [{ y: 10, m: 6, tag: 2014 }])
+    test440_table_mission('iunet', 16, [
+        [2, 2, 7, 9, 3, E, 0, [9, 9, -1, -1], 1, T.random, -1],
+        [4, 4, 0, 9, 8, E, 10, [9, 9, -1, -1], 2, T.random, -1],
+        [5, 5, 10, 9, 12, E, 20, [9, 9, -1, -1], 4, T.random, -1],
+        [8, 8, 0, 12, 13, E, 32, [9, 9, -1, -1], 5, T.food, -1],
+        [2, 2, -1, 2, 16, EG, 24, [10, 10, -1, -1], 6, T.food, -1],
+        [16, 16, 10, 18, 17, E, 48, [9, 9, -1, -1], 8, T.food, 11]
+    ], [[10, 6, 16, 18]])
     test440_mission('rostja', 18, 'mission18_raids', 'mission18_on_request_cleared', test440_rows([
         [5, 7, 10, 26, E, L, 6, [4, -1, 1, 8], 0, T.best],
         [7, 9, 6, 29, E, L, 11, [5, -1, 1, 8], 0, T.vaults],
@@ -539,16 +652,16 @@ function test440_older_missions() {
         [14, 7, 2, 51, EG, G, 72, [9, 9, -1, -1], 5, T.random],
         [14, 10, 2, 52, E, ENEMY_6_NUBIAN, 48, [13, 13, -1, -1], 3, T.random, -1]
     ]), [{ y: 6, m: 1, tag: 2007 }, { y: 10, m: 8, tag: 1035, ok: true }, { y: 14, m: 6, tag: 2046 }])
-    test440_mission('buhen', 13, 'mission13_raids', null, test440_rows([
-        [6, 5, 24, 9, E, ENEMY_6_NUBIAN, 8, [1, 1, -1, -1], 0, T.best],
-        [10, 6, 24, 14, E, ENEMY_6_NUBIAN, 16, [2, 2, -1, -1], 0, T.best],
-        [12, 8, 24, 16, E, ENEMY_6_NUBIAN, 16, [3, 3, -1, -1], 0, T.random],
-        [13, 3, 24, 17, E, ENEMY_6_NUBIAN, 24, [2, 2, -1, -1], 0, T.random],
-        [15, 5, 24, 18, E, ENEMY_6_NUBIAN, 24, [1, 1, -1, -1], 0, T.vaults],
-        [17, 1, 24, 19, E, ENEMY_6_NUBIAN, 32, [3, 3, -1, -1], 0, T.food],
-        [18, 1, 24, 20, E, ENEMY_6_NUBIAN, 32, [2, 2, -1, -1], 0, T.best],
-        [20, 8, 18, 21, E, ENEMY_6_NUBIAN, 36, [2, -1, 1, 3], 0, T.random]
-    ]))
+    test440_table_mission('buhen', 13, [
+        [6, 6, 5, 24, 9, E, 8, [1, 1, -1, -1], 0, T.best, -1],
+        [10, 10, 6, 24, 14, E, 16, [2, 2, -1, -1], 0, T.best, -1],
+        [12, 12, 8, 24, 16, E, 16, [3, 3, -1, -1], 0, T.random, -1],
+        [13, 13, 3, 24, 17, E, 24, [2, 2, -1, -1], 0, T.random, -1],
+        [15, 15, 5, 24, 18, E, 24, [1, 1, -1, -1], 0, T.vaults, -1],
+        [17, 17, 1, 24, 19, E, 32, [3, 3, -1, -1], 0, T.food, -1],
+        [18, 18, 1, 24, 20, E, 32, [2, 2, -1, -1], 0, T.best, -1],
+        [20, 20, 8, 18, 21, E, 36, [1, -1, 1, 3], 0, T.random, -1]
+    ], [])
 }
 
 function run_test() {
