@@ -164,6 +164,12 @@ void event_ph_t::set_param(pcstr name, int param) {
     }
 }
 
+void event_ph_t::remember_cause(const event_ph_t& cause) {
+    parent_item = (int8_t)cause.item.value;
+    parent_amount = cause.amount.value;
+    parent_city = (uint8_t)(event_manager_t::event_city(cause) + 1);
+}
+
 // OG scenario value: a fixed value, or with min/max a new roll for each chained copy (randomize_event_fields).
 void event_ph_value::archive_load(archive arch) {
     f_min = (int16_t)arch.r_int("min", -1);
@@ -782,6 +788,7 @@ event_ph_t* event_manager_t::create(const event_ph_t* master, const event_ph_t* 
 
     update_randomized_values(*child);
     child->parent_id = parent->event_id;
+    child->remember_cause(*parent);
     child->invasion_warnings_shown = 0;
     inherit_route(*child, *parent);
 

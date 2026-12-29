@@ -203,7 +203,7 @@ ANK_CONFIG_STRUCT(event_ph_date, year, month)
 
 struct event_ph_t {
     int16_t num_total_header;
-    int16_t __unk01;
+    int16_t parent_amount;
     int16_t event_id;
     e_event_type type;
     event_ph_value item;
@@ -223,7 +223,7 @@ struct event_ph_t {
     bool appear_dialgow_shown;
     int16_t parent_id;
     int8_t phrase_var; // OG phrase_var: the warships of a sea invasion (mission key `warships`)
-    int8_t reserved_unk12;
+    int8_t parent_item;
     int8_t invasion_attack_target;
     // OG scenario_event.data: 22 bytes, read by type.
     union {
@@ -257,6 +257,10 @@ struct event_ph_t {
     uint16_t parent_phrase;
     std::array<uint16_t, 4> reasons;
     uint16_t first_reason() const;
+
+    void remember_cause(const event_ph_t& cause);
+    bool has_cause() const { return parent_item || parent_amount || parent_city; }
+    int cause_city() const { return parent_city - 1; }
 
     void set_param(pcstr name, int param);
 

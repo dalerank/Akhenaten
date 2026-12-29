@@ -209,12 +209,13 @@ static void fill_from_event(city_message &msg, const event_ph_t *event, int pare
         return;
     }
 
+    const auto units = [](int resource, int amount) {
+        const bool counted = resource == RESOURCE_DEBEN || resource == RESOURCE_TROOPS;
+        return counted ? amount : amount * 100;
+    };
     msg.sender_faction = event->sender_faction;
     msg.req_resource = event->item.value;
-    msg.req_amount = event->amount.value;
-    if (msg.req_amount < 100) {
-        msg.req_amount *= 100;
-    }
+    msg.req_amount = units(event->item.value, event->amount.value);
     msg.req_city = event_manager_t::event_city(*event);
 
     if (event->is_active) {
@@ -223,22 +224,21 @@ static void fill_from_event(city_message &msg, const event_ph_t *event, int pare
         msg.req_months_left = event->months_initial;
     }
 
-    msg.req_resource_past = msg.req_resource;
-    msg.req_amount_past = msg.req_amount;
-    msg.req_city_past = msg.req_city;
+    const auto name_cause = [&](int resource, int amount, int city) {
+        msg.req_resource_past = resource;
+        msg.req_amount_past = units(resource, amount);
+        msg.req_city_past = city >= 0 ? city : msg.req_city;
+    };
+    name_cause(event->item.value, event->amount.value, msg.req_city);
     if (event->parent_phrase) {
         msg.eventmsg_phrase_id = event->parent_phrase;
         parent_event_id = event->parent_id;
     }
     const event_ph_t* parent_event = scenario().events.at(parent_event_id);
-    if (parent_event && parent_event->type != EVENT_TYPE_NONE) {
-        const int city = event_manager_t::event_city(*parent_event);
-        msg.req_resource_past = parent_event->item.value;
-        msg.req_amount_past = parent_event->amount.value;
-        if (msg.req_amount_past < 100) {
-            msg.req_amount_past *= 100;
-        }
-        msg.req_city_past = city >= 0 ? city : msg.req_city;
+    if (event->parent_phrase && event->has_cause()) {
+        name_cause(event->parent_item, event->parent_amount, event->cause_city());
+    } else if (parent_event && parent_event->type != EVENT_TYPE_NONE) {
+        name_cause(parent_event->item.value, parent_event->amount.value, event_manager_t::event_city(*parent_event));
     }
 
     if (event->image.valid()) {

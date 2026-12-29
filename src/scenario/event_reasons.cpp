@@ -121,6 +121,7 @@ void event_reasons_t::explain(event_ph_t& follow_up) const {
         return;
     }
     follow_up.parent_phrase = phrase(cause.event, cause.action, follow_up);
+    follow_up.remember_cause(cause.event);
     if (cause.event.tag_id) {
         follow_up.parent_id = cause.event.event_id;
     }

@@ -8,7 +8,7 @@
 
 static void bind_event_ph(io_buffer* iob, event_ph_t& event) {
     iob->bind(BIND_SIGNATURE_INT16, &event.num_total_header);
-    iob->bind(BIND_SIGNATURE_INT16, &event.__unk01);
+    iob->bind(BIND_SIGNATURE_INT16, &event.parent_amount);
     iob->bind(BIND_SIGNATURE_INT16, &event.event_id);
     iob->bind(BIND_SIGNATURE_INT8, &event.type);
     iob->bind(BIND_SIGNATURE_INT8, &event.time.month);
@@ -41,7 +41,7 @@ static void bind_event_ph(io_buffer* iob, event_ph_t& event) {
     iob->bind(BIND_SIGNATURE_INT8, &event.can_comply_dialog_shown);
     iob->bind(BIND_SIGNATURE_INT16, &event.parent_id);
     iob->bind(BIND_SIGNATURE_INT8, &event.phrase_var);
-    iob->bind(BIND_SIGNATURE_INT8, &event.reserved_unk12);
+    iob->bind(BIND_SIGNATURE_INT8, &event.parent_item);
     iob->bind(BIND_SIGNATURE_INT8, &event.invasion_attack_target);
     iob->bind_bool(event.appear_dialgow_shown);
     iob->bind(BIND_SIGNATURE_INT16, &event.data.earthquake.duration);
