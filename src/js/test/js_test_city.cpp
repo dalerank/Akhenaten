@@ -304,7 +304,7 @@ static int __test_city_has_palace() {
 }
 ANK_FUNCTION(__test_city_has_palace);
 
-static void __test_set_god_status(int god, int status) {
+static void __test_set_god_status(e_god god, int status) {
     if (god < 0 || god >= MAX_GODS) {
         return;
     }
@@ -312,7 +312,7 @@ static void __test_set_god_status(int god, int status) {
 }
 ANK_FUNCTION_2(__test_set_god_status);
 
-static int __test_god_blessing_done(int god) {
+static int __test_god_blessing_done(e_god god) {
     if (god < 0 || god >= MAX_GODS) {
         return -1;
     }
@@ -320,7 +320,7 @@ static int __test_god_blessing_done(int god) {
 }
 ANK_FUNCTION_1(__test_god_blessing_done);
 
-static void __test_set_god_blessing_done(int god, bool done) {
+static void __test_set_god_blessing_done(e_god god, bool done) {
     if (god < 0 || god >= MAX_GODS) {
         return;
     }
@@ -334,7 +334,7 @@ static int __test_building_fire_risk_increase(int bid, int model_fire) {
 }
 ANK_FUNCTION_2(__test_building_fire_risk_increase);
 
-static int __test_god_coverage_total(int god) {
+static int __test_god_coverage_total(e_god god) {
     if (god < 0 || god >= MAX_GODS) {
         return -1;
     }

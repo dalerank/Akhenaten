@@ -44,7 +44,7 @@
 #include <algorithm>
 #include <vector>
 
-int __building_static_building_size(int type) {
+int __building_static_building_size(e_building_type type) {
     if (type <= BUILDING_NONE || type >= BUILDING_MAX) {
         return 0;
     }
@@ -52,7 +52,7 @@ int __building_static_building_size(int type) {
 }
 ANK_FUNCTION_1(__building_static_building_size);
 
-int __building_static_base_img(int type) {
+int __building_static_base_img(e_building_type type) {
     if (type <= BUILDING_NONE || type >= BUILDING_MAX) {
         return 0;
     }
@@ -60,7 +60,7 @@ int __building_static_base_img(int type) {
 }
 ANK_FUNCTION_1(__building_static_base_img);
 
-int __building_static_labor_category(int type) {
+int __building_static_labor_category(e_building_type type) {
     if (type <= BUILDING_NONE || type >= BUILDING_MAX) {
         return LABOR_CATEGORY_INVALID;
     }
@@ -68,7 +68,7 @@ int __building_static_labor_category(int type) {
 }
 ANK_FUNCTION_1(__building_static_labor_category);
 
-int __building_static_guild_worker_terrain(int type) {
+int __building_static_guild_worker_terrain(e_building_type type) {
     if (type <= BUILDING_NONE || type >= BUILDING_MAX) {
         return -1;
     }
@@ -108,7 +108,7 @@ void __test_sound_city_decay_views() {
 }
 ANK_FUNCTION(__test_sound_city_decay_views);
 
-static int __test_building_create(int type, int x, int y) {
+static int __test_building_create(e_building_type type, int x, int y) {
     if (type <= BUILDING_NONE || type >= BUILDING_MAX) {
         return 0;
     }
@@ -175,7 +175,7 @@ static int __test_building_release_slot(int bid, int via_delete) {
 }
 ANK_FUNCTION_2(__test_building_release_slot);
 
-static int __test_destroy_buildings_of_type(int type) {
+static int __test_destroy_buildings_of_type(e_building_type type) {
     if (type <= BUILDING_NONE || type >= BUILDING_MAX) {
         return 0;
     }
@@ -286,6 +286,18 @@ static int __test_building_curse_days(int bid) {
     return b->curse_days_left;
 }
 ANK_FUNCTION_1(__test_building_curse_days);
+
+static bvariant __test_building_property(int bid, xstring property) {
+    building* b = building_get(bid);
+    return b && b->is_valid() ? b->dcast()->get_property(tags().building, property) : bvariant();
+}
+ANK_FUNCTION_2(__test_building_property);
+
+static bool __test_building_set_property(int bid, xstring property, bvariant value) {
+    building* b = building_get(bid);
+    return b && b->is_valid() && b->dcast()->set_property(tags().building, property, value);
+}
+ANK_FUNCTION_3(__test_building_set_property);
 
 static int __test_house_set_population(int bid, int pop) {
     building* b = building_get(bid);
@@ -416,12 +428,12 @@ static xstring __test_building_anim_key(int bid) {
 }
 ANK_FUNCTION_1(__test_building_anim_key);
 
-static vec2i __test_building_anim_pos(int type, xstring key) {
+static vec2i __test_building_anim_pos(e_building_type type, xstring key) {
     return building_static_params::get((e_building_type)type).animations[key].pos;
 }
 ANK_FUNCTION_2(__test_building_anim_pos);
 
-static vec2i __test_building_anim_timing(int type, xstring key) {
+static vec2i __test_building_anim_timing(e_building_type type, xstring key) {
     const animation_t& anim = building_static_params::get((e_building_type)type).animations[key];
     return {anim.max_frames, anim.duration};
 }
@@ -438,7 +450,7 @@ static void __test_building_update_day(int bid) {
 }
 ANK_FUNCTION_1(__test_building_update_day);
 
-static int __test_building_dcy(int type, pcstr field, int level) {
+static int __test_building_dcy(e_building_type type, pcstr field, int level) {
     const building_static_params& params = building_static_params::get((e_building_type)type);
     const int_dcy* value = !strcmp(field, "fire_risk")     ? &params.fire_risk
                            : !strcmp(field, "damage_risk") ? &params.damage_risk
@@ -576,17 +588,17 @@ static int __test_building_road_access_match_preview(int bid) {
 }
 ANK_FUNCTION_1(__test_building_road_access_match_preview);
 
-static int __test_building_type_ghost_road_access(int type) {
+static int __test_building_type_ghost_road_access(e_building_type type) {
     return building_type_ghost_road_access((e_building_type)type) ? 1 : 0;
 }
 ANK_FUNCTION_1(__test_building_type_ghost_road_access);
 
-static int __test_building_type_ghost_assume_occupied(int type) {
+static int __test_building_type_ghost_assume_occupied(e_building_type type) {
     return building_type_ghost_assume_occupied((e_building_type)type) ? 1 : 0;
 }
 ANK_FUNCTION_1(__test_building_type_ghost_assume_occupied);
 
-static int __test_building_type_hover_road_access(int type) {
+static int __test_building_type_hover_road_access(e_building_type type) {
     return building_type_hover_road_access((e_building_type)type) ? 1 : 0;
 }
 ANK_FUNCTION_1(__test_building_type_hover_road_access);
@@ -765,7 +777,7 @@ static int __test_building_is_rubble(int bid) {
 }
 ANK_FUNCTION_1(__test_building_is_rubble);
 
-static int __test_house_change_to(int bid, int type) {
+static int __test_house_change_to(int bid, e_building_type type) {
     building* b = building_get(bid);
     if (!b || !b->dcast_house()) {
         return 0;

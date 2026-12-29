@@ -5,6 +5,8 @@
 #include "core/vec2i.h"
 #include "core/xstring.h"
 
+#include <optional>
+#include <string>
 #include <type_traits>
 #include <typeinfo>
 #include <utility>
@@ -20,6 +22,7 @@ enum e_script_type : uint8_t {
     script_type_string,
     script_type_vec2i,
     script_type_tile,
+    script_type_any,
 };
 
 struct script_type {
@@ -45,6 +48,8 @@ struct script_type {
             return script_type_vec2i;
         } else if constexpr (std::is_same_v<value_t, tile2i>) {
             return script_type_tile;
+        } else if constexpr (std::is_same_v<value_t, bvariant> || std::is_same_v<value_t, std::optional<bvariant>>) {
+            return script_type_any;
         } else {
             return script_type_unsupported;
         }
@@ -73,6 +78,8 @@ struct script_type {
             return v.as_str();
         } else if constexpr (kind == script_type_vec2i) {
             return v.as_vec2i();
+        } else if constexpr (kind == script_type_any) {
+            return v;
         } else {
             return v.is_vec2i() ? tile2i(v.as_vec2i().x, v.as_vec2i().y) : v.as_tile2i();
         }
@@ -89,6 +96,8 @@ struct script_type {
             return bvariant((float)v);
         } else if constexpr (std::is_same_v<T, pcstr>) {
             return bvariant(xstring(v ? v : ""));
+        } else if constexpr (std::is_same_v<T, std::optional<bvariant>>) {
+            return v.value_or(bvariant());
         } else {
             return bvariant(v);
         }
@@ -105,6 +114,7 @@ struct script_native {
     const script_native* next;
 
     static inline const script_native* tail = nullptr;
+    static inline const script_native* test_tail = nullptr;
 };
 
 template <typename F>
@@ -116,6 +126,8 @@ template <typename R, typename... Args>
 struct script_signature<R (*)(Args...)> {
     static constexpr bool supported = script_type::kind_of<R>() != script_type_unsupported
                                       && ((script_type::kind_of<Args>() != script_type_unsupported) && ...);
+    static constexpr bool typed
+      = script_type::kind_of<R>() != script_type_any && ((script_type::kind_of<Args>() != script_type_any) && ...);
 
     static script_type result() { return script_type::of<R>(); }
     static std::vector<script_type> args() { return {script_type::of<Args>()...}; }
@@ -141,12 +153,66 @@ template <auto Func, typename Registry, typename GameRegistry>
 struct script_native_entry {
     explicit script_native_entry([[maybe_unused]] pcstr name) {
         using signature = script_signature<std::decay_t<decltype(Func)>>;
-        if constexpr (signature::supported && std::is_same_v<Registry, GameRegistry>) {
+        if constexpr (signature::supported) {
+            constexpr bool for_game = signature::typed && std::is_same_v<Registry, GameRegistry>;
+            const script_native*& list = for_game ? script_native::tail : script_native::test_tail;
             static const script_native native{
-              name, &signature::template invoke<Func>, signature::result(), signature::args(), script_native::tail};
-            script_native::tail = &native;
+              name, &signature::template invoke<Func>, signature::result(), signature::args(), list};
+            list = &native;
         }
     }
+};
+
+struct script_record_native {
+    using invoke_t = bvariant (*)(const bvariant_map& record);
+
+    pcstr name;
+    invoke_t invoke;
+    const script_record_native* next;
+
+    static inline const script_record_native* tail = nullptr;
+
+    script_record_native(pcstr native_name, invoke_t fn) : name(native_name), invoke(fn), next(tail) { tail = this; }
+
+    template <auto Func>
+    static bvariant call(const bvariant_map& record) {
+        if constexpr (std::is_void_v<decltype(Func(record))>) {
+            Func(record);
+            return {};
+        } else {
+            return script_type::write(Func(record));
+        }
+    }
+};
+
+struct script_field {
+    std::string name;
+    script_type type;
+    void* address;
+    bvariant (*read)(const void* address);
+    void (*write)(void* address, const bvariant& value);
+};
+
+template <typename T>
+void script_add_field(std::vector<script_field>& fields, const std::string& name, T* address) {
+    constexpr e_script_type kind = script_type::kind_of<T>();
+    if constexpr (kind != script_type_unsupported && kind != script_type_any && !std::is_same_v<T, pcstr>) {
+        fields.push_back(
+          {name, script_type::of<T>(), address, [](const void* from) { return script_type::write<T>(*(const T*)from); },
+            [](void* to, const bvariant& value) { *(T*)to = script_type::read<T>(value); }});
+    }
+}
+
+struct script_object {
+    using fields_t = void (*)(std::vector<script_field>& fields);
+
+    pcstr name;
+    fields_t add_fields;
+    const script_object* next;
+
+    static inline const script_object* tail = nullptr;
+
+    script_object(pcstr object_name, fields_t fn) : name(object_name), add_fields(fn), next(tail) { tail = this; }
 };
 
 struct script_event_field {

@@ -215,6 +215,9 @@ ANK_REGISTER_STRING_ARGUMENT_HANDLER("--integraltest-only", "integraltest_only",
 ANK_REGISTER_STRING_ARGUMENT_HANDLER("--integraltest-shard", "integraltest_shard",
   "Option --integraltest-shard must be followed by I/N (e.g. 0/4)", "--integraltest-shard I/N",
   "with --integraltests, run only every N-th selected test starting at index I (0-based), for parallel runs");
+ANK_REGISTER_STRING_ARGUMENT_HANDLER("--integraltest-timeout", "integraltest_timeout",
+  "Option --integraltest-timeout must be followed by a number of seconds", "--integraltest-timeout SEC",
+  "with --integraltests, fail a das test that runs longer than SEC seconds (default 600)");
 ANK_REGISTER_STRING_ARGUMENT_HANDLER("--integraltest-jobs", "integraltest_jobs",
   "Option --integraltest-jobs must be followed by a number of processes", "--integraltest-jobs N",
   "with --integraltests, run the suite in N child processes (shards with their own user dirs under --user-dir) and "

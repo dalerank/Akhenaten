@@ -172,6 +172,8 @@ struct das_vm_t {
     void console_call(pcstr name, console_args& args, console_output& out);
     void game_event(const xstring& name, const bvariant_map& payload);
     bvariant script_call(pcstr name, std::initializer_list<bvariant> args = {});
+    bvariant script_call(pcstr name, const bvariant* args, size_t count);
+    bool load_test(pcstr path, das_script& script);
     bool has_mission(int id) const;
     std::shared_ptr<const mission_script_t> mission_script(int id);
     void start_mission(int id);

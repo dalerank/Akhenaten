@@ -216,7 +216,7 @@ static int __test_hunter_force_shot(int hunter_fid) {
 ANK_FUNCTION_1(__test_hunter_force_shot);
 
 // Frame index (from the walk animation's first image) a fresh missile of `type` shows flying src -> dst.
-static int __test_missile_image_frame(int type, int src_x, int src_y, int dst_x, int dst_y) {
+static int __test_missile_image_frame(e_figure_type type, int src_x, int src_y, int dst_x, int dst_y) {
     auto missile = figure_missile::create(0, tile2i(src_x, src_y), tile2i(dst_x, dst_y), (e_figure_type)type);
     if (!missile) {
         return -1;
@@ -333,7 +333,7 @@ static int __test_prey_respawn_delay() {
 ANK_FUNCTION(__test_prey_respawn_delay);
 
 // Pack (x << 16) | y for a land tile where is_herd_spawn_accessible(ftype) holds; -1 if none.
-static int __test_find_accessible_herd_tile(int ftype) {
+static int __test_find_accessible_herd_tile(e_figure_type ftype) {
     if (ftype <= FIGURE_NONE || ftype >= FIGURE_MAX) {
         return -1;
     }
@@ -433,7 +433,7 @@ static int __test_fishing_spot_og_tick(int fid) {
 }
 ANK_FUNCTION_1(__test_fishing_spot_og_tick);
 
-static int __test_create_herd(int x, int y, int ftype, int count) {
+static int __test_create_herd(int x, int y, e_figure_type ftype, int count) {
     formation* m = city_animals().create_herd(tile2i(x, y), (e_figure_type)ftype, count);
     return (m && m->id > 0) ? m->id : 0;
 }
@@ -477,7 +477,7 @@ static int __test_formation_layout_position(int layout, int index) {
 }
 ANK_FUNCTION_2(__test_formation_layout_position);
 
-static int __test_formation_figure_position(int type, int layout, int index) {
+static int __test_formation_figure_position(e_figure_type type, int layout, int index) {
     const tile2i p = formation_layout_position_for_figure((e_figure_type)type, layout, index);
     return (p.x() << 16) | (p.y() & 0xffff);
 }

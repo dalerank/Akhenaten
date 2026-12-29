@@ -166,7 +166,7 @@ ANK_FUNCTION_1(__test_set_scenario_enemy_id);
 
 // Place a gatehouse road-pair at (x,y)/(x+1,y) with flanking walls, claim the OG 2x2 footprint.
 // Returns the number of TERRAIN_GATEHOUSE tiles in the 2x2 (expect 4).
-static int __test_gatehouse_place_2x2(int type, int x, int y) {
+static int __test_gatehouse_place_2x2(e_building_type type, int x, int y) {
     if (x < 1 || y < 1) {
         return 0;
     }
@@ -377,7 +377,7 @@ static int __test_enemy_archer_fire_initial_missile(int fid) {
 ANK_FUNCTION_1(__test_enemy_archer_fire_initial_missile);
 
 // Spawn a missile on dst (same tile as target) so the next action tick can hit.
-static int __test_missile_create(int shooter_fid, int type, int dst_x, int dst_y) {
+static int __test_missile_create(int shooter_fid, e_figure_type type, int dst_x, int dst_y) {
     figure* shooter = figure_get(shooter_fid);
     if (!shooter || !shooter->is_alive()) {
         return 0;
@@ -572,7 +572,7 @@ static void __test_formation_set_in_distant_battle(int formation_id, int value) 
 }
 ANK_FUNCTION_2(__test_formation_set_in_distant_battle);
 
-bool __test_enemy_figure_registered(int type) {
+bool __test_enemy_figure_registered(e_figure_type type) {
     tile2i tile(scenario().map.width / 2, scenario().map.height / 2);
     figure* f = figure_create((e_figure_type)type, tile, 0);
     if (!f) {
@@ -648,7 +648,7 @@ ANK_FUNCTION(__test_spawn_warship_on_water);
 
 // Launches an enemy transport on the test water strip carrying `soldier_count` soldiers to the shore above it
 // (invasion id 23); returns its figure id, or 0.
-int __test_enemy_transport_spawn_loaded(int enemy_type, int soldier_count) {
+int __test_enemy_transport_spawn_loaded(e_enemy_type enemy_type, int soldier_count) {
     int cx = 0;
     int cy = 0;
     tile2i water = test_find_or_make_water_strip(&cx, &cy);
@@ -1041,7 +1041,7 @@ int __test_count_visible_enemy_soldiers() {
 }
 ANK_FUNCTION(__test_count_visible_enemy_soldiers);
 
-int __test_start_sea_invasion(int enemy_type, int size, int warships) {
+int __test_start_sea_invasion(e_enemy_type enemy_type, int size, int warships) {
     int cx = 0;
     int cy = 0;
     tile2i water = test_find_or_make_water_strip(&cx, &cy);
@@ -1065,7 +1065,7 @@ int __test_start_sea_invasion(int enemy_type, int size, int warships) {
 ANK_FUNCTION_3(__test_start_sea_invasion);
 
 // Sea invasion through sea point 0 and the disembark points already set (invasion id 23); 1 on success.
-int __test_sea_invasion_start(int enemy_type, int size) {
+int __test_sea_invasion_start(e_enemy_type enemy_type, int size) {
     invasion_opts_t opts;
     opts.mode = ATTACK_TYPE_ENEMIES;
     opts.enemy_type = (e_enemy_type)enemy_type;
@@ -1102,7 +1102,7 @@ int __test_count_enemy_warships() {
 }
 ANK_FUNCTION(__test_count_enemy_warships);
 
-int __test_spawn_enemy_warship_on_water(int enemy_type) {
+int __test_spawn_enemy_warship_on_water(e_enemy_type enemy_type) {
     int cx = 0;
     int cy = 0;
     tile2i water = test_find_or_make_water_strip(&cx, &cy);
@@ -1177,7 +1177,7 @@ int __test_invasion_land_point_place_open(int index) {
 }
 ANK_FUNCTION_1(__test_invasion_land_point_place_open);
 
-int __test_start_land_invasion(int enemy_type, int size) {
+int __test_start_land_invasion(e_enemy_type enemy_type, int size) {
     invasion_opts_t opts;
     opts.mode = ATTACK_TYPE_ENEMIES;
     opts.enemy_type = (e_enemy_type)enemy_type;
@@ -1425,7 +1425,7 @@ static void __test_formation_set_herd(int formation_id, int herd) {
 }
 ANK_FUNCTION_2(__test_formation_set_herd);
 
-static pcstr __test_figure_type_combat(int type) {
+static pcstr __test_figure_type_combat(e_figure_type type) {
     static char out[64];
     out[0] = 0;
     if (type <= FIGURE_NONE || type >= FIGURE_MAX) {
@@ -1438,7 +1438,7 @@ static pcstr __test_figure_type_combat(int type) {
 }
 ANK_FUNCTION_1(__test_figure_type_combat);
 
-static int __test_first_figure_of_type(int type) {
+static int __test_first_figure_of_type(e_figure_type type) {
     for (int i = 1; i < MAX_FIGURES; i++) {
         figure* f = figure_get(i);
         if (f && f->is_alive() && f->type == (e_figure_type)type) {

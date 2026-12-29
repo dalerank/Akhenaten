@@ -60,7 +60,7 @@
 #include <algorithm>
 
 // Cycles the yard's storage state for `resource` until it equals `state`. Returns 1 on success.
-static int __test_storage_yard_set_state(int yard_bid, int resource, int state) {
+static int __test_storage_yard_set_state(int yard_bid, e_resource resource, int state) {
     building* b = building_get(yard_bid);
     auto* yard = b ? b->dcast_storage_yard() : nullptr;
     if (!yard || !b->is_valid() || resource <= RESOURCE_NONE || resource >= RESOURCES_MAX) {
@@ -76,7 +76,7 @@ static int __test_storage_yard_set_state(int yard_bid, int resource, int state) 
 }
 ANK_FUNCTION_3(__test_storage_yard_set_state);
 
-static void __test_city_set_trade(int resource, int status, int trading_amount) {
+static void __test_city_set_trade(e_resource resource, int status, int trading_amount) {
     if (resource <= RESOURCE_NONE || resource >= RESOURCES_MAX) {
         return;
     }
@@ -91,19 +91,19 @@ static void __test_trade_update_export_keep() {
 ANK_FUNCTION(__test_trade_update_export_keep);
 
 // What the trade checks read as stored in yards, without placing a connected yard.
-static void __test_city_set_yards_stored(int resource, int amount) {
+static void __test_city_set_yards_stored(e_resource resource, int amount) {
     if (resource > RESOURCE_NONE && resource < RESOURCES_MAX) {
         city_resource().stored_in_storages[resource] = (uint16_t)amount;
     }
 }
 ANK_FUNCTION_2(__test_city_set_yards_stored);
 
-static int __test_trade_export_keep(int resource) {
+static int __test_trade_export_keep(e_resource resource) {
     return city_trade().keep_for_export((e_resource)resource);
 }
 ANK_FUNCTION_1(__test_trade_export_keep);
 
-static bool __test_empire_can_export_to(int city_id, int resource) {
+static bool __test_empire_can_export_to(int city_id, e_resource resource) {
     if ((city_id >= 0 && !empire().city(city_id)) || resource <= RESOURCE_NONE || resource >= RESOURCES_MAX) {
         return false;
     }
@@ -111,7 +111,7 @@ static bool __test_empire_can_export_to(int city_id, int resource) {
 }
 ANK_FUNCTION_2(__test_empire_can_export_to);
 
-static bool __test_empire_can_import_from(int city_id, int resource) {
+static bool __test_empire_can_import_from(int city_id, e_resource resource) {
     if (!empire().city(city_id) || resource <= RESOURCE_NONE || resource >= RESOURCES_MAX) {
         return false;
     }
@@ -119,7 +119,7 @@ static bool __test_empire_can_import_from(int city_id, int resource) {
 }
 ANK_FUNCTION_2(__test_empire_can_import_from);
 
-static int __test_empire_import_stock_limit(int resource) {
+static int __test_empire_import_stock_limit(e_resource resource) {
     if (resource <= RESOURCE_NONE || resource >= RESOURCES_MAX) {
         return 0;
     }
@@ -128,7 +128,7 @@ static int __test_empire_import_stock_limit(int resource) {
 ANK_FUNCTION_1(__test_empire_import_stock_limit);
 
 // Makes city_id trade only `resource` (buys and sells) with the given route limit; -1 when the slot is unused.
-static int __test_empire_city_trade_only(int city_id, int resource, int limit) {
+static int __test_empire_city_trade_only(int city_id, e_resource resource, int limit) {
     empire_city* city = empire().city(city_id);
     if (!city || !city->in_use || resource <= RESOURCE_NONE || resource >= RESOURCES_MAX) {
         return -1;
@@ -145,7 +145,7 @@ static int __test_empire_city_trade_only(int city_id, int resource, int limit) {
 }
 ANK_FUNCTION_3(__test_empire_city_trade_only);
 
-static bool __test_empire_city_add_trade(int city_id, int resource, int limit) {
+static bool __test_empire_city_add_trade(int city_id, e_resource resource, int limit) {
     empire_city* city = empire().city(city_id);
     if (!city || !city->in_use || resource <= RESOURCE_NONE || resource >= RESOURCES_MAX) {
         return false;
@@ -236,7 +236,7 @@ ANK_FUNCTION(__test_city_industry_update_nearby_houses_weekly);
 
 // Force-stock a storage yard (bypasses accepting/getting rules). Yard must already exist.
 // Force-remove from a storage yard. Returns true when the resource is fully gone.
-static bool __test_storage_yard_remove_resource(int bid, int resource, int amount) {
+static bool __test_storage_yard_remove_resource(int bid, e_resource resource, int amount) {
     building* b = building_get(bid);
     auto* yard = b ? b->dcast_storage_yard() : nullptr;
     if (!yard || !b->is_valid() || amount <= 0) {
@@ -247,7 +247,7 @@ static bool __test_storage_yard_remove_resource(int bid, int resource, int amoun
 }
 ANK_FUNCTION_3(__test_storage_yard_remove_resource);
 
-static bool __test_storage_yard_add_resource(int bid, int resource, int amount) {
+static bool __test_storage_yard_add_resource(int bid, e_resource resource, int amount) {
     building* b = building_get(bid);
     auto* yard = b ? b->dcast_storage_yard() : nullptr;
     if (!yard || !b->is_valid() || resource <= RESOURCE_NONE || resource >= RESOURCES_MAX || amount <= 0) {
@@ -257,7 +257,7 @@ static bool __test_storage_yard_add_resource(int bid, int resource, int amount) 
 }
 ANK_FUNCTION_3(__test_storage_yard_add_resource);
 
-static int __test_yards_stored(int resource) {
+static int __test_yards_stored(e_resource resource) {
     if (resource <= RESOURCE_NONE || resource >= RESOURCES_MAX) {
         return 0;
     }
@@ -265,7 +265,7 @@ static int __test_yards_stored(int resource) {
 }
 ANK_FUNCTION_1(__test_yards_stored);
 
-static int __test_yards_stored_staffed(int resource) {
+static int __test_yards_stored_staffed(e_resource resource) {
     if (resource <= RESOURCE_NONE || resource >= RESOURCES_MAX) {
         return 0;
     }
@@ -288,7 +288,7 @@ static int __test_trader_capacity(int fid) {
 }
 ANK_FUNCTION_1(__test_trader_capacity);
 
-static int __test_trader_static_max_capacity(int type) {
+static int __test_trader_static_max_capacity(e_figure_type type) {
     if (type == FIGURE_TRADE_CARAVAN) {
         const auto& p = (const figure_trade_caravan::static_params&)figure_static_params::get(FIGURE_TRADE_CARAVAN);
         return p.max_capacity;
@@ -301,7 +301,7 @@ static int __test_trader_static_max_capacity(int type) {
 }
 ANK_FUNCTION_1(__test_trader_static_max_capacity);
 
-static int __test_trader_static_capacity_random(int type) {
+static int __test_trader_static_capacity_random(e_figure_type type) {
     if (type != FIGURE_TRADE_CARAVAN) {
         return -1;
     }
@@ -365,13 +365,13 @@ static int __test_empire_trader_ignore_total_bag() {
 ANK_FUNCTION(__test_empire_trader_ignore_total_bag);
 
 // Sets bought_resources[resource]=amount (and totals), returns buy_full(resource) as 0/1.
-static int __test_empire_trader_buy_full_at(int resource, int amount) {
+static int __test_empire_trader_buy_full_at(e_resource resource, int amount) {
     empire_trader_handle h = empire_create_trader();
     if (!h.valid()) {
         return -1;
     }
     auto& t = empire_traders().traders[h.handle];
-    const e_resource r = (e_resource)std::clamp(resource, 0, (int)RESOURCES_MAX - 1);
+    const e_resource r = (e_resource)std::clamp<int>(resource, 0, (int)RESOURCES_MAX - 1);
     t.bought_resources[r] = (uint16_t)std::max(0, amount);
     t.bought_amount = t.bought_resources[r];
     const int result = h.buy_full(r) ? 1 : 0;
@@ -396,13 +396,13 @@ static int __test_empire_trader_two_goods_buy_full(int pottery_amt, int beer_amt
 }
 ANK_FUNCTION_2(__test_empire_trader_two_goods_buy_full);
 
-static int __test_empire_trader_buy_room_at(int resource, int amount) {
+static int __test_empire_trader_buy_room_at(e_resource resource, int amount) {
     empire_trader_handle h = empire_create_trader();
     if (!h.valid()) {
         return -1;
     }
     auto& t = empire_traders().traders[h.handle];
-    const e_resource r = (e_resource)std::clamp(resource, 0, (int)RESOURCES_MAX - 1);
+    const e_resource r = (e_resource)std::clamp<int>(resource, 0, (int)RESOURCES_MAX - 1);
     t.bought_resources[r] = (uint16_t)std::max(0, amount);
     const int result = h.buy_room(r);
     t.is_active = false;
@@ -411,33 +411,33 @@ static int __test_empire_trader_buy_room_at(int resource, int amount) {
 ANK_FUNCTION_2(__test_empire_trader_buy_room_at);
 
 // Active trader with the given per-resource bought/sold amounts; returns its handle or -1.
-static int __test_empire_trader_create_with(int resource, int bought, int sold) {
+static int __test_empire_trader_create_with(e_resource resource, int bought, int sold) {
     empire_trader_handle h = empire_create_trader();
     if (!h.valid()) {
         return -1;
     }
     auto& t = empire_traders().traders[h.handle];
-    const e_resource r = (e_resource)std::clamp(resource, 0, (int)RESOURCES_MAX - 1);
+    const e_resource r = (e_resource)std::clamp<int>(resource, 0, (int)RESOURCES_MAX - 1);
     t.bought_resources[r] = (uint16_t)std::max(0, bought);
     t.sold_resources[r] = (uint16_t)std::max(0, sold);
     return h.handle;
 }
 ANK_FUNCTION_3(__test_empire_trader_create_with);
 
-static int __test_empire_trader_bought_at(int handle, int resource) {
+static int __test_empire_trader_bought_at(int handle, e_resource resource) {
     if (handle < 0 || handle >= (int)empire_traders().traders.size()) {
         return -1;
     }
-    const e_resource r = (e_resource)std::clamp(resource, 0, (int)RESOURCES_MAX - 1);
+    const e_resource r = (e_resource)std::clamp<int>(resource, 0, (int)RESOURCES_MAX - 1);
     return empire_traders().traders[handle].bought_resources[r];
 }
 ANK_FUNCTION_2(__test_empire_trader_bought_at);
 
-static int __test_empire_trader_sold_at(int handle, int resource) {
+static int __test_empire_trader_sold_at(int handle, e_resource resource) {
     if (handle < 0 || handle >= (int)empire_traders().traders.size()) {
         return -1;
     }
-    const e_resource r = (e_resource)std::clamp(resource, 0, (int)RESOURCES_MAX - 1);
+    const e_resource r = (e_resource)std::clamp<int>(resource, 0, (int)RESOURCES_MAX - 1);
     return empire_traders().traders[handle].sold_resources[r];
 }
 ANK_FUNCTION_2(__test_empire_trader_sold_at);
@@ -785,7 +785,7 @@ static int __test_granary_add_allowed_food(int bid, int food_index, int amount) 
 }
 ANK_FUNCTION_3(__test_granary_add_allowed_food);
 
-static int __test_granary_add_resource(int bid, int resource, int amount) {
+static int __test_granary_add_resource(int bid, e_resource resource, int amount) {
     building* b = building_get(bid);
     auto* granary = b ? b->dcast_granary() : nullptr;
     if (!granary || !b->is_valid() || amount <= 0) {
@@ -795,7 +795,7 @@ static int __test_granary_add_resource(int bid, int resource, int amount) {
 }
 ANK_FUNCTION_3(__test_granary_add_resource);
 
-static int __test_granary_add_resource_noforce(int bid, int resource, int amount) {
+static int __test_granary_add_resource_noforce(int bid, e_resource resource, int amount) {
     building* b = building_get(bid);
     auto* granary = b ? b->dcast_granary() : nullptr;
     if (!granary || !b->is_valid() || amount <= 0) {
@@ -805,7 +805,7 @@ static int __test_granary_add_resource_noforce(int bid, int resource, int amount
 }
 ANK_FUNCTION_3(__test_granary_add_resource_noforce);
 
-static int __test_granary_set_getting(int bid, int resource) {
+static int __test_granary_set_getting(int bid, e_resource resource) {
     building* b = building_get(bid);
     auto* granary = b ? b->dcast_granary() : nullptr;
     if (!granary || !b->is_valid()) {
@@ -821,7 +821,7 @@ static int __test_granary_set_getting(int bid, int resource) {
 }
 ANK_FUNCTION_2(__test_granary_set_getting);
 
-static int __test_granary_set_emptying(int bid, int resource) {
+static int __test_granary_set_emptying(int bid, e_resource resource) {
     building* b = building_get(bid);
     auto* granary = b ? b->dcast_granary() : nullptr;
     if (!granary || !b->is_valid()) {
@@ -888,7 +888,7 @@ static int __test_granary_find_getting_source(int bid) {
 }
 ANK_FUNCTION_1(__test_granary_find_getting_source);
 
-static int __test_granary_set_resource(int bid, int resource, int amount) {
+static int __test_granary_set_resource(int bid, e_resource resource, int amount) {
     building* b = building_get(bid);
     auto* granary = b ? b->dcast_granary() : nullptr;
     if (!granary || !b->is_valid() || amount < 0 || !resource_is_food((e_resource)resource)) {
@@ -939,7 +939,7 @@ static int __test_city_allowed_food(int food_index) {
 }
 ANK_FUNCTION_1(__test_city_allowed_food);
 
-static int __test_set_allowed_food(int food_index, int resource) {
+static int __test_set_allowed_food(int food_index, e_resource resource) {
     if (food_index < 0 || food_index >= INVENTORY_MAX_FOOD) {
         return 0;
     }
@@ -972,13 +972,13 @@ static int __test_city_food_consumption_percentage() {
 }
 ANK_FUNCTION(__test_city_food_consumption_percentage);
 
-static int __test_city_recalc_granary_stored(int resource) {
+static int __test_city_recalc_granary_stored(e_resource resource) {
     city_resource().calculate_available_food();
     return (int)city_resource().granary_stored((e_resource)resource);
 }
 ANK_FUNCTION_1(__test_city_recalc_granary_stored);
 
-static int __test_food_mill_add_resource(int bid, int resource, int amount) {
+static int __test_food_mill_add_resource(int bid, e_resource resource, int amount) {
     building* b = building_get(bid);
     auto* mill = b ? b->dcast_food_mill() : nullptr;
     if (!mill || !b->is_valid() || amount <= 0) {
@@ -988,7 +988,7 @@ static int __test_food_mill_add_resource(int bid, int resource, int amount) {
 }
 ANK_FUNCTION_3(__test_food_mill_add_resource);
 
-static int __test_food_mill_amount(int bid, int resource) {
+static int __test_food_mill_amount(int bid, e_resource resource) {
     building* b = building_get(bid);
     auto* mill = b ? b->dcast_food_mill() : nullptr;
     if (!mill || !b->is_valid()) {
@@ -1028,7 +1028,7 @@ static int __test_food_mill_freespace(int bid) {
 }
 ANK_FUNCTION_1(__test_food_mill_freespace);
 
-static int __test_food_mill_set_getting(int bid, int resource) {
+static int __test_food_mill_set_getting(int bid, e_resource resource) {
     building* b = building_get(bid);
     auto* mill = b ? b->dcast_food_mill() : nullptr;
     if (!mill || !b->is_valid()) {
@@ -1147,7 +1147,7 @@ int __test_farm_food_warning() {
 }
 ANK_FUNCTION(__test_farm_food_warning)
 
-int __test_farm_image(int type, tile2i tile) {
+int __test_farm_image(e_building_type type, tile2i tile) {
     return building_farm::get_farm_image((e_building_type)type, tile);
 }
 ANK_FUNCTION_2(__test_farm_image)

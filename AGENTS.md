@@ -45,7 +45,7 @@ Sources are collected via `file(GLOB ...)` with **no `CONFIGURE_DEPENDS`**, so a
 `.cpp`/`.h` is **not** picked up by a plain `cmake --build`. Re-run the configure step first
 (`cmake --preset <preset>`), then build. Editing existing files needs no reconfigure.
 (`src/scripts/*.js` are embedded at build time into `*.js.cpp` — a rebuild re-embeds them;
-`tests/*.js` load from disk and need no rebuild.)
+`tests/*.das` and `tests/*.js` load from disk and need no rebuild.)
 
 ## Run & Debug
 
@@ -148,7 +148,7 @@ leave useful existing comments alone.
 
 ## Testing — integral tests
 
-`tests/*.js` is the integral test suite (219 files). It is a CI gate
+`tests/*.das` and `tests/*.js` are the integral test suite (598 files). It is a CI gate
 (`.github/workflows/akhenaten_integral_tests.yml`); a red run blocks the PR.
 **This is the default way to verify a change.**
 
@@ -173,13 +173,14 @@ Tests that need real Pharaoh data take the install path as the last positional a
 `--no-resource` covers the rest.
 
 ### Writing a test
-A test file defines two globals and is discovered automatically by living in `tests/`:
+New tests are written in das: `tests/NNN_name.das` with `require tests/integral_test` and `[export] function run_test()`,
+see `tests/README.md`. A JS test defines two globals; both kinds are discovered automatically by living in `tests/`:
 - `run_test()` — drives the game via `__test_*` helpers, must end with `__test_signal_ready()`
   (otherwise the runner fails it on a frame timeout)
 - `check_valid()` — returns truthy on success; usually asserts via
   `__test_find_inlog('[test-marker] …')` against markers the game logs
 
-`tests/*.js` load from disk, so a new or edited test needs **no rebuild** — unlike
+Test files load from disk, so a new or edited test needs **no rebuild** — unlike
 `src/scripts/*.js`, which are embedded at build time.
 
 ## Verification

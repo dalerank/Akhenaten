@@ -1,6 +1,6 @@
 ﻿# Akhenaten integral tests
 
-JS-driven tests run by `--integraltests`, plus a small C++ smoke suite (`SDL_strlen`, `vec2i`, `bstring::cat`, `es_hash_str`, …) in `integral_tests.cpp` before the JS files run.
+Tests run by `--integraltests`: das tests `NNN_name.das` and JS tests `NNN_name.js` in one suite, plus a small C++ smoke suite (`SDL_strlen`, `vec2i`, `bstring::cat`, `es_hash_str`, …) in `integral_tests.cpp` before them. The JS tests are being moved to das; new tests are written in das.
 
 ## Running
 
@@ -48,15 +48,15 @@ Run a single file (substring match, case-insensitive):
 build\Debug\akhenaten.exe --integraltests --integraltest-only 11 --no-logo --no-resource --window --size 800x600
 ```
 
-The game starts normally (logo skipped, no Pharaoh data required), then iterates over `tests/*.js` in alphabetical order. Each test drives the game and inspects the resulting log file. Process exit code is `0` if every test passed, `1` otherwise.
+The game starts normally (logo skipped, no Pharaoh data required), then iterates over `tests/*.das` and `tests/*.js` in alphabetical order. Each test drives the game and checks the result. Two files with one stem (`007_x.das` and `007_x.js`) are an error. Process exit code is `0` if every test passed, `1` otherwise.
 
 Results are written to `akhenaten-log.txt` as lines like `[test:tests/000_main_menu.js] PASS` or `FAIL: …`, plus a final `[integraltests] N passed, M failed` summary.
 
-C++ smoke checks run first (before JS files): `SDL_strlen`/`strcmp`, `vec2i`, `get_version`, `bstring::cat`, `es_hash_str`, and `archive_helper::coerce`/`set`/`get` for `xstring` (and `vec2i`) property binding.
+C++ smoke checks run first (before the test files): `SDL_strlen`/`strcmp`, `vec2i`, `get_version`, `bstring::cat`, `es_hash_str`, and `archive_helper::coerce`/`set`/`get` for `xstring` (and `vec2i`) property binding.
 
 ### Mutating city / features state
 
-The driver calls `test_reset_session_between_tests()` before every JS file: city/editor
+The driver calls `test_reset_session_between_tests()` before every test: city/editor
 session ends, scenario events clear, UI returns to the main menu. The next
 `test_ensure_city_session()` therefore `load_map`s a clean map.
 
@@ -222,6 +222,75 @@ Shared helpers for city tests and placement live in [`src/scripts/integral_test.
 
 ## Writing a test
 
+A das test is one file `tests/NNN_name.das` with an exported `run_test()`. The end of the function ends the test:
+
+```das
+require tests/integral_test
+
+let FEATURE = "gameplay_change_religion_coverage_influence_sentiment"
+let GOD_STATUS_KNOWN = 1
+
+[export]
+function run_test() {
+    test_reload_city_session()
+    test_set_god_status(God.god_ra, GOD_STATUS_KNOWN)
+
+    set_feature(FEATURE, false)
+    check_equal(test_sentiment_religion_contribution(), 0, "OG: a city without temples")
+    set_feature(FEATURE, true)
+    check_equal(test_sentiment_religion_contribution(), -3, "Enhanced: a city without temples")
+}
+```
+
+The file loads from disk, so a changed test or a changed `tests/das/integral_test.das` needs no rebuild.
+
+### What a das test can call
+
+`require tests/integral_test` gives all of this; the compiler checks every name and type before the test starts.
+
+| Source | What it has |
+|--------|-------------|
+| `tests/das/integral_test.das` | checks and helpers (sessions, placement, waiting) |
+| test natives | every `ANK_FUNCTION*` of `src/js/test/`, without the leading underscores: `__test_set_treasury` is `test_set_treasury` |
+| engine natives | the natives of the game's scripts, named the same way: `__building_type` is `building_type` |
+| `[script_call]` functions | the functions of the game's das that C++ calls, for example `mission_goal_lines()`; they run in the context of the game |
+| events | `emit(event_city_building_mode(value = 3))` |
+| engine objects | `building_at(id)`, `figure_at(id)`, `city()`, the enums (`BuildingType.dock`, `Resource.reeds`), `map_size()` |
+
+- A native that returns a value of any type has one name per type: `test_building_property_int(id, "library")`, also `_bool`, `_float`, `_string`, `_point`. A value of another type stops the test with an error.
+- A native that takes a record (`ANK_FUNCTION_UNIFIED`) is called by `call_record_native("name", struct)`; see `start_foreign_army_invasion`.
+- The fields of an `ANK_GLOBAL_OBJECT` are functions: `city_labor_workers_available()`, `set_win_criteria_culture_goal(65)`.
+- The test natives exist only under `--integraltests`, and only the files of `tests/` may require them. A script of the game or a mod that does is rejected.
+
+### Checks
+
+| Function | Passes when |
+|----------|-------------|
+| `check(ok, what)` | `ok` is true |
+| `check_equal(got, want, what)` / `check_not_equal(got, unwanted, what)` | the values are equal / differ |
+| `check_near(got, want, tolerance, what)` | two floats differ by at most `tolerance` |
+| `check_log(text)` / `check_no_log(text)` | the log of this test has / does not have the line; only for lines the game itself writes, such as window markers |
+| `check_building_placed(id, kind)` | the building exists, has this type and stands on its tile of the map |
+
+A check returns whether it passed. A failed one is logged with the file, the line and both values and the test goes on, so leave the function yourself (`if (!check(hut != 0, "the hut")) { return }`) where the rest makes no sense without it.
+
+`wait_until(max_frames) { return condition }` pumps frames until the condition holds, `test_pump_frames(n)` pumps `n` frames, `test_run_ticks(n)` advances the game.
+
+### When a das test fails
+
+The `.result` file has the reason, and the suite goes on with the next test:
+
+- a failed check: `tests/581_religion_sentiment.das:12: OG: a city without temples: got 1, want 0`;
+- `das compile error: …` with the file and the line;
+- a runtime error (`panic`, an index out of range, a null pointer) with the file and the line;
+- `timeout after 600 s` (`--integraltest-timeout SEC`); the time is checked when the test calls a native;
+- `no check was executed`;
+- `das error in the game's scripts`: a script of the game failed while the test ran, even if all checks passed.
+
+`checks=N` in the `.result` file is the number of executed checks.
+
+### JS tests
+
 Each `tests/*.js` file (except names starting with `_`) must define exactly two global functions:
 
 ```js
@@ -248,8 +317,8 @@ After each test script loads, the driver calls `js_vm_sync({})` so any top-level
 
 ## Naming convention
 
-- `NN_short_name.js` — the `NN_` prefix orders the run sequence.
-- Basenames starting with `_` are skipped by the driver (e.g. old shared snippets under `tests/`). Prefer adding helpers to `integral_test.js` instead.
+- `NNN_short_name.das` (or `.js`) — the `NNN_` prefix orders the run sequence.
+- Basenames starting with `_` are skipped by the driver (e.g. old shared snippets under `tests/`). Prefer adding helpers to `tests/das/integral_test.das` or `integral_test.js` instead.
 - The name in log lines is the **full path** returned by the VFS iterator, e.g. `tests/000_main_menu.js` → `[test:tests/000_main_menu.js] PASS`.
 
 ## C++ test bindings (`src/js/test/`)
@@ -258,6 +327,8 @@ Test-only natives live in `src/js/test/js_test_<domain>.cpp` (runner, city, map,
 economy, monuments, military, water, animals, editor). Each file includes `js/test/js_test_common.h`
 **first**: that routes its `ANK_FUNCTION*` registrations to `config::TestFunctionIterator`, which is
 registered only under `--integraltests` (`src/scripts/integral_test.js` is imported only then too).
+A das test calls the same function without the leading underscores; use enum types (`e_building_type`, not `int`)
+in the declaration, so the das compiler checks the arguments.
 A new test binding goes into the matching domain file; a new domain file needs a CMake reconfigure.
 
 | Function | Returns | Purpose |
@@ -357,7 +428,7 @@ Loaded via `import integral_test` in `modules.js` (after `city_planner`).
 
 ### Building placement vs. quick create
 
-- **`test_building_place`** — real placement path (`emit event_city_building_mode`, `city_planner.construction_*`, `validate_last_created`). Needs treasury/terrain; see `189_brewery_placement.js` (`test_reload_city_session` + `__test_set_treasury`).
+- **`test_building_place`** — real placement path (`emit event_city_building_mode`, `city_planner.construction_*`, `validate_last_created`). Needs treasury/terrain; call `test_reload_city_session` and `__test_set_treasury` first.
 - **`__test_building_create`** — spawn for UI/info-window tests only (06/08/10); may ignore terrain and reuse an existing building of the same type.
 
 ### Other APIs used by tests

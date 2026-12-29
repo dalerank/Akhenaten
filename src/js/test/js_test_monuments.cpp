@@ -52,7 +52,7 @@
 #include <unordered_map>
 #include <vector>
 
-static void __test_burial_provisions_force_dispatched(int resource, int dispatched) {
+static void __test_burial_provisions_force_dispatched(e_resource resource, int dispatched) {
     if (resource <= RESOURCE_NONE || resource >= RESOURCES_MAX) {
         return;
     }
@@ -219,9 +219,20 @@ static int __test_monument_phase(int bid) {
 }
 ANK_FUNCTION_1(__test_monument_phase);
 
+static int __test_monument_boost_blocks(int bid, int max_count) {
+    building* b = building_get(bid);
+    building* head = b ? b->main() : nullptr;
+    if (!head || !head->dcast_monument()) {
+        return 0;
+    }
+    const int placed = pyramid_engine_boost_blocks(head, max_count);
+    return placed > 0 ? placed : mastaba_engine_boost_blocks(head, max_count);
+}
+ANK_FUNCTION_2(__test_monument_boost_blocks);
+
 // Deliver resource loads into a monument (updates resources_pct like cart delivery).
 // amount is resource units (same as deliver_resource); returns false if full / not a monument.
-static bool __test_monument_add_resource(int bid, int resource, int amount) {
+static bool __test_monument_add_resource(int bid, e_resource resource, int amount) {
     building* b = building_get(bid);
     building* head = b ? b->main() : nullptr;
     auto mm = head ? head->dcast_monument() : nullptr;
@@ -241,7 +252,7 @@ static bool __test_obelisk_place_scaffold(int bid) {
 ANK_FUNCTION_1(__test_obelisk_place_scaffold);
 
 // Current delivery progress for a resource on the monument (0..100+).
-static int __test_monument_resource_pct(int bid, int resource) {
+static int __test_monument_resource_pct(int bid, e_resource resource) {
     building* b = building_get(bid);
     building* head = b ? b->main() : nullptr;
     auto mm = head ? head->dcast_monument() : nullptr;
@@ -648,7 +659,7 @@ ANK_FUNCTION_2(__test_royal_tomb_set_lamp_stock);
 
 // OG Valley terrain for a tomb whose placement click is (x, y): rock + rock-near-monument under
 // every part, clear land under the entrance and around it.
-static int __test_royal_tomb_paint_site(int type, int x, int y) {
+static int __test_royal_tomb_paint_site(e_building_type type, int x, int y) {
     if (!building_royal_tomb::is_royal_tomb_type((e_building_type)type)) {
         return 0;
     }
@@ -675,7 +686,7 @@ static int __test_royal_tomb_paint_site(int type, int x, int y) {
 }
 ANK_FUNCTION_3(__test_royal_tomb_paint_site);
 
-static int __test_royal_tomb_can_place(int type, int x, int y) {
+static int __test_royal_tomb_can_place(e_building_type type, int x, int y) {
     return building_royal_tomb::can_place_at((e_building_type)type, tile2i(x, y)) ? 1 : 0;
 }
 ANK_FUNCTION_3(__test_royal_tomb_can_place);
@@ -748,7 +759,7 @@ static int __test_royal_tomb_idle(int bid) {
 ANK_FUNCTION_1(__test_royal_tomb_idle);
 
 // The part a guild worker of this type would be sent to (probe, nothing assigned), -1 if none.
-static int __test_royal_tomb_find_work(int figure_type, int only_stage) {
+static int __test_royal_tomb_find_work(e_figure_type figure_type, int only_stage) {
     auto* p = (figure_type == FIGURE_TOMB_ARTISAN && only_stage >= 0)
                 ? building_royal_tomb::find_artisan_work(only_stage)
                 : building_royal_tomb::find_work((e_figure_type)figure_type, 0, false);
@@ -758,7 +769,7 @@ ANK_FUNCTION_2(__test_royal_tomb_find_work);
 
 // Dispatch a guild worker the way the guild does (it costs the tomb 100 lamps) and put it straight
 // into its work action at the tomb entrance. Returns the figure id, 0 if no part took it.
-static int __test_royal_tomb_attach_worker(int bid, int figure_type) {
+static int __test_royal_tomb_attach_worker(int bid, e_figure_type figure_type) {
     auto* tomb = test_royal_tomb_main(bid);
     if (!tomb || figure_type <= 0) {
         return 0;
@@ -882,7 +893,7 @@ static void __test_burial_provisions_clear() {
 }
 ANK_FUNCTION(__test_burial_provisions_clear);
 
-static bool __test_burial_provisions_set(int resource, int required) {
+static bool __test_burial_provisions_set(e_resource resource, int required) {
     if (resource <= RESOURCE_NONE || resource >= RESOURCES_MAX || required < 0) {
         return false;
     }
@@ -892,7 +903,7 @@ static bool __test_burial_provisions_set(int resource, int required) {
 }
 ANK_FUNCTION_2(__test_burial_provisions_set);
 
-static int __test_monument_burial_stock(int bid, int resource) {
+static int __test_monument_burial_stock(int bid, e_resource resource) {
     building* b = building_get(bid);
     building* head = b ? b->main() : nullptr;
     auto* m = head ? head->dcast_monument() : nullptr;
@@ -903,7 +914,7 @@ static int __test_monument_burial_stock(int bid, int resource) {
 }
 ANK_FUNCTION_2(__test_monument_burial_stock);
 
-static int __test_monument_add_burial_stock(int bid, int resource, int amount) {
+static int __test_monument_add_burial_stock(int bid, e_resource resource, int amount) {
     building* b = building_get(bid);
     building* head = b ? b->main() : nullptr;
     auto* m = head ? head->dcast_monument() : nullptr;
@@ -941,7 +952,7 @@ static int __test_sphinx_spot_work(int bid, int spot) {
 }
 ANK_FUNCTION_2(__test_sphinx_spot_work);
 
-static int __test_sphinx_has_spot(int bid, int figure_type) {
+static int __test_sphinx_has_spot(int bid, e_figure_type figure_type) {
     auto *s = test_sphinx(bid);
     return (s && s->has_free_spot((e_figure_type)figure_type)) ? 1 : 0;
 }
@@ -983,7 +994,7 @@ static int __test_caesareum_spot_work(int bid, int spot) {
 }
 ANK_FUNCTION_2(__test_caesareum_spot_work);
 
-static int __test_caesareum_has_spot(int bid, int figure_type) {
+static int __test_caesareum_has_spot(int bid, e_figure_type figure_type) {
     auto *c = test_caesareum(bid);
     return (c && c->has_free_spot((e_figure_type)figure_type)) ? 1 : 0;
 }
@@ -1079,13 +1090,13 @@ static int __test_abu_simbel_spot_work(int bid) {
 }
 ANK_FUNCTION_1(__test_abu_simbel_spot_work);
 
-static int __test_abu_simbel_has_spot(int bid, int figure_type) {
+static int __test_abu_simbel_has_spot(int bid, e_figure_type figure_type) {
     auto* a = test_abu_simbel(bid);
     return (a && a->has_free_spot((e_figure_type)figure_type)) ? 1 : 0;
 }
 ANK_FUNCTION_2(__test_abu_simbel_has_spot);
 
-static int __test_abu_simbel_needs(int bid, int figure_type) {
+static int __test_abu_simbel_needs(int bid, e_figure_type figure_type) {
     auto* a = test_abu_simbel(bid);
     if (!a) {
         return -1;
@@ -1147,7 +1158,7 @@ static void __test_lighthouse_set_stage(int bid, int stage) {
 }
 ANK_FUNCTION_2(__test_lighthouse_set_stage);
 
-static int __test_lighthouse_spot_work(int bid, int figure_type) {
+static int __test_lighthouse_spot_work(int bid, e_figure_type figure_type) {
     auto* l = test_lighthouse(bid);
     return l ? l->spot_work_left((e_figure_type)figure_type) : -1;
 }
@@ -1249,7 +1260,7 @@ static int __test_sun_temple_stage(int bid) {
 }
 ANK_FUNCTION_1(__test_sun_temple_stage);
 
-static int __test_sun_temple_has_spot(int bid, int figure_type) {
+static int __test_sun_temple_has_spot(int bid, e_figure_type figure_type) {
     auto *s = test_sun_temple(bid);
     return (s && s->has_free_spot((e_figure_type)figure_type)) ? 1 : 0;
 }
@@ -1348,7 +1359,7 @@ static int __test_mausoleum_access_y(int bid) {
 }
 ANK_FUNCTION_1(__test_mausoleum_access_y);
 
-static int __test_mausoleum_has_work(int bid, int figure_type) {
+static int __test_mausoleum_has_work(int bid, e_figure_type figure_type) {
     auto *m = test_mausoleum(bid);
     return (m && m->has_work_for((e_figure_type)figure_type)) ? 1 : 0;
 }

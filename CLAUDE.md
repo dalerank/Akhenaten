@@ -58,7 +58,7 @@ Sources are collected via `file(GLOB ...)` with **no `CONFIGURE_DEPENDS`**, so a
 `.cpp`/`.h` is **not** picked up by a plain `cmake --build`. Re-run the configure step first
 (`cmake --preset <preset>`), then build. Editing existing files needs no reconfigure.
 (`src/scripts/*.js` are embedded at build time into `*.js.cpp` — a rebuild re-embeds them;
-`tests/*.js` load from disk and need no rebuild.)
+`tests/*.das` and `tests/*.js` load from disk and need no rebuild.)
 
 ## Run & Debug
 
@@ -97,6 +97,7 @@ Sources are collected via `file(GLOB ...)` with **no `CONFIGURE_DEPENDS`**, so a
 --integraltests       run the built-in integral test suite and exit (see "Testing" below)
 --integraltest-only NAME  with --integraltests, run only tests whose filename starts with NAME (else: contains NAME)
 --integraltest-keep   with --integraltests, keep the window open after the suite (inspect final state)
+--integraltest-timeout SEC  with --integraltests, fail a das test that runs longer than SEC seconds (default 600)
 --integraltest-realtime  with --integraltests, tests that advance the game by ticks (__test_run_ticks) let it run
                       at normal game speed in the window instead, e.g. to watch a reference playthrough
 --editor              start in the scenario editor (dev-only; blank map, bypasses main menu)
@@ -199,7 +200,8 @@ leave useful existing comments alone.
 
 ## Testing — integral tests
 
-`tests/*.js` is the integral test suite (598 files, numbered `000`-`597` in run order). It is a CI gate
+`tests/*.das` and `tests/*.js` are the integral test suite (598 files, numbered `000`-`597` in run order; the JS tests
+are being moved to das, a stem exists only once). It is a CI gate
 (`.github/workflows/akhenaten_integral_tests.yml`); a red run blocks the PR.
 **This is the default way to verify a change.**
 
@@ -221,7 +223,7 @@ build/RelWithDebInfo/akhenaten.exe --integraltests --integraltest-only 006 --no-
 Exit code is `0` only when every test passed. `--integraltest-shard I/N` keeps every N-th selected test from
 index I (what `--integraltest-jobs` passes to each child).
 
-Every test leaves `<user-dir>/results/<test stem>.result` (`status=PASS|FAIL`, `ms=`, and for a failure `reason=`
+Every test leaves `<user-dir>/results/<test stem>.result` (`status=PASS|FAIL`, `ms=`, `checks=` for das, and for a failure `reason=`
 plus the test's `FAIL`/`error:` log lines), so a run is read from those files, not from one shared log.
 
 Results go to the log, **not** to stdout:
@@ -247,12 +249,23 @@ CI runs it in `.github/workflows/akhenaten_integral_tests_enhanced.yml` with its
 The runner snapshots the features after the profile is applied and restores them before every test, so a test
 may set features freely.
 A test that asserts OG behaviour pins what it depends on at the start of `run_test()`:
-`game_features.set('<feature>', false)` for the features it checks, or `test_features_default()` (every toggleable
-feature back to its default) when it depends on the whole default set, like the reference playthroughs.
+`set_feature("<feature>", false)` (JS: `game_features.set('<feature>', false)`) for the features it checks, or
+`test_features_default()` (JS only so far: every toggleable feature back to its default) when it depends on the whole
+default set, like the reference playthroughs.
 Pin the OG value; never change the expected numbers to the Enhanced ones.
 
 ### Writing a test
-A test file defines two globals and is discovered automatically by living in `tests/`:
+New tests are written in das. A test is `tests/NNN_name.das`, discovered automatically, with
+`require tests/integral_test` and `[export] function run_test()`; the end of the function ends the test:
+- it calls the test natives (`src/js/test/*.cpp`) and engine natives without the leading underscores, typed by the compiler:
+  `__test_set_treasury` is `test_set_treasury`; also the game's `[script_call]` functions and `emit(event_x(...))`
+- it checks with `check(ok, "what")`, `check_equal(got, want, "what")`, `check_near`, and `check_log("[test-marker] …")`
+  only for lines the game itself writes; a failed check does not stop the test
+- a compile error, a runtime error, a timeout, an error in the game's das or a test without a single executed check fails
+  the test with the reason in its `.result` file
+- shared helpers live in `tests/das/integral_test.das`; `tests/README.md` lists what is there
+
+A JS test defines two globals:
 - `run_test()` — drives the game via `__test_*` helpers, must end with `__test_signal_ready()`
   (otherwise the runner fails it on a frame timeout)
 - `check_valid()` — returns truthy on success; usually asserts via
@@ -261,7 +274,7 @@ A test file defines two globals and is discovered automatically by living in `te
 A regression test must be seen failing on the old code before the fix (or say why it cannot be); a test that
 passes on both says nothing about the bug.
 
-`tests/*.js` load from disk, so a new or edited test needs **no rebuild** — unlike
+Test files load from disk, so a new or edited test needs **no rebuild** — unlike
 `src/scripts/*.js`, which are embedded at build time.
 
 ## Verification

@@ -230,6 +230,7 @@ struct das_mission_program {
         if (!exception) {
             return false;
         }
+        das_script::runtime_errors++;
         logs::error("[das] %s: %s at %s: %s", name.c_str(), function, ctx.exceptionAt.describe().c_str(), exception);
         ctx.clearException();
         return true;

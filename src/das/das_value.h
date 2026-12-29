@@ -44,5 +44,14 @@ struct das_field_name {
     }
 };
 
+inline pcstr das_native_name(pcstr native) {
+    while (*native == '_') {
+        native++;
+    }
+    return native;
+}
+
+void das_struct_values(const das::StructInfo& type, const char* data, bvariant_map& values,
+  const script_event* event = nullptr);
 const script_event* das_find_script_event(pcstr name);
-das::string das_script_events_source();
+das::string das_script_events_source(pcstr module_name);

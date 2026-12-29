@@ -67,7 +67,7 @@ static int __test_docker_haul_amount() {
 }
 ANK_FUNCTION(__test_docker_haul_amount);
 
-static int __test_docker_import_loads(int yard_bid, int resource, int max_amount) {
+static int __test_docker_import_loads(int yard_bid, e_resource resource, int max_amount) {
     building* b = building_get(yard_bid);
     auto* yard = b ? b->dcast_storage_yard() : nullptr;
     if (!yard || !b->is_valid() || resource <= RESOURCE_NONE || resource >= RESOURCES_MAX) {

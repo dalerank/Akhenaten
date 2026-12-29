@@ -21,7 +21,10 @@ public:
     enum e_load_flags : uint32_t {
         LOAD_PERSISTENT_HEAP = 1 << 0,
         LOAD_CACHED = 1 << 1,
+        LOAD_TEST = 1 << 2,
     };
+
+    static inline int runtime_errors = 0;
 
     bool load(pcstr path, pcstr scripts_folder, uint32_t load_flags = 0);
     const std::string& load_error() const { return error; }

@@ -10,7 +10,8 @@
 #include "js/js.h"
 #include "js/js_defines.h"
 #include "js/js_game.h"
+#include "figure/figure_type.h"
 #include "mujs/mujs.h"
 
 // Bindings that other test-binding files also call directly.
-int __test_count_figures(int type);
+int __test_count_figures(e_figure_type type);

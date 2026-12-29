@@ -12,7 +12,7 @@
 [[nodiscard]] int integral_tests_parallel_jobs();
 [[nodiscard]] int run_integral_tests_parallel(int argc, char** argv, int jobs);
 
-// All tests/*.js paths (no --integraltest-only filter). Used by the options window picker.
+// All tests/*.js and tests/*.das paths (no --integraltest-only filter). Used by the options window picker.
 [[nodiscard]] hvector<xstring, 16> list_integral_test_files();
 
 extern bool g_test_signal_ready;

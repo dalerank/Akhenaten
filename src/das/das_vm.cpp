@@ -2,6 +2,7 @@
 
 #include "das/das_missions.h"
 #include "das/das_script.h"
+#include "das/das_test.h"
 #include "das/das_types.h"
 #include "das/das_value.h"
 #include "das/das_vm.h"
@@ -11,6 +12,7 @@
 #include "core/log.h"
 #include "core/console_io.h"
 #include "figure/figure.h"
+#include "platform/arguments.h"
 #include "scenario/mission_script.h"
 #include "widget/debug_console.h"
 
@@ -22,6 +24,8 @@
 
 DECLARE_MODULE(Module_Akhenaten);
 DECLARE_MODULE(Module_AkhenatenNative);
+DECLARE_MODULE(Module_AkhenatenTest);
+DECLARE_MODULE(Module_AkhenatenGameCalls);
 
 static constexpr const char* embedded_das_root = "das_embedded";
 static constexpr const char* game_scripts_root = "das_scripts/";
@@ -81,6 +85,7 @@ struct das_game_t {
         }
         das_missions().load(scripts_folder);
         bind_hooks();
+        das_tests().bind_game_calls(*script);
         return true;
     }
 
@@ -229,6 +234,7 @@ struct das_game_t {
         depth--;
 
         if (const char* exception = ctx.getException()) {
+            das_script::runtime_errors++;
             if (!hook.failed) {
                 logs::error("[das] %s at %s, %s %d: %s", hook.function->name, ctx.exceptionAt.describe().c_str(), what,
                   id, exception);
@@ -260,11 +266,10 @@ struct das_game_t {
         collect();
     }
 
-    bvariant script_call(script_call_t& target, pcstr name, std::initializer_list<bvariant> values) {
+    bvariant script_call(script_call_t& target, pcstr name, const bvariant* values, size_t count) {
         vec4f args[16];
-        auto value = values.begin();
         for (size_t i = 0; i < target.args.size(); i++) {
-            args[i] = target.args[i].write(script->context(), value != values.end() ? *value++ : bvariant());
+            args[i] = target.args[i].write(script->context(), i < count ? values[i] : bvariant());
         }
         const bvariant result = target.result.read(eval(target.hook, args, name, 0));
         collect();
@@ -283,6 +288,10 @@ e_das_load das_vm_t::init(pcstr scripts_folder) {
     NEED_MODULE(Module_JobQue);
     NEED_MODULE(Module_Akhenaten);
     NEED_MODULE(Module_AkhenatenNative);
+    if (g_args.is_integral_tests()) {
+        NEED_MODULE(Module_AkhenatenTest);
+        NEED_MODULE(Module_AkhenatenGameCalls);
+    }
     das::Module::Initialize();
     das::setDasRoot(embedded_das_root);
     logs::info("[das] daScript runtime initialized in %.1f ms", das_script::ms_since(t0));
@@ -602,6 +611,14 @@ int das_vm_t::check_missions(int shard, int shards) {
 }
 
 bvariant das_vm_t::script_call(pcstr name, std::initializer_list<bvariant> args) {
+    return script_call(name, args.begin(), args.size());
+}
+
+bool das_vm_t::load_test(pcstr path, das_script& script) {
+    return game && script.load(path, game->folder.c_str(), das_script::LOAD_TEST);
+}
+
+bvariant das_vm_t::script_call(pcstr name, const bvariant* args, size_t count) {
     if (!game) {
         return {};
     }
@@ -610,7 +627,7 @@ bvariant das_vm_t::script_call(pcstr name, std::initializer_list<bvariant> args)
         logs::error("[das] no script call %s", name);
         return {};
     }
-    return game->script_call(it->second, name, args);
+    return game->script_call(it->second, name, args, count);
 }
 
 bool das_vm_t::has_building_config(e_building_type type) const {

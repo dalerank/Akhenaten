@@ -397,18 +397,27 @@ struct js_function_traits<R(C:: *)(Args...) const> : js_function_traits<R(C:: *)
 
 /** Register a global JS object (JsName) whose listed fields bind as JS_CPTR ints (same storage as ANK_BOUND).
  *  Fields must map to int-sized storage (enums, int8_t, etc. via (int*) cast in implementation). */
-#define ANK_GLOBAL_OBJECT(ContainerExpr, JsName, ...)                                                               \
-    static void ank_register_global_obj_##JsName(js_State *J) {                                                     \
-        js_getglobal(J, #JsName);                                                                                   \
-        const bool already_registered = J->isobject(-1);                                                            \
-        js_pop(J, 1);                                                                                               \
-        if (already_registered) return;                                                                             \
-        J->newobject();                        /* stack: [obj]      */                                             \
-        J->dup();                               /* stack: [obj, obj] */                                             \
-        js_defglobal(J, js_intern(#JsName), 0); /* stores top, pops  → stack: [obj] */                              \
-        ANK_GLOBAL_OBJ_PASTE(ContainerExpr, __VA_ARGS__);  /* attaches CPTR props to [obj] */                       \
-        js_pop(J, 1);                           /* stack: []         */                                             \
-    }                                                                                                               \
+#define ANK_GLOBAL_OBJECT(ContainerExpr, JsName, ...)                                                                  \
+    template <typename Bind>                                                                                           \
+    static void ank_global_obj_fields_##JsName(const Bind& bind) {                                                     \
+        ANK_GLOBAL_OBJ_PASTE(ContainerExpr, __VA_ARGS__);                                                              \
+    }                                                                                                                  \
+    static const script_object script_object_##JsName(#JsName, [](std::vector<script_field>& fields) {                 \
+        ank_global_obj_fields_##JsName([&fields](pcstr name, auto* field) { script_add_field(fields, name, field); }); \
+    });                                                                                                                \
+    static void ank_register_global_obj_##JsName(js_State* J) {                                                        \
+        js_getglobal(J, #JsName);                                                                                      \
+        const bool already_registered = J->isobject(-1);                                                               \
+        js_pop(J, 1);                                                                                                  \
+        if (already_registered)                                                                                        \
+            return;                                                                                                    \
+        J->newobject();                         /* stack: [obj]      */                                                \
+        J->dup();                               /* stack: [obj, obj] */                                                \
+        js_defglobal(J, js_intern(#JsName), 0); /* stores top, pops  → stack: [obj] */                                 \
+        ank_global_obj_fields_##JsName(         /* attaches CPTR props to [obj] */                                     \
+          [J](pcstr name, auto* field) { ank_global_obj_bind_field(J, js_intern(name), field); });                     \
+        js_pop(J, 1); /* stack: []         */                                                                          \
+    }                                                                                                                  \
     ANK_DECLARE_JSFUNCTION_ITERATOR(ank_register_global_obj_##JsName);
 
 // Template function version of ANK_FUNCTION_RAW
@@ -749,12 +758,14 @@ inline void ank_register_callback_unified(js_State *J, pcstr name) {
     }
 }
 
-#define ANK_FUNCTION_UNIFIED(func)                                                      \
-    func(const bvariant_map&);                                                          \
-    ANK_DECLARE_JSFUNCTION_ITERATOR(register_js2cpp_callback_##func);                   \
-    inline void register_js2cpp_callback_##func(js_State* J) {                          \
-        ank_register_callback_unified<&func>(J, #func);                                 \
-    }                                                                                   \
+#define ANK_FUNCTION_UNIFIED(func)                                                           \
+    func(const bvariant_map&);                                                               \
+    static const script_record_native ANK_CONFIG_CC1(script_record_native_, __LINE__)(#func, \
+      &script_record_native::call<&func>);                                                   \
+    ANK_DECLARE_JSFUNCTION_ITERATOR(register_js2cpp_callback_##func);                        \
+    inline void register_js2cpp_callback_##func(js_State* J) {                               \
+        ank_register_callback_unified<&func>(J, #func);                                      \
+    }                                                                                        \
     js_function_traits<decltype(&func)>::return_type func
 
 void js_register_game_functions(js_State *J);

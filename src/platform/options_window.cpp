@@ -386,7 +386,7 @@ bool draw_integral_tests_section(Arguments &args, std::string &filter, int &sele
 
     ImGui::BeginChild("TestsList", ImVec2(0, -36.0f), ImGuiChildFlags_Borders);
     if (tests.empty()) {
-        ImGui::TextDisabled("No tests/*.js found (run from repo root or build/).");
+        ImGui::TextDisabled("No tests/*.das or tests/*.js found (run from repo root or build/).");
     } else {
         int visible_i = 0;
         for (int i = 0; i < (int)tests.size(); ++i) {

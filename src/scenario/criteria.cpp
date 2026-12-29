@@ -18,6 +18,17 @@ void ank_global_obj_bind_field(js_State *J, js_StringNode name, scenario_win_cri
     js_setproperty(J, -2, name);
 }
 
+static void script_add_field(std::vector<script_field>& fields, const std::string& name, win_criteria_t* goal) {
+    script_add_field(fields, name + "_enabled", &goal->enabled);
+    script_add_field(fields, name + "_goal", &goal->goal);
+}
+
+static void script_add_field(std::vector<script_field>& fields, const std::string& name,
+  scenario_win_criteria_time_t* limit) {
+    script_add_field(fields, name + "_enabled", &limit->enabled);
+    script_add_field(fields, name + "_years", &limit->years);
+}
+
 ANK_GLOBAL_OBJECT(scenario().win_criteria, __win_criteria, population, culture, prosperity, monuments, kingdom,
   housing_count, housing_level, next_mission, time_limit, survival_time);
 

@@ -12,6 +12,7 @@
 #include "core/variant.h"
 #include "core/vec2i.h"
 #include "core/xvalue.h"
+#include "das/das_test.h"
 #include "das/das_vm.h"
 #include "game/game_config.h"
 #include "game/governor_journal.h"
@@ -738,7 +739,7 @@ static std::string test_stem(const xstring& name) {
     return stem;
 }
 
-static void write_test_result(const xstring& name, const std::string& reason, Uint32 ms) {
+static void write_test_result(const xstring& name, const std::string& reason, Uint32 ms, int checks) {
     std::error_code ec;
     const std::filesystem::path dir = std::filesystem::path(platform.user_directory()) / "results";
     std::filesystem::create_directories(dir, ec);
@@ -750,6 +751,9 @@ static void write_test_result(const xstring& name, const std::string& reason, Ui
     out << "test=" << name.c_str() << "\n";
     out << "status=" << (reason.empty() ? "PASS" : "FAIL") << "\n";
     out << "ms=" << ms << "\n";
+    if (das_tests_t::is_test(name.c_str())) {
+        out << "checks=" << checks << "\n";
+    }
     if (!reason.empty()) {
         out << "reason=" << reason << "\n";
         for (const std::string& line : test_log_lines_with({"FAIL", "error:"}, 20)) {
@@ -758,21 +762,39 @@ static void write_test_result(const xstring& name, const std::string& reason, Ui
     }
 }
 
-static std::string run_one_test(const xstring& name, const game_features::snapshot_t& features_at_start) {
-    logs::info("[integraltests] >> %s", name.c_str());
-    logs::flush();
-    test_log_mark_test_start();
+static void draw_end_of_test(const xstring& name) {
+    // Fresh framebuffer, then end-of-test display shot (skipped under --no-resource).
+    g_app.pump_one_frame();
+    bstring256 shot_name;
+    shot_name.printf("end_%s", test_stem(name).c_str());
+    graphics_save_screenshot_as(SCREENSHOT_DISPLAY, shot_name.c_str());
+}
 
-    // Fresh map/UI for every test — leftover city/editor/events otherwise bleed.
-    test_reset_session_between_tests();
-    // crt_rand is not part of the session reset, so without this a test inherits the previous one's stream.
-    anti_scum_srand(1);
+static std::string log_problem(const xstring& name) {
+    if (test_log_contains("!!! TypeError:")) {
+        logs::error("[test:%s] FAIL: !!! TypeError: found in log", name.c_str());
+        return "TypeError in log";
+    }
 
-    g_app.quit = false;
-    SDL_FlushEvent(SDL_USEREVENT);
+    if (test_log_contains("[record-overflow]")) {
+        logs::error("[test:%s] FAIL: a building record overflowed its save slot (see [record-overflow])", name.c_str());
+        return "building record overflow";
+    }
 
-    game_features::restore(features_at_start);
-    game_features::gameopt_ironwill.set(false);
+    if (test_log_contains("[stub-record]")) {
+        logs::error("[test:%s] FAIL: record 0 of buildings or figures was written (see [stub-record])", name.c_str());
+        return "stub record written";
+    }
+
+    if (test_log_contains("[building-index]")) {
+        logs::error("[test:%s] FAIL: a building changed type without updating the type index (see [building-index])",
+          name.c_str());
+        return "building type index out of date";
+    }
+    return {};
+}
+
+static std::string run_js_test(const xstring& name) {
     // A test may rebuild the VM (disabling a mod does), which frees the previous js_State.
     js_State* J = js_vm_state();
     // Otherwise a test without run_test()/check_valid() would run the previous test's.
@@ -817,25 +839,7 @@ static std::string run_one_test(const xstring& name, const game_features::snapsh
         ++frames;
     }
 
-    // Fresh framebuffer, then end-of-test display shot (skipped under --no-resource).
-    g_app.pump_one_frame();
-    {
-        pcstr leaf = name.c_str();
-        if (const char* slash = std::strrchr(leaf, '/')) {
-            leaf = slash + 1;
-        }
-        if (const char* bslash = std::strrchr(leaf, '\\')) {
-            leaf = bslash + 1;
-        }
-        size_t stem_len = std::strlen(leaf);
-        if (stem_len > 3 && std::strcmp(leaf + stem_len - 3, ".js") == 0) {
-            stem_len -= 3;
-        }
-        bstring256 shot_name;
-        shot_name.printf("end_");
-        shot_name.ncat(leaf, stem_len);
-        graphics_save_screenshot_as(SCREENSHOT_DISPLAY, shot_name.c_str());
-    }
+    draw_end_of_test(name);
 
     if (!g_test_signal_ready) {
         logs::error("[test:%s] FAIL: timeout after %d frames (forgot __test_signal_ready?)", name.c_str(), frames);
@@ -843,25 +847,8 @@ static std::string run_one_test(const xstring& name, const game_features::snapsh
     }
     logs::info("[test:%s] finished after %d frame(s)", name.c_str(), frames);
 
-    if (test_log_contains("!!! TypeError:")) {
-        logs::error("[test:%s] FAIL: !!! TypeError: found in log", name.c_str());
-        return "TypeError in log";
-    }
-
-    if (test_log_contains("[record-overflow]")) {
-        logs::error("[test:%s] FAIL: a building record overflowed its save slot (see [record-overflow])", name.c_str());
-        return "building record overflow";
-    }
-
-    if (test_log_contains("[stub-record]")) {
-        logs::error("[test:%s] FAIL: record 0 of buildings or figures was written (see [stub-record])", name.c_str());
-        return "stub record written";
-    }
-
-    if (test_log_contains("[building-index]")) {
-        logs::error("[test:%s] FAIL: a building changed type without updating the type index (see [building-index])",
-          name.c_str());
-        return "building type index out of date";
+    if (const std::string problem = log_problem(name); !problem.empty()) {
+        return problem;
     }
 
     if (js_vm_generation() != vm_generation) {
@@ -904,22 +891,65 @@ static std::string run_one_test(const xstring& name, const game_features::snapsh
         reason = "check_valid returned false";
     }
 
+    return reason;
+}
+
+static std::string run_das_test(const xstring& name) {
+    const xstring limit = g_args.get_str("integraltest_timeout");
+    const std::string stopped = das_tests().run(name.c_str(), limit.empty() ? 600 : std::atoi(limit.c_str()));
+    draw_end_of_test(name);
+    if (!stopped.empty()) {
+        return stopped;
+    }
+    if (const std::string problem = log_problem(name); !problem.empty()) {
+        return problem;
+    }
+    return das_tests().verdict();
+}
+
+static std::string run_one_test(const xstring& name, const game_features::snapshot_t& features_at_start) {
+    logs::info("[integraltests] >> %s", name.c_str());
+    logs::flush();
+    test_log_mark_test_start();
+
+    // Fresh map/UI for every test — leftover city/editor/events otherwise bleed.
+    test_reset_session_between_tests();
+    // crt_rand is not part of the session reset, so without this a test inherits the previous one's stream.
+    anti_scum_srand(1);
+
+    g_app.quit = false;
+    SDL_FlushEvent(SDL_USEREVENT);
+
+    game_features::restore(features_at_start);
+    game_features::gameopt_ironwill.set(false);
+
+    std::string reason = das_tests_t::is_test(name.c_str()) ? run_das_test(name) : run_js_test(name);
+
     // MuJS value stack must be idle-empty between tests (catches hot-reload leaks).
     const int leaked = js_vm_force_idle_stack();
     if (leaked > 0) {
         logs::error("[test:%s] FAIL: MuJS stack not idle after test (leaked %d slot(s))", name.c_str(), leaked);
-        reason = "MuJS stack not idle after test";
+        if (reason.empty()) {
+            reason = "MuJS stack not idle after test";
+        }
     }
     return reason;
 }
 
-int run_js_tests() {
+int run_test_files() {
     if (!js_vm_state()) {
         logs::error("[integraltests] JS VM not initialized");
         return 1;
     }
 
     auto files = list_test_files();
+    int failed = 0;
+    for (int i = 1; i < (int)files.size(); ++i) {
+        if (test_stem(files[i]) == test_stem(files[i - 1])) {
+            logs::error("[integraltests] FAIL: %s and %s are the same test", files[i - 1].c_str(), files[i].c_str());
+            ++failed;
+        }
+    }
     const xstring shard = g_args.get_str("integraltest_shard");
     if (!shard.empty()) {
         int index = -1;
@@ -946,7 +976,7 @@ int run_js_tests() {
             // user asked for a specific test that doesn't exist — that's a hard failure
             return 1;
         }
-        logs::error("[integraltests] no .js test files found under tests/");
+        logs::error("[integraltests] no test files found under tests/");
         return 0;
     }
 
@@ -956,7 +986,6 @@ int run_js_tests() {
     const game_features::snapshot_t features_at_start = game_features::snapshot();
 
     int passed = 0;
-    int failed = 0;
     for (const auto& name : files) {
         const Uint32 started = SDL_GetTicks();
         const std::string reason = run_one_test(name, features_at_start);
@@ -967,7 +996,7 @@ int run_js_tests() {
         } else {
             ++failed;
         }
-        write_test_result(name, reason, ms);
+        write_test_result(name, reason, ms, das_tests().checks());
     }
     js_vm_reset_error();
     const int final_leak = js_vm_force_idle_stack();
@@ -1001,7 +1030,7 @@ hvector<xstring, 16> list_integral_test_files() {
                 return;
             }
             // vfs::file_has_extension expects the extension without the dot.
-            if (!vfs::file_has_extension(e, "js")) {
+            if (!vfs::file_has_extension(e, "js") && !vfs::file_has_extension(e, "das")) {
                 return;
             }
             vfs::path path = e;
@@ -1023,7 +1052,7 @@ int run_integral_tests() {
     logs::info("[integraltests] start");
 
     run_integral_tests_impl();
-    int js_rc = run_js_tests();
+    const int tests_rc = run_test_files();
 
     const xstring& baseline = g_args.get_str("config_keys_baseline");
     if (!baseline.empty()) {
@@ -1040,12 +1069,12 @@ int run_integral_tests() {
         failure_count += broken;
     }
 
-    if (failure_count == 0 && js_rc == 0) {
+    if (failure_count == 0 && tests_rc == 0) {
         logs::info("[integraltests] all checks passed");
         return 0;
     }
 
-    logs::error("[integraltests] finished with %d C++ failure(s), JS rc=%d", failure_count, js_rc);
+    logs::error("[integraltests] finished with %d C++ failure(s), tests rc=%d", failure_count, tests_rc);
     return 1;
 }
 

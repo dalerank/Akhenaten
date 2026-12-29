@@ -32,7 +32,7 @@ static void __test_figures_update() {
 }
 ANK_FUNCTION(__test_figures_update);
 
-static int __test_figure_create(int type, int x, int y) {
+static int __test_figure_create(e_figure_type type, int x, int y) {
     if (type <= FIGURE_NONE || type >= FIGURE_MAX) {
         return 0;
     }
@@ -308,7 +308,7 @@ static void __test_figure_set_faction(int fid, int faction) {
 }
 ANK_FUNCTION_2(__test_figure_set_faction);
 
-int __test_count_figures(int type) {
+int __test_count_figures(e_figure_type type) {
     int count = 0;
     for (int i = 1; i < MAX_FIGURES; i++) {
         figure* f = figure_get(i);
@@ -342,7 +342,7 @@ static void __test_buildings_generate_figures() {
 }
 ANK_FUNCTION(__test_buildings_generate_figures);
 
-static int __test_figure_type_max_roam(int type) {
+static int __test_figure_type_max_roam(e_figure_type type) {
     if (type <= FIGURE_NONE || type >= FIGURE_MAX) {
         return -1;
     }
@@ -350,7 +350,7 @@ static int __test_figure_type_max_roam(int type) {
 }
 ANK_FUNCTION_1(__test_figure_type_max_roam);
 
-static int __test_figure_type_category(int type) {
+static int __test_figure_type_category(e_figure_type type) {
     if (type <= FIGURE_NONE || type >= FIGURE_MAX) {
         return -1;
     }
@@ -358,7 +358,7 @@ static int __test_figure_type_category(int type) {
 }
 ANK_FUNCTION_1(__test_figure_type_category);
 
-static int __test_figure_type_missile_attack(int type) {
+static int __test_figure_type_missile_attack(e_figure_type type) {
     if (type <= FIGURE_NONE || type >= FIGURE_MAX) {
         return -1;
     }
@@ -366,7 +366,7 @@ static int __test_figure_type_missile_attack(int type) {
 }
 ANK_FUNCTION_1(__test_figure_type_missile_attack);
 
-static int __test_figure_type_missile_delay(int type) {
+static int __test_figure_type_missile_delay(e_figure_type type) {
     if (type <= FIGURE_NONE || type >= FIGURE_MAX) {
         return -1;
     }
@@ -374,7 +374,7 @@ static int __test_figure_type_missile_delay(int type) {
 }
 ANK_FUNCTION_1(__test_figure_type_missile_delay);
 
-static vec2i __test_figure_type_anim_image(int type, xstring key) {
+static vec2i __test_figure_type_anim_image(e_figure_type type, xstring key) {
     if (type <= FIGURE_NONE || type >= FIGURE_MAX) {
         return {-1, -1};
     }
@@ -383,7 +383,7 @@ static vec2i __test_figure_type_anim_image(int type, xstring key) {
 }
 ANK_FUNCTION_2(__test_figure_type_anim_image);
 
-static int __test_figure_type_missile_range(int type) {
+static int __test_figure_type_missile_range(e_figure_type type) {
     if (type <= FIGURE_NONE || type >= FIGURE_MAX) {
         return -1;
     }
@@ -625,7 +625,7 @@ static xstring __test_figure_anim_key(int fid) {
 }
 ANK_FUNCTION_1(__test_figure_anim_key);
 
-static void __test_figure_set_resource(int fid, int resource) {
+static void __test_figure_set_resource(int fid, e_resource resource) {
     figure* f = figure_get(fid);
     if (f && resource >= RESOURCE_NONE && resource < RESOURCES_MAX) {
         f->resource_id = (e_resource)resource;
