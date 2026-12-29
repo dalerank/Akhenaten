@@ -8,7 +8,6 @@ let PART_KINDS = fixed_array(BuildingType.small_mastaba, BuildingType.small_mast
     BuildingType.small_mastaba_wall, BuildingType.small_mastaba_entrance)
 let PARTS = 10
 let LAST_PHASE = 8
-let FINISHED = -1
 let BRICKS = 4800
 let WINDOW_SHOT = 1
 let CITY_SHOT = 0

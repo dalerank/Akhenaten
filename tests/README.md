@@ -143,22 +143,22 @@ See **IT1** in `REMAKE_TODO.md` / `REMAKE_NOTES.md` §4.
 | `528_flood_basin_bonus.js` | Flood basins (FB2): fertility bump + farm progress in sealed basin |
 | `017_flood_basin_irrigation_hold.js` | Flood basins (DK3): half-rate canal decay, IRRIGATION_RANGE restamp/clip, reseal, flag OFF |
 | `023_flood_basin_breach.js` | Flood basins (DK4): perimeter dike breach unseals; flag OFF no-op; overlay id |
-| `019_true_pyramid_small_place.js` | C3a/C3.4 small true pyramid: place + parts, polish schedule (no limestone), natural finish/terminal keep-progress/congrats |
-| `020_true_pyramid_medium_place.js` | C3a2 medium true pyramid (12×12): height→polish 32–34→terminal 35, no-lime polish, saveload, natural finish |
-| `022_true_pyramid_large_place.js` | C3b large true pyramid (20×20): height→polish 36–40→terminal 41, no-lime polish, saveload, natural finish |
-| `024_true_pyramid_complex_place.js` | C3c true pyramid complex (20×20 on-land): same large polish schedule, parts/phases |
-| `044_pyramid_complex_causeway.js` | Complex causeway: grand east-only (south reject), plain south place+claim, demolish clears strip |
-| `045_grand_stepped_place.js` | C1c grand stepped 252: south reject, east place+claim, type/parts/schedule |
+| `019_true_pyramid_small_place.das` | C3a/C3.4 small true pyramid: place + parts, polish schedule (no limestone), natural finish/terminal keep-progress/congrats |
+| `020_true_pyramid_medium_place.das` | C3a2 medium true pyramid (12×12): height→polish 32–34→terminal 35, no-lime polish, saveload, natural finish |
+| `022_true_pyramid_large_place.das` | C3b large true pyramid (64 parts): height→polish 36–40→terminal 41, no-lime polish, saveload, natural finish |
+| `024_true_pyramid_complex_place.das` | C3c true pyramid complex (20×20 on-land): same large polish schedule, parts/phases |
+| `044_pyramid_complex_causeway.das` | Complex causeway: grand east-only (south reject), plain south place+claim |
+| `045_grand_stepped_place.das` | C1c grand stepped 252: south reject, east place+claim, type/parts/schedule |
 | `025_frog_plague.js` | CF1 Frog: register/anim walk (OG one group, no idle); Ptah/EVENT/cheat start the OG countdown; happiness; house infest + lockout; saveload |
 | `026_bridge_menu_smoke.js` | BR2: Perwadjyt Low Bridge locked→`use_building` unlock; Bridges.map day-0 ON (else Nekhen hermetic fallback). Editor-flag table: [`docs/bridge_editor_allow_triage.md`](../docs/bridge_editor_allow_triage.md) |
 | `027_canal_shore_refresh.js` | IR3a: adding WATER next to existing canal restamps neighbor canal image |
 | `489_brick_wall_placement.js` | Brick wall L-drag; material; clear+undo; mud↔brick overwrite no-op |
 | `486_invasion_auto_resolve.js` | Enhanced auto-resolve invasions (AC*): freeze/pending, lose/win KR, queue timer, flag OFF, natives out, Pharaoh, queue full, save/load, chain spawn |
 | `488_bazaar_multi_buyer.js` | Multi-buyer bazaar (BB*): complementary/fallback/demand freeze/OFF slot1; slots; -3 |
-| `399_medium_stepped_first_stone.js` | Medium stepped first brick tier screenshots (companion/regress for large) |
-| `041_stepped_sm_midphase_saveload.js` | MS1: small+medium stepped mid-phase save/load (phase 10 / 18) |
+| `399_medium_stepped_first_stone.das` | Medium stepped first brick tier screenshots (companion/regress for large) |
+| `041_stepped_sm_midphase_saveload.das` | MS1: small+medium stepped mid-phase save/load (phase 10 / 18) |
 | `410_request_cleared.js` | B13 `event_request_cleared`: ok fulfill, overdue fulfill → late, grace expire → refuse |
-| `413_large_stepped_first_tier.js` | C1a first brick tier: place 20×20 large stepped, assert part layout (100 / 3 corners / 32 walls), walk phases →11, screenshot |
+| `413_large_stepped_first_tier.das` | C1a first brick tier: place large stepped, part layout (64 parts / 3 corners / 24 walls), stage 13, screenshot |
 | `425_thinis_protect_nonrebuild.js` | Thinis (23): Osiris temple complex + mansions are map-only (not rebuildable); altar/oracle upgrades stay allowed |
 | `421_autosave_slots.js` | Autosave slot filename format + pick missing/oldest (`__test_autosave_*`; AS4) |
 | `442_trader_capacity.das` | Trade capacity: OG roll to 800 (`uint16` random), flag 1600, buy gate, `has_traded_max(cap)` (TC*) |
@@ -251,7 +251,7 @@ The file loads from disk, so a changed test or a changed `tests/das/integral_tes
 |--------|-------------|
 | `tests/das/integral_test.das` | checks and helpers (sessions, placement, waiting) |
 | `tests/das/animals.das`, `tests/das/frogs.das` | the same and the helpers of the animal, hunter and frog tests: `require tests/animals` instead of `tests/integral_test` |
-| `tests/das/monuments.das` | the same and the parts of a monument and its block phase: `require tests/monuments` |
+| `tests/das/monuments.das` | the same and placing, building and finishing a monument, its save, screenshots and causeway: `require tests/monuments` |
 | test natives | every `ANK_FUNCTION*` of `src/js/test/`, without the leading underscores: `__test_set_treasury` is `test_set_treasury` |
 | engine natives | the natives of the game's scripts, named the same way: `__building_type` is `building_type` |
 | `[script_call]` functions | the functions of the game's das that C++ calls, for example `mission_goal_lines()`; they run in the context of the game |
