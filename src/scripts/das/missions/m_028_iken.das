@@ -2,16 +2,12 @@ module m_028_iken
 
 require mission_base
 
-let LINEN_REQUEST = 2030
-
 // Mission 28 — Iken (Mirgissa), "Into Nubia". Rank 10 (Pharaoh).
 //
-// - A refused money request brings an Egyptian raid; the copper request brings the series of Kushite raids 18, 19, 21,
-//   22, 23 whatever its outcome (on_request_cleared).
+// - The numbered rows are the event table of the original scenario, run by the event manager. ok, refused, late and
+//   defeat are row numbers.
 // - Land points 1 to 8 go to the two points of the map in turn, 9 is the sea point.
 // - The original gives Byblos no goods; timber and luxury goods are filled in so that its route is playable.
-// - Tags: 1000 + i chained events, 2000 + i calendar events, 7000 + i Egyptian army; i and the raid ids are event
-//   indices of the original scenario. The yearly linen request always has the tag 2030, without the year (run_event).
 [mission(id = 28)]
 struct Iken : MissionBase {
     function config(var m : mission_config_t) {
@@ -208,82 +204,78 @@ struct Iken : MissionBase {
         t.empire_access = EmpireAccess.open
         t.enemy = EnemyType.kushite
 
-        t.invasion(0, EventInvader.egypt, 40, tag = 7027, by_favour = true, months = 6, point = 1, ok = 1,
-            ok_reason = EventReason.specific)
-        t.invasion(1, EventInvader.egypt, 40, tag = 7028, point = 2, ok = 2, ok_reason = EventReason.specific)
-        t.invasion(2, EventInvader.egypt, 40, tag = 7029, point = 8, target = EventAttack.food)
+        self.events_0_to_19(t)
+        self.events_20_to_39(t)
+        self.events_40_to_40(t)
+    }
 
-        t.chained_group("shared_leaves_wired")
-        t.chained.gift(1001, Resource.copper, 8, city = "Sawu")
-        t.chained.price(1002, Resource.granite, 55)
-        t.chained.reputation(1031, -3)
-        t.chained.reputation(1032, -10)
-        t.chained.gift(1009, Resource.copper, 16, city = "Sawu")
-        t.chained.gift(1033, Resource.copper, 8, city = "Sawu", ok = 1004)
-        t.chained.city_status(1004, EventSubtype.new_trade_route, city = "Sawu", ok = 1035)
-        t.chained.demand_rises(1035, Resource.copper, city = "Sawu")
-        t.chained.city_status(1013, EventSubtype.new_trade_route, city = "Waset")
-        t.chained.city_status(1015, EventSubtype.new_trade_route, city = "Waset")
-        t.chained.city_status(1014, EventSubtype.city_under_siege, months = 2, city = "Sawu", ok = 1010)
-        t.chained.city_status(1010, EventSubtype.lost_trade_route, city = "Sawu", ok = 1011,
+    function events_0_to_19(var t : mission_timeline_t) {
+        t.request(0, Resource.gamemeat, 6, year = 0, month = Month.march, months = 12, city = "Sawu", ok = 1,
+            refused = 2, late = 1)
+        t.gift(1, Resource.copper, 8, delay = 3, city = "Sawu")
+        t.price(2, Resource.granite, 55, delay = 6)
+        t.request(3, Resource.deben, 1168, year = 1, month = Month.september, months = 6,
+            subtype = EventSubtype.construction_project, city = "Sawu", ok = 1, refused = 5,
+            refused_reason = EventReason.direct_result, late = 1)
+        t.city_status(4, EventSubtype.new_trade_route, delay = 1, city = "Sawu", ok = 35)
+        t.invasion(5, EventInvader.egypt, 64, delay = 6, months = 6, point = 4, target = EventAttack.best_buildings)
+        t.invasion(6, EventInvader.beduins, 12, year = 2, month = Month.september, months = 6, point = 3)
+        t.invasion(7, EventInvader.enemy, 12, year = 10, month = Month.august, months = 4, point = 9, warships = 2)
+        t.request(8, Resource.barley, 7, year = 2, month = Month.april, months = 12, city = "Sawu", ok = 9,
+            ok_reason = EventReason.direct_result, refused = 32, late = 31)
+        t.gift(9, Resource.copper, 16, delay = 4, city = "Sawu")
+        t.city_status(10, EventSubtype.lost_trade_route, delay = 1, city = "Sawu", ok = 11,
             ok_reason = EventReason.cyclical)
-        t.chained.city_status(1011, EventSubtype.new_trade_route, city = "Sawu")
-        t.chained.reputation(1017, -35)
-        t.chained.reputation(1020, 15, ok_reason = EventReason.incidentally)
-        t.chained.reputation(1025, 25, ok = 1024)
-        t.chained.city_status(1024, EventSubtype.new_trade_route, city = "Kerma")
+        t.city_status(11, EventSubtype.new_trade_route, delay = 36, city = "Sawu")
+        t.request(12, Resource.weapons, 15, year = 7, month = Month.august, months = 14, city = "Waset", ok = 13,
+            ok_reason = EventReason.direct_result, refused = 14, refused_reason = EventReason.direct_result,
+            late = 15)
+        t.city_status(13, EventSubtype.new_trade_route, delay_range = int2(1, 3), city = "Waset")
+        t.city_status(14, EventSubtype.city_under_siege, delay = 6, months = 2, city = "Sawu", ok = 10,
+            ok_reason = EventReason.incidentally)
+        t.city_status(15, EventSubtype.new_trade_route, delay = 36, city = "Waset")
+        t.request(16, Resource.copper, 200, year = 1, month = Month.february, months = 1,
+            subtype = EventSubtype.city_generic_trouble, city = "Kerma", ok = 17, refused = 20, late = 17)
+        t.reputation(17, -35, delay = 1, ok = 18)
+        t.invasion(18, EventInvader.enemy, 32, delay = 6, months = 9, point = 9, warships = 5, ok = 19,
+            ok_reason = EventReason.cyclical)
+        t.invasion(19, EventInvader.enemy, 64, delay = 3, months = 12, point = 2, point_range = int2(1, 3),
+            target = EventAttack.food, ok = 21, ok_reason = EventReason.cyclical)
+    }
 
-        t.gate("linen_recurring", Resource.linen)
-
-        t.calendar.request(2000, Resource.gamemeat, 6, year = 0, month = Month.march, months = 12, city = "Sawu",
-            sender = EventSender.city, ok = 1001, refused = 1002, late = 1001, done = "event0_gamemeat_done")
-        t.calendar.demand_falls(2034, Resource.copper, year = 0, month = Month.october, city = "Kebet",
-            done = "event34_demand_done")
-        t.calendar.request(2016, Resource.copper, 200, year = 1, month = Month.february, months = 1,
-            subtype = EventSubtype.city_generic_trouble, city = "Kerma", sender = EventSender.city, ok = 1017,
-            refused = 1020, late = 1017, done = "event16_copper_done")
-        t.calendar.request(2003, Resource.deben, 1168, year = 1, month = Month.september, months = 6,
-            subtype = EventSubtype.construction_project, city = "Sawu", sender = EventSender.city, ok = 1001,
-            late = 1001, done = "event3_oil_done")
-        t.calendar.request(2008, Resource.barley, 7, year = 2, month = Month.april, months = 12, city = "Sawu",
-            sender = EventSender.city, ok = 1009, refused = 1032, late = 1031, done = "event8_barley_done")
-        t.calendar.request(LINEN_REQUEST, Resource.linen, 10, year = 2, month = Month.september, every_year = true,
-            months = 9, city = "Kebet", sender = EventSender.city, ok = 1033, refused = 1032, late = 1031,
-            gate = "linen_recurring")
-        t.calendar.city_status(2026, EventSubtype.new_trade_route, year = 3, month = Month.january, city = "Byblos",
-            done = "event26_newtrade_done")
-        t.calendar.request(2012, Resource.weapons, 15, year = 7, month = Month.august, months = 14, city = "Waset",
-            sender = EventSender.city, ok = 1013, refused = 1014, refused_reason = EventReason.direct_result,
-            late = 1015, done = "event12_weapons_done")
-
-        t.raid(6, EventInvader.beduins, 12, year = 2, month = Month.september, months = 6, point = 3)
-        t.raid(7, EventInvader.enemy, 12, year = 10, month = Month.august, months = 4, point = 9, warships = 2)
-        t.raid(36, EventInvader.beduins, 64, year = 12, month = Month.october, months = 6, point_range = int2(1, 8))
-        t.raid(37, EventInvader.beduins, 64, year = 15, month = Month.april, months = 6, point_range = int2(1, 8))
-        t.raid(38, EventInvader.beduins, 64, year = 20, month = Month.november, months = 4,
+    function events_20_to_39(var t : mission_timeline_t) {
+        t.reputation(20, 15, delay = 1, ok = 18, ok_reason = EventReason.incidentally)
+        t.invasion(21, EventInvader.enemy, 72, delay = 3, months = 12, point = 3, target = EventAttack.troops,
+            ok = 22, ok_reason = EventReason.cyclical)
+        t.invasion(22, EventInvader.enemy, 24, delay = 9, months = 9, point = 9, target = EventAttack.food,
+            warships = 6, ok = 23, ok_reason = EventReason.cyclical)
+        t.invasion(23, EventInvader.enemy, 96, delay = 2, months = 4, point = 3, ok = 25,
+            ok_reason = EventReason.specific)
+        t.city_status(24, EventSubtype.new_trade_route, delay = 1, city = "Kerma")
+        t.reputation(25, 25, delay = 6, ok = 24, ok_reason = EventReason.direct_result)
+        t.city_status(26, EventSubtype.new_trade_route, year = 3, city = "Byblos")
+        t.invasion(27, EventInvader.egypt, 40, by_favour = true, months = 6, point = 1, ok = 28,
+            ok_reason = EventReason.specific)
+        t.invasion(28, EventInvader.egypt, 40, point = 2, ok = 29, ok_reason = EventReason.specific)
+        t.invasion(29, EventInvader.egypt, 40, point = 8, target = EventAttack.food)
+        t.request(30, Resource.linen, 10, year = 2, month = Month.september, recurring = true, months = 9,
+            city = "Kebet", ok = 33, refused = 32, late = 31)
+        t.reputation(31, -3, delay = 1)
+        t.reputation(32, -10, delay = 1)
+        t.gift(33, Resource.copper, 8, delay = 1, city = "Sawu", ok = 4, refused = 4)
+        t.demand_falls(34, Resource.copper, year = 0, month = Month.october, city = "Kebet")
+        t.demand_rises(35, Resource.copper, delay = 3, city = "Sawu")
+        t.invasion(36, EventInvader.beduins, 64, year = 12, month = Month.october, months = 6, point = 7,
             point_range = int2(1, 8))
-        t.raid(39, EventInvader.beduins, 96, year = 23, month = Month.august, months = 6, point_range = int2(1, 8))
-        t.raid(40, EventInvader.beduins, 96, year = 27, month = Month.january, months = 4, point_range = int2(1, 8))
-        t.raid(5, EventInvader.egypt, 64, months = 6, point = 4, target = EventAttack.best_buildings)
-        t.raid(18, EventInvader.enemy, 32, months = 9, point = 9, warships = 5, next = "i19", next_delay = 3)
-        t.raid(19, EventInvader.enemy, 64, months = 12, point_range = int2(1, 3), target = EventAttack.food,
-            next = "i21", next_delay = 3)
-        t.raid(21, EventInvader.enemy, 72, months = 12, point = 3, target = EventAttack.troops, next = "i22",
-            next_delay = 9)
-        t.raid(22, EventInvader.enemy, 24, months = 9, point = 9, target = EventAttack.food, warships = 6,
-            next = "i23", next_delay = 2)
-        t.raid(23, EventInvader.enemy, 96, months = 4, point = 3, fires = 1025)
+        t.invasion(37, EventInvader.beduins, 64, year = 15, month = Month.april, months = 6, point = 2,
+            point_range = int2(1, 8))
+        t.invasion(38, EventInvader.beduins, 64, year = 20, month = Month.november, months = 4, point = 7,
+            point_range = int2(1, 8))
+        t.invasion(39, EventInvader.beduins, 96, year = 23, month = Month.august, months = 6, point = 6,
+            point_range = int2(1, 8))
     }
 
-    function on_request_cleared(tag : int; outcome : RequestOutcome) {
-        if (tag == 2003 && outcome == RequestOutcome.refused) {
-            self.schedule_raid("i5", 6)
-        } elif (tag == 2016) {
-            self.schedule_raid("i18", 6, outcome == RequestOutcome.refused ? 1020 : 1017)
-        }
-    }
-
-    function run_event(row : mission_event_t; tag : int) {
-        super.run_event(row, row.tag == LINEN_REQUEST ? LINEN_REQUEST : tag)
+    function events_40_to_40(var t : mission_timeline_t) {
+        t.invasion(40, EventInvader.beduins, 96, year = 27, months = 4, point = 4, point_range = int2(1, 8))
     }
 }

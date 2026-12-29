@@ -93,8 +93,136 @@
         <span class="file-ref">src/scripts/das/city/monument_rating.das</span>.
       </div>
 
-      <h2 id="events">Scripted events (summary)</h2>
-      <p>Early meat and pottery requests (famine / legitimacy theme), then bricks and limestone construction requests. Pottery success opens Kerma trade. Refuse paths can spawn Egyptian raids (JS chain). Recurring linen, land-trade problems, wage shifts, and contaminated water. Favour Egyptian army ×50→×50 (no invasion points: it enters at the map exit). It is the OG kingdom army: when the kingdom rating falls to <strong>0</strong>, the engine sends the first favour invasion — announcement and reminders first, the attack 6 months later; chained waves follow as soon as the previous wave attacks. It is called off if the rating climbs back to <strong>15</strong> before it attacks, and can come again 12 months later while the rating stays at 0. Deep nested grain/pomegranate chains from the pak are simplified to KR leaves (Menat-style).</p>
+      <h2 id="events">Scripted events</h2>
+      <p>The map has no invasion points: an army enters at the map exit. The numbers are those of the event table of the original. A linked event comes the given time after the event that leads to it, a range is rolled anew each time. A recurring event comes again the given number of years after its last one is over.</p>
+      <p>Kingdom army: when the kingdom rating falls to <strong>0</strong>, Pharaoh announces his army; armies linked to it attack together with it. It is called off if the rating reaches <strong>15</strong> before the attack and can come again 12 months later.</p>
+      <div class="wiki-table-wrap">
+        <table class="wiki-table">
+          <thead><tr><th>No.</th><th>When</th><th>Event</th><th>Leads to</th></tr></thead>
+          <tbody>
+            <tr><td>0</td><td>Year 2, August</td><td>Kharga Oasis asks for 9 meat, 8 months (famine)</td><td>done &rarr; 6 &middot; late &rarr; 91 &middot; refused &rarr; 1</td></tr>
+            <tr><td>1</td><td>2&ndash;4 months after 0</td><td>Kingdom rating &minus;3</td><td>&rarr; 2</td></tr>
+            <tr><td>2</td><td>6&ndash;7 months after 1</td><td>Kharga Oasis asks for 5 meat, 8 months (trouble)</td><td>done &rarr; 4 &middot; late &rarr; 92 &middot; refused &rarr; 3</td></tr>
+            <tr><td>3</td><td>5&ndash;7 months after 2, 4, 9, 16</td><td>Egyptian army &times;8, attacks 5 months after the announcement</td><td>&rarr; 5</td></tr>
+            <tr><td>4</td><td>60&ndash;95 months after 2</td><td>Waset asks for 10 grain, 8 months (trouble)</td><td>done &rarr; 7 &middot; late &rarr; 92 &middot; refused &rarr; 3</td></tr>
+            <tr><td>5</td><td>2 months after 3</td><td>Kingdom rating &minus;10</td><td>&ndash;</td></tr>
+            <tr><td>6</td><td>2 months after 0</td><td>Kingdom rating +6</td><td>&rarr; 8</td></tr>
+            <tr><td>7</td><td>2 months after 4</td><td>Kingdom rating +1</td><td>&rarr; 8</td></tr>
+            <tr><td>8</td><td>60&ndash;95 months after 6, 7, 91</td><td>Kharga Oasis asks for 7 grain, 10 months</td><td>done &rarr; 10 &middot; late &rarr; 94 &middot; refused &rarr; 9</td></tr>
+            <tr><td>9</td><td>6&ndash;7 months after 8</td><td>Kharga Oasis asks for 11 grain, 6 months (trouble)</td><td>done &rarr; 15 &middot; late &rarr; 95 &middot; refused &rarr; 3</td></tr>
+            <tr><td>10</td><td>2 months after 8</td><td>Kingdom rating +5</td><td>&rarr; 11</td></tr>
+            <tr><td>11</td><td>36&ndash;47 months after 10, 15, 94, 96</td><td>Kharga Oasis asks for 10 meat, 10 months</td><td>done &rarr; 12 &middot; late &rarr; 97 &middot; refused &rarr; 16</td></tr>
+            <tr><td>12</td><td>6&ndash;9 months after 11</td><td>Price of meat +15 Db</td><td>&rarr; 13</td></tr>
+            <tr><td>13</td><td>2&ndash;3 months after 12</td><td>Kingdom rating +7</td><td>&rarr; 14</td></tr>
+            <tr><td>14</td><td>5&ndash;11 months after 13, 16, 99, 100</td><td>Kharga Oasis opens for trade</td><td>&ndash;</td></tr>
+            <tr><td>15</td><td>2&ndash;5 months after 9</td><td>Kingdom rating +1</td><td>&rarr; 11</td></tr>
+            <tr><td>16</td><td>6&ndash;7 months after 11, 98</td><td>Kharga Oasis asks for 10 meat, 8 months (trouble)</td><td>done &rarr; 14 &middot; late &rarr; 101 &middot; refused &rarr; 3</td></tr>
+            <tr><td>17</td><td>Year 5&ndash;7, May</td><td>Menat Khufu asks for 13 bricks, 10 months (construction)</td><td>done &rarr; 47 &middot; late &rarr; 18 &middot; refused &rarr; 18</td></tr>
+            <tr><td>18</td><td>2 months after 17</td><td>Kingdom rating &minus;3</td><td>&rarr; 19</td></tr>
+            <tr><td>19</td><td>10&ndash;14 months after 18, 47</td><td>Menat Khufu asks for 11 limestone, 8 months (construction)</td><td>done &rarr; 24 &middot; late &rarr; 102 &middot; refused &rarr; 20</td></tr>
+            <tr><td>20</td><td>2 months after 19</td><td>Kingdom rating &minus;2</td><td>&rarr; 21</td></tr>
+            <tr><td>21</td><td>6&ndash;7 months after 20</td><td>Menat Khufu asks for 11 limestone, 6 months (trouble)</td><td>done &rarr; 26 &middot; late &rarr; 103 &middot; refused &rarr; 22</td></tr>
+            <tr><td>22</td><td>6&ndash;7 months after 21</td><td>Egyptian army &times;9, attacks 8 months after the announcement</td><td>&rarr; 23</td></tr>
+            <tr><td>23</td><td>1 month after 22</td><td>Menat Khufu stops trading</td><td>&rarr; 31</td></tr>
+            <tr><td>24</td><td>2 months after 19</td><td>Kingdom rating +3</td><td>&rarr; 25</td></tr>
+            <tr><td>25</td><td>1&ndash;2 months after 24</td><td>Gift of 1398 deben from Menat Khufu</td><td>taken &rarr; 26</td></tr>
+            <tr><td>26</td><td>24&ndash;59 months after 21, 25, 30, 102, 103</td><td>Menat Khufu asks for 8 bricks, 8 months</td><td>done &rarr; 27 &middot; late &rarr; 42 &middot; refused &rarr; 29</td></tr>
+            <tr><td>27</td><td>6&ndash;11 months after 26</td><td>Menat Khufu trades more bricks</td><td>&rarr; 28</td></tr>
+            <tr><td>28</td><td>4&ndash;7 months after 27</td><td>Price of bricks +7 Db</td><td>&rarr; 42</td></tr>
+            <tr><td>29</td><td>6&ndash;11 months after 26</td><td>Menat Khufu trades less bricks</td><td>&rarr; 30</td></tr>
+            <tr><td>30</td><td>4&ndash;7 months after 29</td><td>Price of bricks &minus;8 Db</td><td>&rarr; 26</td></tr>
+            <tr><td>31</td><td>2&ndash;3 months after 23</td><td>Kingdom rating &minus;5</td><td>&rarr; 32</td></tr>
+            <tr><td>32</td><td>120&ndash;179 months after 31</td><td>Menat Khufu asks for 17 grain, 8 months (famine)</td><td>done &rarr; 35 &middot; late &rarr; 104 &middot; refused &rarr; 33</td></tr>
+            <tr><td>33</td><td>2&ndash;3 months after 32</td><td>Menat Khufu asks for 14 grain, 8 months (trouble)</td><td>done &rarr; 35 &middot; late &rarr; 105 &middot; refused &rarr; 34</td></tr>
+            <tr><td>34</td><td>8&ndash;9 months after 33, 38, 40</td><td>Egyptian army &times;12, attacks 8 months after the announcement</td><td>&rarr; 41</td></tr>
+            <tr><td>35</td><td>36&ndash;47 months after 32, 33, 104, 105</td><td>Men-nefer asks for 12 pomegranates, 10 months</td><td>done &rarr; 36 &middot; late &rarr; 106 &middot; refused &rarr; 38</td></tr>
+            <tr><td>36</td><td>2 months after 35, 39</td><td>Kingdom rating +8</td><td>&rarr; 37</td></tr>
+            <tr><td>37</td><td>3&ndash;5 months after 36, 40, 107</td><td>Menat Khufu opens for trade</td><td>&ndash;</td></tr>
+            <tr><td>38</td><td>1 month after 35</td><td>Menat Khufu asks for 12 pomegranates, 6 months (trouble)</td><td>done &rarr; 39 &middot; refused &rarr; 34</td></tr>
+            <tr><td>39</td><td>24&ndash;35 months after 38, 106</td><td>Menat Khufu asks for 17 papyrus, 8 months</td><td>done &rarr; 36 &middot; late &rarr; 107 &middot; refused &rarr; 40</td></tr>
+            <tr><td>40</td><td>8&ndash;9 months after 39</td><td>Menat Khufu asks for 17 pomegranates, 6 months (trouble)</td><td>done &rarr; 37 &middot; refused &rarr; 34</td></tr>
+            <tr><td>41</td><td>2 months after 34</td><td>Kingdom rating &minus;6</td><td>&ndash;</td></tr>
+            <tr><td>42</td><td>12&ndash;17 months after 26, 28</td><td>Menat Khufu trades more bricks</td><td>&ndash;</td></tr>
+            <tr><td>43</td><td>Year 12&ndash;14, March; again 12&ndash;14 years later</td><td>Menat Khufu asks for 15 linen, 6 months (festival)</td><td>done &rarr; 44 &middot; late &rarr; 108 &middot; refused &rarr; 45</td></tr>
+            <tr><td>44</td><td>2 months after 43</td><td>Kingdom rating +3</td><td>&rarr; 46</td></tr>
+            <tr><td>45</td><td>2 months after 43</td><td>Kingdom rating &minus;3</td><td>&ndash;</td></tr>
+            <tr><td>46</td><td>2&ndash;3 months after 44</td><td>Gift of 1385 deben from Menat Khufu</td><td>&ndash;</td></tr>
+            <tr><td>47</td><td>2 months after 17</td><td>Kingdom rating +5</td><td>&rarr; 19</td></tr>
+            <tr><td>48</td><td>Year 2, March</td><td>Waset asks for 7 pottery, 8 months</td><td>done &rarr; 57 &middot; late &rarr; 51 &middot; refused &rarr; 51</td></tr>
+            <tr><td>49</td><td>2&ndash;5 months after 56</td><td>Gift of 362 deben from Waset</td><td>&ndash;</td></tr>
+            <tr><td>50</td><td>2 months after 57</td><td>Kingdom rating +3</td><td>&rarr; 52</td></tr>
+            <tr><td>51</td><td>2 months after 48</td><td>Kingdom rating &minus;2</td><td>&rarr; 52</td></tr>
+            <tr><td>52</td><td>12&ndash;35 months after 50, 51</td><td>Waset asks for 8 meat, 8 months</td><td>done &rarr; 53 &middot; late &rarr; 109 &middot; refused &rarr; 58</td></tr>
+            <tr><td>53</td><td>3&ndash;5 months after 52</td><td>Price of meat +12 Db</td><td>&rarr; 54</td></tr>
+            <tr><td>54</td><td>6&ndash;7 months after 53, 109</td><td>Dakhla Oasis trades more meat</td><td>&rarr; 55</td></tr>
+            <tr><td>55</td><td>10&ndash;14 months after 54</td><td>Waset asks for 10 clay, 8 months</td><td>done &rarr; 56 &middot; late &rarr; 110 &middot; refused &rarr; 58</td></tr>
+            <tr><td>56</td><td>2 months after 55, 59, 61</td><td>Kingdom rating +8</td><td>&rarr; 49</td></tr>
+            <tr><td>57</td><td>2&ndash;7 months after 48, 66, 112</td><td>Waset opens for trade</td><td>&rarr; 50</td></tr>
+            <tr><td>58</td><td>2 months after 52, 55</td><td>Kingdom rating &minus;9</td><td>&rarr; 59</td></tr>
+            <tr><td>59</td><td>8&ndash;14 months after 58, 63, 110, 113</td><td>Waset asks for 10 pottery, 12 months</td><td>done &rarr; 56 &middot; late &rarr; 111 &middot; refused &rarr; 60</td></tr>
+            <tr><td>60</td><td>2 months after 59</td><td>Kingdom rating &minus;4</td><td>&rarr; 62</td></tr>
+            <tr><td>61</td><td>10&ndash;23 months after 62</td><td>Waset asks for 13 grain, 8 months (famine)</td><td>done &rarr; 56 &middot; late &rarr; 112 &middot; refused &rarr; 63</td></tr>
+            <tr><td>62</td><td>6&ndash;8 months after 60, 111</td><td>Price of grain &minus;13 Db</td><td>&rarr; 61</td></tr>
+            <tr><td>63</td><td>1&ndash;2 months after 61</td><td>Waset asks for 19 grain, 8 months (trouble)</td><td>done &rarr; 59 &middot; late &rarr; 113 &middot; refused &rarr; 64</td></tr>
+            <tr><td>64</td><td>5&ndash;7 months after 63</td><td>Egyptian army &times;6, attacks 8 months after the announcement</td><td>&rarr; 65</td></tr>
+            <tr><td>65</td><td>2 months after 64</td><td>Kingdom rating &minus;10</td><td>&ndash;</td></tr>
+            <tr><td>66</td><td>Never: no event leads to it</td><td>Kingdom rating +1</td><td>&rarr; 57</td></tr>
+            <tr><td>67</td><td>Year 2, November</td><td>Dakhla Oasis asks for 2 meat, 6 months</td><td>done &rarr; 68 &middot; late &rarr; 114 &middot; refused &rarr; 69</td></tr>
+            <tr><td>68</td><td>2 months after 67</td><td>Kingdom rating +1</td><td>&ndash;</td></tr>
+            <tr><td>69</td><td>2 months after 67</td><td>Kingdom rating &minus;3</td><td>&ndash;</td></tr>
+            <tr><td>70</td><td>Year 6, May</td><td>Men-nefer asks for 6 limestone, 10 months (construction)</td><td>done &rarr; 71 &middot; late &rarr; 115 &middot; refused &rarr; 73</td></tr>
+            <tr><td>71</td><td>2 months after 70</td><td>Kingdom rating +7</td><td>&rarr; 72</td></tr>
+            <tr><td>72</td><td>3&ndash;5 months after 71</td><td>Gift of 1514 deben from Men-nefer</td><td>&ndash;</td></tr>
+            <tr><td>73</td><td>2 months after 70</td><td>Kingdom rating &minus;5</td><td>&rarr; 74</td></tr>
+            <tr><td>74</td><td>5&ndash;9 months after 73</td><td>Men-nefer asks for 7 limestone, 8 months (trouble)</td><td>done &rarr; 75 &middot; late &rarr; 117 &middot; refused &rarr; 76</td></tr>
+            <tr><td>75</td><td>2 months after 74, 117</td><td>Message: thanks (Men-nefer)</td><td>&ndash;</td></tr>
+            <tr><td>76</td><td>3&ndash;5 months after 74</td><td>Egyptian army &times;6, against food, attacks 6 months after the announcement</td><td>&rarr; 77</td></tr>
+            <tr><td>77</td><td>2 months after 76</td><td>Kingdom rating &minus;7</td><td>&ndash;</td></tr>
+            <tr><td>78</td><td>Year 8&ndash;9, April; again 8&ndash;9 years later</td><td>Land trade problems</td><td>&ndash;</td></tr>
+            <tr><td>79</td><td>Year 25&ndash;29, May; again 25&ndash;29 years later</td><td>Land trade problems</td><td>&ndash;</td></tr>
+            <tr><td>80</td><td>Year 45&ndash;50, April; again 45&ndash;50 years later</td><td>Land trade problems</td><td>&ndash;</td></tr>
+            <tr><td>81</td><td>Year 31073, May</td><td>Clay pit flood</td><td>&ndash;</td></tr>
+            <tr><td>82</td><td>Year 62&ndash;65, April; again 62&ndash;65 years later</td><td>Land trade problems</td><td>&ndash;</td></tr>
+            <tr><td>83</td><td>Year 85&ndash;94, April; again 85&ndash;94 years later</td><td>Land trade problems</td><td>&ndash;</td></tr>
+            <tr><td>84</td><td>Year 5&ndash;7, November; again 5&ndash;7 years later</td><td>Wages +2 Db</td><td>&ndash;</td></tr>
+            <tr><td>85</td><td>Year 12&ndash;14, March; again 12&ndash;14 years later</td><td>Wages &minus;2 Db</td><td>&ndash;</td></tr>
+            <tr><td>86</td><td>Year 21&ndash;23, July; again 21&ndash;23 years later</td><td>Wages +7 Db</td><td>&ndash;</td></tr>
+            <tr><td>87</td><td>Year 35&ndash;41, October; again 35&ndash;41 years later</td><td>Wages &minus;5 Db</td><td>&ndash;</td></tr>
+            <tr><td>88</td><td>Year 1&ndash;4, August; again 1&ndash;4 years later</td><td>Contaminated water</td><td>&ndash;</td></tr>
+            <tr><td>89</td><td>Year 29&ndash;31, August; again 29&ndash;31 years later</td><td>Contaminated water</td><td>&ndash;</td></tr>
+            <tr><td>90</td><td>Year 85&ndash;86, August; again 85&ndash;86 years later</td><td>Contaminated water</td><td>&ndash;</td></tr>
+            <tr><td>91</td><td>2 months after 0</td><td>Kingdom rating &minus;3</td><td>&rarr; 8</td></tr>
+            <tr><td>92</td><td>2 months after 2, 4</td><td>Message: thanks (Kharga Oasis)</td><td>&rarr; 93</td></tr>
+            <tr><td>93</td><td>2&ndash;3 months after 92</td><td>Kingdom rating &minus;4</td><td>&ndash;</td></tr>
+            <tr><td>94</td><td>2 months after 8</td><td>Kingdom rating &minus;3</td><td>&rarr; 11</td></tr>
+            <tr><td>95</td><td>3&ndash;5 months after 9</td><td>Message: thanks (Kharga Oasis)</td><td>&rarr; 96</td></tr>
+            <tr><td>96</td><td>2 months after 95</td><td>Kingdom rating &minus;7</td><td>&rarr; 11</td></tr>
+            <tr><td>97</td><td>2 months after 11</td><td>Kingdom rating &minus;2</td><td>&rarr; 98</td></tr>
+            <tr><td>98</td><td>12&ndash;23 months after 97</td><td>Kharga Oasis asks for 3 meat, 8 months</td><td>done &rarr; 99 &middot; late &rarr; 100 &middot; refused &rarr; 16</td></tr>
+            <tr><td>99</td><td>2 months after 98</td><td>Kingdom rating +6</td><td>&rarr; 14</td></tr>
+            <tr><td>100</td><td>2 months after 98, 101</td><td>Kingdom rating &minus;7</td><td>&rarr; 14</td></tr>
+            <tr><td>101</td><td>2&ndash;4 months after 16</td><td>Message: thanks (Kharga Oasis)</td><td>&rarr; 100</td></tr>
+            <tr><td>102</td><td>2&ndash;3 months after 19</td><td>Kingdom rating &minus;1</td><td>&rarr; 26</td></tr>
+            <tr><td>103</td><td>3&ndash;5 months after 21</td><td>Message: thanks (Menat Khufu)</td><td>&rarr; 26</td></tr>
+            <tr><td>104</td><td>2 months after 32</td><td>Kingdom rating &minus;3</td><td>&rarr; 35</td></tr>
+            <tr><td>105</td><td>2 months after 33</td><td>Kingdom rating &minus;3</td><td>&rarr; 35</td></tr>
+            <tr><td>106</td><td>2 months after 35</td><td>Kingdom rating &minus;6</td><td>&rarr; 39</td></tr>
+            <tr><td>107</td><td>2 months after 39</td><td>Kingdom rating &minus;2</td><td>&rarr; 37</td></tr>
+            <tr><td>108</td><td>2 months after 43</td><td>Kingdom rating &minus;3</td><td>&ndash;</td></tr>
+            <tr><td>109</td><td>3 months after 52</td><td>Kingdom rating &minus;3</td><td>&rarr; 54</td></tr>
+            <tr><td>110</td><td>2 months after 55</td><td>Kingdom rating &minus;3</td><td>&rarr; 59</td></tr>
+            <tr><td>111</td><td>2 months after 59</td><td>Kingdom rating &minus;1</td><td>&rarr; 62</td></tr>
+            <tr><td>112</td><td>2 months after 61</td><td>Kingdom rating &minus;2</td><td>&rarr; 57</td></tr>
+            <tr><td>113</td><td>5 months after 63</td><td>Message: thanks (Waset)</td><td>&rarr; 59</td></tr>
+            <tr><td>114</td><td>2&ndash;4 months after 67</td><td>Gift of 168 deben from Byblos</td><td>&ndash;</td></tr>
+            <tr><td>115</td><td>2 months after 70</td><td>Kingdom rating &minus;3</td><td>&rarr; 116</td></tr>
+            <tr><td>116</td><td>2 months after 115</td><td>Gift of 135 deben from Men-nefer</td><td>&ndash;</td></tr>
+            <tr><td>117</td><td>2&ndash;4 months after 74</td><td>Kingdom rating &minus;3</td><td>&rarr; 75</td></tr>
+            <tr><td>118</td><td>Kingdom rating 0</td><td>Egyptian army &times;50, attacks 6 months after the announcement</td><td>&rarr; 119</td></tr>
+            <tr><td>119</td><td>With the attack of 118</td><td>Egyptian army &times;50, attacks without a warning</td><td>&ndash;</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <div class="dev-section">
         <h2 id="dev">Developer reference</h2>
@@ -105,7 +233,7 @@
             <p>Favour army: <code>t.scenario_events</code> pak i=118→119 (<code>EVENT_TRIGGER_BY_FAVOUR</code> master, <code>ONLY_VIA_EVENT</code> chain), sent by <code>event_manager_t::update_kingdom_favour</code> (OG <code>city/kingdom.c</code> <code>city_emperor_update</code>); nothing in the methods of the mission.</p>
             <p>Empire id <strong>1</strong> (pak). Map <span class="file-ref">data/maps/m_027_itjtawy.map</span>. Rank 10. Scenario enemy <code>ENEMY_7_CANAANITE</code>; favour / refuse waves via <code>ENEMY_12_EGYPTIAN</code>. Dump 2026-07-26.</p>
             <p><code>choice_title [144, 58]</code> → Iken (28) / Sawu (29). No <code>next_mission</code>. SKIP: empty map_obj idx=8; clay flood i=81 (y31073 junk); orphan KR/MSG leaves.</p>
-            <p>Raids: the <code>t.raids</code> rows run through <code>raids_month</code> / <code>schedule_raid</code> (<span class="file-ref">src/scripts/das/missions/mission_base.das</span>) on the OG invasion cycle: the OG warnings with the invader&rsquo;s phrases from the event&rsquo;s month, the attack <code>months</code> months later, the point rolled from <code>point_range</code>, its <code>fires</code> chain as it attacks; a chained raid is due <code>next_delay</code> months after its parent attacks, or the delay of <code>schedule_raid</code> after its request clears. i=3 ×8 chained (e.g. announced y3m3 &rarr; attacks y3m8) · i=22 ×9 chained (e.g. announced y6m2 &rarr; attacks y6m10) · i=76 ×6 chained (e.g. announced y7m7 &rarr; attacks y8m1).</p>
+            <p>Events: the rows of <code>timeline</code> are the event table of the original, the row number is the event number there. <code>event_manager_t</code> (<span class="file-ref">src/scenario/scenario_event_manager.cpp</span>) runs them, the invasions in <code>process_invasions</code>. The columns of a row are explained in the <a href="../../dev/guides/config-format.html#missions">config guide</a>.</p>
           </div>
         </details>
         <details>

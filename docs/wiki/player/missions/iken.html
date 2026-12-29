@@ -92,8 +92,57 @@
         <li><span class="obj-label">Burial</span><span class="obj-value">none</span></li>
       </ul>
 
-      <h2 id="events">Scripted events (summary)</h2>
-      <p>Requests: gamemeat, 1 168 deben (construction subtype), barley, copper (trouble subtype → Kushite invasion ladder after KR leaf), weapons, linen (recurring). Deben refuse → egypt ×64 (JS chain). Timed beduin raids (12→96) plus one Kushite raid. Favour Egyptian army ×40→×40→×40 (third wave FOOD; land points 1 → 2 → 8). It is the OG kingdom army: when the kingdom rating falls to <strong>0</strong>, the engine sends the first favour invasion — announcement and reminders first, the attack 6 months later; chained waves follow as soon as the previous wave attacks. It is called off if the rating climbs back to <strong>15</strong> before it attacks, and can come again 12 months later while the rating stays at 0. Demand copper −/+ on Kebet; NEW_TRADE unlocks Sawu / Waset / Byblos / Kerma (copper wipe). Copper import is empire trade (Iken buys copper).</p>
+      <h2 id="events">Scripted events</h2>
+      <p>Copper import is empire trade (Iken buys copper). The numbers are those of the event table of the original. A linked event comes the given time after the event that leads to it, a range is rolled anew each time. A recurring event comes again the given number of years after its last one is over.</p>
+      <p>Kingdom army: when the kingdom rating falls to <strong>0</strong>, Pharaoh announces his army; armies linked to it attack together with it. It is called off if the rating reaches <strong>15</strong> before the attack and can come again 12 months later.</p>
+      <div class="wiki-table-wrap">
+        <table class="wiki-table">
+          <thead><tr><th>No.</th><th>When</th><th>Event</th><th>Leads to</th></tr></thead>
+          <tbody>
+            <tr><td>0</td><td>Year 0, March</td><td>Sawu asks for 6 game meat, 12 months</td><td>done &rarr; 1 &middot; late &rarr; 1 &middot; refused &rarr; 2</td></tr>
+            <tr><td>1</td><td>3 months after 0, 3</td><td>Gift of 8 copper from Sawu</td><td>&ndash;</td></tr>
+            <tr><td>2</td><td>6 months after 0</td><td>Price of granite +55 Db</td><td>&ndash;</td></tr>
+            <tr><td>3</td><td>Year 1, September</td><td>Sawu asks for 1168 deben, 6 months (construction)</td><td>done &rarr; 1 &middot; late &rarr; 1 &middot; refused &rarr; 5</td></tr>
+            <tr><td>4</td><td>1 month after 33</td><td>Sawu opens for trade</td><td>&rarr; 35</td></tr>
+            <tr><td>5</td><td>6 months after 3</td><td>Egyptian army &times;64, against the best buildings, attacks 6 months after the announcement</td><td>&ndash;</td></tr>
+            <tr><td>6</td><td>Year 2, September</td><td>Bedouin army &times;12, attacks 6 months after the announcement</td><td>&ndash;</td></tr>
+            <tr><td>7</td><td>Year 10, August</td><td>Kushite army &times;12, 2 warships, attacks 4 months after the announcement</td><td>&ndash;</td></tr>
+            <tr><td>8</td><td>Year 2, April</td><td>Sawu asks for 7 barley, 12 months</td><td>done &rarr; 9 &middot; late &rarr; 31 &middot; refused &rarr; 32</td></tr>
+            <tr><td>9</td><td>4 months after 8</td><td>Gift of 16 copper from Sawu</td><td>&ndash;</td></tr>
+            <tr><td>10</td><td>1 month after 14</td><td>Sawu stops trading</td><td>&rarr; 11</td></tr>
+            <tr><td>11</td><td>36 months after 10</td><td>Sawu opens for trade</td><td>&ndash;</td></tr>
+            <tr><td>12</td><td>Year 7, August</td><td>Waset asks for 15 weapons, 14 months</td><td>done &rarr; 13 &middot; late &rarr; 15 &middot; refused &rarr; 14</td></tr>
+            <tr><td>13</td><td>1&ndash;2 months after 12</td><td>Waset opens for trade</td><td>&ndash;</td></tr>
+            <tr><td>14</td><td>6 months after 12</td><td>Sawu is under siege</td><td>&rarr; 10</td></tr>
+            <tr><td>15</td><td>36 months after 12</td><td>Waset opens for trade</td><td>&ndash;</td></tr>
+            <tr><td>16</td><td>Year 1, February</td><td>Kerma asks for 200 copper, 1 month (trouble)</td><td>done &rarr; 17 &middot; late &rarr; 17 &middot; refused &rarr; 20</td></tr>
+            <tr><td>17</td><td>1 month after 16</td><td>Kingdom rating &minus;35</td><td>&rarr; 18</td></tr>
+            <tr><td>18</td><td>6 months after 17, 20</td><td>Kushite army &times;32, 5 warships, attacks 9 months after the announcement</td><td>&rarr; 19</td></tr>
+            <tr><td>19</td><td>3 months after 18</td><td>Kushite army &times;64, against food, attacks 12 months after the announcement</td><td>&rarr; 21</td></tr>
+            <tr><td>20</td><td>1 month after 16</td><td>Kingdom rating +15</td><td>&rarr; 18</td></tr>
+            <tr><td>21</td><td>3 months after 19</td><td>Kushite army &times;72, against troops, attacks 12 months after the announcement</td><td>&rarr; 22</td></tr>
+            <tr><td>22</td><td>9 months after 21</td><td>Kushite army &times;24, 6 warships, against food, attacks 9 months after the announcement</td><td>&rarr; 23</td></tr>
+            <tr><td>23</td><td>2 months after 22</td><td>Kushite army &times;96, attacks 4 months after the announcement</td><td>&rarr; 25</td></tr>
+            <tr><td>24</td><td>1 month after 25</td><td>Kerma opens for trade</td><td>&ndash;</td></tr>
+            <tr><td>25</td><td>6 months after 23</td><td>Kingdom rating +25</td><td>&rarr; 24</td></tr>
+            <tr><td>26</td><td>Year 3, January</td><td>Byblos opens for trade</td><td>&ndash;</td></tr>
+            <tr><td>27</td><td>Kingdom rating 0</td><td>Egyptian army &times;40, attacks 6 months after the announcement</td><td>&rarr; 28</td></tr>
+            <tr><td>28</td><td>With the attack of 27</td><td>Egyptian army &times;40, attacks without a warning</td><td>&rarr; 29</td></tr>
+            <tr><td>29</td><td>With the attack of 28</td><td>Egyptian army &times;40, against food, attacks without a warning</td><td>&ndash;</td></tr>
+            <tr><td>30</td><td>Year 2, September; again 2 years later</td><td>Kebet asks for 10 linen, 9 months</td><td>done &rarr; 33 &middot; late &rarr; 31 &middot; refused &rarr; 32</td></tr>
+            <tr><td>31</td><td>1 month after 8, 30</td><td>Kingdom rating &minus;3</td><td>&ndash;</td></tr>
+            <tr><td>32</td><td>1 month after 8, 30</td><td>Kingdom rating &minus;10</td><td>&ndash;</td></tr>
+            <tr><td>33</td><td>1 month after 30</td><td>Gift of 8 copper from Sawu</td><td>taken &rarr; 4 &middot; refused &rarr; 4</td></tr>
+            <tr><td>34</td><td>Year 0, October</td><td>Kebet trades less copper</td><td>&ndash;</td></tr>
+            <tr><td>35</td><td>3 months after 4</td><td>Sawu trades more copper</td><td>&ndash;</td></tr>
+            <tr><td>36</td><td>Year 12, October</td><td>Bedouin army &times;64, attacks 6 months after the announcement</td><td>&ndash;</td></tr>
+            <tr><td>37</td><td>Year 15, April</td><td>Bedouin army &times;64, attacks 6 months after the announcement</td><td>&ndash;</td></tr>
+            <tr><td>38</td><td>Year 20, November</td><td>Bedouin army &times;64, attacks 4 months after the announcement</td><td>&ndash;</td></tr>
+            <tr><td>39</td><td>Year 23, August</td><td>Bedouin army &times;96, attacks 6 months after the announcement</td><td>&ndash;</td></tr>
+            <tr><td>40</td><td>Year 27, January</td><td>Bedouin army &times;96, attacks 4 months after the announcement</td><td>&ndash;</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <div class="dev-section">
         <h2 id="dev">Developer reference</h2>
@@ -101,11 +150,11 @@
           <summary>Mission script</summary>
           <div class="details-body">
             <p><span class="file-ref">src/scripts/das/missions/m_028_iken.das</span>, shared parts in <span class="file-ref">src/scripts/das/missions/mission_base.das</span></p>
-            <p>OG sends a pak invasion with loc 9+ by sea from sea point loc&nbsp;&minus;&nbsp;9, with the event&rsquo;s <code>phrase_var</code> warships; the raid rows name them as <code>point</code> / <code>warships</code>: Kushite i=7 ×12 / 2 warships, i=18 ×32 / 5, i=22 ×24 / 6 (loc 9 &rarr; sea[0]). <code>t.raids</code>.</p>
+            <p>OG sends a pak invasion with loc 9+ by sea from sea point loc&nbsp;&minus;&nbsp;9, with the event&rsquo;s <code>phrase_var</code> warships; the <code>t.invasion</code> rows have them as <code>point</code> / <code>warships</code>: Kushite i=7 ×12 / 2 warships, i=18 ×32 / 5, i=22 ×24 / 6 (loc 9 &rarr; sea[0]).</p>
             <p>Favour army: <code>t.scenario_events</code> pak i=27→28→29 (<code>EVENT_TRIGGER_BY_FAVOUR</code> master, <code>ONLY_VIA_EVENT</code> chain), sent by <code>event_manager_t::update_kingdom_favour</code> (OG <code>city/kingdom.c</code> <code>city_emperor_update</code>); nothing in the methods of the mission.</p>
             <p>Empire id <strong>13</strong> (pak). Map <span class="file-ref">data/maps/m_028_iken.map</span>. Rank 10. Scenario enemy <code>ENEMY_4_KUSHITE</code>; beduin <code>ENEMY_13_BEDOUIN</code>; favour/deben <code>ENEMY_12_EGYPTIAN</code>. Dump 2026-07-26.</p>
             <p><code>choice[]</code> → Heh/Bubastis (g144 61/62/63). SKIP: empty map_obj idx=10. Soft polish only.</p>
-            <p>Raids: the <code>t.raids</code> rows run through <code>raids_month</code> / <code>schedule_raid</code> (<span class="file-ref">src/scripts/das/missions/mission_base.das</span>) on the OG invasion cycle: the OG warnings with the invader&rsquo;s phrases from the event&rsquo;s month, the attack <code>months</code> months later, the point rolled from <code>point_range</code>, its <code>fires</code> chain as it attacks; a chained raid is due <code>next_delay</code> months after its parent attacks, or the delay of <code>schedule_raid</code> after its request clears. i=18 ×32 with 5 warships chained (e.g. announced y1m8 &rarr; attacks y2m5) · i=5 ×64 chained (e.g. announced y2m6 &rarr; attacks y3m0) · i=6 ×12 announced y2m8 &rarr; attacks y3m2 · i=19 ×64 chained (e.g. announced y2m8 &rarr; attacks y3m8) · i=21 ×72 chained (e.g. announced y3m11 &rarr; attacks y4m11) · i=22 ×24 with 6 warships chained (e.g. announced y5m8 &rarr; attacks y6m5) · i=23 ×96 chained (e.g. announced y6m7 &rarr; attacks y6m11) · i=7 ×12 with 2 warships announced y10m7 &rarr; attacks y10m11 · i=36 ×64 announced y12m9 &rarr; attacks y13m3 · i=37 ×64 announced y15m3 &rarr; attacks y15m9 · i=38 ×64 announced y20m10 &rarr; attacks y21m2 · i=39 ×96 announced y23m7 &rarr; attacks y24m1 · i=40 ×96 announced y27m0 &rarr; attacks y27m4.</p>
+            <p>Events: the rows of <code>timeline</code> are the event table of the original, the row number is the event number there. <code>event_manager_t</code> (<span class="file-ref">src/scenario/scenario_event_manager.cpp</span>) runs them, the invasions in <code>process_invasions</code>. The columns of a row are explained in the <a href="../../dev/guides/config-format.html#missions">config guide</a>.</p>
           </div>
         </details>
         <details>

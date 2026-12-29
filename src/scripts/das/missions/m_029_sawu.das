@@ -4,11 +4,10 @@ require mission_base
 
 // Mission 29 — Sawu (Mersa Gawasis), "On the Shores of the Red Sea". Rank 10 (Pharaoh).
 //
+// - The numbered rows are the event table of the original scenario, run by the event manager. ok, refused, late and
+//   defeat are row numbers.
 // - The only land point takes every land raid, 9 is the sea point.
 // - The original gives Buhen and Kerma no goods, so their new routes are only a message.
-// - The two beer requests share one gate: neither comes while the other is open.
-// - Tags: 1000 + i chained events, 2000 + i one-time events, 3000 + i * 100 + year yearly requests, 7000 + i Egyptian
-//   army; i and the raid ids are event indices of the original scenario.
 [mission(id = 29)]
 struct Sawu : MissionBase {
     function config(var m : mission_config_t) {
@@ -215,66 +214,56 @@ struct Sawu : MissionBase {
         t.empire_access = EmpireAccess.open
         t.enemy = EnemyType.canaanite
 
-        t.invasion(0, EventInvader.egypt, 40, tag = 7032, by_favour = true, months = 6, point = 5,
-            point_range = int2(1, 8), ok = 1, ok_reason = EventReason.specific)
-        t.invasion(1, EventInvader.egypt, 40, tag = 7033, point = 3, ok = 2, ok_reason = EventReason.specific)
-        t.invasion(2, EventInvader.egypt, 40, tag = 7034, point = 8)
-
-        t.chained_group("shared_leaves_wired")
-        t.chained.reputation(1001, 10)
-        t.chained.reputation(1002, -1)
-        t.chained.reputation(1007, 5)
-        t.chained.reputation(1008, -15)
-        t.chained.city_status(1013, EventSubtype.new_trade_route, city = "Buhen")
-        t.chained.city_status(1019, EventSubtype.new_trade_route, city = "Kerma")
-
-        t.chained_group("kerma_chain_leaves_wired")
-        t.chained.city_status(1010, EventSubtype.foreign_city_conquered, city = "Iken", ok = 1001)
-        t.chained.reputation(1011, 5, ok = 1010)
-        t.chained.request(1009, Resource.weapons, 17, months = 12, city = "Iken", sender = EventSender.city,
-            ok = 1010, ok_reason = EventReason.direct_result, refused = 1008, late = 1011)
-        t.chained.reputation(1005, -18, ok = 1009, ok_reason = EventReason.direct_result)
-        t.chained.city_status(1003, EventSubtype.city_fell_to_enemy, city = "Iken", ok = 1005)
-
-        t.gate("troops_recurring", Resource.troops)
-        t.gate("henna_recurring", Resource.troops, subtype = EventSubtype.distant_battle)
-        t.gate("beer_recurring", Resource.beer)
-
-        t.calendar.request(2000, Resource.weapons, 2, year = 1, month = Month.february, months = 9, city = "Iken",
-            sender = EventSender.city, ok = 1001, refused = 1003, late = 1002, done = "event0_weapons_done")
-        t.calendar.request(2012, Resource.pottery, 22, year = 2, month = Month.march, months = 12, city = "Buhen",
-            sender = EventSender.city, ok = 1013, refused = 1008, late = 1013, done = "event12_pottery_done")
-        t.calendar.event(2004, EventType.gold_mine_collapse, year = 2, month = Month.september, amount = 11,
-            done = "event4_gold_mine_done")
-        t.calendar.event(2015, EventType.clay_pit_flood, year = 3, month = Month.april, amount = 7,
-            done = "event15_clay_pit_done")
-        t.calendar.request(2006, Resource.linen, 11, year = 3, month = Month.june, months = 10,
-            city = "Dakhla Oasis", sender = EventSender.city, ok = 1007, refused = 1008, late = 1002,
-            done = "event6_linen_done")
-        t.calendar.request(4600, Resource.troops, 16, year = 4, month = Month.january, every_year = true,
-            months = 18, subtype = EventSubtype.city_asks_for_troops, city = "Iken", sender = EventSender.city,
-            ok = 1001, refused = 1003, late = 1002, defeat = 1008, gate = "troops_recurring",
-            done = "event16_troops_last_year")
-        t.calendar.request(4800, Resource.troops, 24, year = 7, month = Month.october, every_year = true,
-            months = 18, subtype = EventSubtype.distant_battle, city = "Kerma", sender = EventSender.city,
-            ok = 1019, refused = 1008, late = 1008, defeat = 1008, gate = "henna_recurring",
-            done = "event18_henna_last_year")
-        t.calendar.request(5100, Resource.beer, 21, year = 9, month = Month.january, every_year = true, months = 18,
-            subtype = EventSubtype.festival, city = "Men-nefer", sender = EventSender.city, ok = 1007,
-            refused = 1008, late = 1002, gate = "beer_recurring", done = "event21_beer_last_year")
-        t.calendar.request(5200, Resource.beer, 15, year = 11, month = Month.may, every_year = true, months = 12,
-            city = "Pwenet", sender = EventSender.city, ok = 1007, refused = 1008, late = 1002,
-            gate = "beer_recurring", done = "event22_beer_last_year")
-
-        t.raid(23, EventInvader.beduins, 9, year = 4, month = Month.november, months = 8, point = 3)
-        t.raid(24, EventInvader.enemy, 5, year = 12, month = Month.january, months = 12, point = 9,
-            target = EventAttack.troops, warships = 2)
-        t.raid(25, EventInvader.beduins, 8, year = 20, month = Month.january, months = 8, point_range = int2(1, 2))
-        t.raid(26, EventInvader.enemy, 8, year = 23, month = Month.december, months = 12, point = 9,
+        t.request(0, Resource.weapons, 2, year = 1, month = Month.february, months = 9, city = "Iken", ok = 1,
+            refused = 3, late = 2)
+        t.reputation(1, 10, delay = 1)
+        t.reputation(2, -1, delay = 1)
+        t.city_status(3, EventSubtype.city_fell_to_enemy, delay = 3, city = "Iken", ok = 5,
+            ok_reason = EventReason.direct_result)
+        t.event(4, EventType.gold_mine_collapse, year = 2, month = Month.september, amount = 11)
+        t.reputation(5, -18, delay = 1, ok = 9, ok_reason = EventReason.direct_result)
+        t.request(6, Resource.linen, 11, year = 3, month = Month.june, months = 10, city = "Dakhla Oasis", ok = 7,
+            refused = 8, late = 2)
+        t.reputation(7, 5, delay = 1)
+        t.reputation(8, -15, delay = 1)
+        t.request(9, Resource.weapons, 17, delay = 18, months = 12, city = "Iken", ok = 10,
+            ok_reason = EventReason.direct_result, refused = 8, late = 11)
+        t.city_status(10, EventSubtype.foreign_city_conquered, delay_range = int2(4, 6), city = "Iken", ok = 1,
+            ok_reason = EventReason.direct_result)
+        t.reputation(11, 5, delay = 12, ok = 10, ok_reason = EventReason.no_cause)
+        t.request(12, Resource.pottery, 22, year = 2, month = Month.march, months = 12, city = "Buhen", ok = 13,
+            ok_reason = EventReason.direct_result, refused = 8, late = 13)
+        t.city_status(13, EventSubtype.new_trade_route, delay = 3, city = "Buhen")
+        t.message(14, EventSubtype.msg_acknowledgement, delay = 12, city = "Buhen", ok = 13)
+        t.event(15, EventType.clay_pit_flood, year = 3, month = Month.april, amount = 7)
+        t.request(16, Resource.troops, 16, year = 4, recurring = true, months = 18,
+            subtype = EventSubtype.city_asks_for_troops, city = "Iken", ok = 1, refused = 3, late = 2, defeat = 8)
+        t.city_status(17, EventSubtype.new_trade_route, year = 7, month = Month.august, recurring = true,
+            city = "Iken")
+        t.request(18, Resource.troops, 24, year = 7, month = Month.october, recurring = true, months = 18,
+            subtype = EventSubtype.distant_battle, city = "Kerma", ok = 19, refused = 8, late = 8, defeat = 8)
+        t.city_status(19, EventSubtype.new_trade_route, delay = 9, city = "Kerma")
+        t.message(20, EventSubtype.msg_battle_won, delay = 9, city = "Kerma", ok = 19)
+        t.request(21, Resource.beer, 21, year = 9, recurring = true, months = 18, subtype = EventSubtype.festival,
+            city = "Men-nefer", ok = 7, refused = 8, late = 2)
+        t.request(22, Resource.beer, 15, year = 11, month = Month.may, recurring = true, months = 12, city = "Pwenet",
+            ok = 7, refused = 8, late = 2)
+        t.invasion(23, EventInvader.beduins, 9, year = 4, month = Month.november, months = 8, point = 3)
+        t.invasion(24, EventInvader.enemy, 5, year = 12, months = 12, point = 9, target = EventAttack.troops,
+            warships = 2)
+        t.invasion(25, EventInvader.beduins, 8, year = 20, months = 8, point = 1, point_range = int2(1, 2))
+        t.invasion(26, EventInvader.enemy, 8, year = 23, month = Month.december, months = 12, point = 9,
             target = EventAttack.food, warships = 2)
-        t.raid(27, EventInvader.beduins, 9, year = 30, month = Month.january, recurring = true, months = 8,
+        t.invasion(27, EventInvader.beduins, 9, year = 30, recurring = true, months = 8, point = 1,
             point_range = int2(1, 2))
-        t.raid(28, EventInvader.enemy, 9, year = 45, month = Month.may, recurring = true, months = 12, point = 9,
+        t.invasion(28, EventInvader.enemy, 9, year = 45, month = Month.may, recurring = true, months = 12, point = 9,
             target = EventAttack.troops, warships = 2)
+        t.message(29, EventSubtype.msg_acknowledgement, delay = 2, city = "Dakhla Oasis", ok = 7)
+        t.message(30, EventSubtype.msg_acknowledgement, delay = 2, city = "Dakhla Oasis", ok = 2)
+        t.message(31, EventSubtype.msg_acknowledgement, delay = 3, city = "Iken", ok = 1)
+        t.invasion(32, EventInvader.egypt, 40, by_favour = true, months = 6, point = 5, point_range = int2(1, 8),
+            ok = 33, ok_reason = EventReason.specific)
+        t.invasion(33, EventInvader.egypt, 40, point = 3, ok = 34, ok_reason = EventReason.specific)
+        t.invasion(34, EventInvader.egypt, 40, point = 8)
     }
 }

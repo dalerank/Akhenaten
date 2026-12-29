@@ -4,12 +4,11 @@ require mission_base
 
 // Mission 27 — Itjtawy, "A New Capital is Founded". Rank 10 (Pharaoh).
 //
+// - The numbered rows are the event table of the original scenario, run by the event manager. ok, refused, late and
+//   defeat are row numbers.
 // - The next mission is a choice between Iken (28) and Sawu (29), so there is no next_mission.
 // - The map has no invasion points: raids and the Egyptian army enter at the map exit. No Canaanite army is sent.
 // - The original gives Waset no goods, so its new route is only a message.
-// - The longer request chains of the original are reduced to their effect on the kingdom rating.
-// - Tags: 1000 + i chained events, 2000 + i one-time events, 3000 + i * 100 + year yearly events, 7000 + i Egyptian
-//   army; i and the raid ids are event indices of the original scenario.
 [mission(id = 27)]
 struct Itjtawy : MissionBase {
     function config(var m : mission_config_t) {
@@ -188,106 +187,190 @@ struct Itjtawy : MissionBase {
         t.empire_access = EmpireAccess.open
         t.enemy = EnemyType.canaanite
 
-        t.invasion(0, EventInvader.egypt, 50, tag = 7118, by_favour = true, months = 6, point = 1, ok = 1,
-            ok_reason = EventReason.specific)
-        t.invasion(1, EventInvader.egypt, 50, tag = 7119, point = 2)
-
-        t.chained.reputation(1005, -10)
-        t.chained.city_status(1023, EventSubtype.lost_trade_route, city = "Menat Khufu")
-        t.chained.reputation(1077, -7)
-
-        t.chained_group("i0_leaves_wired")
-        t.chained.reputation(1006, 6)
-        t.chained.reputation(1001, -3)
-        t.chained.reputation(1091, -3)
-
-        t.chained_group("i17_leaves_wired")
-        t.chained.reputation(1047, 5)
-        t.chained.reputation(1018, -3)
-
-        t.chained_group("i48_leaves_wired")
-        t.chained.city_status(1057, EventSubtype.new_trade_route, city = "Waset")
-        t.chained.reputation(1051, -2)
-
-        t.chained_group("i67_leaves_wired")
-        t.chained.reputation(1068, 1)
-        t.chained.reputation(1069, -3)
-        t.chained.gift(1114, Resource.deben, 168, city = "Byblos")
-
-        t.chained_group("i70_leaves_wired")
-        t.chained.reputation(1071, 7, ok = 1072)
-        t.chained.gift(1072, Resource.deben, 1514, city = "Men-nefer")
-        t.chained.reputation(1073, -5)
-        t.chained.reputation(1115, -3, ok = 1116)
-        t.chained.gift(1116, Resource.deben, 135, city = "Men-nefer")
-
-        t.chained_group("i43_leaves_wired")
-        t.chained.reputation(1044, 3, ok = 1046)
-        t.chained.gift(1046, Resource.deben, 1385, city = "Menat Khufu")
-        t.chained.reputation(1045, -3)
-        t.chained.reputation(1108, -3)
-
-        t.gate("linen_recurring", Resource.linen)
-
-        t.calendar.request(2000, Resource.meat, 9, year = 2, month = Month.august, months = 8,
-            subtype = EventSubtype.famine, city = "Kharga Oasis", sender = EventSender.city, ok = 1006,
-            refused = 1001, late = 1091, done = "event0_meat_done")
-        t.calendar.request(2067, Resource.meat, 2, year = 2, month = Month.november, months = 6,
-            city = "Dakhla Oasis", sender = EventSender.city, ok = 1068, refused = 1069, late = 1114,
-            done = "event67_meat_done")
-        t.calendar.request(2048, Resource.pottery, 7, year = 2, month = Month.march, months = 8, city = "Waset",
-            sender = EventSender.city, ok = 1057, refused = 1051, late = 1051, done = "event48_pottery_done")
-        t.calendar.request(2017, Resource.bricks, 13, year = 5, month = Month.may, months = 10,
-            subtype = EventSubtype.construction_project, city = "Menat Khufu", sender = EventSender.city, ok = 1047,
-            refused = 1018, late = 1018, done = "event17_bricks_done")
-        t.calendar.request(2070, Resource.limestone, 6, year = 6, month = Month.may, months = 10,
-            subtype = EventSubtype.construction_project, city = "Men-nefer", sender = EventSender.city, ok = 1071,
-            refused = 1073, late = 1115, done = "event70_limestone_done")
-        t.calendar.request(7300, Resource.linen, 15, year = 14, month = Month.march, every_year = true, months = 6,
-            subtype = EventSubtype.festival, city = "Menat Khufu", sender = EventSender.city, ok = 1044,
-            refused = 1045, late = 1108, gate = "linen_recurring", done = "event43_linen_last_year")
-        t.calendar.event(10800, EventType.land_trade_problem, year = 8, month = Month.april, every_year = true,
-            done = "event78_trade_last_year")
-        t.calendar.event(10900, EventType.land_trade_problem, year = 28, month = Month.may, every_year = true,
-            done = "event79_trade_last_year")
-        t.calendar.event(11000, EventType.land_trade_problem, year = 45, month = Month.april, every_year = true,
-            done = "event80_trade_last_year")
-        t.calendar.event(11200, EventType.land_trade_problem, year = 63, month = Month.april, every_year = true,
-            done = "event82_trade_last_year")
-        t.calendar.event(11300, EventType.land_trade_problem, year = 90, month = Month.april, every_year = true,
-            done = "event83_trade_last_year")
-        t.calendar.wages(11400, 2, year = 7, month = Month.november, every_year = true,
-            done = "event84_wage_last_year")
-        t.calendar.wages(11500, -2, year = 13, month = Month.march, every_year = true,
-            done = "event85_wage_last_year")
-        t.calendar.wages(11600, 7, year = 22, month = Month.july, every_year = true,
-            done = "event86_wage_last_year")
-        t.calendar.wages(11700, -5, year = 35, month = Month.october, every_year = true,
-            done = "event87_wage_last_year")
-        t.calendar.event(11800, EventType.contaminated_water, year = 4, month = Month.august, every_year = true,
-            done = "event88_water_last_year")
-        t.calendar.event(11900, EventType.contaminated_water, year = 30, month = Month.august, every_year = true,
-            done = "event89_water_last_year")
-        t.calendar.event(12000, EventType.contaminated_water, year = 85, month = Month.august, every_year = true,
-            done = "event90_water_last_year")
-
-        t.raid(3, EventInvader.egypt, 8, months = 5, point_range = int2(1, 5), fires = 1005,
-            ok_reason = EventReason.incidentally)
-        t.raid(22, EventInvader.egypt, 9, months = 8, point_range = int2(1, 5), fires = 1023)
-        t.raid(76, EventInvader.egypt, 6, months = 6, point_range = int2(1, 5), target = EventAttack.food,
-            fires = 1077, ok_reason = EventReason.incidentally)
+        self.events_0_to_19(t)
+        self.events_20_to_39(t)
+        self.events_40_to_59(t)
+        self.events_60_to_79(t)
+        self.events_80_to_99(t)
+        self.events_100_to_119(t)
     }
 
-    function on_request_cleared(tag : int; outcome : RequestOutcome) {
-        if (outcome != RequestOutcome.refused) {
-            return
-        }
-        if (tag == 2000) {
-            self.schedule_raid("i3", 5)
-        } elif (tag == 2017) {
-            self.schedule_raid("i22", 7)
-        } elif (tag == 2070) {
-            self.schedule_raid("i76", 3)
-        }
+    function events_0_to_19(var t : mission_timeline_t) {
+        t.request(0, Resource.meat, 9, year = 2, month = Month.august, months = 8, subtype = EventSubtype.famine,
+            city = "Kharga Oasis", ok = 6, refused = 1, late = 91)
+        t.reputation(1, -3, delay_range = int2(2, 5), ok = 2, ok_reason = EventReason.incidentally)
+        t.request(2, Resource.meat, 5, delay_range = int2(6, 8), months = 8,
+            subtype = EventSubtype.city_generic_trouble, city = "Kharga Oasis", ok = 4, refused = 3, late = 92)
+        t.invasion(3, EventInvader.egypt, 8, delay_range = int2(5, 8), months = 5, point = 2,
+            point_range = int2(1, 5), ok = 5, ok_reason = EventReason.incidentally)
+        t.request(4, Resource.grain, 10, delay_range = int2(60, 96), months = 8,
+            subtype = EventSubtype.city_generic_trouble, city = "Waset", ok = 7, refused = 3, late = 92)
+        t.reputation(5, -10, delay = 2)
+        t.reputation(6, 6, delay = 2, ok = 8, ok_reason = EventReason.incidentally)
+        t.reputation(7, 1, delay = 2, ok = 8, ok_reason = EventReason.incidentally)
+        t.request(8, Resource.grain, 7, delay_range = int2(60, 96), months = 10, city = "Kharga Oasis", ok = 10,
+            refused = 9, late = 94)
+        t.request(9, Resource.grain, 11, delay_range = int2(6, 8), months = 6,
+            subtype = EventSubtype.city_generic_trouble, city = "Kharga Oasis", ok = 15, refused = 3, late = 95)
+        t.reputation(10, 5, delay = 2, ok = 11, ok_reason = EventReason.incidentally)
+        t.request(11, Resource.meat, 10, delay_range = int2(36, 48), months = 10, city = "Kharga Oasis", ok = 12,
+            refused = 16, late = 97)
+        t.price(12, Resource.meat, 15, delay_range = int2(6, 10), ok = 13)
+        t.reputation(13, 7, delay_range = int2(2, 4), ok = 14, ok_reason = EventReason.incidentally)
+        t.city_status(14, EventSubtype.new_trade_route, delay_range = int2(5, 12), city = "Kharga Oasis")
+        t.reputation(15, 1, delay_range = int2(2, 6), ok = 11, ok_reason = EventReason.incidentally)
+        t.request(16, Resource.meat, 10, delay_range = int2(6, 8), months = 8,
+            subtype = EventSubtype.city_generic_trouble, city = "Kharga Oasis", ok = 14, refused = 3, late = 101)
+        t.request(17, Resource.bricks, 13, year_range = int2(5, 8), month = Month.may, months = 10,
+            subtype = EventSubtype.construction_project, city = "Menat Khufu", ok = 47, refused = 18, late = 18)
+        t.reputation(18, -3, delay = 2, ok = 19)
+        t.request(19, Resource.limestone, 11, delay_range = int2(10, 15), months = 8,
+            subtype = EventSubtype.construction_project, city = "Menat Khufu", ok = 24, refused = 20, late = 102)
+    }
+
+    function events_20_to_39(var t : mission_timeline_t) {
+        t.reputation(20, -2, delay = 2, ok = 21, ok_reason = EventReason.incidentally)
+        t.request(21, Resource.limestone, 11, delay_range = int2(6, 8), months = 6,
+            subtype = EventSubtype.city_generic_trouble, city = "Menat Khufu", ok = 26, refused = 22, late = 103)
+        t.invasion(22, EventInvader.egypt, 9, delay_range = int2(6, 8), months = 8, point = 2,
+            point_range = int2(1, 5), ok = 23)
+        t.city_status(23, EventSubtype.lost_trade_route, delay = 1, city = "Menat Khufu", ok = 31,
+            ok_reason = EventReason.incidentally)
+        t.reputation(24, 3, delay = 2, ok = 25)
+        t.gift(25, Resource.deben, 1398, delay_range = int2(1, 3), city = "Menat Khufu", ok = 26)
+        t.request(26, Resource.bricks, 8, delay_range = int2(24, 60), months = 8, city = "Menat Khufu", ok = 27,
+            refused = 29, late = 42)
+        t.demand_rises(27, Resource.bricks, delay_range = int2(6, 12), city = "Menat Khufu", ok = 28)
+        t.price(28, Resource.bricks, 7, delay_range = int2(4, 8), ok = 42)
+        t.demand_falls(29, Resource.bricks, delay_range = int2(6, 12), city = "Menat Khufu", ok = 30)
+        t.price(30, Resource.bricks, -8, delay_range = int2(4, 8), ok = 26)
+        t.reputation(31, -5, delay_range = int2(2, 4), ok = 32, ok_reason = EventReason.incidentally)
+        t.request(32, Resource.grain, 17, delay_range = int2(120, 180), months = 8, subtype = EventSubtype.famine,
+            city = "Menat Khufu", ok = 35, refused = 33, late = 104)
+        t.request(33, Resource.grain, 14, delay_range = int2(2, 4), months = 8,
+            subtype = EventSubtype.city_generic_trouble, city = "Menat Khufu", ok = 35, refused = 34, late = 105)
+        t.invasion(34, EventInvader.egypt, 12, delay_range = int2(8, 10), months = 8, point = 1,
+            point_range = int2(1, 5), ok = 41, ok_reason = EventReason.incidentally)
+        t.request(35, Resource.pomegranates, 12, delay_range = int2(36, 48), months = 10, city = "Men-nefer", ok = 36,
+            refused = 38, late = 106)
+        t.reputation(36, 8, delay = 2, ok = 37, ok_reason = EventReason.incidentally)
+        t.city_status(37, EventSubtype.new_trade_route, delay_range = int2(3, 6), city = "Menat Khufu")
+        t.request(38, Resource.pomegranates, 12, delay = 1, months = 6, subtype = EventSubtype.city_generic_trouble,
+            city = "Menat Khufu", ok = 39, refused = 34)
+        t.request(39, Resource.papyrus, 17, delay_range = int2(24, 36), months = 8, city = "Menat Khufu", ok = 36,
+            refused = 40, late = 107)
+    }
+
+    function events_40_to_59(var t : mission_timeline_t) {
+        t.request(40, Resource.pomegranates, 17, delay_range = int2(8, 10), months = 6,
+            subtype = EventSubtype.city_generic_trouble, city = "Menat Khufu", ok = 37, refused = 34)
+        t.reputation(41, -6, delay = 2)
+        t.demand_rises(42, Resource.bricks, delay_range = int2(12, 18), city = "Menat Khufu")
+        t.request(43, Resource.linen, 15, year_range = int2(12, 15), month = Month.march, recurring = true,
+            months = 6, subtype = EventSubtype.festival, city = "Menat Khufu", ok = 44, refused = 45, late = 108)
+        t.reputation(44, 3, delay = 2, ok = 46)
+        t.reputation(45, -3, delay = 2)
+        t.gift(46, Resource.deben, 1385, delay_range = int2(2, 4), city = "Menat Khufu")
+        t.reputation(47, 5, delay = 2, ok = 19, ok_reason = EventReason.incidentally)
+        t.request(48, Resource.pottery, 7, year = 2, month = Month.march, months = 8, city = "Waset", ok = 57,
+            refused = 51, late = 51)
+        t.gift(49, Resource.deben, 362, delay_range = int2(2, 6), city = "Waset")
+        t.reputation(50, 3, delay = 2, ok = 52, ok_reason = EventReason.incidentally)
+        t.reputation(51, -2, delay = 2, ok = 52, ok_reason = EventReason.incidentally)
+        t.request(52, Resource.meat, 8, delay_range = int2(12, 36), months = 8, city = "Waset", ok = 53, refused = 58,
+            late = 109)
+        t.price(53, Resource.meat, 12, delay_range = int2(3, 6), ok = 54)
+        t.demand_rises(54, Resource.meat, delay_range = int2(6, 8), city = "Dakhla Oasis", ok = 55,
+            ok_reason = EventReason.incidentally)
+        t.request(55, Resource.clay, 10, delay_range = int2(10, 15), months = 8, city = "Waset", ok = 56,
+            refused = 58, late = 110)
+        t.reputation(56, 8, delay = 2, ok = 49)
+        t.city_status(57, EventSubtype.new_trade_route, delay_range = int2(2, 8), city = "Waset", ok = 50)
+        t.reputation(58, -9, delay = 2, ok = 59, ok_reason = EventReason.incidentally)
+        t.request(59, Resource.pottery, 10, delay_range = int2(8, 15), months = 12, city = "Waset", ok = 56,
+            refused = 60, late = 111)
+    }
+
+    function events_60_to_79(var t : mission_timeline_t) {
+        t.reputation(60, -4, delay = 2, ok = 62, ok_reason = EventReason.incidentally)
+        t.request(61, Resource.grain, 13, delay_range = int2(10, 24), months = 8, subtype = EventSubtype.famine,
+            city = "Waset", ok = 56, refused = 63, late = 112)
+        t.price(62, Resource.grain, -13, delay_range = int2(6, 9), ok = 61)
+        t.request(63, Resource.grain, 19, delay_range = int2(1, 3), months = 8,
+            subtype = EventSubtype.city_generic_trouble, city = "Waset", ok = 59, refused = 64, late = 113)
+        t.invasion(64, EventInvader.egypt, 6, delay_range = int2(5, 8), months = 8, point = 4,
+            point_range = int2(1, 5), ok = 65)
+        t.reputation(65, -10, delay = 2)
+        t.reputation(66, 1, delay = 2, ok = 57)
+        t.request(67, Resource.meat, 2, year = 2, month = Month.november, months = 6, city = "Dakhla Oasis", ok = 68,
+            refused = 69, late = 114)
+        t.reputation(68, 1, delay = 2)
+        t.reputation(69, -3, delay = 2)
+        t.request(70, Resource.limestone, 6, year = 6, month = Month.may, months = 10,
+            subtype = EventSubtype.construction_project, city = "Men-nefer", ok = 71, refused = 73, late = 115)
+        t.reputation(71, 7, delay = 2, ok = 72)
+        t.gift(72, Resource.deben, 1514, delay_range = int2(3, 6), city = "Men-nefer")
+        t.reputation(73, -5, delay = 2, ok = 74, ok_reason = EventReason.incidentally)
+        t.request(74, Resource.limestone, 7, delay_range = int2(5, 10), months = 8,
+            subtype = EventSubtype.city_generic_trouble, city = "Men-nefer", ok = 75, refused = 76, late = 117)
+        t.message(75, EventSubtype.msg_acknowledgement, delay = 2, city = "Men-nefer")
+        t.invasion(76, EventInvader.egypt, 6, delay_range = int2(3, 6), months = 6, point = 1,
+            point_range = int2(1, 5), target = EventAttack.food, ok = 77, ok_reason = EventReason.incidentally)
+        t.reputation(77, -7, delay = 2)
+        t.event(78, EventType.land_trade_problem, year_range = int2(8, 10), month = Month.april, recurring = true)
+        t.event(79, EventType.land_trade_problem, year_range = int2(25, 30), month = Month.may, recurring = true)
+    }
+
+    function events_80_to_99(var t : mission_timeline_t) {
+        t.event(80, EventType.land_trade_problem, year_range = int2(45, 51), month = Month.april, recurring = true)
+        t.event(81, EventType.clay_pit_flood, year = 31073, month = Month.may, amount = 5)
+        t.event(82, EventType.land_trade_problem, year_range = int2(62, 66), month = Month.april, recurring = true)
+        t.event(83, EventType.land_trade_problem, year_range = int2(85, 95), month = Month.april, recurring = true)
+        t.wages(84, 2, year_range = int2(5, 8), month = Month.november, recurring = true)
+        t.wages(85, -2, year_range = int2(12, 15), month = Month.march, recurring = true)
+        t.wages(86, 7, year_range = int2(21, 24), month = Month.july, recurring = true)
+        t.wages(87, -5, year_range = int2(35, 42), month = Month.october, recurring = true)
+        t.event(88, EventType.contaminated_water, year_range = int2(1, 5), month = Month.august, recurring = true)
+        t.event(89, EventType.contaminated_water, year_range = int2(29, 32), month = Month.august, recurring = true)
+        t.event(90, EventType.contaminated_water, year_range = int2(85, 87), month = Month.august, recurring = true)
+        t.reputation(91, -3, delay = 2, ok = 8, ok_reason = EventReason.incidentally)
+        t.message(92, EventSubtype.msg_acknowledgement, delay = 2, city = "Kharga Oasis", ok = 93,
+            ok_reason = EventReason.no_cause)
+        t.reputation(93, -4, delay_range = int2(2, 4))
+        t.reputation(94, -3, delay = 2, ok = 11, ok_reason = EventReason.incidentally)
+        t.message(95, EventSubtype.msg_acknowledgement, delay_range = int2(3, 6), city = "Kharga Oasis", ok = 96,
+            ok_reason = EventReason.no_cause)
+        t.reputation(96, -7, delay = 2, ok = 11, ok_reason = EventReason.incidentally)
+        t.reputation(97, -2, delay = 2, ok = 98, ok_reason = EventReason.incidentally)
+        t.request(98, Resource.meat, 3, delay_range = int2(12, 24), months = 8, city = "Kharga Oasis", ok = 99,
+            refused = 16, late = 100)
+        t.reputation(99, 6, delay = 2, ok = 14)
+    }
+
+    function events_100_to_119(var t : mission_timeline_t) {
+        t.reputation(100, -7, delay = 2, ok = 14)
+        t.message(101, EventSubtype.msg_acknowledgement, delay_range = int2(2, 5), city = "Kharga Oasis", ok = 100,
+            ok_reason = EventReason.no_cause)
+        t.reputation(102, -1, delay_range = int2(2, 4), ok = 26, ok_reason = EventReason.incidentally)
+        t.message(103, EventSubtype.msg_acknowledgement, delay_range = int2(3, 6), city = "Menat Khufu", ok = 26,
+            ok_reason = EventReason.no_cause)
+        t.reputation(104, -3, delay = 2, ok = 35, ok_reason = EventReason.incidentally)
+        t.reputation(105, -3, delay = 2, ok = 35, ok_reason = EventReason.incidentally)
+        t.reputation(106, -6, delay = 2, ok = 39, ok_reason = EventReason.incidentally)
+        t.reputation(107, -2, delay = 2, ok = 37)
+        t.reputation(108, -3, delay = 2)
+        t.reputation(109, -3, delay = 3, ok = 54, ok_reason = EventReason.incidentally)
+        t.reputation(110, -3, delay = 2, ok = 59, ok_reason = EventReason.incidentally)
+        t.reputation(111, -1, delay = 2, ok = 62, ok_reason = EventReason.incidentally)
+        t.reputation(112, -2, delay = 2, ok = 57)
+        t.message(113, EventSubtype.msg_acknowledgement, delay = 5, city = "Waset", ok = 59,
+            ok_reason = EventReason.no_cause)
+        t.gift(114, Resource.deben, 168, delay_range = int2(2, 5), city = "Byblos")
+        t.reputation(115, -3, delay = 2, ok = 116)
+        t.gift(116, Resource.deben, 135, delay = 2, city = "Men-nefer")
+        t.reputation(117, -3, delay_range = int2(2, 5), ok = 75, ok_reason = EventReason.no_cause)
+        t.invasion(118, EventInvader.egypt, 50, by_favour = true, months = 6, point = 1, ok = 119,
+            ok_reason = EventReason.specific)
+        t.invasion(119, EventInvader.egypt, 50, point = 2)
     }
 }

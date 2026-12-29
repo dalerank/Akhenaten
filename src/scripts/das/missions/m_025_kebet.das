@@ -4,12 +4,11 @@ require mission_base
 
 // Mission 25 — Kebet (Coptos), "Reunification". Rank 9 (Vizier).
 //
-// - The refused troops request (or its smaller repeat, unless its battle is won) brings Egyptian raids
-//   (on_request_cleared). No Nubian army is sent.
+// - The numbered rows are the event table of the original scenario, run by the event manager. ok, refused, late and
+//   defeat are row numbers.
+// - No Nubian army is sent.
 // - The only land point takes every land raid. Raid 28 has ships but no soldiers.
 // - The original gives Men-nefer and Khmun no goods; standard goods are filled in so that their routes are playable.
-// - Tags: 1000 + i chained events and requests, 2000 + i calendar events, 7000 + i Pharaoh's army; i and the raid ids
-//   are event indices of the original scenario.
 [mission(id = 25)]
 struct Kebet : MissionBase {
     function config(var m : mission_config_t) {
@@ -179,78 +178,62 @@ struct Kebet : MissionBase {
         t.empire_access = EmpireAccess.open
         t.enemy = EnemyType.nubian
 
-        t.invasion(0, EventInvader.pharaoh, 60, tag = 7029, by_favour = true, months = 9, point = 2, ok = 1,
-            ok_reason = EventReason.specific)
-        t.invasion(1, EventInvader.pharaoh, 60, tag = 7030, point = 4)
-
-        t.chained_group("flood_leaves_wired")
-        t.chained.demand_falls(1001, Resource.barley, city = "Buhen", ok = 1002)
-        t.chained.price(1002, Resource.barley, 26)
-        t.chained.demand_falls(1004, Resource.beer, city = "Buhen", ok = 1005)
-        t.chained.price(1005, Resource.beer, 74)
-        t.chained.demand_rises(1031, Resource.barley, city = "Buhen", ok = 1032)
-        t.chained.price(1032, Resource.barley, -20)
-        t.chained.price(1034, Resource.beer, -71)
-
-        t.chained_group("food_leaves_wired")
-        t.chained.demand_rises(1008, Resource.barley, city = "Kharga Oasis")
-        t.chained.reputation(1011, -18)
-        t.chained.demand_rises(1013, Resource.figs, city = "Waset")
-        t.chained.reputation(1014, -5)
-        t.chained.request(1009, Resource.fish, 11, months = 6, subtype = EventSubtype.famine, city = "Kharga Oasis",
-            sender = EventSender.city, ok = 1008, refused = 1011, late = 1010)
-        t.chained.request(1010, Resource.figs, 12, months = 6, subtype = EventSubtype.famine, city = "Kharga Oasis",
-            sender = EventSender.city, ok = 1008, refused = 1011, late = 1011)
-
-        t.chained_group("henna_leaves_wired")
-        t.chained.message(1018, EventSubtype.msg_battle_won, city = "Khmun", ok = 1016)
-        t.chained.city_status(1016, EventSubtype.foreign_city_conquered, city = "Khmun", ok = 1021)
-        t.chained.city_status(1021, EventSubtype.new_trade_route, city = "Khmun")
-        t.chained.request(1017, Resource.troops, 25, months = 6, subtype = EventSubtype.distant_battle,
-            city = "Khmun", sender = EventSender.pharaoh, ok = 1018)
-
-        t.chained_group("fish_i22_leaves_wired")
-        t.chained.city_status(1023, EventSubtype.new_trade_route, city = "Men-nefer")
-
-        t.calendar.event(2000, EventType.failed_flood, year = 7, month = Month.april, ok = 1001,
-            done = "event0_flood_done")
-        t.calendar.event(2003, EventType.failed_flood, year = 9, month = Month.april, ok = 1004,
-            done = "event3_flood_done")
-        t.calendar.demand_rises(2006, Resource.figs, year = 7, month = Month.december, city = "Waset",
-            done = "event6_demand_done")
-        t.calendar.request(2022, Resource.fish, 13, year = 9, month = Month.january, months = 9,
-            subtype = EventSubtype.famine, city = "Men-nefer", sender = EventSender.city, ok = 1023, refused = 1011,
-            late = 1014, done = "event22_fish_done")
-        t.calendar.request(2007, Resource.figs, 28, year = 9, month = Month.december, months = 9,
-            subtype = EventSubtype.famine, city = "Kharga Oasis", sender = EventSender.city, ok = 1008,
-            refused = 1011, late = 1009, done = "event7_figs_done")
-        t.calendar.request(2012, Resource.weapons, 21, year = 10, month = Month.march, months = 9, city = "Waset",
-            sender = EventSender.pharaoh, ok = 1013, refused = 1011, late = 1014, done = "event12_weapons_done")
-        t.calendar.request(2015, Resource.troops, 56, year = 11, month = Month.march, months = 12,
-            subtype = EventSubtype.distant_battle, city = "Khmun", sender = EventSender.pharaoh, ok = 1018,
-            late = 1017, defeat = 1017, done = "event15_henna_done")
-        t.calendar.event(2035, EventType.perfect_flood, year = 13, month = Month.april, ok = 1031,
-            done = "event35_flood_done")
-        t.calendar.demand_rises(2033, Resource.beer, year = 13, month = Month.september, city = "Buhen", ok = 1034,
-            done = "event33_demand_done")
-
-        t.raid(24, EventInvader.egypt, 17, year = 2, month = Month.may, months = 6, point = 1,
-            target = EventAttack.best_buildings)
-        t.raid(25, EventInvader.egypt, 33, year = 5, month = Month.february, months = 6, point = 1,
-            target = EventAttack.best_buildings)
-        t.raid(26, EventInvader.egypt, 55, year = 7, month = Month.october, months = 6, point = 3)
-        t.raid(27, EventInvader.egypt, 70, year = 10, month = Month.january, months = 6, point_range = int2(1, 3),
-            next = "i28", next_delay = 0)
-        t.raid(28, EventInvader.egypt, 0, point = 9, target = EventAttack.food, warships = 5)
-        t.raid(19, EventInvader.egypt, 60, months = 6, point = 1, target = EventAttack.best_buildings, next = "i20",
-            next_delay = 0, ok_reason = EventReason.no_cause)
-        t.raid(20, EventInvader.egypt, 60, point = 8, target = EventAttack.best_buildings)
+        self.events_0_to_19(t)
+        self.events_20_to_35(t)
     }
 
-    function on_request_cleared(tag : int; outcome : RequestOutcome) {
-        if ((tag == 2015 && outcome == RequestOutcome.refused) || (tag == 1017 && outcome != RequestOutcome.ok)) {
-            self.schedule_raid("i19", 2)
-        }
+    function events_0_to_19(var t : mission_timeline_t) {
+        t.event(0, EventType.failed_flood, year = 7, month = Month.april, ok = 1)
+        t.demand_falls(1, Resource.barley, delay = 2, city = "Buhen", ok = 2)
+        t.price(2, Resource.barley, 26)
+        t.event(3, EventType.failed_flood, year = 9, month = Month.april, ok = 4)
+        t.demand_falls(4, Resource.beer, delay = 9, city = "Buhen", ok = 5)
+        t.price(5, Resource.beer, 74)
+        t.demand_rises(6, Resource.figs, year = 7, month = Month.december, city = "Waset")
+        t.request(7, Resource.figs, 28, year = 9, month = Month.december, months = 9, subtype = EventSubtype.famine,
+            city = "Kharga Oasis", ok = 8, refused = 11, late = 9)
+        t.demand_rises(8, Resource.barley, delay = 2, city = "Kharga Oasis")
+        t.request(9, Resource.fish, 11, delay_range = int2(6, 9), months = 6, subtype = EventSubtype.famine,
+            city = "Kharga Oasis", ok = 8, refused = 11, late = 10)
+        t.request(10, Resource.figs, 12, delay = 9, months = 6, subtype = EventSubtype.famine, city = "Kharga Oasis",
+            ok = 8, refused = 11, late = 11)
+        t.reputation(11, -18, delay = 3)
+        t.request(12, Resource.weapons, 21, year = 10, month = Month.march, months = 9, city = "Waset",
+            sender = EventSender.pharaoh, ok = 13, refused = 11, late = 14)
+        t.demand_rises(13, Resource.figs, delay = 1, city = "Waset")
+        t.reputation(14, -5, delay = 1)
+        t.request(15, Resource.troops, 56, year = 11, month = Month.march, months = 12,
+            subtype = EventSubtype.distant_battle, city = "Khmun", sender = EventSender.pharaoh, ok = 18,
+            refused = 19, late = 17, defeat = 17)
+        t.city_status(16, EventSubtype.foreign_city_conquered, delay = 4, city = "Khmun", ok = 21)
+        t.request(17, Resource.troops, 25, delay = 1, months = 6, subtype = EventSubtype.distant_battle,
+            city = "Khmun", sender = EventSender.pharaoh, ok = 18, refused = 19, late = 19, defeat = 19)
+        t.message(18, EventSubtype.msg_battle_won, delay = 1, city = "Khmun", ok = 16)
+        t.invasion(19, EventInvader.egypt, 60, delay = 2, months = 6, point = 1, target = EventAttack.best_buildings,
+            ok = 20, ok_reason = EventReason.no_cause)
+    }
+
+    function events_20_to_35(var t : mission_timeline_t) {
+        t.invasion(20, EventInvader.egypt, 60, point = 8, target = EventAttack.best_buildings)
+        t.city_status(21, EventSubtype.new_trade_route, delay = 12, city = "Khmun")
+        t.request(22, Resource.fish, 13, year = 9, months = 9, subtype = EventSubtype.famine, city = "Men-nefer",
+            ok = 23, refused = 11, late = 14)
+        t.city_status(23, EventSubtype.new_trade_route, delay = 12, city = "Men-nefer")
+        t.invasion(24, EventInvader.egypt, 17, year = 2, month = Month.may, months = 6, point = 1,
+            target = EventAttack.best_buildings)
+        t.invasion(25, EventInvader.egypt, 33, year = 5, month = Month.february, months = 6, point = 1,
+            target = EventAttack.best_buildings)
+        t.invasion(26, EventInvader.egypt, 55, year = 7, month = Month.october, months = 6, point = 3)
+        t.invasion(27, EventInvader.egypt, 70, year = 10, months = 6, point = 2, point_range = int2(1, 3), ok = 28)
+        t.invasion(28, EventInvader.egypt, 0, point = 9, target = EventAttack.food, warships = 5)
+        t.invasion(29, EventInvader.pharaoh, 60, by_favour = true, months = 9, point = 2, ok = 30,
+            ok_reason = EventReason.specific)
+        t.invasion(30, EventInvader.pharaoh, 60, point = 4)
+        t.demand_rises(31, Resource.barley, delay = 11, city = "Buhen", ok = 32)
+        t.price(32, Resource.barley, -20, delay = 1)
+        t.demand_rises(33, Resource.beer, year = 13, month = Month.september, city = "Buhen", ok = 34)
+        t.price(34, Resource.beer, -71, delay = 1)
+        t.event(35, EventType.perfect_flood, year = 13, month = Month.april, ok = 31)
     }
 
     function old_city(var m : mission_config_t) {
