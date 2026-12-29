@@ -341,6 +341,16 @@ function test_prepare_terrain_patch(center : int2; size, mask : int) {
     }
 }
 
+function paint_roads(origin : int2; rows) {
+    for (row, y in rows, count()) {
+        for (x in range(length(row))) {
+            if (character_at(row, x) == '#') {
+                map_terrain_add(origin + int2(x, y), TERRAIN_ROAD)
+            }
+        }
+    }
+}
+
 function test_farm_place(kind : BuildingType; mask : int) : int {
     let footprint = building_static_building_size(kind)
     test_prepare_terrain_patch(map_center(), footprint + 2, mask)

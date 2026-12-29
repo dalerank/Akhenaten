@@ -119,13 +119,6 @@ city.get_house = function(building_id) {
     return new House(building_id)
 }
 
-city.get_entertainment_building = function(building_id) {
-    if (!__building_is_entertainment(building_id)) {
-        return null
-    }
-    return new EntertainmentBuilding(building_id)
-}
-
 city.get_storage_yard = function(building_id) {
     return new StorageYard(building_id)
 }

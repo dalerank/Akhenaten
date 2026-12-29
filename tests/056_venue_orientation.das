@@ -70,16 +70,6 @@ function turn_camera(orientation : int) {
     check_equal(camera_orientation(), orientation, "the camera")
 }
 
-function paint_roads(origin : int2; rows) {
-    for (row, y in rows, count()) {
-        for (x in range(length(row))) {
-            if (character_at(row, x) == '#') {
-                map_terrain_add(origin + int2(x, y), TERRAIN_ROAD)
-            }
-        }
-    }
-}
-
 function check_latch(id : int; origin, main, second : int2) {
     let venue = building_at(id).entertainment()
     check_equal(map_tile_at_grid_offset(int(venue.latched_venue_main_grid_offset)), origin + main, "the main stand")

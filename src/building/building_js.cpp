@@ -57,12 +57,6 @@ void __building_create_roaming_figure(int bid, int type, int action, int slot) {
 }
 ANK_FUNCTION_4(__building_create_roaming_figure)
 
-bool __building_is_entertainment(int bid) {
-    building *b = building_get(bid);
-    return b && b->is_placed() && b->dcast_entertainment();
-}
-ANK_FUNCTION_1(__building_is_entertainment)
-
 bool __building_is_monument(int bid) {
     building *b = building_get(bid);
     return b && b->is_placed() && b->is_monument();
