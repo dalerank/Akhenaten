@@ -1,210 +1,29 @@
 log_info("akhenaten: city.js started")
 
 city {
-    @population { get: __city_population }
     @health_rating { get: __city_health_rating }
-    @workers_diff { get: __city_workers_diff }
-    @player_rank { get: __city_player_rank }
     @rating_kingdom { get: __city_rating_kingdom }
     @num_forts { get: __formation_get_num_forts }
     @max_forts { get: __formation_get_max_forts }
     @num_enemy_formations { get: __enemy_army_total_enemy_formations }
     @current_overlay { get: __city_get_current_overlay, set: __city_set_current_overlay }
 
-    object_info: __object_info
-
-    enemy_army_achieved_destroy_goal : __enemy_army_achieved_destroy_goal
-
     figures {
-        __property_getter: __city_get_figures_property
-        @enemies { }
-        @kingdome_soldiers { }
-        @rioters { }
-        @soldiers { }
-
         remove_figures: __city_remove_figures
-    }
-
-    entertainment {
-        __property_getter: __city_get_entertainment_property
-        @booth_shows { }
-        @bandstand_shows { }
-        @pavilion_shows { }
-        @senet_house_plays { }
-        @zoo_shows { }
-        @venue_needing_shows { }
-    }
-
-    population_stats {
-        __property_getter: __city_get_population_property
-        @current { }
-        @people_in_shanties { }
-        @people_in_manors { }
-        @highest_ever { }
-        @yearly_births { }
-        @yearly_deaths { }
-        @room_in_houses { }
-        @total_capacity { }
-        monthly_count: __city_population_monthly_count
-        at_month: __city_population_at_month
-        at_age: __city_population_at_age
-        at_level: __city_population_at_level
-        average_age: __city_population_average_age
-    }
-
-    avg_coverage {
-        __property_getter: __city_get_avg_coverage_property
-        @average_entertainment {}
-        @average_religion {}
-        @average_education {}
-        @average_health {}
     }
 
     coverage {
         __property_getter: __city_get_coverage_property
-        @booth {}
-        @bandstand {}
-        @pavilion {}
-        @senet_house {}
-        @zoo {}
-        @physician {}
-        @dentist {}
         @apothecary {}
-        @mortuary {}
-        @school {}
-        @academy {}
-        @library {}
-        @oracle {}
-    }
-
-    houses {
-        __property_getter: __city_get_house_demands_property
-        @health {}
-        @religion {}
-        @education {}
-        @entertainment {}
-
-        requiring {
-            __property_getter: __city_get_house_demands_requiring_property
-            @school {}
-            @library {}
-            @dentist {}
-            @courthouse {}
-            @more_courthouse {}
-            @health {}
-            @religion {}
-        }
-
-        missing {
-            __property_getter: __city_get_house_demands_missing_property
-            @entertainment {}
-            @more_entertainment {}
-            @dentist {}
-            @courthouse {}
-            @any_courthouse {}
-            @health {}
-            @more_health {}
-            @second_luxury {}
-        }
-    }
-
-    taxes {
-        __property_getter: __city_get_taxes_property
-        @tax_percentage { }
-        @percentage_taxed_people { }
-        @estimated_income { get: __city_taxes_estimated_income }
-        @house_tax_bonus_percentage { }
-    }
-
-    military {
-        __property_getter: __city_get_military_property
-        @total_soldiers { }
-        @total_batalions { }
-    }
-
-    sentiment {
-        __property_getter: __city_get_sentiment_property
-        @value { }
-        @criminals { }
-        @low_mood_cause { }
-    }
-
-    migration {
-        __property_getter: __city_get_migration_property
-        @newcomers { }
-        @percentage { }
-        @no_immigration_cause { get: __city_migration_problems_cause }
-    }
-
-    warnings {
-        show : __city_show_warning
     }
 
     resources {
-        @available { get: __city_resources_available }
-        @available_market { get: __city_resources_available_market_goods }
-        @available_foods { get: __city_resources_available_foods }
-        @food_produced_last_month { get: __city_resource_food_produced_last_month }
-        @food_consumed_last_month { get: __city_resource_food_consumed_last_month }
-        @luxury_goods_kinds { get: __city_resource_luxury_goods_kinds }
-        @food_percentage_produced {
-            get: function () {
-                return Math.calc_percentage(__city_resource_food_produced_last_month(), __city_resource_food_consumed_last_month())
-            }
-        }
-
-        can_produce : __city_resource_can_produce
-        can_import : __city_resource_can_import
-        trade_status : __city_resource_trade_status
-
-        get_name : __city_resource_name
-        id_by_name : __city_resource_id_by_name
         set_produce : __city_resource_set_produce
-        cycle_trade_import : __city_resource_cycle_trade_import
-        cycle_trade_export : __city_resource_cycle_trade_export
-        change_trading_amount : __city_resource_change_trading_amount
-        toggle_stockpiled : __city_resource_toggle_stockpiled
-    }
-
-    gods {
-        get_name : __city_god_name
-        is_known : __city_god_is_known
-        set_known : __city_god_set_known
-
-        at: function(index) {
-            return {
-                __property_getter: function(property) { return __city_get_god_property(index, property) }
-                @is_known {}
-                @mood {}
-                @wrath_bolts {}
-                @happy_ankhs {}
-                @months_since_festival {}
-            }
-        }
-
-        least_happy: __city_religion_least_happy_god
     }
 
     remove_animals : __city_remove_animals
-    add_animals_point : __city_add_animals_point
-    set_animals_area : __city_set_animals_area
-    yards_stored : __city_yards_stored
-    yards_stored_staffed : __city_yards_stored_staffed
-    granary_stored : __city_granary_stored
-    building_is_tax_collector : __city_building_is_tax_collector
-    count_active_buildings : __city_count_active_buildings
     count_total_buildings : __city_count_total_buildings
-    total_housing_buildings : __city_total_housing_buildings
-    housing_type_count_at : __city_housing_type_count_at
-    count_houses_at_least : __city_count_houses_at_least
-    houses_demanding_goods_at : __city_houses_demanding_goods_at
-    count_active_industry : __city_count_industry_active
-    count_total_industry : __city_count_industry_total
     set_advisor_available : __city_set_advisor_available
-    is_advisor_available : __city_is_advisor_available
-    set_empire_available : __city_set_empire_available
-    is_empire_available : __city_is_empire_available
-    set_scenario_enemy_id : __city_set_scenario_enemy_id
     start_foreign_army_invasion : function(obj) { return __city_start_foreign_army_invasion(obj) }
     invasion_history_count : __city_invasion_history_count
     invasion_history_at : function(index) {
@@ -216,13 +35,6 @@ city {
             size: __city_invasion_history_size(index)
             outcome: __city_invasion_history_outcome(index)
         }
-    }
-    camera_go_to : __city_camera_go_to
-    allowed_foods : __city_allowed_foods
-
-    bookmarks {
-        set : __city_bookmark_set
-        get : __city_bookmark_get
     }
 }
 
@@ -251,73 +63,10 @@ function city_resource_view(resource_id) {
 }
 
 city.resources.grain = city_resource_view(RESOURCE_GRAIN)
-city.resources.meat = city_resource_view(RESOURCE_MEAT)
-city.resources.lettuce = city_resource_view(RESOURCE_LETTUCE)
-city.resources.chickpeas = city_resource_view(RESOURCE_CHICKPEAS)
-city.resources.pomegranates = city_resource_view(RESOURCE_POMEGRANATES)
-city.resources.figs = city_resource_view(RESOURCE_FIGS)
-city.resources.fish = city_resource_view(RESOURCE_FISH)
-city.resources.gamemeat = city_resource_view(RESOURCE_GAMEMEAT)
-city.resources.straw = city_resource_view(RESOURCE_STRAW)
-city.resources.weapons = city_resource_view(RESOURCE_WEAPONS)
 city.resources.clay = city_resource_view(RESOURCE_CLAY)
-city.resources.bricks = city_resource_view(RESOURCE_BRICKS)
 city.resources.pottery = city_resource_view(RESOURCE_POTTERY)
-city.resources.barley = city_resource_view(RESOURCE_BARLEY)
-city.resources.beer = city_resource_view(RESOURCE_BEER)
-city.resources.flax = city_resource_view(RESOURCE_FLAX)
-city.resources.linen = city_resource_view(RESOURCE_LINEN)
-city.resources.gems = city_resource_view(RESOURCE_GEMS)
-city.resources.luxury_goods = city_resource_view(RESOURCE_LUXURY_GOODS)
-city.resources.timber = city_resource_view(RESOURCE_TIMBER)
-city.resources.gold = city_resource_view(RESOURCE_GOLD)
-city.resources.reeds = city_resource_view(RESOURCE_REEDS)
-city.resources.papyrus = city_resource_view(RESOURCE_PAPYRUS)
-city.resources.stone = city_resource_view(RESOURCE_STONE)
-city.resources.limestone = city_resource_view(RESOURCE_LIMESTONE)
-city.resources.granite = city_resource_view(RESOURCE_GRANITE)
-city.resources.chariots = city_resource_view(RESOURCE_CHARIOTS)
-city.resources.copper = city_resource_view(RESOURCE_COPPER)
-city.resources.sandstone = city_resource_view(RESOURCE_SANDSTONE)
 city.resources.oil = city_resource_view(RESOURCE_OIL)
 city.resources.henna = city_resource_view(RESOURCE_HENNA)
-city.resources.paint = city_resource_view(RESOURCE_PAINT)
-city.resources.lamps = city_resource_view(RESOURCE_LAMPS)
-city.resources.marble = city_resource_view(RESOURCE_MARBLE)
-
-city.winning = extend(__win_criteria, {
-    // => culture [goal, enabled]
-    // => prosperity [goal, enabled]
-    // => monument [goal, enabled]
-    // => kingdom [goal, enabled]
-    // => population [goal, enabled]
-    // => housing_count [goal, enabled]
-    // => housing_level [goal, enabled]
-})
-
-city.mission = extend(__city_mission, {
-    // fired_message_shown
-    // victory_message_shown
-})
-
-city.use_building = function(type, en) {
-    emit event_use_building{ type: type, en: en }
-}
-
-city.get_battalion_by_index = function(index) {
-    return {
-        index: index
-        __property_getter: function(property) { return __city_get_battalion_property(this.index, property) }
-        @batalion_id { }
-        @figure_type { }
-        @num_figures { }
-        @morale      { }
-        @experience  { }
-        @is_at_fort  { }
-        @in_distant_battle {}
-        @empire_service { }
-    }
-}
 
 city.get_formation = function(formation_id) {
     if (!formation_id) {
@@ -342,8 +91,6 @@ city.get_formation = function(formation_id) {
     }
 }
 
-
-
 city.get_house_model = function(level) {
     return {
         __property_getter: function(property) { return __house_model_property(this.level, property) }
@@ -366,10 +113,6 @@ city.get_house_model = function(level) {
         @courthouse { }
         @fancy_bazaar { }
     }
-}
-
-city.get_grid_area = function(tile, size, radius) {
-    return __map_grid_get_area(tile, size, radius)
 }
 
 city.get_house = function(building_id) {
@@ -446,18 +189,6 @@ city.create_pharaoh_gift = function(obj) {
     }
 }
 
-city.create_foreign_army_attack_warning = function(obj) {
-    __city_event_create_foreign_army_attack_warning(obj)
-    return {
-        tag_id: obj.tag_id
-        set_location_fields: function(l1, l2, l3, l4) { __city_request_set_location_fields(this.tag_id, l1, l2, l3, l4) }
-        set_reasons: function(r1, r2, r3, r4) { __city_request_set_reasons(this.tag_id, r1, r2, r3, r4) }
-        set_sender_faction: function(sender_faction) { __city_request_set_sender_faction(this.tag_id, sender_faction) }
-        set_image: function(image) { __city_request_set_image(this.tag_id, image) }
-        execute: function() { __city_request_execute(this.tag_id) }
-    }
-}
-
 city.get_figure = function(figure_id) {
     return new Figure(figure_id)
 }
@@ -482,22 +213,6 @@ city.get_monument = function(building_id) {
     return new Monument(building_id)
 }
 
-city.find_farms = function(tile, radius) {
-    return __city_find_farms(tile, radius)
-}
-
-city.find_monuments = function(tile, radius) {
-    return __city_find_monuments(tile, radius)
-}
-
-city.find_buildings = function(type, tile, radius) {
-    return __city_find_buildings(type, tile, radius)
-}
-
-city.get_figure_params = function(figure_id) {
-    return FigureParams.for_type(__figure_get_type(figure_id))
-}
-
 city.get_figure_params_by_type = function(type) {
     return FigureParams.for_type(type)
 }
@@ -512,18 +227,6 @@ city.get_firehouse = function(building_id) {
         return null
     }
     return b
-}
-
-city.create_distant_battle = function(obj) {
-    __city_event_create_distant_battle(obj)
-    return {
-        tag_id: obj.tag_id
-        set_location_fields: function(l1, l2, l3, l4) { __city_request_set_location_fields(this.tag_id, l1, l2, l3, l4) }
-        set_reasons: function(r1, r2, r3, r4) { __city_request_set_reasons(this.tag_id, r1, r2, r3, r4) }
-        set_image: function(image) { __city_request_set_image(this.tag_id, image) }
-        set_param: function(param, value) { __city_request_set_param(this.tag_id, param, value) }
-        execute: function() { __city_request_execute(this.tag_id) }
-    }
 }
 
 crime {

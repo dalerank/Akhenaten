@@ -899,43 +899,7 @@ bool chief_advisor_row_opens_comment(int topic, const advisor_city_state& s, con
     return true;
 }
 
-static bvariant_map chief_advisor_row_to_map(const chief_advisor_row& row) {
-    bvariant_map m;
-    m["text"] = bvariant(row.text);
-    m["tone"] = bvariant(row.tone);
-    m["cause_text"] = bvariant(row.cause_text);
-    m["number"] = bvariant(row.number);
-    m["number_kind"] = bvariant(row.number_kind);
-    m["suffix_group"] = bvariant(row.suffix_group);
-    m["suffix_text"] = bvariant(row.suffix_text);
-    m["second_text"] = bvariant(row.second_text);
-    return m;
-}
-
-bvariant_map __chief_advisor_row(int topic) {
-    return chief_advisor_row_to_map(chief_advisor_row_for(topic, advisor_city_state_current(), chief_advisor_rules));
-}
-ANK_FUNCTION_1(__chief_advisor_row)
-
-bvariant_map __advisor_comment(int topic) {
-    const advisor_comment c = advisor_comment_for(topic, advisor_city_state_current(), advisor_comment_rules);
-    bvariant_map m;
-    m["text"] = bvariant(c.text);
-    m["advisor"] = bvariant((int)c.advisor);
-    return m;
-}
-ANK_FUNCTION_1(__advisor_comment)
-
 bool __chief_advisor_row_opens_comment(int topic) {
     return chief_advisor_row_opens_comment(topic, advisor_city_state_current(), advisor_comment_rules);
 }
 ANK_FUNCTION_1(__chief_advisor_row_opens_comment)
-
-bvariant_map __population_advisor_food() {
-    const advisor_city_state s = advisor_city_state_current();
-    bvariant_map m;
-    m["people"] = bvariant(s.food_supply_percentage);
-    m["text"] = bvariant(population_advisor_food_text(s, chief_advisor_rules));
-    return m;
-}
-ANK_FUNCTION(__population_advisor_food)
