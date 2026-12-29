@@ -77,7 +77,8 @@ void formations_chunk::bind_data(io_buffer* iob) {
         iob->bind____skip(7);
         int16_t request_link = f->request_event_id + 1;
         iob->bind(BIND_SIGNATURE_INT16, &request_link);
-        iob->bind____skip(10);
+        iob->bind(BIND_SIGNATURE_INT16, &f->ship_figure_id);
+        iob->bind____skip(8);
         iob->bind(BIND_SIGNATURE_INT16, &f->invasion_sequence);
 
         if (!iob->is_read_access()) {
@@ -86,8 +87,6 @@ void formations_chunk::bind_data(io_buffer* iob) {
 
         f->id = i;
         f->enemy_batalion_index = 0;
-        // ship_figure_id is a runtime embark link.
-        f->ship_figure_id = 0;
         f->request_event_id = request_link - 1;
 
         if (!f->home.valid() && f->is_herd) {
