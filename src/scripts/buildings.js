@@ -1,7 +1,6 @@
 log_info("akhenaten: load buildings started")
 
 import building.prototype
-import building.building_params
 import building.house
 import building.monument
 import building.temple_complex

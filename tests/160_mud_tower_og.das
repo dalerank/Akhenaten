@@ -15,5 +15,5 @@ function run_test() {
     }
     check_equal(test_building_dcy(TOWER, "laborers", 0), 6, "laborers")
     check_equal(test_building_dcy(TOWER, "fire_risk", 0), 0, "fire risk")
-    check_equal(building_get_static_params_property_int(int(TOWER), "min_houses_coverage"), 51, "labor seeker threshold")
+    check_equal(int(building_params(TOWER).min_houses_coverage), 51, "labor seeker threshold")
 }

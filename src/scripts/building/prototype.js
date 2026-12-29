@@ -1,7 +1,5 @@
 log_info("akhenaten: building_prototype.js loaded")
 
-Building.property.params = { get: function() { return city.get_building_params(this.id) } }
-
 Building.property.des_influence_value = { get: function() { return this.__des_influence_value() } }
 Building.property.des_influence_step_size = { get: function() { return this.__des_influence_step_size() } }
 Building.property.des_influence_range = { get: function() { return this.__des_influence_range() } }

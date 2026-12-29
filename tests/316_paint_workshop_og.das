@@ -51,7 +51,7 @@ function check_config(id : int) {
     check_equal(int(params.min_houses_coverage), 50, "the houses for a labor seeker")
     check_equal(test_building_dcy(WORKSHOP, "laborers", 0), STAFF, "laborers")
     check_equal(building_at(id).size, 2, "the size")
-    check_equal(building_get_static_params_property_string(int(WORKSHOP), "info_sound"), INFO_SOUND, "the info sound")
+    check_equal(building_get_static_params_property_string(WORKSHOP, "info_sound"), INFO_SOUND, "the info sound")
     check_equal(test_sound_city_mark_building(id, 4), test_sound_city_channel("paint_workshop"), "the ambient channel")
 }
 

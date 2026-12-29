@@ -494,14 +494,6 @@ city.find_buildings = function(type, tile, radius) {
     return __city_find_buildings(type, tile, radius)
 }
 
-city.get_building_params = function(building_id) {
-    return BuildingParams.for_type(__building_type(building_id))
-}
-
-city.get_building_params_by_type = function(type) {
-    return BuildingParams.for_type(type)
-}
-
 city.get_figure_params = function(figure_id) {
     return FigureParams.for_type(__figure_get_type(figure_id))
 }

@@ -76,6 +76,14 @@ int __building_static_guild_worker_terrain(e_building_type type) {
 }
 ANK_FUNCTION_1(__building_static_guild_worker_terrain);
 
+std::optional<bvariant> __building_get_static_params_property(e_building_type type, pcstr property) {
+    if (type <= BUILDING_NONE || type >= BUILDING_MAX) {
+        return {};
+    }
+    return archive_helper::get(building_static_params::get(type), property, true);
+}
+ANK_FUNCTION_2(__building_get_static_params_property);
+
 int __test_sound_city_mark_building(int bid, int views) {
     building* b = building_get(bid);
     if (!b || !b->is_valid()) {

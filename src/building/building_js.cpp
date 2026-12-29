@@ -550,6 +550,11 @@ pcstr __building_static_config_name(int type) {
 }
 ANK_FUNCTION_1(__building_static_config_name)
 
+bool __building_has_das_config(int type) {
+    return type > BUILDING_NONE && type < BUILDING_MAX && building_static_params::has_das_config((e_building_type)type);
+}
+ANK_FUNCTION_1(__building_has_das_config)
+
 bool __map_road_within_radius(tile2i tile, int size, int radius) {
     return map_closest_road_within_radius(tile, size, radius).valid();
 }
@@ -583,12 +588,11 @@ static void building_proto_toString(js_State *J) {
     J->pushstring(buf);
 }
 
-int building_static_first_img_for_type(int type, xstring anim_key);
 static void building_proto_first_img(js_State *J) {
     const int bid = building_this_id(J);
     building *b = building_get(bid);
     const xstring anim_key = J->to<xstring>(1);
-    J->push(b ? building_static_first_img_for_type(b->type, anim_key) : 0);
+    J->push(b ? b->params().first_img(anim_key) : 0);
 }
 
 static void jsB_new_Building(js_State *J) {
