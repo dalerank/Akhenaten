@@ -33,12 +33,6 @@ int __city_finance_interest_rate() {
 }
 ANK_FUNCTION(__city_finance_interest_rate)
 
-std::optional<bvariant> __city_finance_income(pcstr property, bool this_year) {
-    const finance_overview year = this_year ? city_finance().this_year_view() : city_finance().last_year_view();
-    return archive_helper::get(year.income, property, true);
-}
-ANK_FUNCTION_2(__city_finance_income)
-
 int __city_taxes_estimated_income() {
     return city_taxes().estimated_income();
 }

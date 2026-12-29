@@ -67,9 +67,6 @@ struct finance_overview {
 ANK_CONFIG_PROPERTY(finance_overview,
     net_in_out, balance)
 
-ANK_CONFIG_PROPERTY(finance_overview::income_t,
-    taxes, exports, donated, gold_delivered, total)
-
 ANK_CONFIG_PROPERTY(finance_overview::expenses_t, imports, wages, construction, interest, salary, stolen, tribute,
   requests_and_festivals, total)
 
