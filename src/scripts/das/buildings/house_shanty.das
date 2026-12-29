@@ -159,7 +159,7 @@ struct HouseCommonShanty : HouseShanty {
         self.plot_art(p, 27, 2)
         p {
             fire_risk = 4
-            damage_risk = 4
+            damage_risk = 0
 
             desirability { radius = 2 }
             crime { value = 2 }

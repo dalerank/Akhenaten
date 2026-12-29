@@ -39,7 +39,7 @@ struct HouseRoughCottage : HouseCottage {
         self.plot_art(p, 28, 0)
         p {
             fire_risk = 5
-            damage_risk = 3
+            damage_risk = 0
 
             desirability { value = -2; radius = 2 }
             crime { value = 1; step = 1; step_size = -1; radius = 4 }
@@ -115,7 +115,7 @@ struct HouseModestHomestead : HouseCottage {
         self.plot_art(p, 29, 0)
         p {
             fire_risk = 4
-            damage_risk = 4
+            damage_risk = 0
 
             desirability { value = -1; radius = 1 }
 
@@ -158,7 +158,7 @@ struct HouseSpaciousHomestead : HouseCottage {
         self.plot_art(p, 29, 2)
         p {
             fire_risk = 4
-            damage_risk = 4
+            damage_risk = 0
 
             desirability { value = -1; radius = 1 }
 

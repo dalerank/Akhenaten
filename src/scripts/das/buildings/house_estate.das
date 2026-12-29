@@ -41,7 +41,7 @@ struct HouseModestEstate : HouseEstate {
         self.villa_art(p, 35, 0)
         p {
             fire_risk = 2
-            damage_risk = 6
+            damage_risk = 0
 
             house_params {
                 evolve_to = BuildingType.house_palatial_estate
@@ -71,7 +71,7 @@ struct HousePalatialEstate : HouseEstate {
         self.villa_art(p, 35, 1)
         p {
             fire_risk = 1
-            damage_risk = 7
+            damage_risk = 0
 
             house_params {
                 devolve_to = BuildingType.house_modest_estate

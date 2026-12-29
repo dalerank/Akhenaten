@@ -7,7 +7,7 @@ struct HouseManor : House {
         self.house_config(p)
         p {
             fire_risk = 2
-            damage_risk = 6
+            damage_risk = 0
 
             desirability { step_size = -1 }
 

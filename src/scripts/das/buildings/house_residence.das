@@ -33,7 +33,7 @@ struct HouseCommonResidence : HouseResidence {
         self.plot_art(p, 31, 0)
         p {
             fire_risk = 4
-            damage_risk = 4
+            damage_risk = 0
             city_sound = "house_medium"
 
             desirability { value = 0; step = 0; step_size = 0; radius = 0 }
@@ -70,7 +70,7 @@ struct HouseSpaciousResidence : HouseResidence {
         self.plot_art(p, 31, 2)
         p {
             fire_risk = 4
-            damage_risk = 4
+            damage_risk = 0
             city_sound = "house_medium"
 
             desirability { value = 0; step = 0; step_size = 0; radius = 0 }
@@ -108,7 +108,7 @@ struct HouseElegantResidence : HouseResidence {
         self.plot_art(p, 32, 0)
         p {
             fire_risk = 3
-            damage_risk = 5
+            damage_risk = 0
             city_sound = "house_good"
 
             desirability { value = 1; step = 2; step_size = -1; radius = 2 }
@@ -146,7 +146,7 @@ struct HouseFancyResidence : HouseResidence {
         self.plot_art(p, 32, 2)
         p {
             fire_risk = 3
-            damage_risk = 5
+            damage_risk = 0
             city_sound = "house_good"
 
             desirability { value = 2; step = 1; step_size = -1; radius = 2 }

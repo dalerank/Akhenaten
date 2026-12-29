@@ -7,7 +7,7 @@ struct HouseApartment : House {
         self.house_config(p)
         p {
             fire_risk = 4
-            damage_risk = 5
+            damage_risk = 0
             city_sound = "house_medium"
 
             desirability { value = 0; step = 0; step_size = 0; radius = 0 }
