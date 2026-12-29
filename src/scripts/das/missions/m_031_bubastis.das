@@ -180,8 +180,9 @@ struct Bubastis : MissionBase {
         t.demand_falls(8, Resource.beer, delay = 1, city = "Iken")
         t.request(9, Resource.weapons, 8, year = 10, month = Month.august, months = 18, city = "Heh", ok = 10,
             refused = 10, late = 11)
-        t.demand_rises(10, Resource.luxury_goods, delay = 1)
-        t.demand_falls(11, Resource.timber, delay = 1, city = "Heh")
+        t.demand_rises(10, Resource.gems, or_resources = [Resource.luxury_goods], delay = 1, city = "Bubastis")
+        t.demand_falls(11, Resource.timber, or_resources = [Resource.gems, Resource.luxury_goods], delay = 1,
+            city = "Heh")
         t.message(12, EventSubtype.msg_distant_battle_lost, delay = 3, city = "Heh")
         t.request(13, Resource.fish, 12, year = 6, month = Month.march, recurring = true, months = 12, city = "Waset",
             ok = 14, refused = 15, late = 16)

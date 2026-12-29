@@ -164,7 +164,7 @@ struct Sauty : MissionBase {
             refused_reason = EventReason.direct_result, late = 7, late_reason = EventReason.direct_result)
         t.gift(6, Resource.deben, 2500, delay = 1, city = "Kerma", ok = 8, refused = 8, late = 8)
         t.city_status(7, EventSubtype.lost_trade_route, delay = 1, city = "Kerma")
-        t.demand_rises(8, Resource.linen, delay = 2, city = "Kerma", ok = 9)
+        t.demand_rises(8, Resource.luxury_goods, or_resources = [Resource.linen], delay = 2, city = "Kerma", ok = 9)
         t.price(9, Resource.linen, 30, delay_range = int2(24, 36))
         t.request(10, Resource.deben, 1000, year = 7, month = Month.august, months = 6,
             subtype = EventSubtype.city_generic_trouble, city = "Rowarty", ok = 11, refused = 15, late = 15)
@@ -176,13 +176,14 @@ struct Sauty : MissionBase {
             city = "Rowarty", ok = 14, refused = 15, late = 15)
         t.request(14, Resource.deben, 2500, delay = 12, months = 6, city = "Rowarty", ok = 13, refused = 15,
             late = 15)
-        t.demand_falls(15, Resource.timber, delay_range = int2(1, 3), city = "Bubastis", ok = 16,
-            ok_reason = EventReason.no_cause)
+        t.demand_falls(15, Resource.timber, or_resources = [Resource.papyrus, Resource.luxury_goods],
+            delay_range = int2(1, 3), city = "Bubastis", ok = 16, ok_reason = EventReason.no_cause)
         t.request(16, Resource.troops, 32, delay = 2, months = 6, subtype = EventSubtype.city_asks_for_troops,
             city = "Bubastis", ok = 33, refused = 17, late = 32, defeat = 32)
         t.city_status(17, EventSubtype.city_fell_to_enemy, delay = 2, city = "Bubastis", ok = 18)
         t.city_status(18, EventSubtype.lost_trade_route, delay = 1, city = "Bubastis", ok = 19)
-        t.demand_falls(19, Resource.bricks, delay = 9, city = "Itjtawy", ok = 20)
+        t.demand_falls(19, Resource.bricks, or_resources = [Resource.papyrus, Resource.meat], delay = 9,
+            city = "Itjtawy", ok = 20)
     }
 
     function events_20_to_39(var t : mission_timeline_t) {
@@ -201,7 +202,8 @@ struct Sauty : MissionBase {
         t.city_status(27, EventSubtype.new_trade_route, delay = 1, city = "Itjtawy", ok = 29)
         t.request(28, Resource.troops, 16, delay_range = int2(18, 24), months = 12,
             subtype = EventSubtype.distant_battle, city = "Itjtawy", ok = 29, refused = 21, late = 21, defeat = 21)
-        t.demand_rises(29, Resource.bricks, delay = 1, city = "Itjtawy", ok = 30)
+        t.demand_rises(29, Resource.bricks, or_resources = [Resource.papyrus, Resource.meat], delay = 1,
+            city = "Itjtawy", ok = 30)
         t.request(30, Resource.troops, 32, delay_range = int2(12, 24), months = 12,
             subtype = EventSubtype.distant_battle, city = "Bubastis", ok = 34, refused = 19, late = 31, defeat = 31)
         t.request(31, Resource.troops, 16, delay_range = int2(6, 12), months = 6,
@@ -209,7 +211,8 @@ struct Sauty : MissionBase {
         t.request(32, Resource.troops, 20, delay_range = int2(3, 6), months = 9,
             subtype = EventSubtype.city_asks_for_troops, city = "Bubastis", ok = 33, refused = 17, late = 17,
             defeat = 17)
-        t.demand_rises(33, Resource.papyrus, delay = 1, city = "Bubastis", ok = 36)
+        t.demand_rises(33, Resource.luxury_goods, or_resources = [Resource.timber, Resource.papyrus], delay = 1,
+            city = "Bubastis", ok = 36)
         t.city_status(34, EventSubtype.foreign_city_conquered, delay = 1, city = "Bubastis", ok = 35)
         t.city_status(35, EventSubtype.new_trade_route, delay = 1, city = "Bubastis", ok = 33)
         t.request(36, Resource.troops, 32, delay_range = int2(12, 24), months = 12,
@@ -217,8 +220,8 @@ struct Sauty : MissionBase {
         t.request(37, Resource.troops, 16, delay_range = int2(6, 12), months = 9,
             subtype = EventSubtype.distant_battle, city = "Rowarty", ok = 38, refused = 15, late = 15, defeat = 15)
         t.city_status(38, EventSubtype.foreign_city_conquered, delay = 1, city = "Rowarty", ok = 39)
-        t.demand_rises(39, Resource.papyrus, delay = 2, city = "Bubastis", ok = 40,
-            ok_reason = EventReason.incidentally)
+        t.demand_rises(39, Resource.luxury_goods, or_resources = [Resource.timber, Resource.papyrus], delay = 2,
+            city = "Bubastis", ok = 40, ok_reason = EventReason.incidentally)
     }
 
     function events_40_to_47(var t : mission_timeline_t) {
@@ -227,7 +230,8 @@ struct Sauty : MissionBase {
         t.request(41, Resource.troops, 16, delay_range = int2(3, 6), months = 6,
             subtype = EventSubtype.distant_battle, city = "Sharuhen", ok = 42, refused = 44, late = 44, defeat = 44)
         t.city_status(42, EventSubtype.foreign_city_conquered, delay = 1, city = "Sharuhen")
-        t.demand_rises(43, Resource.meat, year = 1, recurring = true, city = "Itjtawy")
+        t.demand_rises(43, Resource.straw, or_resources = [Resource.bricks, Resource.meat], year = 1,
+            recurring = true, city = "Itjtawy")
         t.request(44, Resource.troops, 48, delay_range = int2(24, 36), months = 12,
             subtype = EventSubtype.distant_battle, city = "Sharuhen", ok = 42, refused = 45, late = 40, defeat = 40)
         t.request(45, Resource.troops, 48, delay_range = int2(24, 36), months = 12,

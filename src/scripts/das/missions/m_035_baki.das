@@ -168,8 +168,8 @@ struct Baki : MissionBase {
         t.empire_access = EmpireAccess.open
         t.enemy = EnemyType.kushite
 
-        t.request(0, Resource.gems, 12, year = 1, month = Month.may, months = 12, city = "Rowarty", ok = 1,
-            refused = 3, late = 2)
+        t.request(0, Resource.gems, amount_range = int2(10, 15), year = 1, month = Month.may, months = 12,
+            cities = ["Rowarty", "Waset"], ok = 1, refused = 3, late = 2)
         t.reputation(1, 5, delay = 1)
         t.reputation(2, -2, delay = 1)
         t.reputation(3, -15, delay = 1)
@@ -186,7 +186,7 @@ struct Baki : MissionBase {
             city = "Menat Khufu", ok = 1, refused = 3, late = 3)
         t.request(11, Resource.gems, 64, year = 5, month = Month.december, months = 5,
             subtype = EventSubtype.city_generic_trouble, city = "Tyre", ok = 3, refused = 12, late = 3)
-        t.reputation(12, 10, delay = 3, ok = 13)
+        t.reputation(12, 10, delay = 3, city = "Tyre", ok = 13)
         t.request(13, Resource.troops, 24, delay = 6, months = 9, subtype = EventSubtype.distant_battle,
             city = "Gaza", ok = 14, refused = 17, late = 18, defeat = 17)
         t.message(14, EventSubtype.msg_battle_won, delay = 6, city = "Gaza", ok = 15)
@@ -194,18 +194,19 @@ struct Baki : MissionBase {
         t.city_status(16, EventSubtype.new_trade_route, delay = 4, city = "Tyre", ok = 20)
         t.message(17, EventSubtype.msg_distant_battle_lost, delay = 1, city = "Gaza", ok = 3)
         t.message(18, EventSubtype.msg_city_saved, delay = 4, city = "Gaza")
-        t.request(19, Resource.copper, 31, year = 7, month = Month.february, months = 12, city = "Abu", ok = 1,
-            refused = 3, late = 2)
-        t.reputation(20, 12, delay = 1)
+        t.request(19, Resource.copper, amount_range = int2(25, 35), year = 7, month = Month.february, months = 12,
+            city = "Abu", ok = 1, refused = 3, late = 2)
+        t.reputation(20, amount_range = int2(10, 20), delay = 1, city = "Tyre")
         t.request(21, Resource.sandstone, 24, year = 9, month = Month.july, recurring = true, months = 12,
             city = "Rowarty", ok = 1, refused = 3, late = 2)
-        t.request(22, Resource.gems, 20, year_range = int2(10, 13), recurring = true, months = 10, city = "Abu",
-            ok = 24, refused = 26, late = 25)
+        t.request(22, Resource.gems, or_resources = [Resource.pottery, Resource.gamemeat],
+            amount_range = int2(15, 25), year_range = int2(10, 13), recurring = true, months = 10,
+            cities = ["Rowarty", "Waset", "Menat Khufu", "Pwenet", "Abu"], ok = 24, refused = 26, late = 25)
         t.invasion(23, EventInvader.egypt, 60, by_favour = true, months = 5, point = 1, ok = 27,
             ok_reason = EventReason.specific)
-        t.reputation(24, 5, delay = 1)
-        t.reputation(25, -5, delay = 1)
-        t.reputation(26, -10, delay = 1)
+        t.reputation(24, 5, delay = 1, cities = ["Rowarty", "Waset", "Menat Khufu", "Pwenet", "Abu"])
+        t.reputation(25, -5, delay = 1, cities = ["Rowarty", "Waset", "Menat Khufu", "Pwenet", "Abu"])
+        t.reputation(26, -10, delay = 1, cities = ["Rowarty", "Waset", "Menat Khufu", "Pwenet", "Abu"])
         t.invasion(27, EventInvader.egypt, 5, point = 2, ok = 28, ok_reason = EventReason.specific)
         t.invasion(28, EventInvader.egypt, 15, point = 3, ok = 29, ok_reason = EventReason.specific)
         t.invasion(29, EventInvader.egypt, 20, point = 4, ok = 30, ok_reason = EventReason.specific)

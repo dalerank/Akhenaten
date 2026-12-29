@@ -193,8 +193,9 @@ struct Khmun : MissionBase {
             ok = 5)
         t.request(5, Resource.troops, 32, delay = 6, months = 6, subtype = EventSubtype.city_asks_for_troops,
             city = "Itjtawy", ok = 21, refused = 7, late = 7, defeat = 7)
-        t.gift(6, Resource.papyrus, 16, delay = 2, city = "Itjtawy", ok = 8, ok_reason = EventReason.no_cause,
-            refused = 8, refused_reason = EventReason.no_cause, late = 8, late_reason = EventReason.no_cause)
+        t.gift(6, Resource.pottery, 16, or_resources = [Resource.papyrus], delay = 2, city = "Itjtawy", ok = 8,
+            ok_reason = EventReason.no_cause, refused = 8, refused_reason = EventReason.no_cause, late = 8,
+            late_reason = EventReason.no_cause)
         t.demand_falls(7, Resource.beer, delay = 1, city = "Itjtawy", ok = 8)
         t.request(8, Resource.troops, 32, delay = 12, months = 9, subtype = EventSubtype.distant_battle,
             city = "Rowarty", ok = 9, refused = 10, late = 11, defeat = 11)
@@ -213,8 +214,10 @@ struct Khmun : MissionBase {
         t.gift(16, Resource.limestone, 64, delay = 1, city = "Itjtawy", ok = 17, refused = 17, late = 17)
         t.gift(17, Resource.pottery, 20, delay_range = int2(3, 5), city = "Bubastis", ok = 18, refused = 18,
             late = 18)
-        t.invasion(18, EventInvader.enemy, 29, delay_range = int2(6, 24), months = 6, point = 2, ok = 19)
-        t.invasion(19, EventInvader.enemy, 39, delay_range = int2(6, 24), months = 6, point = 2, ok = 18)
+        t.invasion(18, EventInvader.enemy, amount_range = int2(16, 48), delay_range = int2(6, 24), months = 6,
+            point = 2, ok = 19)
+        t.invasion(19, EventInvader.enemy, amount_range = int2(16, 48), delay_range = int2(6, 24), months = 6,
+            point = 2, ok = 18)
         t.invasion(20, EventInvader.egypt, 70, by_favour = true, months = 5, point = 1, ok = 22,
             ok_reason = EventReason.specific)
         t.message(21, EventSubtype.msg_city_saved, delay_range = int2(2, 4), city = "Itjtawy", ok = 6)
