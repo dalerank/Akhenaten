@@ -66,7 +66,7 @@ namespace {
         }
         static char* goal_hint(int32_t id, das::Context* ctx, das::LineInfoArg* at) {
             return copy(das_vm().has_mission(id) ? das_vm().mission_goal_tooltip(id)
-                                                 : js_call_global_text("mission_goal_tooltip", id),
+                                                 : js_call_object_text(mission_id_t(id), "goal_tooltip"),
               ctx, at);
         }
 

@@ -719,36 +719,25 @@ void js_call_function(xstring js_ref) {
     }
 }
 
-template <typename T, typename F>
-static T js_call_global_as(pcstr name, int arg, F&& read) {
+xstring js_call_object_text(pcstr object, pcstr method) {
     js_State* J = js_vm_state();
-    js_getglobal(J, name);
-    if (!J->iscallable(-1)) {
-        logs::error("JS: no function %s", name);
-        js_pop(J, 1);
-        return {};
+    const int top = J->gettop();
+    xstring text;
+    js_getglobal(J, object);
+    if (J->isobject(-1)) {
+        J->getproperty(-1, js_intern(method));
     }
-    js_frame_zone zone(js_callable_wants_frame(J, -1) ? J : nullptr);
-    js_pushnull(J);
-    js_pushnumber(J, (double)arg);
-    T result{};
-    if (J->pcall(1) != 0) {
-        logs::error("JS %s error: %s", name, js_error_message(J, -1));
-    } else {
-        result = read(J);
-    }
-    js_pop(J, 1);
-    return result;
-}
-
-xstring js_call_global_text(pcstr name, int arg) {
-    return js_call_global_as<xstring>(name, arg, [](js_State* J) {
-        xstring text;
-        if (J->isstring(-1)) {
+    if (J->iscallable(-1)) {
+        js_frame_zone zone(js_callable_wants_frame(J, -1) ? J : nullptr);
+        J->copy(-2);
+        if (J->pcall(0) != 0) {
+            logs::error("JS %s.%s error: %s", object, method, js_error_message(J, -1));
+        } else if (J->isstring(-1)) {
             text._set(js_tostring(J, -1));
         }
-        return text;
-    });
+    }
+    js_pop(J, J->gettop() - top);
+    return text;
 }
 
 bvariant js_call_function(xstring js_ref, int param1, int param2) {

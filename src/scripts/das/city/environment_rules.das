@@ -38,3 +38,14 @@ function desirability(var rules : desirability_t) {
         rubble.set_influence(-2, -1, 2)
     }
 }
+
+[config_table]
+function crime(var rules : crime_t) {
+    with (rules.env_influence.gold_rock) {
+        size = 0
+        value = 0
+        step = 0
+        step_size = 0
+        radius = 0
+    }
+}

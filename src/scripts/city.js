@@ -228,7 +228,3 @@ city.get_firehouse = function(building_id) {
     }
     return b
 }
-
-crime {
-
-}

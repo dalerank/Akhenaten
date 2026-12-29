@@ -5,6 +5,7 @@
 #include "core/calc.h"
 #include "core/profiler.h"
 #include "core/xvalue.h"
+#include "das/das_vm.h"
 #include "grid/grid.h"
 #include "grid/property.h"
 #include "grid/ring.h"
@@ -17,7 +18,7 @@
 crime_t& crime() {
     return xvalue<crime_t>::ref();
 }
-ANK_CONFIG_ACCESSOR_N(crime, "crime");
+DAS_CONFIG_ACCESSOR(crime);
 
 void crime_t::add_to_terrain_at_distance(tile2i tile, int size, int distance, int crime) {
     int partially_outside_map = 0;

@@ -97,7 +97,7 @@ namespace config {
 void js_register_mission_vars(const settings_vars_t& vars);
 void js_unref_function(xstring onclick_ref);
 void js_call_function(xstring onclick_ref);
-xstring js_call_global_text(pcstr name, int arg);
+xstring js_call_object_text(pcstr object, pcstr method);
 bvariant js_call_function(xstring js_ref, int param1, int param2);
 bvariant js_call_function(xstring js_ref, const bvariant_map& params);
 int js_game_emit_es(xstring es, xstring sub_event, bvariant_map args);
