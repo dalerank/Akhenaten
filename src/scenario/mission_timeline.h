@@ -101,6 +101,7 @@ struct mission_scenario_event_t {
     int defeat = no_action;
     e_event_reason defeat_reason = EVENT_REASON_AUTOMATIC;
 
+    bool dated() const { return year != not_set || year_range.x >= 0; }
     e_event_trigger_type trigger() const;
     event_ph_date date() const;
     event_ph_t build(int trade_route) const;
@@ -243,6 +244,7 @@ struct mission_timeline_t {
     svector<vec2i, MAX_INVASION_POINTS_LAND> land_points;
 
     mission_scenario_event_t* event_row(int index);
+    bool runs_invasions() const;
     void register_vars(settings_vars_t& vars) const;
     void apply_settings() const;
     void show_start_message() const;

@@ -284,10 +284,12 @@ void scenario_data_t::apply_editor_allowed_buildings() {
 void scenario_data_t::load_metadata(const mission_id_t& missionid, bool is_new_mission) {
     fog_of_war = {};
     meta.map_buildings.clear();
+    meta.runs_invasions = false;
     meta.start_ratings = {};
     init_resources.clear();
     if (const mission_script_t::ptr script = mission_script_t::find(missionid)) {
         apply_mission_config(script->config, is_new_mission);
+        meta.runs_invasions = script->timeline.runs_invasions();
         vars.insert(script->vars);
     } else {
         apply_editor_allowed_buildings();

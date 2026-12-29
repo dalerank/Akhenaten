@@ -392,6 +392,7 @@ struct scenario_data_t {
         int_dcy house_tax_multipliers; // obsolete: warned about and ignored
         int_dcy debt_interest;
         svector<scenario_map_building_t, 160> map_buildings;
+        bool runs_invasions;
         scenario_start_ratings_t start_ratings;
     } meta;
 

@@ -24,11 +24,11 @@ e_event_trigger_type mission_scenario_event_t::trigger() const {
     if (recurring) {
         return EVENT_TRIGGER_RECURRING;
     }
-    return year == not_set ? EVENT_TRIGGER_ONLY_VIA_EVENT : EVENT_TRIGGER_ONCE;
+    return dated() ? EVENT_TRIGGER_ONCE : EVENT_TRIGGER_ONLY_VIA_EVENT;
 }
 
 event_ph_date mission_scenario_event_t::date() const {
-    const bool chained = year == not_set && !recurring;
+    const bool chained = !dated() && !recurring;
     const int fixed = chained ? delay : year;
     const vec2i range = chained ? delay_range : year_range;
     const vec2i years = range.x >= 0 ? range : vec2i{fixed, fixed};
@@ -262,6 +262,12 @@ mission_scenario_event_t* mission_timeline_t::event_row(int index) {
         return nullptr;
     }
     return &row;
+}
+
+bool mission_timeline_t::runs_invasions() const {
+    return raids.empty() && std::any_of(scenario_events.begin(), scenario_events.end(), [](const auto& row) {
+        return row.event == EVENT_TYPE_INVASION && !row.by_favour;
+    });
 }
 
 void mission_timeline_t::register_vars(settings_vars_t& vars) const {

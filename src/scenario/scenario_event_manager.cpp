@@ -228,11 +228,12 @@ bool event_manager_t::is_disposable(const event_ph_t& e) const {
     }
     switch (e.type) {
     case EVENT_TYPE_NONE:
-    case EVENT_TYPE_INVASION:
     case EVENT_TYPE_EARTHQUAKE:
     case EVENT_TYPE_DISTANT_BATTLE:
     case EVENT_TYPE_DISTANT_BATTLE_WON:
         return false;
+    case EVENT_TYPE_INVASION:
+        return scenario().meta.runs_invasions;
     case EVENT_TYPE_REQUEST:
         return e.item.value != RESOURCE_TROOPS || e.event_state == e_event_state_received
                || e.event_state == e_event_state_failed;
@@ -1268,6 +1269,23 @@ bool event_manager_t::fire_chain(int tag) {
     return true;
 }
 
+void event_manager_t::chain(const event_ph_t& master, const event_ph_t& cause, int outcome) {
+    const bool is_request = master.type == EVENT_TYPE_REQUEST;
+    event_ph_t* child = create(&master, &cause, is_request ? EVENT_TRIGGER_ACTIVATED_8 : EVENT_TRIGGER_ACTIVATED_12);
+    if (!child) {
+        return;
+    }
+    if (outcome == EVENT_ACTION_NONE) {
+        event_reasons().explain(*child);
+    } else {
+        child->parent_phrase = event_reasons().phrase(cause, (e_event_action)outcome, *child);
+    }
+    if (child->type == EVENT_TYPE_INVASION && invasion_runs_og(*child) && child->quest_months_left == 0) {
+        // OG scenario_event_chain: an undelayed invasion child is processed at once.
+        process_invasion(*child);
+    }
+}
+
 void event_manager_t::process_event(int id, bool via_event_trigger, int chain_action_parent, int caller_event_id) {
     if (id < 0) {
         return;
@@ -1306,26 +1324,10 @@ void event_manager_t::process_event(int id, bool via_event_trigger, int chain_ac
     }
 
     if (event.event_trigger_type == EVENT_TRIGGER_ONLY_VIA_EVENT) {
-        const event_ph_t* caller = at(caller_event_id);
-        if (!caller) {
-            return;
-        }
-
-        const bool is_request = event.type == EVENT_TYPE_REQUEST;
-        event_ph_t* child = create(&event, caller, is_request ? EVENT_TRIGGER_ACTIVATED_8 : EVENT_TRIGGER_ACTIVATED_12);
-        if (!child) {
-            return;
-        }
-        if (chain_action_parent == EVENT_ACTION_NONE) {
-            event_reasons().explain(*child);
-        } else {
-            child->parent_phrase = event_reasons().phrase(*caller, (e_event_action)chain_action_parent, *child);
-        }
-        if (child->type == EVENT_TYPE_INVASION && invasion_runs_og(*child) && child->quest_months_left == 0) {
-            // OG scenario_event_chain: an undelayed invasion child is processed at once.
-            process_invasion(*child);
-        }
         // Clone-on-fire: keep the ONLY_VIA master as a reusable template (Iunet 1011 etc.).
+        if (const event_ph_t* caller = at(caller_event_id)) {
+            chain(event, *caller, chain_action_parent);
+        }
         return;
     }
 
@@ -1887,7 +1889,10 @@ void event_manager_t::invasion_attack(event_ph_t& e) {
     } else {
         e.is_active = false;
     }
-    scenario().events.process_event(e.on_completed_action, true, EVENT_ACTION_COMPLETED, e.event_id);
+    const event_ph_t* next = scenario().events.at(e.on_completed_action);
+    if (next && next->type != EVENT_TYPE_NONE) {
+        scenario().events.chain(*next, e, EVENT_ACTION_COMPLETED);
+    }
 }
 
 void scenario_invasion_post_attack_alert(const event_ph_t &e, int invasion_sequence) {
@@ -1976,6 +1981,9 @@ bool event_manager_t::favour_invasion_fired() const {
 }
 
 bool event_manager_t::invasion_runs_og(const event_ph_t& e) {
+    if (scenario().meta.runs_invasions) {
+        return true;
+    }
     const event_ph_t* p = &e;
     for (int depth = 0; p && depth < MAX_EVENTS; depth++) {
         if (is_favour_trigger(p->event_trigger_type)) {
@@ -2027,8 +2035,13 @@ void event_manager_t::process_invasions() {
             e.is_active = false;
         }
         process_invasion(e);
-        if (e.event_trigger_type == EVENT_TRIGGER_RECURRING && invasion_fired(e) && !e.is_active) {
+        if (!invasion_fired(e) || e.is_active) {
+            continue;
+        }
+        if (e.event_trigger_type == EVENT_TRIGGER_RECURRING) {
             rearm(e);
+        } else if (is_disposable(e) && !is_favour_trigger(e.event_trigger_type)) {
+            e.event_trigger_type = EVENT_TRIGGER_ALREADY_FIRED;
         }
     }
 }

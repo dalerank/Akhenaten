@@ -325,6 +325,7 @@ struct event_manager_t {
     void release_event(int id);
     event_ph_t* add_event(int keep_id = -1);
     event_ph_t* create(const event_ph_t* master, const event_ph_t* parent, e_event_trigger_type trigger_type);
+    void chain(const event_ph_t& master, const event_ph_t& cause, int outcome);
     bool is_valid_event_index(int id);
     static int event_city(const event_ph_t& event);
 

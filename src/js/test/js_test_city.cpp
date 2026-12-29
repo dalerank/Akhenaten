@@ -180,6 +180,51 @@ void __test_request_force_refuse_now(int tag) {
 }
 ANK_FUNCTION_1(__test_request_force_refuse_now);
 
+static void __test_request_answer(int id, int action) {
+    event_ph_t* e = scenario().events.at(id);
+    if (!e || e->type != EVENT_TYPE_REQUEST) {
+        return;
+    }
+    const bool refused = action == EVENT_ACTION_REFUSED;
+    const bool late = action == EVENT_ACTION_TOOLATE;
+    const event_ph_date date = e->time;
+    e->is_active = true;
+    if (e->item.value == RESOURCE_TROOPS) {
+        const game_date_t now = simtime().date();
+        e->time.year = now.year;
+        e->time.month = (int16_t)(now.month - e->months_initial);
+        e->event_state = refused ? e_event_state_in_progress : e_event_state_troops_away;
+        e->quest_months_left = late ? 255 : 0;
+        city_gods().seth_protect_player_troops_months = action == EVENT_ACTION_COMPLETED;
+    } else {
+        e->is_overdue = refused || late;
+        e->event_state = refused ? e_event_state_overdue
+                         : late  ? e_event_state_dispatched_late
+                                 : e_event_state_dispatched;
+        e->quest_months_left = refused ? 0 : 1;
+    }
+    scenario().events.process_active_request(id);
+    e->time = date;
+}
+ANK_FUNCTION_2(__test_request_answer);
+
+static int __test_event_chain(int id, int cause) {
+    const event_ph_t* linked = scenario().events.at(id);
+    const event_ph_t* from = scenario().events.at(cause);
+    if (!linked || !from) {
+        return -1;
+    }
+    scenario().events.chain(*linked, *from, EVENT_ACTION_COMPLETED);
+    return scenario().events.events_count() - 1;
+}
+ANK_FUNCTION_2(__test_event_chain);
+
+static int __test_event_date(int id) {
+    const event_ph_t* e = scenario().events.at(id);
+    return e ? e->time.year * 12 + e->time.month : -1;
+}
+ANK_FUNCTION_1(__test_event_date);
+
 // Tag-targeted fulfill (visible-index dispatch is ambiguous when a mission has many requests):
 // the dispatched goods arrive at once.
 void __test_request_force_fulfill(int tag, int as_late) {
