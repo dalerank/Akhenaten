@@ -70,11 +70,11 @@ See **IT1** in `REMAKE_TODO.md` / `REMAKE_NOTES.md` §4.
 | File | What it checks |
 |------|----------------|
 | `000_main_menu.js` | Main menu shown marker |
-| `001_main_menu_buttons.js` | Synthetic clicks on main-menu buttons |
+| `001_main_menu_buttons.das` | Synthetic clicks on main-menu buttons |
 | `002_mission_won_window.js` | `show_mission_won` console command → mission won window |
 | `003_scenario_selection_guard.js` | Scenario selection guard |
 | `004_scenario_selection_titles.js` | Scenario selection titles |
-| `006_stonemason_guild_info_window.js` | Stonemason guild info window (`test_ensure_city_session` + `__test_building_create`) |
+| `006_stonemason_guild_info_window.das` | Stonemason guild info window (`test_ensure_city_session` + `test_building_create`) |
 | `007_file_dialog_load_show.js` | Load savegame file dialog |
 | `008_granary_info_window.js` | Granary info window |
 | `009_ui_button_nonbool_flags.js` | UI button non-boolean flags regression |
@@ -87,8 +87,8 @@ See **IT1** in `REMAKE_TODO.md` / `REMAKE_NOTES.md` §4.
 | `093_fishing_wharf_placement.js` | Fishing wharf on synthetic shoreline via `test_building_place` |
 | `215_warship_wharf_og.js` | OG warship wharf spawn: clear stale boat, labor seeker, request ship |
 | `229_warship_wharf_max_og.js` | OG max 6 warship wharves + inland open-water refusal |
-| `138_dock_placement.js` | Dock on synthetic shoreline |
-| `189_brewery_placement.js` | Brewery via `test_building_place`; also reads `stored_resource(RESOURCE_WATER)` pseudo-resource |
+| `138_dock_placement.das` | Dock on synthetic shoreline |
+| `189_brewery_placement.das` | Brewery via `test_building_place`; also reads `stored_resource(Resource.water)` pseudo-resource |
 | `120_clay_pit_overlay.js` | Clay pit `overlay_anims.clay` seeded on place; `update_graphic` removes it when `destroy_reason` is set |
 | `302_meadow_farm_placement.js` | Grain meadow farm on synthetic meadow; rejected on clear land |
 | `309_house_evolve_text_property.js` | House runtime `{}` property bindings: `evolve_text` xstring roundtrip, `worst_desirability_building_id` int (uint16) roundtrip, and the info-window fill path (`house_determine_*` helpers) without TypeError (H1) |
