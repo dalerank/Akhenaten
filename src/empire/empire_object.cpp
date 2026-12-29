@@ -228,9 +228,9 @@ void empire_t::load_mission_city(const mission_city_t& config, const std::array<
 
     if (city.can_trade()) {
         set_trade_route_type(city.route_id, city.is_sea_trade);
-        if (!had_city[name_id]) {
-            apply_mission_trade_limits(city, config);
-        }
+    }
+    if (!had_city[name_id] && city.type != EMPIRE_CITY_OURS) {
+        apply_mission_trade_limits(city, config);
     }
 }
 
