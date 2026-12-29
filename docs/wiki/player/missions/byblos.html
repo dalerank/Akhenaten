@@ -82,9 +82,7 @@
         <br /><strong>Monuments 14:</strong> Large (3) + 2× Small (1) →
         <code>trunc(6.32·√5+0.5)=14</code> = pak (Kebet twin).
         <br /><strong>Soft:</strong> no warship requests in pak (navy allow-list only); no Sea People events;
-        truncate request loops 1↔4 / 6↔8 / 27↔45↔44 / 53↔54; SKIP orphan timber 49↔50;
-        SKIP map_obj idx=9; Men-nefer route remap → orphan sea route 8 for NEW_TRADE;
-        goods defeat→chain_only raids i4/i12/i27 TEMP unwired (engine defeat = troops).
+        SKIP map_obj idx=9; Men-nefer route remap → orphan sea route 8 for NEW_TRADE.
       </div>
 
       <h2 id="objectives">Objectives</h2>
@@ -99,9 +97,71 @@
       <h2 id="burial">Burial provisions</h2>
       <p>None (<code>pak_burial_count:0</code>).</p>
 
-      <h2 id="events">Scripted events (summary)</h2>
-      <p>Troops for distant battles (y4 / y7 / y8 / y13; a lost battle brings a Hittite raid) with conquer / sea-trade / troops×83 branch; timber + chariots unlocks;
-        Hittite raids + Beduin×96; favour Egypt ×161 (the second favour army ×128 never comes, as in the original). Win → <a href="rowarty.html">Rowarty</a> (36).</p>
+      <h2 id="events">Scripted events</h2>
+      <p>The second favour army, event 46, never comes, as in the original. Win &rarr; <a href="rowarty.html">Rowarty</a> (36). The numbers are those of the event table of the original. A linked event comes the given time after the event that leads to it, a range is rolled anew each time. A recurring event comes again the given number of years after its last one is over.</p>
+      <p>Kingdom army: when the kingdom rating falls to <strong>0</strong>, Pharaoh announces his army; armies linked to it attack together with it. It is called off if the rating reaches <strong>15</strong> before the attack and can come again 12 months later.</p>
+      <div class="wiki-table-wrap">
+        <table class="wiki-table">
+          <thead><tr><th>No.</th><th>When</th><th>Event</th><th>Leads to</th></tr></thead>
+          <tbody>
+            <tr><td>0</td><td>Year 2, January</td><td>Hittite army &times;28, against the best buildings, attacks 6 months after the announcement</td><td>&ndash;</td></tr>
+            <tr><td>1</td><td>Year 4, January</td><td>Troops &times;44 for a battle at Qadesh, 12 months</td><td>done &rarr; 2 &middot; late &rarr; 3 &middot; refused &rarr; 3 &middot; lost battle &rarr; 4</td></tr>
+            <tr><td>2</td><td>At once after 1, 4</td><td>Qadesh is conquered by Egypt</td><td>&rarr; 6</td></tr>
+            <tr><td>3</td><td>1 month after 1, 9</td><td>Kingdom rating &minus;9</td><td>&rarr; 6</td></tr>
+            <tr><td>4</td><td>9&ndash;14 months after 1</td><td>Hittite army &times;64, against food, attacks 9 months after the announcement</td><td>&rarr; 2</td></tr>
+            <tr><td>5</td><td>Year 6, May</td><td>Hittite army &times;64, against food, attacks 2 months after the announcement</td><td>&ndash;</td></tr>
+            <tr><td>6</td><td>2 months after 2, 3, 8</td><td>Qadesh asks for 11 fish, 9 months</td><td>done &rarr; 7 &middot; late &rarr; 8 &middot; refused &rarr; 8</td></tr>
+            <tr><td>7</td><td>1 month after 6, 8</td><td>Qadesh opens for trade</td><td>&ndash;</td></tr>
+            <tr><td>8</td><td>1 month after 6</td><td>Qadesh asks for 5 fish, 6 months</td><td>done &rarr; 7 &middot; late &rarr; 6 &middot; refused &rarr; 6</td></tr>
+            <tr><td>9</td><td>Year 7, February</td><td>Troops &times;34 for a battle at Gaza, 9 months</td><td>done &rarr; 10 &middot; late &rarr; 3 &middot; refused &rarr; 3 &middot; lost battle &rarr; 12</td></tr>
+            <tr><td>10</td><td>1 month after 9</td><td>Gaza is conquered by Egypt</td><td>&ndash;</td></tr>
+            <tr><td>11</td><td>Year 8&ndash;15, January; again 8&ndash;15 years later</td><td>Heh asks for 9 timber, 6 months</td><td>done &rarr; 41 &middot; refused &rarr; 42</td></tr>
+            <tr><td>12</td><td>8 months after 9</td><td>Hittite army &times;62, against food, attacks 2 months after the announcement</td><td>&ndash;</td></tr>
+            <tr><td>13</td><td>1 month after 15, 22, 28, 48</td><td>Kingdom rating +6</td><td>&ndash;</td></tr>
+            <tr><td>14</td><td>Year 8, November</td><td>Troops &times;52 for a battle at Iken, 18 months</td><td>done &rarr; 15 &middot; late &rarr; 16 &middot; refused &rarr; 16 &middot; lost battle &rarr; 17</td></tr>
+            <tr><td>15</td><td>1 month after 14</td><td>Iken is conquered by Egypt</td><td>&rarr; 13</td></tr>
+            <tr><td>16</td><td>1&ndash;2 months after 14</td><td>Sea trade problems</td><td>&ndash;</td></tr>
+            <tr><td>17</td><td>1 month after 14, 25</td><td>Iken stops trading</td><td>&rarr; 18</td></tr>
+            <tr><td>18</td><td>1 month after 17</td><td>Troops &times;83 to defend Abu, 2 months</td><td>done &rarr; 19 &middot; late &rarr; 20 &middot; refused &rarr; 20 &middot; lost battle &rarr; 20</td></tr>
+            <tr><td>19</td><td>1 month after 18</td><td>Abu opens for trade</td><td>&ndash;</td></tr>
+            <tr><td>20</td><td>1 month after 18</td><td>Abu falls to the enemy</td><td>&rarr; 39</td></tr>
+            <tr><td>21</td><td>9 months after 39</td><td>Iken asks for 11 weapons, 18 months</td><td>done &rarr; 22 &middot; late &rarr; 39 &middot; refused &rarr; 23</td></tr>
+            <tr><td>22</td><td>1 month after 21, 23</td><td>Iken opens for trade</td><td>&rarr; 13</td></tr>
+            <tr><td>23</td><td>1 month after 21</td><td>Iken asks for 83 grain, 18 months (trouble)</td><td>done &rarr; 22 &middot; late &rarr; 39 &middot; refused &rarr; 39</td></tr>
+            <tr><td>24</td><td>Year 11&ndash;12, April; again 11&ndash;12 years later</td><td>Bedouin army &times;96, against food, attacks 6 months after the announcement</td><td>&ndash;</td></tr>
+            <tr><td>25</td><td>Year 13, August</td><td>Troops &times;64 for a battle at Heh, 18 months</td><td>done &rarr; 26 &middot; late &rarr; 17 &middot; refused &rarr; 17 &middot; lost battle &rarr; 27</td></tr>
+            <tr><td>26</td><td>1 month after 25, 45</td><td>Heh is conquered by Egypt</td><td>&rarr; 28</td></tr>
+            <tr><td>27</td><td>12&ndash;23 months after 25, 44, 45</td><td>Hittite army &times;135, against food, attacks 2 months after the announcement</td><td>&rarr; 45</td></tr>
+            <tr><td>28</td><td>1 month after 26, 44</td><td>Iken opens for trade</td><td>&rarr; 13</td></tr>
+            <tr><td>29</td><td>Year 13&ndash;16, January; again 13&ndash;16 years later</td><td>Hittite army &times;125, 12 warships, attacks 6 months after the announcement</td><td>&ndash;</td></tr>
+            <tr><td>30</td><td>Year 19&ndash;21, March; again 19&ndash;21 years later</td><td>Price of timber +8 Db</td><td>&ndash;</td></tr>
+            <tr><td>31</td><td>Year 20&ndash;22, May; again 20&ndash;22 years later</td><td>Price of copper +6 Db</td><td>&ndash;</td></tr>
+            <tr><td>32</td><td>Year 21&ndash;23, July; again 21&ndash;23 years later</td><td>Price of weapons +24 Db</td><td>&ndash;</td></tr>
+            <tr><td>33</td><td>Year 22, September</td><td>Hittite army &times;119, against vaults, attacks 18 months after the announcement</td><td>&ndash;</td></tr>
+            <tr><td>34</td><td>Year 23, January</td><td>Abu trades more timber</td><td>&ndash;</td></tr>
+            <tr><td>35</td><td>Year 24, January</td><td>Gaza trades more copper</td><td>&ndash;</td></tr>
+            <tr><td>36</td><td>Year 25, January</td><td>Abu trades more weapons</td><td>&ndash;</td></tr>
+            <tr><td>37</td><td>Year 28&ndash;30, September; again 28&ndash;30 years later</td><td>Hittite army &times;141, 12 warships, against food, attacks 6 months after the announcement</td><td>&ndash;</td></tr>
+            <tr><td>38</td><td>Kingdom rating 0</td><td>Egyptian army &times;128&ndash;175, 9 warships, against the best buildings, attacks 12 months after the announcement</td><td>&ndash;</td></tr>
+            <tr><td>39</td><td>1 month after 20, 21, 23</td><td>Kingdom rating &minus;10</td><td>&rarr; 21</td></tr>
+            <tr><td>40</td><td>Never: no event leads to it</td><td>Kingdom rating &minus;9</td><td>&ndash;</td></tr>
+            <tr><td>41</td><td>1 month after 11, 52</td><td>Kingdom rating +9</td><td>&ndash;</td></tr>
+            <tr><td>42</td><td>1 month after 11</td><td>Kingdom rating &minus;10</td><td>&ndash;</td></tr>
+            <tr><td>43</td><td>Never: no event leads to it</td><td>Kingdom rating &minus;5</td><td>&ndash;</td></tr>
+            <tr><td>44</td><td>1 month after 45</td><td>Iken asks for 12 weapons, 2 months (trouble)</td><td>done &rarr; 28 &middot; late &rarr; 27 &middot; refused &rarr; 27</td></tr>
+            <tr><td>45</td><td>6&ndash;8 months after 27</td><td>Troops &times;64 for a battle at Heh, 9 months</td><td>done &rarr; 26 &middot; late &rarr; 44 &middot; refused &rarr; 44 &middot; lost battle &rarr; 27</td></tr>
+            <tr><td>46</td><td>Kingdom rating 0</td><td>Egyptian army &times;128&ndash;175, attacks 18 months after the announcement</td><td>&ndash;</td></tr>
+            <tr><td>47</td><td>Year 2, March</td><td>Knossos asks for 17 timber, 9 months</td><td>done &rarr; 48</td></tr>
+            <tr><td>48</td><td>1 month after 47, 49</td><td>Knossos opens for trade</td><td>&rarr; 13</td></tr>
+            <tr><td>49</td><td>1 month after 50</td><td>Knossos asks for 14 timber, 6 months</td><td>done &rarr; 48 &middot; late &rarr; 50 &middot; refused &rarr; 50</td></tr>
+            <tr><td>50</td><td>1 month after 49</td><td>Kingdom rating &minus;4</td><td>&rarr; 49</td></tr>
+            <tr><td>51</td><td>Year 9, September</td><td>Rowarty asks for 11 chariots, 8 months</td><td>done &rarr; 52 &middot; late &rarr; 53 &middot; refused &rarr; 53</td></tr>
+            <tr><td>52</td><td>1 month after 51, 54</td><td>Rowarty opens for trade</td><td>&rarr; 41</td></tr>
+            <tr><td>53</td><td>1 month after 51, 54</td><td>Kingdom rating &minus;3</td><td>&rarr; 54</td></tr>
+            <tr><td>54</td><td>12&ndash;17 months after 53</td><td>Rowarty asks for 8 chariots, 9 months</td><td>done &rarr; 52 &middot; late &rarr; 53 &middot; refused &rarr; 53</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <div class="dev-section">
         <h2 id="dev">Developer reference</h2>
@@ -109,11 +169,11 @@
           <summary>Mission script</summary>
           <div class="details-body">
             <p><span class="file-ref">src/scripts/das/missions/m_034_byblos.das</span>, shared parts in <span class="file-ref">src/scripts/das/missions/mission_base.das</span></p>
-            <p>OG sends a pak invasion with loc 9+ by sea from sea point loc&nbsp;&minus;&nbsp;9, with the event&rsquo;s <code>phrase_var</code> warships; the raid rows have them as <code>warships</code>: recurring Hittite i=29 ×125 (loc 11 &rarr; sea[2]) and i=37 ×141 (loc 12 &rarr; sea[3]), 12 warships each. Favour event i=38 carries <code>warships = 9</code>.</p>
+            <p>OG sends a pak invasion with loc 9+ by sea from sea point loc&nbsp;&minus;&nbsp;9, with the event&rsquo;s <code>phrase_var</code> warships; the <code>t.invasion</code> rows have them as <code>warships</code>: recurring Hittite i=29 ×125 (loc 11 &rarr; sea[2]) and i=37 ×141 (loc 12 &rarr; sea[3]), 12 warships each. Favour event i=38 carries <code>warships = 9</code>.</p>
             <p><span class="file-ref">data/maps/m_034_byblos.map</span></p>
             <p><code>m.next_mission = 36</code>. Empire id 33 · SKIP map_obj idx=9. Dump 2026-08-01.</p>
             <p>Kingdom army: at Kingdom rating 0 the engine sends the <code>EVENT_TRIGGER_BY_FAVOUR</code> invasion from <code>t.scenario_events</code> (<code>update_kingdom_favour</code>, <code>src/scenario/scenario_event_manager.cpp</code>): warnings for its <code>months</code>, then the attack; its <code>ok</code> chain joins at the attack. Called off if the rating reaches 15 before it attacks; it can come again 12 months later. pak i=38 Egypt ×161 (128–176 roll) and i=46 ×128 are both BY_FAVOUR; as in the original only the first one (i=38) is ever sent.</p>
-            <p>Raids: the <code>t.raids</code> rows run through <code>raids_month</code> (<span class="file-ref">src/scripts/das/missions/mission_base.das</span>) on the OG invasion cycle: the OG warnings with the invader&rsquo;s phrases from the event&rsquo;s month, the attack <code>months</code> months later, the point from <code>point</code> or rolled from <code>point_range</code>, its <code>fires</code> chain as it attacks; a recurring raid comes back its year plus the years since start later. i=0 ×28 announced y2m0 &rarr; attacks y2m6 · i=5 ×64 announced y6m4 &rarr; attacks y6m6 · i=24 ×96 announced y12m3 &rarr; attacks y12m9, recurring · i=29 ×125 with 12 warships announced y16m0 &rarr; attacks y16m6, recurring · i=33 ×119 announced y22m8 &rarr; attacks y24m2 · i=37 ×141 with 12 warships announced y28m8 &rarr; attacks y29m2, recurring.</p>
+            <p>Events: the rows of <code>timeline</code> are the event table of the original, the row number is the event number there. <code>event_manager_t</code> (<span class="file-ref">src/scenario/scenario_event_manager.cpp</span>) runs them, the invasions in <code>process_invasions</code>. The columns of a row are explained in the <a href="../../dev/guides/config-format.html#missions">config guide</a>.</p>
           </div>
         </details>
         <details>

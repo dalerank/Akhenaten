@@ -4,13 +4,13 @@ require mission_base
 
 // Mission 31 — Bubastis, "The City of Bast". Rank 10 (Pharaoh).
 //
-// - The original has no event that opens Gaza; opening it once two warship wharves stand is a rule of the remake, so
-//   that the sea trade of the briefing can be reached (temporary).
-// - The original gives Gaza and Kerma no goods and Kerma no route; goods and route 7 are added so that the routes the
-//   events open can be used.
+// - The numbered rows are the event table of the original scenario, run by the event manager. ok, refused, late and
+//   defeat are row numbers.
+// - The rule on_month opens Gaza once two warship wharves stand (row 2020 below), so that the sea trade of the
+//   briefing can be reached (temporary).
+// - The original gives Gaza and Kerma no goods and Kerma no route; goods and route 7 are added. Row 1 opens Gaza, no
+//   event opens Kerma.
 // - No army is sent except Pharaoh's; the Hyksos are only the scenario enemy.
-// - Tags: 1000 + i events that only another event starts, 2000 + i calendar events, 3000 + i * 100 + year
-//   yearly requests, 7000 + i Pharaoh's army; i is the event index of the original scenario.
 [mission(id = 31)]
 struct Bubastis : MissionBase {
     gaza_trade_done : bool = false
@@ -160,46 +160,43 @@ struct Bubastis : MissionBase {
         t.empire_access = EmpireAccess.open
         t.enemy = EnemyType.hyksos
 
-        t.invasion(0, EventInvader.egypt, 50, tag = 7017, by_favour = true, months = 5, point = 1,
-            target = EventAttack.food, ok = 1, ok_reason = EventReason.specific)
-        t.invasion(1, EventInvader.egypt, 50, tag = 7018, point = 2, ok = 2, ok_reason = EventReason.specific)
-        t.invasion(2, EventInvader.egypt, 20, tag = 7019, point = 3)
+        t.request(0, Resource.troops, 32, year_range = int2(5, 10), months = 12,
+            subtype = EventSubtype.city_asks_for_troops, city = "Gaza", ok = 1, ok_reason = EventReason.direct_result,
+            refused = 2, refused_reason = EventReason.direct_result, late = 3,
+            late_reason = EventReason.direct_result, defeat = 3, defeat_reason = EventReason.direct_result)
+        t.city_status(1, EventSubtype.new_trade_route, delay = 1, city = "Gaza")
+        t.request(2, Resource.troops, 48, delay = 12, months = 12, subtype = EventSubtype.city_asks_for_troops,
+            city = "Gaza", ok = 1, ok_reason = EventReason.direct_result, refused = 5,
+            refused_reason = EventReason.direct_result, late = 3, late_reason = EventReason.direct_result, defeat = 3,
+            defeat_reason = EventReason.direct_result)
+        t.request(3, Resource.troops, 16, delay = 12, months = 12, subtype = EventSubtype.city_asks_for_troops,
+            city = "Gaza", ok = 1, ok_reason = EventReason.direct_result, refused = 2,
+            refused_reason = EventReason.direct_result, late = 4, late_reason = EventReason.direct_result, defeat = 4,
+            defeat_reason = EventReason.direct_result)
+        t.request(4, Resource.troops, 8, delay = 12, months = 12, subtype = EventSubtype.city_asks_for_troops,
+            city = "Gaza", ok = 1, ok_reason = EventReason.direct_result, refused = 2,
+            refused_reason = EventReason.direct_result, late = 3, late_reason = EventReason.direct_result, defeat = 3,
+            defeat_reason = EventReason.direct_result)
+        t.message(5, EventSubtype.msg_distant_battle_lost, delay = 12, city = "Gaza")
+        t.request(6, Resource.timber, 24, year = 8, month = Month.september, recurring = true, months = 12,
+            city = "Iken", ok = 7, refused = 8, late = 8)
+        t.demand_rises(7, Resource.beer, delay = 1, city = "Iken")
+        t.demand_falls(8, Resource.beer, delay = 1, city = "Iken")
+        t.request(9, Resource.weapons, 8, year = 10, month = Month.august, months = 18, city = "Heh", ok = 10,
+            refused = 10, late = 11)
+        t.demand_rises(10, Resource.luxury_goods, delay = 1)
+        t.demand_falls(11, Resource.timber, delay = 1, city = "Heh")
+        t.message(12, EventSubtype.msg_distant_battle_lost, delay = 3, city = "Heh")
+        t.request(13, Resource.fish, 12, year = 6, month = Month.march, recurring = true, months = 12, city = "Waset",
+            ok = 14, refused = 15, late = 16)
+        t.demand_rises(14, Resource.granite, delay = 1, city = "Waset")
+        t.demand_falls(15, Resource.granite, delay = 1, city = "Waset")
+        t.reputation(16, -3, delay = 1)
+        t.invasion(17, EventInvader.egypt, 50, by_favour = true, months = 5, point = 1, target = EventAttack.food,
+            ok = 18, ok_reason = EventReason.specific)
+        t.invasion(18, EventInvader.egypt, 50, point = 2, ok = 19, ok_reason = EventReason.specific)
+        t.invasion(19, EventInvader.egypt, 20, point = 3)
 
-        t.chained_group("misc_leaves_wired")
-        t.chained.demand_rises(1007, Resource.beer, city = "Kerma")
-        t.chained.demand_falls(1008, Resource.beer, city = "Kerma")
-        t.chained.demand_rises(1010, Resource.luxury_goods, city = "Kebet")
-        t.chained.demand_falls(1011, Resource.timber, city = "Kerma")
-        t.chained.demand_rises(1014, Resource.granite, city = "Heh")
-        t.chained.demand_falls(1015, Resource.granite, city = "Kerma")
-        t.chained.reputation(1016, -3)
-        t.chained.city_status(1001, EventSubtype.new_trade_route, city = "Kerma")
-        t.chained.message(1005, EventSubtype.msg_distant_battle_lost, city = "Iken")
-        t.chained.request(1002, Resource.troops, 48, months = 12, subtype = EventSubtype.city_asks_for_troops,
-            city = "Itjtawy", sender = EventSender.city, ok = 1001, refused = 1005,
-            refused_reason = EventReason.direct_result, late = 1003, defeat = 1003)
-        t.chained.request(1003, Resource.troops, 16, months = 12, subtype = EventSubtype.city_asks_for_troops,
-            city = "Heh", sender = EventSender.city, ok = 1001, refused = 1002, late = 1004, defeat = 1004)
-        t.chained.request(1004, Resource.troops, 8, months = 12, subtype = EventSubtype.city_asks_for_troops,
-            city = "Itjtawy", sender = EventSender.city, ok = 1001, refused = 1002, late = 1003, defeat = 1003)
-
-        t.gate("timber_recurring", Resource.timber)
-        t.gate("fish_recurring", Resource.fish)
-
-        t.calendar.request(2000, Resource.troops, 32, year = 5, month = Month.january, months = 12,
-            subtype = EventSubtype.city_asks_for_troops, city = "Itjtawy", sender = EventSender.city, ok = 1001,
-            refused = 1002, late = 1003, defeat = 1003, queued = true, done = "event0_troops_done")
-        t.calendar.flag("event6_timber_armed", year = 8, month = Month.september)
-        t.calendar.request(3600, Resource.timber, 24, year = 8, month = Month.september, every_year = true,
-            months = 12, city = "Itjtawy", sender = EventSender.city, ok = 1007, refused = 1008, late = 1008,
-            queued = true, gate = "timber_recurring")
-        t.calendar.request(2009, Resource.weapons, 8, year = 10, month = Month.august, months = 18, city = "Kebet",
-            sender = EventSender.city, ok = 1010, refused = 1010, late = 1011, queued = true,
-            done = "event9_weapons_done")
-        t.calendar.flag("event13_fish_armed", year = 6, month = Month.march)
-        t.calendar.request(4300, Resource.fish, 12, year = 6, month = Month.march, every_year = true, months = 12,
-            city = "Kerma", sender = EventSender.city, ok = 1014, refused = 1015, late = 1016, queued = true,
-            gate = "fish_recurring")
         t.calendar.city_status(2020, EventSubtype.new_trade_route, city = "Gaza", queued = true)
     }
 

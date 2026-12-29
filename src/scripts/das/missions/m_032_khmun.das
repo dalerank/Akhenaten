@@ -4,13 +4,10 @@ require mission_base
 
 // Mission 32 — Khmun (Hermopolis), "Egypt Reclaimed". Rank 10 (Pharaoh).
 //
+// - The numbered rows are the event table of the original scenario, run by the event manager. ok, refused, late and
+//   defeat are row numbers.
 // - Rowarty and Bubastis have no goods, so the events that open them only show a message.
-// - The map has no invasion points, so raids come in by the map exit. The raid i4 follows every outcome of
-//   request 2002; a refusal also starts the chained invasion 1004, so then two attacks come.
-// - Most chained events of the original go on to the next one, here they stop: those links were set before their target
-//   existed and never worked, so they are left out.
-// - Tags: 1000 + i events that only another event starts, 2000 + i calendar events, 7000 + i Pharaoh's army; i and the
-//   raid ids are event indices of the original scenario.
+// - The map has no invasion points, so raids come in by the map exit.
 [mission(id = 32)]
 struct Khmun : MissionBase {
     function config(var m : mission_config_t) {
@@ -187,64 +184,41 @@ struct Khmun : MissionBase {
         t.empire_access = EmpireAccess.open
         t.enemy = EnemyType.hyksos
 
-        t.invasion(0, EventInvader.egypt, 70, tag = 7020, by_favour = true, months = 5, point = 1, ok = 1,
+        t.city_status(0, EventSubtype.city_fell_to_enemy, year = 1, city = "Heh")
+        t.city_status(1, EventSubtype.city_fell_to_enemy, year = 3, month = Month.april, city = "Iken")
+        t.request(2, Resource.troops, 16, year = 2, months = 12, subtype = EventSubtype.distant_battle,
+            city = "Rowarty", ok = 3, refused = 4, late = 4, defeat = 4)
+        t.demand_rises(3, Resource.beer, delay = 1, city = "Itjtawy", ok = 4)
+        t.invasion(4, EventInvader.enemy, 16, delay = 12, months = 9, point = 1, target = EventAttack.best_buildings,
+            ok = 5)
+        t.request(5, Resource.troops, 32, delay = 6, months = 6, subtype = EventSubtype.city_asks_for_troops,
+            city = "Itjtawy", ok = 21, refused = 7, late = 7, defeat = 7)
+        t.gift(6, Resource.papyrus, 16, delay = 2, city = "Itjtawy", ok = 8, ok_reason = EventReason.no_cause,
+            refused = 8, refused_reason = EventReason.no_cause, late = 8, late_reason = EventReason.no_cause)
+        t.demand_falls(7, Resource.beer, delay = 1, city = "Itjtawy", ok = 8)
+        t.request(8, Resource.troops, 32, delay = 12, months = 9, subtype = EventSubtype.distant_battle,
+            city = "Rowarty", ok = 9, refused = 10, late = 11, defeat = 11)
+        t.city_status(9, EventSubtype.foreign_city_conquered, delay = 2, city = "Rowarty", ok = 12)
+        t.invasion(10, EventInvader.enemy, 32, delay_range = int2(3, 6), months = 3, point = 2,
+            target = EventAttack.best_buildings, ok = 8)
+        t.request(11, Resource.troops, 16, delay = 6, months = 6, subtype = EventSubtype.distant_battle,
+            city = "Rowarty", ok = 9, refused = 8, late = 8, defeat = 8)
+        t.city_status(12, EventSubtype.new_trade_route, delay = 2, city = "Rowarty", ok = 13,
+            ok_reason = EventReason.incidentally)
+        t.invasion(13, EventInvader.enemy, 48, delay_range = int2(6, 9), months = 6, point = 2,
+            target = EventAttack.best_buildings, ok = 14)
+        t.request(14, Resource.troops, 48, delay = 18, months = 12, subtype = EventSubtype.distant_battle,
+            city = "Sharuhen", ok = 15, refused = 16, late = 17, defeat = 17)
+        t.city_status(15, EventSubtype.foreign_city_conquered, delay = 1, city = "Sharuhen", ok = 16)
+        t.gift(16, Resource.limestone, 64, delay = 1, city = "Itjtawy", ok = 17, refused = 17, late = 17)
+        t.gift(17, Resource.pottery, 20, delay_range = int2(3, 5), city = "Bubastis", ok = 18, refused = 18,
+            late = 18)
+        t.invasion(18, EventInvader.enemy, 29, delay_range = int2(6, 24), months = 6, point = 2, ok = 19)
+        t.invasion(19, EventInvader.enemy, 39, delay_range = int2(6, 24), months = 6, point = 2, ok = 18)
+        t.invasion(20, EventInvader.egypt, 70, by_favour = true, months = 5, point = 1, ok = 22,
             ok_reason = EventReason.specific)
-        t.invasion(1, EventInvader.egypt, 35, tag = 7022, point = 1, point_range = int2(1, 8))
-
-        t.chained_group("chain_leaves_wired")
-        t.chained.demand_rises(1003, Resource.beer, city = "Itjtawy")
-        t.chained.invasion(1004, 16, months = 9)
-        t.chained.demand_falls(1007, Resource.beer, city = "Itjtawy")
-        t.chained.request(1005, Resource.troops, 32, months = 6, subtype = EventSubtype.city_asks_for_troops,
-            city = "Itjtawy", sender = EventSender.city, refused = 1007, late = 1007, defeat = 1007)
-        t.chained.gift(1006, Resource.papyrus, 16, city = "Itjtawy")
-        t.chained.request(1008, Resource.troops, 32, months = 9, subtype = EventSubtype.distant_battle,
-            city = "Rowarty", sender = EventSender.city)
-        t.chained.city_status(1009, EventSubtype.foreign_city_conquered, city = "Rowarty")
-        t.chained.invasion(1010, 32, months = 3)
-        t.chained.request(1011, Resource.troops, 16, months = 6, subtype = EventSubtype.distant_battle,
-            city = "Rowarty", sender = EventSender.city, ok = 1009, refused = 1008, late = 1008, defeat = 1008)
-        t.chained.city_status(1012, EventSubtype.new_trade_route, city = "Rowarty")
-        t.chained.invasion(1013, 48, months = 6)
-        t.chained.request(1014, Resource.troops, 48, months = 12, subtype = EventSubtype.distant_battle,
-            city = "Sharuhen", sender = EventSender.city)
-        t.chained.city_status(1015, EventSubtype.foreign_city_conquered, city = "Sharuhen")
-        t.chained.gift(1016, Resource.limestone, 64, city = "Itjtawy")
-        t.chained.gift(1017, Resource.pottery, 20, city = "Bubastis")
-        t.chained.invasion(1018, 29, months = 6)
-        t.chained.invasion(1019, 39, months = 6)
-        t.chained.message(1021, EventSubtype.msg_city_saved, city = "Itjtawy", ok = 1006)
-        t.chained.invasion(1022, 35, months = 0)
-
-        t.calendar.city_status(2000, EventSubtype.city_fell_to_enemy, year = 1, month = Month.january, city = "Heh",
-            queued = true, done = "event0_heh_fell_done")
-        t.calendar.city_status(2001, EventSubtype.city_fell_to_enemy, year = 3, month = Month.april, city = "Iken",
-            queued = true, done = "event1_iken_fell_done")
-        t.calendar.request(2002, Resource.troops, 16, year = 2, month = Month.january, months = 12,
-            subtype = EventSubtype.distant_battle, city = "Rowarty", sender = EventSender.city, ok = 1003,
-            refused = 1004, late = 1004, defeat = 1004, queued = true, done = "event2_henna_done")
-        t.calendar.city_status(2023, EventSubtype.new_trade_route, year = 5, month = Month.january,
-            city = "Bubastis", queued = true, done = "event23_kerma_done")
-
-        t.raid(4, EventInvader.enemy, 16, months = 9, point = 1, target = EventAttack.best_buildings, fires = 1005)
-        t.raid(10, EventInvader.enemy, 32, months = 3, point = 2, target = EventAttack.best_buildings, fires = 1008)
-        t.raid(13, EventInvader.enemy, 48, months = 6, point = 2, target = EventAttack.best_buildings, fires = 1014)
-        t.raid(18, EventInvader.enemy, 29, months = 6, point = 2, next = "i19", next_delay = 10)
-        t.raid(19, EventInvader.enemy, 39, months = 6, point = 2, next = "i18", next_delay = 11)
-    }
-
-    function on_request_cleared(tag : int; outcome : RequestOutcome) {
-        if (tag == 2002) {
-            if (outcome == RequestOutcome.ok) {
-                self.fire(1003)
-            }
-            self.schedule_raid("i4", 12, outcome == RequestOutcome.ok ? 1003 : 0)
-        } elif (tag == 1008 && outcome == RequestOutcome.refused) {
-            self.schedule_raid("i10", 5)
-        } elif (tag == 1008 && outcome == RequestOutcome.ok) {
-            self.schedule_raid("i13", 8, 1012)
-        } elif (tag == 1017 && outcome == RequestOutcome.ok) {
-            self.schedule_raid("i18", 11)
-        }
+        t.message(21, EventSubtype.msg_city_saved, delay_range = int2(2, 4), city = "Itjtawy", ok = 6)
+        t.invasion(22, EventInvader.egypt, 35, point = 1, point_range = int2(1, 8))
+        t.city_status(23, EventSubtype.new_trade_route, year = 5, city = "Bubastis")
     }
 }

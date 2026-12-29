@@ -4,13 +4,12 @@ require mission_base
 
 // Mission 35 — Baki (Kuban), "The Glory of Egypt". Rank 10 (Pharaoh).
 //
+// - The numbered rows are the event table of the original scenario, run by the event manager. ok, refused, late and
+//   defeat are row numbers.
 // - Tyre has no goods, so the events that open its route only show a message.
-// - Gems for Heh (2011): sent or late costs kingdom rating, refused raises it, as in the original.
-// - The "city saved" message (1018) starts the first gems request again in the original; that loop is cut.
+// - Gems for Tyre (row 11): sent or late costs kingdom rating, refused raises it, as in the original.
 // - No army is sent except Pharaoh's; the Kushites are only the scenario enemy.
 // - Point 2 of Pharaoh's army is a sea point.
-// - Tags: 1000 + i events that only another event starts, 2000 + i calendar events, 3000 + i * 100 + year
-//   yearly requests, 7000 + i Pharaoh's army; i is the event index of the original scenario.
 [mission(id = 35)]
 struct Baki : MissionBase {
     function config(var m : mission_config_t) {
@@ -169,64 +168,47 @@ struct Baki : MissionBase {
         t.empire_access = EmpireAccess.open
         t.enemy = EnemyType.kushite
 
-        t.invasion(0, EventInvader.egypt, 60, tag = 7023, by_favour = true, months = 5, point = 1, ok = 1,
+        t.request(0, Resource.gems, 12, year = 1, month = Month.may, months = 12, city = "Rowarty", ok = 1,
+            refused = 3, late = 2)
+        t.reputation(1, 5, delay = 1)
+        t.reputation(2, -2, delay = 1)
+        t.reputation(3, -15, delay = 1)
+        t.request(4, Resource.troops, 16, year = 2, month = Month.february, months = 12,
+            subtype = EventSubtype.distant_battle, city = "Gaza", ok = 5, refused = 3, late = 5)
+        t.request(5, Resource.troops, 16, delay_range = int2(9, 12), months = 12,
+            subtype = EventSubtype.distant_battle, city = "Gaza", ok = 6, refused = 3, late = 7)
+        t.city_status(6, EventSubtype.foreign_city_conquered, delay_range = int2(6, 9), city = "Gaza", ok = 8)
+        t.request(7, Resource.troops, 32, delay_range = int2(6, 9), months = 2, subtype = EventSubtype.distant_battle,
+            city = "Rowarty", ok = 6, refused = 3, late = 6)
+        t.city_status(8, EventSubtype.new_trade_route, delay = 12, city = "Tyre")
+        t.request(9, Resource.luxury_goods, 10, year = 4, months = 9, city = "Waset", ok = 1, refused = 3, late = 2)
+        t.request(10, Resource.gamemeat, 24, year = 4, month = Month.june, months = 6, subtype = EventSubtype.famine,
+            city = "Menat Khufu", ok = 1, refused = 3, late = 3)
+        t.request(11, Resource.gems, 64, year = 5, month = Month.december, months = 5,
+            subtype = EventSubtype.city_generic_trouble, city = "Tyre", ok = 3, refused = 12, late = 3)
+        t.reputation(12, 10, delay = 3, ok = 13)
+        t.request(13, Resource.troops, 24, delay = 6, months = 9, subtype = EventSubtype.distant_battle,
+            city = "Gaza", ok = 14, refused = 17, late = 18, defeat = 17)
+        t.message(14, EventSubtype.msg_battle_won, delay = 6, city = "Gaza", ok = 15)
+        t.city_status(15, EventSubtype.foreign_city_conquered, delay = 1, city = "Tyre", ok = 16)
+        t.city_status(16, EventSubtype.new_trade_route, delay = 4, city = "Tyre", ok = 20)
+        t.message(17, EventSubtype.msg_distant_battle_lost, delay = 1, city = "Gaza", ok = 3)
+        t.message(18, EventSubtype.msg_city_saved, delay = 4, city = "Gaza")
+        t.request(19, Resource.copper, 31, year = 7, month = Month.february, months = 12, city = "Abu", ok = 1,
+            refused = 3, late = 2)
+        t.reputation(20, 12, delay = 1)
+        t.request(21, Resource.sandstone, 24, year = 9, month = Month.july, recurring = true, months = 12,
+            city = "Rowarty", ok = 1, refused = 3, late = 2)
+        t.request(22, Resource.gems, 20, year_range = int2(10, 13), recurring = true, months = 10, city = "Abu",
+            ok = 24, refused = 26, late = 25)
+        t.invasion(23, EventInvader.egypt, 60, by_favour = true, months = 5, point = 1, ok = 27,
             ok_reason = EventReason.specific)
-        t.invasion(1, EventInvader.egypt, 5, tag = 7027, point = 2, ok = 2, ok_reason = EventReason.specific)
-        t.invasion(2, EventInvader.egypt, 15, tag = 7028, point = 3, ok = 3, ok_reason = EventReason.specific)
-        t.invasion(3, EventInvader.egypt, 20, tag = 7029, point = 4, ok = 4, ok_reason = EventReason.specific)
-        t.invasion(4, EventInvader.egypt, 20, tag = 7030, point = 8)
-
-        t.chained_group("shared_leaves_wired")
-        t.chained.reputation(1001, 5)
-        t.chained.reputation(1002, -2)
-        t.chained.reputation(1003, -15)
-        t.chained.reputation(1024, 5)
-        t.chained.reputation(1025, -5)
-        t.chained.reputation(1026, -10)
-
-        t.chained_group("henna_iken_leaves_wired")
-        t.chained.request(1005, Resource.troops, 16, months = 12, subtype = EventSubtype.distant_battle,
-            city = "Gaza", sender = EventSender.city, ok = 1006, refused = 1003, late = 1007)
-        t.chained.city_status(1006, EventSubtype.foreign_city_conquered, city = "Gaza", ok = 1008)
-        t.chained.request(1007, Resource.troops, 32, months = 2, subtype = EventSubtype.distant_battle,
-            city = "Rowarty", sender = EventSender.city, ok = 1006, refused = 1003, late = 1006)
-        t.chained.city_status(1008, EventSubtype.new_trade_route, city = "Tyre")
-
-        t.chained_group("heh_gems_leaves_wired")
-        t.chained.reputation(1012, 10, ok = 1013)
-        t.chained.request(1013, Resource.troops, 24, months = 9, subtype = EventSubtype.distant_battle,
-            city = "Gaza", sender = EventSender.city, ok = 1014, refused = 1017, late = 1018, defeat = 1017)
-        t.chained.message(1014, EventSubtype.msg_battle_won, city = "Gaza", ok = 1015)
-        t.chained.city_status(1015, EventSubtype.foreign_city_conquered, city = "Tyre", ok = 1016)
-        t.chained.city_status(1016, EventSubtype.new_trade_route, city = "Tyre", ok = 1020)
-        t.chained.message(1017, EventSubtype.msg_distant_battle_lost, city = "Gaza", ok = 1003)
-        t.chained.message(1018, EventSubtype.msg_city_saved, city = "Gaza")
-        t.chained.reputation(1020, 12)
-
-        t.gate("sandstone_recurring", Resource.sandstone)
-        t.gate("gems_recurring", Resource.gems)
-
-        t.calendar.request(2000, Resource.gems, 12, year = 1, month = Month.may, months = 12, city = "Rowarty",
-            sender = EventSender.city, ok = 1001, refused = 1003, late = 1002, done = "event0_gems_done")
-        t.calendar.request(2004, Resource.troops, 16, year = 2, month = Month.february, months = 12,
-            subtype = EventSubtype.distant_battle, city = "Gaza", sender = EventSender.city, ok = 1005,
-            refused = 1003, late = 1005, done = "event4_henna_done")
-        t.calendar.request(2009, Resource.luxury_goods, 10, year = 4, month = Month.january, months = 9,
-            city = "Waset", sender = EventSender.city, ok = 1001, refused = 1003, late = 1002,
-            done = "event9_luxury_done")
-        t.calendar.request(2010, Resource.gamemeat, 24, year = 4, month = Month.june, months = 6,
-            subtype = EventSubtype.famine, city = "Menat Khufu", sender = EventSender.city, ok = 1001,
-            refused = 1003, late = 1003, done = "event10_gamemeat_done")
-        t.calendar.request(2011, Resource.gems, 64, year = 5, month = Month.december, months = 5,
-            subtype = EventSubtype.city_generic_trouble, city = "Tyre", sender = EventSender.city, ok = 1003,
-            refused = 1012, late = 1003, done = "event11_gems_done")
-        t.calendar.request(2019, Resource.copper, 31, year = 7, month = Month.february, months = 12, city = "Abu",
-            sender = EventSender.city, ok = 1001, refused = 1003, late = 1002, done = "event19_copper_done")
-        t.calendar.request(5100, Resource.sandstone, 24, year = 9, month = Month.july, every_year = true,
-            months = 12, city = "Rowarty", sender = EventSender.city, ok = 1001, refused = 1003, late = 1002,
-            gate = "sandstone_recurring", done = "event21_sandstone_last_year")
-        t.calendar.request(5200, Resource.gems, 20, year = 10, month = Month.january, every_year = true,
-            months = 10, city = "Abu", sender = EventSender.city, ok = 1024, refused = 1026, late = 1025,
-            gate = "gems_recurring", done = "event22_gems_last_year")
+        t.reputation(24, 5, delay = 1)
+        t.reputation(25, -5, delay = 1)
+        t.reputation(26, -10, delay = 1)
+        t.invasion(27, EventInvader.egypt, 5, point = 2, ok = 28, ok_reason = EventReason.specific)
+        t.invasion(28, EventInvader.egypt, 15, point = 3, ok = 29, ok_reason = EventReason.specific)
+        t.invasion(29, EventInvader.egypt, 20, point = 4, ok = 30, ok_reason = EventReason.specific)
+        t.invasion(30, EventInvader.egypt, 20, point = 8)
     }
 }
