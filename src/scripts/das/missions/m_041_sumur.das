@@ -173,22 +173,24 @@ struct Sumur : MissionBase {
 
         t.gift(0, Resource.grain, 16, year = 0, month = Month.march, city = "Men-nefer", ok = 1,
             ok_reason = EventReason.specific)
-        t.request(1, Resource.copper, 8, delay = 1, months = 12, city = "Men-nefer", ok = 2,
+        t.request(1, Resource.copper, amount_range = int2(6, 9), delay = 1, months = 12, city = "Men-nefer", ok = 2,
             ok_reason = EventReason.direct_result, refused = 3, refused_reason = EventReason.direct_result, late = 4,
             late_reason = EventReason.in_spite_of)
-        t.reputation(2, 4, delay = 1)
-        t.reputation(3, -3, delay = 1)
+        t.reputation(2, amount_range = int2(3, 5), delay = 1)
+        t.reputation(3, amount_range = int2(-3, -1), delay = 1)
         t.reputation(4, 1, delay = 2)
-        t.gift(5, Resource.grain, 20, year_range = int2(2, 6), month = Month.october, recurring = true,
-            city = "Men-nefer", ok = 1, ok_reason = EventReason.direct_result, refused = 3,
-            refused_reason = EventReason.direct_result)
-        t.request(6, Resource.timber, 21, year_range = int2(6, 10), month = Month.march, recurring = true, months = 8,
-            subtype = EventSubtype.construction_project, city = "Itjtawy", ok = 7,
-            ok_reason = EventReason.direct_result, refused = 3, refused_reason = EventReason.direct_result, late = 8,
-            late_reason = EventReason.in_spite_of)
-        t.gift(7, Resource.lettuce, 21, delay = 2, city = "Men-nefer", sender = EventSender.pharaoh)
-        t.gift(8, Resource.lettuce, 14, delay = 3, city = "Men-nefer", sender = EventSender.pharaoh)
-        t.request(9, Resource.gems, 9, year = 5, month = Month.february, months = 4,
+        t.gift(5, Resource.grain, or_resources = [Resource.chickpeas], amount_range = int2(17, 24),
+            year_range = int2(2, 6), month = Month.october, recurring = true, cities = ["Men-nefer", "Rowarty"],
+            ok = 1, ok_reason = EventReason.direct_result, refused = 3, refused_reason = EventReason.direct_result)
+        t.request(6, Resource.timber, amount_range = int2(15, 24), year_range = int2(6, 10), month = Month.march,
+            recurring = true, months = 8, subtype = EventSubtype.construction_project,
+            cities = ["Men-nefer", "Rowarty", "Itjtawy"], ok = 7, ok_reason = EventReason.direct_result, refused = 3,
+            refused_reason = EventReason.direct_result, late = 8, late_reason = EventReason.in_spite_of)
+        t.gift(7, Resource.chickpeas, or_resources = [Resource.lettuce, Resource.grain], amount_range = int2(18, 22),
+            delay = 2, city = "Men-nefer", sender = EventSender.pharaoh)
+        t.gift(8, Resource.grain, or_resources = [Resource.lettuce, Resource.chickpeas], amount_range = int2(13, 15),
+            delay = 3, city = "Men-nefer", sender = EventSender.pharaoh)
+        t.request(9, Resource.gems, amount_range = int2(8, 10), year = 5, month = Month.february, months = 4,
             subtype = EventSubtype.city_generic_trouble, city = "Qadesh", ok = 10, ok_reason = EventReason.no_cause,
             refused = 12, refused_reason = EventReason.direct_result, late = 12,
             late_reason = EventReason.in_spite_of)
@@ -196,38 +198,43 @@ struct Sumur : MissionBase {
             subtype = EventSubtype.city_generic_trouble, city = "Qadesh", ok = 12,
             ok_reason = EventReason.in_spite_of, refused = 12, refused_reason = EventReason.direct_result, late = 12,
             late_reason = EventReason.in_spite_of)
-        t.invasion(11, EventInvader.enemy, 42, months = 10, point = 2, point_range = int2(1, 3))
+        t.invasion(11, EventInvader.enemy, amount_range = int2(40, 45), months = 10, point = 2,
+            point_range = int2(1, 3))
         t.city_status(12, EventSubtype.lost_trade_route, delay = 1, city = "Qadesh", ok = 11)
         t.event(13, EventType.contaminated_water, year_range = int2(14, 18), month = Month.august, recurring = true)
         t.demand_rises(14, Resource.copper, year_range = int2(5, 10), month = Month.july, city = "Rowarty")
         t.demand_rises(15, Resource.timber, year_range = int2(8, 13), month = Month.october, city = "Men-nefer")
-        t.request(16, Resource.oil, 7, year_range = int2(4, 7), month = Month.april, recurring = true, months = 9,
-            city = "Waset", ok = 17, ok_reason = EventReason.direct_result, refused = 3,
+        t.request(16, Resource.oil, amount_range = int2(7, 9), year_range = int2(4, 7), month = Month.april,
+            recurring = true, months = 9, city = "Waset", ok = 17, ok_reason = EventReason.direct_result, refused = 3,
             refused_reason = EventReason.direct_result, late = 4, late_reason = EventReason.in_spite_of)
-        t.gift(17, Resource.granite, 8, delay = 2, city = "Waset")
+        t.gift(17, Resource.granite, amount_range = int2(8, 10), delay = 2, city = "Waset")
         t.event(18, EventType.sea_trade_problem, year_range = int2(11, 13), month = Month.june)
         t.wages(19, 4, year_range = int2(5, 15))
-        t.request(20, Resource.grain, 7, year = 3, month = Month.july, months = 6, subtype = EventSubtype.famine,
-            city = "Tyre", ok = 21, ok_reason = EventReason.direct_result, refused = 22,
-            refused_reason = EventReason.no_cause, late = 21, late_reason = EventReason.in_spite_of)
+        t.request(20, Resource.fish, or_resources = [Resource.grain], amount_range = int2(6, 9), year = 3,
+            month = Month.july, months = 6, subtype = EventSubtype.famine, city = "Tyre", ok = 21,
+            ok_reason = EventReason.direct_result, refused = 22, refused_reason = EventReason.no_cause, late = 21,
+            late_reason = EventReason.in_spite_of)
         t.city_status(21, EventSubtype.new_trade_route, delay = 1, city = "Tyre")
-        t.request(22, Resource.fish, 9, delay_range = int2(18, 22), months = 5, subtype = EventSubtype.famine,
-            city = "Tyre", ok = 21, ok_reason = EventReason.direct_result, refused = 3,
+        t.request(22, Resource.fish, amount_range = int2(8, 10), delay_range = int2(18, 22), months = 5,
+            subtype = EventSubtype.famine, city = "Tyre", ok = 21, ok_reason = EventReason.direct_result, refused = 3,
             refused_reason = EventReason.direct_result, late = 21, late_reason = EventReason.in_spite_of)
         t.wages(23, 4, year_range = int2(20, 25))
-        t.request(24, Resource.timber, 14, year_range = int2(14, 17), month = Month.march, recurring = true,
-            months = 10, city = "Timna", ok = 25, ok_reason = EventReason.direct_result, refused = 3,
-            refused_reason = EventReason.direct_result, late = 26, late_reason = EventReason.in_spite_of)
-        t.gift(25, Resource.grain, 15, delay = 2, city = "Timna")
-        t.gift(26, Resource.lettuce, 12, delay_range = int2(4, 6), city = "Timna")
+        t.request(24, Resource.timber, amount_range = int2(12, 18), year_range = int2(14, 17), month = Month.march,
+            recurring = true, months = 10, city = "Timna", ok = 25, ok_reason = EventReason.direct_result,
+            refused = 3, refused_reason = EventReason.direct_result, late = 26, late_reason = EventReason.in_spite_of)
+        t.gift(25, Resource.chickpeas, or_resources = [Resource.grain, Resource.lettuce], amount_range = int2(12, 18),
+            delay = 2, city = "Timna")
+        t.gift(26, Resource.grain, or_resources = [Resource.chickpeas, Resource.lettuce], amount_range = int2(8, 15),
+            delay_range = int2(4, 6), city = "Timna")
         t.event(27, EventType.sea_trade_problem, year_range = int2(12, 25), month = Month.september)
-        t.request(28, Resource.timber, 19, year = 8, months = 12, subtype = EventSubtype.construction_project,
-            city = "Itjtawy", ok = 29, ok_reason = EventReason.direct_result, refused = 3,
-            refused_reason = EventReason.direct_result, late = 29, late_reason = EventReason.in_spite_of)
+        t.request(28, Resource.timber, amount_range = int2(16, 20), year = 8, months = 12,
+            subtype = EventSubtype.construction_project, city = "Itjtawy", ok = 29,
+            ok_reason = EventReason.direct_result, refused = 3, refused_reason = EventReason.direct_result, late = 29,
+            late_reason = EventReason.in_spite_of)
         t.city_status(29, EventSubtype.new_trade_route, delay = 2, city = "Itjtawy")
         t.invasion(30, EventInvader.pharaoh, amount_range = int2(19, 28), by_favour = true, months = 10, point = 9,
             target = EventAttack.troops, warships = 3)
-        t.invasion(31, EventInvader.enemy, 33, year_range = int2(11, 13), month = Month.april, months = 7, point = 5,
-            target = EventAttack.best_buildings)
+        t.invasion(31, EventInvader.enemy, amount_range = int2(30, 37), year_range = int2(11, 13),
+            month = Month.april, months = 7, point = 5, target = EventAttack.best_buildings)
     }
 }
