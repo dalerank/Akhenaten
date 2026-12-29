@@ -147,67 +147,79 @@ struct Rostja : MissionBase {
     }
 
     function events_0_to_19(var t : mission_timeline_t) {
-        t.request(0, Resource.gems, 5, year_range = int2(3, 8), month = Month.october, recurring = true, months = 9,
-            sender = EventSender.pharaoh, ok = 1, refused = 2, late = 3)
-        t.reputation(1, 4)
-        t.reputation(2, -1)
+        t.request(0, Resource.gamemeat, or_resources = [Resource.gems, Resource.luxury_goods],
+            amount_range = int2(2, 6), year_range = int2(3, 8), month = Month.october, recurring = true, months = 9,
+            city = "Buhen", sender = EventSender.pharaoh, ok = 1, refused = 2, late = 3)
+        t.reputation(1, amount_range = int2(3, 5))
+        t.reputation(2, amount_range = int2(-2, 0))
         t.reputation(3, 1)
         t.event(4, EventType.sea_trade_problem, year_range = int2(9, 15), month = Month.april)
         t.wages(5, -2, year = 11)
-        t.price(6, Resource.stone, -15, year = 15)
-        t.price(7, Resource.limestone, 7, year = 17)
+        t.price(6, Resource.stone, amount_range = int2(-19, -9), year = 15)
+        t.price(7, Resource.limestone, amount_range = int2(5, 10), year = 17)
         t.demand_falls(8, Resource.timber, year = 19, city = "Byblos")
-        t.price(9, Resource.timber, 5, year = 20)
+        t.price(9, Resource.timber, amount_range = int2(5, 10), year = 20)
         t.demand_falls(10, Resource.limestone, year = 23, city = "On")
-        t.price(11, Resource.limestone, 6, year = 24)
-        t.request(12, Resource.gamemeat, 12, year_range = int2(16, 20), month = Month.november, months = 18,
-            subtype = EventSubtype.festival, sender = EventSender.pharaoh, ok = 13, refused = 2, late = 3)
-        t.gift(13, Resource.limestone, 14, delay = 1, sender = EventSender.pharaoh)
-        t.request(14, Resource.gems, 16, year_range = int2(21, 25), month = Month.october, months = 2,
+        t.price(11, Resource.limestone, amount_range = int2(5, 10), year = 24)
+        t.request(12, Resource.gamemeat, amount_range = int2(12, 18), year_range = int2(16, 20),
+            month = Month.november, months = 18, subtype = EventSubtype.festival, city = "Buhen",
             sender = EventSender.pharaoh, ok = 13, refused = 2, late = 3)
-        t.gift(15, Resource.limestone, 19, year = 35, month = Month.december, sender = EventSender.pharaoh)
-        t.request(16, Resource.gamemeat, 15, year_range = int2(40, 65), month = Month.may, recurring = true,
-            months = 9, subtype = EventSubtype.festival, sender = EventSender.pharaoh, ok = 17, refused = 2, late = 3)
-        t.gift(17, Resource.timber, 14, delay = 1, sender = EventSender.pharaoh)
+        t.gift(13, Resource.limestone, amount_range = int2(8, 16), delay = 1, city = "Buhen",
+            sender = EventSender.pharaoh)
+        t.request(14, Resource.gems, amount_range = int2(10, 20), year_range = int2(21, 25), month = Month.october,
+            months = 2, city = "Buhen", sender = EventSender.pharaoh, ok = 13, refused = 2, late = 3)
+        t.gift(15, Resource.limestone, amount_range = int2(16, 24), year = 35, month = Month.december, city = "Buhen",
+            sender = EventSender.pharaoh)
+        t.request(16, Resource.gamemeat, or_resources = [Resource.luxury_goods, Resource.deben],
+            amount_range = int2(12, 24), year_range = int2(40, 65), month = Month.may, recurring = true, months = 9,
+            subtype = EventSubtype.festival, city = "Buhen", sender = EventSender.pharaoh, ok = 17, refused = 2,
+            late = 3)
+        t.gift(17, Resource.limestone, or_resources = [Resource.timber, Resource.grain], amount_range = int2(8, 24),
+            delay = 1, city = "Buhen", sender = EventSender.pharaoh)
         t.invasion(18, EventInvader.pharaoh, 50, by_favour = true, months = 9, point = 1, ok = 40,
             ok_reason = EventReason.specific)
-        t.request(19, Resource.gems, 10, year = 2, month = Month.june, months = 6, city = "Iunet", ok = 20,
-            refused = 23)
+        t.request(19, Resource.gems, amount_range = int2(8, 12), year = 2, month = Month.june, months = 6,
+            city = "Iunet", ok = 20, refused = 23)
     }
 
     function events_20_to_39(var t : mission_timeline_t) {
         t.city_status(20, EventSubtype.new_trade_route, delay = 1, city = "Iunet", ok = 21)
-        t.request(21, Resource.gems, 14, delay_range = int2(5, 9), months = 9, city = "Iunet", ok = 22)
-        t.gift(22, Resource.copper, 23, delay = 1, city = "Iunet", refused = 21, late = 21)
-        t.reputation(23, -5, delay = 1, ok = 24)
-        t.request(24, Resource.luxury_goods, 11, delay_range = int2(3, 6), months = 6, city = "Iunet", ok = 20,
-            refused = 23, late = 25)
-        t.reputation(25, 1, delay = 1, ok = 24)
-        t.invasion(26, EventInvader.enemy, 6, year = 5, month = Month.august, months = 10, point = 4,
-            point_range = int2(1, 8), target = EventAttack.best_buildings)
-        t.request(27, Resource.gems, 13, year = 7, months = 3, subtype = EventSubtype.city_generic_trouble,
-            city = "Kyrene", ok = 28, refused = 29, late = 29)
+        t.request(21, Resource.gamemeat, or_resources = [Resource.gems, Resource.luxury_goods],
+            amount_range = int2(8, 16), delay_range = int2(5, 9), months = 9, city = "Iunet", ok = 22)
+        t.gift(22, Resource.copper, amount_range = int2(12, 24), delay = 1, city = "Iunet", refused = 21, late = 21)
+        t.reputation(23, amount_range = int2(-5, -2), delay = 1, city = "Iunet", ok = 24)
+        t.request(24, Resource.gems, or_resources = [Resource.luxury_goods], amount_range = int2(10, 15),
+            delay_range = int2(3, 6), months = 6, city = "Iunet", ok = 20, refused = 23, late = 25)
+        t.reputation(25, 1, delay = 1, city = "Iunet", ok = 24)
+        t.invasion(26, EventInvader.enemy, amount_range = int2(6, 12), year = 5, month = Month.august, months = 10,
+            point = 4, point_range = int2(1, 8), target = EventAttack.best_buildings)
+        t.request(27, Resource.gems, amount_range = int2(12, 16), year = 7, months = 3,
+            subtype = EventSubtype.city_generic_trouble, city = "Kyrene", ok = 28, refused = 29, late = 29)
         t.message(28, EventSubtype.msg_acknowledgement, delay = 1, city = "Kyrene")
-        t.invasion(29, EventInvader.enemy, 11, delay_range = int2(6, 10), months = 6, point = 5,
-            point_range = int2(1, 8), target = EventAttack.vaults)
-        t.request(30, Resource.troops, 40, year = 8, month = Month.april, months = 12,
+        t.invasion(29, EventInvader.enemy, amount_range = int2(8, 16), delay_range = int2(6, 10), months = 6,
+            point = 5, point_range = int2(1, 8), target = EventAttack.vaults)
+        t.request(30, Resource.troops, amount_range = int2(32, 48), year = 8, month = Month.april, months = 12,
             subtype = EventSubtype.city_asks_for_troops, city = "Dahshur", ok = 31, refused = 35, late = 33,
             defeat = 35)
-        t.reputation(31, 3, delay = 1, ok = 32)
+        t.reputation(31, amount_range = int2(3, 5), delay = 1, city = "Dahshur", ok = 32)
         t.city_status(32, EventSubtype.new_trade_route, delay = 1, city = "Dahshur")
         t.event(33, EventType.sea_trade_problem, delay_range = int2(2, 4), ok = 34)
-        t.request(34, Resource.troops, 47, delay_range = int2(3, 9), months = 8,
+        t.request(34, Resource.troops, amount_range = int2(32, 64), delay_range = int2(3, 9), months = 8,
             subtype = EventSubtype.city_asks_for_troops, city = "Dahshur", ok = 32, refused = 35, late = 33,
             defeat = 35)
-        t.invasion(35, EventInvader.enemy, 9, delay_range = int2(6, 9), months = 9, point = 7,
-            point_range = int2(1, 8), target = EventAttack.food, ok = 34)
-        t.request(36, Resource.gamemeat, 15, year_range = int2(12, 20), month = Month.september, recurring = true,
-            months = 8, city = "On", ok = 1, refused = 2, late = 3)
-        t.invasion(37, EventInvader.enemy, 10, year_range = int2(22, 28), month = Month.november, recurring = true,
-            months = 2, point = 3, point_range = int2(1, 8), target = EventAttack.food, ok = 3)
-        t.request(38, Resource.timber, 10, year_range = int2(30, 40), month = Month.may, recurring = true, months = 9,
-            city = "Men-nefer", sender = EventSender.pharaoh, ok = 39, refused = 2, late = 3)
-        t.gift(39, Resource.pottery, 7, delay_range = int2(2, 4), city = "Men-nefer", sender = EventSender.pharaoh)
+        t.invasion(35, EventInvader.enemy, amount_range = int2(8, 16), delay_range = int2(6, 9), months = 9,
+            point = 7, point_range = int2(1, 8), target = EventAttack.food, ok = 34)
+        t.request(36, Resource.gamemeat, or_resources = [Resource.luxury_goods, Resource.gems],
+            amount_range = int2(8, 16), year_range = int2(12, 20), month = Month.september, recurring = true,
+            months = 8, cities = ["On", "Byblos", "Iunet"], ok = 1, refused = 2, late = 3)
+        t.invasion(37, EventInvader.enemy, amount_range = int2(8, 16), year_range = int2(22, 28),
+            month = Month.november, recurring = true, months = 2, point = 3, point_range = int2(1, 8),
+            target = EventAttack.food, ok = 3)
+        t.request(38, Resource.pottery, or_resources = [Resource.beer, Resource.timber], amount_range = int2(8, 12),
+            year_range = int2(30, 40), month = Month.may, recurring = true, months = 9, city = "Men-nefer",
+            sender = EventSender.pharaoh, ok = 39, refused = 2, late = 3)
+        t.gift(39, Resource.pottery, or_resources = [Resource.limestone, Resource.linen], amount_range = int2(4, 12),
+            delay_range = int2(2, 4), city = "Men-nefer", sender = EventSender.pharaoh)
     }
 
     function events_40_to_43(var t : mission_timeline_t) {

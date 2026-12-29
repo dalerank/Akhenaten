@@ -99,7 +99,7 @@
             <tr><td>3</td><td>Year 8, November</td><td>Bedouin army &times;16, against food, attacks 2 months after the announcement</td><td>&ndash;</td></tr>
             <tr><td>4</td><td>Year 9, March</td><td>Libyan army &times;32, against vaults, attacks 12 months after the announcement</td><td>&rarr; 2</td></tr>
             <tr><td>5</td><td>Year 11, July</td><td>Libyan army &times;64, against the best buildings, attacks 2 months after the announcement</td><td>&ndash;</td></tr>
-            <tr><td>6</td><td>Year 11, October</td><td>Price of timber +5 Db</td><td>&ndash;</td></tr>
+            <tr><td>6</td><td>Year 11, October</td><td>Price of timber +5&ndash;9 Db</td><td>&ndash;</td></tr>
             <tr><td>7</td><td>Year 12, April</td><td>Bedouin army &times;32, against food, attacks 2 months after the announcement</td><td>&ndash;</td></tr>
             <tr><td>8</td><td>Year 13, August</td><td>Iunet trades less grain</td><td>&ndash;</td></tr>
             <tr><td>9</td><td>Year 14, January</td><td>Bedouin army &times;64, against food, attacks 2 months after the announcement</td><td>&ndash;</td></tr>
@@ -119,7 +119,7 @@
             <tr><td>23</td><td>Year 31, November; again 31 years later</td><td>Bedouin army &times;48, against food, attacks 2 months after the announcement</td><td>&ndash;</td></tr>
             <tr><td>24</td><td>Year 35&ndash;69, June; again 35&ndash;69 years later</td><td>Libyan army &times;64, against food, attacks 6 months after the announcement</td><td>&ndash;</td></tr>
             <tr><td>25</td><td>Kingdom rating 0</td><td>Pharaoh&rsquo;s army &times;60&ndash;79, attacks 2 months after the announcement</td><td>&ndash;</td></tr>
-            <tr><td>26</td><td>Year 2, January</td><td>Libyan army &times;8, against the best buildings, attacks 12 months after the announcement</td><td>&rarr; 27</td></tr>
+            <tr><td>26</td><td>Year 2, January</td><td>Libyan army &times;8&ndash;11, against the best buildings, attacks 12 months after the announcement</td><td>&rarr; 27</td></tr>
             <tr><td>27</td><td>6&ndash;8 months after 26</td><td>Gift of 24 sandstone from Pharaoh</td><td>&ndash;</td></tr>
             <tr><td>28</td><td>Year 1, February</td><td>Dahshur opens for trade</td><td>&ndash;</td></tr>
           </tbody>
@@ -134,7 +134,7 @@
             <p><span class="file-ref">src/scripts/das/missions/m_019_bahariya.das</span>, shared parts in <span class="file-ref">src/scripts/das/missions/mission_base.das</span></p>
             <p>Empire id <strong>18</strong>. Map <span class="file-ref">data/maps/m_019_bahariya.map</span>. Rank 6.</p>
             <p>SKIP: empty map_obj idx=10; orphan routes 5/6/7/25. Men-nefer route 19 = 2-pt stub.</p>
-            <p>Kingdom army: at Kingdom rating 0 the engine sends the <code>EVENT_TRIGGER_BY_FAVOUR</code> invasion from <code>t.scenario_events</code> (<code>update_kingdom_favour</code>, <code>src/scenario/scenario_event_manager.cpp</code>): warnings for its <code>months</code>, then the attack; its <code>ok</code> chain joins at the attack. Called off if the rating reaches 15 before it attacks; it can come again 12 months later. pak i=25: Pharaoh ×76 (60–80 roll), no chain.</p>
+            <p>Kingdom army: at Kingdom rating 0 the engine sends the <code>EVENT_TRIGGER_BY_FAVOUR</code> invasion from <code>t.scenario_events</code> (<code>update_kingdom_favour</code>, <code>src/scenario/scenario_event_manager.cpp</code>): warnings for its <code>months</code>, then the attack; its <code>ok</code> chain joins at the attack. Called off if the rating reaches 15 before it attacks; it can come again 12 months later. pak i=25: Pharaoh ×60&ndash;79, no chain.</p>
             <p>Events: the rows of <code>timeline</code> are the event table of the original, the row number is the event number there. <code>event_manager_t</code> (<span class="file-ref">src/scenario/scenario_event_manager.cpp</span>) runs them, the invasions in <code>process_invasions</code>. The columns of a row are explained in the <a href="../../dev/guides/config-format.html#missions">config guide</a>.</p>
           </div>
         </details>

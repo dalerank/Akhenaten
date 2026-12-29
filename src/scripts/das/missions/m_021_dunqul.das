@@ -199,12 +199,13 @@ struct Dunqul : MissionBase {
         t.empire_access = EmpireAccess.open
         t.enemy = EnemyType.kushite
 
-        t.request(0, Resource.gamemeat, 12, year = 2, month = Month.september, recurring = true, months = 7,
-            subtype = EventSubtype.famine, city = "On", ok = 1, refused = 2, late = 3)
+        t.request(0, Resource.gamemeat, amount_range = int2(4, 20), year = 2, month = Month.september,
+            recurring = true, months = 7, subtype = EventSubtype.famine, city = "On", ok = 1, refused = 2, late = 3)
         t.reputation(1, 5, delay = 1)
-        t.reputation(2, -36, delay = 1)
+        t.reputation(2, amount_range = int2(-37, -34), delay = 1)
         t.reputation(3, -5, delay = 1)
-        t.request(4, Resource.granite, 12, year_range = int2(1, 3), month = Month.november, recurring = true,
+        t.request(4, Resource.granite, or_resources = [Resource.sandstone, Resource.granite],
+            amount_range = int2(10, 24), year_range = int2(1, 3), month = Month.november, recurring = true,
             months = 12, subtype = EventSubtype.construction_project, city = "Men-nefer",
             sender = EventSender.pharaoh, ok = 1, refused = 2, late = 3)
         t.request(5, Resource.weapons, 60, delay = 1, months = 3, city = "Buhen", ok = 9, refused = 9, late = 9)
@@ -213,13 +214,14 @@ struct Dunqul : MissionBase {
         t.city_status(8, EventSubtype.city_under_siege, delay = 1, months = 2, city = "Buhen", ok = 5)
         t.city_status(9, EventSubtype.city_fell_to_enemy, delay = 3, city = "Buhen")
         t.city_status(10, EventSubtype.foreign_city_conquered, year = 3, city = "Dakhla Oasis", ok = 13)
-        t.invasion(11, EventInvader.beduins, 5, year = 1, months = 6, point = 8)
-        t.invasion(12, EventInvader.beduins, 12, year_range = int2(3, 5), recurring = true, months = 3, point = 4,
-            point_range = int2(1, 8), ok = 1)
+        t.invasion(11, EventInvader.beduins, amount_range = int2(5, 10), year = 1, months = 6, point = 8)
+        t.invasion(12, EventInvader.beduins, amount_range = int2(10, 16), year_range = int2(3, 5), recurring = true,
+            months = 3, point = 4, point_range = int2(1, 8), ok = 1)
         t.city_status(13, EventSubtype.new_trade_route, delay_range = int2(36, 48), city = "Dakhla Oasis")
-        t.invasion(14, EventInvader.enemy, 43, year_range = int2(4, 6), month = Month.may, recurring = true,
-            months = 12, point = 3, point_range = int2(3, 6), ok = 15)
-        t.reputation(15, 8, delay = 14)
+        t.invasion(14, EventInvader.enemy, amount_range = int2(16, 48), year_range = int2(4, 6), month = Month.may,
+            recurring = true, months = 12, point = 3, point_range = int2(3, 6), ok = 15)
+        t.reputation(15, amount_range = int2(8, 10), delay = 14,
+            cities = ["Djedu", "On", "Iunet", "Byblos", "Buhen", "Selima Oasis", "Men-nefer"])
         t.city_status(16, EventSubtype.new_trade_route, year_range = int2(6, 8), city = "Djedu")
         t.city_status(17, EventSubtype.new_trade_route, year = 5, month = Month.july, city = "Nekhen")
         t.city_status(18, EventSubtype.new_trade_route, year = 10, month = Month.december, recurring = true,

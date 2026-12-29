@@ -192,70 +192,82 @@ struct Dakhla : MissionBase {
     }
 
     function events_0_to_19(var t : mission_timeline_t) {
-        t.reputation(0, 6, delay_range = int2(3, 8))
-        t.reputation(1, -7, delay_range = int2(3, 5))
-        t.request(2, Resource.grain, 4, year_range = int2(5, 8), month = Month.march, months = 10, city = "Byblos",
-            ok = 0, refused = 1, late = 55)
-        t.request(3, Resource.timber, 4, year = 10, month = Month.november, months = 10, city = "Men-nefer",
+        t.reputation(0, amount_range = int2(5, 8), delay_range = int2(3, 8))
+        t.reputation(1, amount_range = int2(-7, -4), delay_range = int2(3, 5))
+        t.request(2, Resource.grain, amount_range = int2(3, 8), year_range = int2(5, 8), month = Month.march,
+            months = 10, cities = ["Djedu", "On", "Iunet", "Byblos", "Buhen", "Selima Oasis", "Men-nefer"], ok = 0,
+            refused = 1, late = 55)
+        t.request(3, Resource.timber, amount_range = int2(2, 6), year = 10, month = Month.november, months = 10,
+            cities = ["Djedu", "On", "Iunet", "Byblos", "Buhen", "Selima Oasis", "Men-nefer"],
             sender = EventSender.pharaoh, ok = 0, refused = 1, late = 55)
-        t.wages(4, -2, year = 11, month = Month.may)
-        t.request(5, Resource.beer, 8, year = 16, month = Month.october, months = 8, subtype = EventSubtype.festival,
-            city = "Djedu", ok = 0, refused = 1, late = 55)
-        t.request(6, Resource.grain, 9, year = 12, month = Month.august, months = 10, subtype = EventSubtype.famine,
-            city = "Men-nefer", ok = 0, refused = 1, late = 55)
-        t.request(7, Resource.luxury_goods, 5, year = 14, month = Month.february, months = 6, city = "Djedu", ok = 0,
-            refused = 1, late = 55)
+        t.wages(4, amount_range = int2(-3, -1), year = 11, month = Month.may)
+        t.request(5, Resource.grain, or_resources = [Resource.beer], amount_range = int2(5, 10), year = 16,
+            month = Month.october, months = 8, subtype = EventSubtype.festival, city = "Djedu", ok = 0, refused = 1,
+            late = 55)
+        t.request(6, Resource.grain, amount_range = int2(8, 10), year = 12, month = Month.august, months = 10,
+            subtype = EventSubtype.famine,
+            cities = ["Buhen", "Selima Oasis", "Men-nefer", "Saqqara", "Nekhen", "Henen-nesw", "Dunqul Oasis"],
+            ok = 0, refused = 1, late = 55)
+        t.request(7, Resource.luxury_goods, amount_range = int2(5, 12), year = 14, month = Month.february, months = 6,
+            cities = ["Djedu", "On", "Iunet", "Byblos", "Buhen", "Selima Oasis", "Men-nefer"], ok = 0, refused = 1,
+            late = 55)
         t.event(8, EventType.land_trade_problem, year_range = int2(16, 20), month = Month.september, recurring = true)
-        t.request(9, Resource.grain, 11, year = 18, month = Month.august, months = 6, city = "Saqqara", ok = 0,
+        t.request(9, Resource.grain, amount_range = int2(10, 15), year = 18, month = Month.august, months = 6,
+            cities = ["Djedu", "On", "Iunet", "Byblos", "Buhen", "Selima Oasis", "Men-nefer", "Saqqara"], ok = 0,
             refused = 1, late = 10)
-        t.wages(10, -4, delay_range = int2(2, 8))
-        t.request(11, Resource.luxury_goods, 6, year = 20, month = Month.april, months = 8, city = "Byblos", ok = 0,
-            refused = 1, late = 55)
-        t.price(12, Resource.stone, 21, year = 21, month = Month.september)
-        t.request(13, Resource.luxury_goods, 18, year = 23, month = Month.may, recurring = true, months = 12,
-            city = "Djedu", sender = EventSender.pharaoh, ok = 14, refused = 15, late = 55)
-        t.reputation(14, 17, delay = 4)
-        t.reputation(15, -14, delay_range = int2(2, 5))
-        t.request(16, Resource.bricks, 25, year = 25, month = Month.june, recurring = true, months = 12,
-            subtype = EventSubtype.construction_project, city = "Saqqara", ok = 18, refused = 20, late = 55)
+        t.wages(10, amount_range = int2(-4, -1), delay_range = int2(2, 8))
+        t.request(11, Resource.luxury_goods, amount_range = int2(5, 10), year = 20, month = Month.april, months = 8,
+            city = "Byblos", ok = 0, refused = 1, late = 55)
+        t.price(12, Resource.stone, amount_range = int2(5, 25), year = 21, month = Month.september)
+        t.request(13, Resource.luxury_goods, amount_range = int2(15, 25), year = 23, month = Month.may,
+            recurring = true, months = 12, city = "Djedu", sender = EventSender.pharaoh, ok = 14, refused = 15,
+            late = 55)
+        t.reputation(14, amount_range = int2(12, 18), delay = 4)
+        t.reputation(15, amount_range = int2(-14, -12), delay_range = int2(2, 5))
+        t.request(16, Resource.bricks, amount_range = int2(20, 30), year = 25, month = Month.june, recurring = true,
+            months = 12, subtype = EventSubtype.construction_project, city = "Saqqara", ok = 18, refused = 20,
+            late = 55)
         t.message(17, EventSubtype.msg_acknowledgement, delay = 3, city = "Saqqara", ok = 18)
-        t.reputation(18, 18, delay_range = int2(6, 8), ok = 19)
-        t.wages(19, 5, delay = 1)
+        t.reputation(18, amount_range = int2(15, 25), delay_range = int2(6, 8), city = "Saqqara", ok = 19)
+        t.wages(19, amount_range = int2(4, 8), delay = 1)
     }
 
     function events_20_to_39(var t : mission_timeline_t) {
-        t.reputation(20, -27, delay_range = int2(6, 8))
+        t.reputation(20, amount_range = int2(-27, -14), delay_range = int2(6, 8))
         t.event(21, EventType.land_trade_problem, year_range = int2(28, 32), month = Month.august, recurring = true)
-        t.request(22, Resource.beer, 5, year = 30, month = Month.december, months = 8, city = "Henen-nesw", ok = 0,
-            refused = 1, late = 55)
-        t.request(23, Resource.timber, 18, year = 3, month = Month.april, months = 10, city = "Dunqul Oasis", ok = 24,
-            refused = 28, late = 25, late_reason = EventReason.incidentally)
-        t.gift(24, Resource.meat, 14, delay_range = int2(5, 7), city = "Dunqul Oasis", ok = 25,
-            ok_reason = EventReason.direct_result, refused = 26, refused_reason = EventReason.direct_result,
+        t.request(22, Resource.beer, amount_range = int2(5, 10), year = 30, month = Month.december, months = 8,
+            city = "Henen-nesw", ok = 0, refused = 1, late = 55)
+        t.request(23, Resource.timber, or_resources = [Resource.bricks], amount_range = int2(15, 20), year = 3,
+            month = Month.april, months = 10, city = "Dunqul Oasis", ok = 24, refused = 28, late = 25,
+            late_reason = EventReason.incidentally)
+        t.gift(24, Resource.meat, amount_range = int2(10, 15), delay_range = int2(5, 7), city = "Dunqul Oasis",
+            ok = 25, ok_reason = EventReason.direct_result, refused = 26, refused_reason = EventReason.direct_result,
             late = 26, late_reason = EventReason.direct_result)
         t.city_status(25, EventSubtype.new_trade_route, delay_range = int2(6, 8), city = "Dunqul Oasis")
-        t.gift(26, Resource.gems, 5, delay_range = int2(3, 6), city = "Dunqul Oasis", ok = 25,
-            ok_reason = EventReason.direct_result, refused = 27, refused_reason = EventReason.direct_result,
+        t.gift(26, Resource.gems, amount_range = int2(4, 12), delay_range = int2(3, 6), city = "Dunqul Oasis",
+            ok = 25, ok_reason = EventReason.direct_result, refused = 27, refused_reason = EventReason.direct_result,
             late = 27, late_reason = EventReason.direct_result)
-        t.gift(27, Resource.deben, 812, delay_range = int2(3, 5), city = "Dunqul Oasis", ok = 25,
-            ok_reason = EventReason.direct_result, refused = 25, late = 25)
-        t.reputation(28, -28, delay_range = int2(4, 8), ok = 57)
+        t.gift(27, Resource.deben, amount_range = int2(650, 1000), delay_range = int2(3, 5), city = "Dunqul Oasis",
+            ok = 25, ok_reason = EventReason.direct_result, refused = 25, late = 25)
+        t.reputation(28, amount_range = int2(-29, -9), delay_range = int2(4, 8), ok = 57)
         t.event(29, EventType.contaminated_water, year = 34, month = Month.september)
         t.demand_rises(30, Resource.timber, year = 35, month = Month.march, city = "Saqqara")
-        t.request(31, Resource.luxury_goods, 14, year = 36, month = Month.august, recurring = true, months = 12,
-            city = "Men-nefer", ok = 14, refused = 15, late = 55)
+        t.request(31, Resource.luxury_goods, amount_range = int2(10, 15), year = 36, month = Month.august,
+            recurring = true, months = 12, city = "Men-nefer", ok = 14, refused = 15, late = 55)
         t.event(32, EventType.land_trade_problem, year_range = int2(40, 50), month = Month.february, recurring = true)
         t.event(33, EventType.clay_pit_flood, year_range = int2(22, 26), month = Month.july, recurring = true,
-            amount = 5)
+            amount_range = int2(5, 10))
         t.event(34, EventType.clay_pit_flood, year_range = int2(34, 37), month = Month.june, recurring = true,
-            amount = 9)
+            amount_range = int2(5, 10))
         t.event(35, EventType.clay_pit_flood, year_range = int2(52, 56), month = Month.july, recurring = true,
-            amount = 6)
-        t.request(36, Resource.grain, 23, year = 55, month = Month.october, months = 8,
-            subtype = EventSubtype.festival, city = "On", ok = 0, refused = 1, late = 55)
-        t.request(37, Resource.beer, 14, year = 57, month = Month.april, months = 8, city = "Djedu",
+            amount_range = int2(5, 10))
+        t.request(36, Resource.grain, or_resources = [Resource.beer], amount_range = int2(15, 25), year = 55,
+            month = Month.october, months = 8, subtype = EventSubtype.festival, city = "On", ok = 0, refused = 1,
+            late = 55)
+        t.request(37, Resource.beer, amount_range = int2(10, 20), year = 57, month = Month.april, months = 8,
+            cities = ["Djedu", "On", "Iunet", "Byblos", "Buhen", "Selima Oasis", "Men-nefer"],
             sender = EventSender.pharaoh, ok = 0, refused = 1, late = 55)
-        t.wages(38, 4, year = 60, month = Month.february)
+        t.wages(38, amount_range = int2(4, 8), year = 60, month = Month.february)
         t.request(39, Resource.luxury_goods, 25, year = 65, month = Month.september, recurring = true, months = 10,
             city = "Selima Oasis", ok = 40, refused = 41)
     }
@@ -264,32 +276,43 @@ struct Dakhla : MissionBase {
         t.demand_rises(40, Resource.luxury_goods, delay_range = int2(2, 6), city = "Selima Oasis")
         t.demand_falls(41, Resource.luxury_goods, delay_range = int2(2, 6), city = "Selima Oasis", ok = 42,
             ok_reason = EventReason.direct_result)
-        t.request(42, Resource.luxury_goods, 11, delay = 67, months = 12, city = "Selima Oasis", ok = 40,
-            refused = 43, late = 55)
+        t.request(42, Resource.luxury_goods, amount_range = int2(10, 15), delay = 67, months = 12,
+            city = "Selima Oasis", ok = 40, refused = 43, late = 55)
         t.demand_falls(43, Resource.luxury_goods, delay_range = int2(8, 12), city = "Selima Oasis", ok = 44)
-        t.price(44, Resource.luxury_goods, -45, delay_range = int2(4, 9))
-        t.request(45, Resource.pottery, 15, year = 71, month = Month.november, months = 10, city = "Men-nefer",
+        t.price(44, Resource.luxury_goods, amount_range = int2(-49, -9), delay_range = int2(4, 9))
+        t.request(45, Resource.pottery, amount_range = int2(15, 25), year = 71, month = Month.november, months = 10,
+            cities = ["Djedu", "On", "Iunet", "Byblos", "Buhen", "Selima Oasis", "Men-nefer"],
             sender = EventSender.pharaoh, ok = 14, refused = 15, late = 55)
         t.event(46, EventType.land_trade_problem, year_range = int2(72, 76), month = Month.august, recurring = true)
         t.event(47, EventType.clay_pit_flood, year_range = int2(79, 85), month = Month.june, recurring = true,
-            amount = 9)
-        t.request(48, Resource.pottery, 47, year = 80, month = Month.august, recurring = true, months = 2,
-            city = "Selima Oasis", sender = EventSender.pharaoh, ok = 14, refused = 15, late = 55)
-        t.request(49, Resource.grain, 6, year_range = int2(2, 5), recurring = true, months = 5,
-            subtype = EventSubtype.famine, city = "Men-nefer", ok = 0, refused = 1, late = 55)
-        t.request(50, Resource.grain, 27, year = 84, month = Month.october, months = 10,
-            subtype = EventSubtype.festival, city = "Saqqara", ok = 14, refused = 15, late = 55)
-        t.request(51, Resource.grain, 24, year_range = int2(87, 107), month = Month.september, recurring = true,
-            months = 6, city = "Iunet", ok = 14, refused = 15, late = 55)
-        t.request(52, Resource.grain, 7, year = 25, month = Month.may, months = 6, city = "Djedu", ok = 0,
-            refused = 1, late = 55)
+            amount_range = int2(5, 10))
+        t.request(48, Resource.pottery, amount_range = int2(10, 60), year = 80, month = Month.august,
+            recurring = true, months = 2,
+            cities = ["Djedu", "On", "Iunet", "Byblos", "Buhen", "Selima Oasis", "Men-nefer"],
+            sender = EventSender.pharaoh, ok = 14, refused = 15, late = 55)
+        t.request(49, Resource.grain, amount_range = int2(5, 10), year_range = int2(2, 5), recurring = true,
+            months = 5, subtype = EventSubtype.famine,
+            cities = ["Djedu", "On", "Iunet", "Byblos", "Buhen", "Selima Oasis", "Men-nefer"], ok = 0, refused = 1,
+            late = 55)
+        t.request(50, Resource.beer, or_resources = [Resource.grain], amount_range = int2(25, 50), year = 84,
+            month = Month.october, months = 10, subtype = EventSubtype.festival,
+            cities = ["Saqqara", "Nekhen", "Henen-nesw"], ok = 14, refused = 15, late = 55)
+        t.request(51, Resource.grain, amount_range = int2(10, 30), year_range = int2(87, 107),
+            month = Month.september, recurring = true, months = 6,
+            cities = ["Djedu", "On", "Iunet", "Byblos", "Buhen", "Selima Oasis", "Men-nefer", "Saqqara", "Nekhen", "Henen-nesw", "Dunqul Oasis"],
+            ok = 14, refused = 15, late = 55)
+        t.request(52, Resource.grain, amount_range = int2(5, 10), year = 25, month = Month.may, months = 6,
+            cities = ["Djedu", "On", "Iunet", "Byblos"], ok = 0, refused = 1, late = 55)
         t.request(53, Resource.grain, 5, year = 35, month = Month.august, months = 8, subtype = EventSubtype.famine,
-            city = "Selima Oasis", ok = 0, refused = 1, late = 55)
-        t.request(54, Resource.grain, 9, year = 47, month = Month.december, months = 10,
-            subtype = EventSubtype.famine, city = "Selima Oasis", ok = 0, refused = 1, late = 55)
-        t.reputation(55, -4, delay = 2)
+            cities = ["Buhen", "Selima Oasis", "Men-nefer", "Saqqara", "Nekhen", "Henen-nesw"], ok = 0, refused = 1,
+            late = 55)
+        t.request(54, Resource.grain, amount_range = int2(5, 10), year = 47, month = Month.december, months = 10,
+            subtype = EventSubtype.famine,
+            cities = ["Djedu", "On", "Iunet", "Byblos", "Buhen", "Selima Oasis", "Men-nefer", "Saqqara", "Nekhen", "Henen-nesw", "Dunqul Oasis"],
+            ok = 0, refused = 1, late = 55)
+        t.reputation(55, amount_range = int2(-5, -1), delay = 2)
         t.invasion(56, EventInvader.pharaoh, 90, by_favour = true, months = 9, point = 4, point_range = int2(1, 8))
-        t.request(57, Resource.bricks, 17, delay = 24, months = 10, city = "Dunqul Oasis", ok = 24, refused = 28,
-            late = 25)
+        t.request(57, Resource.timber, or_resources = [Resource.bricks], amount_range = int2(15, 20), delay = 24,
+            months = 10, city = "Dunqul Oasis", ok = 24, refused = 28, late = 25)
     }
 }

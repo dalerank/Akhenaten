@@ -181,63 +181,65 @@ struct Waset : MissionBase {
     }
 
     function events_0_to_19(var t : mission_timeline_t) {
-        t.request(0, Resource.fish, 11, year_range = int2(2, 4), month = Month.april, recurring = true, months = 12,
+        t.request(0, Resource.grain, or_resources = [Resource.figs, Resource.fish], amount_range = int2(8, 12),
+            year_range = int2(2, 4), month = Month.april, recurring = true, months = 12,
             subtype = EventSubtype.famine, city = "Thinis", ok = 1, refused = 2, late = 3)
-        t.reputation(1, 9, delay = 2)
-        t.reputation(2, -8, delay = 2)
-        t.reputation(3, 4, delay = 2)
-        t.request(4, Resource.deben, 884, year = 4, month = Month.november, months = 18,
+        t.reputation(1, amount_range = int2(6, 10), delay = 2)
+        t.reputation(2, amount_range = int2(-9, -5), delay = 2)
+        t.reputation(3, amount_range = int2(1, 5), delay = 2)
+        t.request(4, Resource.deben, amount_range = int2(600, 1000), year = 4, month = Month.november, months = 18,
             subtype = EventSubtype.city_generic_trouble, city = "Henen-nesw", ok = 5, refused = 7, late = 8)
         t.message(5, EventSubtype.msg_acknowledgement, delay = 2, city = "Henen-nesw", ok = 6)
-        t.reputation(6, -6, delay = 2)
-        t.invasion(7, EventInvader.egypt, 6, delay_range = int2(3, 5), months = 2, point = 9,
+        t.reputation(6, amount_range = int2(-9, -5), delay = 2)
+        t.invasion(7, EventInvader.egypt, amount_range = int2(4, 8), delay_range = int2(3, 5), months = 2, point = 9,
             target = EventAttack.vaults, warships = 1)
         t.message(8, EventSubtype.msg_acknowledgement, delay = 2, city = "Henen-nesw", ok = 9)
-        t.reputation(9, -1, delay = 2)
-        t.request(10, Resource.troops, 8, year = 7, month = Month.march, months = 12,
+        t.reputation(9, amount_range = int2(-4, 0), delay = 2)
+        t.request(10, Resource.troops, amount_range = int2(6, 10), year = 7, month = Month.march, months = 12,
             subtype = EventSubtype.city_asks_for_troops, city = "Thinis", ok = 11, refused = 12, late = 13)
-        t.reputation(11, 7, delay = 2)
-        t.reputation(12, -7, delay = 2)
-        t.reputation(13, 4, delay = 2)
-        t.request(14, Resource.copper, 7, year = 9, month = Month.february, months = 18, city = "Thinis", ok = 15,
-            refused = 16, late = 17)
-        t.reputation(15, 8, delay = 2)
-        t.reputation(16, -9, delay = 2)
-        t.reputation(17, 2, delay = 2)
-        t.request(18, Resource.deben, 238, year = 10, month = Month.may, months = 18,
+        t.reputation(11, amount_range = int2(6, 10), delay = 2)
+        t.reputation(12, amount_range = int2(-9, -5), delay = 2)
+        t.reputation(13, amount_range = int2(1, 5), delay = 2)
+        t.request(14, Resource.copper, amount_range = int2(6, 10), year = 9, month = Month.february, months = 18,
+            city = "Thinis", ok = 15, refused = 16, late = 17)
+        t.reputation(15, amount_range = int2(6, 10), delay = 2)
+        t.reputation(16, amount_range = int2(-9, -5), delay = 2)
+        t.reputation(17, amount_range = int2(1, 5), delay = 2)
+        t.request(18, Resource.deben, amount_range = int2(150, 250), year = 10, month = Month.may, months = 18,
             subtype = EventSubtype.city_generic_trouble, city = "Henen-nesw", ok = 19, refused = 21, late = 22)
         t.message(19, EventSubtype.msg_acknowledgement, delay = 2, city = "Henen-nesw", ok = 20)
     }
 
     function events_20_to_39(var t : mission_timeline_t) {
-        t.reputation(20, -15, delay = 2)
-        t.invasion(21, EventInvader.egypt, 4, delay_range = int2(4, 6), months = 3, point = 9,
+        t.reputation(20, amount_range = int2(-24, -14), delay = 2)
+        t.invasion(21, EventInvader.egypt, amount_range = int2(4, 8), delay_range = int2(4, 6), months = 3, point = 9,
             target = EventAttack.vaults, warships = 1)
         t.message(22, EventSubtype.msg_acknowledgement, delay = 2, city = "Henen-nesw", ok = 23)
-        t.reputation(23, -7, delay = 2)
+        t.reputation(23, amount_range = int2(-14, -4), delay = 2, city = "Henen-nesw")
         t.event(24, EventType.failed_flood, year = 11, month = Month.june)
-        t.request(25, Resource.weapons, 16, year = 12, month = Month.february, months = 24, city = "Thinis", ok = 26,
+        t.request(25, Resource.granite, or_resources = [Resource.limestone, Resource.weapons],
+            amount_range = int2(10, 20), year = 12, month = Month.february, months = 24, city = "Thinis", ok = 26,
             refused = 27, late = 28)
-        t.reputation(26, 15, delay = 2)
-        t.reputation(27, -15, delay = 2)
-        t.reputation(28, 9, delay = 2)
-        t.request(29, Resource.troops, 20, year = 15, month = Month.february, months = 24,
+        t.reputation(26, amount_range = int2(10, 20), delay = 2)
+        t.reputation(27, amount_range = int2(-19, -9), delay = 2)
+        t.reputation(28, amount_range = int2(5, 10), delay = 2)
+        t.request(29, Resource.troops, amount_range = int2(20, 30), year = 15, month = Month.february, months = 24,
             subtype = EventSubtype.city_asks_for_troops, city = "Thinis", ok = 30, refused = 32, late = 35)
         t.message(30, EventSubtype.msg_city_saved, delay_range = int2(6, 8), city = "Thinis", ok = 31)
-        t.reputation(31, 25, delay = 1)
+        t.reputation(31, amount_range = int2(25, 35), delay = 1)
         t.message(32, EventSubtype.msg_distant_battle_lost, delay_range = int2(6, 8), city = "Thinis", ok = 33)
         t.city_status(33, EventSubtype.city_fell_to_enemy, delay = 1, city = "Thinis", ok = 34)
-        t.reputation(34, -34, delay = 1)
+        t.reputation(34, amount_range = int2(-34, -24), delay = 1)
         t.message(35, EventSubtype.msg_city_saved, delay_range = int2(6, 8), city = "Thinis", ok = 36)
-        t.reputation(36, 16, delay = 1)
-        t.request(37, Resource.granite, 20, year = 19, month = Month.may, recurring = true, months = 24,
-            city = "Thinis", ok = 38, refused = 39, late = 40)
-        t.reputation(38, 16, delay = 2)
-        t.reputation(39, -11, delay = 2)
+        t.reputation(36, amount_range = int2(10, 20), delay = 1)
+        t.request(37, Resource.granite, amount_range = int2(20, 30), year = 19, month = Month.may, recurring = true,
+            months = 24, city = "Thinis", ok = 38, refused = 39, late = 40)
+        t.reputation(38, amount_range = int2(15, 20), delay = 2)
+        t.reputation(39, amount_range = int2(-14, -9), delay = 2)
     }
 
     function events_40_to_44(var t : mission_timeline_t) {
-        t.reputation(40, 7, delay = 2)
+        t.reputation(40, amount_range = int2(5, 10), delay = 2)
         t.invasion(41, EventInvader.egypt, amount_range = int2(60, 90), by_favour = true, months = 9, point = 1,
             ok = 43, ok_reason = EventReason.specific)
         t.city_status(42, EventSubtype.new_trade_route, year = 3, month = Month.february, city = "Kerma")

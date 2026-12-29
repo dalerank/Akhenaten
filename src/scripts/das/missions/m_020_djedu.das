@@ -169,59 +169,65 @@ struct Djedu : MissionBase {
     function events_0_to_19(var t : mission_timeline_t) {
         t.request(0, Resource.deben, 500, year = 2, months = 6, subtype = EventSubtype.festival, city = "Men-nefer",
             sender = EventSender.pharaoh, ok = 1, refused = 2, late = 3)
-        t.reputation(1, 8, delay = 1)
-        t.reputation(2, -6, delay = 1)
+        t.reputation(1, amount_range = int2(5, 10), delay = 1)
+        t.reputation(2, amount_range = int2(-6, -4), delay = 1)
         t.reputation(3, 2, delay = 1)
-        t.wages(4, 2, year_range = int2(9, 12), month = Month.september, recurring = true)
-        t.request(5, Resource.gamemeat, 5, year = 4, months = 6, city = "Dunqul Oasis", ok = 6, refused = 7, late = 8)
+        t.wages(4, amount_range = int2(1, 3), year_range = int2(9, 12), month = Month.september, recurring = true)
+        t.request(5, Resource.grain, or_resources = [Resource.fish, Resource.gamemeat], amount_range = int2(5, 10),
+            year = 4, months = 6, city = "Dunqul Oasis", ok = 6, refused = 7, late = 8)
         t.demand_rises(6, Resource.sandstone, delay = 1, city = "Dunqul Oasis")
         t.city_status(7, EventSubtype.lost_trade_route, delay_range = int2(1, 3), city = "Dunqul Oasis", ok = 8)
-        t.request(8, Resource.gamemeat, 13, delay_range = int2(9, 18), months = 6, city = "Dunqul Oasis", ok = 9,
-            refused = 10, late = 10)
+        t.request(8, Resource.grain, or_resources = [Resource.gamemeat, Resource.fish], amount_range = int2(10, 15),
+            delay_range = int2(9, 18), months = 6, city = "Dunqul Oasis", ok = 9, refused = 10, late = 10)
         t.city_status(9, EventSubtype.new_trade_route, delay = 1, city = "Dunqul Oasis", ok = 11)
-        t.reputation(10, -6, delay = 1, ok = 8)
-        t.request(11, Resource.gamemeat, 8, delay_range = int2(12, 24), months = 3, city = "Dunqul Oasis", ok = 6,
-            refused = 7, late = 7)
-        t.request(12, Resource.fish, 6, year = 6, month = Month.february, months = 6, city = "Iunet", ok = 13,
-            refused = 16, late = 16)
+        t.reputation(10, amount_range = int2(-9, -4), delay = 1, ok = 8)
+        t.request(11, Resource.grain, or_resources = [Resource.fish, Resource.gamemeat], amount_range = int2(5, 15),
+            delay_range = int2(12, 24), months = 3, city = "Dunqul Oasis", ok = 6, refused = 7, late = 7)
+        t.request(12, Resource.grain, or_resources = [Resource.fish, Resource.gamemeat], amount_range = int2(5, 10),
+            year = 6, month = Month.february, months = 6, city = "Iunet", ok = 13, refused = 16, late = 16)
         t.city_status(13, EventSubtype.new_trade_route, delay_range = int2(2, 4), city = "Iunet", ok = 14)
         t.demand_rises(14, Resource.meat, delay = 1, city = "On", ok = 15)
-        t.price(15, Resource.meat, 10, delay_range = int2(3, 9))
-        t.request(16, Resource.gamemeat, 5, delay_range = int2(18, 36), months = 6, city = "Iunet", ok = 13,
-            refused = 17, late = 17)
-        t.reputation(17, -8, delay = 1, ok = 16)
-        t.request(18, Resource.timber, 15, year_range = int2(10, 80), month = Month.march, recurring = true,
-            months = 6, city = "Dunqul Oasis", ok = 19, refused = 2, late = 2)
-        t.reputation(19, 1, delay = 1, ok = 20)
+        t.price(15, Resource.meat, amount_range = int2(5, 15), delay_range = int2(3, 9))
+        t.request(16, Resource.grain, or_resources = [Resource.gamemeat, Resource.fish], amount_range = int2(5, 10),
+            delay_range = int2(18, 36), months = 6, city = "Iunet", ok = 13, refused = 17, late = 17)
+        t.reputation(17, amount_range = int2(-9, -4), delay = 1, ok = 16)
+        t.request(18, Resource.timber, or_resources = [Resource.papyrus, Resource.pottery],
+            amount_range = int2(8, 16), year_range = int2(10, 80), month = Month.march, recurring = true, months = 6,
+            city = "Dunqul Oasis", ok = 19, refused = 2, late = 2)
+        t.reputation(19, amount_range = int2(1, 3), delay = 1, ok = 20)
     }
 
     function events_20_to_39(var t : mission_timeline_t) {
-        t.gift(20, Resource.sandstone, 13, city = "Dunqul Oasis")
-        t.request(21, Resource.fish, 7, year = 4, month = Month.april, months = 12, city = "Dahshur", ok = 22,
-            refused = 26, late = 26)
+        t.gift(20, Resource.sandstone, amount_range = int2(8, 16), city = "Dunqul Oasis")
+        t.request(21, Resource.grain, or_resources = [Resource.fish, Resource.timber], amount_range = int2(5, 10),
+            year = 4, month = Month.april, months = 12, city = "Dahshur", ok = 22, refused = 26, late = 26)
         t.city_status(22, EventSubtype.new_trade_route, delay = 1, city = "Dahshur", ok = 23)
         t.demand_rises(23, Resource.beer, delay_range = int2(2, 4), city = "On", ok = 24)
-        t.price(24, Resource.beer, 11, delay_range = int2(5, 8), ok = 25)
-        t.price(25, Resource.barley, 4, delay = 1)
-        t.request(26, Resource.timber, 12, delay_range = int2(18, 24), months = 8, city = "Dahshur", ok = 22,
+        t.price(24, Resource.beer, amount_range = int2(10, 15), delay_range = int2(5, 8), ok = 25)
+        t.price(25, Resource.barley, amount_range = int2(3, 6), delay = 1)
+        t.request(26, Resource.timber, or_resources = [Resource.grain, Resource.gamemeat],
+            amount_range = int2(12, 16), delay_range = int2(18, 24), months = 8, city = "Dahshur", ok = 22,
             refused = 27, late = 27)
-        t.reputation(27, -6, delay = 1, ok = 26)
-        t.request(28, Resource.timber, 10, year_range = int2(5, 8), month = Month.may, months = 12, city = "Abedju",
-            ok = 29, refused = 32, late = 32)
+        t.reputation(27, amount_range = int2(-9, -4), delay = 1, ok = 26)
+        t.request(28, Resource.timber, or_resources = [Resource.gamemeat, Resource.grain], amount_range = int2(4, 12),
+            year_range = int2(5, 8), month = Month.may, months = 12, city = "Abedju", ok = 29, refused = 32,
+            late = 32)
         t.city_status(29, EventSubtype.new_trade_route, delay = 1, city = "Abedju", ok = 30)
         t.demand_rises(30, Resource.timber, delay_range = int2(3, 6), city = "On", ok = 31)
-        t.price(31, Resource.timber, 8, delay_range = int2(3, 9))
-        t.request(32, Resource.linen, 10, delay_range = int2(18, 24), months = 6, city = "Abedju", ok = 29,
-            refused = 33, late = 33)
-        t.reputation(33, -2, delay = 1, ok = 32)
-        t.request(34, Resource.fish, 12, delay_range = int2(3, 6), months = 9, city = "Saqqara", ok = 35,
-            refused = 46, late = 46)
+        t.price(31, Resource.timber, amount_range = int2(5, 15), delay_range = int2(3, 9))
+        t.request(32, Resource.timber, or_resources = [Resource.beer, Resource.linen], amount_range = int2(8, 16),
+            delay_range = int2(18, 24), months = 6, city = "Abedju", ok = 29, refused = 33, late = 33)
+        t.reputation(33, amount_range = int2(-2, 0), delay = 1, ok = 32)
+        t.request(34, Resource.timber, or_resources = [Resource.fish, Resource.gamemeat], amount_range = int2(8, 16),
+            delay_range = int2(3, 6), months = 9, city = "Saqqara", ok = 35, refused = 46, late = 46)
         t.city_status(35, EventSubtype.new_trade_route, delay = 1, city = "Saqqara", ok = 36)
         t.demand_rises(36, Resource.timber, delay_range = int2(2, 6), city = "On", ok = 37)
         t.demand_rises(37, Resource.timber, delay = 1, city = "Abedju", ok = 31)
-        t.request(38, Resource.linen, 9, year_range = int2(21, 64), month = Month.july, recurring = true, months = 6,
-            city = "Dunqul Oasis", ok = 39, refused = 40, late = 2)
-        t.reputation(39, 7, delay = 1)
+        t.request(38, Resource.timber, or_resources = [Resource.linen, Resource.pottery], amount_range = int2(5, 10),
+            year_range = int2(21, 64), month = Month.july, recurring = true, months = 6,
+            cities = ["On", "Iunet", "Dunqul Oasis", "Saqqara", "Dahshur"], ok = 39, refused = 40, late = 2)
+        t.reputation(39, amount_range = int2(5, 10), delay = 1,
+            cities = ["On", "Iunet", "Dunqul Oasis", "Saqqara", "Dahshur"])
     }
 
     function events_40_to_46(var t : mission_timeline_t) {
@@ -232,6 +238,6 @@ struct Djedu : MissionBase {
         t.invasion(43, EventInvader.pharaoh, 25, point = 3, ok = 44, ok_reason = EventReason.specific)
         t.invasion(44, EventInvader.pharaoh, 45, point = 4)
         t.event(45, EventType.contaminated_water, year = 16, month = Month.may, ok = 34)
-        t.reputation(46, -5, delay_range = int2(6, 9), ok = 34, ok_reason = EventReason.no_cause)
+        t.reputation(46, -5, delay_range = int2(6, 9), city = "Saqqara", ok = 34, ok_reason = EventReason.no_cause)
     }
 }

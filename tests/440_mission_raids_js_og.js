@@ -355,19 +355,32 @@ function test440_table_raid(name, raid, event, since, unit) {
     return { raid: raid, invader: raid.invader, event: event, date: date, attack: date + raid.mi }
 }
 
-function test440_table_attacks(run, end) {
-    var sizes = [].concat(run.raid.amount)
+function test440_table_attacks(raid, event, end) {
+    var sizes = [].concat(raid.amount)
     var sum = 0
     for (var size = sizes[0]; size <= sizes[sizes.length - 1]; size++) {
-        var attack = '[invasion-event] attack event=' + run.event + ' invader=' + run.raid.invader + ' size=' + size
-            + ' '
+        var attack = '[invasion-event] attack event=' + event + ' invader=' + raid.invader + ' size=' + size + ' '
         if (__test_count_inlog(attack)) {
-            sum += test440_candidates(run.raid.loc).reduce(function(count, point) {
+            sum += test440_candidates(raid.loc).reduce(function(count, point) {
                 return count + __test_count_inlog(attack + 'route=' + point + ' seq=' + end)
             }, 0)
         }
     }
     return sum
+}
+
+function test440_logged_attacks(raids, due, events) {
+    var logged = {}
+    function count(raid, event) {
+        logged[raid.id + '/' + event] = test440_table_attacks(raid, event, '')
+    }
+    due.forEach(function(run) { count(run.raid, run.event) })
+    raids.forEach(function(raid) {
+        for (var i = 0; due.length && raid.month < 0 && raid.first + raid.mi == 0 && i < raids.length; i++) {
+            count(raid, events + i)
+        }
+    })
+    return logged
 }
 
 function test440_linked_event(cause) {
@@ -386,7 +399,6 @@ function test440_table_mission(name, id, rows, links) {
     var raids = test440_table_rows(rows)
     var by_id = {}
     var runs = []
-    var attacked = {}
     var waiting = {}
     raids.forEach(function(raid) {
         by_id[raid.id] = raid
@@ -414,6 +426,7 @@ function test440_table_mission(name, id, rows, links) {
                 events++
             }
         }
+        var logged = test440_logged_attacks(raids, runs.filter(function(run) { return run.attack == abs }), events)
         __test_process_invasions()
         var attacks = []
         var warned = []
@@ -422,10 +435,10 @@ function test440_table_mission(name, id, rows, links) {
             var run = runs[i]
             if (run.attack == abs) {
                 attacks.push(run)
-                attacked[run.event] = (attacked[run.event] || 0) + 1
                 delete waiting[run.raid.id]
                 want_ships += test440_candidates(run.raid.loc)[0] >= 9 ? run.raid.warships : 0
-                if (test440_table_attacks(run, '') != attacked[run.event] || test440_table_attacks(run, '0') != 0) {
+                if (test440_table_attacks(run.raid, run.event, '') != logged[run.raid.id + '/' + run.event] + 1
+                    || test440_table_attacks(run.raid, run.event, '0') != 0) {
                     test440_fail(when + ': event ' + run.raid.id + ' did not attack as wanted')
                 }
                 if (run.raid.ok >= 0) {
@@ -510,10 +523,10 @@ function test440_older_missions() {
         [16, 16, 10, 18, 17, E, 48, [9, 9, -1, -1], 8, T.food, 11]
     ], [[10, 6, 16, 18]])
     test440_table_mission('rostja', 18, [
-        [5, 5, 7, 10, 26, E, 6, [1, -1, 1, 8], 0, T.best, -1],
-        [6, 9, -1, 6, 29, E, 11, [1, -1, 1, 8], 0, T.vaults, -1],
-        [6, 8, -1, 9, 35, E, 9, [1, -1, 1, 8], 0, T.food, 34],
-        [22, 27, 10, 2, 37, E, 10, [1, -1, 1, 8], 0, T.food, 3]
+        [5, 5, 7, 10, 26, E, [6, 11], [1, -1, 1, 8], 0, T.best, -1],
+        [6, 9, -1, 6, 29, E, [8, 15], [1, -1, 1, 8], 0, T.vaults, -1],
+        [6, 8, -1, 9, 35, E, [8, 15], [1, -1, 1, 8], 0, T.food, 34],
+        [22, 27, 10, 2, 37, E, [8, 15], [1, -1, 1, 8], 0, T.food, 3]
     ], [[7, 1, 29, 27], [9, 0, 35, 30]])
     test440_table_mission('bahariya', 19, [
         [5, 5, 9, 0, 0, E, 8, [1, 1, -1, -1], 0, T.random, 1],
@@ -535,12 +548,12 @@ function test440_older_missions() {
         [31, 31, 4, 2, 22, E, 96, [1, -1, 1, 4], 0, T.best, -1],
         [31, 31, 10, 2, 23, B, 48, [4, -1, 4, 8], 0, T.food, -1],
         [35, 69, 5, 6, 24, E, 64, [1, -1, 1, 4], 0, T.food, -1],
-        [2, 2, 0, 12, 26, E, 8, [1, -1, 1, 8], 0, T.best, 27]
+        [2, 2, 0, 12, 26, E, [8, 11], [1, -1, 1, 8], 0, T.best, 27]
     ], [])
     test440_table_mission('dunqul', 21, [
-        [1, 1, 0, 6, 11, B, 5, [8, 8, -1, -1], 0, T.random, -1],
-        [3, 4, 0, 3, 12, B, 12, [1, -1, 1, 8], 0, T.random, 1],
-        [4, 5, 4, 12, 14, E, 43, [3, -1, 3, 6], 0, T.random, 15]
+        [1, 1, 0, 6, 11, B, [5, 9], [8, 8, -1, -1], 0, T.random, -1],
+        [3, 4, 0, 3, 12, B, [10, 15], [1, -1, 1, 8], 0, T.random, 1],
+        [4, 5, 4, 12, 14, E, [16, 47], [3, -1, 3, 6], 0, T.random, 15]
     ], [])
     test440_table_mission('sawu', 29, [
         [4, 4, 10, 8, 23, B, 9, [3, 3, -1, -1], 0, T.random, -1],
@@ -608,8 +621,8 @@ function test440_older_missions() {
         [53, 1, 6, 56, E, S, 72, [10, -1, 9, 16], 12, T.random]
     ]), [{ y: 52, m: 4, tag: 54 }])
     test440_table_mission('waset', 24, [
-        [3, 4, -1, 2, 7, EG, 6, [9, 9, -1, -1], 1, T.vaults, -1],
-        [4, 5, -1, 3, 21, EG, 4, [9, 9, -1, -1], 1, T.vaults, -1]
+        [3, 4, -1, 2, 7, EG, [4, 7], [9, 9, -1, -1], 1, T.vaults, -1],
+        [4, 5, -1, 3, 21, EG, [4, 7], [9, 9, -1, -1], 1, T.vaults, -1]
     ], [[4, 10, 7, 4], [11, 4, 21, 18]])
     test440_table_mission('kebet', 25, [
         [2, 2, -1, 6, 19, EG, 60, [1, 1, -1, -1], 0, T.best, 20],
@@ -650,16 +663,16 @@ function test440_older_missions() {
         [6, 23, -1, 6, 19, E, 39, [2, 2, -1, -1], 0, T.random, 18]
     ], [[2, 1, 4, 3], [5, 3, 10, 8], [6, 0, 13, 12], [6, 11, 18, 17]])
     test440_table_mission('thinis', 23, [
-        [1, 1, -1, 4, 19, EG, 38, [1, 1, -1, -1], 0, T.random, 27],
-        [7, 7, 0, 10, 20, E, 24, [10, 10, -1, -1], 1, T.random, 28],
-        [1, 1, -1, 4, 38, E, 29, [10, 10, -1, -1], 2, T.random, 43],
+        [1, 1, -1, 4, 19, EG, [32, 47], [1, 1, -1, -1], 0, T.random, 27],
+        [7, 7, 0, 10, 20, E, [24, 31], [10, 10, -1, -1], 1, T.random, 28],
+        [1, 1, -1, 4, 38, E, [16, 31], [10, 10, -1, -1], 2, T.random, 43],
         [3, 3, -1, 2, 40, EG, 72, [10, 10, -1, -1], 4, T.random, 42],
-        [1, 1, -1, 4, 43, EG, 33, [9, 9, -1, -1], 4, T.random, 44],
+        [1, 1, -1, 4, 43, EG, [32, 47], [9, 9, -1, -1], 4, T.random, 44],
         [4, 4, -1, 1, 47, EG, 32, [2, 2, -1, -1], 0, T.random, 48],
         [1, 1, -1, 2, 48, E, 48, [10, 10, -1, -1], 3, T.random, 49],
         [1, 1, -1, 2, 51, EG, 72, [9, 9, -1, -1], 5, T.random, 52],
         [1, 1, -1, 2, 52, E, 48, [13, 13, -1, -1], 3, T.random, 53],
-        [5, 5, 0, 5, 61, E, 21, [3, -1, 3, 4], 0, T.random, -1]
+        [5, 5, 0, 5, 61, E, [16, 31], [3, -1, 3, 4], 0, T.random, -1]
     ], [[6, 1, 19, 10], [9, 2, 38, 37], [10, 4, 40, 39], [12, 1, 47, 46], [14, 6, 51, 50]])
     test440_table_mission('buhen', 13, [
         [6, 6, 5, 24, 9, E, 8, [1, 1, -1, -1], 0, T.best, -1],

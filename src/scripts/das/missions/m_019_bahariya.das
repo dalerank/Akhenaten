@@ -159,7 +159,7 @@ struct Bahariya : MissionBase {
             target = EventAttack.vaults, ok = 2)
         t.invasion(5, EventInvader.enemy, 64, year = 11, month = Month.july, months = 2, point = 2,
             target = EventAttack.best_buildings)
-        t.price(6, Resource.timber, 5, year = 11, month = Month.october)
+        t.price(6, Resource.timber, amount_range = int2(5, 10), year = 11, month = Month.october)
         t.invasion(7, EventInvader.beduins, 32, year = 12, month = Month.april, months = 2, point = 7,
             target = EventAttack.food)
         t.demand_falls(8, Resource.grain, year = 13, month = Month.august, city = "Iunet")
@@ -195,8 +195,8 @@ struct Bahariya : MissionBase {
             months = 6, point = 2, point_range = int2(1, 4), target = EventAttack.food)
         t.invasion(25, EventInvader.pharaoh, amount_range = int2(60, 80), by_favour = true, months = 2, point = 1,
             point_range = int2(1, 8))
-        t.invasion(26, EventInvader.enemy, 8, year = 2, months = 12, point = 2, point_range = int2(1, 8),
-            target = EventAttack.best_buildings, ok = 27)
+        t.invasion(26, EventInvader.enemy, amount_range = int2(8, 12), year = 2, months = 12, point = 2,
+            point_range = int2(1, 8), target = EventAttack.best_buildings, ok = 27)
         t.gift(27, Resource.sandstone, 24, delay_range = int2(6, 9), sender = EventSender.pharaoh)
         t.city_status(28, EventSubtype.new_trade_route, year = 1, month = Month.february, city = "Dahshur")
     }
