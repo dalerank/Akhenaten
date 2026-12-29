@@ -436,11 +436,6 @@ static int __test_figure_get_opponent_id(int fid) {
 }
 ANK_FUNCTION_1(__test_figure_get_opponent_id);
 
-static int __test_funeral_try_spawn(int force_ignore_road) {
-    return das_vm().script_call("spawn_funerals", {bvariant(force_ignore_road != 0)}).as_int32();
-}
-ANK_FUNCTION_1(__test_funeral_try_spawn);
-
 static int __test_funeral_target_tomb(int fid) {
     figure* f = figure_get(fid);
     if (!f || !f->is_valid() || f->type != FIGURE_FUNERAL_WALKER) {
@@ -461,15 +456,6 @@ static int __test_funeral_dest_is_road(int fid) {
     return map_terrain_is(f->destination_tile, TERRAIN_ROAD | TERRAIN_FERRY_ROUTE) ? 1 : 0;
 }
 ANK_FUNCTION_1(__test_funeral_dest_is_road);
-
-static int __test_funeral_tomb_dest_is_road(int bid) {
-    building* b = building_get(bid);
-    if (!b || !b->is_valid()) {
-        return 0;
-    }
-    return das_vm().script_call("tomb_has_road", {bvariant(bid)}).as_bool() ? 1 : 0;
-}
-ANK_FUNCTION_1(__test_funeral_tomb_dest_is_road);
 
 static int __test_figure_current_height(int fid) {
     figure* f = figure_get(fid);

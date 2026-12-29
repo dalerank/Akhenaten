@@ -130,8 +130,8 @@ See **IT1** in `REMAKE_TODO.md` / `REMAKE_NOTES.md` §4.
 | `047_ship_bridge_placement.js` | SB3: Ship Bridge via `__map_bridge_add(_, true)` (no menu): min_length reject vs low, place len≥5 (parts 7–15), long span 10 OK for ship / reject for low |
 | `359_js_hotreload_stack.js` | Hot-reload MuJS stack stability: 20× `js_register_game_handlers` + 20× reload `:console_commands.js` via `js_vm_sync` must not grow the value stack (former `[console_command=…]` getglobal leak → stackoverflow after ~10 mixed saves) |
 | `332_enemy_config_valid.js` | Static validator (V1) for all 13 `enemy_*` army configs in `das/enemies/*_army.das`: `percentage_type1+2+3 == 100`, a nonzero share has a non-NONE `figure_types[i]` (F1), and every declared figure type resolves to a registered enemy class via `__test_enemy_figure_registered` (F2) |
-| `338_sphinx_place.js` | C6 Sphinx: planner-place `BUILDING_SPHINX`, assert 3 linked parts (`next_part_building_id`), open info window without TypeError |
-| `342_obelisk_place.js` | C7 Small Obelisk: reject without granite / second unfinished; then staffed SY + 100 granite → place 3×3 (no parts), granite consumed, `__test_monument_add_resource` fills timber; display + full-city screenshots |
+| `338_sphinx_place.das` | C6 Sphinx: planner-place, 3 parts, a second one refused, the work of a stonemason with a save in the middle, painting with the option on, info window |
+| `342_obelisk_place.das` | C7 Small Obelisk: reject without granite / second unfinished; then staffed SY + 100 granite → place 3×3 (no parts), granite consumed, scaffold by a carpenter, finished after 10 stages; display + full-city screenshots |
 | `349_mastaba_place.das` | Small mastaba placed through the planner: 10 linked parts, `image_stick` resolves (#431), every phase, bricks, info window, screenshots |
 | `379_invasion_bind_resolve.js` | Invasion bind: spawn + `on_completed_tag` deferred KR + history ring (JS calendar model; native EVENT_TYPE_INVASION cancelled) |
 | `490_building_road_access.js` | Building road-access marker (EE*): Preview/Commit resolve, booth assume, temple variant, config flag |
@@ -164,19 +164,19 @@ See **IT1** in `REMAKE_TODO.md` / `REMAKE_NOTES.md` §4.
 | `442_trader_capacity.das` | Trade capacity: OG roll to 800 (`uint16` random), flag 1600, buy gate, `has_traded_max(cap)` (TC*) |
 | `446_zoo_place.das` | Cleopatra Zoo: place 6×6, stock straw+gamemeat, spawn `FIGURE_ZOOKEEPER`, animals-present timer, no spawn without stock (Z5) |
 | `465_artisans_guild.js` | Artisans guild (OG): clay trip before paint, one 100-load per trip, no stock no artisan, staffing caps 1-4 artisans, animation needs paint |
-| `053_small_royal_tomb.js` | C10: Small royal tomb cliff place + finish rating W=4 |
-| `055_medium_royal_tomb.js` | C10: Medium royal tomb cliff place + finish rating W=8 |
-| `057_large_royal_tomb.js` | C10: Large royal tomb cliff place + finish rating W=13 |
-| `058_grand_royal_tomb.js` | C10: Grand royal tomb cliff place + finish rating W=18 |
+| `053_small_royal_tomb.das` | C10: Small royal tomb cliff place + finish rating W=4 |
+| `055_medium_royal_tomb.das` | C10: Medium royal tomb cliff place + finish rating W=8 |
+| `057_large_royal_tomb.das` | C10: Large royal tomb cliff place + finish rating W=13 |
+| `058_grand_royal_tomb.das` | C10: Grand royal tomb cliff place + finish rating W=18 |
 | `475_antelope_hunt.das` | Antelope hunter prey filter (ignore ostrich) → kill → gamemeat (AH4) |
 | `479_hunter_climate_resolve.das` | Lodge hunter by climate: with prey points Central→birds, Desert→ostrich, Northern→antelope; without them Central→antelope, Northern→ostrich (BH3) |
 | `506_birds_hunt.das` | Birds hunter prey filter (ignore ostrich/antelope) → kill → gamemeat (BH3) |
 | `507_construction_blessing.js` | Pyramid Speedup (CB*): OFF/ON; site-prep; masonry +2; delivery clear; min-id; at-cap; halted (+ chain MOTHBALLED) |
-| `508_funeral_procession.js` | BF2 funeral walker: register, provisions gate, goto mastaba, abort leaves `funeral_done` clear, arrive + no re-spawn, steal/re-dispatch keeps done, no-provisions-required spawn, multi-tomb, finished small stepped pyramid + mausoleum spawn, inert action=0 revive, mid-walk save/load (`funeral_done` bind; figure fields best-effort under `--no-resource`) |
-| `511_tomb_robber.js` | Tomb robber TR1–TR4: path, steal ledger, crime-wave, arrest, preexisting threat, prefer-steal-over-preexisting |
+| `508_funeral_procession.das` | BF2 funeral walker: register, provisions gate, goto mastaba, abort leaves `funeral_done` clear, arrive + no re-spawn, steal/re-dispatch keeps done, no-provisions-required spawn, multi-tomb, finished small stepped pyramid + mausoleum spawn, inert action=0 revive, mid-walk save/load (`funeral_done` and the procession) |
+| `511_tomb_robber.das` | Tomb robber TR1–TR4: path, steal ledger, crime-wave, arrest, preexisting threat, prefer-steal-over-preexisting |
 | `046_carry_personal_savings.js` | CL-X/CO4: carry savings apply on mission load; `player_rank` from JS not scenario_id; menu clear |
 | `048_troop_carry.js` | CL-X/CO2: troop snapshot activate → fort fill; CO2b expire; menu clear |
-| `049_monument_carry.js` | CL-X/CO1+CO1b: monument store set/apply + preexisting; survives troop activate(mask=0); bad tile → clear-land fallback |
+| `049_monument_carry.das` | CL-X/CO1+CO1b: monument store set/apply + preexisting; survives troop activate(mask=0); bad tile → clear-land fallback |
 | `052_prosperity_finance_estimate.das` | FN1: finance advisor yearly uncollected grows only from uncovered houses and with tax% |
 | `510_pharaoh_figure_smoke.js` | BF4 `FIGURE_PHARAOH`: spawn + type + CREATED→ROAMING + anim `walk` (SprMain 28); neighbor ids 108–110 |
 | `512_flat_buildings.js` | Flat buildings view: On → flatten palace; raise excludes; overlay blocks; Off clears raise |
@@ -252,6 +252,7 @@ The file loads from disk, so a changed test or a changed `tests/das/integral_tes
 | `tests/das/integral_test.das` | checks and helpers (sessions, placement, waiting) |
 | `tests/das/animals.das`, `tests/das/frogs.das` | the same and the helpers of the animal, hunter and frog tests: `require tests/animals` instead of `tests/integral_test` |
 | `tests/das/monuments.das` | the same and placing, building and finishing a monument, its save, screenshots and causeway: `require tests/monuments` |
+| `tests/das/tombs.das` | the same and royal tombs, burial provisions, tomb robbers, funerals and tomb artisans: `require tests/tombs` |
 | test natives | every `ANK_FUNCTION*` of `src/js/test/`, without the leading underscores: `__test_set_treasury` is `test_set_treasury` |
 | engine natives | the natives of the game's scripts, named the same way: `__building_type` is `building_type` |
 | `[script_call]` functions | the functions of the game's das that C++ calls, for example `mission_goal_lines()`; they run in the context of the game |
@@ -354,15 +355,9 @@ A new test binding goes into the matching domain file; a new domain file needs a
 | `__test_figure_update_animation(fid)` | undefined | Call `figure_impl::update_animation()` |
 | `__test_figure_update_day(fid)` | undefined | Call `figure_impl::update_day()` (e.g. curse-raid timer) |
 | `__test_burial_provisions_force_dispatched(res, n)` | undefined | Set burial `dispatched` count for resource |
-| `__test_tomb_robber_try_spawn(force)` | figure id | TR: monthly-style spawn (force skips sentiment) |
-| `__test_tomb_robber_spawn_wave(n)` | figure id | TR4a: crime-wave spawn + msg 491 |
-| `__test_tomb_robber_commit_plunder(fid)` | 0\|1 | TR2/TR4b: steal or preexisting threat |
-| `__test_tomb_robber_arrest(fid, force)` | 0\|1 | TR3: detain robber |
 | `__test_monument_set_preexisting(bid, on)` | undefined | TR4b/CO3: sealed carry-over tomb flag |
-| `__test_funeral_try_spawn(force_road)` | figure id | BF2: spawn funeral walkers (force skips road gate) |
 | `__test_funeral_target_tomb(fid)` | building id | BF2: funeral walker runtime `target_tomb_id` |
 | `__test_funeral_dest_is_road(fid)` | 0\|1 | BF2: figure `destination_tile` is road/ferry |
-| `__test_funeral_tomb_dest_is_road(bid)` | 0\|1 | BF2: resolved tomb destination is road/ferry |
 | `__test_monument_funeral_done(bid)` | 0\|1 | BF2: whether tomb has `funeral_done` |
 | `__test_monument_set_funeral_done(bid, done)` | undefined | BF2: set/clear `funeral_done` |
 | `__test_mummy_start_plague(amount)` | figure id | OG `city_mummies_start`: one mummy at a random source building, `amount` caps risen ones |

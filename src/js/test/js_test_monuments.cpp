@@ -73,34 +73,6 @@ static void __test_burial_provisions_force_dispatched(e_resource resource, int d
 }
 ANK_FUNCTION_2(__test_burial_provisions_force_dispatched);
 
-static int __test_tomb_robber_try_spawn(int force_gates) {
-    return das_vm().script_call("send_tomb_robber", {bvariant(force_gates != 0)}).as_int32();
-}
-ANK_FUNCTION_1(__test_tomb_robber_try_spawn);
-
-static int __test_tomb_robber_spawn_wave(int count) {
-    return das_vm().script_call("send_tomb_robbers", {bvariant((int32_t)count)}).as_int32();
-}
-ANK_FUNCTION_1(__test_tomb_robber_spawn_wave);
-
-static int __test_tomb_robber_commit_plunder(int fid) {
-    figure* f = figure_get(fid);
-    if (!f || !f->is_alive() || f->type != FIGURE_TOMB_ROBER) {
-        return 0;
-    }
-    return das_vm().script_call("plunder_tomb", {bvariant((int32_t)fid)}).as_bool() ? 1 : 0;
-}
-ANK_FUNCTION_1(__test_tomb_robber_commit_plunder);
-
-static int __test_tomb_robber_arrest(int fid, int force) {
-    figure* f = figure_get(fid);
-    if (!f || !f->is_alive() || f->type != FIGURE_TOMB_ROBER) {
-        return 0;
-    }
-    return das_vm().script_call("catch_tomb_robber", {bvariant((int32_t)fid), bvariant(force != 0)}).as_bool() ? 1 : 0;
-}
-ANK_FUNCTION_2(__test_tomb_robber_arrest);
-
 static void __test_monument_set_preexisting(int bid, int preexisting) {
     building* b = building_get(bid);
     auto* m = b ? b->dcast_monument() : nullptr;
@@ -691,19 +663,6 @@ static int __test_royal_tomb_can_place(e_building_type type, int x, int y) {
 }
 ANK_FUNCTION_3(__test_royal_tomb_can_place);
 
-static int __test_royal_tomb_part_count(int bid) {
-    auto* tomb = test_royal_tomb_main(bid);
-    if (!tomb) {
-        return 0;
-    }
-    int n = 0;
-    for (building* b = &tomb->base; b; b = b->has_next() ? b->next() : nullptr) {
-        n++;
-    }
-    return n;
-}
-ANK_FUNCTION_1(__test_royal_tomb_part_count);
-
 static int __test_royal_tomb_chambers(int bid) {
     auto* tomb = test_royal_tomb_main(bid);
     return tomb ? tomb->layout().chambers : 0;
@@ -727,18 +686,6 @@ static int __test_royal_tomb_part_worker(int bid, int index) {
     return p ? p->runtime_data().worker_figure_id : -1;
 }
 ANK_FUNCTION_2(__test_royal_tomb_part_worker);
-
-static int __test_royal_tomb_part_tile_x(int bid, int index) {
-    auto* p = test_royal_tomb_part(bid, index);
-    return p ? p->tile().x() : -1;
-}
-ANK_FUNCTION_2(__test_royal_tomb_part_tile_x);
-
-static int __test_royal_tomb_part_tile_y(int bid, int index) {
-    auto* p = test_royal_tomb_part(bid, index);
-    return p ? p->tile().y() : -1;
-}
-ANK_FUNCTION_2(__test_royal_tomb_part_tile_y);
 
 static int __test_royal_tomb_progress(int bid) {
     auto* tomb = test_royal_tomb_main(bid);
@@ -952,12 +899,6 @@ static int __test_sphinx_spot_work(int bid, int spot) {
 }
 ANK_FUNCTION_2(__test_sphinx_spot_work);
 
-static int __test_sphinx_has_spot(int bid, e_figure_type figure_type) {
-    auto *s = test_sphinx(bid);
-    return (s && s->has_free_spot((e_figure_type)figure_type)) ? 1 : 0;
-}
-ANK_FUNCTION_2(__test_sphinx_has_spot);
-
 // One OG work tick by figure fid; returns 1 when the figure would leave the site.
 static int __test_sphinx_work(int bid, int fid) {
     auto *s = test_sphinx(bid);
@@ -993,12 +934,6 @@ static int __test_caesareum_spot_work(int bid, int spot) {
     return c ? c->spot_work_left(spot) : -1;
 }
 ANK_FUNCTION_2(__test_caesareum_spot_work);
-
-static int __test_caesareum_has_spot(int bid, e_figure_type figure_type) {
-    auto *c = test_caesareum(bid);
-    return (c && c->has_free_spot((e_figure_type)figure_type)) ? 1 : 0;
-}
-ANK_FUNCTION_2(__test_caesareum_has_spot);
 
 // One OG work tick by figure fid; returns 1 when the figure would leave the site.
 static int __test_caesareum_work(int bid, int fid) {
@@ -1090,12 +1025,6 @@ static int __test_abu_simbel_spot_work(int bid) {
 }
 ANK_FUNCTION_1(__test_abu_simbel_spot_work);
 
-static int __test_abu_simbel_has_spot(int bid, e_figure_type figure_type) {
-    auto* a = test_abu_simbel(bid);
-    return (a && a->has_free_spot((e_figure_type)figure_type)) ? 1 : 0;
-}
-ANK_FUNCTION_2(__test_abu_simbel_has_spot);
-
 static int __test_abu_simbel_needs(int bid, e_figure_type figure_type) {
     auto* a = test_abu_simbel(bid);
     if (!a) {
@@ -1126,18 +1055,6 @@ static int __test_abu_simbel_work(int bid, int fid) {
     return a->work_tick(*f) ? 1 : 0;
 }
 ANK_FUNCTION_2(__test_abu_simbel_work);
-
-static int __test_abu_simbel_access_x(int bid) {
-    auto* a = test_abu_simbel(bid);
-    return a ? a->access_point().x() : -1;
-}
-ANK_FUNCTION_1(__test_abu_simbel_access_x);
-
-static int __test_abu_simbel_access_y(int bid) {
-    auto* a = test_abu_simbel(bid);
-    return a ? a->access_point().y() : -1;
-}
-ANK_FUNCTION_1(__test_abu_simbel_access_y);
 
 static building_pharos_lighthouse* test_lighthouse(int bid) {
     building* b = building_get(bid);
@@ -1241,30 +1158,11 @@ static building_sun_temple *test_sun_temple(int bid) {
     return s ? s->main_sun_temple() : nullptr;
 }
 
-static int __test_sun_temple_part_count(int bid) {
-    auto *s = test_sun_temple(bid);
-    if (!s) {
-        return -1;
-    }
-    int n = 0;
-    for (building *p = &s->base; p; p = p->has_next() ? p->next() : nullptr) {
-        n++;
-    }
-    return n;
-}
-ANK_FUNCTION_1(__test_sun_temple_part_count);
-
 static int __test_sun_temple_stage(int bid) {
     auto *s = test_sun_temple(bid);
     return s ? s->part_stage() : -1;
 }
 ANK_FUNCTION_1(__test_sun_temple_stage);
-
-static int __test_sun_temple_has_spot(int bid, e_figure_type figure_type) {
-    auto *s = test_sun_temple(bid);
-    return (s && s->has_free_spot((e_figure_type)figure_type)) ? 1 : 0;
-}
-ANK_FUNCTION_2(__test_sun_temple_has_spot);
 
 static int __test_sun_temple_spot_work(int bid, int spot) {
     auto *s = test_sun_temple(bid);
@@ -1293,26 +1191,6 @@ static building_mausoleum *test_mausoleum(int bid) {
     auto *m = b ? b->dcast_mausoleum() : nullptr;
     return m ? m->main_mausoleum() : nullptr;
 }
-
-static int __test_mausoleum_part_count(int bid) {
-    auto *m = test_mausoleum(bid);
-    if (!m) {
-        return -1;
-    }
-    int n = 0;
-    for (building *p = &m->base; p; p = p->has_next() ? p->next() : nullptr) {
-        n++;
-    }
-    return n;
-}
-ANK_FUNCTION_1(__test_mausoleum_part_count);
-
-static int __test_mausoleum_part_id(int bid, int index) {
-    auto *m = test_mausoleum(bid);
-    auto *p = m ? m->part(index) : nullptr;
-    return p ? p->id() : 0;
-}
-ANK_FUNCTION_2(__test_mausoleum_part_id);
 
 static int __test_mausoleum_part_kind(int part_bid) {
     building *b = building_get(part_bid);
@@ -1347,18 +1225,6 @@ static int __test_mausoleum_progress(int bid) {
 }
 ANK_FUNCTION_1(__test_mausoleum_progress);
 
-static int __test_mausoleum_access_x(int bid) {
-    auto *m = test_mausoleum(bid);
-    return m ? m->access_point().x() : -1;
-}
-ANK_FUNCTION_1(__test_mausoleum_access_x);
-
-static int __test_mausoleum_access_y(int bid) {
-    auto *m = test_mausoleum(bid);
-    return m ? m->access_point().y() : -1;
-}
-ANK_FUNCTION_1(__test_mausoleum_access_y);
-
 static int __test_mausoleum_has_work(int bid, e_figure_type figure_type) {
     auto *m = test_mausoleum(bid);
     return (m && m->has_work_for((e_figure_type)figure_type)) ? 1 : 0;
@@ -1386,19 +1252,6 @@ static building_alexandria_library *test_alexandria_library(int bid) {
     auto *s = b ? b->dcast_alexandria_library() : nullptr;
     return s ? s->main_library() : nullptr;
 }
-
-static int __test_alexandria_library_part_count(int bid) {
-    auto *s = test_alexandria_library(bid);
-    if (!s) {
-        return -1;
-    }
-    int n = 0;
-    for (building *p = &s->base; p; p = p->has_next() ? p->next() : nullptr) {
-        n++;
-    }
-    return n;
-}
-ANK_FUNCTION_1(__test_alexandria_library_part_count);
 
 static int __test_alexandria_library_stage(int bid) {
     auto *s = test_alexandria_library(bid);
@@ -1441,16 +1294,6 @@ static int __test_alexandria_library_part_stage(int bid, int part_index) {
     return p ? p->part_stage() : -1;
 }
 ANK_FUNCTION_2(__test_alexandria_library_part_stage);
-
-static int __test_alexandria_library_part_id(int bid, int part_index) {
-    auto *s = test_alexandria_library(bid);
-    if (!s) {
-        return 0;
-    }
-    auto *p = s->part(part_index);
-    return p ? p->id() : 0;
-}
-ANK_FUNCTION_2(__test_alexandria_library_part_id);
 
 static void __test_alexandria_library_set_part_stage(int bid, int part_index, int stage) {
     auto *s = test_alexandria_library(bid);

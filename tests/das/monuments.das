@@ -9,11 +9,13 @@ let HALF_BUILT = 50
 let RICH_CITY = 500000
 let SCREENSHOT_FRAMES = 2
 let COURSES_PER_RING = 6
+let LONGEST_WORK = 2000
+let MOST_PARTS = 600
 
 function monument_parts(id : int) : array<int> {
     var parts : array<int>
     var part = building_at(id).main_part()
-    for (_ in range(400)) {
+    for (_ in range(MOST_PARTS)) {
         if (part != null) {
             parts.push(int(part.id))
             part = part.next_part()
@@ -34,6 +36,29 @@ function place_monument(kind : BuildingType; tile : int2; parts : int) : int {
     }
     check_equal(length(monument_parts(id)), parts, "the parts of {kind}")
     return id
+}
+
+function place_free_monument(kind : BuildingType; tile : int2; parts : int) : int {
+    let treasury = city_finance_treasury()
+    let id = place_monument(kind, tile, parts)
+    check_equal(city_finance_treasury(), treasury, "the treasury after {kind}")
+    return id
+}
+
+function check_no_second(kind : BuildingType; tile : int2) {
+    check_equal(test_building_place(kind, tile), 0, "a second {kind}")
+}
+
+function check_second_site(kind : BuildingType; tile : int2) {
+    check_equal(test_placement(kind, tile), CAN_PLACE, "the second site of {kind}")
+}
+
+function stock_yard(resource : Resource; amount : int; tile : int2) : int {
+    let yard = test_building_place(BuildingType.storage_yard, tile)
+    check_building_placed(yard, BuildingType.storage_yard)
+    test_building_set_workers(yard, int(building_at(yard).max_workers))
+    check(test_storage_yard_add_resource(yard, resource, amount), "the yard takes {amount} of {resource}")
+    return yard
 }
 
 function place_in_block_phase(kind : BuildingType; tile : int2) : int {
@@ -75,6 +100,25 @@ function check_polishing(id, stage : int) {
     check_equal(building_at(id).monument_stage, stage, "the stage of the polished monument {id}")
     check_equal(building_at(id).monument_material_pct, 100, "polishing needs no material")
     check(building_at(id).monument_needs_stonemason, "polishing needs stonemasons")
+}
+
+function check_trades(id : int; carpenter, stonemason : bool) {
+    let stage = building_at(id).monument_stage
+    check_equal(monument_has_free_spot(*building_at(id), FigureType.carpenter), carpenter, "a carpenter at the stage {stage}")
+    check_equal(monument_has_free_spot(*building_at(id), FigureType.stonemason), stonemason, "a stonemason at the stage {stage}")
+}
+
+function work_ticks(work : block<() : int>) : int {
+    for (tick in range(LONGEST_WORK)) {
+        if (invoke(work) != 0) {
+            return tick + 1
+        }
+    }
+    return -1
+}
+
+function part_images(id : int) : array<int> {
+    return <- [for (part in monument_parts(id)); test_building_current_image(part)]
 }
 
 function check_survives_save(id : int) {
@@ -245,5 +289,81 @@ struct Causeway {
                 check(map_terrain_is(tile, TERRAIN_BUILDING), "the causeway takes the tile {tile}")
             }
         }
+    }
+}
+
+let ABU_SIMBEL_PARTS = 16
+let ABU_SIMBEL_ROCK = TERRAIN_ROCK | TERRAIN_ROCK_NEAR_MONUMENT
+
+function prepare_abu_simbel_site(tile : int2) {
+    for (y in range(-13, 12)) {
+        for (x in range(-7, 9)) {
+            let at = tile + int2(x, y)
+            map_terrain_remove(at, TERRAIN_NOT_CLEAR | TERRAIN_FLOODPLAIN | TERRAIN_ROCK_NEAR_MONUMENT)
+            if (x >= -5 && x <= 3 && y >= -11 && y <= 9) {
+                map_terrain_add(at, ABU_SIMBEL_ROCK)
+            }
+        }
+    }
+}
+
+function place_abu_simbel() : int {
+    start_monument_city()
+    prepare_abu_simbel_site(map_center())
+    return place_monument(BuildingType.abu_simbel, map_center(), ABU_SIMBEL_PARTS)
+}
+
+function place_only_library() : int {
+    let second = int2(60, 40)
+    check_second_site(BuildingType.alexandria_library, second)
+    let library = place_monument(BuildingType.alexandria_library, int2(40), 25)
+    check_no_second(BuildingType.alexandria_library, second)
+    return library
+}
+
+function finish_library(library : int) {
+    test_alexandria_library_finish(library)
+    test_pump_frames(2)
+    check_equal(test_monument_phase(library), FINISHED, "the stage of the finished library")
+    check_equal(monument_rating_for([BuildingType.alexandria_library]), 22, "the rating of the library")
+}
+
+struct Obelisk {
+    kind : BuildingType
+    size : int
+    granite : int
+    stages : int
+    name : string
+}
+
+function check_obelisk(obelisk : Obelisk) {
+    let tile = map_center() + int2(4, -2)
+    let second = tile + int2(10)
+    start_monument_city()
+    check_equal(test_building_place(obelisk.kind, tile), 0, "an obelisk without granite")
+    stock_yard(Resource.granite, obelisk.granite, map_center() - int2(20))
+    check_equal(test_yards_stored_staffed(Resource.granite), obelisk.granite, "the granite in the yard")
+    check_second_site(obelisk.kind, second)
+
+    let id = place_monument(obelisk.kind, tile, 1)
+    check_equal(building_static_building_size(obelisk.kind), obelisk.size, "the size of the obelisk")
+    check_equal(test_yards_stored_staffed(Resource.granite), 0, "the granite after the obelisk")
+    stock_yard(Resource.granite, obelisk.granite, map_center() - int2(20, 0))
+    check_no_second(obelisk.kind, second)
+    check_no_second(BuildingType.small_obelisk, second)
+
+    stock_yard(Resource.timber, 200, map_center() - int2(0, 20))
+    building_at(id).add_workers(*figure_at(create_figure(FigureType.carpenter, tile)))
+    check_equal(building_at(id).monument_workers, 1, "the workers of the obelisk")
+    test_monument_set_phase(id, 0)
+    check(test_obelisk_place_scaffold(id), "the scaffold of the obelisk")
+    check_equal(test_monument_phase(id), 1, "the stage after the scaffold")
+    check_info_window(id)
+
+    check_equal(building_at(id).monument_stages, obelisk.stages, "the stages of the obelisk")
+    check_finishes(id)
+    if (has_art(id)) {
+        check_city_screenshot(id, "{obelisk.name}_city")
+        check_screenshot(SCREENSHOT_DISPLAY, "{obelisk.name}_window")
     }
 }
