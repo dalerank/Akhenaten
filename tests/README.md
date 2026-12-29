@@ -60,9 +60,8 @@ The driver calls `test_reset_session_between_tests()` before every test: city/ed
 session ends, scenario events clear, UI returns to the main menu. The next
 `test_ensure_city_session()` therefore `load_map`s a clean map.
 
-Tests still share one process. If you change census ages (`population_stats.set_at_age`),
-`game_features`, or other globals, restore them in `done()` (snapshot + restore) or call
-`test_reload_city_session` before signaling ready. Pattern: `457_fixed_workers.js`.
+Tests still share one process. The runner also restores `game_features`. A test restores the globals that a
+map load does not reset (language, difficulty). Pattern: `380_defeat_lower_difficulty_og.das`.
 See **IT1** in `REMAKE_TODO.md` / `REMAKE_NOTES.md` §4.
 
 ## Test files (current)
@@ -76,9 +75,9 @@ See **IT1** in `REMAKE_TODO.md` / `REMAKE_NOTES.md` §4.
 | `004_scenario_selection_titles.js` | Scenario selection titles |
 | `006_stonemason_guild_info_window.das` | Stonemason guild info window (`test_ensure_city_session` + `test_building_create`) |
 | `007_file_dialog_load_show.js` | Load savegame file dialog |
-| `008_granary_info_window.js` | Granary info window |
+| `008_granary_info_window.das` | Granary info window |
 | `009_ui_button_nonbool_flags.js` | UI button non-boolean flags regression |
-| `021_work_camp_info_window.js` | Work camp info window |
+| `021_work_camp_info_window.das` | Work camp info window |
 | `040_road_segment_placement.js` | Road via `build_planner` on a valid segment near map center; all routed tiles have `TERRAIN_ROAD` |
 | `122_irrigation_ditch_place.js` | Irrigation ditch JS `can_place` / `can_construction_start` reject inland; `construction_update` preview-places canals; `construction_place` sets `TERRAIN_CANAL` next to water |
 | `095_floodplain_road_click.js` | #648: single-tile road start on dry floodplain (`map_can_place_initial` allows CITIZEN_2 floodplain) |
@@ -124,8 +123,8 @@ See **IT1** in `REMAKE_TODO.md` / `REMAKE_NOTES.md` §4.
 | `089_editor_price_demand_meta_play.js` | ED5: custom-map play loads sidecar price/demand before `scenario_*_change_init` |
 | `090_editor_win_criteria_meta.js` | ED5: win_criteria map round-trip + `*.meta.js` mirror/override on editor/play load |
 | `054_invasion_bribe.js` | Enhanced bribe (BO*): flag OFF refuse; ON pay+despawn+KR−2; no COMPLETED tag; kingdom army banned |
-| `457_fixed_workers.js` | Fixed worker ratio: `gameplay_fixed_worker_percent` (default 38% plebs), advisor % of total, age-skew ON/OFF (WR1/WR4) |
-| `467_workers_staffing_ui.js` | Staffing UI smoke: open pottery/firehouse/dock/granary/temple info → `workers_text` contains needed count (WR2/WR4) |
+| `457_fixed_workers.das` | Fixed worker ratio: `gameplay_fixed_worker_percent` (default 38% plebs), advisor % of total, age-skew ON/OFF (WR1/WR4) |
+| `467_workers_staffing_ui.das` | Staffing UI smoke: open pottery/firehouse/dock/granary/temple info → `workers_text` contains needed count (WR2/WR4) |
 | `329_city_smoke_run.js` | Broad crash smoke (TS1): place ~12 building types via the real planner path, open each info window (`[es=(info_window_*, init)]`), advance the sim; driver's whole-log `!!! TypeError:` scan catches on_place/update/init crashes broadly. Per-type `smoke_ok:*` markers isolate the culprit; `smoke_skip:*` logged loudly |
 | `353_bridge_placement.js` | Low Bridge on synthetic 3-wide channel: place (`WATER\|ROAD` + `bridge_part`/`bridge_type` + sprite dual-write), floodplain reject, max_length reject, citizen `CITIZEN_0_ROAD` |
 | `047_ship_bridge_placement.js` | SB3: Ship Bridge via `__map_bridge_add(_, true)` (no menu): min_length reject vs low, place len≥5 (parts 7–15), long span 10 OK for ship / reject for low |
@@ -162,7 +161,7 @@ See **IT1** in `REMAKE_TODO.md` / `REMAKE_NOTES.md` §4.
 | `413_large_stepped_first_tier.js` | C1a first brick tier: place 20×20 large stepped, assert part layout (100 / 3 corners / 32 walls), walk phases →11, screenshot |
 | `425_thinis_protect_nonrebuild.js` | Thinis (23): Osiris temple complex + mansions are map-only (not rebuildable); altar/oracle upgrades stay allowed |
 | `421_autosave_slots.js` | Autosave slot filename format + pick missing/oldest (`__test_autosave_*`; AS4) |
-| `442_trader_capacity.js` | Trade capacity: OG roll to 800 (`uint16` random), flag 1600, buy gate, `has_traded_max(cap)` (TC*) |
+| `442_trader_capacity.das` | Trade capacity: OG roll to 800 (`uint16` random), flag 1600, buy gate, `has_traded_max(cap)` (TC*) |
 | `446_zoo_place.js` | Cleopatra Zoo: place 6×6, stock straw+gamemeat, spawn `FIGURE_ZOOKEEPER`, animals-present timer, no spawn without stock (Z5) |
 | `465_artisans_guild.js` | Artisans guild (OG): clay trip before paint, one 100-load per trip, no stock no artisan, staffing caps 1-4 artisans, animation needs paint |
 | `053_small_royal_tomb.js` | C10: Small royal tomb cliff place + finish rating W=4 |
@@ -178,7 +177,7 @@ See **IT1** in `REMAKE_TODO.md` / `REMAKE_NOTES.md` §4.
 | `046_carry_personal_savings.js` | CL-X/CO4: carry savings apply on mission load; `player_rank` from JS not scenario_id; menu clear |
 | `048_troop_carry.js` | CL-X/CO2: troop snapshot activate → fort fill; CO2b expire; menu clear |
 | `049_monument_carry.js` | CL-X/CO1+CO1b: monument store set/apply + preexisting; survives troop activate(mask=0); bad tile → clear-land fallback |
-| `052_prosperity_finance_estimate.js` | FN1: finance advisor yearly uncollected grows only from uncovered houses and with tax% |
+| `052_prosperity_finance_estimate.das` | FN1: finance advisor yearly uncollected grows only from uncovered houses and with tax% |
 | `510_pharaoh_figure_smoke.js` | BF4 `FIGURE_PHARAOH`: spawn + type + CREATED→ROAMING + anim `walk` (SprMain 28); neighbor ids 108–110 |
 | `512_flat_buildings.js` | Flat buildings view: On → flatten palace; raise excludes; overlay blocks; Off clears raise |
 | `042_birds_herd_scare.js` | Birds companion gets `e_figure_flag_scared` after kill in range (BH0b) |

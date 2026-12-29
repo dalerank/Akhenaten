@@ -463,6 +463,15 @@ pcstr __test_window_ui_text(pcstr window_id, pcstr element_id) {
 }
 ANK_FUNCTION_2(__test_window_ui_text);
 
+bool __test_window_event(pcstr window_id, pcstr event, int user_data) {
+    autoconfig_window* w = autoconfig_window::find(window_id);
+    if (w) {
+        w->enqueue_event(event, bvariant_map{{"user_data", user_data}});
+    }
+    return w != nullptr;
+}
+ANK_FUNCTION_3(__test_window_event);
+
 int __test_window_list_size(pcstr window_id, pcstr element_id) {
     autoconfig_window* w = autoconfig_window::find(window_id);
     ui::escrollable_list* list = w && w->contains(element_id) ? (*w)[element_id].dcast_scrollable_list() : nullptr;

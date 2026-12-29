@@ -79,6 +79,80 @@ function start_foreign_army_invasion(army : ForeignArmy) : int {
     return call_record_native("city_start_foreign_army_invasion", army)
 }
 
+struct CityProblem {
+    health : int
+    food_supply_months : int
+    invasion_running : bool
+    has_defenders : bool
+    favour_army_sent : bool
+    workers_allocated : int
+    workers_needed : int
+    lowest_god_mood : int
+    kingdom_rating : int
+    population : int
+    workers_unemployed : int
+    average_entertainment : int
+}
+
+let CALM_CITY = CityProblem(health = 100, food_supply_months = 12, lowest_god_mood = 100, kingdom_rating = 100,
+    average_entertainment = 100)
+let CRISIS_CITY = CityProblem(health = 15, invasion_running = true, workers_allocated = 70, workers_needed = 100,
+    lowest_god_mood = 25, population = 1000)
+let DEFENDED_CITY = CityProblem(health = 50, food_supply_months = 1, invasion_running = true, has_defenders = true,
+    workers_allocated = 100, workers_needed = 100, lowest_god_mood = 50, kingdom_rating = 50, population = 100,
+    workers_unemployed = 20, average_entertainment = 50)
+
+function set_city_problem(problem : CityProblem) {
+    call_record_native("test_city_problem_load", problem)
+}
+
+function set_advisor_state(values : table<string; int>) {
+    for (name, value in keys(values), values(values)) {
+        test_advisor_state_set(name, value)
+    }
+}
+
+function set_advised_city(changed : table<string; int>) : string {
+    test_advisor_state_clear()
+    set_advisor_state({ "sentiment" => 60, "low_mood_cause" => 0, "migration_direction" => 0, "kingdom_soldiers" => 0,
+        "enemies" => 0, "soldiers" => 0, "newcomers" => 0, "refused_immigrants_today" => 0, "room_in_houses" => 10,
+        "migration_percentage" => 100, "no_immigration_cause" => 0, "unemployment_percentage" => 0,
+        "workers_needed" => 0, "kingdom_supplies_grain" => 0, "food_supply_months" => 3, "food_stored_total" => 300,
+        "food_needed_per_month" => 100, "population" => 100, "food_supply_percentage" => 100, "health" => 50,
+        "god_mood0" => 50, "god_mood1" => 50, "god_mood2" => 50, "god_mood3" => 50, "god_mood4" => 50,
+        "taxes_collected" => 0, "taxes_uncollected" => 0, "treasury" => 1000, "balance_last_year" => 1000,
+        "crimes_this_month" => 0, "gold_stolen_this_month" => 0, "invasion_running" => 0, "troops_requested" => 0,
+        "troops_away" => 0, "requests_waiting" => 0, "flood_quality" => 50, "flood_month" => 2 })
+    set_advisor_state(changed)
+    var city_name = "a city"
+    for (name, value in keys(changed), values(changed)) {
+        city_name = "{city_name}, {name} {value}"
+    }
+    return city_name
+}
+
+function clear_win_criteria() {
+    set_win_criteria_population_enabled(0)
+    set_win_criteria_culture_enabled(0)
+    set_win_criteria_prosperity_enabled(0)
+    set_win_criteria_monuments_enabled(0)
+    set_win_criteria_kingdom_enabled(0)
+    set_win_criteria_housing_count_enabled(0)
+    set_win_criteria_housing_level_enabled(0)
+    set_win_criteria_time_limit_enabled(0)
+    set_win_criteria_survival_time_enabled(0)
+    city_victory_clear_goals()
+}
+
+function set_difficulty(level : int) {
+    for (_ in range(5)) {
+        game_decrease_difficulty()
+    }
+    for (_ in range(level)) {
+        game_increase_difficulty()
+    }
+}
+
 function test_ensure_city_session(map_path : string = DEFAULT_MAP) {
     if (!game_session_active() && !test_start_city_session(map_path)) {
         panic("no city on {map_path}")
@@ -307,12 +381,83 @@ function test_shoreline_building_place(kind : BuildingType; building_size : int)
     return id
 }
 
+function show_advisor(advisor : Advisor) {
+    ui_window_city_show()
+    city_set_advisor_available(int(advisor), 1)
+    emit(event_show_advisor(advisor = int(advisor)))
+    test_pump_frames(3)
+}
+
+function send_window_event(window, event : string; value : int = 0) {
+    check(test_window_event(window, event, value), "{window} takes {event}")
+    test_pump_frames(3)
+}
+
 function with_info_window(id : int; look : block<() : void>) {
     test_show_tile_info(id)
     test_pump_frames(5)
     invoke(look)
     window_go_back()
     test_pump_frames(2)
+}
+
+function check_info_advisors(advisor : Advisor) {
+    check_equal(object_info_go_to_advisor_first(), advisor, "the first advisor of the window")
+    check_equal(object_info_go_to_advisor_left_a(), Advisor.none, "the second advisor of the window")
+    check_equal(object_info_go_to_advisor_left_b(), Advisor.none, "the third advisor of the window")
+    check_equal(test_info_ui_enabled("first_advisor"), 1, "the button of the first advisor")
+    check_equal(test_info_ui_enabled("second_advisor"), 0, "the button of the second advisor")
+    check_equal(test_info_ui_enabled("third_advisor"), 0, "the button of the third advisor")
+}
+
+function roll_trader_batch(kind : FigureType; so_far : int2) : int2 {
+    var rolled = so_far
+    for (_ in range(50)) {
+        let capacity = test_trader_capacity(test_figure_create(kind, -1, -1))
+        if (capacity >= 0) {
+            rolled = int2(min(rolled.x, capacity), max(rolled.y, capacity))
+        }
+    }
+    city_remove_figures(int(kind))
+    return rolled
+}
+
+function roll_trader_capacity(kind : FigureType; batches, enough : int) : int2 {
+    var rolled = int2(INT_MAX, 0)
+    for (_ in range(batches)) {
+        if (rolled.y < enough) {
+            rolled = roll_trader_batch(kind, rolled)
+        }
+    }
+    return rolled
+}
+
+function find_trade_city(resource : Resource) : int {
+    for (id in range(1, 80)) {
+        if (test_empire_city_trade_only(id, resource, 1500) >= 0) {
+            return id
+        }
+    }
+    panic("no city that trades")
+    return 0
+}
+
+function monument_slots() : int3 {
+    return int3(scenario_monuments_first(), scenario_monuments_second(), scenario_monuments_third())
+}
+
+function set_monument_slots(ids : int3) {
+    set_scenario_monuments_first(ids.x)
+    set_scenario_monuments_second(ids.y)
+    set_scenario_monuments_third(ids.z)
+}
+
+function test_monument_slots(kinds : array<BuildingType>) {
+    var ids : int3
+    for (kind, slot in kinds, range(3)) {
+        ids[slot] = monument_goal_id(kind)
+    }
+    set_monument_slots(ids)
 }
 
 function check_building_placed(id : int; kind : BuildingType) : bool {

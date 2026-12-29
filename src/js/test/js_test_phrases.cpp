@@ -28,27 +28,29 @@ namespace {
 
 } // namespace
 
-// Args: health, food months, invasion running, has defenders, favour army sent, workers allocated, workers needed,
-// lowest god mood, kingdom rating, population, unemployed, average entertainment. Returns "w0,..,w7,total,none" and
-// keeps the weights for __test_city_problem_pick / _next.
-static xstring __test_city_problem_weights(js_State* J) {
+// Keeps the weights for __test_city_problem_weights / _pick / _next.
+void ANK_FUNCTION_UNIFIED(__test_city_problem_load)(const bvariant_map& args) {
     city_problem_inputs in;
-    in.health = J->to<int>(1);
-    in.food_supply_months = J->to<int>(2);
-    in.invasion_running = J->to<int>(3) != 0;
-    in.has_defenders = J->to<int>(4) != 0;
-    in.favour_army_sent = J->to<int>(5) != 0;
-    in.workers_allocated = J->to<int>(6);
-    in.workers_needed = J->to<int>(7);
-    in.lowest_god_mood = J->to<int>(8);
-    in.kingdom_rating = J->to<int>(9);
-    in.population = J->to<int>(10);
-    in.workers_unemployed = J->to<int>(11);
-    in.average_entertainment = J->to<int>(12);
+    in.health = args.i32("health", 0);
+    in.food_supply_months = args.i32("food_supply_months", 0);
+    in.invasion_running = args.bool_or_def("invasion_running", false);
+    in.has_defenders = args.bool_or_def("has_defenders", false);
+    in.favour_army_sent = args.bool_or_def("favour_army_sent", false);
+    in.workers_allocated = args.i32("workers_allocated", 0);
+    in.workers_needed = args.i32("workers_needed", 0);
+    in.lowest_god_mood = args.i32("lowest_god_mood", 0);
+    in.kingdom_rating = args.i32("kingdom_rating", 0);
+    in.population = args.i32("population", 0);
+    in.workers_unemployed = args.i32("workers_unemployed", 0);
+    in.average_entertainment = args.i32("average_entertainment", 0);
     city_problem_last_weights() = city_problem_compute_weights(in);
+}
+
+// Returns "w0,..,w7,total,none".
+static xstring __test_city_problem_weights() {
     return weights_string(city_problem_last_weights());
 }
-ANK_FUNCTION_RAW(__test_city_problem_weights)
+ANK_FUNCTION(__test_city_problem_weights)
 
 static int __test_city_problem_pick(int random7) {
     return city_problem_pick(city_problem_last_weights(), random7);

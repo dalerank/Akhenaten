@@ -34,16 +34,26 @@ int __test_food_supply_farm_produce(int fertility, int laborers, bool blessed) {
 }
 ANK_FUNCTION_3(__test_food_supply_farm_produce)
 
-bvariant_map __test_food_supply_sources() {
+int __test_food_supply_source(xstring name) {
     const food_supply_sources s = city_food_supply().gather();
-    bvariant_map m;
-    m["floodplain_produce"] = bvariant(s.floodplain_produce);
-    m["meadow_produce"] = bvariant(s.meadow_produce);
-    m["ranch_food"] = bvariant(s.ranch_food);
-    m["hunting_food"] = bvariant(s.hunting_food);
-    m["fishing_food"] = bvariant(s.fishing_food);
-    m["import_food"] = bvariant(s.import_food);
-    m["consumption_percentage"] = bvariant(s.consumption_percentage);
-    return m;
+    if (name == "floodplain_produce") {
+        return s.floodplain_produce;
+    }
+    if (name == "meadow_produce") {
+        return s.meadow_produce;
+    }
+    if (name == "ranch_food") {
+        return s.ranch_food;
+    }
+    if (name == "hunting_food") {
+        return s.hunting_food;
+    }
+    if (name == "fishing_food") {
+        return s.fishing_food;
+    }
+    if (name == "import_food") {
+        return s.import_food;
+    }
+    return name == "consumption_percentage" ? s.consumption_percentage : -1;
 }
-ANK_FUNCTION(__test_food_supply_sources)
+ANK_FUNCTION_1(__test_food_supply_source)
