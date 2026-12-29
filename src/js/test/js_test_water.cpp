@@ -18,6 +18,7 @@
 #include "figure/route.h"
 #include "figuretype/figure_docker.h"
 #include "figuretype/figure_plagued_citizen.h"
+#include "figuretype/figure_trader_ship.h"
 #include "game/resource.h"
 #include "grid/figure.h"
 #include "grid/grid.h"
@@ -287,24 +288,16 @@ static bool __test_dock_accepts_any_goods(int bid) {
 ANK_FUNCTION_1(__test_dock_accepts_any_goods);
 
 /** Test/helper: unweighted any-match count for up to 3 partner goods (0 = unused). */
-static void __test_fill_resource_list(resource_list& out, int r0, int r1, int r2) {
-    const int rs[3] = {r0, r1, r2};
-    for (int r : rs) {
-        if (r > RESOURCE_NONE && r < RESOURCES_MAX) {
-            out[(e_resource)r] = 1;
-        }
-    }
-}
-
 int __test_dock_match_score(int bid, int r0, int r1, int r2) {
     auto b = dock_from_bid(bid);
     if (!b) {
         return -1;
     }
-    resource_list active;
-    __test_fill_resource_list(active, r0, r1, r2);
-    resource_list empty;
-    return b->count_matching_goods(active, empty);
+    int accepted = 0;
+    for (int r : {r0, r1, r2}) {
+        accepted += r > RESOURCE_NONE && r < RESOURCES_MAX && b->is_trade_accepted((e_resource)r) ? 1 : 0;
+    }
+    return accepted;
 }
 ANK_FUNCTION_4(__test_dock_match_score)
 
@@ -313,25 +306,17 @@ bool __test_dock_any_match(int bid, int r0, int r1, int r2) {
 }
 ANK_FUNCTION_4(__test_dock_any_match)
 
-/** Test: weighted score — imports ×2, exports ×1 (up to 3 each; 0 = unused). */
-int __test_dock_trade_score(int bid, int i0, int i1, int i2, int e0, int e1, int e2) {
-    auto b = dock_from_bid(bid);
-    if (!b) {
-        return -1;
-    }
-    resource_list imports;
-    resource_list exports;
-    __test_fill_resource_list(imports, i0, i1, i2);
-    __test_fill_resource_list(exports, e0, e1, e2);
-    return b->trade_match_score(imports, exports);
-}
-ANK_FUNCTION_7(__test_dock_trade_score)
-
 int __test_dock_yard_proximity(int bid) {
-    auto b = dock_from_bid(bid);
-    return b ? b->yard_proximity_cost() : -1;
+    return dock_from_bid(bid) ? das_vm().script_call("dock_yard_distance", {bvariant(bid)}).as_int32() : -1;
 }
 ANK_FUNCTION_1(__test_dock_yard_proximity)
+
+static void __test_trade_ship_set_city(int ship_id, int city_id) {
+    if (auto* ship = figure_get<figure_trade_ship>(ship_id)) {
+        ship->runtime_data().empire_city = empire_city_handle{(uint8_t)city_id};
+    }
+}
+ANK_FUNCTION_2(__test_trade_ship_set_city);
 
 int __test_dock_match_score_for_ship(int bid, int ship_id) {
     auto b = dock_from_bid(bid);

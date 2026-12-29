@@ -22,6 +22,25 @@ function test517_accept_only(bid, goods) {
     __test_process_events()
 }
 
+function test517_ship_from_trading_city() {
+    var ship = test_figure_create(FIGURE_TRADE_SHIP)
+    for (var id = 1; ship && id < 80; id++) {
+        if (__test_empire_city_trade_only(id, RESOURCE_POTTERY, 1500) >= 0) {
+            __test_empire_city_add_trade(id, RESOURCE_BEER, 1500)
+            __test_trade_ship_set_city(ship, id)
+            return ship
+        }
+    }
+    return 0
+}
+
+function test517_set_trade(imports_pottery, exports_beer) {
+    __test_city_set_yards_stored(RESOURCE_POTTERY, 0)
+    __test_city_set_yards_stored(RESOURCE_BEER, 1000)
+    __test_city_set_trade(RESOURCE_POTTERY, imports_pottery ? TRADE_STATUS_IMPORT : TRADE_STATUS_NONE, 1000)
+    __test_city_set_trade(RESOURCE_BEER, exports_beer ? TRADE_STATUS_EXPORT : TRADE_STATUS_NONE, 500)
+}
+
 function run_test() {
     __log_info_native('[test:517] dock orders any-match')
 
@@ -110,19 +129,28 @@ function run_test() {
     __log_marker('dock_orders_score_ok')
 
     // Weighted: import match ×2, export-only ×1 — import pier beats export-only pier.
-    // trade_score(imports..., exports...): pottery import + beer export with both accepted → 2+1=3
-    var weighted = __test_dock_trade_score(bid, RESOURCE_POTTERY, 0, 0, RESOURCE_BEER, 0, 0)
+    // pottery import + beer export with both accepted → 2+1=3
+    var ship = test517_ship_from_trading_city()
+    if (!ship) {
+        __log_info_native('[test:517] trade ship create failed')
+        __test_signal_ready()
+        return
+    }
+    test517_set_trade(true, true)
+    var weighted = __test_dock_match_score_for_ship(bid, ship)
     if (weighted !== 3) {
         __log_info_native('[test:517] weighted pottery-import+beer-export expected 3, got ' + weighted)
         __test_signal_ready()
         return
     }
-    if (__test_dock_trade_score(bid, 0, 0, 0, RESOURCE_BEER, 0, 0) !== 1) {
+    test517_set_trade(false, true)
+    if (__test_dock_match_score_for_ship(bid, ship) !== 1) {
         __log_info_native('[test:517] export-only beer expected weight 1')
         __test_signal_ready()
         return
     }
-    if (__test_dock_trade_score(bid, RESOURCE_POTTERY, 0, 0, 0, 0, 0) !== 2) {
+    test517_set_trade(true, false)
+    if (__test_dock_match_score_for_ship(bid, ship) !== 2) {
         __log_info_native('[test:517] import-only pottery expected weight 2')
         __test_signal_ready()
         return
@@ -139,8 +167,9 @@ function run_test() {
     test517_accept_only(bid2, [RESOURCE_BEER])
     test517_accept_only(bid, [RESOURCE_POTTERY])
 
-    var pottery_dock = __test_dock_trade_score(bid, RESOURCE_POTTERY, 0, 0, RESOURCE_BEER, 0, 0)
-    var beer_dock = __test_dock_trade_score(bid2, RESOURCE_POTTERY, 0, 0, RESOURCE_BEER, 0, 0)
+    test517_set_trade(true, true)
+    var pottery_dock = __test_dock_match_score_for_ship(bid, ship)
+    var beer_dock = __test_dock_match_score_for_ship(bid2, ship)
     if (!(pottery_dock > beer_dock)) {
         __log_info_native('[test:517] pottery dock should outscore beer dock for pottery-import+beer-export (got ' + pottery_dock + ' vs ' + beer_dock + ')')
         __test_signal_ready()
@@ -149,12 +178,6 @@ function run_test() {
     __log_marker('dock_orders_weight_ok')
 
     // Ship integration (lite): match_score_for_ship + smart-routing free-dock filter.
-    var ship = test_figure_create(FIGURE_TRADE_SHIP)
-    if (!ship) {
-        __log_info_native('[test:517] trade ship create failed')
-        __test_signal_ready()
-        return
-    }
     test517_accept_all(bid)
     test517_accept_only(bid2, [])
     var ship_score = __test_dock_match_score_for_ship(bid, ship)
