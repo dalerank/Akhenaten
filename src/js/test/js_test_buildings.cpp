@@ -919,6 +919,15 @@ static void __test_house_set_goods(int bid, int food, int good) {
 }
 ANK_FUNCTION_3(__test_house_set_goods);
 
+static void __test_house_set_good(int bid, int slot, int amount) {
+    building* b = building_get(bid);
+    auto* house = b ? b->dcast_house() : nullptr;
+    if (house && slot >= 0 && slot < INVENTORY_MAX_GOOD - INVENTORY_MIN_GOOD) {
+        house->runtime_data().inventory[INVENTORY_MIN_GOOD + slot] = (uint16_t)std::max(0, amount);
+    }
+}
+ANK_FUNCTION_3(__test_house_set_good);
+
 static pcstr __test_houses_in_area(int x0, int y0, int x1, int y1) {
     static bstring1024 out;
     out.clear();

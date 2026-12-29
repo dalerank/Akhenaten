@@ -91,7 +91,7 @@ See **IT1** in `REMAKE_TODO.md` / `REMAKE_NOTES.md` §4.
 | `189_brewery_placement.das` | Brewery via `test_building_place`; also reads `stored_resource(Resource.water)` pseudo-resource |
 | `120_clay_pit_overlay.js` | Clay pit `overlay_anims.clay` seeded on place; `update_graphic` removes it when `destroy_reason` is set |
 | `302_meadow_farm_placement.js` | Grain meadow farm on synthetic meadow; rejected on clear land |
-| `309_house_evolve_text_property.js` | House runtime `{}` property bindings: `evolve_text` xstring roundtrip, `worst_desirability_building_id` int (uint16) roundtrip, and the info-window fill path (`house_determine_*` helpers) without TypeError (H1) |
+| `309_house_evolve_text_property.das` | House runtime `{}` property bindings: `evolve_text` xstring roundtrip, `worst_desirability_building_id` int (uint16) roundtrip, and the info-window fill path (`house_determine_*` helpers) without TypeError (H1) |
 | `314_farm_preview_images.js` | Farm preview smoke: crops ≠ 0, get_image meadow/floodplain routing, `draw_from_below` |
 | `319_color_mask_passing.js` | Full `COLOR_MASK_*` (> INT_MAX) survive MuJS→C++ as `color` (uint32): `__test_color_roundtrip` for GREEN/RED/BLUE + `draw_flat_tile` with a full mask without TypeError (J1) |
 | `327_enemy_chariot_registered.js` | Every `FIGURE_ENEMY_*_CHARIOT` resolves to a registered enemy class (`__test_enemy_figure_registered`) instead of asserting; Assyrian/Hyksos chariots (missions 32/33) covered (F2) |
@@ -214,7 +214,7 @@ Hot-reload sync logs (**HR7**): `JS: vm_sync done files=N (…) refresh=full ela
 
 | Test | Bug class |
 |------|-----------|
-| `309_house_evolve_text_property.js` | xstring / house `{}` property binding (H1) |
+| `309_house_evolve_text_property.das` | xstring / house `{}` property binding (H1) |
 | `319_color_mask_passing.js` | `color` / `COLOR_MASK_*` > INT_MAX (J1) |
 | `359_js_hotreload_stack.js` | MuJS value-stack leak across hot-reload (HR1) |
 

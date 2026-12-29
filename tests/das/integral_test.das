@@ -58,6 +58,12 @@ function set_building_property(id : int; name : string; value) {
     }
 }
 
+function set_building_properties(id : int; values : table<string; int>) {
+    for (name, value in keys(values), values(values)) {
+        set_building_property(id, name, value)
+    }
+}
+
 struct ForeignArmy {
     mode : AttackFaction = AttackFaction.enemies
     enemy : EnemyType = EnemyType.barbarian
@@ -94,6 +100,25 @@ function allow_building(kind : BuildingType) {
     }
 }
 
+function create_building(kind : BuildingType; tile : int2 = int2(-1)) : int {
+    let id = test_building_create(kind, tile.x, tile.y)
+    check(id != 0, "{kind} is created")
+    return id
+}
+
+function create_house(kind : BuildingType; tile : int2; people : int) : int {
+    let id = create_building(BuildingType.house_crude_hut, tile)
+    check(test_house_change_to(id, kind) != 0, "the hut becomes {kind}")
+    test_house_set_population(id, people)
+    return id
+}
+
+function create_figure(kind : FigureType; tile : int2 = int2(-1)) : int {
+    let id = test_figure_create(kind, tile.x, tile.y)
+    check(id != 0, "{kind} is created")
+    return id
+}
+
 function test_planner_enter_build_mode(kind : BuildingType) : bool {
     allow_building(kind)
     emit(event_city_building_mode(value = int(kind)))
@@ -112,6 +137,16 @@ function test_planner_exit_build_mode() {
 function planner_accepts(tile : int2) : bool {
     city_planner_update(tile.x, tile.y)
     return city_planner_can_be_placed() == CAN_PLACE
+}
+
+function test_placement(kind : BuildingType; tile : int2) : int {
+    if (!check(test_planner_enter_build_mode(kind), "the build mode of {kind}")) {
+        return -1
+    }
+    city_planner_update(tile.x, tile.y)
+    let placement = city_planner_can_be_placed()
+    test_planner_exit_build_mode()
+    return placement
 }
 
 struct TileSearch {
@@ -178,12 +213,33 @@ function test_find_buildable_tile(kind : BuildingType; step : int = 1) : int2 {
     return search.best
 }
 
-function construct_at(kind : BuildingType; tile : int2) : int {
-    city_planner_construction_start(tile.x, tile.y)
-    city_planner_construction_update(tile.x, tile.y)
+function construct_row_tiles(kind : BuildingType; step, columns, count : int) : array<int2> {
+    var tiles : array<int2>
+    let start = test_find_buildable_tile(kind)
+    if (start.x >= 0 && test_planner_enter_build_mode(kind)) {
+        for (i in range(columns * columns)) {
+            let tile = start + step * int2(i % columns, i / columns)
+            if (length(tiles) < count && planner_accepts(tile)) {
+                tiles.push(tile)
+            }
+        }
+        test_planner_exit_build_mode()
+    }
+    check_equal(length(tiles), count, "free tiles for a row of {kind}")
+    return <- tiles
+}
+
+function construct(from, to : int2) : int {
+    city_planner_construction_start(from.x, from.y)
+    city_planner_construction_update(to.x, to.y)
     city_planner_construction_finalize()
     let id = city_planner_last_created_building_id()
     city_planner_validate_last_created()
+    return id
+}
+
+function construct_at(kind : BuildingType; tile : int2) : int {
+    let id = construct(tile, tile)
     return id != 0 && building_type(id) == int(kind) ? id : 0
 }
 
@@ -200,6 +256,21 @@ function test_building_place(kind : BuildingType; tile : int2) : int {
 function test_building_place(kind : BuildingType) : int {
     let tile = test_find_buildable_tile(kind)
     return tile.x < 0 ? 0 : test_building_place(kind, tile)
+}
+
+function test_prepare_terrain_patch(center : int2; size, mask : int) {
+    let corner = center - int2(size / 2)
+    for (y in range(corner.y, corner.y + size)) {
+        for (x in range(corner.x, corner.x + size)) {
+            map_terrain_add(int2(x, y), mask)
+        }
+    }
+}
+
+function test_farm_place(kind : BuildingType; mask : int) : int {
+    let footprint = building_static_building_size(kind)
+    test_prepare_terrain_patch(map_center(), footprint + 2, mask)
+    return test_building_place(kind, map_center() - int2(footprint / 2))
 }
 
 function test_prepare_shoreline_patch(center : int2; water_width, water_height : int) {
@@ -234,6 +305,14 @@ function test_shoreline_building_place(kind : BuildingType; building_size : int)
     }
     test_planner_exit_build_mode()
     return id
+}
+
+function with_info_window(id : int; look : block<() : void>) {
+    test_show_tile_info(id)
+    test_pump_frames(5)
+    invoke(look)
+    window_go_back()
+    test_pump_frames(2)
 }
 
 function check_building_placed(id : int; kind : BuildingType) : bool {
