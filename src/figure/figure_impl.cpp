@@ -91,7 +91,8 @@ void figure_impl::on_post_load() {
 }
 
 void figure_impl::set_cart_offset(int direction) const {
-    base.cart_offset = cart_offsets.cartpusher_cart.at(direction);
+    const auto& offsets = current_params().docker_cart ? cart_offsets.docker_cart : cart_offsets.cartpusher_cart;
+    base.cart_offset = offsets.at(direction);
 }
 
 void figure_impl::set_sled_offset(int direction) {
@@ -100,7 +101,7 @@ void figure_impl::set_sled_offset(int direction) {
 
 int figure_impl::cart_load_offset() const {
     const int amount = base.resource_amount_full;
-    if (amount <= 200) {
+    if (amount <= 200 || current_params().docker_cart) {
         return 0;
     }
     return amount > 400 ? 16 : 8;
@@ -280,7 +281,7 @@ short figure_impl::ferry_ride_action() const {
 }
 
 short figure_impl::ferry_reroute_action() const {
-    return ACTION_8_RECALCULATE;
+    return (short)current_params().ferry_reroute_action;
 }
 
 bool figure_impl::can_move_by_ferry_water() const {

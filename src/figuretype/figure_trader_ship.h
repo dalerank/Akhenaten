@@ -56,8 +56,6 @@ public:
     } FIGURE_RUNTIME_DATA_T;
 
     void populate_import_budgets();
-    int import_budget_remaining(e_resource r) const;
-    void consume_import_budget(e_resource r);
 
     virtual void on_create() override;
     virtual void on_destroy() override;
@@ -72,11 +70,6 @@ public:
 
     empire_trader_handle empire_trader() const { return runtime_data().trader; }
 
-    bool lost_queue();
-    bool done_trading();
-    /** OG trade_ship_next_dock: try later pier slots, else leave via river exit. */
-    void try_next_dock(bool clear_dock);
-    bool leave_refusing_dock();
     int is_trading() const;
     uint16_t total_bought() const { return runtime_data().amount_bought; }
 

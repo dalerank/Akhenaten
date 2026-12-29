@@ -1,10 +1,6 @@
 #include "building_dock.h"
 
 #include "building/building.h"
-#include "city/city_figures.h"
-#include "das/das_vm.h"
-#include "empire/trader_handler.h"
-#include "figuretype/figure_trader_ship.h"
 #include "graphics/elements/lang_text.h"
 #include "grid/grid.h"
 #include "grid/routing/routing.h"
@@ -87,56 +83,10 @@ bool building_dock::accepts_any_goods() const {
     return runtime_data().trading_goods.is_not_zero();
 }
 
-empire_trader_handle building_dock::empire_trader() const {
-    auto& d = runtime_data();
-    if (d.trade_ship == 0) {
-        return empire_trader_handle{};
-    }
-
-    auto ship = figure_get<figure_trade_ship>(d.trade_ship);
-    return ship ? ship->empire_trader() : empire_trader_handle{};
-}
-
-empire_city_handle building_dock::trader_city() {
-    auto &d = runtime_data();
-    auto ship = d.trade_ship ? figure_get<figure_trade_ship>(d.trade_ship) : nullptr;
-    return { ship ? ship->empire_city() : empire_city_handle{} };
-}
-
 bool building_dock::is_trade_accepted(e_resource r) const {
     return runtime_data().trading_goods.is_set(r);
 }
 
 void building_dock::toggle_good_accepted(e_resource r) {
     runtime_data().trading_goods.flip(r);
-}
-
-int building_dock::match_score_for_ship(int ship_id) const {
-    return das_vm().script_call("dock_score_for_ship", {bvariant((int32_t)id()), bvariant(ship_id)}).as_int32();
-}
-
-namespace {
-
-    building_dest sail_by_rule(pcstr rule, int ship_id, int above_score = 0) {
-        const building_id dock_id
-          = (building_id)das_vm().script_call(rule, {bvariant(ship_id), bvariant(above_score)}).as_int32();
-        return {dock_id, dock_id ? figure_get(ship_id)->destination_tile : tile2i::invalid};
-    }
-
-} // namespace
-
-int building_dock_og_index(int building_id) {
-    return das_vm().script_call("dock_pier_index", {bvariant(building_id)}).as_int32();
-}
-
-building_dest map_get_free_destination_dock(int ship_id) {
-    return sail_by_rule("ship_to_free_dock", ship_id);
-}
-
-building_dest map_get_better_free_destination_dock(int ship_id, int min_exclusive_score) {
-    return sail_by_rule("ship_to_better_dock", ship_id, min_exclusive_score);
-}
-
-building_dest map_get_queue_destination_dock(int ship_id) {
-    return sail_by_rule("ship_to_dock_queue", ship_id);
 }

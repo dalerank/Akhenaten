@@ -1,6 +1,7 @@
 #pragma once
 
 #include "figure/figure_type.h"
+#include "figure/action.h"
 #include "figure/figure_common.h"
 #include "core/animation.h"
 #include "sound/sound_walker.h"
@@ -54,6 +55,8 @@ struct figure_static_params {
     bool boards_ferry; // wait for / ride ferry boat (carts); immigrants walk the lane
     int ferry_wait_action;
     int ferry_ride_action;
+    int ferry_reroute_action = ACTION_8_RECALCULATE;
+    bool docker_cart;
     bool ignored_by_enemy_missiles;
     bool no_portrait;
     e_overlay overlay = OVERLAY_NONE;
@@ -77,7 +80,7 @@ ANK_CONFIG_STRUCT(figure_static_params, terrain_usage, animations, sounds, max_r
   permission, is_enemy, is_soldier, is_predator, use_cart, category, max_damage, attack_value, defense_value,
   missile_defense_value, missile_attack_value, missile_delay, missile_range, corpse_time_delay, render_on_flat_tiles,
   record_path, can_cross_ferry, can_move_by_water, boards_ferry, ferry_wait_action, ferry_ride_action,
-  ignored_by_enemy_missiles, no_portrait, overlay, herd_size, minimap_color)
+  ferry_reroute_action, docker_cart, ignored_by_enemy_missiles, no_portrait, overlay, herd_size, minimap_color)
 
 ANK_CONFIG_PROPERTY(figure_static_params, terrain_usage, max_roam_length, speed_mult, permission, is_enemy, is_soldier,
   use_cart, category, max_damage, attack_value, defense_value, missile_defense_value, missile_attack_value,

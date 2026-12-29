@@ -16,7 +16,6 @@
 #include "figure/figure_impl.h"
 #include "figure/formation.h"
 #include "figure/route.h"
-#include "figuretype/figure_docker.h"
 #include "figuretype/figure_plagued_citizen.h"
 #include "figuretype/figure_trader_ship.h"
 #include "game/resource.h"
@@ -64,7 +63,7 @@ static void __test_flotsam_spawn_update_day() {
 ANK_FUNCTION(__test_flotsam_spawn_update_day);
 
 static int __test_docker_haul_amount() {
-    return figure_docker::haul_amount();
+    return das_vm().script_call("docker_haul_amount").as_int32();
 }
 ANK_FUNCTION(__test_docker_haul_amount);
 
@@ -74,7 +73,9 @@ static int __test_docker_import_loads(int yard_bid, int resource, int max_amount
     if (!yard || !b->is_valid() || resource <= RESOURCE_NONE || resource >= RESOURCES_MAX) {
         return -1;
     }
-    return figure_docker::import_loads(yard, (e_resource)resource, max_amount);
+    return das_vm()
+      .script_call("docker_import_loads", {bvariant(yard_bid), bvariant(resource), bvariant(max_amount)})
+      .as_int32();
 }
 ANK_FUNCTION_3(__test_docker_import_loads);
 
@@ -320,12 +321,12 @@ ANK_FUNCTION_2(__test_trade_ship_set_city);
 
 int __test_dock_match_score_for_ship(int bid, int ship_id) {
     auto b = dock_from_bid(bid);
-    return b ? b->match_score_for_ship(ship_id) : -1;
+    return b ? das_vm().script_call("dock_score_for_ship", {bvariant(bid), bvariant(ship_id)}).as_int32() : -1;
 }
 ANK_FUNCTION_2(__test_dock_match_score_for_ship)
 
 int __test_map_get_free_dock(int ship_id) {
-    return map_get_free_destination_dock(ship_id).bid;
+    return das_vm().script_call("ship_to_free_dock", {bvariant(ship_id)}).as_int32();
 }
 ANK_FUNCTION_1(__test_map_get_free_dock)
 

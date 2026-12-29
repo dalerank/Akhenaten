@@ -57,12 +57,12 @@ public:
     bool boards_ferry() const;
     short ferry_wait_action() const;
     short ferry_ride_action() const;
-    virtual short ferry_reroute_action() const;
+    short ferry_reroute_action() const;
     bool can_move_by_ferry_water() const;
     void drop_route_if_heading_into_non_ferry_water();
     virtual void cart_image_update();
-    virtual int cart_load_offset() const;
-    virtual void set_cart_offset(int direction) const;
+    int cart_load_offset() const;
+    void set_cart_offset(int direction) const;
     virtual void main_image_update();
     virtual e_minimap_figure_color minimap_color() const;
     virtual const animations_t& anim() const { return params().animations; }

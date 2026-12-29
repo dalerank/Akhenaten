@@ -49,11 +49,6 @@ namespace {
             return caravan && caravan->can_sell(caravan->destination(), caravan->empire_city());
         }
 
-        static int32_t figure_trade_rule(figure& f) {
-            const figure_trade_ship* ship = f.dcast<figure_trade_ship>();
-            return ship ? ship->is_trading() : (int32_t)TRADE_SHIP_NONE;
-        }
-
         static void figure_name_starts(const das::TArray<char*>& parts) {
             figure_name_generator().starts = das_strings<bstring32>(parts);
         }
@@ -105,8 +100,6 @@ void das_bind_walkers(das::Module& module, das::ModuleLibrary& lib) {
       ->args({"f"});
     addExtern<DAS_BIND_FUN(B::figure_can_sell_at_destination)>(module, lib, ".`can_sell_at_destination", read,
       "B::figure_can_sell_at_destination")
-      ->args({"f"});
-    addExtern<DAS_BIND_FUN(B::figure_trade_rule)>(module, lib, ".`trade_rule", read, "B::figure_trade_rule")
       ->args({"f"});
     addExtern<DAS_BIND_FUN(B::figure_name_starts)>(module, lib, "figure_name_starts", action, "B::figure_name_starts")
       ->args({"parts"});

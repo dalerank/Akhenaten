@@ -94,6 +94,41 @@ enum e_ferry_boat_action : uint16_t {
 using e_ferry_boat_action_tokens_t
   = token_holder<e_ferry_boat_action, ACTION_0_FERRY_BOAT_CREATED, ACTION_7_FERRY_BOAT_MAX>;
 
+enum e_docker_action : uint16_t {
+    ACTION_0_DOCKER_IDLING = 0,
+    ACTION_1_DOCKER_IMPORT_QUEUE = 1,
+    ACTION_2_DOCKER_EXPORT_QUEUE = 2,
+    ACTION_3_DOCKER_IMPORT_GOING_TO_WAREHOUSE = 3,
+    ACTION_4_DOCKER_EXPORT_GOING_TO_WAREHOUSE = 4,
+    ACTION_5_DOCKER_EXPORT_RETURNING = 5,
+    ACTION_6_DOCKER_IMPORT_RETURNING = 6,
+    ACTION_7_DOCKER_IMPORT_AT_WAREHOUSE = 7,
+    ACTION_8_DOCKER_RECALCULATE = 8,
+    ACTION_9_DOCKER_EXPORT_AT_WAREHOUSE = 9,
+    // Ferry states: the shared ids 6/7 are taken by our import states.
+    ACTION_10_DOCKER_ON_FERRY = 10,
+    ACTION_11_DOCKER_WAIT_FOR_FERRY = 11,
+
+    ACTION_12_DOCKER_MAX
+};
+using figure_docker_action_tokens_t = token_holder<e_docker_action, ACTION_0_DOCKER_IDLING, ACTION_12_DOCKER_MAX>;
+
+// Pharaoh FIGURE_ACTION_DOCKER_* ids. They overlap ours (OG 8 = idle, ours 8 = recalculate).
+// TODO: remap OG savegame dockers to our ids on load.
+enum e_docker_og_action : uint16_t {
+    ACTION_OG_6_DOCKER_ON_FERRY = 6,
+    ACTION_OG_7_DOCKER_WAIT_FOR_FERRY = 7,
+    ACTION_OG_8_DOCKER_IDLE = 8,
+    ACTION_OG_9_DOCKER_IMPORT_QUEUE = 9,
+    ACTION_OG_10_DOCKER_EXPORT_QUEUE = 10,
+    ACTION_OG_11_DOCKER_IMPORT_TO_STORAGEYARD = 11,
+    ACTION_OG_12_DOCKER_EXPORT_TO_STORAGEYARD = 12,
+    ACTION_OG_13_DOCKER_EXPORT_RETURNING = 13,
+    ACTION_OG_14_DOCKER_RETURNING = 14,
+    ACTION_OG_15_DOCKER_IMPORT_AT_STORAGEYARD = 15,
+    ACTION_OG_16_DOCKER_EXPORT_AT_STORAGEYARD = 16,
+};
+
 enum e_crime_action {
     ACTION_8_PROTESTOR_WAITING = 8,
     ACTION_10_ROBBER_FLEEING = 10,

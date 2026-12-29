@@ -14,6 +14,7 @@ struct MooringConfig {
 struct WaterSide {
     name : string
     step : int2
+    ship_direction : int
 }
 
 struct ShipDeals {
@@ -47,12 +48,13 @@ struct Berth {
 
 let mooring_settings = MooringConfig()
 let OG_PIERS = 10
+let NO_YARD_DISTANCE = 10000
 let dock_middle = int2(1, 1)
 let water_sides = fixed_array(
-    WaterSide(name = "top right", step = int2(0, -1)),
-    WaterSide(name = "bottom right", step = int2(1, 0)),
-    WaterSide(name = "bottom left", step = int2(0, 1)),
-    WaterSide(name = "top left", step = int2(-1, 0)))
+    WaterSide(name = "top right", step = int2(0, -1), ship_direction = DIR_BOTTOM_RIGHT),
+    WaterSide(name = "bottom right", step = int2(1, 0), ship_direction = DIR_BOTTOM_LEFT),
+    WaterSide(name = "bottom left", step = int2(0, 1), ship_direction = DIR_TOP_LEFT),
+    WaterSide(name = "top left", step = int2(-1, 0), ship_direction = DIR_TOP_RIGHT))
 
 function water_side(dock : Building) : WaterSide {
     return water_sides[min(dock.orientation, length(water_sides) - 1)]
@@ -112,6 +114,16 @@ function score_of(deals : ShipDeals; dock : Building) : int {
     return score
 }
 
+function wants_ship(dock : Building; ship : Figure) : bool {
+    for (index in int(Resource.grain)..RESOURCES_MAX) {
+        let goods = as_resource(index)
+        if (dock.dock_accepts(index) && (can_unload(ship, goods) || can_load(ship, goods))) {
+            return true
+        }
+    }
+    return false
+}
+
 function gives_to_docks(yard : Building; network : int) : bool {
     return (yard.has_road_access && int(yard.distance_from_entry) > 0 && int(yard.road_network_id) == network
         && yard.serves_docks)
@@ -126,7 +138,7 @@ function yard_distance(dock : Building) : int {
             }
         })
     }
-    return search.distance
+    return search.building_id != 0 ? search.distance : NO_YARD_DISTANCE
 }
 
 function is_free_for(var dock : Building; ship : Figure) : bool {
@@ -142,7 +154,7 @@ function free_dock_by_goods(ship : Figure; above_score : int) : Berth {
             return
         }
         let score = deals.score_of(dock)
-        if (score > above_score) {
+        if (score > above_score && score >= best.score) {
             let place = dock.berth_tile(mooring_settings.mooring)
             best.consider(dock, place, score, yard_distance(dock), ship.tile.distance_to(place))
         }
@@ -156,7 +168,7 @@ function queue_by_goods(ship : Figure) : Berth {
     var far = Berth()
     each_dock($(var dock : Building) {
         let score = dock.num_workers > 0 ? deals.score_of(dock) : 0
-        if (score == 0) {
+        if (score == 0 || (score < near.score && score < far.score)) {
             return
         }
         let to_yard = yard_distance(dock)
@@ -224,6 +236,21 @@ function pier_index(dock_id : int) : int {
     return -1
 }
 
+function release_pier(var dock : Building; ship : Figure) {
+    var data = dock.dock_data()
+    if (data != null && int(data.trade_ship) == int(ship.id)) {
+        data.trade_ship = uint16(0)
+    }
+}
+
+function clear_docker_queue(var dock : Building) {
+    var data = dock.dock_data()
+    if (data != null) {
+        data.queued_docker_id = int16(0)
+        data.num_ships = uint8(0)
+    }
+}
+
 function reserve(ship : Figure; dock_id : int) {
     each_dock($(var dock : Building) {
         var data = dock.dock_data()
@@ -235,15 +262,16 @@ function reserve(ship : Figure; dock_id : int) {
     })
 }
 
-function sail_to(var ship : Figure; berth : Berth) : int {
-    if (berth.dock_id != 0) {
-        ship.set_destination_building(berth.dock_id)
-        ship.set_destination(berth.tile)
+function sail_to(var ship : Figure; berth : Berth) : bool {
+    if (berth.dock_id == 0) {
+        return false
     }
-    return berth.dock_id
+    ship.set_destination_building(berth.dock_id)
+    ship.set_destination(berth.tile)
+    return true
 }
 
-function moor_at(var ship : Figure; berth : Berth) : int {
+function moor_at(var ship : Figure; berth : Berth) : bool {
     if (berth.dock_id != 0) {
         reserve(ship, berth.dock_id)
     }
@@ -254,32 +282,27 @@ function ship_routes_by_goods() : bool {
     return game_feature("gameplay_change_dock_smart_routing")
 }
 
-[script_call]
-function ship_to_free_dock(id : int) : int {
-    var ship & = unsafe(get_figure(id))
+function seek_free_dock(var ship : Figure) : bool {
     return ship.moor_at(ship_routes_by_goods() ? free_dock_by_goods(ship, 0) : next_free_pier(ship))
 }
 
-[script_call]
-function ship_to_better_dock(id, above_score : int) : int {
-    var ship & = unsafe(get_figure(id))
-    return ship_routes_by_goods() ? ship.moor_at(free_dock_by_goods(ship, above_score)) : 0
+function seek_better_dock(var ship : Figure; dock : Building) : bool {
+    return ship.moor_at(free_dock_by_goods(ship, deals_of(ship).score_of(dock)))
+}
+
+function seek_dock_queue(var ship : Figure) : bool {
+    return ship.sail_to(ship_routes_by_goods() ? queue_by_goods(ship) : next_queue_pier(ship))
 }
 
 [script_call]
-function ship_to_dock_queue(id : int) : int {
+function ship_to_free_dock(id : int) : int {
     var ship & = unsafe(get_figure(id))
-    return ship.sail_to(ship_routes_by_goods() ? queue_by_goods(ship) : next_queue_pier(ship))
+    return ship.seek_free_dock() ? int(ship.destination_building_id) : 0
 }
 
 [script_call]
 function dock_score_for_ship(dock_id, ship_id : int) : int {
     return deals_of(get_figure(ship_id)).score_of(get_building(dock_id))
-}
-
-[script_call]
-function dock_pier_index(dock_id : int) : int {
-    return pier_index(dock_id)
 }
 
 [script_call]

@@ -5,14 +5,19 @@
 #include "building/building_impl.h"
 #include "building/construction/build_planner.h"
 #include "building/planner_preview.h"
+#include "building/building_storage_room.h"
 #include "building/building_storage_yard.h"
 #include "city/buildings.h"
 #include "city/city_buildings.h"
 #include "city/city_figures.h"
+#include "city/city_message.h"
+#include "city/city_resource_handle.h"
+#include "city/city_trade.h"
 #include "das/das_types.h"
 #include "empire/empire.h"
 #include "figure/figure.h"
 #include "figuretype/figure_trader_ship.h"
+#include "game/game_events.h"
 #include "grid/building.h"
 #include "grid/figure.h"
 #include "grid/image.h"
@@ -86,6 +91,43 @@ namespace {
             return store && store->get_permission(BUILDING_STORAGE_PERMISSION_DOCK);
         }
 
+        static bool accepts_goods(building& b, e_resource resource) {
+            building_storage_yard* yard = b.dcast_storage_yard();
+            return yard && !yard->is_not_accepting(resource);
+        }
+
+        static void import_into_room(building& b, e_resource resource) {
+            if (building_storage_room* room = b.dcast_storage_room()) {
+                room->add_import(resource);
+            }
+        }
+
+        static void export_from_room(building& b, e_resource resource) {
+            if (building_storage_room* room = b.dcast_storage_room()) {
+                room->remove_export(resource);
+            }
+        }
+
+        static e_resource next_docker_import() { return city_trade().next_docker_import(); }
+        static e_resource next_docker_export() { return city_trade().next_docker_export(); }
+        static int32_t import_stock_limit(e_resource resource) { return empire().import_stock_limit(resource); }
+        static int32_t keep_for_export(e_resource resource) { return city_trade().keep_for_export(resource); }
+        static int32_t trading_amount(e_resource resource) { return city_resource_handle{resource}.trading_amount(); }
+
+        static int32_t trade_quota_left(int32_t city_id, e_resource resource) {
+            const empire_city_handle city{(uint8_t)city_id};
+            return city.valid() ? std::max(0, city.get_route().limit(resource) - city.get_route().traded(resource)) : 0;
+        }
+
+        static bool count_traded(int32_t city_id, e_resource resource, int32_t amount) {
+            empire_city_handle city{(uint8_t)city_id};
+            if (!city.valid()) {
+                return false;
+            }
+            city.get_route().increase_traded(resource, amount);
+            return true;
+        }
+
         static figure_trade_ship* ship_of(const figure& f) { return const_cast<figure&>(f).dcast<figure_trade_ship>(); }
 
         static trade_ship_data* data_of_ship(const figure& f) {
@@ -112,6 +154,38 @@ namespace {
             const figure_trade_ship* ship = ship_of(f);
             return ship ? ship->empire_trader().buy_room(resource) : 0;
         }
+
+        static bool has_traded_max(const figure& f) {
+            const figure_trade_ship* ship = ship_of(f);
+            return ship && ship->empire_trader().has_traded_max(ship->max_capacity());
+        }
+
+        static void record_sold(figure& f, e_resource resource) {
+            if (figure_trade_ship* ship = ship_of(f)) {
+                ship->empire_trader().record_sold_resource(resource);
+            }
+        }
+
+        static void record_bought(figure& f, e_resource resource) {
+            if (figure_trade_ship* ship = ship_of(f)) {
+                ship->empire_trader().record_bought_resource(resource);
+            }
+        }
+
+        static void send_trader_home(figure& f) {
+            if (figure_trade_ship* ship = ship_of(f)) {
+                ship->empire_trader().back_to_city();
+            }
+        }
+
+        static void warn_dock_blocked() {
+            if (!message_manager().get_category_count(MESSAGE_CAT_BLOCKED_DOCK)) {
+                events::emit(event_message{true, "message_navigation_impossible", 0, 0, SOURCE_LOCATION});
+                message_manager().increase_category_count(MESSAGE_CAT_BLOCKED_DOCK);
+            }
+        }
+
+        static void forget_dock_blocked() { message_manager().reset_category_count(MESSAGE_CAT_BLOCKED_DOCK); }
 
         static bool can_import_from(int32_t city_id, e_resource resource) {
             return empire().city(city_id) && empire().can_import_resource_from_city(city_id, resource);
@@ -195,11 +269,39 @@ void das_bind_docks(das::Module& module, das::ModuleLibrary& lib) {
     addExtern<DAS_BIND_FUN(B::each_dock)>(module, lib, "each_dock", write, "B::each_dock")
       ->args({"block", "context", "at"});
     addExtern<DAS_BIND_FUN(B::serves_docks)>(module, lib, ".`serves_docks", read, "B::serves_docks")->args({"b"});
+    addExtern<DAS_BIND_FUN(B::accepts_goods)>(module, lib, "accepts_goods", read, "B::accepts_goods")
+      ->args({"b", "resource"});
+    addExtern<DAS_BIND_FUN(B::import_into_room)>(module, lib, "import_into_room", change, "B::import_into_room")
+      ->args({"b", "resource"});
+    addExtern<DAS_BIND_FUN(B::export_from_room)>(module, lib, "export_from_room", change, "B::export_from_room")
+      ->args({"b", "resource"});
+    addExtern<DAS_BIND_FUN(B::next_docker_import)>(module, lib, "next_docker_import", write, "B::next_docker_import");
+    addExtern<DAS_BIND_FUN(B::next_docker_export)>(module, lib, "next_docker_export", write, "B::next_docker_export");
+    addExtern<DAS_BIND_FUN(B::import_stock_limit)>(module, lib, "import_stock_limit", read, "B::import_stock_limit")
+      ->args({"resource"});
+    addExtern<DAS_BIND_FUN(B::keep_for_export)>(module, lib, "keep_for_export", read, "B::keep_for_export")
+      ->args({"resource"});
+    addExtern<DAS_BIND_FUN(B::trading_amount)>(module, lib, "trading_amount", read, "B::trading_amount")
+      ->args({"resource"});
+    addExtern<DAS_BIND_FUN(B::trade_quota_left)>(module, lib, "trade_quota_left", read, "B::trade_quota_left")
+      ->args({"city_id", "resource"});
+    addExtern<DAS_BIND_FUN(B::count_traded)>(module, lib, "count_traded", write, "B::count_traded")
+      ->args({"city_id", "resource", "amount"});
     addExtern<DAS_BIND_FUN(B::data_of_ship)>(module, lib, "trade_ship_data", read, "B::data_of_ship")->args({"f"});
     addExtern<DAS_BIND_FUN(B::hold_capacity)>(module, lib, ".`hold_capacity", read, "B::hold_capacity")->args({"f"});
     addExtern<DAS_BIND_FUN(B::trade_city_id)>(module, lib, ".`trade_city_id", read, "B::trade_city_id")->args({"f"});
     addExtern<DAS_BIND_FUN(B::sell_room)>(module, lib, "sell_room", read, "B::sell_room")->args({"f", "resource"});
     addExtern<DAS_BIND_FUN(B::buy_room)>(module, lib, "buy_room", read, "B::buy_room")->args({"f", "resource"});
+    addExtern<DAS_BIND_FUN(B::has_traded_max)>(module, lib, ".`has_traded_max", read, "B::has_traded_max")->args({"f"});
+    addExtern<DAS_BIND_FUN(B::record_sold)>(module, lib, "record_sold", change, "B::record_sold")
+      ->args({"f", "resource"});
+    addExtern<DAS_BIND_FUN(B::record_bought)>(module, lib, "record_bought", change, "B::record_bought")
+      ->args({"f", "resource"});
+    addExtern<DAS_BIND_FUN(B::send_trader_home)>(module, lib, "send_trader_home", change, "B::send_trader_home")
+      ->args({"f"});
+    addExtern<DAS_BIND_FUN(B::warn_dock_blocked)>(module, lib, "warn_dock_blocked", write, "B::warn_dock_blocked");
+    addExtern<DAS_BIND_FUN(B::forget_dock_blocked)>(module, lib, "forget_dock_blocked", write,
+      "B::forget_dock_blocked");
     addExtern<DAS_BIND_FUN(B::can_import_from)>(module, lib, "can_import_from", read, "B::can_import_from")
       ->args({"city_id", "resource"});
     addExtern<DAS_BIND_FUN(B::can_export_to)>(module, lib, "can_export_to", read, "B::can_export_to")
@@ -214,6 +316,8 @@ void das_bind_docks(das::Module& module, das::ModuleLibrary& lib) {
       ->args({"type"});
     addExtern<DAS_BIND_FUN(B::preview_set_warning)>(module, lib, "set_warning", change, "B::preview_set_warning")
       ->args({"p", "id"});
+    addConstant(module, "DIR_BOTTOM_RIGHT", (int32_t)DIR_2_BOTTOM_RIGHT);
+    addConstant(module, "DIR_TOP_LEFT", (int32_t)DIR_6_TOP_LEFT);
     addConstant(module, "CAN_PLACE", (int32_t)CAN_PLACE);
     addConstant(module, "CAN_NOT_PLACE", (int32_t)CAN_NOT_PLACE);
     addConstant(module, "CAN_NOT_BUT_GREEN", (int32_t)CAN_NOT_BUT_GREEN);

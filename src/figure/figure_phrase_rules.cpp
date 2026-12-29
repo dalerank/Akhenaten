@@ -25,7 +25,6 @@
 #include "figuretype/figure_caravan_donkey.h"
 #include "figuretype/figure_carpenter.h"
 #include "figuretype/figure_cartpusher.h"
-#include "figuretype/figure_docker.h"
 #include "figuretype/figure_kingdome_trader.h"
 #include "figuretype/figure_priest.h"
 #include "figuretype/figure_stonemason.h"

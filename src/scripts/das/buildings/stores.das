@@ -68,10 +68,13 @@ function consider(var search : StoreSearch; store : Building; distance : int) {
     }
 }
 
-function route_length(from, to : Building) : int {
+function entry_detour(from, to : Building) : int {
     let entry_distance = int(from.distance_from_entry)
-    let detour = entry_distance == -1 ? 0 : abs(entry_distance - int(to.distance_from_entry))
-    return detour + from.tile.distance_to(to.tile)
+    return entry_distance == -1 ? 0 : abs(entry_distance - int(to.distance_from_entry))
+}
+
+function route_length(from, to : Building) : int {
+    return entry_detour(from, to) + from.tile.distance_to(to.tile)
 }
 
 function most_food_to_fetch(var home, store : Building) : int {

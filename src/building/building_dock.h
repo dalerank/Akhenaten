@@ -1,7 +1,6 @@
 #pragma once
 
 #include "building/building.h"
-#include "empire/trader_handler.h"
 
 struct event_player_dock_accept_all {
     int bid;
@@ -40,12 +39,8 @@ public:
     void unaccept_all_goods();
     void accept_all_goods();
     bool accepts_any_goods() const;
-    empire_trader_handle empire_trader() const;
-    empire_city_handle trader_city();
     bool is_trade_accepted(e_resource r) const;
     void toggle_good_accepted(e_resource r);
-    int match_score_for_ship(int ship_id) const;
-    bool accepts_ship(int ship_id) const { return match_score_for_ship(ship_id) > 0; }
 };
 
 ANK_CONFIG_PROPERTY(building_dock::runtime_data_t, has_fish, num_ships, trade_ship)
@@ -56,10 +51,4 @@ public:
     BUILDING_METAINFO(BUILDING_DOCK_UP, building_dock_up, building_dock)
 };
 
-building_dest map_get_free_destination_dock(int ship_id);
-/** Free pier with score strictly greater than min_exclusive_score; no reservation change if none. */
-building_dest map_get_better_free_destination_dock(int ship_id, int min_exclusive_score);
-building_dest map_get_queue_destination_dock(int ship_id);
-/** Index of dock in OG working_dock_ids-style slots, or -1. */
-int building_dock_og_index(int building_id);
 bool map_tile_is_connected_to_open_water(tile2i tile);

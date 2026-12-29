@@ -41,7 +41,6 @@
 #include "figuretype/figure_bricklayer.h"
 #include "figuretype/figure_carpenter.h"
 #include "figuretype/figure_cartpusher.h"
-#include "figuretype/figure_docker.h"
 #include "figuretype/figure_enemy_archer.h"
 #include "figuretype/figure_enemy_elephant.h"
 #include "figuretype/figure_enemy_spearman.h"
