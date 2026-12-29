@@ -92,8 +92,81 @@
         <strong>Protect (non-rebuildable):</strong> map starts with Temple Complex of Osiris + family mansion. They are <em>not</em> in the mission building allow-list — if destroyed (fire, collapse, enemy, or clear), they cannot be rebuilt. Matches original briefing (“no funds… on their restoration”), not a hard mission-fail. Altar/oracle upgrades for the existing complex remain available.
       </div>
 
-      <h2 id="events">Scripted events (summary)</h2>
-      <p>Gifts (copper / beer); gamemeat; 142 deben → dual LOST cascades (ok: Waset/Men-nefer/Dunqul → pottery×23 → NEW×3; refuse: Henen-nesw/Sauty/Khmun) → egypt×38 → pottery×39; troops ×120 for Nekhen / troops ×60 for Men-nefer; Men-nefer siege → troops ×48; timed + recurring Nubian raids; Egyptian chain invasions on request outcomes; favour Egyptian army ×50 → ×50 (land points 2 → 3). It is the OG kingdom army: when the kingdom rating falls to <strong>0</strong>, the engine sends the first favour invasion — announcement and reminders first, the attack 9 months later; chained waves follow as soon as the previous wave attacks. It is called off if the rating climbs back to <strong>15</strong> before it attacks, and can come again 12 months later while the rating stays at 0.</p>
+      <h2 id="events">Scripted events</h2>
+      <p>The numbers are those of the event table of the original. A linked event comes the given time after the event that leads to it, a range is rolled anew each time. A recurring event comes again the given number of years after its last one is over.</p>
+      <p>Kingdom army: when the kingdom rating falls to <strong>0</strong>, Pharaoh announces his army; armies linked to it attack together with it. It is called off if the rating reaches <strong>15</strong> before the attack and can come again 12 months later.</p>
+      <div class="wiki-table-wrap">
+        <table class="wiki-table">
+          <thead><tr><th>No.</th><th>When</th><th>Event</th><th>Leads to</th></tr></thead>
+          <tbody>
+            <tr><td>0</td><td>Year 2, February</td><td>Gift of 10 copper from Waset</td><td>&ndash;</td></tr>
+            <tr><td>1</td><td>Year 2, May</td><td>Gift of 8 beer from Henen-nesw</td><td>&ndash;</td></tr>
+            <tr><td>2</td><td>Year 5, February</td><td>Waset asks for 10 game meat, 10 months (famine)</td><td>done &rarr; 3 &middot; late &rarr; 5 &middot; refused &rarr; 4</td></tr>
+            <tr><td>3</td><td>11 months after 2</td><td>Kingdom rating +2</td><td>&ndash;</td></tr>
+            <tr><td>4</td><td>11 months after 2</td><td>Kingdom rating &minus;5</td><td>&rarr; 6</td></tr>
+            <tr><td>5</td><td>35 months after 2</td><td>Kingdom rating &minus;2</td><td>&rarr; 6</td></tr>
+            <tr><td>6</td><td>1 month after 4, 5</td><td>Gift of 16 copper from Henen-nesw</td><td>&ndash;</td></tr>
+            <tr><td>7</td><td>Year 6, January</td><td>Henen-nesw asks for 142 deben, 2 months (trouble)</td><td>done &rarr; 26 &middot; late &rarr; 26 &middot; refused &rarr; 25</td></tr>
+            <tr><td>8</td><td>2 months after 25</td><td>Henen-nesw stops trading</td><td>&rarr; 9</td></tr>
+            <tr><td>9</td><td>1 month after 8</td><td>Sauty stops trading</td><td>&rarr; 10</td></tr>
+            <tr><td>10</td><td>1 month after 9</td><td>Khmun stops trading</td><td>&rarr; 19</td></tr>
+            <tr><td>11</td><td>1 month after 26</td><td>Waset stops trading</td><td>&rarr; 12</td></tr>
+            <tr><td>12</td><td>2 months after 11</td><td>Men-nefer stops trading</td><td>&rarr; 13</td></tr>
+            <tr><td>13</td><td>1 month after 12</td><td>Dunqul Oasis stops trading</td><td>&rarr; 14</td></tr>
+            <tr><td>14</td><td>3 months after 13, 18, 64</td><td>Waset asks for 23 pottery, 10 months</td><td>done &rarr; 15 &middot; late &rarr; 64 &middot; refused &rarr; 18</td></tr>
+            <tr><td>15</td><td>11 months after 14</td><td>Waset opens for trade</td><td>&rarr; 16</td></tr>
+            <tr><td>16</td><td>1 month after 15</td><td>Men-nefer opens for trade</td><td>&rarr; 17</td></tr>
+            <tr><td>17</td><td>1 month after 16</td><td>Dunqul Oasis opens for trade</td><td>&rarr; 19</td></tr>
+            <tr><td>18</td><td>9&ndash;10 months after 14</td><td>Kingdom rating &minus;10</td><td>&rarr; 14</td></tr>
+            <tr><td>19</td><td>1 month after 10, 17</td><td>Egyptian army &times;38, attacks 4 months after the announcement</td><td>&rarr; 27</td></tr>
+            <tr><td>20</td><td>Year 7, January</td><td>Nubian army &times;24, 1 warship, attacks 10 months after the announcement</td><td>&rarr; 28</td></tr>
+            <tr><td>21</td><td>Year 1, August</td><td>Troops &times;120 for a battle at Nekhen, 2 months</td><td>done &rarr; 22 &middot; late &rarr; 22 &middot; refused &rarr; 22 &middot; lost battle &rarr; 22</td></tr>
+            <tr><td>22</td><td>1 month after 21</td><td>Nekhen falls to the enemy</td><td>&rarr; 23</td></tr>
+            <tr><td>23</td><td>1 month after 22</td><td>Nekhen stops trading</td><td>&ndash;</td></tr>
+            <tr><td>24</td><td>Never: no event leads to it</td><td>Kingdom rating &minus;5</td><td>&ndash;</td></tr>
+            <tr><td>25</td><td>3 months after 7</td><td>Kingdom rating +7</td><td>&rarr; 8</td></tr>
+            <tr><td>26</td><td>3 months after 7</td><td>Kingdom rating &minus;10</td><td>&rarr; 11</td></tr>
+            <tr><td>27</td><td>1 month after 19</td><td>Kingdom rating +10</td><td>&rarr; 30</td></tr>
+            <tr><td>28</td><td>1 month after 20</td><td>Kingdom rating +5</td><td>&ndash;</td></tr>
+            <tr><td>29</td><td>Never: no event leads to it</td><td>Kingdom rating +5</td><td>&rarr; 30</td></tr>
+            <tr><td>30</td><td>1 month after 27, 29</td><td>Waset asks for 39 pottery, 12 months</td><td>done &rarr; 31 &middot; late &rarr; 33 &middot; refused &rarr; 32</td></tr>
+            <tr><td>31</td><td>13 months after 30</td><td>Kingdom rating +5</td><td>&ndash;</td></tr>
+            <tr><td>32</td><td>13 months after 30</td><td>Kingdom rating &minus;21</td><td>&ndash;</td></tr>
+            <tr><td>33</td><td>37 months after 30</td><td>Kingdom rating &minus;6</td><td>&ndash;</td></tr>
+            <tr><td>34</td><td>Year 10, April</td><td>Men-nefer is under siege</td><td>&rarr; 35</td></tr>
+            <tr><td>35</td><td>At once after 34, 41</td><td>Troops &times;48 to defend Men-nefer, 6 months</td><td>done &rarr; 36 &middot; late &rarr; 41 &middot; refused &rarr; 39 &middot; lost battle &rarr; 41</td></tr>
+            <tr><td>36</td><td>2 months after 35</td><td>Men-nefer opens for trade</td><td>&rarr; 37</td></tr>
+            <tr><td>37</td><td>At once after 36</td><td>Kingdom rating +5</td><td>&rarr; 38</td></tr>
+            <tr><td>38</td><td>1 month after 37, 42</td><td>Nubian army &times;29, 2 warships, attacks 4 months after the announcement</td><td>&rarr; 43</td></tr>
+            <tr><td>39</td><td>2 months after 35</td><td>Kingdom rating &minus;20</td><td>&rarr; 40</td></tr>
+            <tr><td>40</td><td>3 months after 39, 42</td><td>Egyptian army &times;72, 4 warships, attacks 2 months after the announcement</td><td>&rarr; 42</td></tr>
+            <tr><td>41</td><td>3 months after 35</td><td>Kingdom rating &minus;10</td><td>&rarr; 35</td></tr>
+            <tr><td>42</td><td>10 months after 40</td><td>Henen-nesw asks for 30 copper, 4 months (trouble)</td><td>done &rarr; 40 &middot; late &rarr; 43 &middot; refused &rarr; 38</td></tr>
+            <tr><td>43</td><td>1 month after 38, 42</td><td>Egyptian army &times;33, 4 warships, attacks 4 months after the announcement</td><td>&rarr; 44</td></tr>
+            <tr><td>44</td><td>1 month after 43</td><td>Kingdom rating +5</td><td>&ndash;</td></tr>
+            <tr><td>45</td><td>Never: no event leads to it</td><td>Kingdom rating &minus;5</td><td>&ndash;</td></tr>
+            <tr><td>46</td><td>Year 14, May</td><td>Troops &times;60 for a battle at Men-nefer, 3 months</td><td>done &rarr; 47 &middot; late &rarr; 54 &middot; refused &rarr; 50 &middot; lost battle &rarr; 54</td></tr>
+            <tr><td>47</td><td>4 months after 46</td><td>Egyptian army &times;32, attacks 1 month after the announcement</td><td>&rarr; 48</td></tr>
+            <tr><td>48</td><td>1 month after 47</td><td>Nubian army &times;48, 3 warships, attacks 2 months after the announcement</td><td>&rarr; 49</td></tr>
+            <tr><td>49</td><td>1 month after 48</td><td>Kingdom rating +5</td><td>&ndash;</td></tr>
+            <tr><td>50</td><td>4 months after 46</td><td>Kingdom rating &minus;25</td><td>&rarr; 51</td></tr>
+            <tr><td>51</td><td>1 month after 50</td><td>Egyptian army &times;72, 5 warships, attacks 2 months after the announcement</td><td>&rarr; 52</td></tr>
+            <tr><td>52</td><td>1 month after 51</td><td>Nubian army &times;48, 3 warships, attacks 2 months after the announcement</td><td>&rarr; 53</td></tr>
+            <tr><td>53</td><td>At once after 52</td><td>Kingdom rating +5</td><td>&ndash;</td></tr>
+            <tr><td>54</td><td>4 months after 46</td><td>Kingdom rating &minus;12</td><td>&ndash;</td></tr>
+            <tr><td>55</td><td>Year 17, January; again 17 years later</td><td>Troops &times;48 to defend Dunqul Oasis, 6 months</td><td>done &rarr; 56 &middot; refused &rarr; 57</td></tr>
+            <tr><td>56</td><td>7 months after 55</td><td>Kingdom rating +5</td><td>&ndash;</td></tr>
+            <tr><td>57</td><td>7 months after 55</td><td>Kingdom rating &minus;22</td><td>&ndash;</td></tr>
+            <tr><td>58</td><td>Year 7, January; again 7 years later</td><td>Kingdom rating &minus;12</td><td>&ndash;</td></tr>
+            <tr><td>59</td><td>Year 3, January</td><td>Kerma falls to the enemy</td><td>&ndash;</td></tr>
+            <tr><td>60</td><td>Year 3, August</td><td>Men-nefer trades more pottery</td><td>&ndash;</td></tr>
+            <tr><td>61</td><td>Year 5, January; again 5 years later</td><td>Nubian army &times;21, attacks 5 months after the announcement</td><td>&ndash;</td></tr>
+            <tr><td>62</td><td>Kingdom rating 0</td><td>Egyptian army &times;50, attacks 9 months after the announcement</td><td>&rarr; 63</td></tr>
+            <tr><td>63</td><td>With the attack of 62</td><td>Egyptian army &times;50, attacks without a warning</td><td>&ndash;</td></tr>
+            <tr><td>64</td><td>6 months after 14</td><td>Kingdom rating &minus;5</td><td>&rarr; 14</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <div class="dev-section">
         <h2 id="dev">Developer reference</h2>
@@ -101,11 +174,11 @@
           <summary>Mission script</summary>
           <div class="details-body">
             <p><span class="file-ref">src/scripts/das/missions/m_023_thinis.das</span>, shared parts in <span class="file-ref">src/scripts/das/missions/mission_base.das</span></p>
-            <p>OG sends a pak invasion with loc 9+ by sea from sea point loc&nbsp;&minus;&nbsp;9, with the event&rsquo;s <code>phrase_var</code> warships; the raid rows name them as <code>point</code> / <code>warships</code>: Nubian i=20 ×24 / 1 warship, i=38 ×29 / 2, i=48 ×48 / 3 (loc 10 &rarr; sea[1]), i=52 ×48 / 3 (loc 13, empty slot &rarr; next sea point); Egypt i=40 ×72 / 4 (loc 10), i=43 ×33 / 4, i=51 ×72 / 5 (loc 9 &rarr; sea[0]). <code>t.raids</code>.</p>
+            <p>OG sends a pak invasion with loc 9+ by sea from sea point loc&nbsp;&minus;&nbsp;9, with the event&rsquo;s <code>phrase_var</code> warships; the <code>t.invasion</code> rows have them as <code>point</code> / <code>warships</code>: Nubian i=20 ×24 / 1 warship, i=38 ×29 / 2, i=48 ×48 / 3 (loc 10 &rarr; sea[1]), i=52 ×48 / 3 (loc 13, empty slot &rarr; next sea point); Egypt i=40 ×72 / 4 (loc 10), i=43 ×33 / 4, i=51 ×72 / 5 (loc 9 &rarr; sea[0]).</p>
             <p>Favour army: <code>t.scenario_events</code> pak i=62→63 (<code>EVENT_TRIGGER_BY_FAVOUR</code> master, <code>ONLY_VIA_EVENT</code> chain), sent by <code>event_manager_t::update_kingdom_favour</code> (OG <code>city/kingdom.c</code> <code>city_emperor_update</code>); nothing in the methods of the mission.</p>
             <p>Empire id <strong>23</strong> (pak). Map <span class="file-ref">data/maps/m_023_thinis.map</span>. Rank 9. Scenario enemy <code>ENEMY_6_NUBIAN</code>; Egyptian armies via <code>ENEMY_12_EGYPTIAN</code>. Dump 2026-07-26.</p>
-            <p>SKIP: empty map_obj idx=8; orphan routes 12/13/14. Protect: Osiris complex + mansions omitted from allow-list (non-rebuildable). Deben LOST/NEW cascade full (egypt×38 via JS chain).</p>
-            <p>Raids: the <code>t.raids</code> rows run through <code>raids_month</code> / <code>schedule_raid</code> (<span class="file-ref">src/scripts/das/missions/mission_base.das</span>) on the OG invasion cycle: the OG warnings with the invader&rsquo;s phrases from the event&rsquo;s month, the attack <code>months</code> months later, the point rolled from <code>point_range</code>, its <code>fires</code> chain as it attacks; a chained raid is due <code>next_delay</code> months after its parent attacks, or the delay of <code>schedule_raid</code> after its request clears. i=61 ×21 announced y5m0 &rarr; attacks y5m5, recurring · i=19 ×38 chained (e.g. announced y6m2 &rarr; attacks y6m6) · i=20 ×24 with 1 warships announced y7m0 &rarr; attacks y7m10 · i=38 ×29 with 2 warships chained (e.g. announced y10m9 &rarr; attacks y11m1) · i=43 ×33 with 4 warships chained (e.g. announced y11m2 &rarr; attacks y11m6) · i=51 ×72 with 5 warships chained (e.g. announced y14m7 &rarr; attacks y14m9) · i=52 ×48 with 3 warships chained (e.g. announced y14m10 &rarr; attacks y15m0).</p>
+            <p>SKIP: empty map_obj idx=8; orphan routes 12/13/14. Protect: Osiris complex + mansions omitted from allow-list (non-rebuildable).</p>
+            <p>Events: the rows of <code>timeline</code> are the event table of the original, the row number is the event number there. <code>event_manager_t</code> (<span class="file-ref">src/scenario/scenario_event_manager.cpp</span>) runs them, the invasions in <code>process_invasions</code>. The columns of a row are explained in the <a href="../../dev/guides/config-format.html#missions">config guide</a>.</p>
           </div>
         </details>
         <details>

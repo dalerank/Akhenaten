@@ -84,12 +84,66 @@
       </ul>
       <div class="deviation-note">
         Monument goal matches pak (<strong>13</strong>). Sun Temple weight 4 →
-        <code>trunc(6.32·√4+0.5) = 13</code>. Request chain depth simplified vs pak
-        (calendar roots + shared KR wired; some nested gift/demand tails deferred).
+        <code>trunc(6.32·√4+0.5) = 13</code>.
       </div>
 
-      <h2 id="events">Scripted events (summary)</h2>
-      <p>Deben / gamemeat / fish / timber / linen requests; favour Pharaoh army 25→25→25→45 (attack RANDOM, land points 1→2→3→4). It is the OG kingdom army: when the kingdom rating falls to <strong>0</strong>, the engine sends the first favour invasion — announcement and reminders first, the attack 9 months later; chained waves follow as soon as the previous wave attacks. It is called off if the rating climbs back to <strong>15</strong> before it attacks, and can come again 12 months later while the rating stays at 0. Also: wage increase recurring; contaminated water; NEW_TRADE unlocks on success paths.</p>
+      <h2 id="events">Scripted events</h2>
+      <p>The scenario enemy is Libyan, but no Libyan army is sent. Iunet, Saqqara, Dahshur and Abedju have no goods, so their new routes add no trade. The numbers are those of the event table of the original. A linked event comes the given time after the event that leads to it, a range is rolled anew each time. A recurring event comes again the given number of years after its last one is over.</p>
+      <p>Kingdom army: when the kingdom rating falls to <strong>0</strong>, Pharaoh announces his army; armies linked to it attack together with it. It is called off if the rating reaches <strong>15</strong> before the attack and can come again 12 months later.</p>
+      <div class="wiki-table-wrap">
+        <table class="wiki-table">
+          <thead><tr><th>No.</th><th>When</th><th>Event</th><th>Leads to</th></tr></thead>
+          <tbody>
+            <tr><td>0</td><td>Year 2, January</td><td>Pharaoh asks for 500 deben, 6 months (festival)</td><td>done &rarr; 1 &middot; late &rarr; 3 &middot; refused &rarr; 2</td></tr>
+            <tr><td>1</td><td>1 month after 0</td><td>Kingdom rating +8</td><td>&ndash;</td></tr>
+            <tr><td>2</td><td>1 month after 0, 18, 38</td><td>Kingdom rating &minus;6</td><td>&ndash;</td></tr>
+            <tr><td>3</td><td>1 month after 0</td><td>Kingdom rating +2</td><td>&ndash;</td></tr>
+            <tr><td>4</td><td>Year 9&ndash;11, September; again 9&ndash;11 years later</td><td>Wages +2 Db</td><td>&ndash;</td></tr>
+            <tr><td>5</td><td>Year 4, January</td><td>Dunqul Oasis asks for 5 game meat, 6 months</td><td>done &rarr; 6 &middot; late &rarr; 8 &middot; refused &rarr; 7</td></tr>
+            <tr><td>6</td><td>1 month after 5, 11</td><td>Dunqul Oasis trades more sandstone</td><td>&ndash;</td></tr>
+            <tr><td>7</td><td>1&ndash;2 months after 5, 11</td><td>Dunqul Oasis stops trading</td><td>&rarr; 8</td></tr>
+            <tr><td>8</td><td>9&ndash;17 months after 5, 7, 10</td><td>Dunqul Oasis asks for 13 game meat, 6 months</td><td>done &rarr; 9 &middot; late &rarr; 10 &middot; refused &rarr; 10</td></tr>
+            <tr><td>9</td><td>1 month after 8</td><td>Dunqul Oasis opens for trade</td><td>&rarr; 11</td></tr>
+            <tr><td>10</td><td>1 month after 8</td><td>Kingdom rating &minus;6</td><td>&rarr; 8</td></tr>
+            <tr><td>11</td><td>12&ndash;23 months after 9</td><td>Dunqul Oasis asks for 8 game meat, 3 months</td><td>done &rarr; 6 &middot; late &rarr; 7 &middot; refused &rarr; 7</td></tr>
+            <tr><td>12</td><td>Year 6, February</td><td>Iunet asks for 6 fish, 6 months</td><td>done &rarr; 13 &middot; late &rarr; 16 &middot; refused &rarr; 16</td></tr>
+            <tr><td>13</td><td>2&ndash;3 months after 12, 16</td><td>Iunet opens for trade</td><td>&rarr; 14</td></tr>
+            <tr><td>14</td><td>1 month after 13</td><td>On trades more meat</td><td>&rarr; 15</td></tr>
+            <tr><td>15</td><td>3&ndash;8 months after 14</td><td>Price of meat +10 Db</td><td>&ndash;</td></tr>
+            <tr><td>16</td><td>18&ndash;35 months after 12, 17</td><td>Iunet asks for 5 game meat, 6 months</td><td>done &rarr; 13 &middot; late &rarr; 17 &middot; refused &rarr; 17</td></tr>
+            <tr><td>17</td><td>1 month after 16</td><td>Kingdom rating &minus;8</td><td>&rarr; 16</td></tr>
+            <tr><td>18</td><td>Year 10&ndash;79, March; again 10&ndash;79 years later</td><td>Dunqul Oasis asks for 15 timber, 6 months</td><td>done &rarr; 19 &middot; late &rarr; 2 &middot; refused &rarr; 2</td></tr>
+            <tr><td>19</td><td>1 month after 18</td><td>Kingdom rating +1</td><td>&rarr; 20</td></tr>
+            <tr><td>20</td><td>At once after 19</td><td>Gift of 13 sandstone from Dunqul Oasis</td><td>&ndash;</td></tr>
+            <tr><td>21</td><td>Year 4, April</td><td>Dahshur asks for 7 fish, 12 months</td><td>done &rarr; 22 &middot; late &rarr; 26 &middot; refused &rarr; 26</td></tr>
+            <tr><td>22</td><td>1 month after 21, 26</td><td>Dahshur opens for trade</td><td>&rarr; 23</td></tr>
+            <tr><td>23</td><td>2&ndash;3 months after 22</td><td>On trades more beer</td><td>&rarr; 24</td></tr>
+            <tr><td>24</td><td>5&ndash;7 months after 23</td><td>Price of beer +11 Db</td><td>&rarr; 25</td></tr>
+            <tr><td>25</td><td>1 month after 24</td><td>Price of barley +4 Db</td><td>&ndash;</td></tr>
+            <tr><td>26</td><td>18&ndash;23 months after 21, 27</td><td>Dahshur asks for 12 timber, 8 months</td><td>done &rarr; 22 &middot; late &rarr; 27 &middot; refused &rarr; 27</td></tr>
+            <tr><td>27</td><td>1 month after 26</td><td>Kingdom rating &minus;6</td><td>&rarr; 26</td></tr>
+            <tr><td>28</td><td>Year 5&ndash;7, May</td><td>Abedju asks for 10 timber, 12 months</td><td>done &rarr; 29 &middot; late &rarr; 32 &middot; refused &rarr; 32</td></tr>
+            <tr><td>29</td><td>1 month after 28, 32</td><td>Abedju opens for trade</td><td>&rarr; 30</td></tr>
+            <tr><td>30</td><td>3&ndash;5 months after 29</td><td>On trades more timber</td><td>&rarr; 31</td></tr>
+            <tr><td>31</td><td>3&ndash;8 months after 30, 37</td><td>Price of timber +8 Db</td><td>&ndash;</td></tr>
+            <tr><td>32</td><td>18&ndash;23 months after 28, 33</td><td>Abedju asks for 10 linen, 6 months</td><td>done &rarr; 29 &middot; late &rarr; 33 &middot; refused &rarr; 33</td></tr>
+            <tr><td>33</td><td>1 month after 32</td><td>Kingdom rating &minus;2</td><td>&rarr; 32</td></tr>
+            <tr><td>34</td><td>3&ndash;5 months after 45, 46</td><td>Saqqara asks for 12 fish, 9 months</td><td>done &rarr; 35 &middot; late &rarr; 46 &middot; refused &rarr; 46</td></tr>
+            <tr><td>35</td><td>1 month after 34</td><td>Saqqara opens for trade</td><td>&rarr; 36</td></tr>
+            <tr><td>36</td><td>2&ndash;5 months after 35</td><td>On trades more timber</td><td>&rarr; 37</td></tr>
+            <tr><td>37</td><td>1 month after 36</td><td>Abedju trades more timber</td><td>&rarr; 31</td></tr>
+            <tr><td>38</td><td>Year 21&ndash;63, July; again 21&ndash;63 years later</td><td>Dunqul Oasis asks for 9 linen, 6 months</td><td>done &rarr; 39 &middot; late &rarr; 2 &middot; refused &rarr; 40</td></tr>
+            <tr><td>39</td><td>1 month after 38</td><td>Kingdom rating +7</td><td>&ndash;</td></tr>
+            <tr><td>40</td><td>1 month after 38</td><td>Land trade problems</td><td>&ndash;</td></tr>
+            <tr><td>41</td><td>Kingdom rating 0</td><td>Pharaoh&rsquo;s army &times;25, attacks 9 months after the announcement</td><td>&rarr; 42</td></tr>
+            <tr><td>42</td><td>With the attack of 41</td><td>Pharaoh&rsquo;s army &times;25, attacks without a warning</td><td>&rarr; 43</td></tr>
+            <tr><td>43</td><td>With the attack of 42</td><td>Pharaoh&rsquo;s army &times;25, attacks without a warning</td><td>&rarr; 44</td></tr>
+            <tr><td>44</td><td>With the attack of 43</td><td>Pharaoh&rsquo;s army &times;45, attacks without a warning</td><td>&ndash;</td></tr>
+            <tr><td>45</td><td>Year 16, May</td><td>Contaminated water</td><td>&rarr; 34</td></tr>
+            <tr><td>46</td><td>6&ndash;8 months after 34</td><td>Kingdom rating &minus;5</td><td>&rarr; 34</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <div class="dev-section">
         <h2 id="dev">Developer reference</h2>
@@ -97,6 +151,7 @@
           <summary>Mission script</summary>
           <div class="details-body">
             <p><span class="file-ref">src/scripts/das/missions/m_020_djedu.das</span>, shared parts in <span class="file-ref">src/scripts/das/missions/mission_base.das</span></p>
+            <p>Events: the rows of <code>timeline</code> are the event table of the original, the row number is the event number there. <code>event_manager_t</code> (<span class="file-ref">src/scenario/scenario_event_manager.cpp</span>) runs them, the invasions in <code>process_invasions</code>. The columns of a row are explained in the <a href="../../dev/guides/config-format.html#missions">config guide</a>.</p>
             <p>Favour army: <code>t.scenario_events</code> pak i=41→42→43→44 (<code>EVENT_TRIGGER_BY_FAVOUR</code> master, <code>ONLY_VIA_EVENT</code> chain), sent by <code>event_manager_t::update_kingdom_favour</code> (OG <code>city/kingdom.c</code> <code>city_emperor_update</code>); no mission code.</p>
             <p>Empire id <strong>19</strong>. Map <span class="file-ref">data/maps/m_020_djedu.map</span>. Rank 7. Start message <code>message_mission_abusir</code>.</p>
             <p>SKIP: empty map_obj idx=12; orphan route 25. Men-nefer route 19 = 2-pt stub.</p>

@@ -4,17 +4,12 @@ require mission_base
 
 // Mission 21 — Dunqul Oasis (Dunqul), "The Kushite Threat". Rank 8 (Chancellor).
 //
+// - The numbered rows are the event table of the original scenario, run by the event manager. ok, refused, late and
+//   defeat are row numbers.
 // - The map has no invasion, river or disembark points, so raids come in by the map exit.
-// - A chained event fires only once, so the answers to the yearly requests bring a new kingdom event each time.
-// - The original also opens routes to Djedu and Nekhen, which have no goods; those events are left out. Its yearly Iunet
-//   route event fires only once here.
-// - Tags: 1000 + i chained events, 2000 + i calendar events, 3000 + i * 100 + year yearly requests, 50000 + n kingdom
-//   events, 7000 + i Pharaoh's army; i and the raid ids are event indices of the original scenario.
+// - Djedu and Nekhen have no goods in the original, so opening their routes adds no trade.
 [mission(id = 21)]
 struct Dunqul : MissionBase {
-    kr_seq : int = 0
-    event18_trade_last_year : int = -1
-
     function config(var m : mission_config_t) {
         m.title = "Dunqul"
         m.map_file = "data/maps/m_021_dunqul.map"
@@ -204,78 +199,34 @@ struct Dunqul : MissionBase {
         t.empire_access = EmpireAccess.open
         t.enemy = EnemyType.kushite
 
-        t.invasion(0, EventInvader.pharaoh, 66, tag = 7019, by_favour = true, amount_range = int2(60, 80),
-            months = 9, point = 3, point_range = int2(1, 8))
-
-        t.chained.reputation(1001, 5)
-        t.chained.reputation(1002, -36)
-        t.chained.reputation(1003, -5)
-        t.chained.reputation(1015, 8)
-        t.chained.city_status(1013, EventSubtype.new_trade_route, city = "Dakhla Oasis")
-        t.chained.city_status(2010, EventSubtype.foreign_city_conquered, city = "Dakhla Oasis", ok = 1013)
-
-        t.chained_group("weapons_leaves_wired")
-        t.chained.city_status(1008, EventSubtype.city_under_siege, months = 2, city = "Buhen", ok = 1005)
-        t.chained.city_status(1009, EventSubtype.city_fell_to_enemy, city = "Buhen")
-        t.chained.request(1005, Resource.weapons, 60, months = 3, city = "Buhen", sender = EventSender.city,
-            ok = 1009, refused = 1009, late = 1009)
-
-        t.gate("gamemeat_recurring", Resource.gamemeat)
-        t.gate("granite_recurring", Resource.granite)
-
-        t.calendar.city_status(2007, EventSubtype.lost_trade_route, year = 1, month = Month.february,
-            city = "Kerma", ok = 1008, done = "event7_siege_done")
-        t.calendar.due(2010, year = 3, month = Month.january, done = "event10_troops_done")
-        t.calendar.request(3000, Resource.gamemeat, 12, year = 2, month = Month.september, every_year = true,
-            months = 7, subtype = EventSubtype.famine, city = "On", sender = EventSender.city,
-            gate = "gamemeat_recurring", done = "event0_gamemeat_last_year")
-        t.calendar.request(3400, Resource.granite, 12, year = 2, month = Month.november, every_year = true,
+        t.request(0, Resource.gamemeat, 12, year = 2, month = Month.september, recurring = true, months = 7,
+            subtype = EventSubtype.famine, city = "On", ok = 1, refused = 2, late = 3)
+        t.reputation(1, 5, delay = 1)
+        t.reputation(2, -36, delay = 1)
+        t.reputation(3, -5, delay = 1)
+        t.request(4, Resource.granite, 12, year_range = int2(1, 3), month = Month.november, recurring = true,
             months = 12, subtype = EventSubtype.construction_project, city = "Men-nefer",
-            sender = EventSender.pharaoh, gate = "granite_recurring", done = "event4_granite_last_year")
-        t.calendar.city_status(2020, EventSubtype.new_trade_route, year = 1, month = Month.october,
-            city = "Saqqara", done = "event20_trade_done")
-        t.calendar.city_status(2018, EventSubtype.new_trade_route, year = 10, month = Month.december,
+            sender = EventSender.pharaoh, ok = 1, refused = 2, late = 3)
+        t.request(5, Resource.weapons, 60, delay = 1, months = 3, city = "Buhen", ok = 9, refused = 9, late = 9)
+        t.city_status(6, EventSubtype.lost_trade_route, delay = 1, city = "Buhen", ok = 9)
+        t.city_status(7, EventSubtype.lost_trade_route, year = 1, month = Month.february, city = "Kerma", ok = 8)
+        t.city_status(8, EventSubtype.city_under_siege, delay = 1, months = 2, city = "Buhen", ok = 5)
+        t.city_status(9, EventSubtype.city_fell_to_enemy, delay = 3, city = "Buhen")
+        t.city_status(10, EventSubtype.foreign_city_conquered, year = 3, city = "Dakhla Oasis", ok = 13)
+        t.invasion(11, EventInvader.beduins, 5, year = 1, months = 6, point = 8)
+        t.invasion(12, EventInvader.beduins, 12, year_range = int2(3, 5), recurring = true, months = 3, point = 4,
+            point_range = int2(1, 8), ok = 1)
+        t.city_status(13, EventSubtype.new_trade_route, delay_range = int2(36, 48), city = "Dakhla Oasis")
+        t.invasion(14, EventInvader.enemy, 43, year_range = int2(4, 6), month = Month.may, recurring = true,
+            months = 12, point = 3, point_range = int2(3, 6), ok = 15)
+        t.reputation(15, 8, delay = 14)
+        t.city_status(16, EventSubtype.new_trade_route, year_range = int2(6, 8), city = "Djedu")
+        t.city_status(17, EventSubtype.new_trade_route, year = 5, month = Month.july, city = "Nekhen")
+        t.city_status(18, EventSubtype.new_trade_route, year = 10, month = Month.december, recurring = true,
             city = "Iunet")
-        t.calendar.demand_rises(2021, Resource.timber, year = 3, month = Month.october, city = "Saqqara",
-            done = "event21_demand_done")
-
-        t.raid(11, EventInvader.beduins, 5, year = 1, month = Month.january, months = 6, point = 8)
-        t.raid(12, EventInvader.beduins, 12, year = 3, month = Month.january, recurring = true, months = 3,
-            point_range = int2(1, 8), fires = 1001)
-        t.raid(14, EventInvader.enemy, 43, year = 4, month = Month.may, recurring = true, months = 12,
-            point_range = int2(3, 6), fires = 1015)
-    }
-
-    function on_month(year, month : int) {
-        if (year == 10 && month == int(Month.december)) {
-            event18_trade_last_year = year
-        }
-    }
-
-    function on_due(tag : int) {
-        self.create_loose(1013)
-        let conquered & = unsafe(plan.chained[self.chained_row(tag)])
-        conquered.create(tag, false)
-        conquered.link(tag)
-        city_request_execute(tag)
-    }
-
-    function on_request_cleared(tag : int; outcome : RequestOutcome) {
-        let request = tag / 100 * 100
-        if (request != 3000 && request != 3400) {
-            return
-        }
-        kr_seq += 1
-        let answer = outcome == RequestOutcome.ok ? 1001 : outcome == RequestOutcome.refused ? 1002 : 1003
-        self.run_event(plan.chained[self.chained_row(answer)], 50000 + kr_seq)
-    }
-
-    function chained_row(tag : int) : int {
-        for (i in 0..plan.first_grouped()) {
-            if (plan.chained[i].tag == tag) {
-                return i
-            }
-        }
-        return -1
+        t.invasion(19, EventInvader.pharaoh, 66, by_favour = true, amount_range = int2(60, 80), months = 9, point = 3,
+            point_range = int2(1, 8))
+        t.city_status(20, EventSubtype.new_trade_route, year = 1, month = Month.october, city = "Saqqara")
+        t.demand_rises(21, Resource.timber, year = 3, month = Month.october, city = "Saqqara")
     }
 }

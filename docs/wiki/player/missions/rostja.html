@@ -175,18 +175,59 @@
       </div>
 
       <h2 id="events">Scripted events</h2>
-      <p>Full empire redefine verified against original campaign scenario 18 (2026-07-26). Empire id <strong>18</strong>. Favour Pharaoh <strong>50→20→50</strong>. Timed Libyan raids plus request chains.</p>
-      <div class="tutorial-step"><span class="step-tag">Year 2 · month 5</span><span><strong>Gems ×10</strong> / 6 months → NEW_TRADE Men-nefer ladder (gems / luxury / copper gift).</span></div>
-      <div class="tutorial-step"><span class="step-tag">Year 3 · month 9+</span><span><strong>Gems ×5</strong> / 9 months recurring (Pharaoh).</span></div>
-      <div class="tutorial-step"><span class="step-tag">Year 5 · month 4</span><span>NEW_TRADE Iunet (pak Nekhen remapped — no route).</span></div>
-      <div class="tutorial-step"><span class="step-tag">Year 5 · month 7</span><span><strong>Libyan raid ×6</strong> (best buildings).</span></div>
-      <div class="tutorial-step"><span class="step-tag">Year 7</span><span><strong>Gems ×13</strong> crisis / 3 months — refuse/late → Libyan ×11.</span></div>
-      <div class="tutorial-step"><span class="step-tag">Year 8 · month 3</span><span><strong>Troops ×40</strong> / 12 months (distant ask) → NEW_TRADE Iunet on success; late → sea storm → re-arm ×47; refuse/defeat → <strong>Libyan ×9</strong> then re-arm ×47.</span></div>
-      <div class="tutorial-step"><span class="step-tag">Year 12 · month 8+</span><span><strong>Game meat ×15</strong> / 8 months recurring (city).</span></div>
-      <div class="tutorial-step"><span class="step-tag">Years 11–24</span><span>Sea trade storm; wage −2; stone/limestone/timber price &amp; demand shifts.</span></div>
-      <div class="tutorial-step"><span class="step-tag">Year 26 · month 10+</span><span><strong>Libyan ×10</strong> recurring.</span></div>
-      <div class="tutorial-step"><span class="step-tag">Year 35+</span><span>Timber ×10 recurring; limestone gift; late game-meat / gems asks.</span></div>
-      <div class="tutorial-step"><span class="step-tag">Favour collapse</span><span>At rating 0: Pharaoh army 50, then 20 → 50 with it.</span></div>
+      <p>Every raid comes to the same land point. The numbers are those of the event table of the original. A linked event comes the given time after the event that leads to it, a range is rolled anew each time. A recurring event comes again the given number of years after its last one is over.</p>
+      <p>Kingdom army: when the kingdom rating falls to <strong>0</strong>, Pharaoh announces his army; armies linked to it attack together with it. It is called off if the rating reaches <strong>15</strong> before the attack and can come again 12 months later.</p>
+      <div class="wiki-table-wrap">
+        <table class="wiki-table">
+          <thead><tr><th>No.</th><th>When</th><th>Event</th><th>Leads to</th></tr></thead>
+          <tbody>
+            <tr><td>0</td><td>Year 3&ndash;7, October; again 3&ndash;7 years later</td><td>Pharaoh asks for 5 gems, 9 months</td><td>done &rarr; 1 &middot; late &rarr; 3 &middot; refused &rarr; 2</td></tr>
+            <tr><td>1</td><td>At once after 0, 36</td><td>Kingdom rating +4</td><td>&ndash;</td></tr>
+            <tr><td>2</td><td>At once after 0, 12, 14, 16, 36, 38</td><td>Kingdom rating &minus;1</td><td>&ndash;</td></tr>
+            <tr><td>3</td><td>At once after 0, 12, 14, 16, 36, 37, 38</td><td>Kingdom rating +1</td><td>&ndash;</td></tr>
+            <tr><td>4</td><td>Year 9&ndash;14, April</td><td>Sea trade problems</td><td>&ndash;</td></tr>
+            <tr><td>5</td><td>Year 11, January</td><td>Wages &minus;2 Db</td><td>&ndash;</td></tr>
+            <tr><td>6</td><td>Year 15, January</td><td>Price of stone &minus;15 Db</td><td>&ndash;</td></tr>
+            <tr><td>7</td><td>Year 17, January</td><td>Price of limestone +7 Db</td><td>&ndash;</td></tr>
+            <tr><td>8</td><td>Year 19, January</td><td>Byblos trades less timber</td><td>&ndash;</td></tr>
+            <tr><td>9</td><td>Year 20, January</td><td>Price of timber +5 Db</td><td>&ndash;</td></tr>
+            <tr><td>10</td><td>Year 23, January</td><td>On trades less limestone</td><td>&ndash;</td></tr>
+            <tr><td>11</td><td>Year 24, January</td><td>Price of limestone +6 Db</td><td>&ndash;</td></tr>
+            <tr><td>12</td><td>Year 16&ndash;19, November</td><td>Pharaoh asks for 12 game meat, 18 months (festival)</td><td>done &rarr; 13 &middot; late &rarr; 3 &middot; refused &rarr; 2</td></tr>
+            <tr><td>13</td><td>1 month after 12, 14</td><td>Gift of 14 limestone from Pharaoh</td><td>&ndash;</td></tr>
+            <tr><td>14</td><td>Year 21&ndash;24, October</td><td>Pharaoh asks for 16 gems, 2 months</td><td>done &rarr; 13 &middot; late &rarr; 3 &middot; refused &rarr; 2</td></tr>
+            <tr><td>15</td><td>Year 35, December</td><td>Gift of 19 limestone from Pharaoh</td><td>&ndash;</td></tr>
+            <tr><td>16</td><td>Year 40&ndash;64, May; again 40&ndash;64 years later</td><td>Pharaoh asks for 15 game meat, 9 months (festival)</td><td>done &rarr; 17 &middot; late &rarr; 3 &middot; refused &rarr; 2</td></tr>
+            <tr><td>17</td><td>1 month after 16</td><td>Gift of 14 timber from Pharaoh</td><td>&ndash;</td></tr>
+            <tr><td>18</td><td>Kingdom rating 0</td><td>Pharaoh&rsquo;s army &times;50, attacks 9 months after the announcement</td><td>&rarr; 40</td></tr>
+            <tr><td>19</td><td>Year 2, June</td><td>Iunet asks for 10 gems, 6 months</td><td>done &rarr; 20 &middot; refused &rarr; 23</td></tr>
+            <tr><td>20</td><td>1 month after 19, 24</td><td>Iunet opens for trade</td><td>&rarr; 21</td></tr>
+            <tr><td>21</td><td>5&ndash;8 months after 20, 22</td><td>Iunet asks for 14 gems, 9 months</td><td>done &rarr; 22</td></tr>
+            <tr><td>22</td><td>1 month after 21</td><td>Gift of 23 copper from Iunet</td><td>too late &rarr; 21 &middot; refused &rarr; 21</td></tr>
+            <tr><td>23</td><td>1 month after 19, 24</td><td>Kingdom rating &minus;5</td><td>&rarr; 24</td></tr>
+            <tr><td>24</td><td>3&ndash;5 months after 23, 25</td><td>Iunet asks for 11 luxury goods, 6 months</td><td>done &rarr; 20 &middot; late &rarr; 25 &middot; refused &rarr; 23</td></tr>
+            <tr><td>25</td><td>1 month after 24</td><td>Kingdom rating +1</td><td>&rarr; 24</td></tr>
+            <tr><td>26</td><td>Year 5, August</td><td>Libyan army &times;6, against the best buildings, attacks 10 months after the announcement</td><td>&ndash;</td></tr>
+            <tr><td>27</td><td>Year 7, January</td><td>Kyrene asks for 13 gems, 3 months (trouble)</td><td>done &rarr; 28 &middot; late &rarr; 29 &middot; refused &rarr; 29</td></tr>
+            <tr><td>28</td><td>1 month after 27</td><td>Message: thanks (Kyrene)</td><td>&ndash;</td></tr>
+            <tr><td>29</td><td>6&ndash;9 months after 27</td><td>Libyan army &times;11, against vaults, attacks 6 months after the announcement</td><td>&ndash;</td></tr>
+            <tr><td>30</td><td>Year 8, April</td><td>Troops &times;40 to defend Dahshur, 12 months</td><td>done &rarr; 31 &middot; late &rarr; 33 &middot; refused &rarr; 35 &middot; lost battle &rarr; 35</td></tr>
+            <tr><td>31</td><td>1 month after 30</td><td>Kingdom rating +3</td><td>&rarr; 32</td></tr>
+            <tr><td>32</td><td>1 month after 31, 34</td><td>Dahshur opens for trade</td><td>&ndash;</td></tr>
+            <tr><td>33</td><td>2&ndash;3 months after 30, 34</td><td>Sea trade problems</td><td>&rarr; 34</td></tr>
+            <tr><td>34</td><td>3&ndash;8 months after 33, 35</td><td>Troops &times;47 to defend Dahshur, 8 months</td><td>done &rarr; 32 &middot; late &rarr; 33 &middot; refused &rarr; 35 &middot; lost battle &rarr; 35</td></tr>
+            <tr><td>35</td><td>6&ndash;8 months after 30, 34</td><td>Libyan army &times;9, against food, attacks 9 months after the announcement</td><td>&rarr; 34</td></tr>
+            <tr><td>36</td><td>Year 12&ndash;19, September; again 12&ndash;19 years later</td><td>On asks for 15 game meat, 8 months</td><td>done &rarr; 1 &middot; late &rarr; 3 &middot; refused &rarr; 2</td></tr>
+            <tr><td>37</td><td>Year 22&ndash;27, November; again 22&ndash;27 years later</td><td>Libyan army &times;10, against food, attacks 2 months after the announcement</td><td>&rarr; 3</td></tr>
+            <tr><td>38</td><td>Year 30&ndash;39, May; again 30&ndash;39 years later</td><td>Pharaoh asks for 10 timber, 9 months</td><td>done &rarr; 39 &middot; late &rarr; 3 &middot; refused &rarr; 2</td></tr>
+            <tr><td>39</td><td>2&ndash;3 months after 38</td><td>Gift of 7 pottery from Men-nefer</td><td>&ndash;</td></tr>
+            <tr><td>40</td><td>With the attack of 18</td><td>Pharaoh&rsquo;s army &times;20, attacks without a warning</td><td>&rarr; 41</td></tr>
+            <tr><td>41</td><td>With the attack of 40</td><td>Pharaoh&rsquo;s army &times;50, attacks without a warning</td><td>&ndash;</td></tr>
+            <tr><td>42</td><td>Year 5, May</td><td>Iunet opens for trade</td><td>&ndash;</td></tr>
+            <tr><td>43</td><td>Year 15, June</td><td>Dahshur opens for trade</td><td>&ndash;</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="strategy">Strategy</h2>
       <p>Rostja is a monument grind with Libyan pressure and a gems/timber import economy. Keep kingdom rating above zero — favour is three waves (50/20/50).</p>
@@ -195,7 +236,7 @@
       <h3>Phase 2 — Monuments</h3>
       <p>Lay out the stand-in stepped pyramids and mastabas early. Work Camps + all three guilds; granite/limestone/stone pipelines. Dispatch burial goods (beer, gems, luxury, timber, granite) via the Overseer of Monuments.</p>
       <h3>Phase 3 — Defense</h3>
-      <p>Libyan×6 at y5m7, crisis×11 after a failed gems ask, troops ask at y8, and recurring×10 from y26. Wall the plateau approaches and keep an academy-trained army.</p>
+      <p>Libyan×6 announced in August of year 5, ×11 half a year or more after a failed gems ask, troops ask in year 8, and recurring×10 from year 22 to 27 on. Wall the plateau approaches and keep an academy-trained army.</p>
       <h3>Tips</h3>
       <ul>
         <li>No culture/prosperity goals — pour everything into stone and kingdom rating.</li>
@@ -231,7 +272,7 @@
         <details>
           <summary>Mission script — <code>src/scripts/das/missions/m_018_rostja.das</code></summary>
           <div class="details-body">
-            <p>The game finds the file by the number in its name; what all missions share (start message, empire access, calendar, raids) is in <span class="file-ref">src/scripts/das/missions/mission_base.das</span>. Key parts of <code>config</code>:</p>
+            <p>The game finds the file by the number in its name; what all missions share (start message, empire access) is in <span class="file-ref">src/scripts/das/missions/mission_base.das</span>. Key parts of <code>config</code>:</p>
             <pre><code><span class="kw">struct</span> Rostja : MissionBase {
     <span class="kw">function</span> config(<span class="kw">var</span> m : mission_config_t) {
         m.choice.add(id = <span class="num">19</span>, name = <span class="str">"Bahariya"</span>, tooltip = int2(<span class="num">144</span>, <span class="num">44</span>), pos = int2(<span class="num">620</span>, <span class="num">420</span>))
@@ -247,16 +288,18 @@
         m.goals.housing_level = <span class="num">10</span>
     }</code></pre>
             <p>Empire id <strong>18</strong> by <code>t.empire_map</code>, the map itself is in <code>empire</code>. Enemy Libyan.</p>
-            <p>Raids: the <code>t.raids</code> rows run through <code>raids_month</code> (<span class="file-ref">src/scripts/das/missions/mission_base.das</span>) on the OG invasion cycle: the OG warnings with the invader&rsquo;s phrases from the event&rsquo;s month, the attack <code>months</code> months later, the point rolled from <code>point_range</code>, its <code>fires</code> chain as it attacks; a recurring raid comes back its year plus the years since start later. i=26 ×6 announced y5m7 &rarr; attacks y6m5 · i=29 ×11 announced after the refused or late gems crisis + 8 months (e.g. y7m9) &rarr; attacks y8m3 · i=35 ×9 announced after a refused or lost troops ask + 7 months (e.g. y9m7) &rarr; attacks y10m4 · i=37 ×10 announced y26m10 &rarr; attacks y27m0, recurring.</p>
+            <p>Events: the rows of <code>timeline</code> are the event table of the original, the row number is the event number there. <code>event_manager_t</code> (<span class="file-ref">src/scenario/scenario_event_manager.cpp</span>) runs them, the invasions in <code>process_invasions</code>. The columns of a row are explained in the <a href="../../dev/guides/config-format.html#missions">config guide</a>.</p>
           </div>
         </details>
         <details>
-          <summary>Events — <code>timeline</code> and the methods in <code>m_018_rostja.das</code></summary>
+          <summary>Events — <code>timeline</code> in <code>m_018_rostja.das</code></summary>
           <div class="details-body">
             <ul class="event-list">
-              <li><span class="ev-name">event_mission_start</span><span class="ev-desc">Start message; empire map 18; enemy Libyan; <code>mission_base.das</code> creates the shared / gems / troops chains up front.</span><span class="ev-fn">timeline</span></li>
-              <li><span class="ev-name">Gems ladder / crisis</span><span class="ev-desc">gems×10 y2m5 → Men-nefer; gems×13 y7 → Libyan×11 on refuse.</span><span class="ev-fn">t.calendar 2019 / 2027</span></li>
-              <li><span class="ev-name">Troops / Libyan / favour</span><span class="ev-desc">troops×40 y8m3; Libyan×6 / ×10 rec; favour 50→20→50.</span><span class="ev-fn">t.calendar 2030 / troops_refused / t.raids i26, i37 / t.scenario_events</span></li>
+              <li><span class="ev-name">event_mission_start</span><span class="ev-desc">Start message; empire map 18; enemy Libyan.</span><span class="ev-fn">on_event_mission_start (mission_base.das)</span></li>
+              <li><span class="ev-name">Gems ladder / crisis</span><span class="ev-desc">gems×10 in year 2 → trade with Iunet; gems×13 in year 7 → Libyan×11 when late or refused.</span><span class="ev-fn">rows 19–25, 27–29</span></li>
+              <li><span class="ev-name">Troops</span><span class="ev-desc">troops×40 in year 8 → trade with Dahshur; late → sea trade problems, refused or lost → Libyan×9, then troops×47 again.</span><span class="ev-fn">rows 30–35</span></li>
+              <li><span class="ev-name">Raids</span><span class="ev-desc">Libyan×6, ×9, ×11 and the recurring ×10.</span><span class="ev-fn">rows 26, 29, 35, 37, event_manager_t::process_invasions</span></li>
+              <li><span class="ev-name">Favour</span><span class="ev-desc">50→20→50, sent by the engine at Kingdom rating 0.</span><span class="ev-fn">event_manager_t::update_kingdom_favour</span></li>
             </ul>
           </div>
         </details>
@@ -277,9 +320,6 @@
               <li><strong>NEW_TRADE Nekhen</strong> (i=32/42/43) remapped → <strong>Iunet</strong> (route 3).</li>
               <li><strong>Orphan routes 5/6/25</strong> skipped; empty map_obj idx=6 skipped.</li>
               <li><strong>Kyrene route 7 / Men-nefer route 19</strong> — no pak polyline; 2-pt stubs.</li>
-              <li><strong>Troops refuse/defeat</strong> → Libyan×9 (FOOD) + unique KR−2 + fresh re-arm tag in <code>troops_refused</code> (pak i=35 INVASION no-op; defeat also emits cleared).</li>
-              <li><strong>Gems crisis refuse/late</strong> → Libyan×11 armed by <code>on_request_cleared</code> (leaf 1029 still applies KR−1).</li>
-              <li><strong>Shared ONLY_VIA burn (B14)</strong> — troops refuse loop uses unique KR/re-arm tags (Dunqul-style); SEA leaf 1033 still burns after first late.</li>
               <li><strong>Favour</strong> — Kingdom army: at Kingdom rating 0 the engine sends the <code>EVENT_TRIGGER_BY_FAVOUR</code> invasion from <code>t.scenario_events</code> (<code>update_kingdom_favour</code>, <code>src/scenario/scenario_event_manager.cpp</code>): warnings for its <code>months</code>, then the attack; its <code>ok</code> chain joins at the attack. Called off if the rating reaches 15 before it attacks; it can come again 12 months later. Chain pak i=18→40→41 (50 → 20 → 50).</li>
               <li><strong>Choice 19/20</strong> (Bahariya / Djedu) — see D6 / mission scripts.</li>
             </ul>

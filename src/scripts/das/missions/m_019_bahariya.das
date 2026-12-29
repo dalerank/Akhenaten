@@ -4,12 +4,11 @@ require mission_base
 
 // Mission 19 — Bahariya Oasis, "The Western Desert". Rank 6 (Royal Governor).
 //
+// - The numbered rows are the event table of the original scenario, run by the event manager. ok, refused, late and
+//   defeat are row numbers.
 // - The original's raids name a generic "enemy"; they use the scenario enemy (Libyan).
 // - The map has no invasion, river or disembark points, so raids come in by the map exit.
-// - The army attacks "months" after the date of the raid, with warnings in between. A recurring raid comes back each
-//   time its army is gone.
-// - Tags: 1000 + i events that only another event starts, 2000 + i calendar events, 4600 + year contaminated water,
-//   7000 + i Pharaoh's army; i and the raid ids are event indices of the original scenario.
+// - Raids 0, 1 and 4 start rows 1 and 2, which also have a date of their own: only a raid can do that.
 [mission(id = 19)]
 struct Bahariya : MissionBase {
     function config(var m : mission_config_t) {
@@ -150,68 +149,55 @@ struct Bahariya : MissionBase {
         t.empire_access = EmpireAccess.open
         t.enemy = EnemyType.libian
 
-        t.invasion(0, EventInvader.pharaoh, 76, tag = 7025, by_favour = true, amount_range = int2(60, 80),
-            months = 2, point = 1, point_range = int2(1, 8))
-
-        t.chained.demand_rises(1002, Resource.timber, city = "On")
-        t.chained_group("gift_sandstone_wired")
-        t.chained.gift(1027, Resource.sandstone, 24)
-
-        t.calendar.demand_rises(2002, Resource.timber, year = 8, month = Month.january, city = "On",
-            done = "event2_demand_done")
-        t.calendar.price(2006, Resource.timber, 5, year = 11, month = Month.october, done = "event6_price_done")
-        t.calendar.demand_falls(2008, Resource.grain, year = 13, month = Month.august, city = "Iunet",
-            done = "event8_demand_done")
-        t.calendar.event(2010, EventType.land_trade_problem, year = 14, month = Month.december,
-            done = "event10_trade_done")
-        t.calendar.event(2020, EventType.land_trade_problem, year = 27, month = Month.may,
-            done = "event20_trade_done")
-        t.calendar.city_status(2028, EventSubtype.new_trade_route, year = 1, month = Month.february,
-            city = "Dahshur", done = "event28_trade_done")
-        t.calendar.event(4600, EventType.contaminated_water, year = 39, month = Month.september, every_year = true,
-            done = "event16_water_last_year")
-
-        t.raid(0, EventInvader.enemy, 8, year = 5, month = Month.october, point = 1, next = "i1_copy",
-            next_delay = 7)
-        t.raid(1, EventInvader.enemy, 16, year = 7, month = Month.may, months = 2, point = 1,
-            target = EventAttack.food, fires = 1002)
-        t.raid(3, EventInvader.beduins, 16, year = 8, month = Month.november, months = 2, point = 8,
+        t.invasion(0, EventInvader.enemy, 8, year = 5, month = Month.october, point = 1, ok = 1)
+        t.invasion(1, EventInvader.enemy, 16, year = 7, month = Month.may, months = 2, point = 1,
+            target = EventAttack.food, ok = 2)
+        t.demand_rises(2, Resource.timber, year = 8, city = "On")
+        t.invasion(3, EventInvader.beduins, 16, year = 8, month = Month.november, months = 2, point = 8,
             target = EventAttack.food)
-        t.raid(4, EventInvader.enemy, 32, year = 9, month = Month.march, months = 12, point = 3,
-            target = EventAttack.vaults, fires = 1002)
-        t.raid(5, EventInvader.enemy, 64, year = 11, month = Month.july, months = 2, point = 2,
+        t.invasion(4, EventInvader.enemy, 32, year = 9, month = Month.march, months = 12, point = 3,
+            target = EventAttack.vaults, ok = 2)
+        t.invasion(5, EventInvader.enemy, 64, year = 11, month = Month.july, months = 2, point = 2,
             target = EventAttack.best_buildings)
-        t.raid(7, EventInvader.beduins, 32, year = 12, month = Month.april, months = 2, point = 7,
+        t.price(6, Resource.timber, 5, year = 11, month = Month.october)
+        t.invasion(7, EventInvader.beduins, 32, year = 12, month = Month.april, months = 2, point = 7,
             target = EventAttack.food)
-        t.raid(9, EventInvader.beduins, 64, year = 14, month = Month.january, months = 2, point_range = int2(6, 8),
+        t.demand_falls(8, Resource.grain, year = 13, month = Month.august, city = "Iunet")
+        t.invasion(9, EventInvader.beduins, 64, year = 14, months = 2, point = 7, point_range = int2(6, 8),
             target = EventAttack.food)
-        t.raid(11, EventInvader.enemy, 80, year = 17, month = Month.may, months = 2, point_range = int2(1, 4),
-            target = EventAttack.troops)
-        t.raid(12, EventInvader.beduins, 32, year = 17, month = Month.october, months = 2, point_range = int2(4, 8),
-            target = EventAttack.food)
-        t.raid(13, EventInvader.enemy, 96, year = 21, month = Month.march, months = 2, point_range = int2(1, 4),
-            target = EventAttack.vaults)
-        t.raid(14, EventInvader.enemy, 48, year = 22, month = Month.february, months = 2, point_range = int2(1, 4),
-            target = EventAttack.best_buildings)
-        t.raid(15, EventInvader.beduins, 32, year = 22, month = Month.july, months = 2, point_range = int2(4, 8),
-            target = EventAttack.food)
-        t.raid(17, EventInvader.enemy, 80, year = 26, month = Month.april, months = 2, point_range = int2(1, 4),
-            target = EventAttack.troops)
-        t.raid(18, EventInvader.enemy, 48, year = 26, month = Month.november, recurring = true, months = 2,
-            point_range = int2(1, 4), target = EventAttack.food)
-        t.raid(19, EventInvader.beduins, 32, year = 27, month = Month.april, recurring = true, months = 2,
+        t.event(10, EventType.land_trade_problem, year = 14, month = Month.december)
+        t.invasion(11, EventInvader.enemy, 80, year = 17, month = Month.may, months = 2, point = 1,
+            point_range = int2(1, 4), target = EventAttack.troops)
+        t.invasion(12, EventInvader.beduins, 32, year = 17, month = Month.october, months = 2, point = 7,
             point_range = int2(4, 8), target = EventAttack.food)
-        t.raid(21, EventInvader.enemy, 64, year = 31, month = Month.february, months = 2, point_range = int2(1, 4),
-            target = EventAttack.vaults)
-        t.raid(22, EventInvader.enemy, 96, year = 31, month = Month.may, months = 2, point_range = int2(1, 4),
-            target = EventAttack.best_buildings)
-        t.raid(23, EventInvader.beduins, 48, year = 31, month = Month.november, recurring = true, months = 2,
+        t.invasion(13, EventInvader.enemy, 96, year = 21, month = Month.march, months = 2, point = 1,
+            point_range = int2(1, 4), target = EventAttack.vaults)
+        t.invasion(14, EventInvader.enemy, 48, year = 22, month = Month.february, months = 2, point = 3,
+            point_range = int2(1, 4), target = EventAttack.best_buildings)
+        t.invasion(15, EventInvader.beduins, 32, year = 22, month = Month.july, months = 2, point = 5,
             point_range = int2(4, 8), target = EventAttack.food)
-        t.raid(24, EventInvader.enemy, 64, year = 46, month = Month.june, recurring = true, months = 6,
-            point_range = int2(1, 4), target = EventAttack.food)
-        t.raid(26, EventInvader.enemy, 8, year = 2, month = Month.january, months = 12, point_range = int2(1, 8),
-            target = EventAttack.best_buildings, fires = 1027)
-        t.raid(41, EventInvader.enemy, 16, key = "i1_copy", months = 2, point = 1, target = EventAttack.food,
-            fires = 1002)
+        t.event(16, EventType.contaminated_water, year_range = int2(24, 48), month = Month.september,
+            recurring = true)
+        t.invasion(17, EventInvader.enemy, 80, year = 26, month = Month.april, months = 2, point = 3,
+            point_range = int2(1, 4), target = EventAttack.troops)
+        t.invasion(18, EventInvader.enemy, 48, year = 26, month = Month.november, recurring = true, months = 2,
+            point = 2, point_range = int2(1, 4), target = EventAttack.food)
+        t.invasion(19, EventInvader.beduins, 32, year = 27, month = Month.april, recurring = true, months = 2,
+            point = 5, point_range = int2(4, 8), target = EventAttack.food)
+        t.event(20, EventType.land_trade_problem, year = 27, month = Month.may)
+        t.invasion(21, EventInvader.enemy, 64, year = 31, month = Month.february, months = 2, point = 3,
+            point_range = int2(1, 4), target = EventAttack.vaults)
+        t.invasion(22, EventInvader.enemy, 96, year = 31, month = Month.may, months = 2, point = 3,
+            point_range = int2(1, 4), target = EventAttack.best_buildings)
+        t.invasion(23, EventInvader.beduins, 48, year = 31, month = Month.november, recurring = true, months = 2,
+            point = 4, point_range = int2(4, 8), target = EventAttack.food)
+        t.invasion(24, EventInvader.enemy, 64, year_range = int2(35, 70), month = Month.june, recurring = true,
+            months = 6, point = 2, point_range = int2(1, 4), target = EventAttack.food)
+        t.invasion(25, EventInvader.pharaoh, 76, by_favour = true, amount_range = int2(60, 80), months = 2, point = 1,
+            point_range = int2(1, 8))
+        t.invasion(26, EventInvader.enemy, 8, year = 2, months = 12, point = 2, point_range = int2(1, 8),
+            target = EventAttack.best_buildings, ok = 27)
+        t.gift(27, Resource.sandstone, 24, delay_range = int2(6, 9))
+        t.city_status(28, EventSubtype.new_trade_route, year = 1, month = Month.february, city = "Dahshur")
     }
 }

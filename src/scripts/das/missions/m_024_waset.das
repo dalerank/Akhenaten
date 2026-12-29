@@ -4,10 +4,10 @@ require mission_base
 
 // Mission 24 — Waset (Thebes), "Civil War". Rank 8 (Chancellor).
 //
-// - A refused money request brings an Egyptian raid (on_request_cleared). No Nubian army is sent.
+// - The numbered rows are the event table of the original scenario, run by the event manager. ok, refused, late and
+//   defeat are row numbers.
+// - No Nubian army is sent.
 // - The original gives Kerma no goods; they are filled in so that its route is playable.
-// - Tags: 1000 + i chained events, 2000 + i calendar events, 3000 + i * 100 + year yearly requests, 7000 + i Egyptian
-//   army; i and the raid ids are event indices of the original scenario.
 [mission(id = 24)]
 struct Waset : MissionBase {
     function config(var m : mission_config_t) {
@@ -175,99 +175,73 @@ struct Waset : MissionBase {
         t.empire_access = EmpireAccess.open
         t.enemy = EnemyType.nubian
 
-        t.invasion(0, EventInvader.egypt, 66, tag = 7041, by_favour = true, amount_range = int2(60, 90), months = 9,
-            point = 1, ok = 1, ok_reason = EventReason.specific)
-        t.invasion(1, EventInvader.egypt, 40, tag = 7043, point = 2, ok = 2, ok_reason = EventReason.specific)
-        t.invasion(2, EventInvader.egypt, 40, tag = 7044, point = 9, warships = 9)
-
-        t.chained_group("fish_leaves_wired")
-        t.chained.reputation(1001, 9)
-        t.chained.reputation(1002, -8)
-        t.chained.reputation(1003, 4)
-
-        t.chained_group("oil_i4_leaves_wired")
-        t.chained.message(1005, EventSubtype.msg_acknowledgement, city = "Henen-nesw", ok = 1006)
-        t.chained.reputation(1006, -6)
-        t.chained.message(1008, EventSubtype.msg_acknowledgement, city = "Henen-nesw", ok = 1009)
-        t.chained.reputation(1009, -1)
-
-        t.chained_group("troops_i10_leaves_wired")
-        t.chained.reputation(1011, 7)
-        t.chained.reputation(1012, -7)
-        t.chained.reputation(1013, 4)
-
-        t.chained_group("copper_i14_leaves_wired")
-        t.chained.reputation(1015, 8)
-        t.chained.reputation(1016, -9)
-        t.chained.reputation(1017, 2)
-
-        t.chained_group("oil_i18_leaves_wired")
-        t.chained.message(1019, EventSubtype.msg_acknowledgement, city = "Henen-nesw", ok = 1020)
-        t.chained.reputation(1020, -15)
-        t.chained.message(1022, EventSubtype.msg_acknowledgement, city = "Henen-nesw", ok = 1023)
-        t.chained.reputation(1023, -7)
-
-        t.chained_group("weapons_i25_leaves_wired")
-        t.chained.reputation(1026, 15)
-        t.chained.reputation(1027, -15)
-        t.chained.reputation(1028, 9)
-
-        t.chained_group("troops_i29_leaves_wired")
-        t.chained.message(1030, EventSubtype.msg_city_saved, city = "Thinis", ok = 1031)
-        t.chained.reputation(1031, 25)
-        t.chained.message(1032, EventSubtype.msg_distant_battle_lost, city = "Thinis", ok = 1033)
-        t.chained.city_status(1033, EventSubtype.city_fell_to_enemy, city = "Thinis", ok = 1034)
-        t.chained.reputation(1034, -34)
-        t.chained.message(1035, EventSubtype.msg_city_saved, city = "Thinis", ok = 1036)
-        t.chained.reputation(1036, 16)
-
-        t.chained_group("granite_leaves_wired")
-        t.chained.reputation(1038, 16)
-        t.chained.reputation(1039, -11)
-        t.chained.reputation(1040, 7)
-
-        t.gate("fish_recurring", Resource.fish)
-        t.gate("granite_recurring", Resource.granite)
-
-        t.calendar.request(3000, Resource.fish, 11, year = 2, month = Month.april, every_year = true, months = 12,
-            subtype = EventSubtype.famine, city = "Thinis", sender = EventSender.city, ok = 1001, refused = 1002,
-            late = 1003, gate = "fish_recurring", done = "event0_fish_last_year")
-        t.calendar.request(6700, Resource.granite, 20, year = 19, month = Month.may, every_year = true, months = 24,
-            city = "Thinis", sender = EventSender.city, ok = 1038, refused = 1039, late = 1040,
-            gate = "granite_recurring", done = "event37_granite_last_year")
-        t.calendar.request(2004, Resource.deben, 884, year = 4, month = Month.november, months = 18,
-            subtype = EventSubtype.city_generic_trouble, city = "Henen-nesw", sender = EventSender.city, ok = 1005,
-            late = 1008, done = "event4_oil_done")
-        t.calendar.request(2010, Resource.troops, 8, year = 7, month = Month.march, months = 12,
-            subtype = EventSubtype.city_asks_for_troops, city = "Thinis", sender = EventSender.city, ok = 1011,
-            refused = 1012, late = 1013, done = "event10_troops_done")
-        t.calendar.request(2014, Resource.copper, 7, year = 9, month = Month.february, months = 18, city = "Thinis",
-            sender = EventSender.city, ok = 1015, refused = 1016, late = 1017, done = "event14_copper_done")
-        t.calendar.request(2018, Resource.deben, 238, year = 10, month = Month.may, months = 18,
-            subtype = EventSubtype.city_generic_trouble, city = "Henen-nesw", sender = EventSender.city, ok = 1019,
-            late = 1022, done = "event18_oil_done")
-        t.calendar.event(2024, EventType.failed_flood, year = 11, month = Month.june, done = "event24_flood_done")
-        t.calendar.request(2025, Resource.weapons, 16, year = 12, month = Month.february, months = 24,
-            city = "Thinis", sender = EventSender.city, ok = 1026, refused = 1027, late = 1028,
-            done = "event25_weapons_done")
-        t.calendar.request(2029, Resource.troops, 20, year = 15, month = Month.february, months = 24,
-            subtype = EventSubtype.city_asks_for_troops, city = "Thinis", sender = EventSender.city, ok = 1030,
-            refused = 1032, late = 1035, done = "event29_troops_done")
-        t.calendar.city_status(2042, EventSubtype.new_trade_route, year = 3, month = Month.february,
-            or_later = true, city = "Kerma", done = "event42_trade_done")
-
-        t.raid(7, EventInvader.egypt, 6, months = 2, point = 9, target = EventAttack.vaults, warships = 1)
-        t.raid(21, EventInvader.egypt, 4, months = 3, point = 9, target = EventAttack.vaults, warships = 1)
+        self.events_0_to_19(t)
+        self.events_20_to_39(t)
+        self.events_40_to_44(t)
     }
 
-    function on_request_cleared(tag : int; outcome : RequestOutcome) {
-        if (outcome != RequestOutcome.refused) {
-            return
-        }
-        if (tag == 2004) {
-            self.schedule_raid("i7", 4)
-        } elif (tag == 2018) {
-            self.schedule_raid("i21", 4)
-        }
+    function events_0_to_19(var t : mission_timeline_t) {
+        t.request(0, Resource.fish, 11, year_range = int2(2, 4), month = Month.april, recurring = true, months = 12,
+            subtype = EventSubtype.famine, city = "Thinis", ok = 1, refused = 2, late = 3)
+        t.reputation(1, 9, delay = 2)
+        t.reputation(2, -8, delay = 2)
+        t.reputation(3, 4, delay = 2)
+        t.request(4, Resource.deben, 884, year = 4, month = Month.november, months = 18,
+            subtype = EventSubtype.city_generic_trouble, city = "Henen-nesw", ok = 5, refused = 7, late = 8)
+        t.message(5, EventSubtype.msg_acknowledgement, delay = 2, city = "Henen-nesw", ok = 6)
+        t.reputation(6, -6, delay = 2)
+        t.invasion(7, EventInvader.egypt, 6, delay_range = int2(3, 5), months = 2, point = 9,
+            target = EventAttack.vaults, warships = 1)
+        t.message(8, EventSubtype.msg_acknowledgement, delay = 2, city = "Henen-nesw", ok = 9)
+        t.reputation(9, -1, delay = 2)
+        t.request(10, Resource.troops, 8, year = 7, month = Month.march, months = 12,
+            subtype = EventSubtype.city_asks_for_troops, city = "Thinis", ok = 11, refused = 12, late = 13)
+        t.reputation(11, 7, delay = 2)
+        t.reputation(12, -7, delay = 2)
+        t.reputation(13, 4, delay = 2)
+        t.request(14, Resource.copper, 7, year = 9, month = Month.february, months = 18, city = "Thinis", ok = 15,
+            refused = 16, late = 17)
+        t.reputation(15, 8, delay = 2)
+        t.reputation(16, -9, delay = 2)
+        t.reputation(17, 2, delay = 2)
+        t.request(18, Resource.deben, 238, year = 10, month = Month.may, months = 18,
+            subtype = EventSubtype.city_generic_trouble, city = "Henen-nesw", ok = 19, refused = 21, late = 22)
+        t.message(19, EventSubtype.msg_acknowledgement, delay = 2, city = "Henen-nesw", ok = 20)
+    }
+
+    function events_20_to_39(var t : mission_timeline_t) {
+        t.reputation(20, -15, delay = 2)
+        t.invasion(21, EventInvader.egypt, 4, delay_range = int2(4, 6), months = 3, point = 9,
+            target = EventAttack.vaults, warships = 1)
+        t.message(22, EventSubtype.msg_acknowledgement, delay = 2, city = "Henen-nesw", ok = 23)
+        t.reputation(23, -7, delay = 2)
+        t.event(24, EventType.failed_flood, year = 11, month = Month.june)
+        t.request(25, Resource.weapons, 16, year = 12, month = Month.february, months = 24, city = "Thinis", ok = 26,
+            refused = 27, late = 28)
+        t.reputation(26, 15, delay = 2)
+        t.reputation(27, -15, delay = 2)
+        t.reputation(28, 9, delay = 2)
+        t.request(29, Resource.troops, 20, year = 15, month = Month.february, months = 24,
+            subtype = EventSubtype.city_asks_for_troops, city = "Thinis", ok = 30, refused = 32, late = 35)
+        t.message(30, EventSubtype.msg_city_saved, delay_range = int2(6, 8), city = "Thinis", ok = 31)
+        t.reputation(31, 25, delay = 1)
+        t.message(32, EventSubtype.msg_distant_battle_lost, delay_range = int2(6, 8), city = "Thinis", ok = 33)
+        t.city_status(33, EventSubtype.city_fell_to_enemy, delay = 1, city = "Thinis", ok = 34)
+        t.reputation(34, -34, delay = 1)
+        t.message(35, EventSubtype.msg_city_saved, delay_range = int2(6, 8), city = "Thinis", ok = 36)
+        t.reputation(36, 16, delay = 1)
+        t.request(37, Resource.granite, 20, year = 19, month = Month.may, recurring = true, months = 24,
+            city = "Thinis", ok = 38, refused = 39, late = 40)
+        t.reputation(38, 16, delay = 2)
+        t.reputation(39, -11, delay = 2)
+    }
+
+    function events_40_to_44(var t : mission_timeline_t) {
+        t.reputation(40, 7, delay = 2)
+        t.invasion(41, EventInvader.egypt, 66, by_favour = true, amount_range = int2(60, 90), months = 9, point = 1,
+            ok = 43, ok_reason = EventReason.specific)
+        t.city_status(42, EventSubtype.new_trade_route, year = 3, month = Month.february, city = "Kerma")
+        t.invasion(43, EventInvader.egypt, 40, point = 2, ok = 44, ok_reason = EventReason.specific)
+        t.invasion(44, EventInvader.egypt, 40, point = 9, warships = 9)
     }
 }
