@@ -120,6 +120,10 @@ static void bind_building_record(io_buffer* iob, building* b, building_id i) {
     // 31 additional bytes
     iob->bind____skip(35); // temp for debugging
     //            assert(iob->get_offset() - sind == 264);
+    if (!iob->is_read_access()) {
+        return;
+    }
+
     b->id = i;
 
     const auto& params = building_static_params::get(b->type);

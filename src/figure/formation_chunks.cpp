@@ -6,7 +6,6 @@
 void formations_chunk::bind_data(io_buffer* iob) {
     for (int i = 0; i < MAX_FORMATIONS; i++) {
         formation* f = &formations().formations[i];
-        f->id = i;                 // 10
         iob->bind_bool(f->in_use); // 1
         iob->bind_u8(f->faction_id);
         iob->bind_u8(f->batalion_id);
@@ -50,7 +49,6 @@ void formations_chunk::bind_data(io_buffer* iob) {
         // zero; the battalion index is recomputed on every enemy update.
         iob->bind(BIND_SIGNATURE_INT16, &f->enemy_state.duration_halt);
         iob->bind(BIND_SIGNATURE_INT16, &f->enemy_state.duration_advance);
-        f->enemy_batalion_index = 0;
 
         iob->bind(BIND_SIGNATURE_UINT8, &f->is_halted);
         iob->bind____skip(1);
@@ -60,7 +58,6 @@ void formations_chunk::bind_data(io_buffer* iob) {
         iob->bind(BIND_SIGNATURE_INT16, &f->prev.layout);
         iob->bind(BIND_SIGNATURE_INT16, &f->cursed_by_seth);
         iob->bind(BIND_SIGNATURE_UINT8, &f->months_low_morale);
-        f->months_very_low_morale = 0;
         iob->bind(BIND_SIGNATURE_UINT8, &f->empire_service);
         iob->bind(BIND_SIGNATURE_UINT8, &f->in_distant_battle);
         iob->bind(BIND_SIGNATURE_UINT8, &f->is_herd); // 2
@@ -81,6 +78,12 @@ void formations_chunk::bind_data(io_buffer* iob) {
         iob->bind____skip(17);
         iob->bind(BIND_SIGNATURE_INT16, &f->invasion_sequence);
 
+        if (!iob->is_read_access()) {
+            continue;
+        }
+
+        f->id = i;
+        f->enemy_batalion_index = 0;
         // ship_figure_id / request_event_id are runtime embark/request links.
         f->ship_figure_id = 0;
         f->request_event_id = -1;

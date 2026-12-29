@@ -57,7 +57,7 @@ void building_industry::bind_dynamic(io_buffer* iob) {
     iob->bind____skip(1);
     iob->bind____skip(1);
     iob->bind____skip(2);
-    if (base.progress_max == 0) {
+    if (iob->is_read_access() && base.progress_max == 0) {
         base.progress_max = 400;
     }
 

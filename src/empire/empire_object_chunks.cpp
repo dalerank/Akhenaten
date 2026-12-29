@@ -86,7 +86,9 @@ void empire_map_routes_chunk::bind_data(io_buffer* iob) {
         iob->bind(BIND_SIGNATURE_UINT8, &obj.unk_03);
 
         // Not stored in pak/save — only set from JS empire_routes.
-        obj.deviation = 0;
-        obj.path_length = obj.calc_length();
+        if (iob->is_read_access()) {
+            obj.deviation = 0;
+            obj.path_length = obj.calc_length();
+        }
     }
 }

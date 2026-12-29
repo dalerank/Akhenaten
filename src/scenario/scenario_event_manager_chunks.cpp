@@ -95,12 +95,13 @@ void scenario_events_chunk::bind_data(io_buffer* iob) {
         return;
     }
 
-    if (!data.event_list.empty()) {
-        data.event_list.front().num_total_header = (int16_t)data.event_list.size();
-    }
     const int n = std::min((int)data.event_list.size(), MAX_EVENTS);
     for (int i = 0; i < n; i++) {
-        bind_event_ph(iob, data.event_list[i]);
+        event_ph_t event = data.event_list[i];
+        if (i == 0) {
+            event.num_total_header = (int16_t)data.event_list.size();
+        }
+        bind_event_ph(iob, event);
     }
 }
 

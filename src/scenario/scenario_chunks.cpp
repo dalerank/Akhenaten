@@ -44,7 +44,12 @@ void scenario_info_chunk::bind_data(io_buffer* iob) {
     iob->bind(BIND_SIGNATURE_UINT16, &scenario().alt_predator_type);
 
     for (int i = 0; i < MAX_PREDATOR_HERD_POINTS; i++) {
-        iob->bind(BIND_SIGNATURE_UINT16, &scenario().herd_points_predator[i].type);
+        auto& herds = scenario().herd_points_predator;
+        auto type = i < (int)herds.size() ? herds[i].type : herd_point_t{}.type;
+        iob->bind(BIND_SIGNATURE_UINT16, &type);
+        if (iob->is_read_access()) {
+            herds[i].type = type;
+        }
     }
     iob->bind____skip(34);
 
@@ -80,10 +85,8 @@ void scenario_info_chunk::bind_data(io_buffer* iob) {
 
     iob->bind(BIND_SIGNATURE_UINT32, scenario().earthquake_point);
 
-    *scenario().map.entry_point.private_access(_GRID_OFFSET) = -1;
     iob->bind(BIND_SIGNATURE_UINT32, scenario().map.entry_point);
 
-    *scenario().map.exit_point.private_access(_GRID_OFFSET) = -1;
     iob->bind(BIND_SIGNATURE_UINT32, scenario().map.exit_point);
 
     // junk 4a
@@ -144,7 +147,9 @@ void scenario_info_chunk::bind_data(io_buffer* iob) {
 
     ///
 
-    scenario().is_saved = true;
+    if (iob->is_read_access()) {
+        scenario().is_saved = true;
+    }
 }
 
 void scenario_carry_settings_chunk::bind_data(io_buffer* iob) {

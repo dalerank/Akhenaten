@@ -150,7 +150,9 @@ public:
     }
 
     void bind(bind_signature_e signature, tile2i &tile) {
-        tile.invalidate_offset();
+        if (is_read_access()) {
+            tile.invalidate_offset();
+        }
         bind(BIND_SIGNATURE_INT16, tile.private_access(_X));
         bind(BIND_SIGNATURE_INT16, tile.private_access(_Y));
     }
@@ -159,17 +161,20 @@ public:
     template<size_t Cap>
     void bind_hvector_tiles_xy(hvector<tile2i, Cap> &pts, bind_signature_e coord_sig, size_t slots = Cap) {
         assert(slots <= Cap);
+        hvector<tile2i, Cap> padded;
+        if (!is_read_access()) {
+            padded = pts;
+        }
+        padded.resize(slots, tile2i::invalid);
+        for (size_t i = 0; i < slots; ++i) {
+            padded[i].invalidate_offset();
+            bind(coord_sig, padded[i].private_access(_X));
+        }
+        for (size_t i = 0; i < slots; ++i) {
+            bind(coord_sig, padded[i].private_access(_Y));
+        }
         if (is_read_access()) {
-            pts.assign(slots, tile2i::invalid);
-        } else {
-            pts.resize(slots, tile2i::invalid);
-        }
-        for (size_t i = 0; i < slots; ++i) {
-            pts[i].invalidate_offset();
-            bind(coord_sig, pts[i].private_access(_X));
-        }
-        for (size_t i = 0; i < slots; ++i) {
-            bind(coord_sig, pts[i].private_access(_Y));
+            pts = padded;
         }
     }
 
@@ -178,17 +183,20 @@ public:
     void bind_hvector_point_tiles_xy(hvector<PointT, Cap> &pts, bind_signature_e coord_sig, size_t slots = Cap) {
         assert(slots <= Cap);
         const PointT empty{};
+        hvector<PointT, Cap> padded;
+        if (!is_read_access()) {
+            padded = pts;
+        }
+        padded.resize(slots, empty);
+        for (size_t i = 0; i < slots; ++i) {
+            padded[i].tile.invalidate_offset();
+            bind(coord_sig, padded[i].tile.private_access(_X));
+        }
+        for (size_t i = 0; i < slots; ++i) {
+            bind(coord_sig, padded[i].tile.private_access(_Y));
+        }
         if (is_read_access()) {
-            pts.assign(slots, empty);
-        } else {
-            pts.resize(slots, empty);
-        }
-        for (size_t i = 0; i < slots; ++i) {
-            pts[i].tile.invalidate_offset();
-            bind(coord_sig, pts[i].tile.private_access(_X));
-        }
-        for (size_t i = 0; i < slots; ++i) {
-            bind(coord_sig, pts[i].tile.private_access(_Y));
+            pts = padded;
         }
     }
 

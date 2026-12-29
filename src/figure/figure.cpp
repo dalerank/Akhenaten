@@ -802,9 +802,10 @@ void figure::bind(io_buffer* iob) {
 
     iob->bind(BIND_SIGNATURE_INT16, &f->animctx.frame);
     iob->bind(BIND_SIGNATURE_UINT16, &f->next_figure);
-    
-    if (f->next_figure >= MAX_FIGURES)
+
+    if (iob->is_read_access() && f->next_figure >= MAX_FIGURES) {
         f->next_figure = 0;
+    }
 
     iob->bind(BIND_SIGNATURE_UINT8, &f->type);
     iob->bind(BIND_SIGNATURE_UINT8, &f->resource_id);

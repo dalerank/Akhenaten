@@ -8,5 +8,7 @@ void random_iv_chunk::bind_data(io_buffer* iob) {
     auto& data = xvalue<random_data_t>::ref();
     iob->bind(BIND_SIGNATURE_UINT32, &data.iv1);
     iob->bind(BIND_SIGNATURE_UINT32, &data.iv2);
-    random_bits_fill();
+    if (iob->is_read_access()) {
+        random_bits_fill();
+    }
 }
