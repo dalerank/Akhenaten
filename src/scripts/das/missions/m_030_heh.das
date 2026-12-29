@@ -7,8 +7,7 @@ require mission_base
 // - The numbered rows are the event table of the original scenario, run by the event manager. ok, refused, late and
 //   defeat are row numbers.
 // - Land points 1 to 8 go to the two points of the map in turn, 9 and 10 are sea points.
-// - The original gives Men-nefer, Itjtawy, Baki and Sawu no goods; goods are filled in (Baki sells sandstone, as the
-//   briefing says).
+// - The goods of Men-nefer, Itjtawy, Baki and Sawu differ from the original.
 [mission(id = 30)]
 struct Heh : MissionBase {
     function config(var m : mission_config_t) {

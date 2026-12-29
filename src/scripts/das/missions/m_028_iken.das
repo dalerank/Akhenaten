@@ -7,7 +7,7 @@ require mission_base
 // - The numbered rows are the event table of the original scenario, run by the event manager. ok, refused, late and
 //   defeat are row numbers.
 // - Land points 1 to 8 go to the two points of the map in turn, 9 is the sea point.
-// - The original gives Byblos no goods; timber and luxury goods are filled in so that its route is playable.
+// - The goods of Byblos differ from the original.
 [mission(id = 28)]
 struct Iken : MissionBase {
     function config(var m : mission_config_t) {

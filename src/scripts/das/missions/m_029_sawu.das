@@ -7,7 +7,7 @@ require mission_base
 // - The numbered rows are the event table of the original scenario, run by the event manager. ok, refused, late and
 //   defeat are row numbers.
 // - The only land point takes every land raid, 9 is the sea point.
-// - The original gives Buhen and Kerma no goods, so their new routes are only a message.
+// - Iken, Buhen and Kerma have no goods here, unlike in the original, so their new routes are only a message.
 [mission(id = 29)]
 struct Sawu : MissionBase {
     function config(var m : mission_config_t) {

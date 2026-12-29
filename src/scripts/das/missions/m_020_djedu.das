@@ -6,7 +6,8 @@ require mission_base
 //
 // - The numbered rows are the event table of the original scenario, run by the event manager. ok, refused, late and
 //   defeat are row numbers.
-// - Iunet, Saqqara, Dahshur and Abedju have no goods in the original, so opening their routes adds no trade.
+// - Iunet, Saqqara, Dahshur and Abedju have no goods here, unlike in the original, so opening their routes adds no
+//   trade.
 // - The scenario enemy is Libyan, but no Libyan army is sent.
 [mission(id = 20)]
 struct Djedu : MissionBase {

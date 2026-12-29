@@ -8,7 +8,7 @@ require mission_base
 //   defeat are row numbers.
 // - The next mission is a choice between Iken (28) and Sawu (29), so there is no next_mission.
 // - The map has no invasion points: raids and the Egyptian army enter at the map exit. No Canaanite army is sent.
-// - The original gives Waset no goods, so its new route is only a message.
+// - Waset and Kharga Oasis have no goods here, unlike in the original, so their new routes are only a message.
 [mission(id = 27)]
 struct Itjtawy : MissionBase {
     function config(var m : mission_config_t) {

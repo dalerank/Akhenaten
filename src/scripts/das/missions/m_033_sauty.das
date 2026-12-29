@@ -6,7 +6,7 @@ require mission_base
 //
 // - The numbered rows are the event table of the original scenario, run by the event manager. ok, refused, late and
 //   defeat are row numbers.
-// - Kerma has no goods here, so the event that opens it only shows a message.
+// - Kerma has no goods here, unlike in the original, so the event that opens it only shows a message.
 // - No army is sent except Pharaoh's; the Hyksos are only the scenario enemy.
 [mission(id = 33)]
 struct Sauty : MissionBase {

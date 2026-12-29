@@ -8,7 +8,7 @@ require mission_base
 //   defeat are row numbers.
 // - No Nubian army is sent.
 // - The only land point takes every land raid. Raid 28 has ships but no soldiers.
-// - The original gives Men-nefer and Khmun no goods; standard goods are filled in so that their routes are playable.
+// - The goods of Men-nefer and Khmun differ from the original.
 [mission(id = 25)]
 struct Kebet : MissionBase {
     function config(var m : mission_config_t) {

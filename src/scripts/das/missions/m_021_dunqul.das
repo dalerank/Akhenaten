@@ -7,7 +7,8 @@ require mission_base
 // - The numbered rows are the event table of the original scenario, run by the event manager. ok, refused, late and
 //   defeat are row numbers.
 // - The map has no invasion, river or disembark points, so raids come in by the map exit.
-// - Djedu and Nekhen have no goods in the original, so opening their routes adds no trade.
+// - Djedu, Iunet, Nekhen, Saqqara and Dakhla Oasis have no goods here, unlike in the original, so opening their
+//   routes adds no trade.
 [mission(id = 21)]
 struct Dunqul : MissionBase {
     function config(var m : mission_config_t) {

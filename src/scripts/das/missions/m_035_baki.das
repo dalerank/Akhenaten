@@ -6,7 +6,7 @@ require mission_base
 //
 // - The numbered rows are the event table of the original scenario, run by the event manager. ok, refused, late and
 //   defeat are row numbers.
-// - Tyre has no goods, so the events that open its route only show a message.
+// - Tyre has no goods here, unlike in the original, so the events that open its route only show a message.
 // - Gems for Tyre (row 11): sent or late costs kingdom rating, refused raises it, as in the original.
 // - No army is sent except Pharaoh's; the Kushites are only the scenario enemy.
 // - Point 2 of Pharaoh's army is a sea point.

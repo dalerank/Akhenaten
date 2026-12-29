@@ -11,7 +11,7 @@ require mission_base
 //   second.
 // - Row 7 leads to raid 8 in the original. That raid is on the calendar and no chained event, so nothing more is
 //   sent for it, as in the original.
-// - Men-nefer and Abu have no goods in the original; they are filled in, because rows 1 and 6 open their routes.
+// - Rows 1 and 6 open the routes of Men-nefer and Abu; their goods here differ from the original.
 // - The clay pit flood, row 9 of the original, hits the given percent of the clay pits (on_due). Its tags are 2009 +
 //   n.
 [mission(id = 16)]

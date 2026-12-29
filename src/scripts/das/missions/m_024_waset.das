@@ -7,7 +7,7 @@ require mission_base
 // - The numbered rows are the event table of the original scenario, run by the event manager. ok, refused, late and
 //   defeat are row numbers.
 // - No Nubian army is sent.
-// - The original gives Kerma no goods; they are filled in so that its route is playable.
+// - Row 42 names a route without a city in the original; here it opens Kerma.
 [mission(id = 24)]
 struct Waset : MissionBase {
     function config(var m : mission_config_t) {

@@ -6,7 +6,7 @@ require mission_base
 //
 // - The numbered rows are the event table of the original scenario, run by the event manager. ok, refused, late and
 //   defeat are row numbers.
-// - Rowarty and Bubastis have no goods, so the events that open them only show a message.
+// - Rowarty and Bubastis have no goods here, unlike in the original, so the events that open them only show a message.
 // - The map has no invasion points, so raids come in by the map exit.
 [mission(id = 32)]
 struct Khmun : MissionBase {
