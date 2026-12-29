@@ -28,13 +28,15 @@
 namespace fs = std::filesystem;
 
 struct FileInfo {
-    vfs::path path; // relative to watched scripts root, forward slashes
+    vfs::path path; // relative to the scripts root, forward slashes
+    vfs::path file;
     int hashtime;
 };
 
 struct notifier_data_t {
     hvector<FileInfo, 512> files;
     vfs::path dir;
+    vfs::path watched;
     SDL_Thread *thread;
     int finished;
 };
@@ -68,32 +70,14 @@ static int get_time_modified(const char *path, struct tm *ftime) {
     }
 #endif
     footime = gmtime((const time_t *) & (attrib.st_mtime));
-    memcpy(ftime, footime, sizeof(time_t));
+    *ftime = *footime;
 
     return 0;
 }
 
-static vfs::path resolve_script_abspath(const vfs::path &rel_or_abs) {
-    if (rel_or_abs.empty()) {
-        return {};
-    }
-    // Absolute: Windows "X:..." or Unix "/..."
-    const char *p = rel_or_abs.c_str();
-    if (p[0] == '/' || (p[0] && p[1] == ':')) {
-        return rel_or_abs;
-    }
-    vfs::path abs;
-    abs.printf("%s/%s", g_script_notifier.dir.c_str(), p);
-    return abs;
-}
-
-void js_vm_notifier_create_snapshot(const char *folder) {
-    g_script_notifier.files.clear();
-
-    hvector<vfs::path, 64> js_files;
-    const fs::path root(folder);
+static void js_vm_notifier_track(const fs::path& root, const fs::path& folder) {
     std::error_code ec;
-    for (fs::recursive_directory_iterator it(root, ec), end; it != end; it.increment(ec)) {
+    for (fs::recursive_directory_iterator it(folder, ec), end; it != end; it.increment(ec)) {
         if (ec) {
             logs::info("JS watcher: skip entry (%s)", ec.message().c_str());
             ec.clear();
@@ -103,28 +87,34 @@ void js_vm_notifier_create_snapshot(const char *folder) {
             ec.clear();
             continue;
         }
-        if (it->path().extension() != ".js") {
+        if (it->path().extension() != ".js" && it->path().extension() != ".loc") {
             continue;
         }
 
-        std::error_code rel_ec;
-        fs::path rel = fs::relative(it->path(), root, rel_ec);
-        if (rel_ec) {
-            js_files.push_back(it->path().generic_string().c_str());
-        } else {
-            js_files.push_back(rel.generic_string().c_str());
+        const vfs::path file(it->path().generic_string().c_str());
+        struct tm ftime;
+        if (get_time_modified(file.c_str(), &ftime) != 0) {
+            continue;
         }
+
+        const int hashtime = ftime.tm_hour * 1000 + ftime.tm_min * 100 + ftime.tm_sec;
+        const fs::path rel = it->path().lexically_relative(root);
+        g_script_notifier.files.push_back({rel.generic_string().c_str(), file, hashtime});
     }
+}
 
-    struct tm ftime;
-    for (auto &js_path : js_files) {
-        vfs::path abspath = resolve_script_abspath(js_path);
-        if (get_time_modified(abspath.c_str(), &ftime) != 0) {
-            continue;
-        }
+static bool js_vm_notifier_texts_beside(const fs::path& folder) {
+    std::error_code ec;
+    return fs::is_directory(folder / ".." / "localization", ec);
+}
 
-        int hashtime = ftime.tm_hour * 1000 + ftime.tm_min * 100 + ftime.tm_sec;
-        g_script_notifier.files.push_back({js_path, hashtime});
+void js_vm_notifier_create_snapshot(const char* folder) {
+    g_script_notifier.files.clear();
+
+    const fs::path root(folder);
+    js_vm_notifier_track(root, root);
+    if (js_vm_notifier_texts_beside(root)) {
+        js_vm_notifier_track(root / "..", root / ".." / "localization");
     }
 
     logs::info("JS watcher: tracking %d script(s) under %s", (int)g_script_notifier.files.size(), folder);
@@ -138,8 +128,7 @@ void js_vm_notifier_check_snapshot(void) {
             continue;
         }
 
-        vfs::path abspath = resolve_script_abspath(note.path);
-        if (get_time_modified(abspath.c_str(), &ftime) != 0) {
+        if (get_time_modified(note.file.c_str(), &ftime) != 0) {
             continue;
         }
 
@@ -157,7 +146,7 @@ void js_vm_notifier_check_snapshot(void) {
 static int js_vm_notifier_watch_directory_thread(void *ptr) {
     int result;
     while (!g_script_notifier.finished) {
-        result = js_vm_notifier_watch_directory( g_script_notifier.dir );
+        result = js_vm_notifier_watch_directory(g_script_notifier.watched);
         switch( result ) {
             case 0:
                 g_script_notifier.finished = 1;
@@ -182,6 +171,10 @@ static int js_vm_notifier_watch_directory_thread(void *ptr) {
 void js_vm_notifier_watch_directory_init(const char *dir) {
     logs::info("start watching dir %s", dir);
     g_script_notifier.dir = dir;
+    g_script_notifier.watched = dir;
+    if (platform.is_windows() && js_vm_notifier_texts_beside(dir)) {
+        g_script_notifier.watched = vfs::path(dir, "/..");
+    }
     js_vm_notifier_create_snapshot(dir);
 
     g_script_notifier.thread = SDL_CreateThread(js_vm_notifier_watch_directory_thread, "watch_directory_thread", 0);

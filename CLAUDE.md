@@ -90,8 +90,8 @@ Sources are collected via `file(GLOB ...)` with **no `CONFIGURE_DEPENDS`**, so a
                       with --integraltests the only mod source (default tests/fixtures/mods),
                       the user's enabled list and <data>/Scripts, ./Scripts are ignored
 --mixed PATH          hot-reload JS scripts from PATH (dev mode); PATH is searched before every other
-                      script folder (mods still come first)
---unpack_scripts      extract embedded JS to <data>/Scripts with akhenaten_scripts_version.txt; a Scripts/
+                      script folder (mods still come first); the texts in PATH/../localization are hot-reloaded too
+--unpack_scripts      extract embedded JS and texts (localization/*.loc) to <data>/Scripts with akhenaten_scripts_version.txt; a Scripts/
                       folder (in <data> or the working dir) is used only while that stamp matches the
                       running build, otherwise it is ignored with a "[scripts] ignoring" log line
 --integraltests       run the built-in integral test suite and exit (see "Testing" below)
@@ -293,7 +293,7 @@ The wiki lives in `docs/wiki/`. When editing mission scripts or their data, upda
 - **Mission scripts** (`src/scripts/das/missions/m_NNN_*.das`) — if you change win criteria, starting funds, tutorial thresholds, event logic, or available buildings, update `docs/wiki/player/missions/<cityname>.html`.  
   The Developer Reference section on each mission page lists exact file paths, line numbers, and message IDs — keep those in sync.
 - **Mission index** (`docs/wiki/player/missions/index.html`) — if missions are added, reordered, or their objectives change, update the corresponding table row.
-- **Game messages** (`src/scripts/localization/game_messages_en.js`) — message IDs referenced in mission pages are listed in the Developer Reference spoiler on each mission page; update them if IDs or line numbers shift.
+- **Game messages** (`src/localization/game_messages_en.loc`) — message IDs referenced in mission pages are listed in the Developer Reference spoiler on each mission page; update them if IDs or line numbers shift.
 
 ## Project Rules (from CONTRIBUTING.md)
 
@@ -335,7 +335,8 @@ src/
 ├── dev/          dev tooling (console commands, event history)
 ├── js/           MuJS JavaScript VM integration
 ├── das/          daScript runtime: the game VM (das_vm.h), bindings, --das-run
-├── scripts/      embedded game das (das/: figures, buildings, missions, overlays, windows), JS (building/, city/) and the texts (localization/)
+├── scripts/      embedded game das (das/: figures, buildings, missions, overlays, windows) and JS (building/, city/)
+├── localization/ texts of every language (*.loc: tables read as data, never run)
 └── platform/     platform-specific code (Android, Vita, Switch)
 ```
 (`bzip/`, `lame/`, `lzma/` are vendored third-party sources — don't edit them.

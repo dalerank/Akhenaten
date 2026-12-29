@@ -3,7 +3,7 @@
 Recovered from `akhenatren-rm`:
 - `BUILDING_TYPE_COUNT` = `0xED` (**237** slots, ids 0…236) — `src/game/building/building_state.c`
 - `building_properties` @ `0x005D06DC` — size / fire_proof / image_group / labor
-- Display names: Pharaoh_Text **group 28** (`localization_base_en.js`)
+- Display names: Pharaoh_Text **group 28** (`localization_base_en.loc`)
 - Internal names: Akhenaten `building_type.h` where numeric IDs match OG
 - Akhenaten matches OG numeric IDs for small/large obelisk (`0xCF`/`0xD0`) and sun temple
   (`0xD5`). See `akhenatren-rm/docs/drafts/monuments.md`.

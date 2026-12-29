@@ -93,8 +93,12 @@ bool localization_t::in_text_folder(pcstr path) {
     return name.substr(0, text_folder.size()) == text_folder;
 }
 
+vfs::path localization_t::file_of(const xstring& table) {
+    return vfs::path(text_folder.data(), table.c_str(), ".", text_extension);
+}
+
 bool localization_t::is_text_file(pcstr path) {
-    if (in_text_folder(path)) {
+    if (in_text_folder(path) || vfs::file_has_extension(path, text_extension)) {
         return true;
     }
     const std::string_view name(*path == ':' ? path + 1 : path);
@@ -103,9 +107,10 @@ bool localization_t::is_text_file(pcstr path) {
 }
 
 bool localization_t::read_table(const xstring& table, const text_file_t::row_callback& on_row, int* errors) const {
-    const js_script_file file = js_vm_open_script(vfs::path(":", text_folder.data(), table.c_str(), ".js"));
+    const vfs::path path = file_of(table);
+    const js_script_file file = js_vm_open_script(vfs::path(":", path));
     if (!file.reader) {
-        logs::info("[texts] there is no file %s%s.js", text_folder.data(), table.c_str());
+        logs::info("[texts] there is no file %s", path.c_str());
         return false;
     }
 

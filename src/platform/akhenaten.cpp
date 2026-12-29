@@ -17,6 +17,7 @@
 #include "core/vfs/vfs.h"
 #include "io/gamefiles/lang.h"
 #include "game/game_config.h"
+#include "game/localization.h"
 #include "platform/app_updater.h"
 #include "platform/arguments.h"
 #include "platform/integral_tests.h"
@@ -463,7 +464,12 @@ bool akhenaten_launcher_t::create_window(bool options_window_shown) {
 // very build: an old unpack would otherwise shadow newer embedded scripts forever.
 // Integral tests use only --mixed and the embedded scripts.
 void akhenaten_launcher_t::add_scripts_folders() {
-    js_vm_add_scripts_folder(g_args.get_scripts_directory().c_str());
+    const vfs::path mixed(g_args.get_scripts_directory().c_str());
+    js_vm_add_scripts_folder(mixed);
+    const vfs::path beside(mixed, "/..");
+    if (!mixed.empty() && vfs::is_directory(vfs::path(beside, "/", localization_t::text_folder.data()))) {
+        js_vm_add_scripts_folder(beside);
+    }
 
     auto add_unpacked_scripts_folder = [](const vfs::path& folder) {
         if (g_args.is_integral_tests()) {

@@ -33,7 +33,7 @@ void text_check_t::add(table_t& table, const std::string& name, entry_t entry) {
 
 text_check_t::table_t text_check_t::read_texts(const xstring& name) {
     table_t table;
-    table.file = std::string(name.c_str()) + ".js";
+    table.file = localization_t::file_of(name).c_str();
     const auto on_row = [&](const std::string&, const text_value& row) -> pcstr {
         const text_value* key = row.find("key");
         const text_value* text = row.find("text");
@@ -57,7 +57,7 @@ text_check_t::table_t text_check_t::read_texts(const xstring& name) {
 
 text_check_t::table_t text_check_t::read_messages(const xstring& name) {
     table_t table;
-    table.file = std::string(name.c_str()) + ".js";
+    table.file = localization_t::file_of(name).c_str();
     const auto on_row = [&](const std::string& key, const text_value& row) -> pcstr {
         entry_t message;
         message.line = row.line;

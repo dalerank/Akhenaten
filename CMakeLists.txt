@@ -1055,12 +1055,14 @@ set(SOURCE_FILES
 set(SCRIPTS_FOLDER ${PROJECT_SOURCE_DIR}/src/scripts)
 
 file(GLOB_RECURSE SCRIPT_FILES CONFIGURE_DEPENDS "${SCRIPTS_FOLDER}/*.js")
+file(GLOB LOCALIZATION_FILES CONFIGURE_DEPENDS "${PROJECT_SOURCE_DIR}/src/localization/*.loc")
 cmrc_add_resource_library(
     resources
     ALIAS akhenaten::rc
     NAMESPACE akhenaten
 
     ${SCRIPT_FILES}
+    ${LOCALIZATION_FILES}
     ${PROJECT_SOURCE_DIR}/res/akhenaten_72.png
     ${PROJECT_SOURCE_DIR}/res/akhenaten_36.png
     ${PROJECT_SOURCE_DIR}/res/patreon_48.png

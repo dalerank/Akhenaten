@@ -27,7 +27,8 @@
 | `debug/` | Tile overlay / ImGui debug registration modules |
 | `dev/` | Dev tooling: console commands, event history ringbuffer |
 | `js/` | MuJS VM integration, script loading, DAP debugger server |
-| `scripts/` | Embedded game das (`das/`: figures, buildings, missions, overlays, windows), JS (`building/`, `city/`) and the texts (`localization/`) |
+| `scripts/` | Embedded game das (`das/`: figures, buildings, missions, overlays, windows) and JS (`building/`, `city/`) |
+| `localization/` | Texts of every language (`*.loc`): tables read as data, never run |
 | `platform/` | Platform-specific init code (Android, PS Vita, Nintendo Switch) |
 | `events/` | Typed event bus infrastructure (`g_city_events`) |
 | `app/` | Application shell: SDL event loop, keyboard/mouse/touch/user-event and HUD modules |

@@ -154,6 +154,7 @@ set(SOURCE_FILES
 set(PROJECT_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../../../../../")
 set(SCRIPTS_FOLDER "${PROJECT_ROOT}/src/scripts")
 file(GLOB_RECURSE SCRIPT_FILES "${SCRIPTS_FOLDER}/*.js")
+file(GLOB LOCALIZATION_FILES "${PROJECT_ROOT}/src/localization/*.loc")
 set(RES_FOLDER "${PROJECT_ROOT}/res")
 
 cmrc_add_resource_library(
@@ -167,6 +168,7 @@ cmrc_add_resources(
     resources
     WHENCE ${PROJECT_ROOT}
     ${SCRIPT_FILES}
+    ${LOCALIZATION_FILES}
     ${PROJECT_ROOT}/data/neucha.ttf
     ${RES_FOLDER}/akhenaten_72.png
     ${RES_FOLDER}/patreon_48.png

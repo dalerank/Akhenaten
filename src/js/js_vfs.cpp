@@ -16,6 +16,8 @@ namespace fs = std::filesystem;
 namespace vfs {
 
     constexpr pcstr internal_scripts_path = "src/scripts/";
+    constexpr pcstr internal_texts_root = "src/";
+    constexpr pcstr internal_texts_path = "src/localization/";
     constexpr pcstr unpacked_version_file = "akhenaten_scripts_version.txt";
 
     namespace {
@@ -37,7 +39,8 @@ namespace vfs {
     }
 
     std::pair<void *, uint32_t> internal_file_open(pcstr path) {
-        return open_embedded_file(internal_scripts_path, path);
+        const auto script = open_embedded_file(internal_scripts_path, path);
+        return script.first ? script : open_embedded_file(internal_texts_root, path);
     }
 
     std::pair<void *, uint32_t> internal_resource_open(pcstr path) {
@@ -122,11 +125,13 @@ namespace vfs {
         logs::info("Output directory: %s", output_dir.string().c_str());
 
         // Unpack all scripts
-        constexpr const char *scripts_path = "src/scripts/";
         int files_unpacked = 0;
         int files_failed = 0;
 
-        vfs::unpack_directory(filesystem, scripts_path, output_dir, files_unpacked, files_failed);
+        const fs::path texts_dir = output_dir / "localization";
+        fs::create_directories(texts_dir, ec);
+        vfs::unpack_directory(filesystem, internal_scripts_path, output_dir, files_unpacked, files_failed);
+        vfs::unpack_directory(filesystem, internal_texts_path, texts_dir, files_unpacked, files_failed);
 
         logs::info("=== Unpack complete! ===");
         logs::info("Files unpacked: %d", files_unpacked);

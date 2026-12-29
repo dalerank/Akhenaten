@@ -548,8 +548,9 @@ int js_vm_load_file_and_exec(pcstr path) {
     }
 
     if (localization_t::is_text_file(path)) {
-        if (!localization_t::in_text_folder(path)) {
-            logs::warn("[texts] %s is not read, texts belong in %s", path, localization_t::text_folder.data());
+        if (!localization_t::in_text_folder(path) || !vfs::file_has_extension(path, localization_t::text_extension)) {
+            logs::warn("[texts] %s is not read, texts are %s*.%s", path, localization_t::text_folder.data(),
+              localization_t::text_extension);
         }
         return 1;
     }

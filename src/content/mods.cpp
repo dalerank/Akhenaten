@@ -14,6 +14,7 @@
 #include "core/vfs/vfs.h"
 #include "core/frame_hooks.h"
 #include "game/game_events.h"
+#include "game/localization.h"
 #include "core/thread_pools.h"
 #include "game/session.h"
 #include "graphics/elements/lang_text.h"
@@ -853,6 +854,10 @@ static bool is_sound_file(pcstr name) {
            || vfs::file_has_extension(name, "ogg");
 }
 
+static bool is_script_or_text(pcstr name) {
+    return vfs::file_has_extension(name, "js") || vfs::file_has_extension(name, localization_t::text_extension);
+}
+
 void mod_info::fill_entries() {
     if (folder) {
         scripts.clear();
@@ -865,7 +870,7 @@ void mod_info::fill_entries() {
                 continue;
             }
             const std::string rel = std::filesystem::relative(it->path(), root, ec).generic_string();
-            if (vfs::file_has_extension(rel.c_str(), "js")) {
+            if (is_script_or_text(rel.c_str())) {
                 scripts.push_back(xstring(rel.c_str()));
             } else if (is_sound_file(rel.c_str())) {
                 sounds.push_back(xstring(rel.c_str()));
@@ -880,7 +885,7 @@ void mod_info::fill_entries() {
         scripts.clear();
         sounds.clear();
         for (const auto& entry : entries) {
-            if (vfs::file_has_extension(entry.c_str(), "js")) {
+            if (is_script_or_text(entry.c_str())) {
                 scripts.push_back(entry.tolower());
             }
 

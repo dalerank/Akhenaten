@@ -381,7 +381,7 @@ game_feature gameplay_change_fort_rotation{ "gameplay_change_fort_rotation", "#T
 // src/scripts/game.js, inside game_features { … }
 @gameplay_change_fort_rotation {}
 </pre>
-      <p>The <code>#TR_CONFIG_…</code> key is the settings label; add it to <code>src/scripts/localization/localization_en.js</code> and the other localization files you maintain. C++ checks the flag with <code>game_features::gameplay_change_fort_rotation.to_bool()</code>, scripts with <code>game_features.gameplay_change_fort_rotation</code>.</p>
+      <p>The <code>#TR_CONFIG_…</code> key is the settings label; add it to <code>src/localization/localization_en.loc</code> and the other localization files you maintain. C++ checks the flag with <code>game_features::gameplay_change_fort_rotation.to_bool()</code>, scripts with <code>game_features.gameplay_change_fort_rotation</code>.</p>
 
       <h2 id="pitfalls">Pitfalls</h2>
       <ul class="wiki-list">

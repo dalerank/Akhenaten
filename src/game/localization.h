@@ -2,6 +2,7 @@
 
 #include "config/font_config.h"
 #include "core/string.h"
+#include "core/vfs/path.h"
 #include "core/xstring.h"
 #include "game/text_file.h"
 #include "io/gamefiles/lang.h"
@@ -107,6 +108,8 @@ public:
     uint16_t message_uid(xstring key) const;
 
     static constexpr std::string_view text_folder = "localization/";
+    static constexpr pcstr text_extension = "loc";
+    static vfs::path file_of(const xstring& table);
     static bool in_text_folder(pcstr path);
     static bool is_text_file(pcstr path);
     static game_language english();
