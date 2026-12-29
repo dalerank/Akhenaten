@@ -210,26 +210,27 @@ struct Iken : MissionBase {
     }
 
     function events_0_to_19(var t : mission_timeline_t) {
-        t.request(0, Resource.gamemeat, 6, year = 0, month = Month.march, months = 12, city = "Sawu", ok = 1,
-            refused = 2, late = 1)
+        t.request(0, Resource.gamemeat, amount_range = int2(4, 8), year = 0, month = Month.march, months = 12,
+            city = "Sawu", ok = 1, refused = 2, late = 1)
         t.gift(1, Resource.copper, 8, delay = 3, city = "Sawu")
         t.price(2, Resource.granite, 55, delay = 6)
-        t.request(3, Resource.deben, 1168, year = 1, month = Month.september, months = 6,
+        t.request(3, Resource.deben, amount_range = int2(1000, 1200), year = 1, month = Month.september, months = 6,
             subtype = EventSubtype.construction_project, city = "Sawu", ok = 1, refused = 5,
             refused_reason = EventReason.direct_result, late = 1)
         t.city_status(4, EventSubtype.new_trade_route, delay = 1, city = "Sawu", ok = 35)
         t.invasion(5, EventInvader.egypt, 64, delay = 6, months = 6, point = 4, target = EventAttack.best_buildings)
         t.invasion(6, EventInvader.beduins, 12, year = 2, month = Month.september, months = 6, point = 3)
         t.invasion(7, EventInvader.enemy, 12, year = 10, month = Month.august, months = 4, point = 9, warships = 2)
-        t.request(8, Resource.barley, 7, year = 2, month = Month.april, months = 12, city = "Sawu", ok = 9,
-            ok_reason = EventReason.direct_result, refused = 32, late = 31)
+        t.request(8, Resource.barley, or_resources = [Resource.flax], amount_range = int2(7, 10), year = 2,
+            month = Month.april, months = 12, city = "Sawu", ok = 9, ok_reason = EventReason.direct_result,
+            refused = 32, late = 31)
         t.gift(9, Resource.copper, 16, delay = 4, city = "Sawu")
         t.city_status(10, EventSubtype.lost_trade_route, delay = 1, city = "Sawu", ok = 11,
             ok_reason = EventReason.cyclical)
         t.city_status(11, EventSubtype.new_trade_route, delay = 36, city = "Sawu")
-        t.request(12, Resource.weapons, 15, year = 7, month = Month.august, months = 14, city = "Waset", ok = 13,
-            ok_reason = EventReason.direct_result, refused = 14, refused_reason = EventReason.direct_result,
-            late = 15)
+        t.request(12, Resource.weapons, amount_range = int2(8, 16), year = 7, month = Month.august, months = 14,
+            city = "Waset", ok = 13, ok_reason = EventReason.direct_result, refused = 14,
+            refused_reason = EventReason.direct_result, late = 15)
         t.city_status(13, EventSubtype.new_trade_route, delay_range = int2(1, 3), city = "Waset")
         t.city_status(14, EventSubtype.city_under_siege, delay = 6, months = 2, city = "Sawu", ok = 10,
             ok_reason = EventReason.incidentally)
@@ -258,9 +259,10 @@ struct Iken : MissionBase {
             ok_reason = EventReason.specific)
         t.invasion(28, EventInvader.egypt, 40, point = 2, ok = 29, ok_reason = EventReason.specific)
         t.invasion(29, EventInvader.egypt, 40, point = 8, target = EventAttack.food)
-        t.request(30, Resource.linen, 10, year = 2, month = Month.september, recurring = true, months = 9,
-            city = "Kebet", ok = 33, refused = 32, late = 31)
-        t.reputation(31, -3, delay = 1)
+        t.request(30, Resource.figs, or_resources = [Resource.beer, Resource.linen], amount_range = int2(8, 12),
+            year = 2, month = Month.september, recurring = true, months = 9, city = "Kebet", ok = 33, refused = 32,
+            late = 31)
+        t.reputation(31, amount_range = int2(-4, -2), delay = 1)
         t.reputation(32, -10, delay = 1)
         t.gift(33, Resource.copper, 8, delay = 1, city = "Sawu", ok = 4, refused = 4)
         t.demand_falls(34, Resource.copper, year = 0, month = Month.october, city = "Kebet")

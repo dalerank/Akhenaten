@@ -227,63 +227,69 @@ struct MenatKhufu : MissionBase {
     }
 
     function events_0_to_19(var t : mission_timeline_t) {
-        t.request(0, Resource.pomegranates, 11, year = 1, month = Month.march, months = 7,
-            subtype = EventSubtype.famine, city = "Men-nefer", ok = 2, refused = 3, late = 5)
+        t.request(0, Resource.figs, or_resources = [Resource.pomegranates, Resource.figs],
+            amount_range = int2(10, 20), year = 1, month = Month.march, months = 7, subtype = EventSubtype.famine,
+            city = "Men-nefer", ok = 2, refused = 3, late = 5)
         t.message(1, EventSubtype.msg_acknowledgement, delay = 2, city = "Men-nefer", ok = 2)
         t.reputation(2, 5, delay = 2)
-        t.reputation(3, -13, delay = 2)
+        t.reputation(3, amount_range = int2(-19, -9), delay = 2)
         t.message(4, EventSubtype.msg_acknowledgement, delay = 2, city = "Men-nefer", ok = 5)
         t.reputation(5, 5, delay = 2)
         t.demand_rises(6, Resource.grain, delay = 2, city = "Waset")
-        t.request(7, Resource.figs, 24, year = 6, month = Month.july, months = 24, subtype = EventSubtype.famine,
+        t.request(7, Resource.figs, or_resources = [Resource.pomegranates, Resource.figs],
+            amount_range = int2(15, 25), year = 6, month = Month.july, months = 24, subtype = EventSubtype.famine,
             city = "Waset", ok = 9, refused = 10, late = 12)
         t.message(8, EventSubtype.msg_acknowledgement, delay = 2, city = "Waset", ok = 9)
         t.reputation(9, 5, delay = 2)
-        t.reputation(10, -18, delay = 2)
+        t.reputation(10, amount_range = int2(-24, -14), delay = 2)
         t.message(11, EventSubtype.msg_acknowledgement, delay = 2, city = "Waset", ok = 12)
-        t.reputation(12, 9, delay = 2)
-        t.request(13, Resource.pomegranates, 7, year = 11, month = Month.december, months = 12,
-            subtype = EventSubtype.famine, city = "Waset", ok = 15, refused = 16, late = 18)
+        t.reputation(12, amount_range = int2(7, 13), delay = 2)
+        t.request(13, Resource.figs, or_resources = [Resource.pomegranates], amount_range = int2(5, 15), year = 11,
+            month = Month.december, months = 12, subtype = EventSubtype.famine, city = "Waset", ok = 15, refused = 16,
+            late = 18)
         t.message(14, EventSubtype.msg_acknowledgement, delay = 2, city = "Waset", ok = 15)
         t.reputation(15, 5, delay = 2)
-        t.reputation(16, -13, delay = 2)
+        t.reputation(16, amount_range = int2(-14, -4), delay = 2)
         t.message(17, EventSubtype.msg_acknowledgement, delay = 2, city = "Waset", ok = 18)
-        t.reputation(18, 2, delay = 2)
+        t.reputation(18, amount_range = int2(2, 7), delay = 2)
         t.demand_rises(19, Resource.linen, year = 12, city = "Dakhla Oasis")
     }
 
     function events_20_to_39(var t : mission_timeline_t) {
-        t.request(20, Resource.pomegranates, 19, year = 14, month = Month.march, months = 18,
-            subtype = EventSubtype.famine, city = "Dakhla Oasis", ok = 22, refused = 23, late = 25)
+        t.request(20, Resource.figs, or_resources = [Resource.pomegranates], amount_range = int2(10, 20), year = 14,
+            month = Month.march, months = 18, subtype = EventSubtype.famine, city = "Dakhla Oasis", ok = 22,
+            refused = 23, late = 25)
         t.message(21, EventSubtype.msg_city_saved, delay = 2, city = "Dakhla Oasis", ok = 22)
         t.reputation(22, 5, delay = 2)
-        t.reputation(23, -12, delay = 2)
+        t.reputation(23, amount_range = int2(-19, -9), delay = 2)
         t.message(24, EventSubtype.msg_acknowledgement, delay = 2, city = "Dakhla Oasis", ok = 25)
         t.reputation(25, 5, delay = 2)
-        t.request(26, Resource.pomegranates, 11, year = 18, month = Month.july, months = 12,
-            subtype = EventSubtype.famine, city = "Men-nefer", ok = 28, refused = 29, late = 31)
+        t.request(26, Resource.figs, or_resources = [Resource.pomegranates], amount_range = int2(5, 15), year = 18,
+            month = Month.july, months = 12, subtype = EventSubtype.famine, city = "Men-nefer", ok = 28, refused = 29,
+            late = 31)
         t.message(27, EventSubtype.msg_acknowledgement, delay = 2, city = "Men-nefer", ok = 28)
         t.reputation(28, 5, delay = 2)
-        t.reputation(29, -11, delay = 2)
+        t.reputation(29, amount_range = int2(-14, -4), delay = 2)
         t.message(30, EventSubtype.msg_acknowledgement, delay = 2, city = "Men-nefer", ok = 31)
-        t.reputation(31, 6, delay = 2)
-        t.request(32, Resource.pomegranates, 24, year = 21, month = Month.october, months = 24,
-            subtype = EventSubtype.famine, city = "Waset", sender = EventSender.pharaoh, ok = 34, refused = 35,
-            late = 37)
+        t.reputation(31, amount_range = int2(2, 7), delay = 2)
+        t.request(32, Resource.figs, or_resources = [Resource.pomegranates, Resource.pomegranates],
+            amount_range = int2(15, 25), year = 21, month = Month.october, months = 24, subtype = EventSubtype.famine,
+            city = "Waset", sender = EventSender.pharaoh, ok = 34, refused = 35, late = 37)
         t.message(33, EventSubtype.msg_acknowledgement, delay = 2, city = "Waset", ok = 34)
         t.reputation(34, 7, delay = 2)
-        t.reputation(35, -22, delay = 2)
+        t.reputation(35, amount_range = int2(-24, -14), delay = 2)
         t.message(36, EventSubtype.msg_acknowledgement, delay = 2, city = "Waset", ok = 37)
-        t.reputation(37, 5, delay = 2)
+        t.reputation(37, amount_range = int2(5, 7), delay = 2)
         t.invasion(38, EventInvader.pharaoh, 40, by_favour = true, months = 9, point = 1, ok = 39,
             ok_reason = EventReason.specific)
         t.invasion(39, EventInvader.pharaoh, 40, point = 1)
     }
 
     function events_40_to_41(var t : mission_timeline_t) {
-        t.request(40, Resource.figs, 20, year = 2, month = Month.october, months = 7, subtype = EventSubtype.famine,
+        t.request(40, Resource.figs, or_resources = [Resource.pomegranates, Resource.figs],
+            amount_range = int2(15, 25), year = 2, month = Month.october, months = 7, subtype = EventSubtype.famine,
             city = "Waset", ok = 2, refused = 3, late = 5)
-        t.request(41, Resource.pomegranates, 20, year = 4, months = 9, subtype = EventSubtype.famine, city = "Waset",
-            ok = 2, refused = 3, late = 5)
+        t.request(41, Resource.figs, or_resources = [Resource.pomegranates], amount_range = int2(20, 32), year = 4,
+            months = 9, subtype = EventSubtype.famine, city = "Waset", ok = 2, refused = 3, late = 5)
     }
 }

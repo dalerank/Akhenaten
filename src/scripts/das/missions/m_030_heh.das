@@ -227,27 +227,28 @@ struct Heh : MissionBase {
     }
 
     function events_0_to_19(var t : mission_timeline_t) {
-        t.price(0, Resource.gems, -2, year = 0, month = Month.august, ok = 1, ok_reason = EventReason.no_cause)
+        t.price(0, Resource.gems, amount_range = int2(-4, -1), year = 0, month = Month.august, ok = 1,
+            ok_reason = EventReason.no_cause)
         t.request(1, Resource.troops, 16, delay = 12, months = 9, subtype = EventSubtype.city_asks_for_troops,
             city = "Men-nefer", ok = 3, refused = 4, late = 4, defeat = 4)
         t.city_status(2, EventSubtype.new_trade_route, delay = 9, city = "Men-nefer")
         t.reputation(3, 2, delay = 3, ok = 2)
-        t.reputation(4, -2, delay = 3, ok = 1)
+        t.reputation(4, amount_range = int2(-4, -1), delay = 3, ok = 1)
         t.price(5, Resource.timber, -10, year = 2, ok = 6, ok_reason = EventReason.no_cause)
         t.request(6, Resource.troops, 24, delay_range = int2(6, 12), months = 9,
             subtype = EventSubtype.city_asks_for_troops, city = "Itjtawy", ok = 7, refused = 8, late = 8, defeat = 8)
-        t.reputation(7, 4, delay = 3, ok = 9)
-        t.reputation(8, -4, delay = 3, ok = 6)
+        t.reputation(7, amount_range = int2(2, 5), delay = 3, ok = 9)
+        t.reputation(8, amount_range = int2(-4, -2), delay = 3, ok = 6)
         t.city_status(9, EventSubtype.new_trade_route, delay = 9, city = "Itjtawy")
-        t.request(10, Resource.troops, 27, year = 3, month = Month.may, months = 9,
+        t.request(10, Resource.troops, amount_range = int2(24, 32), year = 3, month = Month.may, months = 9,
             subtype = EventSubtype.city_asks_for_troops, city = "Menat Khufu", ok = 12, refused = 11, late = 11,
             defeat = 11)
-        t.reputation(11, -9, delay = 3)
+        t.reputation(11, amount_range = int2(-9, -4), delay = 3)
         t.gift(12, Resource.chickpeas, 32, delay = 3, city = "Menat Khufu")
         t.request(13, Resource.troops, 40, delay = 2, months = 12, subtype = EventSubtype.distant_battle,
             city = "Baki", ok = 16, refused = 15, late = 15, defeat = 15)
         t.price(14, Resource.timber, 10, year = 5, month = Month.november, ok = 13)
-        t.reputation(15, -5, delay = 3, ok = 13)
+        t.reputation(15, amount_range = int2(-9, -4), delay = 3, ok = 13)
         t.city_status(16, EventSubtype.foreign_city_conquered, delay = 3, city = "Baki", ok = 17)
         t.city_status(17, EventSubtype.new_trade_route, delay = 3, city = "Baki", ok = 19)
         t.invasion(18, EventInvader.enemy, 16, year = 6, month = Month.december, months = 6, point = 10, warships = 2)
@@ -255,7 +256,8 @@ struct Heh : MissionBase {
     }
 
     function events_20_to_37(var t : mission_timeline_t) {
-        t.invasion(20, EventInvader.enemy, 38, year = 8, month = Month.may, months = 9, point = 9, warships = 6)
+        t.invasion(20, EventInvader.enemy, amount_range = int2(36, 48), year = 8, month = Month.may, months = 9,
+            point = 9, warships = 6)
         t.invasion(21, EventInvader.enemy, 40, year = 10, months = 9, point = 9, warships = 4)
         t.invasion(22, EventInvader.enemy, 40, year = 12, month = Month.july, months = 9, point = 1,
             point_range = int2(1, 3), ok = 23, ok_reason = EventReason.specific)
@@ -264,17 +266,19 @@ struct Heh : MissionBase {
         t.invasion(25, EventInvader.enemy, 40, year = 19, month = Month.july, months = 12, point = 2,
             point_range = int2(1, 8))
         t.gift(26, Resource.sandstone, 32, year = 12, month = Month.october, city = "Baki")
-        t.invasion(27, EventInvader.enemy, 24, year_range = int2(21, 25), months = 3, point = 8)
-        t.invasion(28, EventInvader.enemy, 16, year_range = int2(8, 15), recurring = true, months = 6, point = 6,
-            point_range = int2(1, 8))
+        t.invasion(27, EventInvader.enemy, amount_range = int2(16, 32), year_range = int2(21, 25), months = 3,
+            point = 8)
+        t.invasion(28, EventInvader.enemy, amount_range = int2(16, 24), year_range = int2(8, 15), recurring = true,
+            months = 6, point = 6, point_range = int2(1, 8))
         t.invasion(29, EventInvader.enemy, 72, year = 40, months = 12, point = 3, point_range = int2(1, 8))
         t.invasion(30, EventInvader.enemy, 72, year = 50, month = Month.august, months = 12, point = 9, warships = 6)
         t.invasion(31, EventInvader.enemy, 72, year = 60, month = Month.november, months = 12, point = 9,
             warships = 7)
-        t.request(32, Resource.chickpeas, 13, year_range = int2(9, 14), month = Month.july, months = 12,
-            subtype = EventSubtype.famine, city = "Itjtawy", ok = 33, refused = 34, late = 34)
+        t.request(32, Resource.chickpeas, amount_range = int2(12, 16), year_range = int2(9, 14), month = Month.july,
+            months = 12, subtype = EventSubtype.famine, cities = ["Buhen", "Itjtawy"], ok = 33, refused = 34,
+            late = 34)
         t.reputation(33, 10, delay = 6)
-        t.reputation(34, -7, delay = 6)
+        t.reputation(34, amount_range = int2(-7, -4), delay = 6)
         t.invasion(35, EventInvader.egypt, 60, by_favour = true, months = 9, point = 4, point_range = int2(4, 5),
             ok = 36, ok_reason = EventReason.specific)
         t.invasion(36, EventInvader.egypt, 60, point = 6)

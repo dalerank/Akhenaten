@@ -214,28 +214,29 @@ struct Sawu : MissionBase {
         t.empire_access = EmpireAccess.open
         t.enemy = EnemyType.canaanite
 
-        t.request(0, Resource.weapons, 2, year = 1, month = Month.february, months = 9, city = "Iken", ok = 1,
-            refused = 3, late = 2)
+        t.request(0, Resource.weapons, amount_range = int2(1, 4), year = 1, month = Month.february, months = 9,
+            city = "Iken", ok = 1, refused = 3, late = 2)
         t.reputation(1, 10, delay = 1)
         t.reputation(2, -1, delay = 1)
         t.city_status(3, EventSubtype.city_fell_to_enemy, delay = 3, city = "Iken", ok = 5,
             ok_reason = EventReason.direct_result)
-        t.event(4, EventType.gold_mine_collapse, year = 2, month = Month.september, amount = 11)
-        t.reputation(5, -18, delay = 1, ok = 9, ok_reason = EventReason.direct_result)
-        t.request(6, Resource.linen, 11, year = 3, month = Month.june, months = 10, city = "Dakhla Oasis", ok = 7,
-            refused = 8, late = 2)
+        t.event(4, EventType.gold_mine_collapse, year = 2, month = Month.september, amount_range = int2(10, 20))
+        t.reputation(5, amount_range = int2(-19, -14), delay = 1, city = "Iken", ok = 9,
+            ok_reason = EventReason.direct_result)
+        t.request(6, Resource.linen, or_resources = [Resource.papyrus], amount_range = int2(10, 15), year = 3,
+            month = Month.june, months = 10, city = "Dakhla Oasis", ok = 7, refused = 8, late = 2)
         t.reputation(7, 5, delay = 1)
         t.reputation(8, -15, delay = 1)
-        t.request(9, Resource.weapons, 17, delay = 18, months = 12, city = "Iken", ok = 10,
+        t.request(9, Resource.weapons, amount_range = int2(15, 20), delay = 18, months = 12, city = "Iken", ok = 10,
             ok_reason = EventReason.direct_result, refused = 8, late = 11)
         t.city_status(10, EventSubtype.foreign_city_conquered, delay_range = int2(4, 6), city = "Iken", ok = 1,
             ok_reason = EventReason.direct_result)
         t.reputation(11, 5, delay = 12, ok = 10, ok_reason = EventReason.no_cause)
-        t.request(12, Resource.pottery, 22, year = 2, month = Month.march, months = 12, city = "Buhen", ok = 13,
-            ok_reason = EventReason.direct_result, refused = 8, late = 13)
+        t.request(12, Resource.pottery, amount_range = int2(20, 24), year = 2, month = Month.march, months = 12,
+            city = "Buhen", ok = 13, ok_reason = EventReason.direct_result, refused = 8, late = 13)
         t.city_status(13, EventSubtype.new_trade_route, delay = 3, city = "Buhen")
         t.message(14, EventSubtype.msg_acknowledgement, delay = 12, city = "Buhen", ok = 13)
-        t.event(15, EventType.clay_pit_flood, year = 3, month = Month.april, amount = 7)
+        t.event(15, EventType.clay_pit_flood, year = 3, month = Month.april, amount_range = int2(5, 10))
         t.request(16, Resource.troops, 16, year = 4, recurring = true, months = 18,
             subtype = EventSubtype.city_asks_for_troops, city = "Iken", ok = 1, refused = 3, late = 2, defeat = 8)
         t.city_status(17, EventSubtype.new_trade_route, year = 7, month = Month.august, recurring = true,
@@ -244,20 +245,24 @@ struct Sawu : MissionBase {
             subtype = EventSubtype.distant_battle, city = "Kerma", ok = 19, refused = 8, late = 8, defeat = 8)
         t.city_status(19, EventSubtype.new_trade_route, delay = 9, city = "Kerma")
         t.message(20, EventSubtype.msg_battle_won, delay = 9, city = "Kerma", ok = 19)
-        t.request(21, Resource.beer, 21, year = 9, recurring = true, months = 18, subtype = EventSubtype.festival,
-            city = "Men-nefer", ok = 7, refused = 8, late = 2)
-        t.request(22, Resource.beer, 15, year = 11, month = Month.may, recurring = true, months = 12, city = "Pwenet",
+        t.request(21, Resource.beer, amount_range = int2(20, 32), year = 9, recurring = true, months = 18,
+            subtype = EventSubtype.festival, city = "Men-nefer", ok = 7, refused = 8, late = 2)
+        t.request(22, Resource.linen, or_resources = [Resource.papyrus, Resource.beer], amount_range = int2(10, 20),
+            year = 11, month = Month.may, recurring = true, months = 12,
+            cities = ["Itjtawy", "", "Iken", "Pwenet", "Kerma", "Menat Khufu", "Buhen", "Waset", "Dakhla Oasis"],
             ok = 7, refused = 8, late = 2)
-        t.invasion(23, EventInvader.beduins, 9, year = 4, month = Month.november, months = 8, point = 3)
+        t.invasion(23, EventInvader.beduins, amount_range = int2(8, 10), year = 4, month = Month.november, months = 8,
+            point = 3)
         t.invasion(24, EventInvader.enemy, 5, year = 12, months = 12, point = 9, target = EventAttack.troops,
             warships = 2)
-        t.invasion(25, EventInvader.beduins, 8, year = 20, months = 8, point = 1, point_range = int2(1, 2))
-        t.invasion(26, EventInvader.enemy, 8, year = 23, month = Month.december, months = 12, point = 9,
-            target = EventAttack.food, warships = 2)
-        t.invasion(27, EventInvader.beduins, 9, year = 30, recurring = true, months = 8, point = 1,
+        t.invasion(25, EventInvader.beduins, amount_range = int2(8, 12), year = 20, months = 8, point = 1,
             point_range = int2(1, 2))
-        t.invasion(28, EventInvader.enemy, 9, year = 45, month = Month.may, recurring = true, months = 12, point = 9,
-            target = EventAttack.troops, warships = 2)
+        t.invasion(26, EventInvader.enemy, amount_range = int2(8, 12), year = 23, month = Month.december, months = 12,
+            point = 9, target = EventAttack.food, warships = 2)
+        t.invasion(27, EventInvader.beduins, amount_range = int2(8, 12), year = 30, recurring = true, months = 8,
+            point = 1, point_range = int2(1, 2))
+        t.invasion(28, EventInvader.enemy, amount_range = int2(8, 12), year = 45, month = Month.may, recurring = true,
+            months = 12, point = 9, target = EventAttack.troops, warships = 2)
         t.message(29, EventSubtype.msg_acknowledgement, delay = 2, city = "Dakhla Oasis", ok = 7)
         t.message(30, EventSubtype.msg_acknowledgement, delay = 2, city = "Dakhla Oasis", ok = 2)
         t.message(31, EventSubtype.msg_acknowledgement, delay = 3, city = "Iken", ok = 1)

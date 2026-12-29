@@ -185,29 +185,33 @@ struct Kebet : MissionBase {
     function events_0_to_19(var t : mission_timeline_t) {
         t.event(0, EventType.failed_flood, year = 7, month = Month.april, ok = 1)
         t.demand_falls(1, Resource.barley, delay = 2, city = "Buhen", ok = 2)
-        t.price(2, Resource.barley, 26)
+        t.price(2, Resource.barley, amount_range = int2(20, 30))
         t.event(3, EventType.failed_flood, year = 9, month = Month.april, ok = 4)
         t.demand_falls(4, Resource.beer, delay = 9, city = "Buhen", ok = 5)
-        t.price(5, Resource.beer, 74)
+        t.price(5, Resource.beer, amount_range = int2(60, 90))
         t.demand_rises(6, Resource.figs, year = 7, month = Month.december, city = "Waset")
-        t.request(7, Resource.figs, 28, year = 9, month = Month.december, months = 9, subtype = EventSubtype.famine,
-            city = "Kharga Oasis", ok = 8, refused = 11, late = 9)
+        t.request(7, Resource.figs, or_resources = [Resource.fish], amount_range = int2(24, 32), year = 9,
+            month = Month.december, months = 9, subtype = EventSubtype.famine, city = "Kharga Oasis", ok = 8,
+            refused = 11, late = 9)
         t.demand_rises(8, Resource.barley, delay = 2, city = "Kharga Oasis")
-        t.request(9, Resource.fish, 11, delay_range = int2(6, 9), months = 6, subtype = EventSubtype.famine,
-            city = "Kharga Oasis", ok = 8, refused = 11, late = 10)
-        t.request(10, Resource.figs, 12, delay = 9, months = 6, subtype = EventSubtype.famine, city = "Kharga Oasis",
-            ok = 8, refused = 11, late = 11)
-        t.reputation(11, -18, delay = 3)
-        t.request(12, Resource.weapons, 21, year = 10, month = Month.march, months = 9, city = "Waset",
-            sender = EventSender.pharaoh, ok = 13, refused = 11, late = 14)
+        t.request(9, Resource.figs, or_resources = [Resource.fish], amount_range = int2(10, 15),
+            delay_range = int2(6, 9), months = 6, subtype = EventSubtype.famine, city = "Kharga Oasis", ok = 8,
+            refused = 11, late = 10)
+        t.request(10, Resource.figs, or_resources = [Resource.fish], amount_range = int2(10, 15), delay = 9,
+            months = 6, subtype = EventSubtype.famine, city = "Kharga Oasis", ok = 8, refused = 11, late = 11)
+        t.reputation(11, amount_range = int2(-19, -14), delay = 3)
+        t.request(12, Resource.linen, or_resources = [Resource.weapons], amount_range = int2(16, 24), year = 10,
+            month = Month.march, months = 9, city = "Waset", sender = EventSender.pharaoh, ok = 13, refused = 11,
+            late = 14)
         t.demand_rises(13, Resource.figs, delay = 1, city = "Waset")
         t.reputation(14, -5, delay = 1)
-        t.request(15, Resource.troops, 56, year = 11, month = Month.march, months = 12,
+        t.request(15, Resource.troops, amount_range = int2(40, 60), year = 11, month = Month.march, months = 12,
             subtype = EventSubtype.distant_battle, city = "Khmun", sender = EventSender.pharaoh, ok = 18,
             refused = 19, late = 17, defeat = 17)
         t.city_status(16, EventSubtype.foreign_city_conquered, delay = 4, city = "Khmun", ok = 21)
-        t.request(17, Resource.troops, 25, delay = 1, months = 6, subtype = EventSubtype.distant_battle,
-            city = "Khmun", sender = EventSender.pharaoh, ok = 18, refused = 19, late = 19, defeat = 19)
+        t.request(17, Resource.troops, amount_range = int2(20, 30), delay = 1, months = 6,
+            subtype = EventSubtype.distant_battle, city = "Khmun", sender = EventSender.pharaoh, ok = 18,
+            refused = 19, late = 19, defeat = 19)
         t.message(18, EventSubtype.msg_battle_won, delay = 1, city = "Khmun", ok = 16)
         t.invasion(19, EventInvader.egypt, 60, delay = 2, months = 6, point = 1, target = EventAttack.best_buildings,
             ok = 20, ok_reason = EventReason.no_cause)
@@ -216,15 +220,17 @@ struct Kebet : MissionBase {
     function events_20_to_35(var t : mission_timeline_t) {
         t.invasion(20, EventInvader.egypt, 60, point = 8, target = EventAttack.best_buildings)
         t.city_status(21, EventSubtype.new_trade_route, delay = 12, city = "Khmun")
-        t.request(22, Resource.fish, 13, year = 9, months = 9, subtype = EventSubtype.famine, city = "Men-nefer",
-            ok = 23, refused = 11, late = 14)
+        t.request(22, Resource.figs, or_resources = [Resource.fish], amount_range = int2(12, 15), year = 9,
+            months = 9, subtype = EventSubtype.famine, city = "Men-nefer", ok = 23, refused = 11, late = 14)
         t.city_status(23, EventSubtype.new_trade_route, delay = 12, city = "Men-nefer")
-        t.invasion(24, EventInvader.egypt, 17, year = 2, month = Month.may, months = 6, point = 1,
-            target = EventAttack.best_buildings)
-        t.invasion(25, EventInvader.egypt, 33, year = 5, month = Month.february, months = 6, point = 1,
-            target = EventAttack.best_buildings)
-        t.invasion(26, EventInvader.egypt, 55, year = 7, month = Month.october, months = 6, point = 3)
-        t.invasion(27, EventInvader.egypt, 70, year = 10, months = 6, point = 2, point_range = int2(1, 3), ok = 28)
+        t.invasion(24, EventInvader.egypt, amount_range = int2(16, 20), year = 2, month = Month.may, months = 6,
+            point = 1, target = EventAttack.best_buildings)
+        t.invasion(25, EventInvader.egypt, amount_range = int2(32, 40), year = 5, month = Month.february, months = 6,
+            point = 1, target = EventAttack.best_buildings)
+        t.invasion(26, EventInvader.egypt, amount_range = int2(50, 64), year = 7, month = Month.october, months = 6,
+            point = 3)
+        t.invasion(27, EventInvader.egypt, amount_range = int2(64, 72), year = 10, months = 6, point = 2,
+            point_range = int2(1, 3), ok = 28)
         t.invasion(28, EventInvader.egypt, 0, point = 9, target = EventAttack.food, warships = 5)
         t.invasion(29, EventInvader.pharaoh, 60, by_favour = true, months = 9, point = 2, ok = 30,
             ok_reason = EventReason.specific)
@@ -232,7 +238,7 @@ struct Kebet : MissionBase {
         t.demand_rises(31, Resource.barley, delay = 11, city = "Buhen", ok = 32)
         t.price(32, Resource.barley, -20, delay = 1)
         t.demand_rises(33, Resource.beer, year = 13, month = Month.september, city = "Buhen", ok = 34)
-        t.price(34, Resource.beer, -71, delay = 1)
+        t.price(34, Resource.beer, amount_range = int2(-89, -59), delay = 1)
         t.event(35, EventType.perfect_flood, year = 13, month = Month.april, ok = 31)
     }
 
