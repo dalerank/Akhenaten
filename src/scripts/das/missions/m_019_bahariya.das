@@ -197,7 +197,7 @@ struct Bahariya : MissionBase {
             point_range = int2(1, 8))
         t.invasion(26, EventInvader.enemy, 8, year = 2, months = 12, point = 2, point_range = int2(1, 8),
             target = EventAttack.best_buildings, ok = 27)
-        t.gift(27, Resource.sandstone, 24, delay_range = int2(6, 9))
+        t.gift(27, Resource.sandstone, 24, delay_range = int2(6, 9), sender = EventSender.pharaoh)
         t.city_status(28, EventSubtype.new_trade_route, year = 1, month = Month.february, city = "Dahshur")
     }
 }

@@ -162,13 +162,13 @@ struct Rostja : MissionBase {
         t.price(11, Resource.limestone, 6, year = 24)
         t.request(12, Resource.gamemeat, 12, year_range = int2(16, 20), month = Month.november, months = 18,
             subtype = EventSubtype.festival, sender = EventSender.pharaoh, ok = 13, refused = 2, late = 3)
-        t.gift(13, Resource.limestone, 14, delay = 1)
+        t.gift(13, Resource.limestone, 14, delay = 1, sender = EventSender.pharaoh)
         t.request(14, Resource.gems, 16, year_range = int2(21, 25), month = Month.october, months = 2,
             sender = EventSender.pharaoh, ok = 13, refused = 2, late = 3)
-        t.gift(15, Resource.limestone, 19, year = 35, month = Month.december)
+        t.gift(15, Resource.limestone, 19, year = 35, month = Month.december, sender = EventSender.pharaoh)
         t.request(16, Resource.gamemeat, 15, year_range = int2(40, 65), month = Month.may, recurring = true,
             months = 9, subtype = EventSubtype.festival, sender = EventSender.pharaoh, ok = 17, refused = 2, late = 3)
-        t.gift(17, Resource.timber, 14, delay = 1)
+        t.gift(17, Resource.timber, 14, delay = 1, sender = EventSender.pharaoh)
         t.invasion(18, EventInvader.pharaoh, 50, by_favour = true, months = 9, point = 1, ok = 40,
             ok_reason = EventReason.specific)
         t.request(19, Resource.gems, 10, year = 2, month = Month.june, months = 6, city = "Iunet", ok = 20,
@@ -207,7 +207,7 @@ struct Rostja : MissionBase {
             months = 2, point = 3, point_range = int2(1, 8), target = EventAttack.food, ok = 3)
         t.request(38, Resource.timber, 10, year_range = int2(30, 40), month = Month.may, recurring = true, months = 9,
             city = "Men-nefer", sender = EventSender.pharaoh, ok = 39, refused = 2, late = 3)
-        t.gift(39, Resource.pottery, 7, delay_range = int2(2, 4), city = "Men-nefer")
+        t.gift(39, Resource.pottery, 7, delay_range = int2(2, 4), city = "Men-nefer", sender = EventSender.pharaoh)
     }
 
     function events_40_to_43(var t : mission_timeline_t) {

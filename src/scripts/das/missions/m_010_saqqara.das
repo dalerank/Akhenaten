@@ -6,6 +6,7 @@ require mission_base
 //
 // - The numbered rows are the event table of the original scenario, run by the event manager. ok, refused, late and
 //   defeat are row numbers.
+// - Request 12 comes from a city that is not on the map; its messages name Abu, as in the original.
 [mission(id = 10)]
 struct Saqqara : MissionBase {
     function config(var m : mission_config_t) {
@@ -168,7 +169,7 @@ struct Saqqara : MissionBase {
         t.demand_rises(10, Resource.luxury_goods, delay_range = int2(2, 4))
         t.demand_falls(11, Resource.luxury_goods, delay_range = int2(2, 4))
         t.request(12, Resource.luxury_goods, 3, year_range = int2(8, 15), month = Month.may, recurring = true,
-            months = 9, sender = EventSender.pharaoh, ok = 10, refused = 11, late = 11)
+            months = 9, ok = 10, refused = 11, late = 11)
         t.request(13, Resource.deben, 501, year = 4, month = Month.november, months = 2, city = "Men-nefer",
             sender = EventSender.pharaoh, ok = 0, refused = 1)
         t.request(14, Resource.stone, 10, year = 10, month = Month.july, recurring = true, months = 6,

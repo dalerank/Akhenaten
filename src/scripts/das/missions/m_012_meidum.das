@@ -6,6 +6,8 @@ require mission_base
 //
 // - The numbered rows are the event table of the original scenario, run by the event manager. ok, refused, late and
 //   defeat are row numbers.
+// - Requests and gifts without a city come from cities that are not on the map; their messages name Abu, as in the
+//   original.
 [mission(id = 12)]
 struct Meidum : MissionBase {
     function config(var m : mission_config_t) {
@@ -161,11 +163,10 @@ struct Meidum : MissionBase {
             months = 5, city = "Men-nefer", ok = 27, refused = 28, late = 29)
         t.request(3, Resource.stone, 10, year_range = int2(12, 15), month = Month.april, months = 6,
             sender = EventSender.pharaoh, ok = 27, refused = 28, late = 29)
-        t.request(4, Resource.papyrus, 13, year = 12, month = Month.december, months = 12,
-            sender = EventSender.pharaoh, ok = 27, refused = 28, late = 30)
+        t.request(4, Resource.papyrus, 13, year = 12, month = Month.december, months = 12, ok = 27, refused = 28,
+            late = 30)
         t.event(5, EventType.contaminated_water, delay = 10)
-        t.request(6, Resource.pottery, 10, year = 13, month = Month.september, months = 6,
-            sender = EventSender.pharaoh)
+        t.request(6, Resource.pottery, 10, year = 13, month = Month.september, months = 6)
         t.request(7, Resource.pottery, 7, year = 8, month = Month.february, recurring = true, months = 2,
             city = "Abu", ok = 8, refused = 9, late = 9)
         t.demand_rises(8, Resource.clay, delay_range = int2(2, 8), city = "Abu")
@@ -174,7 +175,7 @@ struct Meidum : MissionBase {
             late = 30)
         t.demand_falls(11, Resource.clay, delay = 2, city = "Abu", ok = 5)
         t.request(12, Resource.grain, 10, year_range = int2(13, 15), month = Month.june, recurring = true, months = 4,
-            sender = EventSender.pharaoh, ok = 27, refused = 28, late = 29)
+            ok = 27, refused = 28, late = 29)
         t.request(13, Resource.papyrus, 13, year = 15, month = Month.november, months = 4,
             sender = EventSender.pharaoh, ok = 27, refused = 28, late = 29)
         t.wages(14, -5, year = 5, month = Month.april)
@@ -218,8 +219,8 @@ struct Meidum : MissionBase {
     }
 
     function events_40_to_59(var t : mission_timeline_t) {
-        t.request(40, Resource.pottery, 10, year = 52, month = Month.may, recurring = true, months = 8,
-            sender = EventSender.pharaoh, ok = 27, refused = 28, late = 30)
+        t.request(40, Resource.pottery, 10, year = 52, month = Month.may, recurring = true, months = 8, ok = 27,
+            refused = 28, late = 30)
         t.request(41, Resource.grain, 15, year = 56, month = Month.december, recurring = true, months = 6,
             city = "Serabit Khadim", ok = 42, refused = 43)
         t.demand_rises(42, Resource.grain, delay_range = int2(2, 4), city = "Serabit Khadim")
@@ -231,8 +232,7 @@ struct Meidum : MissionBase {
         t.request(48, Resource.papyrus, 29, year_range = int2(62, 65), month = Month.march, months = 12,
             sender = EventSender.pharaoh, ok = 27, refused = 28, late = 30)
         t.request(49, Resource.stone, 10, year_range = int2(67, 70), month = Month.august, months = 2,
-            subtype = EventSubtype.construction_project, sender = EventSender.pharaoh, ok = 50, refused = 28,
-            late = 29)
+            subtype = EventSubtype.construction_project, ok = 50, refused = 28, late = 29)
         t.gift(50, Resource.luxury_goods, 25, delay_range = int2(6, 12))
         t.price(51, Resource.clay, 31, year = 72, month = Month.september)
         t.request(52, Resource.clay, 30, year_range = int2(73, 75), month = Month.august, months = 10,
@@ -250,13 +250,12 @@ struct Meidum : MissionBase {
 
     function events_60_to_72(var t : mission_timeline_t) {
         t.request(60, Resource.grain, 33, year = 85, month = Month.october, recurring = true, months = 2,
-            subtype = EventSubtype.festival, sender = EventSender.pharaoh, ok = 61, refused = 30, late = 29)
+            subtype = EventSubtype.festival, ok = 61, refused = 30, late = 29)
         t.gift(61, Resource.luxury_goods, 28, delay_range = int2(8, 15))
         t.request(62, Resource.pottery, 16, year_range = int2(88, 91), month = Month.september, months = 10,
             city = "Nekhen", sender = EventSender.pharaoh, ok = 27, refused = 28, late = 30)
         t.request(63, Resource.stone, 12, year_range = int2(94, 96), month = Month.august, recurring = true,
-            months = 12, subtype = EventSubtype.construction_project, sender = EventSender.pharaoh, ok = 64,
-            refused = 28, late = 30)
+            months = 12, subtype = EventSubtype.construction_project, ok = 64, refused = 28, late = 30)
         t.gift(64, Resource.deben, 21, delay_range = int2(5, 10))
         t.event(65, EventType.failed_flood, year_range = int2(99, 102), month = Month.september, recurring = true)
         t.request(66, Resource.reeds, 31, year = 98, month = Month.february, months = 2, city = "Men-nefer",

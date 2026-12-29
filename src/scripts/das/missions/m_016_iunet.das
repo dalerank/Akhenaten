@@ -6,6 +6,7 @@ require mission_base
 //
 // - The numbered rows are the event table of the original scenario, run by the event manager. ok, refused, late and
 //   defeat are row numbers.
+// - Request 4 comes from a city that is not on the map; its messages name Abu, as in the original.
 // - Kushite raids sail from the first sea point, the Egyptian one, sent when the limestone is refused, from the
 //   second.
 // - Row 7 leads to raid 8 in the original. That raid is on the calendar and no chained event, so nothing more is
@@ -193,7 +194,7 @@ struct Iunet : MissionBase {
         t.request(14, Resource.limestone, 15, year = 10, month = Month.june, months = 12,
             subtype = EventSubtype.construction_project, city = "Men-nefer", sender = EventSender.pharaoh, ok = 15,
             refused = 18, late = 2)
-        t.gift(15, Resource.meat, 15, delay = 1, city = "Men-nefer")
+        t.gift(15, Resource.meat, 15, delay = 1, city = "Men-nefer", sender = EventSender.pharaoh)
         t.invasion(16, EventInvader.egypt, 24, delay = 2, months = 2, point = 10, target = EventAttack.food,
             warships = 6)
         t.invasion(17, EventInvader.enemy, 48, year = 16, month = Month.november, months = 18, point = 9,
