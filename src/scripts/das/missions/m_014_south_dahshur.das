@@ -135,8 +135,8 @@ struct SouthDahshur : MissionBase {
     }
 
     function events_0_to_19(var t : mission_timeline_t) {
-        t.event(0, EventType.clay_pit_flood, delay = 24, amount = 8)
-        t.event(1, EventType.clay_pit_flood, year = 24, amount = 5)
+        t.event(0, EventType.clay_pit_flood, delay = 24, amount_range = int2(5, 10))
+        t.event(1, EventType.clay_pit_flood, year = 24, amount_range = int2(5, 10))
         t.request(2, Resource.deben, 500, year = 1, month = Month.july, months = 12, city = "Serabit Khadim", ok = 20,
             refused = 24, late = 6)
         t.request(3, Resource.deben, 1000, delay = 24, months = 12, city = "Serabit Khadim", ok = 21, refused = 25,
@@ -151,13 +151,14 @@ struct SouthDahshur : MissionBase {
             refused = 26, late = 8)
         t.request(8, Resource.deben, 8000, delay_range = int2(12, 18), months = 12, city = "Serabit Khadim", ok = 23,
             refused = 27, late = 28)
-        t.request(9, Resource.grain, 10, year_range = int2(2, 4), month = Month.november, recurring = true,
-            months = 24, city = "Men-nefer", sender = EventSender.pharaoh, ok = 17, refused = 18, late = 19)
+        t.request(9, Resource.grain, or_resources = [Resource.beer, Resource.barley], amount_range = int2(8, 12),
+            year_range = int2(2, 4), month = Month.november, recurring = true, months = 24, city = "Men-nefer",
+            sender = EventSender.pharaoh, ok = 17, refused = 18, late = 19)
         t.request(10, Resource.limestone, 32, year = 4, month = Month.september, months = 24,
             subtype = EventSubtype.construction_project, city = "Meidum", ok = 14, refused = 15, late = 16)
         t.wages(11, -1, year_range = int2(3, 6), recurring = true)
-        t.event(12, EventType.clay_pit_flood, delay = 24, amount = 6)
-        t.event(13, EventType.clay_pit_flood, delay = 24, amount = 9)
+        t.event(12, EventType.clay_pit_flood, delay = 24, amount_range = int2(5, 10))
+        t.event(13, EventType.clay_pit_flood, delay = 24, amount_range = int2(5, 10))
         t.reputation(14, 8, delay = 2, ok = 34)
         t.reputation(15, -15, delay = 2, ok = 35)
         t.reputation(16, -5, delay = 2, ok = 36)
@@ -177,8 +178,8 @@ struct SouthDahshur : MissionBase {
         t.reputation(27, -5, delay = 1, ok = 28)
         t.city_status(28, EventSubtype.city_under_siege, delay = 4, months = 2, city = "Serabit Khadim", ok = 29)
         t.city_status(29, EventSubtype.city_fell_to_enemy, delay = 12, city = "Serabit Khadim", ok = 30)
-        t.price(30, Resource.copper, 100, ok = 31)
-        t.price(31, Resource.gems, 87, ok = 32)
+        t.price(30, Resource.copper, amount_range = int2(100, 140), ok = 31)
+        t.price(31, Resource.gems, amount_range = int2(80, 100), ok = 32)
         t.demand_falls(32, Resource.copper, city = "Serabit Khadim", ok = 33)
         t.demand_falls(33, Resource.gems, city = "Serabit Khadim")
         t.gift(34, Resource.stone, 64, city = "Meidum", late = 0)

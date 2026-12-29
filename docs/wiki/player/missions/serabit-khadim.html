@@ -315,7 +315,7 @@
 
       <!-- ─── Scripted events ───────────────────────────────── -->
       <h2 id="events">Scripted events</h2>
-      <p>A clay pit flood ruins one working clay pit, if there is one. The map has no invasion points: an army enters at the map exit. The numbers are those of the event table of the original. A linked event comes the given time after the event that leads to it, a range is rolled anew each time. A recurring event comes again the given number of years after its last one is over.</p>
+      <p>A clay pit flood ruins one working clay pit, if there is one. The map has no invasion points: an army enters at the map exit. The numbers are those of the event table of the original. A linked event comes the given time after the event that leads to it, a range is rolled anew each time. Of several goods one is rolled. A recurring event comes again the given number of years after its last one is over.</p>
       <p>Kingdom army: when the kingdom rating falls to <strong>0</strong>, Pharaoh announces his army; armies linked to it attack together with it. It is called off if the rating reaches <strong>15</strong> before the attack and can come again 12 months later.</p>
       <div class="wiki-table-wrap">
         <table class="wiki-table">
@@ -323,18 +323,18 @@
           <tbody>
             <tr><td>0</td><td>Year 100, May</td><td>Clay pit flood</td><td>&ndash;</td></tr>
             <tr><td>1</td><td>Year 100, May</td><td>Clay pit flood</td><td>&ndash;</td></tr>
-            <tr><td>2</td><td>Year 1, August; again 1 year later</td><td>Pharaoh asks for 8 copper, 18 months</td><td>done &rarr; 21 &middot; late &rarr; 24 &middot; refused &rarr; 23</td></tr>
+            <tr><td>2</td><td>Year 1, August; again 1 year later</td><td>Pharaoh asks for 8&ndash;15 copper or gems, 18 months</td><td>done &rarr; 21 &middot; late &rarr; 24 &middot; refused &rarr; 23</td></tr>
             <tr><td>3</td><td>Year 1, August</td><td>Gift of 32 chickpeas from Pharaoh</td><td>&ndash;</td></tr>
             <tr><td>4</td><td>Year 2&ndash;8, May</td><td>Land trade problems</td><td>&ndash;</td></tr>
-            <tr><td>5</td><td>Year 1&ndash;2, May; again 1&ndash;2 years later</td><td>Bedouin army &times;16, attacks without a warning</td><td>&ndash;</td></tr>
+            <tr><td>5</td><td>Year 1&ndash;2, May; again 1&ndash;2 years later</td><td>Bedouin army &times;12&ndash;19, attacks without a warning</td><td>&ndash;</td></tr>
             <tr><td>6</td><td>Year 1, November</td><td>Canaanite army &times;8, against vaults, attacks 24 months after the announcement</td><td>&ndash;</td></tr>
-            <tr><td>7</td><td>Year 3, May</td><td>Selima Oasis asks for 11 copper, 18 months</td><td>done &rarr; 26 &middot; late &rarr; 25 &middot; refused &rarr; 28</td></tr>
+            <tr><td>7</td><td>Year 3, May</td><td>Selima Oasis asks for 10&ndash;14 copper, 18 months</td><td>done &rarr; 26 &middot; late &rarr; 25 &middot; refused &rarr; 28</td></tr>
             <tr><td>8</td><td>Year 3, April</td><td>Canaanite army &times;12, against the best buildings, attacks 12 months after the announcement</td><td>&ndash;</td></tr>
-            <tr><td>9</td><td>Year 4, September</td><td>Canaanite army &times;20, against food, attacks 24 months after the announcement</td><td>&ndash;</td></tr>
-            <tr><td>10</td><td>Year 5, October</td><td>Selima Oasis asks for 13 weapons, 18 months</td><td>done &rarr; 26 &middot; late &rarr; 25 &middot; refused &rarr; 28</td></tr>
+            <tr><td>9</td><td>Year 4, September</td><td>Canaanite army &times;20&ndash;23, against food, attacks 24 months after the announcement</td><td>&ndash;</td></tr>
+            <tr><td>10</td><td>Year 5, October</td><td>Selima Oasis asks for 12&ndash;15 copper or weapons, 18 months</td><td>done &rarr; 26 &middot; late &rarr; 25 &middot; refused &rarr; 28</td></tr>
             <tr><td>11</td><td>Year 7, January; again 7 years later</td><td>Pharaoh asks for 16 luxury goods, 24 months</td><td>done &rarr; 21 &middot; late &rarr; 24 &middot; refused &rarr; 23</td></tr>
-            <tr><td>12</td><td>Year 6, January</td><td>Canaanite army &times;28, against vaults, attacks 24 months after the announcement</td><td>&ndash;</td></tr>
-            <tr><td>13</td><td>Year 8, March</td><td>Selima Oasis asks for 21 weapons, 12 months</td><td>done &rarr; 26 &middot; late &rarr; 25 &middot; refused &rarr; 27</td></tr>
+            <tr><td>12</td><td>Year 6, January</td><td>Canaanite army &times;24&ndash;29, against vaults, attacks 24 months after the announcement</td><td>&ndash;</td></tr>
+            <tr><td>13</td><td>Year 8, March</td><td>Selima Oasis asks for 20&ndash;27 weapons or copper, 12 months</td><td>done &rarr; 26 &middot; late &rarr; 25 &middot; refused &rarr; 27</td></tr>
             <tr><td>14</td><td>Year 7&ndash;8, July</td><td>Canaanite army &times;28, attacks 18 months after the announcement</td><td>&ndash;</td></tr>
             <tr><td>15</td><td>Year 10, February</td><td>Canaanite army &times;32, against the best buildings, attacks 24 months after the announcement</td><td>&ndash;</td></tr>
             <tr><td>16</td><td>Year 1, January; again 1 year later</td><td>Clay pit flood</td><td>&ndash;</td></tr>
@@ -371,12 +371,12 @@
       <p>The Bedouins attack in May of year 1 or 2 and again every one or two years. The first Canaanite army is announced in November of year 1 and attacks two years later, larger ones follow until year 12. Build a Recruiter, a Weaponsmith, and at least one Infantry Fort and one Archers Fort before year 2. Mud walls, gatehouses, and towers are available — wall off the approach to the housing block and mines. The old outpost ruins on the map hint at the defensive line. Raids continue through the mission, so do not disband the army after the first victory.</p>
 
       <h3>Phase 4 — Trade and the kingdom rating</h3>
-      <p>Five land routes (all start closed — pay to open): Men-nefer (350), Nekhen (400), Behdet (500), Abu (540), Selima Oasis (1 100). Import food staples, beer, linen, timber, and papyrus; export copper, gems, and jewelry. Fulfill every request from Pharaoh. If the rating stalls, send gifts from personal savings — and watch favour (Pharaoh army of 51 when kingdom hits 0).</p>
+      <p>Five land routes (all start closed — pay to open): Men-nefer (350), Nekhen (400), Behdet (500), Abu (540), Selima Oasis (1 100). Import food staples, beer, linen, timber, and papyrus; export copper, gems, and jewelry. Fulfill every request from Pharaoh. If the rating stalls, send gifts from personal savings — and watch favour (Pharaoh army of 45&ndash;79 when kingdom hits 0).</p>
 
       <h3>Tips</h3>
       <ul>
-        <li>Copper 8 and luxury 16 are <strong>recurring</strong>: copper is asked for again one year after the last request is over, luxury goods seven years after.</li>
-        <li>Keep 8 copper ready before year 1 month 7; the first gift is 32 chickpeas the same month.</li>
+        <li>Copper or gems 8&ndash;15 and luxury 16 are <strong>recurring</strong>: copper or gems are asked for again one year after the last request is over, luxury goods seven years after.</li>
+        <li>Keep 15 copper and 15 gems ready before year 1 month 7; the first gift is 32 chickpeas the same month.</li>
         <li>Ostrich herds are remake-added for hunting (pak has no animal herds); keep lodges near both spawn points.</li>
         <li>Temples of Seth keep the desert god appeased. Ra's blessing helps trade.</li>
         <li>Population 2 000 — Scribal School and Booth→Pavilion matter in a compact block.</li>
@@ -468,7 +468,7 @@
               <li>
                 <span class="ev-name">invasions</span>
                 <span class="ev-line">from line 145</span>
-                <span class="ev-desc">Canaanite 8 vaults / 12 best buildings / 20 food / 28 vaults / 28 random / 32 best buildings; Bedouin 16 random, recurring.</span>
+                <span class="ev-desc">Canaanite 8 vaults / 12 best buildings / 20&ndash;23 food / 24&ndash;29 vaults / 28 random / 32 best buildings; Bedouin 12&ndash;19 random, recurring.</span>
                 <span class="ev-fn">event_manager_t::process_invasions</span>
               </li>
               <li>

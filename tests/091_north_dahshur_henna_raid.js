@@ -1,5 +1,5 @@
 // B12/B13d: North Dahshur troops request (i=11 of m_015_north_dahshur.das) refused / late → kingdom rating −40 (i=13)
-// / −20 (i=14) → Libyan×12 (i=30), announced 36 months later and attacking 30 months after that.
+// / −20 (i=14) → Libyan×10-15 (i=30), announced 36 months later and attacking 30 months after that.
 // Markers:
 //   [test-marker] nd_henna_refuse_libyan_ok
 //   [test-marker] nd_henna_late_libyan_ok
@@ -12,7 +12,15 @@ function test091_fail(msg) {
     __test_signal_ready()
 }
 
-// Answers the troops request in its month; returns the months until the Libyan×12 raid, 0 = none in 80 months.
+function test091_raids() {
+    var raids = 0
+    for (var size = 10; size <= 15; size++) {
+        raids += __test_count_inlog(' invader=' + EVENT_INVADER_ENEMY + ' size=' + size + ' ')
+    }
+    return raids
+}
+
+// Answers the troops request in its month; returns the months until the Libyan raid i=30, 0 = none in 80 months.
 function test091_raid_after(outcome) {
     __game_load_mission(15, 1)
     var start = 24 * 12 + 1
@@ -21,10 +29,10 @@ function test091_raid_after(outcome) {
     for (var i = 1; i <= 80; i++) {
         __test_simtime_set(((start + i) / 12) | 0, (start + i) % 12)
         __test_clear_enemy_formations()
-        var raids = __test_count_inlog(' invader=' + EVENT_INVADER_ENEMY + ' size=12 ')
+        var raids = test091_raids()
         __test_process_scenario_events()
         __test_process_invasions()
-        if (__test_count_inlog(' invader=' + EVENT_INVADER_ENEMY + ' size=12 ') > raids) {
+        if (test091_raids() > raids) {
             return i
         }
     }
@@ -32,7 +40,7 @@ function test091_raid_after(outcome) {
 }
 
 function run_test() {
-    __log_info_native('[test:091] North Dahshur troops request → libyan×12 (B12)')
+    __log_info_native('[test:091] North Dahshur troops request → libyan raid (B12)')
 
     var cases = [
         { marker: 'nd_henna_ok_no_raid_ok', outcome: 0, first: 0, last: 0 },

@@ -154,12 +154,13 @@ struct Buhen : MissionBase {
     }
 
     function events_0_to_19(var t : mission_timeline_t) {
-        t.event(0, EventType.clay_pit_flood, year = 100, amount = 15)
-        t.event(1, EventType.clay_pit_flood, year = 100, amount = 15)
+        t.event(0, EventType.clay_pit_flood, year = 100, amount_range = int2(10, 20))
+        t.event(1, EventType.clay_pit_flood, year = 100, amount_range = int2(10, 20))
         t.request(2, Resource.limestone, 8, year = 1, month = Month.july, months = 24,
             subtype = EventSubtype.construction_project, city = "Dahshur", ok = 30, refused = 32, late = 31)
-        t.request(3, Resource.beer, 9, year_range = int2(2, 4), month = Month.october, recurring = true, months = 24,
-            city = "Selima Oasis", sender = EventSender.pharaoh, ok = 30, refused = 32, late = 31)
+        t.request(3, Resource.beer, amount_range = int2(6, 10), year_range = int2(2, 4), month = Month.october,
+            recurring = true, months = 24, city = "Selima Oasis", sender = EventSender.pharaoh, ok = 30, refused = 32,
+            late = 31)
         t.request(4, Resource.limestone, 16, year = 3, month = Month.march, months = 20,
             subtype = EventSubtype.construction_project, city = "Dahshur", ok = 30, refused = 32, late = 31)
         t.request(5, Resource.limestone, 25, year = 4, month = Month.november, months = 24,
@@ -174,14 +175,14 @@ struct Buhen : MissionBase {
             target = EventAttack.best_buildings)
         t.request(10, Resource.limestone, 32, year = 7, month = Month.march, months = 24,
             subtype = EventSubtype.construction_project, city = "Dahshur", ok = 30, refused = 32, late = 31)
-        t.request(11, Resource.beer, 13, year = 7, month = Month.may, months = 8, subtype = EventSubtype.festival,
-            city = "Abu", ok = 35, refused = 32, late = 40)
+        t.request(11, Resource.beer, amount_range = int2(12, 16), year = 7, month = Month.may, months = 8,
+            subtype = EventSubtype.festival, city = "Abu", ok = 35, refused = 32, late = 40)
         t.request(12, Resource.limestone, 20, year = 9, month = Month.december, months = 12,
             subtype = EventSubtype.construction_project, city = "Dahshur", ok = 30, refused = 32, late = 31)
         t.demand_rises(13, Resource.granite, year = 10, city = "Abu")
         t.invasion(14, EventInvader.enemy, 16, year = 10, month = Month.july, months = 24, point = 2,
             target = EventAttack.best_buildings)
-        t.request(15, Resource.limestone, 11, year = 11, month = Month.august, months = 18,
+        t.request(15, Resource.limestone, amount_range = int2(10, 12), year = 11, month = Month.august, months = 18,
             subtype = EventSubtype.construction_project, city = "Dahshur", ok = 30, refused = 32, late = 31)
         t.invasion(16, EventInvader.enemy, 16, year = 12, month = Month.september, months = 24, point = 3)
         t.invasion(17, EventInvader.enemy, 24, year = 13, month = Month.april, months = 24, point = 2)
@@ -196,14 +197,14 @@ struct Buhen : MissionBase {
             target = EventAttack.best_buildings)
         t.invasion(21, EventInvader.enemy, 36, year = 20, month = Month.september, months = 18, point = 2,
             point_range = int2(1, 3))
-        t.event(22, EventType.clay_pit_flood, year = 1, recurring = true, amount = 8)
-        t.event(23, EventType.clay_pit_flood, year = 1, recurring = true, amount = 8)
-        t.event(24, EventType.clay_pit_flood, year = 1, recurring = true, amount = 9)
-        t.event(25, EventType.clay_pit_flood, year = 1, recurring = true, amount = 5)
-        t.event(26, EventType.clay_pit_flood, year = 1, recurring = true, amount = 8)
-        t.event(27, EventType.clay_pit_flood, year = 1, recurring = true, amount = 6)
-        t.event(28, EventType.clay_pit_flood, year = 1, recurring = true, amount = 9)
-        t.event(29, EventType.clay_pit_flood, year = 1, recurring = true, amount = 5)
+        t.event(22, EventType.clay_pit_flood, year = 1, recurring = true, amount_range = int2(5, 10))
+        t.event(23, EventType.clay_pit_flood, year = 1, recurring = true, amount_range = int2(5, 10))
+        t.event(24, EventType.clay_pit_flood, year = 1, recurring = true, amount_range = int2(5, 10))
+        t.event(25, EventType.clay_pit_flood, year = 1, recurring = true, amount_range = int2(5, 10))
+        t.event(26, EventType.clay_pit_flood, year = 1, recurring = true, amount_range = int2(5, 10))
+        t.event(27, EventType.clay_pit_flood, year = 1, recurring = true, amount_range = int2(5, 10))
+        t.event(28, EventType.clay_pit_flood, year = 1, recurring = true, amount_range = int2(5, 10))
+        t.event(29, EventType.clay_pit_flood, year = 1, recurring = true, amount_range = int2(5, 10))
         t.reputation(30, 6, delay = 3)
         t.reputation(31, -4, delay = 3)
         t.reputation(32, -8, delay = 3)
@@ -214,15 +215,15 @@ struct Buhen : MissionBase {
         t.reputation(37, 30, ok = 38)
         t.request(38, Resource.troops, 400, delay = 48, months = 12, subtype = EventSubtype.city_asks_for_troops,
             city = "Serabit Khadim", ok = 33, refused = 34, late = 34, defeat = 36)
-        t.reputation(39, 9)
+        t.reputation(39, amount_range = int2(8, 10))
     }
 
     function events_40_to_50(var t : mission_timeline_t) {
         t.gift(40, Resource.granite, 6, delay = 4, city = "Abu")
         t.reputation(41, -35, ok = 43)
         t.city_status(42, EventSubtype.city_fell_to_enemy, city = "Serabit Khadim", ok = 43)
-        t.price(43, Resource.copper, 201, ok = 44)
-        t.price(44, Resource.gems, 80, ok = 45)
+        t.price(43, Resource.copper, amount_range = int2(180, 250), ok = 44)
+        t.price(44, Resource.gems, amount_range = int2(80, 100), ok = 45)
         t.demand_falls(45, Resource.copper, city = "Serabit Khadim", ok = 46)
         t.demand_falls(46, Resource.gems, city = "Serabit Khadim")
         t.reputation(47, -15, ok = 43)

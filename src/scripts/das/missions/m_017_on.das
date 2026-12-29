@@ -156,18 +156,20 @@ struct On : MissionBase {
         t.event(1, EventType.perfect_flood, year = 4, month = Month.august, recurring = true, ok = 11,
             ok_reason = EventReason.direct_result)
         t.demand_rises(3, Resource.limestone, year = 8, city = "Saqqara")
-        t.wages(4, 7, year = 9)
-        t.request(5, Resource.limestone, 25, year_range = int2(3, 5), month = Month.june, recurring = true,
-            months = 36, subtype = EventSubtype.construction_project, city = "Dahshur", ok = 9, refused = 7, late = 8)
+        t.wages(4, amount_range = int2(3, 9), year = 9)
+        t.request(5, Resource.limestone, amount_range = int2(25, 32), year_range = int2(3, 5), month = Month.june,
+            recurring = true, months = 36, subtype = EventSubtype.construction_project,
+            cities = ["Iunet", "Saqqara", "Dahshur", "Meidum"], ok = 9, refused = 7, late = 8)
         t.message(6, EventSubtype.msg_acknowledgement, delay_range = int2(2, 4), city = "Saqqara", ok = 9)
-        t.reputation(7, -18, delay = 2, ok = 10, ok_reason = EventReason.direct_result)
-        t.reputation(8, -9, delay = 3)
-        t.reputation(9, 26, delay_range = int2(3, 5))
+        t.reputation(7, amount_range = int2(-24, -14), delay = 2, ok = 10, ok_reason = EventReason.direct_result)
+        t.reputation(8, amount_range = int2(-9, -4), delay = 3)
+        t.reputation(9, amount_range = int2(20, 30), delay_range = int2(3, 5))
         t.city_status(10, EventSubtype.lost_trade_route, delay = 1, city = "Saqqara")
-        t.request(11, Resource.gamemeat, 9, delay = 1, months = 9, subtype = EventSubtype.festival,
-            city = "Men-nefer", sender = EventSender.pharaoh, ok = 12, refused = 14, late = 13)
-        t.reputation(12, 7, delay = 3)
-        t.reputation(13, -3, delay = 3)
+        t.request(11, Resource.gamemeat, amount_range = int2(5, 10), delay = 1, months = 9,
+            subtype = EventSubtype.festival, city = "Men-nefer", sender = EventSender.pharaoh, ok = 12, refused = 14,
+            late = 13)
+        t.reputation(12, amount_range = int2(5, 10), delay = 3)
+        t.reputation(13, amount_range = int2(-4, 0), delay = 3)
         t.reputation(14, -25, delay = 3)
         t.invasion(15, EventInvader.pharaoh, 20, by_favour = true, months = 9, point = 1, ok = 16,
             ok_reason = EventReason.specific)

@@ -6,7 +6,8 @@ require mission_base
 //
 // - The numbered rows are the event table of the original scenario, run by the event manager. ok, refused, late and
 //   defeat are row numbers.
-// - Request 12 comes from a city that is not on the map; its messages name Abu, as in the original.
+// - Request 12 comes from a city that is not on the map; its messages name Abu, as in the original. An empty name in
+//   cities stands for such a city.
 [mission(id = 10)]
 struct Saqqara : MissionBase {
     function config(var m : mission_config_t) {
@@ -156,47 +157,50 @@ struct Saqqara : MissionBase {
         t.empire_map = 1
         t.empire_access = EmpireAccess.open
 
-        t.reputation(0, 5, delay_range = int2(1, 8))
-        t.reputation(1, -5, delay_range = int2(1, 6))
-        t.wages(2, 6, delay = 2)
-        t.wages(3, -10, delay = 2)
-        t.price(4, Resource.luxury_goods, 10, delay = 6)
-        t.price(5, Resource.chickpeas, -8, delay = 2)
+        t.reputation(0, amount_range = int2(5, 12), delay_range = int2(1, 8))
+        t.reputation(1, amount_range = int2(-11, -3), delay_range = int2(1, 6))
+        t.wages(2, amount_range = int2(5, 14), delay = 2)
+        t.wages(3, amount_range = int2(-13, -4), delay = 2)
+        t.price(4, Resource.luxury_goods, amount_range = int2(8, 12), delay = 6)
+        t.price(5, Resource.chickpeas, amount_range = int2(-9, -5), delay = 2)
         t.demand_rises(6, Resource.luxury_goods, delay = 2, city = "Men-nefer")
         t.demand_falls(7, Resource.luxury_goods, delay = 1, city = "Men-nefer")
         t.demand_rises(8, Resource.luxury_goods, delay_range = int2(2, 5), city = "Kerma")
         t.demand_falls(9, Resource.luxury_goods, delay_range = int2(1, 5), city = "Kerma")
         t.demand_rises(10, Resource.luxury_goods, delay_range = int2(2, 4))
         t.demand_falls(11, Resource.luxury_goods, delay_range = int2(2, 4))
-        t.request(12, Resource.luxury_goods, 3, year_range = int2(8, 15), month = Month.may, recurring = true,
-            months = 9, ok = 10, refused = 11, late = 11)
-        t.request(13, Resource.deben, 501, year = 4, month = Month.november, months = 2, city = "Men-nefer",
-            sender = EventSender.pharaoh, ok = 0, refused = 1)
-        t.request(14, Resource.stone, 10, year = 10, month = Month.july, recurring = true, months = 6,
-            city = "Men-nefer", sender = EventSender.pharaoh, ok = 0, refused = 1, late = 0)
-        t.request(15, Resource.gamemeat, 5, year_range = int2(12, 20), month = Month.october, recurring = true,
-            months = 3, city = "Abedju", sender = EventSender.pharaoh, ok = 0, refused = 1, late = 0)
-        t.request(16, Resource.stone, 8, year_range = int2(20, 22), month = Month.february, months = 5,
+        t.request(12, Resource.luxury_goods, amount_range = int2(2, 5), year_range = int2(8, 15), month = Month.may,
+            recurring = true, months = 9, ok = 10, refused = 11, late = 11)
+        t.request(13, Resource.deben, amount_range = int2(500, 800), year = 4, month = Month.november, months = 2,
+            city = "Men-nefer", sender = EventSender.pharaoh, ok = 0, refused = 1)
+        t.request(14, Resource.stone, amount_range = int2(6, 12), year = 10, month = Month.july, recurring = true,
+            months = 6, city = "Men-nefer", sender = EventSender.pharaoh, ok = 0, refused = 1, late = 0)
+        t.request(15, Resource.gamemeat, amount_range = int2(3, 6), year_range = int2(12, 20), month = Month.october,
+            recurring = true, months = 3, cities = ["Men-nefer", "Selima Oasis", "Kerma", "Abu", "Abedju", "Behdet"],
+            sender = EventSender.pharaoh, ok = 0, refused = 1, late = 0)
+        t.request(16, Resource.stone, amount_range = int2(8, 11), year_range = int2(20, 22), month = Month.february,
+            months = 5, cities = ["Men-nefer", "Selima Oasis", "Kerma", "Abu", "Abedju", "Behdet", ""],
             sender = EventSender.pharaoh, ok = 0, refused = 1, late = 1)
-        t.event(17, EventType.gold_mine_collapse, year_range = int2(4, 8), recurring = true, amount = 9)
-        t.gift(18, Resource.pomegranates, 11, year_range = int2(2, 8), city = "Selima Oasis", ok = 20, refused = 19,
-            late = 1)
+        t.event(17, EventType.gold_mine_collapse, year_range = int2(4, 8), recurring = true,
+            amount_range = int2(5, 10))
+        t.gift(18, Resource.pomegranates, amount_range = int2(10, 20), year_range = int2(2, 8), city = "Selima Oasis",
+            ok = 20, refused = 19, late = 1)
         t.demand_falls(19, Resource.timber, delay_range = int2(1, 5), city = "Selima Oasis")
         t.demand_rises(20, Resource.timber, delay = 1, city = "Selima Oasis")
-        t.request(21, Resource.gamemeat, 7, year = 1, month = Month.december, months = 4, city = "Men-nefer",
-            sender = EventSender.pharaoh, ok = 0, refused = 1, late = 0)
-        t.wages(22, 9, year_range = int2(25, 27), month = Month.june)
-        t.wages(23, -4, year_range = int2(1, 10), recurring = true)
+        t.request(21, Resource.gamemeat, amount_range = int2(5, 8), year = 1, month = Month.december, months = 4,
+            city = "Men-nefer", sender = EventSender.pharaoh, ok = 0, refused = 1, late = 0)
+        t.wages(22, amount_range = int2(5, 12), year_range = int2(25, 27), month = Month.june)
+        t.wages(23, amount_range = int2(-4, -1), year_range = int2(1, 10), recurring = true)
         t.event(24, EventType.contaminated_water, delay_range = int2(1, 6))
         t.event(25, EventType.gold_mine_collapse, year_range = int2(12, 20), month = Month.november, recurring = true,
-            amount = 5, ok = 24)
+            amount_range = int2(5, 10), ok = 24)
         t.event(26, EventType.land_trade_problem, year_range = int2(6, 8), recurring = true)
-        t.request(27, Resource.gamemeat, 5, year_range = int2(30, 35), recurring = true, months = 3, city = "Abu",
-            ok = 0, refused = 1, late = 1)
-        t.request(28, Resource.luxury_goods, 7, year_range = int2(25, 45), month = Month.september, recurring = true,
-            months = 6, city = "Kerma", ok = 8, refused = 9, late = 1)
-        t.request(29, Resource.luxury_goods, 6, year_range = int2(36, 48), month = Month.may, recurring = true,
-            months = 6, city = "Men-nefer", ok = 6, refused = 7, late = 1)
+        t.request(27, Resource.gamemeat, 5, year_range = int2(30, 35), recurring = true, months = 3,
+            cities = ["Men-nefer", "Selima Oasis", "Kerma", "Abu", "Abedju"], ok = 0, refused = 1, late = 1)
+        t.request(28, Resource.luxury_goods, amount_range = int2(5, 10), year_range = int2(25, 45),
+            month = Month.september, recurring = true, months = 6, city = "Kerma", ok = 8, refused = 9, late = 1)
+        t.request(29, Resource.luxury_goods, amount_range = int2(5, 12), year_range = int2(36, 48), month = Month.may,
+            recurring = true, months = 6, city = "Men-nefer", ok = 6, refused = 7, late = 1)
         t.invasion(30, EventInvader.pharaoh, amount_range = int2(45, 70), by_favour = true, months = 9, point = 3,
             point_range = int2(1, 8))
     }

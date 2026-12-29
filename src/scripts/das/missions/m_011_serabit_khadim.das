@@ -137,36 +137,40 @@ struct SerabitKhadim : MissionBase {
 
         t.event(0, EventType.clay_pit_flood, year = 100, month = Month.may, amount = 8)
         t.event(1, EventType.clay_pit_flood, year = 100, month = Month.may, amount = 8)
-        t.request(2, Resource.copper, 8, year = 1, month = Month.august, recurring = true, months = 18,
-            city = "Men-nefer", sender = EventSender.pharaoh, ok = 21, refused = 23, late = 24)
+        t.request(2, Resource.copper, or_resources = [Resource.gems], amount_range = int2(8, 16), year = 1,
+            month = Month.august, recurring = true, months = 18, city = "Men-nefer", sender = EventSender.pharaoh,
+            ok = 21, refused = 23, late = 24)
         t.gift(3, Resource.chickpeas, 32, year = 1, month = Month.august, city = "Men-nefer",
             sender = EventSender.pharaoh)
         t.event(4, EventType.land_trade_problem, year_range = int2(2, 9), month = Month.may)
-        t.invasion(5, EventInvader.beduins, 16, year_range = int2(1, 3), month = Month.may, recurring = true,
-            point = 1, point_range = int2(1, 4))
+        t.invasion(5, EventInvader.beduins, amount_range = int2(12, 20), year_range = int2(1, 3), month = Month.may,
+            recurring = true, point = 1, point_range = int2(1, 4))
         t.invasion(6, EventInvader.enemy, 8, year = 1, month = Month.november, months = 24, point = 4,
             target = EventAttack.vaults)
-        t.request(7, Resource.copper, 11, year = 3, month = Month.may, months = 18, city = "Selima Oasis", ok = 26,
-            refused = 28, late = 25)
+        t.request(7, Resource.copper, amount_range = int2(10, 15), year = 3, month = Month.may, months = 18,
+            city = "Selima Oasis", ok = 26, refused = 28, late = 25)
         t.invasion(8, EventInvader.enemy, 12, year = 3, month = Month.april, months = 12, point = 3,
             target = EventAttack.best_buildings)
-        t.invasion(9, EventInvader.enemy, 20, year = 4, month = Month.september, months = 24, point = 4,
-            target = EventAttack.food)
-        t.request(10, Resource.weapons, 13, year = 5, month = Month.october, months = 18, city = "Selima Oasis",
-            ok = 26, refused = 28, late = 25)
+        t.invasion(9, EventInvader.enemy, amount_range = int2(20, 24), year = 4, month = Month.september, months = 24,
+            point = 4, target = EventAttack.food)
+        t.request(10, Resource.copper, or_resources = [Resource.copper, Resource.weapons],
+            amount_range = int2(12, 16), year = 5, month = Month.october, months = 18, city = "Selima Oasis", ok = 26,
+            refused = 28, late = 25)
         t.request(11, Resource.luxury_goods, 16, year = 7, recurring = true, months = 24, city = "Men-nefer",
             sender = EventSender.pharaoh, ok = 21, refused = 23, late = 24)
-        t.invasion(12, EventInvader.enemy, 28, year = 6, months = 24, point = 1, target = EventAttack.vaults)
-        t.request(13, Resource.weapons, 21, year = 8, month = Month.march, months = 12, city = "Selima Oasis",
-            ok = 26, refused = 27, late = 25)
+        t.invasion(12, EventInvader.enemy, amount_range = int2(24, 30), year = 6, months = 24, point = 1,
+            target = EventAttack.vaults)
+        t.request(13, Resource.weapons, or_resources = [Resource.weapons, Resource.copper],
+            amount_range = int2(20, 28), year = 8, month = Month.march, months = 12, city = "Selima Oasis", ok = 26,
+            refused = 27, late = 25)
         t.invasion(14, EventInvader.enemy, 28, year_range = int2(7, 9), month = Month.july, months = 18, point = 2)
         t.invasion(15, EventInvader.enemy, 32, year = 10, month = Month.february, months = 24, point = 3,
             point_range = int2(3, 4), target = EventAttack.best_buildings)
-        t.event(16, EventType.clay_pit_flood, year = 1, recurring = true, amount = 6)
-        t.event(17, EventType.clay_pit_flood, year = 1, recurring = true, amount = 6)
-        t.event(18, EventType.clay_pit_flood, year = 1, recurring = true, amount = 8)
-        t.event(19, EventType.clay_pit_flood, year = 1, recurring = true, amount = 9)
-        t.event(20, EventType.clay_pit_flood, year = 1, recurring = true, amount = 7)
+        t.event(16, EventType.clay_pit_flood, year = 1, recurring = true, amount_range = int2(5, 10))
+        t.event(17, EventType.clay_pit_flood, year = 1, recurring = true, amount_range = int2(5, 10))
+        t.event(18, EventType.clay_pit_flood, year = 1, recurring = true, amount_range = int2(5, 10))
+        t.event(19, EventType.clay_pit_flood, year = 1, recurring = true, amount_range = int2(5, 10))
+        t.event(20, EventType.clay_pit_flood, year = 1, recurring = true, amount_range = int2(5, 10))
         t.reputation(21, 5, delay = 1)
         t.reputation(22, 6)
         t.reputation(23, -10, delay = 1)

@@ -174,7 +174,7 @@
       </div>
 
       <h2 id="events">Scripted events</h2>
-      <p>The scenario enemy is Libyan, but no Libyan army is sent. The numbers are those of the event table of the original. A linked event comes the given time after the event that leads to it, a range is rolled anew each time. A recurring event comes again the given number of years after its last one is over.</p>
+      <p>The scenario enemy is Libyan, but no Libyan army is sent. The numbers are those of the event table of the original. A linked event comes the given time after the event that leads to it, a range is rolled anew each time. Of several goods one is rolled. A recurring event comes again the given number of years after its last one is over.</p>
       <p>Kingdom army: when the kingdom rating falls to <strong>0</strong>, Pharaoh announces his army; armies linked to it attack together with it. It is called off if the rating reaches <strong>15</strong> before the attack and can come again 12 months later.</p>
       <div class="wiki-table-wrap">
         <table class="wiki-table">
@@ -189,7 +189,7 @@
             <tr><td>6</td><td>12&ndash;17 months after 2</td><td>Serabit Khadim asks for 2000 deben, 12 months</td><td>done &rarr; 4 &middot; late &rarr; 7 &middot; refused &rarr; 25</td></tr>
             <tr><td>7</td><td>12&ndash;17 months after 3, 6</td><td>Serabit Khadim asks for 4000 deben, 12 months</td><td>done &rarr; 5 &middot; late &rarr; 8 &middot; refused &rarr; 26</td></tr>
             <tr><td>8</td><td>12&ndash;17 months after 4, 7</td><td>Serabit Khadim asks for 8000 deben, 12 months</td><td>done &rarr; 23 &middot; late &rarr; 28 &middot; refused &rarr; 27</td></tr>
-            <tr><td>9</td><td>Year 2&ndash;3, November; again 2&ndash;3 years later</td><td>Pharaoh asks for 10 grain, 24 months</td><td>done &rarr; 17 &middot; late &rarr; 19 &middot; refused &rarr; 18</td></tr>
+            <tr><td>9</td><td>Year 2&ndash;3, November; again 2&ndash;3 years later</td><td>Pharaoh asks for 8&ndash;11 grain, beer or barley, 24 months</td><td>done &rarr; 17 &middot; late &rarr; 19 &middot; refused &rarr; 18</td></tr>
             <tr><td>10</td><td>Year 4, September</td><td>Meidum asks for 32 limestone, 24 months (construction)</td><td>done &rarr; 14 &middot; late &rarr; 16 &middot; refused &rarr; 15</td></tr>
             <tr><td>11</td><td>Year 3&ndash;5, January; again 3&ndash;5 years later</td><td>Wages &minus;1 Db</td><td>&ndash;</td></tr>
             <tr><td>12</td><td>Never: no event leads to it</td><td>Clay pit flood</td><td>&ndash;</td></tr>
@@ -210,8 +210,8 @@
             <tr><td>27</td><td>1 month after 5, 8</td><td>Kingdom rating &minus;5</td><td>&rarr; 28</td></tr>
             <tr><td>28</td><td>4 months after 5, 8, 23, 24, 25, 26, 27</td><td>Serabit Khadim is under siege</td><td>&rarr; 29</td></tr>
             <tr><td>29</td><td>12 months after 28</td><td>Serabit Khadim falls to the enemy</td><td>&rarr; 30</td></tr>
-            <tr><td>30</td><td>At once after 29</td><td>Price of copper +100 Db</td><td>&rarr; 31</td></tr>
-            <tr><td>31</td><td>At once after 30</td><td>Price of gems +87 Db</td><td>&rarr; 32</td></tr>
+            <tr><td>30</td><td>At once after 29</td><td>Price of copper +100&ndash;139 Db</td><td>&rarr; 31</td></tr>
+            <tr><td>31</td><td>At once after 30</td><td>Price of gems +80&ndash;99 Db</td><td>&rarr; 32</td></tr>
             <tr><td>32</td><td>At once after 31</td><td>Serabit Khadim trades less copper</td><td>&rarr; 33</td></tr>
             <tr><td>33</td><td>At once after 32</td><td>Serabit Khadim trades less gems</td><td>&ndash;</td></tr>
             <tr><td>34</td><td>At once after 14</td><td>Gift of 64 stone from Meidum</td><td>too late &rarr; 0</td></tr>
@@ -295,10 +295,10 @@
             <ul class="event-list">
               <li><span class="ev-name">event_mission_start</span><span class="ev-desc">Start message; empire map 13; enemy Libyan.</span><span class="ev-fn">on_event_mission_start (mission_base.das)</span></li>
               <li><span class="ev-name">Deben ladder (i=2…8)</span><span class="ev-desc">500 deben in July of year 1, then 1000 / 2000 / 4000 / 8000 depending on the answers; it ends with the siege and fall of Serabit Khadim → copper and gems cost more and sell worse.</span><span class="ev-fn">rows 2–8, 20–33</span></li>
-              <li><span class="ev-name">Grain (i=9)</span><span class="ev-desc">10 grain within 24 months, recurring.</span><span class="ev-fn">rows 9, 17–19</span></li>
+              <li><span class="ev-name">Grain (i=9)</span><span class="ev-desc">8&ndash;11 grain, beer or barley within 24 months, recurring.</span><span class="ev-fn">rows 9, 17–19</span></li>
               <li><span class="ev-name">Limestone (i=10)</span><span class="ev-desc">32 limestone in September of year 4 → stone gift or less stone trade.</span><span class="ev-fn">rows 10, 14–16, 34–36</span></li>
               <li><span class="ev-name">Wages (i=11)</span><span class="ev-desc">Fall by 1, recurring.</span><span class="ev-fn">row 11</span></li>
-              <li><span class="ev-name">Favour (i=37→38)</span><span class="ev-desc">Pharaoh army 49→21, sent by the engine at Kingdom rating 0.</span><span class="ev-fn">event_manager_t::update_kingdom_favour</span></li>
+              <li><span class="ev-name">Favour (i=37→38)</span><span class="ev-desc">Pharaoh army 40&ndash;49 → 20&ndash;29, sent by the engine at Kingdom rating 0.</span><span class="ev-fn">event_manager_t::update_kingdom_favour</span></li>
             </ul>
           </div>
         </details>

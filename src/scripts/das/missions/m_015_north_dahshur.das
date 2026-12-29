@@ -151,25 +151,26 @@ struct NorthDahshur : MissionBase {
         t.empire_access = EmpireAccess.open
         t.enemy = EnemyType.libian
 
-        t.request(2, Resource.grain, 8, year_range = int2(2, 5), recurring = true, months = 18, city = "Men-nefer",
-            sender = EventSender.pharaoh, ok = 20, refused = 21, late = 22)
+        t.request(2, Resource.grain, or_resources = [Resource.straw, Resource.barley], amount_range = int2(8, 16),
+            year_range = int2(2, 5), recurring = true, months = 18, city = "Men-nefer", sender = EventSender.pharaoh,
+            ok = 20, refused = 21, late = 22)
         t.gift(3, Resource.stone, 48, year_range = int2(12, 14), month = Month.april, recurring = true,
             city = "Meidum", ok = 4)
         t.request(4, Resource.limestone, 24, delay = 1, months = 24, subtype = EventSubtype.construction_project,
             city = "Meidum", ok = 17, refused = 18, late = 19)
-        t.request(5, Resource.grain, 18, year = 17, month = Month.may, recurring = true, months = 18,
-            subtype = EventSubtype.famine, city = "Selima Oasis", ok = 25, refused = 26, late = 27)
-        t.invasion(6, EventInvader.beduins, 10, year_range = int2(4, 8), month = Month.september, recurring = true,
-            months = 2, point = 2, point_range = int2(1, 3))
-        t.invasion(7, EventInvader.enemy, 5, year = 3, month = Month.december, months = 18, point = 1,
-            point_range = int2(1, 2), target = EventAttack.food, ok = 8)
-        t.invasion(8, EventInvader.enemy, 6, delay_range = int2(36, 54), months = 24, point = 1,
-            point_range = int2(1, 2), target = EventAttack.best_buildings, ok = 9)
-        t.invasion(9, EventInvader.enemy, 6, delay_range = int2(40, 60), months = 24, point = 1,
-            point_range = int2(1, 2), target = EventAttack.food, ok = 8)
-        t.invasion(10, EventInvader.enemy, 11, year = 20, month = Month.august, months = 24, point = 1,
-            point_range = int2(1, 2), target = EventAttack.vaults)
-        t.request(11, Resource.troops, 8, year = 24, month = Month.february, months = 24,
+        t.request(5, Resource.grain, amount_range = int2(16, 24), year = 17, month = Month.may, recurring = true,
+            months = 18, subtype = EventSubtype.famine, city = "Selima Oasis", ok = 25, refused = 26, late = 27)
+        t.invasion(6, EventInvader.beduins, amount_range = int2(8, 12), year_range = int2(4, 8),
+            month = Month.september, recurring = true, months = 2, point = 2, point_range = int2(1, 3))
+        t.invasion(7, EventInvader.enemy, amount_range = int2(3, 6), year = 3, month = Month.december, months = 18,
+            point = 1, point_range = int2(1, 2), target = EventAttack.food, ok = 8)
+        t.invasion(8, EventInvader.enemy, amount_range = int2(4, 8), delay_range = int2(36, 54), months = 24,
+            point = 1, point_range = int2(1, 2), target = EventAttack.best_buildings, ok = 9)
+        t.invasion(9, EventInvader.enemy, amount_range = int2(6, 10), delay_range = int2(40, 60), months = 24,
+            point = 1, point_range = int2(1, 2), target = EventAttack.food, ok = 8)
+        t.invasion(10, EventInvader.enemy, amount_range = int2(6, 12), year = 20, month = Month.august, months = 24,
+            point = 1, point_range = int2(1, 2), target = EventAttack.vaults)
+        t.request(11, Resource.troops, amount_range = int2(8, 16), year = 24, month = Month.february, months = 24,
             subtype = EventSubtype.distant_battle, sender = EventSender.pharaoh, ok = 12, refused = 13, late = 14,
             defeat = 15)
         t.message(12, EventSubtype.msg_battle_won, delay = 2, ok = 16)
@@ -190,8 +191,8 @@ struct NorthDahshur : MissionBase {
         t.reputation(27, -5, delay = 2)
         t.gift(28, Resource.copper, 24, city = "Selima Oasis")
         t.city_status(29, EventSubtype.lost_trade_route, city = "Selima Oasis")
-        t.invasion(30, EventInvader.enemy, 12, delay = 36, months = 30, point = 1, point_range = int2(1, 2),
-            target = EventAttack.best_buildings)
+        t.invasion(30, EventInvader.enemy, amount_range = int2(10, 16), delay = 36, months = 30, point = 1,
+            point_range = int2(1, 2), target = EventAttack.best_buildings)
         t.invasion(31, EventInvader.pharaoh, amount_range = int2(60, 80), by_favour = true, months = 2, point = 4,
             point_range = int2(1, 8))
 

@@ -337,7 +337,7 @@ function test440_rows(rows) {
 // An invasion that runs from the event table of the mission, a row of the original event:
 // [first, last, month, months_initial, id, invader, amount, location_fields, warships, target, ok].
 // Its event comes in `month` of the years first..last; a linked one (month -1) first..last months after its cause.
-// ok = the event its attack starts, -1 = none.
+// amount = the size, or [least, most] of a rolled one. ok = the event its attack starts, -1 = none.
 function test440_table_rows(rows) {
     return rows.map(function(r) {
         return { first: r[0], last: r[1], month: r[2], mi: r[3], id: r[4], invader: r[5], amount: r[6], loc: r[7],
@@ -356,10 +356,18 @@ function test440_table_raid(name, raid, event, since, unit) {
 }
 
 function test440_table_attacks(run, end) {
-    return test440_candidates(run.raid.loc).reduce(function(sum, point) {
-        return sum + __test_count_inlog('[invasion-event] attack event=' + run.event + ' invader=' + run.raid.invader
-            + ' size=' + run.raid.amount + ' route=' + point + ' seq=' + end)
-    }, 0)
+    var sizes = [].concat(run.raid.amount)
+    var sum = 0
+    for (var size = sizes[0]; size <= sizes[sizes.length - 1]; size++) {
+        var attack = '[invasion-event] attack event=' + run.event + ' invader=' + run.raid.invader + ' size=' + size
+            + ' '
+        if (__test_count_inlog(attack)) {
+            sum += test440_candidates(run.raid.loc).reduce(function(count, point) {
+                return count + __test_count_inlog(attack + 'route=' + point + ' seq=' + end)
+            }, 0)
+        }
+    }
+    return sum
 }
 
 function test440_linked_event(cause) {
@@ -474,24 +482,24 @@ function test440_older_missions() {
         [7, 0, 4, 25, E, ENEMY_5_LIBIAN, 22, [2, 2, -1, -1], 0, T.troops, -1]
     ]))
     test440_table_mission('serabit', 11, [
-        [1, 2, 4, 0, 5, B, 16, [1, -1, 1, 4], 0, T.random, -1],
+        [1, 2, 4, 0, 5, B, [12, 19], [1, -1, 1, 4], 0, T.random, -1],
         [1, 1, 10, 24, 6, E, 8, [4, 4, -1, -1], 0, T.vaults, -1],
         [3, 3, 3, 12, 8, E, 12, [3, 3, -1, -1], 0, T.best, -1],
-        [4, 4, 8, 24, 9, E, 20, [4, 4, -1, -1], 0, T.food, -1],
-        [6, 6, 0, 24, 12, E, 28, [1, 1, -1, -1], 0, T.vaults, -1],
+        [4, 4, 8, 24, 9, E, [20, 23], [4, 4, -1, -1], 0, T.food, -1],
+        [6, 6, 0, 24, 12, E, [24, 29], [1, 1, -1, -1], 0, T.vaults, -1],
         [7, 8, 6, 18, 14, E, 28, [2, 2, -1, -1], 0, T.random, -1],
         [10, 10, 1, 24, 15, E, 32, [3, -1, 3, 4], 0, T.best, -1]
     ], [])
     test440_table_mission('meidum', 12, [
-        [4, 9, 6, 12, 70, E, 17, [1, 1, -1, -1], 0, T.random, -1]
+        [4, 9, 6, 12, 70, E, [16, 23], [1, 1, -1, -1], 0, T.random, -1]
     ], [])
     test440_table_mission('north_dahshur', 15, [
-        [4, 7, 8, 2, 6, B, 10, [1, -1, 1, 3], 0, T.random, -1],
-        [3, 3, 11, 18, 7, E, 5, [1, -1, 1, 2], 0, T.food, 8],
-        [36, 53, -1, 24, 8, E, 6, [1, -1, 1, 2], 0, T.best, 9],
-        [40, 59, -1, 24, 9, E, 6, [1, -1, 1, 2], 0, T.food, 8],
-        [20, 20, 7, 24, 10, E, 11, [1, -1, 1, 2], 0, T.vaults, -1],
-        [36, 36, -1, 30, 30, E, 12, [1, -1, 1, 2], 0, T.best, -1]
+        [4, 7, 8, 2, 6, B, [8, 11], [1, -1, 1, 3], 0, T.random, -1],
+        [3, 3, 11, 18, 7, E, [3, 5], [1, -1, 1, 2], 0, T.food, 8],
+        [36, 53, -1, 24, 8, E, [4, 7], [1, -1, 1, 2], 0, T.best, 9],
+        [40, 59, -1, 24, 9, E, [6, 9], [1, -1, 1, 2], 0, T.food, 8],
+        [20, 20, 7, 24, 10, E, [6, 11], [1, -1, 1, 2], 0, T.vaults, -1],
+        [36, 36, -1, 30, 30, E, [10, 15], [1, -1, 1, 2], 0, T.best, -1]
     ], [[2, 3, 30, 13]])
     test440_table_mission('iunet', 16, [
         [2, 2, 7, 9, 3, E, 0, [9, 9, -1, -1], 1, T.random, -1],
