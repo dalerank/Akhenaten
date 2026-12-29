@@ -93,16 +93,16 @@ See **IT1** in `REMAKE_TODO.md` / `REMAKE_NOTES.md` §4.
 | `309_house_evolve_text_property.das` | House runtime `{}` property bindings: `evolve_text` xstring roundtrip, `worst_desirability_building_id` int (uint16) roundtrip, and the info-window fill path (`house_determine_*` helpers) without TypeError (H1) |
 | `314_farm_preview_images.das` | Farm preview smoke: crops ≠ 0, get_image meadow/floodplain routing, `draw_from_below` |
 | `319_color_mask_passing.js` | Full `COLOR_MASK_*` (> INT_MAX) survive MuJS→C++ as `color` (uint32): `__test_color_roundtrip` for GREEN/RED/BLUE + `draw_flat_tile` with a full mask without TypeError (J1) |
-| `327_enemy_chariot_registered.js` | Every `FIGURE_ENEMY_*_CHARIOT` resolves to a registered enemy class (`__test_enemy_figure_registered`) instead of asserting; Assyrian/Hyksos chariots (missions 32/33) covered (F2) |
-| `391_enemy_warship_registered.js` | Every `FIGURE_ENEMY_*_WAR_SHIP` (+ galera / generic 93) resolves to a registered enemy class (`__test_enemy_figure_registered`); E3a enemy fleet start |
-| `010_enemy_transport_registered.js` | Every `FIGURE_ENEMY_*_TRANSPORT_SHIP` (+ generic 92 / egyptian 51 / barbarian 115) resolves to a registered enemy class; E3b |
+| `327_enemy_chariot_registered.das` | Every `FIGURE_ENEMY_*_CHARIOT` resolves to a registered enemy class (`test_enemy_figure_registered`) instead of asserting; Assyrian/Hyksos chariots (missions 32/33) covered (F2) |
+| `391_enemy_warship_registered.das` | Every `FIGURE_ENEMY_*_WAR_SHIP` (+ galera / generic 93) resolves to a registered enemy class (`test_enemy_figure_registered`); E3a enemy fleet start |
+| `010_enemy_transport_registered.das` | Every `FIGURE_ENEMY_*_TRANSPORT_SHIP` (+ generic 92 / egyptian 51 / barbarian 115) resolves to a registered enemy class; E3b |
 | `011_enemy_transport_disembark.js` | E3b disembark smoke + E3c `via_sea` fleet spawn + E3a-smoke `sink_all_ships` on enemy warship |
-| `522_egyptian_melee_registered.js` | ES2: egyptian melee 45/49/50/53 registered (`__test_enemy_figure_registered`) |
-| `526_egyptian_mount_registered.js` | ES3: camel 46 + mounted archer 52 register + spawn smoke |
-| `012_egyptian_elephant.js` | ES4: elephant 47 register + spawn + soldier target |
+| `522_egyptian_melee_registered.das` | ES2: egyptian melee 45/49/50/53 registered (`test_enemy_figure_registered`) |
+| `526_egyptian_mount_registered.das` | ES3: camel 46 + mounted archer 52 register + spawn smoke |
+| `012_egyptian_elephant.das` | ES4: elephant 47 register + spawn + soldier target |
 | `013_transport_embark_js_api.js` | TE1: player transport embark/disembark UI + engine smoke |
 | `051_naval_mission_sea.js` | E3d Rowarty + CC52.N Actium: mission `via_sea` fleet spawn (transport+warship) |
-| `014_kingdome_army.js` | ES6: KINGDOME kind remaps to figures 55–57; pause/retreat types |
+| `014_kingdome_army.das` | ES6: KINGDOME kind remaps to figures 55–57; pause/retreat types |
 | `328_hippo_spawn.das` | Spawn `FIGURE_HIPPO` on land and water; `update_animation` → `walk` / `swim` (#77) |
 | `483_bast_lion_curse.js` | Bast lion raid (CF5): feature ON spawn at temple; OFF / smash / no-temple fallback → no lions; raid prey skips ostrich; 1-day timer poof |
 | `513_seth_asp_curse.js` | Seth asp raid (CF7): feature ON spawn at temple; OFF / no-temple fallback → no asps; raid prey skips ostrich; 1-day timer poof |
@@ -110,7 +110,7 @@ See **IT1** in `REMAKE_TODO.md` / `REMAKE_NOTES.md` §4.
 | `516_ironwill.js` | Ironwill: mid-game save/load/autosave blocked; C++ write belt; exit checkpoint exempt |
 | `521_ptah_scorpion_curse.js` | Ptah scorpion raid (CF6): feature ON spawn at temple when no industry; OFF / no-temple fallback → no scorpions; raid prey skips ostrich; 1-day timer poof |
 | `518_locust_swarm.js` | Locust: register, walk anim; Osiris/EVENT/pak-chain/console start the OG countdown |
-| `509_mummy_attack.js` | BF3 mummy: register; `EVENT_TYPE_MUMMY` msg 496 without a source; mummy from a temple is a soldier target + kill |
+| `509_mummy_attack.das` | BF3 mummy: register; `EVENT_TYPE_MUMMY` msg 496 without a source; mummy from a temple is a soldier target + kill |
 | `515_popup_messages.js` | OG Popup Messages: category map + banner/click-open vs modal; unlisted stays modal |
 | `466_asp_spawn.das` | Cleopatra `FIGURE_ASP`: spawn + type + `update_animation` → `walk` (SprMain2 group 0; CF3 spawn) |
 | `050_alt_predator_herds.das` | CF3a-smoke: `climate_predator_type` 6-way map + `create_herds` humid→asp / arid→scorpion / northern→lion on killer points |
@@ -122,14 +122,14 @@ See **IT1** in `REMAKE_TODO.md` / `REMAKE_NOTES.md` §4.
 | `087_editor_invasion_meta_play.js` | ED5: custom-map play loads sidecar invasions before `invasions().init` |
 | `089_editor_price_demand_meta_play.js` | ED5: custom-map play loads sidecar price/demand before `scenario_*_change_init` |
 | `090_editor_win_criteria_meta.js` | ED5: win_criteria map round-trip + `*.meta.js` mirror/override on editor/play load |
-| `054_invasion_bribe.js` | Enhanced bribe (BO*): flag OFF refuse; ON pay+despawn+KR−2; no COMPLETED tag; kingdom army banned |
+| `054_invasion_bribe.das` | Enhanced bribe (BO*): flag OFF refuse; ON pay+despawn+KR−2; no COMPLETED tag; kingdom army banned |
 | `457_fixed_workers.das` | Fixed worker ratio: `gameplay_fixed_worker_percent` (default 38% plebs), advisor % of total, age-skew ON/OFF (WR1/WR4) |
 | `467_workers_staffing_ui.das` | Staffing UI smoke: open pottery/firehouse/dock/granary/temple info → `workers_text` contains needed count (WR2/WR4) |
 | `329_city_smoke_run.js` | Broad crash smoke (TS1): place ~12 building types via the real planner path, open each info window (`[es=(info_window_*, init)]`), advance the sim; driver's whole-log `!!! TypeError:` scan catches on_place/update/init crashes broadly. Per-type `smoke_ok:*` markers isolate the culprit; `smoke_skip:*` logged loudly |
 | `353_bridge_placement.js` | Low Bridge on synthetic 3-wide channel: place (`WATER\|ROAD` + `bridge_part`/`bridge_type` + sprite dual-write), floodplain reject, max_length reject, citizen `CITIZEN_0_ROAD` |
 | `047_ship_bridge_placement.js` | SB3: Ship Bridge via `__map_bridge_add(_, true)` (no menu): min_length reject vs low, place len≥5 (parts 7–15), long span 10 OK for ship / reject for low |
 | `359_js_hotreload_stack.js` | Hot-reload MuJS stack stability: 20× `js_register_game_handlers` + 20× reload `:console_commands.js` via `js_vm_sync` must not grow the value stack (former `[console_command=…]` getglobal leak → stackoverflow after ~10 mixed saves) |
-| `332_enemy_config_valid.js` | Static validator (V1) for all 13 `enemy_*` army configs in `das/enemies/*_army.das`: `percentage_type1+2+3 == 100`, a nonzero share has a non-NONE `figure_types[i]` (F1), and every declared figure type resolves to a registered enemy class via `__test_enemy_figure_registered` (F2) |
+| `332_enemy_config_valid.das` | Static validator (V1) for all 13 `enemy_*` army configs in `das/enemies/*_army.das`: `percentage_type1+2+3 == 100`, a nonzero share has a non-NONE `figure_types[i]` (F1), and every declared figure type resolves to a registered enemy class via `test_enemy_figure_registered` (F2) |
 | `338_sphinx_place.das` | C6 Sphinx: planner-place, 3 parts, a second one refused, the work of a stonemason with a save in the middle, painting with the option on, info window |
 | `342_obelisk_place.das` | C7 Small Obelisk: reject without granite / second unfinished; then staffed SY + 100 granite → place 3×3 (no parts), granite consumed, scaffold by a carpenter, finished after 10 stages; display + full-city screenshots |
 | `349_mastaba_place.das` | Small mastaba placed through the planner: 10 linked parts, `image_stick` resolves (#431), every phase, bricks, info window, screenshots |
@@ -175,7 +175,7 @@ See **IT1** in `REMAKE_TODO.md` / `REMAKE_NOTES.md` §4.
 | `508_funeral_procession.das` | BF2 funeral walker: register, provisions gate, goto mastaba, abort leaves `funeral_done` clear, arrive + no re-spawn, steal/re-dispatch keeps done, no-provisions-required spawn, multi-tomb, finished small stepped pyramid + mausoleum spawn, inert action=0 revive, mid-walk save/load (`funeral_done` and the procession) |
 | `511_tomb_robber.das` | Tomb robber TR1–TR4: path, steal ledger, crime-wave, arrest, preexisting threat, prefer-steal-over-preexisting |
 | `046_carry_personal_savings.js` | CL-X/CO4: carry savings apply on mission load; `player_rank` from JS not scenario_id; menu clear |
-| `048_troop_carry.js` | CL-X/CO2: troop snapshot activate → fort fill; CO2b expire; menu clear |
+| `048_troop_carry.das` | CL-X/CO2: troop snapshot activate → fort fill; CO2b expire; menu clear |
 | `049_monument_carry.das` | CL-X/CO1+CO1b: monument store set/apply + preexisting; survives troop activate(mask=0); bad tile → clear-land fallback |
 | `052_prosperity_finance_estimate.das` | FN1: finance advisor yearly uncollected grows only from uncovered houses and with tax% |
 | `510_pharaoh_figure_smoke.js` | BF4 `FIGURE_PHARAOH`: spawn + type + CREATED→ROAMING + anim `walk` (SprMain 28); neighbor ids 108–110 |
@@ -254,6 +254,8 @@ The file loads from disk, so a changed test or a changed `tests/das/integral_tes
 | `tests/das/monuments.das` | the same and placing, building and finishing a monument, its save, screenshots and causeway: `require tests/monuments` |
 | `tests/das/tombs.das` | the same and royal tombs, burial provisions, tomb robbers, funerals and tomb artisans: `require tests/tombs` |
 | `tests/das/pyramid_crews.das` | the same and the bricklayers, stonemasons, laborers and sled trains of the pyramids: `require tests/pyramid_crews` |
+| `tests/das/military.das`, `tests/das/invasions.das` | the same and the helpers of forts, towers and missiles; armies of enemies and of Pharaoh |
+| `tests/das/events.das` | the same and the events of a mission that a test creates and fires |
 | test natives | every `ANK_FUNCTION*` of `src/js/test/`, without the leading underscores: `__test_set_treasury` is `test_set_treasury` |
 | engine natives | the natives of the game's scripts, named the same way: `__building_type` is `building_type` |
 | `[script_call]` functions | the functions of the game's das that C++ calls, for example `mission_goal_lines()`; they run in the context of the game |

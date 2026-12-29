@@ -207,6 +207,17 @@ namespace das {
             addField<DAS_BIND_MANAGED_FIELD(faction_id)>("faction_id", "faction_id");
             addField<DAS_BIND_MANAGED_FIELD(is_at_fort)>("is_at_fort", "is_at_fort");
             addField<DAS_BIND_MANAGED_FIELD(standard_figure_id)>("standard_figure_id", "standard_figure_id");
+            addField<DAS_BIND_MANAGED_FIELD(is_herd)>("is_herd", "is_herd");
+            addField<DAS_BIND_MANAGED_FIELD(orientation)>("orientation", "orientation");
+            addField<DAS_BIND_MANAGED_FIELD(wait_ticks)>("wait_ticks", "wait_ticks");
+            addField<DAS_BIND_MANAGED_FIELD(ticks_without_target)>("ticks_without_target", "ticks_without_target");
+            addField<DAS_BIND_MANAGED_FIELD(destination_building_id)>("destination_building_id",
+              "destination_building_id");
+            addField<DAS_BIND_MANAGED_FIELD(empire_service)>("empire_service", "empire_service");
+            addField<DAS_BIND_MANAGED_FIELD(request_event_id)>("request_event_id", "request_event_id");
+            addField<DAS_BIND_MANAGED_FIELD(enemy_type)>("enemy_type", "enemy_type");
+            addField<DAS_BIND_MANAGED_FIELD(enemy_batalion_index)>("enemy_batalion_index", "enemy_batalion_index");
+            addField<DAS_BIND_MANAGED_FIELD(invasion_id)>("invasion_id", "invasion_id");
         }
     };
 

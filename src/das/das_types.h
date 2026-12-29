@@ -23,6 +23,8 @@ MAKE_TYPE_FACTORY(Formation, formation);
 
 DAS_BASE_BIND_ENUM_FACTORY(e_figure_type, "FigureType")
 DAS_BASE_BIND_ENUM_CAST(e_figure_type, "FigureType")
+DAS_BASE_BIND_ENUM_FACTORY(e_enemy_type, "EnemyType")
+DAS_BASE_BIND_ENUM_CAST(e_enemy_type, "EnemyType")
 DAS_BASE_BIND_ENUM_FACTORY(e_building_type, "BuildingType")
 DAS_BASE_BIND_ENUM_CAST(e_building_type, "BuildingType")
 DAS_BASE_BIND_ENUM_FACTORY(e_destroy_reason, "DestroyReason")

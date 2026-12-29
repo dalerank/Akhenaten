@@ -522,20 +522,10 @@ static void __test_warships_requested_set(int value) {
 }
 ANK_FUNCTION_1(__test_warships_requested_set);
 
-static int __test_recruiter_pick_batalion(int bid) {
-    return das_vm().script_call("batalion_for_recruit", {bvariant(bid)}).as_int32();
-}
-ANK_FUNCTION_1(__test_recruiter_pick_batalion);
-
 static int __test_recruiter_create_soldier(int bid) {
     return das_vm().script_call("recruit_soldier", {bvariant(bid)}).as_bool() ? 1 : 0;
 }
 ANK_FUNCTION_1(__test_recruiter_create_soldier);
-
-static int __test_recruiter_create_tower_sentry(int bid) {
-    return das_vm().script_call("recruit_tower_sentry", {bvariant(bid)}).as_bool() ? 1 : 0;
-}
-ANK_FUNCTION_1(__test_recruiter_create_tower_sentry);
 
 static void __test_fort_update_recruit_status(int bid) {
     building* b = building_get(bid);
@@ -544,24 +534,6 @@ static void __test_fort_update_recruit_status(int bid) {
     }
 }
 ANK_FUNCTION_1(__test_fort_update_recruit_status);
-
-static void __test_formation_set_experience(int formation_id, int experience) {
-    formation* m = formations().get(formation_id);
-    if (!m || !m->in_use) {
-        return;
-    }
-    m->experience = (uint16_t)std::max(0, experience);
-}
-ANK_FUNCTION_2(__test_formation_set_experience);
-
-static void __test_formation_set_ship_figure(int formation_id, int ship_figure_id) {
-    formation* m = formations().get(formation_id);
-    if (!m || !m->in_use) {
-        return;
-    }
-    m->ship_figure_id = (int16_t)ship_figure_id;
-}
-ANK_FUNCTION_2(__test_formation_set_ship_figure);
 
 static void __test_formation_set_in_distant_battle(int formation_id, int value) {
     formation* m = formations().get(formation_id);
@@ -1404,39 +1376,6 @@ static int __test_enemy_missile_target(int fid, int max_distance) {
     return figure_combat_get_missile_target_for_enemy(f, max_distance, true).fid;
 }
 ANK_FUNCTION_2(__test_enemy_missile_target);
-
-static pcstr __test_formation_kind(int formation_id) {
-    static char out[64];
-    out[0] = 0;
-    formation* m = formations().get(formation_id);
-    if (!m || !m->in_use) {
-        return out;
-    }
-    snprintf(out, sizeof(out), "%d,%d,%d", (int)m->layout, (int)m->enemy_type, (int)m->figure_type);
-    return out;
-}
-ANK_FUNCTION_1(__test_formation_kind);
-
-static void __test_formation_set_herd(int formation_id, int herd) {
-    formation* m = formations().get(formation_id);
-    if (m && m->in_use) {
-        m->is_herd = herd != 0;
-    }
-}
-ANK_FUNCTION_2(__test_formation_set_herd);
-
-static pcstr __test_figure_type_combat(e_figure_type type) {
-    static char out[64];
-    out[0] = 0;
-    if (type <= FIGURE_NONE || type >= FIGURE_MAX) {
-        return out;
-    }
-    const figure_static_params& p = figure_static_params::get((e_figure_type)type);
-    snprintf(out, sizeof(out), "%d,%d,%d,%d,%d", (int)p.category, (int)p.max_damage, (int)p.attack_value,
-      (int)p.defense_value, (int)p.missile_defense_value);
-    return out;
-}
-ANK_FUNCTION_1(__test_figure_type_combat);
 
 static int __test_first_figure_of_type(e_figure_type type) {
     for (int i = 1; i < MAX_FIGURES; i++) {

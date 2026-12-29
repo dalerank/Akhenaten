@@ -73,6 +73,12 @@ struct ForeignArmy {
     invasion_id : int
     want_destroy_buildings : int
     invasion_attack_target : EventAttack = EventAttack.random
+    on_completed_tag : int
+    via_sea : int
+    sea_point : int = -1
+    warships : int
+    invader : int
+    spawn_kind : int = -1
 }
 
 function start_foreign_army_invasion(army : ForeignArmy) : int {

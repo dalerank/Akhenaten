@@ -185,7 +185,7 @@ int ANK_FUNCTION_UNIFIED(__city_start_foreign_army_invasion)(const bvariant_map 
     opts.announce = invader == 0;
     // Optional spawn kind (favour → INVASION_KIND_KINGDOME). Omitted → derive.
     {
-        const int kind_arg = args.i32("kind", -1);
+        const int kind_arg = args.i32("spawn_kind", -1);
         if (kind_arg >= 0 && kind_arg < INVASION_KIND_MAX) {
             opts.kind = (e_invasion_spawn_kind)kind_arg;
         }

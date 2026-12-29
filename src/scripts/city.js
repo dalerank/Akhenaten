@@ -3,8 +3,6 @@ log_info("akhenaten: city.js started")
 city {
     @health_rating { get: __city_health_rating }
     @rating_kingdom { get: __city_rating_kingdom }
-    @num_forts { get: __formation_get_num_forts }
-    @max_forts { get: __formation_get_max_forts }
     @num_enemy_formations { get: __enemy_army_total_enemy_formations }
     @current_overlay { get: __city_get_current_overlay, set: __city_set_current_overlay }
 
@@ -67,29 +65,6 @@ city.resources.clay = city_resource_view(RESOURCE_CLAY)
 city.resources.pottery = city_resource_view(RESOURCE_POTTERY)
 city.resources.oil = city_resource_view(RESOURCE_OIL)
 city.resources.henna = city_resource_view(RESOURCE_HENNA)
-
-city.get_formation = function(formation_id) {
-    if (!formation_id) {
-        return null
-    }
-    return {
-        id: formation_id
-        __property_getter: function(property) { return __formation_get_property(this.id, property) }
-        @in_use { }
-        @batalion_id { }
-        @figure_type { }
-        @num_figures { }
-        @morale { }
-        @experience { }
-        @total_damage { }
-        @max_total_damage { }
-        @cursed_by_seth { }
-        @is_at_fort { }
-        @in_distant_battle { }
-        @empire_service { }
-        @ship_figure_id { }
-    }
-}
 
 city.get_house_model = function(level) {
     return {

@@ -65,16 +65,6 @@ ANK_FUNCTION(__city_player_rank)
 pcstr __city_player_name() { return city_player_name(); }
 ANK_FUNCTION(__city_player_name)
 
-int __formation_get_num_forts() {
-    return formations().num_forts();
-}
-ANK_FUNCTION(__formation_get_num_forts)
-
-int __formation_get_max_forts() {
-    return formations().max_forts();
-}
-ANK_FUNCTION(__formation_get_max_forts)
-
 int __enemy_army_total_enemy_formations() {
     return enemy_armies().total_enemy_formations();
 }
