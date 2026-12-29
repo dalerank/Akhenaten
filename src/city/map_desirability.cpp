@@ -74,7 +74,7 @@ void desirability_t::add_to_terrain(tile2i tile, int size, int desirability, int
 
 void desirability_t::update_buildings() {
     buildings_valid_do([this](building& b) {
-        const auto& desirability = b.des_influence;
+        const influence_t desirability = b.params().desirability.to_influence();
         add_to_terrain(b.tile, b.size, desirability.value, desirability.step, desirability.step_size,
           desirability.radius);
     });

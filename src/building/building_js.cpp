@@ -88,28 +88,28 @@ int __building_first_material_stored(int bid) {
 ANK_FUNCTION_1(__building_first_material_stored)
 
 int __building_des_influence_value(int bid) {
-    return (int)building_get(bid)->des_influence.value;
+    return (int)building_get(bid)->params().desirability.to_influence().value;
 }
 ANK_FUNCTION_1(__building_des_influence_value)
 
 void __building_des_influence_value_j(js_State* J) {
     const int bid = building_this_id(J);
-    J->push((int)building_get(bid)->des_influence.value);
+    J->push((int)building_get(bid)->params().desirability.to_influence().value);
 }
 
 int __building_des_influence_step_size(int bid) {
-    return building_get(bid)->des_influence.step_size;
+    return building_get(bid)->params().desirability.to_influence().step_size;
 }
 ANK_FUNCTION_1(__building_des_influence_step_size)
 
 void __building_des_influence_step_size_j(js_State* J) {
     const int bid = building_this_id(J);
-    J->push(building_get(bid)->des_influence.step_size);
+    J->push(building_get(bid)->params().desirability.to_influence().step_size);
 }
 
 void __building_des_influence_range_j(js_State* J) {
     const int bid = building_this_id(J);
-    J->push(building_get(bid)->des_influence.radius);
+    J->push(building_get(bid)->params().desirability.to_influence().radius);
 }
 
 void __building_stored_resource(js_State* J) {

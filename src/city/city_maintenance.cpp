@@ -177,7 +177,8 @@ namespace {
 
     void add_damage_risk(building& b) {
         if (!b.damage_proof) {
-            const int damage = scaled_risk_increment(b.params().damage_risk, b.collapse_risk_increase);
+            const int_dcy& damage_risk = b.params().damage_risk;
+            const int damage = scaled_risk_increment(damage_risk, damage_risk);
             // Unreachable while is_checked_for_fire skips burning buildings; OG add_damage_risk has it too.
             const int burning = (b.fire_duration != 0) ? damage * BURNING_DAMAGE_FACTOR : 0;
             b.collapse_risk += damage + burning;
@@ -190,8 +191,9 @@ namespace {
     }
 
     void add_fire_risk(building& b, int factor) {
-        const int model_fire = b.fire_proof ? 0 : b.fire_risk_increase;
-        const int increment = scaled_risk_increment(b.params().fire_risk, b.dcast()->get_fire_risk(model_fire));
+        const int_dcy& fire_risk = b.params().fire_risk;
+        const int model_fire = b.fire_proof ? 0 : fire_risk.get();
+        const int increment = scaled_risk_increment(fire_risk, b.dcast()->get_fire_risk(model_fire));
 
         if (b.is_house()) {
             auto house = b.dcast_house();

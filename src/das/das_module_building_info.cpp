@@ -80,9 +80,12 @@ namespace {
         }
         static const model_house& house_model(int32_t level) { return building_house::get_model(level); }
 
-        static int32_t influence_value(const building& b) { return b.des_influence.value; }
-        static int32_t influence_step(const building& b) { return b.des_influence.step_size; }
-        static int32_t influence_radius(const building& b) { return b.des_influence.radius; }
+        static desirability_t::influence_t influence(const building& b) {
+            return b.params().desirability.to_influence();
+        }
+        static int32_t influence_value(const building& b) { return influence(b).value; }
+        static int32_t influence_step(const building& b) { return influence(b).step_size; }
+        static int32_t influence_radius(const building& b) { return influence(b).radius; }
         static int32_t well_access(const building& b) { return b.has_well_access; }
         static int32_t desirability(const building& b) { return b.current_desirability; }
 

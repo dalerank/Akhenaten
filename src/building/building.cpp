@@ -111,13 +111,9 @@ void building::initialize(e_building_type _tp, tile2i _tl, int orientation) {
     fire_proof = props.fire_proof;
     damage_proof = props.damage_proof;
     is_adjacent_to_water = map_terrain_is_adjacent_to_water(tile, size);
-    des_influence = props.desirability.to_influence();
-    crime_influence = props.crime.to_influence();
 
     max_workers = props.laborers;
     labor_category = props.labor_category;
-    fire_risk_increase = props.fire_risk;
-    collapse_risk_increase = props.damage_risk;
 
     // unique data
     input = params().input;
@@ -400,6 +396,7 @@ bool building::is_main() const {
 
 void building::set_type(e_building_type new_type) {
     type = new_type;
+    max_workers = params().laborers;
     building_index().note(*this);
 }
 

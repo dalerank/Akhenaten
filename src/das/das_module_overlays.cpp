@@ -80,7 +80,7 @@ namespace {
         static bool building_fire_proof(const building& b) { return !!b.fire_proof; }
         static e_building_type building_type(const building& b) { return b.type; }
         static building* building_main(const building& b) { return const_cast<building&>(b).main(); }
-        static int32_t building_crime_influence(const building& b) { return b.crime_influence.value; }
+        static int32_t building_crime_influence(const building& b) { return b.params().crime.to_influence().value; }
 
         static int32_t building_house_good(const building& b, int32_t slot) {
             const building_house* house = const_cast<building&>(b).dcast_house();

@@ -125,13 +125,7 @@ static void bind_building_record(io_buffer* iob, building* b, building_id i) {
     }
 
     b->id = i;
-
-    const auto& params = building_static_params::get(b->type);
-    b->des_influence = params.desirability.to_influence();
-    b->crime_influence = params.crime.to_influence();
-    b->fire_risk_increase = params.fire_risk;
-    b->collapse_risk_increase = params.damage_risk;
-    b->max_workers = params.laborers;
+    b->max_workers = b->params().laborers;
 }
 
 void buildings_chunk::bind_data(io_buffer* iob) {

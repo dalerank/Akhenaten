@@ -141,13 +141,6 @@ namespace og {
             b.storage_id = og.storage_id;
             b.show_on_problem_overlay = og.show_on_problem_overlay;
             b.common_health = 100;
-
-            const auto& params = building_static_params::get(b.type);
-            b.des_influence = params.desirability.to_influence();
-            b.crime_influence = params.crime.to_influence();
-            b.fire_risk_increase = params.fire_risk;
-            b.collapse_risk_increase = params.damage_risk;
-            b.max_workers = params.laborers;
         }
 
         resource_type input_resource(int og_input) {

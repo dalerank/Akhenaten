@@ -278,9 +278,6 @@ public:
     uint16_t collapse_risk;
     uint16_t fire_risk;
 
-    int8_t collapse_risk_increase;
-    int8_t fire_risk_increase;
-
     short fire_duration;
     uint8_t health_proof;
     uint8_t fire_proof; // cannot catch fire or collapse
@@ -303,9 +300,6 @@ public:
     void store_resource(e_resource r, int16_t amount) { storage[r] += amount; }
 
     // runtime data, not saves to disk
-    desirability_t::influence_t des_influence;
-    crime_t::influence_t crime_influence;
-
     animation_t minimap_anim;
     uint8_t show_on_problem_overlay;
     uint16_t deben_storage;

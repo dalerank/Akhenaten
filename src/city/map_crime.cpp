@@ -74,7 +74,7 @@ void crime_t::add_to_terrain(tile2i tile, int size, int crime, int step, int ste
 
 void crime_t::update_buildings() {
     buildings_valid_do([this](building& b) {
-        const auto& crime_influence = b.crime_influence;
+        const influence_t crime_influence = b.params().crime.to_influence();
         if (crime_influence.size > 0 || crime_influence.value != 0) {
             add_to_terrain(b.tile, b.size, crime_influence.value, crime_influence.step, crime_influence.step_size,
               crime_influence.radius);
