@@ -6,15 +6,11 @@ require mission_base
 //
 // - The numbered rows are the event table of the original scenario, run by the event manager. ok, refused, late and
 //   defeat are row numbers.
-// - The rule on_month opens Gaza once two warship wharves stand (row 2020 below), so that the sea trade of the
-//   briefing can be reached (temporary).
-// - The original gives Gaza and Kerma no goods and Kerma no route; goods and route 7 are added. Row 1 opens Gaza, no
-//   event opens Kerma.
+// - Row 1 opens Gaza for trade. The original gives Kerma no route and no event opens it here either; route 7 and most
+//   of the goods of Gaza and Kerma are added.
 // - No army is sent except Pharaoh's; the Hyksos are only the scenario enemy.
 [mission(id = 31)]
 struct Bubastis : MissionBase {
-    gaza_trade_done : bool = false
-
     function config(var m : mission_config_t) {
         m.title = "Bubastis"
         m.map_file = "data/maps/m_031_bubastis.map"
@@ -196,23 +192,5 @@ struct Bubastis : MissionBase {
             ok = 18, ok_reason = EventReason.specific)
         t.invasion(18, EventInvader.egypt, 50, point = 2, ok = 19, ok_reason = EventReason.specific)
         t.invasion(19, EventInvader.egypt, 20, point = 3)
-
-        t.calendar.city_status(2020, EventSubtype.new_trade_route, city = "Gaza", queued = true)
-    }
-
-    function on_month(year, month : int) {
-        if (!gaza_trade_done && city_count_total_buildings(int(BuildingType.warship_wharf)) >= 2) {
-            gaza_trade_done = true
-            self.open_gaza()
-        }
-    }
-
-    function open_gaza() {
-        for (i in 0..length(plan.calendar)) {
-            let row & = unsafe(plan.calendar[i])
-            if (row.tag == 2020) {
-                self.run_event(row, row.tag)
-            }
-        }
     }
 }
