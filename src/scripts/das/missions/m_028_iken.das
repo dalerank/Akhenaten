@@ -260,7 +260,7 @@ struct Iken : MissionBase {
         t.invasion(28, EventInvader.egypt, 40, point = 2, ok = 29, ok_reason = EventReason.specific)
         t.invasion(29, EventInvader.egypt, 40, point = 8, target = EventAttack.food)
         t.request(30, Resource.figs, or_resources = [Resource.beer, Resource.linen], amount_range = int2(8, 12),
-            year = 2, month = Month.september, recurring = true, months = 9, city = "Kebet", ok = 33, refused = 32,
+            year = 2, month = Month.september, recurring = true, months = 9, city = "Sawu", ok = 33, refused = 32,
             late = 31)
         t.reputation(31, amount_range = int2(-4, -2), delay = 1)
         t.reputation(32, -10, delay = 1)
