@@ -263,6 +263,10 @@ void figure_soldier::goback_to_fort() {
     route_remove();
 }
 
+bool figure_soldier::can_move_by_water() const {
+    return action_state() == ACTION_18_SOLDIER_ON_SHIP || figure_impl::can_move_by_water();
+}
+
 void figure_soldier::before_poof() {
     int i = 1;
 }

@@ -30,6 +30,7 @@ public:
     virtual void figure_action() override;
     virtual void acquire_attack() override;
     virtual figure_soldier *dcast_soldier() override { return this; }
+    virtual bool can_move_by_water() const override;
 
     virtual void before_poof() override;
     virtual void update_image(const formation *m, int &dir);
