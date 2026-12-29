@@ -7,7 +7,6 @@ require mission_base
 // - The numbered rows are the event table of the original scenario, run by the event manager. ok, refused, late and
 //   defeat are row numbers.
 // - The only land point takes the raids of every point.
-// - Itjtawy and Tyre have no goods here, so the events that open their routes only show a message.
 [mission(id = 41)]
 struct Sumur : MissionBase {
     function config(var m : mission_config_t) {
@@ -102,12 +101,16 @@ struct Sumur : MissionBase {
         m.cities.add(name = "Bahariya Oasis", kind = EmpireCity.foreign, idx = 0, pos = int2(425, 653))
         m.cities.add(name = "Dakhla Oasis", kind = EmpireCity.foreign, idx = 1, pos = int2(334, 1056))
         m.cities.add(name = "Itjtawy", kind = EmpireCity.egyptian, idx = 2, pos = int2(594, 551), route = 3,
-            cost_to_open = 900)
+            cost_to_open = 900, by_sea = true,
+            sells = [(Resource.chickpeas, 4000), (Resource.papyrus, 2500), (Resource.granite, 2500)],
+            buys = [(Resource.beer, 1500), (Resource.timber, 2500)])
         m.cities.add(name = "Knossos", kind = EmpireCity.foreign, idx = 3, pos = int2(175, 131))
         m.cities.add(name = "Menat Khufu", kind = EmpireCity.egyptian, idx = 5, pos = int2(578, 720))
         m.cities.add(name = "Pwenet", kind = EmpireCity.foreign, idx = 7, pos = int2(1133, 1325))
         m.cities.add(name = "Tyre", kind = EmpireCity.foreign, idx = 10, pos = int2(861, 152), route = 8,
-            cost_to_open = 105)
+            cost_to_open = 105,
+            sells = [(Resource.gems, 2500), (Resource.luxury_goods, 2500), (Resource.timber, 2500)],
+            buys = [(Resource.pottery, 2500)])
 
         m.routes.add(route = 1, by_sea = true, points = [
             (572, 518), (555, 478), (567, 442), (556, 414), (563, 399), (563, 379), (573, 350), (598, 331),
