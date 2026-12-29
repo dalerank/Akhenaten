@@ -15,6 +15,8 @@
 #include "figuretype/figure_shipwreck.h"
 #include "figuretype/figure_soldier.h"
 #include "game/game_events.h"
+#include "grid/grid.h"
+#include "grid/routing/routing.h"
 #include "grid/terrain.h"
 #include "grid/water.h"
 #include "js/js_game.h"
@@ -23,6 +25,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <utility>
 
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(figure_transport_ship);
 
@@ -332,13 +335,36 @@ bool figure_transport_ship::embark_formation(int formation_id) {
     return true;
 }
 
+tile2i figure_transport_ship::berth_near(tile2i shore) const {
+    tile2i berth = base.tile;
+    map_water_farthest_on_line(base.tile, shore, berth);
+    std::pair<int, int> best(calc_maximum_distance(berth, shore), 0);
+    map_grid_area_foreach(map_grid_get_area(shore, 1, 3), [&](tile2i water) {
+        const int way = routing().distance(water);
+        const std::pair<int, int> candidate(calc_maximum_distance(water, shore), way);
+        if (way > 0 && candidate < best) {
+            best = candidate;
+            berth = water;
+        }
+    });
+    return berth;
+}
+
+void figure_transport_ship::set_course(tile2i destination) {
+    base.destination_tile = destination;
+    route_remove();
+    if (direction() == DIR_FIGURE_NONE) {
+        base.direction = base.previous_tile_direction;
+        base.progress_on_tile = std::max<uint8_t>(base.progress_on_tile, 8);
+    }
+}
+
 void figure_transport_ship::sail_to_landing(tile2i water_tile, tile2i land_order) {
     draw_phase::check_write("transport_order");
     if (!has_troops() || !transport_is_navigable_water(water_tile)) {
         return;
     }
 
-    // OG ship_landing_* is the land click; water is only the sail destination.
     tile2i order = land_order;
     if (!order.valid() || map_terrain_is(order, TERRAIN_WATER | TERRAIN_DEEPWATER)) {
         order = find_shore_tile(water_tile);
@@ -353,12 +379,11 @@ void figure_transport_ship::sail_to_landing(tile2i water_tile, tile2i land_order
     d.disembark_x = -1;
     d.disembark_y = -1;
 
-    base.destination_tile = water_tile;
+    set_course(berth_near(order));
     if (!base.source_tile.valid()) {
         base.source_tile = base.tile;
     }
     advance_action(ACTION_219_TRANSPORT_SHIP_GOING_TO_LANDING);
-    route_remove();
     base.wait_ticks = 0;
 }
 
@@ -374,9 +399,8 @@ void figure_transport_ship::move_to_tile(tile2i water_tile) {
     d.disembark_x = -1;
     d.disembark_y = -1;
 
-    base.destination_tile = water_tile;
+    set_course(water_tile);
     advance_action(ACTION_214_TRANSPORT_SHIP_SAILING);
-    route_remove();
     d.evade_mode = evade_waiting;
 }
 
@@ -407,10 +431,9 @@ void figure_transport_ship::move_to_wharf(int wharf_building_id, tile2i dock_til
     d.disembark_y = -1;
     d.evade_mode = evade_waiting;
 
-    base.destination_tile = dock_tile;
+    set_course(dock_tile);
     base.source_tile = dock_tile;
     advance_action(ACTION_212_TRANSPORT_SHIP_GOING_TO_WHARF);
-    route_remove();
 }
 
 void figure_transport_ship::disembark_troops() {
@@ -606,9 +629,8 @@ void figure_transport_ship::go_to_best_shipwright() {
     }
 
     set_destination(dock_id);
-    base.destination_tile = berth;
+    set_course(berth);
     base.source_tile = base.tile;
-    route_remove();
     advance_action(ACTION_216_TRANSPORT_SHIP_GOING_TO_SHIPWRIGHT);
     base.wait_ticks = 0;
 }
@@ -668,8 +690,7 @@ void figure_transport_ship::begin_kingdom_request() {
     if (!entry.valid()) {
         entry = scenario().map.entry_point;
     }
-    base.destination_tile = entry;
-    route_remove();
+    set_course(entry);
     advance_action(ACTION_221_TRANSPORT_SHIP_GOING_TO_REQUEST);
 }
 
@@ -710,9 +731,8 @@ void figure_transport_ship::return_from_kingdom_request(tile2i landing) {
         water_dest = base.tile;
     }
 
-    base.destination_tile = water_dest;
+    set_course(water_dest);
     base.set_flag(e_figure_flag_invisible, false);
-    route_remove();
     advance_action(ACTION_223_TRANSPORT_SHIP_RETURNING_FROM_REQUEST);
 }
 
@@ -779,9 +799,8 @@ void figure_transport_ship::action_waiting() {
         }
         if (dock.valid()) {
             set_destination(b);
-            base.destination_tile = dock;
+            set_course(dock);
             base.source_tile = dock;
-            route_remove();
             advance_action(ACTION_212_TRANSPORT_SHIP_GOING_TO_WHARF);
             return;
         }
@@ -798,9 +817,8 @@ void figure_transport_ship::action_waiting() {
             nb->set_figure(BUILDING_SLOT_BOAT, &base);
         }
         set_destination(nb);
-        base.destination_tile = result.tile;
+        set_course(result.tile);
         base.source_tile = result.tile;
-        route_remove();
         advance_action(ACTION_212_TRANSPORT_SHIP_GOING_TO_WHARF);
     } else {
         kill();
@@ -953,8 +971,7 @@ void figure_transport_ship::action_evading() {
     }
 
     tile2i escape = pick_escape_tile(enemy->tile);
-    base.destination_tile = escape;
-    route_remove();
+    set_course(escape);
     d.evade_mode = evade_moving;
 }
 

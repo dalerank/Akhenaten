@@ -120,6 +120,7 @@ public:
     void return_from_kingdom_request(tile2i landing);
 
 private:
+    void set_course(tile2i destination);
     void clear_stale_cargo();
     void sync_embarked_troops();
     void board_legion(int formation_id);
@@ -139,6 +140,7 @@ private:
     void go_to_best_shipwright();
     void update_dock();
     tile2i home_berth_tile() const;
+    tile2i berth_near(tile2i shore) const;
     tile2i find_shore_tile(tile2i water_tile) const;
     tile2i pick_escape_tile(tile2i from_enemy) const;
     figure_id find_nearest_enemy_ship(int range) const;

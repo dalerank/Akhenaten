@@ -28,6 +28,13 @@ function test187_board(ship, company) {
     return false
 }
 
+function test187_arrive(ship) {
+    __test_transport_ship_snap_to_destination(ship)
+    for (var i = 0; i < 10; i++) {
+        __test_figure_action_perform(ship)
+    }
+}
+
 function run_test() {
     __log_info_native('[test:187] kingdom request sea cycle')
 
@@ -40,6 +47,7 @@ function run_test() {
     if (!company) {
         return test187_fail('no company')
     }
+    __test_set_scenario_river_points(__test_player_transport_water_x() + 1, __test_player_transport_water_y(), -1, -1)
     if (!test187_board(ship, company)) {
         return test187_fail('board failed action=' + __figure_get_action_state(ship))
     }
@@ -66,9 +74,7 @@ function run_test() {
     __log_marker('kingdom_request_sea_dispatch_ok')
 
     // Arrive at river entry → AWAY (invisible off-map).
-    __test_transport_ship_snap_to_destination(ship)
-    __test_figure_set_action(ship, ACTION_TRANSPORT_GOING_TO_REQUEST)
-    __test_figure_action_perform(ship)
+    test187_arrive(ship)
     if (__figure_get_action_state(ship) != ACTION_TRANSPORT_AWAY_ON_REQUEST) {
         return test187_fail('expected AWAY_ON_REQUEST, got ' + __figure_get_action_state(ship))
     }
@@ -89,8 +95,7 @@ function run_test() {
     __log_marker('kingdom_request_sea_return_ok')
 
     // Land troops at landing_point / free land.
-    __test_transport_ship_snap_to_destination(ship)
-    __test_figure_action_perform(ship)
+    test187_arrive(ship)
     if (__transport_ship_has_troops(ship)) {
         return test187_fail('expected empty ship after land, has_troops still set')
     }
