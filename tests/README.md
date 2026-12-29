@@ -103,7 +103,7 @@ See **IT1** in `REMAKE_TODO.md` / `REMAKE_NOTES.md` §4.
 | `013_transport_embark_js_api.js` | TE1: player transport embark/disembark UI + engine smoke |
 | `051_naval_mission_sea.js` | E3d Rowarty + CC52.N Actium: mission `via_sea` fleet spawn (transport+warship) |
 | `014_kingdome_army.js` | ES6: KINGDOME kind remaps to figures 55–57; pause/retreat types |
-| `328_hippo_spawn.js` | Spawn `FIGURE_HIPPO` on land and water; `update_animation` → `walk` / `swim` (#77) |
+| `328_hippo_spawn.das` | Spawn `FIGURE_HIPPO` on land and water; `update_animation` → `walk` / `swim` (#77) |
 | `483_bast_lion_curse.js` | Bast lion raid (CF5): feature ON spawn at temple; OFF / smash / no-temple fallback → no lions; raid prey skips ostrich; 1-day timer poof |
 | `513_seth_asp_curse.js` | Seth asp raid (CF7): feature ON spawn at temple; OFF / no-temple fallback → no asps; raid prey skips ostrich; 1-day timer poof |
 | `514_plagued_citizen.js` | Plague carriers: spawn from infected house, roadblock ignore, herbalist/Isis cure |
@@ -112,8 +112,8 @@ See **IT1** in `REMAKE_TODO.md` / `REMAKE_NOTES.md` §4.
 | `518_locust_swarm.js` | Locust: register, walk anim; Osiris/EVENT/pak-chain/console start the OG countdown |
 | `509_mummy_attack.js` | BF3 mummy: register; `EVENT_TYPE_MUMMY` msg 496 without a source; mummy from a temple is a soldier target + kill |
 | `515_popup_messages.js` | OG Popup Messages: category map + banner/click-open vs modal; unlisted stays modal |
-| `466_asp_spawn.js` | Cleopatra `FIGURE_ASP`: spawn + type + `update_animation` → `walk` (SprMain2 group 0; CF3 spawn) |
-| `050_alt_predator_herds.js` | CF3a-smoke: `climate_predator_type` 6-way map + `create_herds` humid→asp / arid→scorpion / central→lion on killer points |
+| `466_asp_spawn.das` | Cleopatra `FIGURE_ASP`: spawn + type + `update_animation` → `walk` (SprMain2 group 0; CF3 spawn) |
+| `050_alt_predator_herds.das` | CF3a-smoke: `climate_predator_type` 6-way map + `create_herds` humid→asp / arid→scorpion / northern→lion on killer points |
 | `077_nubt_ostrich_spawn.js` | #616/#621: mission 0 load must spawn ostriches from `herd_points_prey` (create_herds path) |
 | `094_mission_herd_points.js` | #624: every campaign mission with prey points in config must actually spawn prey |
 | `082_editor_map_roundtrip.js` | ED1–ED3/ED6: `game.init_editor` → write/load `Maps/_editor_rt.map` → `editor_is_active` |
@@ -168,9 +168,9 @@ See **IT1** in `REMAKE_TODO.md` / `REMAKE_NOTES.md` §4.
 | `055_medium_royal_tomb.js` | C10: Medium royal tomb cliff place + finish rating W=8 |
 | `057_large_royal_tomb.js` | C10: Large royal tomb cliff place + finish rating W=13 |
 | `058_grand_royal_tomb.js` | C10: Grand royal tomb cliff place + finish rating W=18 |
-| `475_antelope_hunt.js` | Antelope hunter prey filter (ignore ostrich) → kill → gamemeat (AH4) |
-| `479_hunter_climate_resolve.js` | Lodge default hunter: Central→antelope, Desert→ostrich, Northern+prey→birds, legacy Northern→ostrich interim (BH3) |
-| `506_birds_hunt.js` | Birds hunter prey filter (ignore ostrich/antelope) → kill → gamemeat (BH3) |
+| `475_antelope_hunt.das` | Antelope hunter prey filter (ignore ostrich) → kill → gamemeat (AH4) |
+| `479_hunter_climate_resolve.das` | Lodge hunter by climate: with prey points Central→birds, Desert→ostrich, Northern→antelope; without them Central→antelope, Northern→ostrich (BH3) |
+| `506_birds_hunt.das` | Birds hunter prey filter (ignore ostrich/antelope) → kill → gamemeat (BH3) |
 | `507_construction_blessing.js` | Pyramid Speedup (CB*): OFF/ON; site-prep; masonry +2; delivery clear; min-id; at-cap; halted (+ chain MOTHBALLED) |
 | `508_funeral_procession.js` | BF2 funeral walker: register, provisions gate, goto mastaba, abort leaves `funeral_done` clear, arrive + no re-spawn, steal/re-dispatch keeps done, no-provisions-required spawn, multi-tomb, finished small stepped pyramid + mausoleum spawn, inert action=0 revive, mid-walk save/load (`funeral_done` bind; figure fields best-effort under `--no-resource`) |
 | `511_tomb_robber.js` | Tomb robber TR1–TR4: path, steal ledger, crime-wave, arrest, preexisting threat, prefer-steal-over-preexisting |
@@ -180,7 +180,7 @@ See **IT1** in `REMAKE_TODO.md` / `REMAKE_NOTES.md` §4.
 | `052_prosperity_finance_estimate.das` | FN1: finance advisor yearly uncollected grows only from uncovered houses and with tax% |
 | `510_pharaoh_figure_smoke.js` | BF4 `FIGURE_PHARAOH`: spawn + type + CREATED→ROAMING + anim `walk` (SprMain 28); neighbor ids 108–110 |
 | `512_flat_buildings.js` | Flat buildings view: On → flatten palace; raise excludes; overlay blocks; Off clears raise |
-| `042_birds_herd_scare.js` | Birds companion gets `e_figure_flag_scared` after kill in range (BH0b) |
+| `042_birds_herd_scare.das` | Birds companion gets `e_figure_flag_scared` after kill in range (BH0b) |
 | `043_nilometer_ui.js` | Enhanced nilometer helpers: flag OFF default, hide/floodplain gates, quality tiers, phase keys, water bar |
 | `083_invasion_warnings_saveload.js` | B3/B4: invasion_warnings saveload + MESSAGE phrase from reasons / fallback |
 | `084_iunet_request_outcomes.js` | B13a: Iunet meat/pottery late→kushite×10 once; ok leaf; limestone refuse→egypt×24 ≠ favour |
@@ -250,6 +250,7 @@ The file loads from disk, so a changed test or a changed `tests/das/integral_tes
 | Source | What it has |
 |--------|-------------|
 | `tests/das/integral_test.das` | checks and helpers (sessions, placement, waiting) |
+| `tests/das/animals.das`, `tests/das/frogs.das` | the same and the helpers of the animal, hunter and frog tests: `require tests/animals` instead of `tests/integral_test` |
 | test natives | every `ANK_FUNCTION*` of `src/js/test/`, without the leading underscores: `__test_set_treasury` is `test_set_treasury` |
 | engine natives | the natives of the game's scripts, named the same way: `__building_type` is `building_type` |
 | `[script_call]` functions | the functions of the game's das that C++ calls, for example `mission_goal_lines()`; they run in the context of the game |

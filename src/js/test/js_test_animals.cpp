@@ -315,23 +315,6 @@ static void __test_create_herds() {
 }
 ANK_FUNCTION(__test_create_herds);
 
-// OG herds.c: prey spawn_delay is 4, halved with Osiris complex + oracle.
-static int __test_prey_respawn_delay() {
-    int delay = 4;
-    for (building& b : city_buildings()) {
-        if (!b.is_valid() || b.type != BUILDING_TEMPLE_COMPLEX_OSIRIS) {
-            continue;
-        }
-        auto* complex = b.dcast_temple_complex();
-        if (complex && complex->has_upgrade(etc_upgrade_oracle)) {
-            delay /= 2;
-        }
-        break;
-    }
-    return delay;
-}
-ANK_FUNCTION(__test_prey_respawn_delay);
-
 // Pack (x << 16) | y for a land tile where is_herd_spawn_accessible(ftype) holds; -1 if none.
 static int __test_find_accessible_herd_tile(e_figure_type ftype) {
     if (ftype <= FIGURE_NONE || ftype >= FIGURE_MAX) {

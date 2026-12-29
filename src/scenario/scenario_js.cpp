@@ -20,7 +20,7 @@
 
 ANK_GLOBAL_OBJECT(scenario(), __scenario, start_year, climate, image_id, kingdom_supplies_grain, campaign_scenario_id,
   is_open_play, subtitle, scmode, player_rank, campaign_mission_rank, has_won, continue_months_left,
-  continue_months_chosen, scenario_name);
+  continue_months_chosen, scenario_name, alt_predator_type);
 
 ANK_GLOBAL_OBJECT(scenario().map, __scenario_map, width, height);
 
