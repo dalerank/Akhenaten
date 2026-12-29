@@ -225,8 +225,8 @@ struct Sumur : MissionBase {
             city = "Itjtawy", ok = 29, ok_reason = EventReason.direct_result, refused = 3,
             refused_reason = EventReason.direct_result, late = 29, late_reason = EventReason.in_spite_of)
         t.city_status(29, EventSubtype.new_trade_route, delay = 2, city = "Itjtawy")
-        t.invasion(30, EventInvader.pharaoh, 23, by_favour = true, amount_range = int2(19, 28), months = 10,
-            point = 9, target = EventAttack.troops, warships = 3)
+        t.invasion(30, EventInvader.pharaoh, amount_range = int2(19, 28), by_favour = true, months = 10, point = 9,
+            target = EventAttack.troops, warships = 3)
         t.invasion(31, EventInvader.enemy, 33, year_range = int2(11, 13), month = Month.april, months = 7, point = 5,
             target = EventAttack.best_buildings)
     }

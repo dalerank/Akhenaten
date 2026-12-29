@@ -93,7 +93,7 @@ void randomize_event_fields(int16_t field[4], int32_t* seed) {
             field[0] = f_fixed;
             return;
         }
-    } else if (f_max == -1) {
+    } else if (f_max == -1 && f_min <= 0) {
         field[0] = f_fixed;
         return;
     }

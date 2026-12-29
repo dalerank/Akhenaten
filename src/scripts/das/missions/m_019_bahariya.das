@@ -193,7 +193,7 @@ struct Bahariya : MissionBase {
             point = 4, point_range = int2(4, 8), target = EventAttack.food)
         t.invasion(24, EventInvader.enemy, 64, year_range = int2(35, 70), month = Month.june, recurring = true,
             months = 6, point = 2, point_range = int2(1, 4), target = EventAttack.food)
-        t.invasion(25, EventInvader.pharaoh, 76, by_favour = true, amount_range = int2(60, 80), months = 2, point = 1,
+        t.invasion(25, EventInvader.pharaoh, amount_range = int2(60, 80), by_favour = true, months = 2, point = 1,
             point_range = int2(1, 8))
         t.invasion(26, EventInvader.enemy, 8, year = 2, months = 12, point = 2, point_range = int2(1, 8),
             target = EventAttack.best_buildings, ok = 27)

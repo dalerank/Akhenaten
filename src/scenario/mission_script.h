@@ -22,11 +22,13 @@ struct mission_script_t {
     static ptr find(int id);
     static ptr find(const mission_id_t& id) { return find(id._id); }
 
-    int trade_route(const xstring& city) const;
     void build_events();
     bool read_js(int id);
 
 private:
+    const mission_city_t* find_city(const xstring& name) const;
+    void set_city(event_ph_t& event, const xstring& name) const;
+    void set_cities(event_ph_t& event, const mission_scenario_event_t& row) const;
     void read_js_card(archive arch);
     void read_js_level(archive arch);
     void read_js_points(archive arch);

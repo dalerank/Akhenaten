@@ -192,7 +192,7 @@ struct NorthDahshur : MissionBase {
         t.city_status(29, EventSubtype.lost_trade_route, city = "Selima Oasis")
         t.invasion(30, EventInvader.enemy, 12, delay = 36, months = 30, point = 1, point_range = int2(1, 2),
             target = EventAttack.best_buildings)
-        t.invasion(31, EventInvader.pharaoh, 75, by_favour = true, amount_range = int2(60, 80), months = 2, point = 4,
+        t.invasion(31, EventInvader.pharaoh, amount_range = int2(60, 80), by_favour = true, months = 2, point = 4,
             point_range = int2(1, 8))
 
         t.chained.event(1000, EventType.clay_pit_flood, amount = 8)

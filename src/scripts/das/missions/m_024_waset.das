@@ -238,7 +238,7 @@ struct Waset : MissionBase {
 
     function events_40_to_44(var t : mission_timeline_t) {
         t.reputation(40, 7, delay = 2)
-        t.invasion(41, EventInvader.egypt, 66, by_favour = true, amount_range = int2(60, 90), months = 9, point = 1,
+        t.invasion(41, EventInvader.egypt, amount_range = int2(60, 90), by_favour = true, months = 9, point = 1,
             ok = 43, ok_reason = EventReason.specific)
         t.city_status(42, EventSubtype.new_trade_route, year = 3, month = Month.february, city = "Kerma")
         t.invasion(43, EventInvader.egypt, 40, point = 2, ok = 44, ok_reason = EventReason.specific)

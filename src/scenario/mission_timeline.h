@@ -80,6 +80,7 @@ struct mission_scenario_event_t {
     bool by_favour = false;
     bool spent = false;
     e_resource resource = RESOURCE_NONE;
+    svector<e_resource, 2> or_resources;
     e_event_invader invader = EVENT_INVADER_ENEMY;
     int amount = 0;
     vec2i amount_range = {-1, -1};
@@ -90,7 +91,7 @@ struct mission_scenario_event_t {
     int warships = 0;
     e_event_subtype subtype = EVENT_SUBTYPE_MSG_CITY_SAVED;
     xstring city;
-    vec2i routes = {-1, -1};
+    svector<xstring, 12> cities;
     e_event_sender sender = EVENT_SENDER_USUAL;
     int ok = no_action;
     e_event_reason ok_reason = EVENT_REASON_AUTOMATIC;
@@ -102,13 +103,18 @@ struct mission_scenario_event_t {
     e_event_reason defeat_reason = EVENT_REASON_AUTOMATIC;
 
     bool dated() const { return year != not_set || year_range.x >= 0; }
+    bool amount_rolls() const { return amount_range.x < amount_range.y; }
+    bool lacks_amount() const;
+    bool falls() const { return amount_rolls() ? amount_range.x < 0 : amount < 0; }
+    void negate();
     e_event_trigger_type trigger() const;
     event_ph_date date() const;
-    event_ph_t build(int trade_route) const;
+    event_ph_value item() const;
+    event_ph_t build() const;
 };
 ANK_CONFIG_REFLECT(mission_scenario_event_t, tag, event, year, year_range, month, recurring, delay, delay_range,
-  by_favour, spent, resource, invader, amount, amount_range, months, point, point_range, target, warships, subtype,
-  city, routes, sender, ok, ok_reason, refused, refused_reason, late, late_reason, defeat, defeat_reason)
+  by_favour, spent, resource, or_resources, invader, amount, amount_range, months, point, point_range, target, warships,
+  subtype, city, cities, sender, ok, ok_reason, refused, refused_reason, late, late_reason, defeat, defeat_reason)
 
 struct mission_event_t {
     static constexpr int not_set = -1;
@@ -139,6 +145,8 @@ struct mission_event_t {
     xstring gate;
     xstring done;
 
+    bool falls() const { return amount < 0; }
+    void negate() { amount = -amount; }
     bool is_due(int year_since_start, int month_now) const;
     void mark_done(int year_since_start) const;
     void create(int with_tag, bool linked) const;

@@ -226,10 +226,10 @@ struct Buhen : MissionBase {
         t.demand_falls(45, Resource.copper, city = "Serabit Khadim", ok = 46)
         t.demand_falls(46, Resource.gems, city = "Serabit Khadim")
         t.reputation(47, -15, ok = 43)
-        t.invasion(48, EventInvader.pharaoh, 22, by_favour = true, amount_range = int2(20, 30), months = 9, point = 1,
+        t.invasion(48, EventInvader.pharaoh, amount_range = int2(20, 30), by_favour = true, months = 9, point = 1,
             ok = 49, ok_reason = EventReason.specific)
-        t.invasion(49, EventInvader.pharaoh, 21, amount_range = int2(20, 30), point = 2, ok = 50,
+        t.invasion(49, EventInvader.pharaoh, amount_range = int2(20, 30), point = 2, ok = 50,
             ok_reason = EventReason.specific)
-        t.invasion(50, EventInvader.pharaoh, 28, amount_range = int2(20, 30), point = 3)
+        t.invasion(50, EventInvader.pharaoh, amount_range = int2(20, 30), point = 3)
     }
 }

@@ -203,8 +203,8 @@ struct AbuSimbel : MissionBase {
             city = "Heh", sender = EventSender.pharaoh, ok = 23, refused = 7)
         t.city_status(23, EventSubtype.foreign_city_conquered, delay = 2, city = "Heh", ok = 24)
         t.city_status(24, EventSubtype.new_trade_route, city = "Heh", ok = 4, ok_reason = EventReason.no_cause)
-        t.request(25, Resource.pottery, 11, year = 9, month = Month.august, months = 7, city = "Pwenet",
-            routes = int2(5, 6), ok = 4, refused = 7)
+        t.request(25, Resource.pottery, 11, year = 9, month = Month.august, months = 7, cities = ["Pwenet"], ok = 4,
+            refused = 7)
         t.invasion(26, EventInvader.pharaoh, 15, by_favour = true, months = 8, point = 9, target = EventAttack.food,
             warships = 2)
 

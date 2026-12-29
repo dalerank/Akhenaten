@@ -177,7 +177,7 @@ struct SerabitKhadim : MissionBase {
         t.demand_falls(28, Resource.copper, delay = 2, city = "Selima Oasis", ok = 25)
         t.reputation(29, -8, ok = 30)
         t.city_status(30, EventSubtype.new_trade_route, delay = 24, city = "Selima Oasis")
-        t.invasion(31, EventInvader.pharaoh, 51, by_favour = true, amount_range = int2(45, 80), months = 8, point = 2,
+        t.invasion(31, EventInvader.pharaoh, amount_range = int2(45, 80), by_favour = true, months = 8, point = 2,
             point_range = int2(1, 8))
     }
 }

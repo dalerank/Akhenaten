@@ -490,8 +490,8 @@ struct Byblos : MissionBase {
         t.demand_rises(36, Resource.weapons, year = 25, city = "Abu")
         t.invasion(37, EventInvader.enemy, 141, year_range = int2(28, 31), month = Month.september, recurring = true,
             months = 6, point = 12, point_range = int2(9, 13), target = EventAttack.food, warships = 12)
-        t.invasion(38, EventInvader.egypt, 161, by_favour = true, amount_range = int2(128, 176), months = 12,
-            point = 9, target = EventAttack.best_buildings, warships = 9)
+        t.invasion(38, EventInvader.egypt, amount_range = int2(128, 176), by_favour = true, months = 12, point = 9,
+            target = EventAttack.best_buildings, warships = 9)
         t.reputation(39, -10, delay = 1, ok = 21)
     }
 
@@ -504,8 +504,8 @@ struct Byblos : MissionBase {
             city = "Iken", ok = 28, refused = 27, late = 27)
         t.request(45, Resource.troops, 64, delay_range = int2(6, 9), months = 9,
             subtype = EventSubtype.distant_battle, city = "Heh", ok = 26, refused = 44, late = 44, defeat = 27)
-        t.invasion(46, EventInvader.egypt, 128, by_favour = true, amount_range = int2(128, 176), months = 18,
-            point = 5, point_range = int2(1, 8))
+        t.invasion(46, EventInvader.egypt, amount_range = int2(128, 176), by_favour = true, months = 18, point = 5,
+            point_range = int2(1, 8))
         t.request(47, Resource.timber, 17, year = 2, month = Month.march, months = 9, city = "Knossos", ok = 48)
         t.city_status(48, EventSubtype.new_trade_route, delay = 1, city = "Knossos", ok = 13)
         t.request(49, Resource.timber, 14, delay = 1, months = 6, city = "Knossos", ok = 48, refused = 50, late = 50)

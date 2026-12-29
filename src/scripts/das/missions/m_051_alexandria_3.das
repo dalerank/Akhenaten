@@ -240,8 +240,7 @@ struct Alexandria3 : MissionBase {
         t.request(13, Resource.troops, 6, year = 7, month = Month.october, months = 7,
             subtype = EventSubtype.distant_battle, ok = 9, ok_reason = EventReason.incidentally, refused = 7)
         t.request(14, Resource.fish, 13, year = 8, month = Month.september, months = 12,
-            subtype = EventSubtype.famine, city = "Bahariya Oasis", routes = int2(10, 12), ok = 9, refused = 7,
-            late = 7)
+            subtype = EventSubtype.famine, cities = ["Meidum", "Bahariya Oasis"], ok = 9, refused = 7, late = 7)
         t.event(15, EventType.locusts, year = 9, month = Month.may, ok = 16)
         t.gift(16, Resource.grain, 26, delay = 1, city = "Men-nefer")
         t.gift(17, Resource.gems, 6, year = 10, month = Month.february, city = "Serabit Khadim", ok = 18,

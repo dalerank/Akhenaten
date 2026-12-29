@@ -232,7 +232,8 @@ struct Rowarty : MissionBase {
             point_range = int2(9, 13), target = EventAttack.vaults, warships = 5, ok = 6)
         t.request(9, Resource.deben, 656, tag = 9, delay_range = int2(6, 18), months = 2,
             subtype = EventSubtype.festival, city = "Qadesh", ok = 10, refused = 20, late = 20)
-        t.city_status(10, EventSubtype.new_trade_route, tag = 10, routes = int2(0, 2), ok = 21)
+        t.city_status(10, EventSubtype.new_trade_route, tag = 10, cities = ["Bahariya Oasis", "Abu", "Qadesh"],
+            ok = 21)
         t.invasion(11, EventInvader.enemy, 56, tag = 11, year = 45, month = Month.november, recurring = true,
             months = 6, point = 12, point_range = int2(9, 13), warships = 6)
         t.request(12, Resource.troops, 93, tag = 12, year = 10, month = Month.december, months = 12,
@@ -273,7 +274,7 @@ struct Rowarty : MissionBase {
             refused = 34, late = 34)
         t.price(36, Resource.luxury_goods, -28, tag = 36, delay_range = int2(12, 24))
         t.request(37, Resource.weapons, 6, tag = 37, year_range = int2(16, 48), month = Month.may, recurring = true,
-            months = 9, city = "Qadesh", routes = int2(1, 4), ok = 30, refused = 31, late = 31)
+            months = 9, cities = ["Abu", "Qadesh", "Byblos"], ok = 30, refused = 31, late = 31)
         t.request(38, Resource.timber, 6, tag = 38, year_range = int2(19, 42), month = Month.march, recurring = true,
             months = 3, city = "Abu", ok = 39, refused = 4, late = 3)
         t.gift(39, Resource.sandstone, 7, tag = 39, delay = 1, city = "Abu")
@@ -303,12 +304,15 @@ struct Rowarty : MissionBase {
         t.request(53, Resource.troops, 56, tag = 53, delay_range = int2(36, 72), months = 6,
             subtype = EventSubtype.city_asks_for_troops, city = "Byblos", ok = 48, refused = 49, late = 49, defeat = 49)
         t.request(54, Resource.troops, 70, tag = 54, year_range = int2(32, 64), month = Month.may, recurring = true,
-            months = 9, subtype = EventSubtype.city_asks_for_troops, routes = int2(1, 8), ok = 55, refused = 56,
-            late = 56, defeat = 56)
-        t.reputation(55, 7, tag = 55, delay = 1, routes = int2(1, 8), ok = 57)
+            months = 9, subtype = EventSubtype.city_asks_for_troops,
+            cities = ["Abu", "Qadesh", "Byblos", "Kerma", "Mycenae", "", ""], ok = 55, refused = 56, late = 56,
+            defeat = 56)
+        t.reputation(55, 7, tag = 55, delay = 1, cities = ["Abu", "Qadesh", "Byblos", "Kerma", "Mycenae", "", ""],
+            ok = 57)
         t.invasion(56, EventInvader.enemy, 72, tag = 56, delay = 9, months = 6, point = 10,
             point_range = int2(9, 16), warships = 12)
-        t.gift(57, Resource.deben, 8, tag = 57, delay = 1, city = "Kerma", routes = int2(1, 8))
+        t.gift(57, Resource.deben, 8, tag = 57, delay = 1,
+            cities = ["Abu", "Qadesh", "Byblos", "Kerma", "Mycenae", "", ""])
         t.invasion(58, EventInvader.egypt, 30, tag = 58, by_favour = true, months = 6, point = 1,
             point_range = int2(1, 2), ok = 59, ok_reason = EventReason.specific)
         t.invasion(59, EventInvader.egypt, 30, tag = 59, point = 3, point_range = int2(3, 4), ok = 60,

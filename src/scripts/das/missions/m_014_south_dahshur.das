@@ -184,8 +184,8 @@ struct SouthDahshur : MissionBase {
         t.gift(34, Resource.stone, 64, city = "Meidum", late = 0)
         t.demand_falls(35, Resource.stone, city = "Meidum")
         t.gift(36, Resource.stone, 32, city = "Meidum", late = 0)
-        t.invasion(37, EventInvader.pharaoh, 49, by_favour = true, amount_range = int2(40, 50), months = 6, point = 1,
+        t.invasion(37, EventInvader.pharaoh, amount_range = int2(40, 50), by_favour = true, months = 6, point = 1,
             ok = 38, ok_reason = EventReason.specific)
-        t.invasion(38, EventInvader.pharaoh, 21, amount_range = int2(20, 30), point = 9)
+        t.invasion(38, EventInvader.pharaoh, amount_range = int2(20, 30), point = 9)
     }
 }

@@ -219,7 +219,7 @@ struct Alexandria1 : MissionBase {
         t.enemy = EnemyType.phoenician
 
         t.request(0, Resource.grain, 8, year_range = int2(2, 8), month = Month.february, recurring = true, months = 9,
-            city = "Bahariya Oasis", routes = int2(4, 7), ok = 1, refused = 2, late = 3, defeat = 0)
+            cities = ["Men-nefer", "Meidum", "Bahariya Oasis"], ok = 1, refused = 2, late = 3, defeat = 0)
         t.reputation(1, 4)
         t.reputation(2, -3)
         t.reputation(3, -2)
@@ -244,8 +244,7 @@ struct Alexandria1 : MissionBase {
         t.gift(20, Resource.deben, 72, year = 4, month = Month.august, city = "Men-nefer",
             sender = EventSender.pharaoh, ok = 39)
         t.request(21, Resource.pomegranates, 6, year = 8, month = Month.february, months = 7,
-            subtype = EventSubtype.famine, city = "Bahariya Oasis", routes = int2(6, 7), ok = 22, refused = 23,
-            late = 24)
+            subtype = EventSubtype.famine, cities = ["Bahariya Oasis"], ok = 22, refused = 23, late = 24)
         t.gift(22, Resource.deben, 40, delay = 1, city = "Bahariya Oasis")
         t.request(23, Resource.pomegranates, 7, tag = 1023, delay = 2, months = 6, city = "Meidum", ok = 25,
             refused = 26, refused_reason = EventReason.direct_result, late = 27)

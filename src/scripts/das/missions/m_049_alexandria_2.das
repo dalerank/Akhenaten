@@ -239,7 +239,7 @@ struct Alexandria2 : MissionBase {
         t.gift(14, Resource.weapons, 7, delay_range = int2(2, 4), city = "Meidum", refused = 4)
         t.event(15, EventType.clay_pit_flood, year = 7, month = Month.september, amount = 8)
         t.event(16, EventType.clay_pit_flood, year = 11, month = Month.august, amount = 8)
-        t.demand_rises(17, Resource.grain, year = 9, city = "Athens", routes = int2(1, 2))
+        t.demand_rises(17, Resource.grain, year = 9, cities = ["Athens"])
         t.request(18, Resource.troops, 12, year = 12, months = 6, subtype = EventSubtype.distant_battle,
             city = "Gaza", ok = 19, refused = 20, late = 19, late_reason = EventReason.in_spite_of)
         t.city_status(19, EventSubtype.new_trade_route, delay = 2, city = "Gaza", ok = 21,
@@ -273,7 +273,7 @@ struct Alexandria2 : MissionBase {
         t.gift(39, Resource.gems, 3, delay = 2, city = "Bahariya Oasis")
         t.city_status(40, EventSubtype.lost_trade_route, delay_range = int2(1, 3), city = "Bahariya Oasis")
         t.request(41, Resource.papyrus, 13, year_range = int2(22, 25), month = Month.august, recurring = true,
-            months = 9, city = "Athens", routes = int2(1, 3), ok = 42, refused = 4, late = 8)
+            months = 9, cities = ["Athens", "Enkomi"], ok = 42, refused = 4, late = 8)
         t.gift(42, Resource.marble, 7, delay = 3, city = "Enkomi")
         t.event(43, EventType.hailstorm, year = 13, month = Month.april)
         t.city_status(44, EventSubtype.new_trade_route, delay = 2, city = "Serabit Khadim")

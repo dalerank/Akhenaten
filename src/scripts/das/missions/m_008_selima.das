@@ -127,8 +127,8 @@ struct Selima : ChainMission {
         t.empire_map = 0
         t.empire_access = EmpireAccess.open
 
-        t.invasion(0, EventInvader.pharaoh, 63, tag = 7018, by_favour = true, amount_range = int2(40, 75),
-            months = 9, point = 1)
+        t.invasion(0, EventInvader.pharaoh, amount_range = int2(40, 75), tag = 7018, by_favour = true, months = 9,
+            point = 1)
 
         t.chained.request(10, Resource.luxury_goods, 2, months = 4, ok = 11, refused = 12, late = 13)
         t.chained.reputation(11, 10)

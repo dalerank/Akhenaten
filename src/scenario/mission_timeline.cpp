@@ -35,7 +35,37 @@ event_ph_date mission_scenario_event_t::date() const {
     return {(int16_t)years.x, (int16_t)month, (int16_t)years.x, (int16_t)years.y};
 }
 
-event_ph_t mission_scenario_event_t::build(int trade_route) const {
+bool mission_scenario_event_t::lacks_amount() const {
+    switch (event) {
+    case EVENT_TYPE_REQUEST:
+    case EVENT_TYPE_GIFT_FROM_PHARAOH:
+    case EVENT_TYPE_REPUTATION_INCREASE:
+    case EVENT_TYPE_REPUTATION_DECREASE:
+    case EVENT_TYPE_PRICE_INCREASE:
+    case EVENT_TYPE_PRICE_DECREASE:
+    case EVENT_TYPE_WAGE_INCREASE:
+    case EVENT_TYPE_WAGE_DECREASE:
+        return amount == 0 && !amount_rolls();
+    default:
+        return false;
+    }
+}
+
+void mission_scenario_event_t::negate() {
+    amount = -amount;
+    if (amount_rolls()) {
+        amount_range = {1 - amount_range.y, 1 - amount_range.x};
+    }
+}
+
+event_ph_value mission_scenario_event_t::item() const {
+    const int16_t first = event == EVENT_TYPE_INVASION ? (int16_t)invader : (int16_t)resource;
+    const auto other
+      = [&](size_t index) { return index < or_resources.size() ? (int16_t)or_resources[index] : (int16_t)-1; };
+    return {first, first, other(0), other(1)};
+}
+
+event_ph_t mission_scenario_event_t::build() const {
     event_ph_t e = {};
     e.type = event;
     if (event == EVENT_TYPE_NONE) {
@@ -45,13 +75,12 @@ event_ph_t mission_scenario_event_t::build(int trade_route) const {
         const bool rolled = range.x >= 0 && range.y >= 0;
         return event_ph_value{(int16_t)fixed, (int16_t)(rolled ? -1 : fixed), (int16_t)range.x, (int16_t)range.y};
     };
-    const vec2i no_range = {-1, -1};
     const bool invasion = event == EVENT_TYPE_INVASION;
-    const event_ph_value from = invasion ? value(point, point_range) : value(trade_route, routes);
+    const event_ph_value from = invasion ? value(point, point_range) : event_ph_value{-1, -1, -1, -1};
     e.tag_id = tag;
     e.event_trigger_type = trigger();
     e.time = date();
-    e.item = value(invasion ? (int)invader : (int)resource, no_range);
+    e.item = item();
     e.amount = value(amount, amount_range);
     e.months_initial = months;
     e.location_fields = {from.value, from.f_fixed, from.f_min, from.f_max};

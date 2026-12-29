@@ -306,8 +306,8 @@ struct Hetepsensusret : MissionBase {
     }
 
     function events_60_to_68(var t : mission_timeline_t) {
-        t.request(60, Resource.papyrus, 14, delay_range = int2(72, 96), months = 9, city = "Dakhla Oasis",
-            routes = int2(6, 9), ok = 61, refused = 62, late = 62)
+        t.request(60, Resource.papyrus, 14, delay_range = int2(72, 96), months = 9,
+            cities = ["Dakhla Oasis", "Itjtawy", "Men-nefer"], ok = 61, refused = 62, late = 62)
         t.reputation(61, 2, delay = 9, ok = 60, ok_reason = EventReason.no_cause)
         t.reputation(62, -5, delay = 9, ok = 60, ok_reason = EventReason.no_cause)
         t.invasion(63, EventInvader.egypt, 40, by_favour = true, months = 9, point = 1, ok = 64,

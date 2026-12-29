@@ -210,7 +210,7 @@ struct RamsesInTheValley : MissionBase {
         t.event(7, EventType.locusts, year = 14, month = Month.march, ok = 9)
         t.invasion(8, EventInvader.pharaoh, 27, by_favour = true, months = 9, point = 9,
             target = EventAttack.troops, warships = 4)
-        t.gift(9, Resource.figs, 12, delay = 2, city = "Kharga Oasis", routes = int2(5, 6), ok = 10)
+        t.gift(9, Resource.figs, 12, delay = 2, cities = ["Kharga Oasis"], ok = 10)
         t.request(10, Resource.grain, 11, delay = 5, months = 9, city = "Kharga Oasis", ok = 1, refused = 3,
             late = 0)
         t.event(11, EventType.clay_pit_flood, delay = 1, amount = 8, ok = 12)

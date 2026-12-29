@@ -758,7 +758,7 @@ void event_manager_t::inherit_route(event_ph_t& child, const event_ph_t& parent)
     }
     const auto& [route, fixed, min, max] = child.location_fields;
     const int16_t parent_route = parent.location_fields[0];
-    if (fixed < 0 && parent_route >= min && parent_route <= max) {
+    if (fixed < 0 && parent_route >= min && parent_route < max) {
         child.location_fields[0] = parent_route;
     }
 }
@@ -1439,7 +1439,11 @@ void event_manager_t::process_event(int id, bool via_event_trigger, int chain_ac
                 return is_rise ? route.increase_limit(resource) : route.decrease_limit(resource);
             };
             int touched_city_id = 0;
-            if (const empire_city* city = empire().city(event_city(event))) {
+            const int city_id = event_city(event);
+            if (city_id < 0 && event.location_fields[0] >= 0) {
+                break;
+            }
+            if (const empire_city* city = empire().city(city_id)) {
                 if (city->route_id <= 0 || !change_limit(*city) || !city->is_open) {
                     break;
                 }

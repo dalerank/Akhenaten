@@ -197,7 +197,7 @@ struct Saqqara : MissionBase {
             months = 6, city = "Kerma", ok = 8, refused = 9, late = 1)
         t.request(29, Resource.luxury_goods, 6, year_range = int2(36, 48), month = Month.may, recurring = true,
             months = 6, city = "Men-nefer", ok = 6, refused = 7, late = 1)
-        t.invasion(30, EventInvader.pharaoh, 69, by_favour = true, amount_range = int2(45, 70), months = 9, point = 3,
+        t.invasion(30, EventInvader.pharaoh, amount_range = int2(45, 70), by_favour = true, months = 9, point = 3,
             point_range = int2(1, 8))
     }
 }

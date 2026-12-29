@@ -224,7 +224,7 @@ struct Dunqul : MissionBase {
         t.city_status(17, EventSubtype.new_trade_route, year = 5, month = Month.july, city = "Nekhen")
         t.city_status(18, EventSubtype.new_trade_route, year = 10, month = Month.december, recurring = true,
             city = "Iunet")
-        t.invasion(19, EventInvader.pharaoh, 66, by_favour = true, amount_range = int2(60, 80), months = 9, point = 3,
+        t.invasion(19, EventInvader.pharaoh, amount_range = int2(60, 80), by_favour = true, months = 9, point = 3,
             point_range = int2(1, 8))
         t.city_status(20, EventSubtype.new_trade_route, year = 1, month = Month.october, city = "Saqqara")
         t.demand_rises(21, Resource.timber, year = 3, month = Month.october, city = "Saqqara")
