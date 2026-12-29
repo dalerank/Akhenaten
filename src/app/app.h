@@ -28,6 +28,20 @@ struct hud_end_context_t {
     uint32_t time_after_draw;
 };
 
+struct event_draw_hud {
+    int fps;
+    int update_ms;
+    int draw_ms;
+};
+
+struct frame_rate_t {
+    int frames = 0;
+    int per_second = 0;
+    uint32_t counted_at = 0;
+
+    void count(uint32_t now);
+};
+
 struct application_t {
     bool active = true;
     bool quit = false;
@@ -40,6 +54,7 @@ struct application_t {
     hvector<event_handler_cb, 8> user_event_handlers;
     hvector<event_handler_cb, 8> touch_event_handlers;
     hvector<event_handler_cb, 8> hud_end_handlers;
+    frame_rate_t frame_rate;
     xfunction<void()> run_frame;
 
     void setup();

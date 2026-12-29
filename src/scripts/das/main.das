@@ -253,6 +253,7 @@ require console_commands
 require app/speed_options
 require app/exit_flow
 require app/map_rotation
+require app/fps_hud
 require app/discord_presence
 require app/advisor_windows
 require app/window_defaults

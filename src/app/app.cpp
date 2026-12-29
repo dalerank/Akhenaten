@@ -32,6 +32,7 @@ application_t g_app;
 ANK_SCRIPT_EVENT(event_request_exit, value)
 ANK_SCRIPT_EVENT(event_app_toggle_fullscreen, value)
 ANK_SCRIPT_EVENT(event_display_options_apply_resolution, w, h)
+ANK_SCRIPT_EVENT(event_draw_hud, fps, update_ms, draw_ms)
 
 void app_window_resize(const vec2i& wsize) {
     SDL_Event event;
@@ -165,8 +166,25 @@ void application_t::handle_touch_event(void* event) {
     }
 }
 
+void frame_rate_t::count(uint32_t now) {
+    frames++;
+    if (now - counted_at > 1000) {
+        per_second = frames;
+        counted_at = now;
+        frames = 0;
+    }
+}
+
 void application_t::handle_hud_end(hud_end_context_t* context) {
+    frame_rate.count(context->time_after_draw);
+
+    event_draw_hud hud;
+    hud.fps = frame_rate.per_second;
+    hud.update_ms = context->time_between_run_and_draw - context->time_before_run;
+    hud.draw_ms = context->time_after_draw - context->time_between_run_and_draw;
+
     ui::imgui_discard_pass();
+    script_permanent_callback_t("event_draw_hud", hud);
     for (auto& handler : hud_end_handlers) {
         handler(context);
     }

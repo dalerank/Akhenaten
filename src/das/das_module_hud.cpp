@@ -15,6 +15,7 @@
 #include "sound/sound_music.h"
 #include "widget/widget_city.h"
 #include "window/select_list.h"
+#include "window/window_city.h"
 
 #include "js/js_debugger.h"
 
@@ -128,6 +129,7 @@ void das_bind_hud(das::Module& module, das::ModuleLibrary& lib) {
     addExtern<DAS_BIND_FUN(B::set_governor_option)>(module, lib, "set_governor_option", action,
       "B::set_governor_option")
       ->args({"name", "value"});
+    addExtern<DAS_BIND_FUN(window_is_city_view)>(module, lib, "window_is_city_view", read, "window_is_city_view");
     addExtern<DAS_BIND_FUN(B::play_intro_music)>(module, lib, "play_intro_music", action, "B::play_intro_music");
     addExtern<DAS_BIND_FUN(B::flood_water_level)>(module, lib, "flood_water_level", read, "B::flood_water_level");
 }
