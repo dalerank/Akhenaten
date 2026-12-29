@@ -182,6 +182,7 @@ struct formation {
     void clear_monthly_counters();
     void change_layout(e_formation_layout new_layout);
     void restore_layout();
+    tile2i standing_tile() const { return is_at_fort ? tile : standard_tile; }
     void move_to(tile2i target);
     void return_home();
     formation_destination free_spot_near(tile2i target) const;

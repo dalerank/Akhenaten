@@ -204,10 +204,9 @@ bool figure_transport_ship::legion_ready_to_board(int formation_id) const {
             continue;
         }
         count++;
-        // OG: direction == DIRECTION_AT_DESTINATION. Remake also accepts at-standard
-        // next to the hull (soldiers already staged on the embark shore).
-        if (soldier->direction == DIR_FIGURE_NONE
-            || soldier->action_state == ACTION_4_SOLDIER_AT_STANDARD) {
+        const int state = soldier->action_state;
+        if (state == ACTION_4_SOLDIER_AT_STANDARD
+            || (soldier->direction == DIR_FIGURE_NONE && state != ACTION_3_SOLDIER_GOING_TO_STANDARD)) {
             ready++;
         }
     }
@@ -273,43 +272,17 @@ bool figure_transport_ship::embark_formation(int formation_id) {
         return false;
     }
 
-    // Prefer the hull tile when it is already water (wharf access may also set
-    // TERRAIN_BUILDING there — still a valid embark berth for this ship).
-    tile2i water = base.tile;
-    const bool hull_on_water = water.valid()
-        && map_terrain_is(water, TERRAIN_WATER | TERRAIN_DEEPWATER);
-    if (!hull_on_water) {
-        // Prefer water next to the company's tile.
-        static const vec2i dirs[] = {
-            {0, 1}, {1, 1}, {1, 0}, {1, -1}, {0, -1}, {-1, -1}, {-1, 0}, {-1, 1}
-        };
-        water = tile2i::invalid;
-        for (const vec2i &dir : dirs) {
-            tile2i cand = m->tile.shifted(dir);
-            if (transport_is_navigable_water(cand)) {
-                water = cand;
-                break;
-            }
-        }
-        if (!water.valid()) {
-            return false;
-        }
+    const tile2i stand = m->standing_tile();
+    const tile2i berth = berth_near(stand);
+    tile2i shore = stand;
+    if (calc_maximum_distance(stand, berth) != 1) {
+        map_water_landing_point(stand, berth, shore);
     }
-
-    // Prefer the company's current tile when it already borders embark water.
-    // Skip formation_batalion_move_to when the legion is already staged ready —
-    // re-pathing leaves AT_STANDARD and boarding would wait on soldier ticks.
-    tile2i shore = tile2i::invalid;
-    if (calc_maximum_distance(m->tile, water) == 1 && transport_land_ok(m->tile)) {
-        shore = m->tile;
-    } else {
-        shore = find_shore_tile(water);
-        if (!shore.valid()) {
-            shore = m->tile;
-        }
-    }
-    if (transport_land_ok(shore) && !legion_ready_to_board(formation_id)) {
+    if (m->standard_tile != shore || !legion_ready_to_board(formation_id)) {
         m->move_to(shore);
+    }
+    if (m->standard_tile != shore) {
+        return false;
     }
 
     auto &d = runtime_data();
@@ -321,16 +294,11 @@ bool figure_transport_ship::embark_formation(int formation_id) {
     d.disembark_x = -1;
     d.disembark_y = -1;
 
-    base.destination_tile = water;
+    set_course(berth);
     if (!base.source_tile.valid()) {
         base.source_tile = base.tile;
     }
     advance_action(ACTION_218_TRANSPORT_SHIP_GOING_TO_LEGION);
-    route_remove();
-    // Already on embark water: mark arrived so the next action can board.
-    if (base.tile == water) {
-        base.direction = DIR_FIGURE_NONE;
-    }
     base.wait_ticks = 0;
     return true;
 }
@@ -1022,12 +990,7 @@ void figure_transport_ship::action_queued_at_shipwright() {
 }
 
 void figure_transport_ship::action_going_to_legion() {
-    // Already on the embark tile: do not wait for move_ticks progress to hit center.
-    if (base.destination_tile.valid() && base.tile == base.destination_tile) {
-        base.direction = DIR_FIGURE_NONE;
-    } else {
-        base.move_ticks(1);
-    }
+    base.move_ticks(1);
     base.height_adjusted_ticks = 0;
     auto &d = runtime_data();
 

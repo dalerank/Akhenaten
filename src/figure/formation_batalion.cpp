@@ -55,7 +55,7 @@ static int prepare_to_move(formation* m) {
 
 void formation::move_to(tile2i target) {
     draw_phase::check_write("formation_order");
-    routing().calculate_distances(home);
+    routing().calculate_distances(standing_tile());
     if (routing().distance(target) <= 0) {
         return; // unable to route there
     }
