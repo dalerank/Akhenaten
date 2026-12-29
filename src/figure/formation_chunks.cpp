@@ -74,8 +74,10 @@ void formations_chunk::bind_data(io_buffer* iob) {
         iob->bind(BIND_SIGNATURE_UINT8, &f->failed_creation_count); // 6
         iob->bind(BIND_SIGNATURE_INT16, &f->enemy_state.duration_regroup);
         iob->bind(BIND_SIGNATURE_UINT8, &f->ticks_without_target);
-        iob->bind____skip(2);
-        iob->bind____skip(17);
+        iob->bind____skip(7);
+        int16_t request_link = f->request_event_id + 1;
+        iob->bind(BIND_SIGNATURE_INT16, &request_link);
+        iob->bind____skip(10);
         iob->bind(BIND_SIGNATURE_INT16, &f->invasion_sequence);
 
         if (!iob->is_read_access()) {
@@ -84,12 +86,12 @@ void formations_chunk::bind_data(io_buffer* iob) {
 
         f->id = i;
         f->enemy_batalion_index = 0;
-        // ship_figure_id / request_event_id are runtime embark/request links.
+        // ship_figure_id is a runtime embark link.
         f->ship_figure_id = 0;
-        f->request_event_id = -1;
+        f->request_event_id = request_link - 1;
 
         if (!f->home.valid() && f->is_herd) {
-            memset(f, 0, sizeof(formation));
+            formations().clear(i);
         }
     }
 }
