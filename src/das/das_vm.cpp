@@ -320,7 +320,6 @@ e_das_load das_vm_t::init(pcstr scripts_folder) {
     NEED_MODULE(Module_AkhenatenNative);
     if (g_args.is_integral_tests()) {
         NEED_MODULE(Module_AkhenatenTest);
-        NEED_MODULE(Module_AkhenatenGameCalls);
     }
     das::Module::Initialize();
     das::setDasRoot(embedded_das_root);
@@ -330,7 +329,10 @@ e_das_load das_vm_t::init(pcstr scripts_folder) {
     if (!game) {
         return DAS_LOAD_FAILED;
     }
-    das_tests().bind_game_calls(*game->script);
+    if (g_args.is_integral_tests()) {
+        NEED_MODULE(Module_AkhenatenGameCalls);
+        das_tests().bind_game_calls(*game->script);
+    }
     const bool built_in = game->folder.empty() && scripts_folder && *scripts_folder;
     return built_in ? DAS_LOAD_BUILTIN : DAS_LOAD_OK;
 }

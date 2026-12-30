@@ -318,7 +318,7 @@ REGISTER_MODULE(Module_AkhenatenGameCalls);
 
 void das_tests_t::bind_game_calls(das_script& game) {
     das::Module* module = das::Module::require(game_calls_module);
-    if (!module) {
+    if (!module || !module->initDependencies()) {
         return;
     }
     game.foreach_function([&](const das::Function& fn) {
