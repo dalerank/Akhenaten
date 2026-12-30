@@ -615,6 +615,65 @@ void reference_governor_t::check_lots(reference_playthrough_t& ref) {
     }
 }
 
+building_house* reference_governor_t::spare_home() const {
+    const governor_shed_rules_t& rules = _rules.town.shed;
+    const int wanted = scenario().win_criteria.population.target() * rules.people / 100;
+    const int spare = city_population().current - wanted;
+    const tile2i center = city_center();
+    std::vector<building_house*> homes;
+    buildings_house_do([&](building_house* house) {
+        if (house->base.is_main() && house->house_population() > 0) {
+            homes.push_back(house);
+        }
+    });
+    building_house* poorest = nullptr;
+    const auto poorer = [&](building_house* a, building_house* b) {
+        return a->house_level() != b->house_level()
+                 ? a->house_level() < b->house_level()
+                 : calc_maximum_distance(a->base.tile, center) > calc_maximum_distance(b->base.tile, center);
+    };
+    for (building_house* house : homes) {
+        if (house->house_level() > rules.level || house->house_population() > spare
+            || (poorest && !poorer(house, poorest))) {
+            continue;
+        }
+        const auto next_door = [&](building_house* other) {
+            return other != house && calc_maximum_distance(other->base.tile, house->base.tile) <= rules.reach;
+        };
+        if (std::count_if(homes.begin(), homes.end(), next_door) >= rules.neighbours) {
+            poorest = house;
+        }
+    }
+    return poorest;
+}
+
+void reference_governor_t::check_crowd(reference_playthrough_t& ref) {
+    const governor_shed_rules_t& rules = _rules.town.shed;
+    const int unemployment = city_labor().unemployment_percentage;
+    if (!rules.unemployment || unemployment <= rules.unemployment) {
+        _crowded_since = 0;
+        return;
+    }
+    _crowded_since = _crowded_since ? _crowded_since : _day;
+    if (_day - _crowded_since < rules.patience || _day < _next_shed_day) {
+        return;
+    }
+    _next_shed_day = _day + rules.days;
+    building_house* house = spare_home();
+    if (!house) {
+        return;
+    }
+    const tile2i tile = house->base.tile;
+    const int people = house->house_population();
+    report(ref, "housing", "cleared the home of %d people at %d,%d pop=%d unemployment=%d", people, tile.x(), tile.y(),
+      city_population().current, unemployment);
+    governor_journal().act(e_journal_rule_housing, "clear_home",
+      {{"x", tile.x()}, {"y", tile.y()}, {"people", people}, {"pop", city_population().current},
+        {"unemployment", unemployment}});
+    ref.clear_tile(tile, house->base.size);
+    ref._built_today = true;
+}
+
 bool reference_governor_t::cuts_off(tile2i tile, int size) {
     if (!_rules.town.guard_passages || !_districts.planned()) {
         return false;

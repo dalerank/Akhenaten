@@ -71,6 +71,8 @@ void reference_governor_t::start(const reference_governor_rules_t& rules) {
     _next_temple_day = 0;
     _next_health_day = 0;
     _next_crime_day = 0;
+    _crowded_since = 0;
+    _next_shed_day = 0;
     _fresh_healers.clear();
     _next_request_day = 0;
     _requests.reset();
@@ -1161,6 +1163,7 @@ void reference_governor_t::daily(reference_playthrough_t& ref) {
       {&reference_governor_t::check_food, e_journal_rule_food},
       {&reference_governor_t::check_income, e_journal_rule_income},
       {&reference_governor_t::check_housing, e_journal_rule_housing},
+      {&reference_governor_t::check_crowd, e_journal_rule_housing},
       {&reference_governor_t::check_beauty, e_journal_rule_beauty}};
     {
         governor_journal_t::scope_t scope(e_journal_rule_army);

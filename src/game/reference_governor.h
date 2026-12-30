@@ -213,6 +213,8 @@ private:
     bool build_road(reference_playthrough_t& ref, const governor_site_t::road_t& road, pcstr reason);
     void check_districts(reference_playthrough_t& ref);
     void check_lots(reference_playthrough_t& ref);
+    void check_crowd(reference_playthrough_t& ref);
+    building_house* spare_home() const;
     void check_farming(reference_playthrough_t& ref);
     void check_town(reference_playthrough_t& ref);
     void check_hamlets(reference_playthrough_t& ref);
@@ -362,6 +364,8 @@ private:
     int _next_temple_day = 0;
     int _next_health_day = 0;
     int _next_crime_day = 0;
+    int _crowded_since = 0;
+    int _next_shed_day = 0;
     int _apart = 0;
     std::vector<governor_care_t::healer_site_t> _fresh_healers;
     int _next_request_day = 0;
