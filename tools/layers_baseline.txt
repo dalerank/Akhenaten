@@ -37,8 +37,6 @@ building/monument_mastaba.cpp -> graphics/image.h
 building/monument_mastaba.cpp -> graphics/view/lookup.h
 building/monument_mastaba.cpp -> widget/city/flat_draw.h
 building/monument_mastaba.cpp -> widget/widget_city.h
-building/monument_obelisk.cpp -> graphics/graphics.h
-building/monument_obelisk.cpp -> graphics/image.h
 building/monument_pyramid.cpp -> graphics/image.h
 building/monument_pyramid.cpp -> graphics/view/lookup.h
 building/monument_pyramid.cpp -> widget/city/flat_draw.h

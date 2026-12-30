@@ -50,7 +50,6 @@ class building;
     X(small_stepped_pyramid)   \
     X(medium_stepped_pyramid)  \
     X(sphinx)                  \
-    X(obelisk)                 \
     X(sun_temple)              \
     X(abu_simbel)              \
     X(caesareum)               \

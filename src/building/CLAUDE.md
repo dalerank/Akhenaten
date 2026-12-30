@@ -17,7 +17,7 @@ Owns all building instances, their behavior, static configuration, and construct
 | `building_industry.h` | Base for production buildings |
 | `building_storage.h` | Storage yard/room resource routing |
 | `construction/build_planner.h` | UI placement preview and validation |
-| `monuments.h` | Monument multi-phase construction |
+| `monuments.h` | Monument multi-phase construction; the record of the monuments without a C++ class |
 
 ## Core Classes
 
@@ -83,6 +83,23 @@ The preview logic (offsets, image ids, blocked tiles) is das code that draws wit
    `src/scripts/buildings/farm.das`.
 3. **Color masks.** Full masks like `COLOR_MASK_GREEN` (`0xff18ff18`) exceed `INT_MAX`: a native takes a color as
    `color` (== `uint32_t`), never as `int`.
+
+### Monuments in das
+
+A das building whose struct derives from `Monument` and that has no C++ class gets the record `building_monument`
+(`monuments.h`): phase, delivered percentages, worker slots, access point and the save layout are there, everything
+else is das. Reference: `obelisks.das`.
+
+| Hook | When | Result |
+|---|---|---|
+| `needs_worker(kind)` | a guild looks for work | `true`: send a figure of this type |
+| `work_tick(worker)` | every tick of a carpenter or stonemason at the site | `true`: the work is done, he goes home |
+| `on_phase_changed(before, now)` | `b.advance_phase()`, `set_phase` | sets the picture (`b.place_tiles`) |
+| `draw_ornaments()` | once a frame, before the city is drawn | `b.draw_ornament_tile`, `b.draw_ornament_sprite` |
+
+The phases are added in an `[on_load]` function with `add_monument_phase(type, architects, ...)`;
+`b.monument_data()` gives the saved state. `draw_ornaments` replaces every ornament and animation of the building. It
+only records: the city is drawn by several threads and das runs in the main one.
 
 For per-building quantities that behave like an inventory count but aren't a real
 traded resource (e.g. brewery water), prefer a **pseudo-resource**: add an id past

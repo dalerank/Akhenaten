@@ -19,7 +19,6 @@
 #include "building/construction/build_planner.h"
 #include "building/construction/construction_warnings.h"
 #include "building/monument_mastaba.h"
-#include "building/monument_obelisk.h"
 #include "city/constants.h"
 #include "city/labor_category.h"
 #include "config/font_config.h"
@@ -643,9 +642,8 @@ void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
 
     ConfigTypes types{module, lib};
     types.custom.emplace(std::type_index(typeid(tile2i)), (TypeAnnotation*)module.findAnnotation("Tile"));
-    types.list_names = {{typeid(mastaba_parts_t), "mastaba_parts"}, {typeid(obelisk_stages_t), "obelisk_stages"},
-      {typeid(reference_rows_t), "reference_rows"}, {typeid(svector<vec2i, 8>), "point_list"},
-      {typeid(mission_timeline_t::event_rows), "mission_events"}};
+    types.list_names = {{typeid(mastaba_parts_t), "mastaba_parts"}, {typeid(reference_rows_t), "reference_rows"},
+      {typeid(svector<vec2i, 8>), "point_list"}, {typeid(mission_timeline_t::event_rows), "mission_events"}};
     types.own_row_functions = {typeid(mission_timeline_t::scenario_rows), typeid(mission_timeline_t::event_rows),
       typeid(mission_timeline_t::raid_rows), typeid(mission_timeline_t::gate_rows)};
     types.add_custom<xstring, XStringAnnotation>();

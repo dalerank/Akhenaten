@@ -249,7 +249,7 @@
       </div>
 
       <h2 id="overview">Overview</h2>
-      <p>Obelisks are single buildings (no linked parts). Granite amount required to place comes from each building’s <code>placement_resources</code> — currently <strong>100</strong> for small and <strong>200</strong> for large. Storage Yards that hold that granite must have workers (<code>num_workers &gt; 0</code>); empty yards do not count toward the pre-stock check, and granite is removed only from staffed yards on place.</p>
+      <p>Obelisks are single buildings (no linked parts). Granite amount required to place comes from <code>Config</code> in <code>obelisks.das</code> — currently <strong>100</strong> for small and <strong>200</strong> for large. Storage Yards that hold that granite must have workers (<code>num_workers &gt; 0</code>); empty yards do not count toward the pre-stock check, and granite is removed only from staffed yards on place.</p>
       <p>Under the original rating formula, one finished small obelisk (weight 1) yields monument rating <code>trunc(6.32·√1+0.5)</code> = <strong>6</strong> — the goal used on <a href="../missions/buhen.html">Buhen</a>; a large obelisk (weight 3) alone yields 11.</p>
 
       <div class="note-box">
@@ -257,9 +257,9 @@
         Small construction matches OG: <strong>4 carpenter + 6 stonemason</strong> stages with
         <code>work_ticks</code> from Pharaoh <code>obelisk_small_work_spots</code>
         (<span class="file-ref">src/scripts/buildings/obelisks.das</span>).
-        Large granite (200 vs some charts’ 300) is config-only via <code>placement_resources</code>.
-        Integral test <code>44_obelisk_place</code> covers staffed-SY place + granite consume +
-        carpenter worker slots + one scaffold / timber consume.
+        Large granite (200 vs some charts’ 300) is the setting <code>large_granite</code> of the same file.
+        Integral test <code>342_obelisk_place</code> covers staffed-SY place + granite consume +
+        carpenter worker slots + the work of a carpenter on the first stage.
       </div>
 
       <h2 id="construction">Construction</h2>
@@ -280,9 +280,9 @@
           </tbody>
         </table>
       </div>
-      <p>Each carpenter visit consumes one <code>timber_loads</code> entry from staffed yards and draws one copy of
+      <p>Each carpenter brings the timber of one stage (<code>bay_timber</code>) from his guild; a stage shows one more copy of
         <code>obelisk_extra</code> image id <strong>1</strong> (only that sprite is valid; later extra ids are empty).
-        Pixel offsets live in <code>scaffold_offsets</code>. Work Camp laborers are not used.</p>
+        Pixel offsets live in <code>SMALL_BAYS</code> and <code>LARGE_BAYS</code>. Work Camp laborers are not used.</p>
 
       <h2 id="placement">Placement</h2>
       <p>Clear land with an all-green footprint — <strong>3×3</strong> (small) or <strong>5×5</strong> (large). Each stage pack has a single isometric sprite (no alternate camera diagonals, unlike the Sphinx). Warnings fire if granite in staffed yards is insufficient, or if another unfinished obelisk already exists (text group <strong>19</strong> ids 83 / 84 / 86). Road access is not required on the monument tiles themselves, but guilds and storage need roads so carpenters and stonemasons can reach the site.</p>
@@ -318,26 +318,27 @@
 <span class="com">// SmallObelisk — 10 stages: 4 carpenter (320/320/600/600) + 6 stonemason (580/580/520/520/340/340)</span>
 building_size = <span class="num">3</span>
 cost = (<span class="num">1500</span>, <span class="num">2000</span>, <span class="num">2500</span>, <span class="num">3500</span>, <span class="num">5000</span>)
-placement_resources.add(resource = Resource.granite, count = settings.small_granite)
 
 <span class="com">// LargeObelisk — 18 stages: 8 carpenter (320/320/610/610/680/680/750/750) + 10 stonemason (740..340)</span>
 building_size = <span class="num">5</span>
-cost = (<span class="num">3000</span>, <span class="num">4000</span>, <span class="num">5000</span>, <span class="num">7000</span>, <span class="num">10000</span>)
-placement_resources.add(resource = Resource.granite, count = settings.large_granite)</code></pre>
+cost = (<span class="num">3000</span>, <span class="num">4000</span>, <span class="num">5000</span>, <span class="num">7000</span>, <span class="num">10000</span>)</code></pre>
             <p>Imagepaks <code>PACK_OBELISK_*</code> at dense indices <code>51000..51025</code> in
               <span class="file-ref">src/scripts/look/image_packs.das</span>.</p>
           </div>
         </details>
 
         <details>
-          <summary>C++ class — <code>src/building/monument_obelisk.{h,cpp}</code></summary>
+          <summary>Behaviour — <code>struct Obelisk</code> in <code>src/scripts/buildings/obelisks.das</code></summary>
           <div class="details-body">
-            <p><code>BUILDING_SMALL_OBELISK</code> (=262), <code>BUILDING_LARGE_OBELISK</code> (=263).
-            Shared <code>building_obelisk</code> base; pre-stock via
-            <code>yards_stored_staffed</code> / <code>staffed_only</code> remove on place;
-            <code>has_unfinished_obelisk()</code> enforces only-one.
-            Carpenter visits call <code>place_scaffold()</code> (timber from staffed yards + one ladder copy).
-            Info UI: <span class="file-ref">src/window/window_obelisk_info.cpp</span>.</p>
+            <p><code>BUILDING_SMALL_OBELISK</code> (=207), <code>BUILDING_LARGE_OBELISK</code> (=208).
+            There is no C++ class: <code>Obelisk</code> is a <code>Monument</code>, its record is
+            <code>building_monument</code> (<span class="file-ref">src/building/monuments.h</span>).
+            <code>SMALL_STAGES</code> / <code>LARGE_STAGES</code> hold the worker, the art, the ladders and the ticks of
+            each stage. <code>can_place</code> checks the granite of the staffed yards and that no other obelisk is
+            unfinished, <code>on_place_checks</code> takes the granite, <code>needs_worker</code> answers the guilds,
+            <code>work_tick</code> counts the work of a carpenter or a stonemason and finishes the stage,
+            <code>draw_ornaments</code> draws the ladders and the worker.
+            Info UI: <span class="file-ref">src/scripts/windows/monument_site_windows.das</span>.</p>
           </div>
         </details>
 
@@ -364,9 +365,9 @@ placement_resources.add(resource = Resource.granite, count = settings.large_gran
               — <code>BUILDING_SMALL_OBELISK</code> + packs <code>PACK_OBELISK_EXTRA</code> / <code>X3_A..D</code>.</p>
             <p>Integral tests: <span class="file-ref">tests/342_obelisk_place.das</span> (small),
               <span class="file-ref">tests/348_large_obelisk_place.das</span> (large) —
-              staffed SY granite → place; consume; scaffold phase advance.
-              Run: <code>--integraltests --integraltest-only 44_obelisk</code> /
-              <code>--integraltest-only 45_large_obelisk</code>.</p>
+              staffed SY granite → place; consume; the first stage by a carpenter.
+              Run: <code>--integraltests --integraltest-only 342</code> /
+              <code>--integraltest-only 348</code>.</p>
           </div>
         </details>
       </div>

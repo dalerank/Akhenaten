@@ -358,6 +358,10 @@ short building_impl::distance_from_entry() const { return base.distance_from_ent
 int building_impl::road_network() const { return base.road_network_id; }
 
 bool building_impl::draw_ornaments_and_animations_height(painter &ctx, vec2i point, tile2i tile, color color_mask) {
+    if (das_vm().has_building_hook(base.type, DAS_BUILDING_DRAW_ORNAMENTS)) {
+        return das_ornaments().draw(ctx, base, point, color_mask);
+    }
+
     if (current_params().flags.draw_normal_anim) {
         draw_normal_anim(ctx, point, tile, color_mask);
     } else if (!base.anim.key) {

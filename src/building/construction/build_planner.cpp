@@ -442,8 +442,8 @@ void build_planner::setup_build_flags() {
         //        case BUILDING_LIBRARY: // TODO
         //            set_requirements(PlannerReqs::Resources, RESOURCE_PAPYRUS, 300);
         //            break;
-        // Obelisk granite pre-stock is handled in building_obelisk::preview
-        // (placement_resources from the config) — not via the removed set_requirements API.
+        // Obelisk granite pre-stock is handled by can_place in obelisks.das,
+        // not via the removed set_requirements API.
 
     case BUILDING_LOW_BRIDGE:
     case BUILDING_UNUSED_SHIP_BRIDGE_83:

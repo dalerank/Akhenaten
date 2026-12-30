@@ -6,6 +6,8 @@
 #include "grid/road_access.h"
 #include "grid/grid.h"
 
+#include <optional>
+
 #define MONUMENT_FINISHED -1
 #define MONUMENT_START 1
 #define MARS_OFFERING_FREQUENCY 16
@@ -36,7 +38,9 @@ struct monument {
     e_building_type btype = BUILDING_NONE;
     hvector<monument_phase, 16> phases;
 
-    void add_phase(int id, int architects, int blocks, int bricks, int clay);
+    void add_phase(int id, int architects, int blocks, int bricks, int clay, int timber = 0);
+
+    static monument& of_das_type(e_building_type type);
 };
 ANK_CONFIG_STRUCT(monument, phases)
 
@@ -160,12 +164,16 @@ public:
     int workers_onsite(e_figure_type figure_type) const;
     int resource_pct(e_resource resource) const;
     int material_pct_min() const;
-    virtual int building_image_get() const { return 0; }
+    virtual int building_image_get() const;
     virtual void set_tile_progress(tile2i tile, int v);
 
-    virtual tile2i center_point() const = 0;
-    virtual tile2i access_point() const = 0;
-    virtual const monument& config() const = 0;
+    virtual tile2i center_point() const;
+    virtual tile2i access_point() const;
+    virtual const monument& config() const;
+    virtual void add_workers(figure_id fid) override;
+    virtual void remove_worker(figure_id fid) override;
+    void drop_dead_workers();
+    bool has_live_worker(e_figure_type type) const;
     virtual bool need_stonemason();
     // The current stage has a work spot for this figure type that nobody holds.
     virtual bool has_free_spot(e_figure_type /*type*/) const { return false; }
@@ -187,6 +195,8 @@ public:
     bool is_preexisting() const;
     void set_preexisting(bool preexisting = true);
 
+    virtual void bind_dynamic(io_buffer* iob) override;
+
     int burial_stock(e_resource r) const;
     int burial_stock_total() const;
     int add_burial_stock(e_resource r, int n);
@@ -195,6 +205,9 @@ public:
     // Save v196+ layout of the OG block-engine monuments (pyramids, mastabas).
     // alt_image_base: first image alt_image is chosen from (0 when the type has none).
     void bind_block_engine_state(io_buffer* iob, int alt_image_base);
+
+private:
+    std::optional<bool> das_needs_worker(e_figure_type type) const;
 };
 
 // City required/dispatched stay UI/win SoT; tomb burial_stock is the steal ledger.

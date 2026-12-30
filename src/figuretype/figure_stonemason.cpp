@@ -4,7 +4,6 @@
 #include "building/monument_mastaba.h"
 #include "building/monument_pyramid.h"
 #include "building/monument_pyramid_engine.h"
-#include "building/monument_obelisk.h"
 #include "building/monument_abu_simbel.h"
 #include "building/monument_pharos_lighthouse.h"
 #include "building/monument_royal_tomb.h"
@@ -19,6 +18,7 @@
 #include "grid/terrain.h"
 #include "grid/grid.h"
 #include "core/config_registry.h"
+#include "das/das_vm.h"
 
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(figure_stonemason);
 
@@ -82,9 +82,9 @@ void figure_stonemason::figure_action() {
     case ACTION_1_MASON_GOING: {
         auto *sun = b_dest->dcast_sun_temple();
         auto *library = b_dest->dcast_alexandria_library();
-        const bool to_obelisk = b_dest->dcast_obelisk() != nullptr || b_dest->dcast_sphinx() != nullptr
-                                || b_dest->dcast_royal_tomb() != nullptr || b_dest->dcast_abu_simbel() != nullptr
-                                || (sun && sun->part_index() == 0);
+        const bool to_obelisk = das_vm().has_building_hook(b_dest->type, DAS_BUILDING_WORK_TICK)
+                                || b_dest->dcast_sphinx() != nullptr || b_dest->dcast_royal_tomb() != nullptr
+                                || b_dest->dcast_abu_simbel() != nullptr || (sun && sun->part_index() == 0);
         const bool to_og_pyramid = b_dest->dcast_pyramid() && pyramid_engine().uses_block_engine(b_dest);
         short arrived = to_obelisk
             ? (short)ACTION_9_MASON_WORK_OBELISK
@@ -329,19 +329,11 @@ void figure_stonemason::figure_action() {
             }
             break;
         }
-        auto *obelisk = worked ? worked->dcast_obelisk() : nullptr;
-        if (!obelisk) {
-            advance_action(ACTION_6_MASON_RETURN_HOME);
-            break;
+        int32_t work_done = 1;
+        if (worked && das_vm().building_call_int(DAS_BUILDING_WORK_TICK, *worked, id(), work_done)) {
+            base.set_flag(e_figure_flag_invisible, !work_done);
         }
-
-        base.set_flag(e_figure_flag_invisible);
-        obelisk->set_stonemason_works(id());
-
-        base.wait_ticks++;
-        if (base.wait_ticks > obelisk->current_work_ticks()) {
-            obelisk->stonemason_complete_work();
-            base.set_flag(e_figure_flag_invisible, false);
+        if (work_done) {
             advance_action(ACTION_6_MASON_RETURN_HOME);
         }
         break;

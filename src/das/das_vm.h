@@ -106,6 +106,10 @@ enum e_das_building_hook : uint8_t {
     DAS_BUILDING_ON_MAP_START,
     DAS_BUILDING_FINALIZE_COST,
     DAS_BUILDING_SAVED_BYTES,
+    DAS_BUILDING_NEEDS_WORKER,
+    DAS_BUILDING_WORK_TICK,
+    DAS_BUILDING_ON_PHASE_CHANGED,
+    DAS_BUILDING_DRAW_ORNAMENTS,
 
     DAS_BUILDING_HOOKS
 };
@@ -159,6 +163,7 @@ struct das_vm_t {
     bool building_call(e_das_building_hook hook, building& b, int32_t arg = 0, int32_t arg2 = 0);
     bool building_call_int(e_das_building_hook hook, building& b, int32_t arg, int32_t& result);
     bool building_derives(e_building_type type, pcstr das_struct) const;
+    bool has_building_hook(e_building_type type, e_das_building_hook hook) const;
     bool has_building_config(e_building_type type) const;
     bool building_config(e_building_type type, building_static_params& params);
     void building_planner_needs(e_building_type type, building_planner_need_rule& needs);

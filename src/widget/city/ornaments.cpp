@@ -21,7 +21,9 @@
 #include "grid/property.h"
 #include "grid/random.h"
 #include "grid/terrain.h"
+#include "core/hvector.h"
 #include "core/profiler.h"
+#include "das/das_vm.h"
 #include <algorithm>
 #include <cmath>
 
@@ -63,6 +65,53 @@ void building_draw_normal_anim(painter& ctx, vec2i pos, building* b, tile2i tile
         command.pixel = pos;
         command.mask = color_mask;
     }
+}
+
+das_ornaments_t& das_ornaments() {
+    static das_ornaments_t inst;
+    return inst;
+}
+
+void das_ornaments_t::prepare() {
+    OZZY_PROFILER_FUNCTION();
+    ornaments.clear();
+    buildings.clear();
+    hvector<e_building_type, 32> types;
+    for (int i = BUILDING_NONE + 1; i < BUILDING_MAX; i++) {
+        if (das_vm().has_building_hook((e_building_type)i, DAS_BUILDING_DRAW_ORNAMENTS)) {
+            types.push_back((e_building_type)i);
+        }
+    }
+    buildings_of_types_do(types, [this](building& b) {
+        const uint32_t first = (uint32_t)ornaments.size();
+        das_vm().building_call(DAS_BUILDING_DRAW_ORNAMENTS, b);
+        buildings.push_back({b.id, first, (uint32_t)ornaments.size()});
+    });
+}
+
+void das_ornaments_t::add_tile(int image, vec2i offset) {
+    ornaments.push_back({image, offset, false});
+}
+
+void das_ornaments_t::add_sprite(int image, vec2i offset) {
+    ornaments.push_back({image, offset, true});
+}
+
+bool das_ornaments_t::draw(painter& ctx, const building& b, vec2i point, color mask) const {
+    const auto own = std::lower_bound(buildings.begin(), buildings.end(), b.id,
+      [](const building_ornaments& row, building_id bid) { return row.bid < bid; });
+    if (own == buildings.end() || own->bid != b.id) {
+        return false;
+    }
+    for (uint32_t i = own->first; i < own->last; i++) {
+        const ornament& o = ornaments[i];
+        auto& command
+          = render_queue().push_sub(ctx, o.sprite ? render_command_t::ert_sprite : render_command_t::ert_drawtile);
+        command.image_id = o.image;
+        command.pixel = point + o.offset;
+        command.mask = mask;
+    }
+    return own->first != own->last;
 }
 
 /////// ORNAMENTS

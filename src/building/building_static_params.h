@@ -74,6 +74,7 @@ struct building_static_params {
     building_flags_rule flags;
     xstring build_menu_text;
     xstring info_sound;
+    xstring carpenter_anim;
 
     void script_loaded();
     void initialize();
@@ -103,7 +104,7 @@ ANK_CONFIG_STRUCT(building_static_params, labor_category, fire_proof, damage_pro
   info_sound, cost, desirability, crime, output_resource_second_rate, building_size, info_title_id, progress_max,
   overlay, city_sound, max_service, max_storage_amount, max_serve_clients, max_gatherers, meta, production_rate,
   production_rate_dcy, second_input_load, min_houses_coverage, nearby_houses_radius, always_work, road_access_distance,
-  info_advisors)
+  info_advisors, carpenter_anim)
 
 ANK_CONFIG_PROPERTY(building_static_params, labor_category, fire_proof, damage_proof, laborers, fire_risk, damage_risk,
   max_walkers, guild_worker_terrain, build_menu_text, info_sound, cost, output_resource_second_rate, building_size,

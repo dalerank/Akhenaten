@@ -667,7 +667,11 @@ bvariant das_vm_t::script_call(pcstr name, const bvariant* args, size_t count) {
 }
 
 bool das_vm_t::has_building_config(e_building_type type) const {
-    return game && type < BUILDING_MAX && game->building_hooks[type][DAS_BUILDING_CONFIG].function;
+    return has_building_hook(type, DAS_BUILDING_CONFIG);
+}
+
+bool das_vm_t::has_building_hook(e_building_type type, e_das_building_hook hook) const {
+    return game && type < BUILDING_MAX && game->building_hooks[type][hook].function;
 }
 
 bool das_vm_t::building_call_int(e_das_building_hook hook, building& b, int32_t arg, int32_t& result) {

@@ -11,23 +11,26 @@
 #include "graphics/view/view.h"
 #include "figure/figure.h"
 #include "core/svector.h"
-#include "city/city_message.h"
 #include "game/resource.h"
 #include "grid/grid.h"
 #include "grid/figure.h"
 #include "grid/building_tiles.h"
+#include "grid/image.h"
+#include "grid/road_access.h"
 #include "grid/terrain.h"
 #include "core/calc.h"
 #include "core/log.h"
 #include "city/city.h"
 #include "city/city_figures.h"
 #include "city/city_buildings.h"
+#include "das/das_vm.h"
 #include "io/io_buffer.h"
 #include "scenario/scenario.h"
 
 #include "core/config_registry.h"
 
 #include <algorithm>
+#include <map>
 
 using e_pyramid_style_tokens_t = token_holder<e_pyramid_style, PYRAMID_STYLE_NONE, PYRAMID_STYLE_COUNT>;
 const e_pyramid_style_tokens_t ANK_CONFIG_ENUM(e_pyramid_style_tokens);
@@ -43,7 +46,16 @@ const e_pyramid_style_tokens_t ANK_CONFIG_ENUM(e_pyramid_style_tokens);
 
 BUILDING_RUNTIME_DATA_IMPL(building_monument)
 
-void monument::add_phase(int id, int architects, int blocks, int bricks, int clay) {
+static std::map<e_building_type, monument> das_monuments;
+static das_table_reset reset_das_monuments([] { das_monuments.clear(); });
+
+monument& monument::of_das_type(e_building_type type) {
+    monument& config = das_monuments[type];
+    config.btype = type;
+    return config;
+}
+
+void monument::add_phase(int id, int architects, int blocks, int bricks, int clay, int timber) {
     monument_phase& phase = phases.emplace_back();
     phase.id = (uint8_t)id;
     phase.blocks = (uint16_t)blocks;
@@ -54,6 +66,9 @@ void monument::add_phase(int id, int architects, int blocks, int bricks, int cla
     }
     if (bricks > 0) {
         phase.resources[slot++] = {RESOURCE_BRICKS, (uint16_t)bricks};
+    }
+    if (timber > 0) {
+        phase.resources[slot++] = {RESOURCE_TIMBER, (uint16_t)timber};
     }
     if (blocks > 0) {
         phase.workers[0] = {FIGURE_BRICKLAYER, 1};
@@ -179,6 +194,36 @@ bool building_monument_has_unfinished(std::initializer_list<e_building_type> typ
     return false;
 }
 
+const monument& building_monument::config() const {
+    static const monument no_phases;
+    const auto it = das_monuments.find(type());
+    return it != das_monuments.end() ? it->second : no_phases;
+}
+
+int building_monument::building_image_get() const {
+    return map_image_at(tile().grid_offset());
+}
+
+tile2i building_monument::center_point() const {
+    return tile().shifted(size() / 2, size() / 2);
+}
+
+tile2i building_monument::access_point() const {
+    if (base.road_access.valid()) {
+        return base.road_access;
+    }
+    const tile2i road = map_get_road_access_tile(tile(), size());
+    if (road.valid()) {
+        return road;
+    }
+    int x = 0;
+    int y = 0;
+    if (map_terrain_get_adjacent_road_or_clear_land(tile().x(), tile().y(), size(), &x, &y)) {
+        return tile2i(x, y);
+    }
+    return tile2i::invalid;
+}
+
 int building_monument::phases() const {
     return static_cast<int>(config().phases.size());
 }
@@ -288,7 +333,7 @@ int building_monument::remaining_resource_need(e_resource resource) const {
 }
 
 void building_monument::on_phase_changed(int old, int current) {
-    if (current >= 2) {
+    if (!das_hook(DAS_BUILDING_ON_PHASE_CHANGED, old, current) && current >= 2) {
         map_building_tiles_add(id(), tile(), size(), this->building_image_get(), TERRAIN_BUILDING);
     }
 
@@ -331,18 +376,8 @@ void building_monument::on_map_start(const scenario_map_building_t& row) {
     }
 }
 
-bool building_monument::needs_resources() const {   
-    auto &d = runtime_data();
-    if (d.phase == MONUMENT_FINISHED) {
-        return false;
-    }
-
-    for (auto &r: d.resources_pct) {
-        if (r < 100) {
-            return true;
-        }
-    }
-    return false;
+bool building_monument::needs_resources() const {
+    return is_unfinished() && material_pct_min() < 100;
 }
 
 int building_monument::progress() {
@@ -370,32 +405,43 @@ int building_monument::progress() {
         nextd->set_phase(nextd->phase() + 1);
     }
 
-    if (d.phase == MONUMENT_FINISHED) {
-        if (bmain->dcast_temple_complex()) {
-            messages::popup("message_monument_complete", 0, bmain->tile().grid_offset());
-        } else if (bmain->dcast_mastaba()) {
-            messages::popup("message_monument_complete", 0, bmain->tile().grid_offset());
-        } else if (bmain->dcast_pyramid()) {
-            messages::popup("message_monument_complete", 0, bmain->tile().grid_offset());
-        } else if (bmain->dcast_sphinx()) {
-            messages::popup("message_monument_complete", 0, bmain->tile().grid_offset());
-        } else if (bmain->dcast_obelisk()) {
-            messages::popup("message_monument_complete", 0, bmain->tile().grid_offset());
-        } else if (bmain->dcast_abu_simbel()) {
-            messages::popup("abu_simbel_congratulations", 0, bmain->tile().grid_offset());
-        } else if (bmain->dcast_caesareum()) {
-            messages::popup("caesareum_congratulations", 0, bmain->tile().grid_offset());
-        } else if (bmain->dcast_alexandria_library()) {
-            messages::popup("alex_library_congratulations", 0, bmain->tile().grid_offset());
-        } else if (bmain->dcast_mausoleum()) {
-            messages::popup("mausoleum_congratulations", 0, bmain->tile().grid_offset());
-        } else if (bmain->dcast_pharos_lighthouse()) {
-            messages::popup("lighthouse_congratulations", 0, bmain->tile().grid_offset());
-        } else if (bmain->dcast_royal_tomb()) {
-            messages::popup("message_monument_complete", 0, bmain->tile().grid_offset());
+    return 1;
+}
+
+void building_monument::drop_dead_workers() {
+    for (uint16_t& worker : runtime_data().workers) {
+        const figure* f = worker ? figure_get(worker) : nullptr;
+        if (!f || !f->is_alive()) {
+            worker = 0;
         }
     }
-    return 1;
+}
+
+bool building_monument::has_live_worker(e_figure_type type) const {
+    for (const uint16_t worker : runtime_data().workers) {
+        const figure* f = worker ? figure_get(worker) : nullptr;
+        if (f && f->is_alive() && f->type == type) {
+            return true;
+        }
+    }
+    return false;
+}
+
+void building_monument::add_workers(figure_id fid) {
+    drop_dead_workers();
+    auto& workers = runtime_data().workers;
+    const auto slot = std::find(workers.begin(), workers.end(), 0);
+    if (slot != workers.end()) {
+        *slot = fid;
+    }
+}
+
+void building_monument::remove_worker(figure_id fid) {
+    auto& workers = runtime_data().workers;
+    const auto slot = std::find(workers.begin(), workers.end(), fid);
+    if (slot != workers.end()) {
+        *slot = 0;
+    }
 }
 
 span_const<uint16_t> building_monument::active_workers() const {
@@ -452,9 +498,17 @@ void building_monument::set_tile_progress(tile2i tile, int v) {
     map_monuments_set_progress(tile, v);
 }
 
+std::optional<bool> building_monument::das_needs_worker(e_figure_type type) const {
+    int32_t needed = 0;
+    if (!das_vm().building_call_int(DAS_BUILDING_NEEDS_WORKER, base, type, needed)) {
+        return {};
+    }
+    return needed != 0;
+}
+
 // Former storage-yard sled delivery table: no longer used, its slots are kept so saves keep their layout.
 bool building_monument::need_workers() const {
-    return has_free_worker_slot();
+    return das_needs_worker(FIGURE_LABORER).value_or(has_free_worker_slot());
 }
 
 bool building_monument::has_free_worker_slot() const {
@@ -473,11 +527,11 @@ bool building_monument::has_free_worker_slot() const {
 }
 
 bool building_monument::need_stonemason() {
-    return false;
+    return das_needs_worker(FIGURE_STONEMASON).value_or(false);
 }
 
 bool building_monument::need_artisan() {
-    return false;
+    return das_needs_worker(FIGURE_TOMB_ARTISAN).value_or(false);
 }
 
 bool building_monument::need_artisan_with(e_resource material) {
@@ -485,6 +539,10 @@ bool building_monument::need_artisan_with(e_resource material) {
 }
 
 bool building_monument::need_carpenter() {
+    if (const auto needed = das_needs_worker(FIGURE_CARPENTER)) {
+        return *needed;
+    }
+
     auto &d = runtime_data();
     if (d.phase == MONUMENT_FINISHED) {
         return false;
@@ -530,6 +588,10 @@ int building_monument_find_bricklayer_task(figure_id fid) {
 }
 
 bool building_monument::need_bricklayers() {
+    if (const auto needed = das_needs_worker(FIGURE_BRICKLAYER)) {
+        return *needed;
+    }
+
     auto &d = runtime_data();
     if (d.phase == MONUMENT_FINISHED) {
         return false;
@@ -768,6 +830,22 @@ void building_monument::bind_block_engine_state(io_buffer* iob, int alt_image_ba
         part.ramp_image_id = 0;
         part.ramp_image_x1 = part.ramp_image_y1 = 0;
         part.ramp_image_x2 = part.ramp_image_y2 = 0;
+    }
+}
+
+void building_monument::bind_dynamic(io_buffer* iob) {
+    auto& d = runtime_data();
+
+    iob->bind____skip(39);
+    for (uint16_t& worker : d.workers) {
+        iob->bind_u16(worker);
+    }
+    iob->bind_i8(d.phase);
+    iob->bind_u8(d.funeral_done);
+    iob->bind_u8(d.preexisting);
+    iob->bind_u8(d.variant);
+    for (uint8_t& pct : d.resources_pct) {
+        iob->bind_u8(pct);
     }
 }
 

@@ -10,6 +10,7 @@
 #include "building/building_planer_renderer.h"
 #include "building/building_statue.h"
 #include "building/building_wharf.h"
+#include "building/monuments.h"
 #include "core/log.h"
 #include "das/das_vm.h"
 
@@ -42,6 +43,7 @@ namespace {
       {"Wharf", &create<building_wharf>},
       {"Statue", &create<building_statue>},
       {"Mansion", &create<building_mansion>},
+      {"Monument", &create<building_monument>},
     };
 
     buildings::create_building_function_cb* ctor_of(e_building_type type) {

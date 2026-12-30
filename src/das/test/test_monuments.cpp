@@ -6,7 +6,6 @@
 #include "building/monument_mastaba.h"
 #include "building/monument_mastaba_engine.h"
 #include "building/monument_mausoleum.h"
-#include "building/monument_obelisk.h"
 #include "building/monument_pharos_lighthouse.h"
 #include "building/monument_pyramid.h"
 #include "building/monument_pyramid_engine.h"
@@ -215,13 +214,17 @@ static bool __test_monument_add_resource(int bid, e_resource resource, int amoun
 }
 ANK_FUNCTION(__test_monument_add_resource);
 
-static bool __test_obelisk_place_scaffold(int bid) {
+static bool __test_monument_work(int bid, int fid) {
     building* b = building_get(bid);
-    building* head = b ? b->main() : nullptr;
-    auto* ob = head ? head->dcast_obelisk() : nullptr;
-    return ob && ob->place_scaffold();
+    int32_t done = 0;
+    for (int tick = 0; b && fid > 0 && !done && tick < 10000; tick++) {
+        if (!das_vm().building_call_int(DAS_BUILDING_WORK_TICK, *b, fid, done)) {
+            return false;
+        }
+    }
+    return done != 0;
 }
-ANK_FUNCTION(__test_obelisk_place_scaffold);
+ANK_FUNCTION(__test_monument_work);
 
 // Current delivery progress for a resource on the monument (0..100+).
 static int __test_monument_resource_pct(int bid, e_resource resource) {

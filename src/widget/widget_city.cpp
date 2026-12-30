@@ -488,6 +488,7 @@ void screen_city_t::draw_without_overlay(painter &ctx, int selected_figure_id) {
     highlighted_formation = 0;
 
     city_flat_prepare_draw();
+    das_ornaments().prepare();
 
     // Transport embark pick: draw clears this every frame, so re-resolve here
     // (handle_input alone cannot stick a highlight across the draw pass).
@@ -1032,6 +1033,7 @@ void screen_city_t::draw_with_overlay(painter &ctx, int selected_figure_id) {
     if (!overlay) {
         return;
     }
+    das_ornaments().prepare();
 
     render_ctx.init();
     map_render_clear();

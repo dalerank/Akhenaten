@@ -23,7 +23,6 @@
 #include "building/building_storage_yard.h"
 #include "building/building_temple_complex.h"
 #include "building/monument_mastaba.h"
-#include "building/monument_obelisk.h"
 #include "building/monument_pyramid.h"
 #include "building/monument_royal_tomb.h"
 #include "city/city.h"

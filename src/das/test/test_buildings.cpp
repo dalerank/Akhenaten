@@ -10,7 +10,6 @@
 #include "building/building_static_params.h"
 #include "building/construction/build_planner.h"
 #include "building/building_temple_complex.h"
-#include "building/monument_obelisk.h"
 #include "building/monument_pyramid.h"
 #include "building/monument_royal_tomb.h"
 #include "building/monuments.h"

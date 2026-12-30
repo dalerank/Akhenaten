@@ -3,7 +3,6 @@
 #include "building/building_guild_carpenters.h"
 #include "building/building_statue.h"
 #include "building/monument_caesareum.h"
-#include "building/monument_obelisk.h"
 #include "building/monument_abu_simbel.h"
 #include "building/monument_pharos_lighthouse.h"
 #include "building/monument_sphinx.h"
@@ -19,6 +18,7 @@
 #include "core/random.h"
 #include "grid/road_access.h"
 #include "core/config_registry.h"
+#include "das/das_vm.h"
 
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(figure_carpenter);
 
@@ -33,9 +33,6 @@ int work_ticks_for(const figure_carpenter::static_params &params, building *work
     }
     if (!worked) {
         return params.pyramid_work_ticks;
-    }
-    if (auto *obelisk = worked->dcast_obelisk()) {
-        return obelisk->current_work_ticks();
     }
     if (worked->type == BUILDING_MAUSOLEUM) {
         return params.mausoleum_work_ticks;
@@ -242,6 +239,15 @@ void figure_carpenter::figure_action() {
             break;
         }
 
+        int32_t work_done = 0;
+        if (das_vm().building_call_int(DAS_BUILDING_WORK_TICK, *worked, id(), work_done)) {
+            base.set_flag(e_figure_flag_invisible, !work_done);
+            if (work_done) {
+                advance_action(ACTION_3_CARPENTER_RETURN_HOME);
+            }
+            break;
+        }
+
         if (auto *sphinx = worked->dcast_sphinx()) {
             base.set_flag(e_figure_flag_invisible);
             if (sphinx->work_tick(base)) {
@@ -319,11 +325,6 @@ void figure_carpenter::figure_action() {
             break;
         }
 
-        if (auto *obelisk = worked->dcast_obelisk()) {
-            base.set_flag(e_figure_flag_invisible);
-            obelisk->set_carpenter_works(id());
-        }
-
         // OG pyramid_carpenter_work_tick: 30 ticks then build_ramp on claimed part.
         if (worked->dcast_pyramid() && rd.ramp_part_bid) {
             auto *ps = pyramid_part_state_get(rd.ramp_part_bid);
@@ -363,9 +364,7 @@ void figure_carpenter::figure_action() {
             break;
         }
 
-        if (auto *obelisk = worked->dcast_obelisk()) {
-            obelisk->place_scaffold();
-        } else if (auto *mon = worked->dcast_monument()) {
+        if (auto* mon = worked->dcast_monument()) {
             if (mon->needs_resource(RESOURCE_TIMBER) > 0 && mon->resource_pct(RESOURCE_TIMBER) < 100) {
                 mon->deliver_resource(RESOURCE_TIMBER, 100);
             }
@@ -438,10 +437,8 @@ void figure_carpenter::update_animation() {
 
     switch (action_state()) {
     case ACTION_2_CARPENTER_WORK:
-        if (runtime_data().serving_statue) {
-            image_set_animation(animkeys().work_ground);
-        } else if (destination() && destination()->dcast_obelisk()) {
-            image_set_animation(animkeys().work_wall);
+        if (destination() && !destination()->params().carpenter_anim.empty()) {
+            image_set_animation(destination()->params().carpenter_anim);
         } else {
             image_set_animation(animkeys().work_ground);
         }

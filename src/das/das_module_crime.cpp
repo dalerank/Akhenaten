@@ -146,6 +146,10 @@ namespace {
 
         static void send_city_warning(const char* id) { events::emit(event_city_warning{id ? id : ""}); }
 
+        static void send_city_warning_text(const char* text) {
+            events::emit(event_city_warning_text{text ? text : ""});
+        }
+
         static void send_city_message(bool popup, const char* id, int32_t amount, const tile2i& tile) {
             events::emit(event_message{popup, id ? id : "", amount, tile.grid_offset(), SOURCE_LOCATION});
         }
@@ -222,6 +226,9 @@ void das_bind_crime(das::Module& module, das::ModuleLibrary& lib) {
       "B::tomb_robbery_penalty");
     addExtern<DAS_BIND_FUN(B::send_city_warning)>(module, lib, "send_city_warning", act, "B::send_city_warning")
       ->args({"id"});
+    addExtern<DAS_BIND_FUN(B::send_city_warning_text)>(module, lib, "send_city_warning_text", act,
+      "B::send_city_warning_text")
+      ->args({"text"});
     addExtern<DAS_BIND_FUN(B::send_city_message)>(module, lib, "send_city_message", act, "B::send_city_message")
       ->args({"popup", "id", "amount", "tile"});
 }

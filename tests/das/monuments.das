@@ -370,10 +370,11 @@ function check_obelisk(obelisk : Obelisk) {
     check_no_second(BuildingType.small_obelisk, second)
 
     stock_yard(Resource.timber, 200, map_center() - int2(0, 20))
-    building_at(id).add_workers(*figure_at(create_figure(FigureType.carpenter, tile)))
+    let carpenter = create_figure(FigureType.carpenter, tile)
+    building_at(id).add_workers(*figure_at(carpenter))
     check_equal(building_at(id).monument_workers, 1, "the workers of the obelisk")
     test_monument_set_phase(id, 0)
-    check(test_obelisk_place_scaffold(id), "the scaffold of the obelisk")
+    check(test_monument_work(id, carpenter), "the work of the carpenter on the obelisk")
     check_equal(test_monument_phase(id), 1, "the stage after the scaffold")
     check_info_window(id)
 
