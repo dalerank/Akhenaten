@@ -19,18 +19,6 @@ city {
 
     remove_animals : __city_remove_animals
     set_advisor_available : __city_set_advisor_available
-    start_foreign_army_invasion : function(obj) { return __city_start_foreign_army_invasion(obj) }
-    invasion_history_count : __city_invasion_history_count
-    invasion_history_at : function(index) {
-        return {
-            seq: __city_invasion_history_seq(index)
-            year: __city_invasion_history_year(index)
-            month: __city_invasion_history_month(index)
-            invasion_id: __city_invasion_history_invasion_id(index)
-            size: __city_invasion_history_size(index)
-            outcome: __city_invasion_history_outcome(index)
-        }
-    }
 }
 
 function city_resource_view(resource_id) {
@@ -106,10 +94,6 @@ city.create_good_request = function(obj) {
         tag_id: obj.tag_id
         execute: function() { __city_request_execute(this.tag_id) }
     }
-}
-
-city.has_active_request = function(resource) {
-    return __city_has_active_request(resource)
 }
 
 city.create_chain_event = function(obj) {

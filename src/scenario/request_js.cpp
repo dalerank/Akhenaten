@@ -7,7 +7,6 @@
 #include "empire/empire.h"
 #include "core/variant.h"
 #include "core/profiler.h"
-#include "core/random.h"
 #include "game/simulation_time.h"
 
 #include <algorithm>
@@ -150,7 +149,7 @@ void __city_request_set_defeat_action(int master_tag, int slave_tag) {
 }
 ANK_FUNCTION_2(__city_request_set_defeat_action)
 
-// The event an OG invasion would have for a mission script's raid: its messages read invader, size and months.
+// The event an OG invasion would have: its attack alert reads invader and size.
 static event_ph_t script_invasion_event(const bvariant_map &args) {
     event_ph_t e = {};
     e.type = EVENT_TYPE_INVASION;
@@ -158,9 +157,8 @@ static event_ph_t script_invasion_event(const bvariant_map &args) {
     e.parent_id = -1;
     e.item.value = (int16_t)args.i32("invader", EVENT_INVADER_ENEMY);
     e.amount.value = (int16_t)args.i32("size", 0);
-    e.months_initial = (int16_t)args.i32("months_initial", 0);
     e.city_id = -1;
-    e.location_fields = {(int16_t)args.i32("location", 0), -1, -1, -1};
+    e.location_fields = {0, -1, -1, -1};
     return e;
 }
 
@@ -197,20 +195,6 @@ int ANK_FUNCTION_UNIFIED(__city_start_foreign_army_invasion)(const bvariant_map 
     return seq;
 }
 
-// A mission script's raid in its warning months: the OG warning due `months_since` months after the raid's date.
-int ANK_FUNCTION_UNIFIED(__city_invasion_warning)(const bvariant_map &args) {
-    return scenario_invasion_post_warning(script_invasion_event(args), args.i32("months_since", 0));
-}
-
-// OG scenario_value_randomize on the game RNG: an event value [value, fixed, min, max] as a scenario reset rolls it.
-int __city_roll_event_value(int value, int fixed, int min, int max) {
-    int16_t field[4] = {(int16_t)value, (int16_t)fixed, (int16_t)min, (int16_t)max};
-    int32_t seed = 1;
-    randomize_event_fields(field, &seed);
-    return field[0];
-}
-ANK_FUNCTION_4(__city_roll_event_value)
-
 int __city_invasion_history_count() {
     return invasions().history_entry_count();
 }
@@ -221,30 +205,6 @@ int __city_invasion_history_seq(int index) {
     return e ? (int)e->seq : 0;
 }
 ANK_FUNCTION_1(__city_invasion_history_seq)
-
-int __city_invasion_history_year(int index) {
-    const invasion_history_entry_t* e = invasions().history_at(index);
-    return e ? (int)e->year : 0;
-}
-ANK_FUNCTION_1(__city_invasion_history_year)
-
-int __city_invasion_history_month(int index) {
-    const invasion_history_entry_t* e = invasions().history_at(index);
-    return e ? (int)e->month : 0;
-}
-ANK_FUNCTION_1(__city_invasion_history_month)
-
-int __city_invasion_history_invasion_id(int index) {
-    const invasion_history_entry_t* e = invasions().history_at(index);
-    return e ? (int)e->invasion_id : 0;
-}
-ANK_FUNCTION_1(__city_invasion_history_invasion_id)
-
-int __city_invasion_history_size(int index) {
-    const invasion_history_entry_t* e = invasions().history_at(index);
-    return e ? (int)e->size : 0;
-}
-ANK_FUNCTION_1(__city_invasion_history_size)
 
 int __city_invasion_history_outcome(int index) {
     const invasion_history_entry_t* e = invasions().history_at(index);

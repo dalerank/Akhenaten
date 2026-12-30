@@ -12,7 +12,6 @@ import city_modules
 import terrain
 import routed_building
 import buildings
-import missions
 import figures
 import ui
 import migration

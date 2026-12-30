@@ -1158,6 +1158,22 @@ static int __test_invasion_event_amount(int id) {
 }
 ANK_FUNCTION_1(__test_invasion_event_amount);
 
+static int __test_last_invasion_seq() {
+    return invasions().last_internal_invasion_id;
+}
+ANK_FUNCTION(__test_last_invasion_seq);
+
+static int __test_invasion_target(int invasion_id) {
+    for (int i = invasions().history_entry_count() - 1; i >= 0; i--) {
+        const invasion_history_entry_t* e = invasions().history_at(i);
+        if (e->invasion_id == (uint8_t)invasion_id) {
+            return e->attack_type == FORMATION_ATTACK_RANDOM ? (int)EVENT_ATTACK_TARGET_RANDOM : e->attack_type;
+        }
+    }
+    return -1;
+}
+ANK_FUNCTION_1(__test_invasion_target);
+
 static int __test_invasion_low_kingdom_phrase(int invader) {
     return invader == EVENT_INVADER_PHARAOH ? PHRASE_pharaoh_attacks_you_because_of_low_kingdom
                                             : PHRASE_eg_city_attacks_you_because_of_low_kingdom;
