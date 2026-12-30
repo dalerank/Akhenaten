@@ -85,14 +85,18 @@ struct Ferry : Waterside {
         b.linked_ferry = FERRY_LINK_UNKNOWN
     }
 
-    function on_place_update_tiles(orientation, style : int) {
+    function lay_tiles(orientation : int) {
         let image = b.params().first_image("base") + orientation
         b.place_water_tiles(image)
         b.place_tiles(image, TERRAIN_BUILDING | TERRAIN_ROAD | TERRAIN_FERRY_ROUTE)
     }
 
+    function on_place_update_tiles(orientation, style : int) {
+        self.lay_tiles(orientation)
+    }
+
     function update_map_orientation(orientation : int) {
-        b.place_water_tiles(b.params().first_image("base") + view_orientation(b.orientation))
+        self.lay_tiles(view_orientation(b.orientation))
     }
 
     function send_queue_away() {
