@@ -295,14 +295,18 @@ governor_care_t::sick_house_t governor_care_t::uncovered_houses() const {
     return best;
 }
 
-governor_care_t::sick_house_t governor_care_t::malaria_danger(std::vector<healer_site_t>& fresh, int day) const {
+void governor_care_t::forget_started(healer_sites_t& fresh, int day) const {
+    fresh.erase(std::remove_if(fresh.begin(), fresh.end(),
+                  [&](const healer_site_t& it) { return day - it.day >= _rules.malaria_grace_days; }),
+      fresh.end());
+}
+
+governor_care_t::sick_house_t governor_care_t::malaria_danger(healer_sites_t& fresh, int day) const {
     sick_house_t worst{BUILDING_NONE, tile2i::invalid, 0};
     if (!_rules.malaria_months || !scenario().building_allowed(BUILDING_APOTHECARY)) {
         return worst;
     }
-    fresh.erase(std::remove_if(fresh.begin(), fresh.end(),
-                  [&](const healer_site_t& it) { return day - it.day >= _rules.malaria_grace_days; }),
-      fresh.end());
+    forget_started(fresh, day);
     const auto reaches
       = [&](tile2i from, tile2i to) { return calc_maximum_distance(from, to) <= _rules.malaria_reach; };
     std::vector<tile2i> healers;
@@ -330,7 +334,7 @@ governor_care_t::sick_house_t governor_care_t::malaria_danger(std::vector<healer
         const int months = city_health().months_to_malaria(*house);
         if (months >= 0 && months <= (near ? _rules.malaria_months_near : _rules.malaria_months)
             && std::none_of(fresh.begin(), fresh.end(),
-              [&](const healer_site_t& it) { return reaches(it.tile, tile); })) {
+              [&](const healer_site_t& it) { return it.type == BUILDING_APOTHECARY && reaches(it.tile, tile); })) {
             sources.push_back(tile);
         }
     });
@@ -420,13 +424,24 @@ tile2i governor_care_t::unblessed_houses(e_god god) const {
     return densest(BUILDING_NONE, homes, _rules.service_gap).tile;
 }
 
-governor_care_t::sick_house_t governor_care_t::unreached_sick() const {
+governor_care_t::sick_house_t governor_care_t::unreached_sick(const healer_sites_t& fresh) const {
     for (const e_building_type healer : {BUILDING_PHYSICIAN, BUILDING_APOTHECARY}) {
         if (!scenario().building_allowed(healer)) {
             continue;
         }
-        std::vector<tile2i> healers;
-        buildings_valid_do([&](building& b) { healers.push_back(b.tile); }, healer);
+        std::vector<tile2i> starting;
+        for (const healer_site_t& site : fresh) {
+            if (site.type == healer) {
+                starting.push_back(site.tile);
+            }
+        }
+        buildings_valid_do(
+          [&](building& b) {
+              if (!b.num_workers) {
+                  starting.push_back(b.tile);
+              }
+          },
+          healer);
         std::vector<home_t> homes;
         buildings_house_do([&](building_house* house) {
             const auto& housed = house->runtime_data();
@@ -434,27 +449,27 @@ governor_care_t::sick_house_t governor_care_t::unreached_sick() const {
             const bool physician = healer == BUILDING_PHYSICIAN;
             const bool sick = (physician ? housed.disease_risk : housed.malaria_risk) >= _rules.health_risk;
             const int served = physician ? housed.physician : housed.apothecary;
-            if (house->base.is_main() && house->house_population() > 0 && (sick || !served)
-                && std::none_of(healers.begin(), healers.end(),
+            if (house->base.is_main() && house->house_population() > 0 && !served
+                && std::none_of(starting.begin(), starting.end(),
                   [&](tile2i site) { return calc_maximum_distance(site, tile) <= _rules.health_radius; })) {
                 homes.push_back({tile, house->house_population(), sick});
             }
         });
         const sick_house_t worst = densest(healer, homes, _rules.health_radius);
-        if (worst.healer != BUILDING_NONE) {
+        if (worst.healer != BUILDING_NONE && worst.risk >= _rules.health_people) {
             return worst;
         }
     }
     return {BUILDING_NONE, tile2i::invalid, 0};
 }
 
-governor_care_t::sick_house_t governor_care_t::sick_house() const {
+governor_care_t::sick_house_t governor_care_t::sick_house(const healer_sites_t& fresh) const {
     sick_house_t worst{BUILDING_NONE, tile2i::invalid, 0};
     if (!_rules.health_risk) {
         return worst;
     }
     if (_rules.service_gap) {
-        return unreached_sick();
+        return unreached_sick(fresh);
     }
     auto note = [&](e_building_type healer, tile2i tile, int risk) {
         if (risk < _rules.health_risk || risk <= worst.risk || !scenario().building_allowed(healer)) {

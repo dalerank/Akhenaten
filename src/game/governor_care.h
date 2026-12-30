@@ -32,6 +32,8 @@ struct governor_care_rules_t {
     int health_risk;
     int health_radius;
     int health_days;
+    int health_people;
+    int health_credit;
     int malaria_months;
     int malaria_months_near;
     int malaria_people;
@@ -59,10 +61,10 @@ struct governor_care_rules_t {
 };
 ANK_CONFIG_STRUCT(governor_care_rules_t, mood_low, mood_high, mood_spare, tax_floor, tax_step, wages_over,
   square_radius, square_funds, festival_funds, god_low, god_festival_months, god_coverage, god_wrath, temple_funds,
-  health_risk, health_radius, health_days, malaria_months, malaria_months_near, malaria_people, malaria_reach,
-  malaria_grace_days, malaria_healers, cover_houses, cover_radius, request_funds, request_margin, request_radius,
-  request_shortage, gift_margin, gift_savings, gift_size, gift_salary, gift_salary_funds, retry_days, crime_risk,
-  crime_people, crime_radius, crime_days, crime_credit, service_gap)
+  health_risk, health_radius, health_days, health_people, health_credit, malaria_months, malaria_months_near,
+  malaria_people, malaria_reach, malaria_grace_days, malaria_healers, cover_houses, cover_radius, request_funds,
+  request_margin, request_radius, request_shortage, gift_margin, gift_savings, gift_size, gift_salary,
+  gift_salary_funds, retry_days, crime_risk, crime_people, crime_radius, crime_days, crime_credit, service_gap)
 
 class governor_care_t {
 public:
@@ -95,15 +97,18 @@ public:
         tile2i tile;
         int risk;
     };
-    sick_house_t sick_house() const;
-    sick_house_t uncovered_houses() const;
-    sick_house_t lawless_houses() const;
-    tile2i unblessed_houses(e_god god) const;
     struct healer_site_t {
         tile2i tile;
         int day;
+        e_building_type type = BUILDING_APOTHECARY;
     };
-    sick_house_t malaria_danger(std::vector<healer_site_t>& fresh, int day) const;
+    using healer_sites_t = std::vector<healer_site_t>;
+    sick_house_t sick_house(const healer_sites_t& fresh) const;
+    sick_house_t uncovered_houses() const;
+    sick_house_t lawless_houses() const;
+    tile2i unblessed_houses(e_god god) const;
+    void forget_started(healer_sites_t& fresh, int day) const;
+    sick_house_t malaria_danger(healer_sites_t& fresh, int day) const;
 
 private:
     struct home_t {
@@ -112,7 +117,7 @@ private:
         bool urgent;
     };
 
-    sick_house_t unreached_sick() const;
+    sick_house_t unreached_sick(const healer_sites_t& fresh) const;
     static sick_house_t densest(e_building_type type, const std::vector<home_t>& homes, int radius);
     const god_state* worst_god() const;
     bool wrathful(const god_state& god) const;

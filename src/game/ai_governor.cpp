@@ -681,6 +681,7 @@ void ai_governor_t::heal_houses() {
         return;
     }
     const governor_care_t care(_settings.care);
+    care.forget_started(_fresh_healers, day);
     const governor_care_t::sick_house_t danger = care.malaria_danger(_fresh_healers, day);
     if (danger.healer != BUILDING_NONE && enter_build_mode(danger.healer)) {
         governor_journal_t::scope_t scope(e_journal_rule_health, danger.healer, {{"people", danger.risk}});
@@ -694,12 +695,15 @@ void ai_governor_t::heal_houses() {
             return;
         }
     }
-    const governor_care_t::sick_house_t sick = care.sick_house();
+    const governor_care_t::sick_house_t sick = care.sick_house(_fresh_healers);
     if (sick.healer == BUILDING_NONE || !enter_build_mode(sick.healer)) {
         return;
     }
     governor_journal_t::scope_t scope(e_journal_rule_health, sick.healer, {{"risk", sick.risk}});
     const tile2i tile = place_near(sick.healer, sick.tile, _settings.care.health_radius, _settings.care.service_gap);
+    if (tile.valid() && _settings.care.service_gap) {
+        _fresh_healers.push_back({tile, day, sick.healer});
+    }
     _next_health_day = day + (tile.valid() ? _settings.care.health_days : _settings.care.retry_days);
     report("%s %s for house at %d,%d, sickness risk %d", tile.valid() ? "placed" : "no site for",
       e_building_type_tokens.name(sick.healer), sick.tile.x(), sick.tile.y(), sick.risk);

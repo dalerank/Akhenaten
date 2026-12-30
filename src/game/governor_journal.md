@@ -56,7 +56,7 @@ Every line has `kind`, `day` (absolute day since the start) and `date` (`[year, 
   `hire_refused` / `mode_refused`, `at`.
 
 `month` fields: `pop`, `room`, `funds`, `tax`, `taxed_people` (percent of the people a tax collector reaches),
-`wages`, `unemployment`, `unemployed`, `workers_needed`, `mood`, `food_stored`, `food_months`, `food_needed`,
+`wages`, `unemployment`, `unemployed`, `workers_needed`, `mood`, `health`, `food_stored`, `food_months`, `food_needed`,
 `ratings` (`culture`, `prosperity`, `monument`, `kingdom`), `houses`
 (count per house level), `buildings` (count per other type), `labour_short` (missing workers per labour category),
 `unstaffed` (count per building type that has jobs but no worker at all), `services` (`[count, distance between the two

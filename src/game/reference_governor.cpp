@@ -901,10 +901,11 @@ void reference_governor_t::check_gods(reference_playthrough_t& ref) {
 }
 
 void reference_governor_t::check_health(reference_playthrough_t& ref) {
-    if (_day < _next_health_day || city_finance().treasury() <= 0) {
+    if (_day < _next_health_day || city_finance().treasury() + _rules.care.health_credit <= 0) {
         return;
     }
     const governor_care_t care(_rules.care);
+    care.forget_started(_fresh_healers, _day);
     const governor_care_t::sick_house_t bare = care.uncovered_houses();
     if (bare.healer != BUILDING_NONE) {
         governor_journal().why({{"houses", bare.risk}});
@@ -926,12 +927,15 @@ void reference_governor_t::check_health(reference_playthrough_t& ref) {
             return;
         }
     }
-    const governor_care_t::sick_house_t sick = care.sick_house();
+    const governor_care_t::sick_house_t sick = care.sick_house(_fresh_healers);
     if (sick.healer == BUILDING_NONE) {
         return;
     }
     governor_journal().why({{"risk", sick.risk}});
     const int bid = place_close(ref, sick.healer, sick.tile, _rules.care.health_radius, _rules.care.service_gap);
+    if (bid && _rules.care.service_gap) {
+        _fresh_healers.push_back({building_get(bid)->tile, _day, sick.healer});
+    }
     _next_health_day = _day + (bid ? _rules.care.health_days : _rules.care.retry_days);
     report(ref, "health", "%s %s for house at %d,%d risk=%d", bid ? "placed" : "no_site",
       e_building_type_tokens.name(sick.healer), sick.tile.x(), sick.tile.y(), sick.risk);

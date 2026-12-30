@@ -367,7 +367,7 @@ private:
     int _crowded_since = 0;
     int _next_shed_day = 0;
     int _apart = 0;
-    std::vector<governor_care_t::healer_site_t> _fresh_healers;
+    governor_care_t::healer_sites_t _fresh_healers;
     int _next_request_day = 0;
     governor_requests_t _requests;
     tile2i _center = tile2i::invalid;

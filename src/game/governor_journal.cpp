@@ -4,6 +4,7 @@
 #include "building/building_house.h"
 #include "city/buildings.h"
 #include "city/city_finance.h"
+#include "city/city_health.h"
 #include "city/city_kingdome_relations.h"
 #include "city/city_labor.h"
 #include "city/city_population.h"
@@ -378,6 +379,7 @@ void governor_journal_t::month() {
     put_int("unemployed", city_labor().workers_unemployed);
     put_int("workers_needed", city_labor().workers_needed);
     put_int("mood", city_sentiment().value);
+    put_int("health", city_health().value);
     put_int("food_stored", city_resource().granary_total_stored);
     put_int("food_months", city_resource().food_supply_months);
     put_int("food_needed", city_resource().food_needed_per_month);
