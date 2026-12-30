@@ -458,6 +458,7 @@ unsigned int Arguments::get_thread_count() const {
 }
 
 void Arguments::set_renderer(pcstr value) {
+    run_values_.erase("renderer");
     args_["renderer"] = xstring(value);
 }
 
@@ -513,7 +514,7 @@ void Arguments::parse_cli_(int argc, char** argv) {
         for (arguments::ArgumentHandler *s = arguments::ArgumentHandler::tail; s; s = s->next) {
             auto result = s->func(argc, argv, i);
             if (result.has_value()) {
-                args_[result->name] = result->value;
+                set_for_this_run(result->name, result->value);
                 i += result->consumed_args - 1; // -1 because the loop will increment i
                 handled = true;
                 break;
@@ -531,10 +532,27 @@ void Arguments::parse_cli_(int argc, char** argv) {
 
         } else {
             // TODO: ???? check that there are no other arguments after
-            args_["data_directory"] = bvariant(xstring(argv[i]));
+            set_for_this_run("data_directory", bvariant(xstring(argv[i])));
             args_["data_directory_cli"] = bvariant(true);
         }
     }
+}
+
+void Arguments::set_for_this_run(const xstring& name, const bvariant& value) {
+    const auto run = run_values_.find(name);
+    const bvariant saved = run != run_values_.end() ? run->second.saved : get_arg(name);
+    run_values_[name] = {value, saved};
+    args_[name] = value;
+}
+
+Arguments Arguments::with_saved_values() const {
+    Arguments saved = *this;
+    for (const auto& [name, run] : run_values_) {
+        if (get_arg(name) == run.value) {
+            saved.args_[name] = run.saved;
+        }
+    }
+    return saved;
 }
 
 const bvariant& Arguments::get_arg(const xstring& name) const {
@@ -614,11 +632,12 @@ bool load(Arguments& arguments) {
     return true;
 }
 
-void store(Arguments const& arguments) {
+void store(Arguments const& current) {
     // Integral tests never read akhenaten.cfg (it holds the developer's own setup); they must not write it either.
-    if (arguments.is_integral_tests()) {
+    if (current.is_integral_tests()) {
         return;
     }
+    const Arguments arguments = current.with_saved_values();
     std::ofstream output(get_configuration_path().c_str(), std::ios::trunc | std::ios::out);
 
     output << "data_directory" << '=' << arguments.get_data_directory().c_str() << '\n';

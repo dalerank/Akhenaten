@@ -6,6 +6,7 @@
 #include "core/variant.h"
 #include "city/constants.h"
 #include <optional>
+#include <unordered_map>
 
 class Arguments;
 
@@ -38,7 +39,7 @@ namespace arguments {
     bool load(Arguments &arguments);
 
     /// Store configuration to the file system
-    void store(Arguments const &arguments);
+    void store(Arguments const& current);
 
     /// Get all registered argument descriptions
     /// @return vector of pairs (argument_name, description)
@@ -127,6 +128,8 @@ public:
 
     void parse(int argc, char **argv);
 
+    [[nodiscard]] Arguments with_saved_values() const;
+
     bool is(const xstring &name, bool def) const;
 
     /// Get a custom argument value by name
@@ -144,11 +147,18 @@ public:
     }
 
 private:
+    struct run_value_t {
+        bvariant value;
+        bvariant saved;
+    };
+
     bvariant_map args_;
+    std::unordered_map<xstring, run_value_t> run_values_;
     hvector<std::pair<xstring, xstring>, 32> game_config_cli_overrides_;
 
     /// apply parameters from command line
     void parse_cli_(int argc, char** argv);
+    void set_for_this_run(const xstring& name, const bvariant& value);
 };
 
 extern Arguments g_args;
