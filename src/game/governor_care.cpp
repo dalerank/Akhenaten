@@ -357,47 +357,99 @@ governor_care_t::sick_house_t governor_care_t::malaria_danger(std::vector<healer
     return worst;
 }
 
+governor_care_t::sick_house_t governor_care_t::densest(e_building_type type, const std::vector<home_t>& homes,
+  int radius) {
+    sick_house_t best{BUILDING_NONE, tile2i::invalid, 0};
+    for (const home_t& center : homes) {
+        int people = 0;
+        bool urgent = false;
+        for (const home_t& home : homes) {
+            if (calc_maximum_distance(center.tile, home.tile) <= radius) {
+                people += home.people;
+                urgent |= home.urgent;
+            }
+        }
+        if (urgent && people > best.risk) {
+            best = {type, center.tile, people};
+        }
+    }
+    return best;
+}
+
 governor_care_t::sick_house_t governor_care_t::lawless_houses() const {
     sick_house_t worst{BUILDING_NONE, tile2i::invalid, 0};
     if (!_rules.crime_risk || !scenario().building_allowed(BUILDING_POLICE_STATION)) {
         return worst;
     }
-    std::vector<std::pair<tile2i, int>> homes;
+    for (const int reach : {_rules.crime_radius, _rules.crime_radius / 2}) {
+        std::vector<tile2i> stations;
+        buildings_valid_do([&](building& b) { stations.push_back(b.tile); }, BUILDING_POLICE_STATION);
+        std::vector<home_t> homes;
+        buildings_house_do([&](building_house* house) {
+            const tile2i tile = house->base.tile;
+            if (house->base.is_main() && house->house_population() > 0
+                && house->runtime_data().crime_risk >= _rules.crime_risk
+                && std::none_of(stations.begin(), stations.end(),
+                  [&](tile2i station) { return calc_maximum_distance(station, tile) <= reach; })) {
+                homes.push_back({tile, house->house_population(), true});
+            }
+        });
+        worst = densest(BUILDING_POLICE_STATION, homes, reach);
+        if (worst.risk >= _rules.crime_people) {
+            return worst;
+        }
+    }
+    return {BUILDING_NONE, tile2i::invalid, 0};
+}
+
+tile2i governor_care_t::unblessed_houses(e_god god) const {
+    std::vector<home_t> homes;
     buildings_house_do([&](building_house* house) {
-        if (house->base.is_main() && house->house_population() > 0
-            && house->runtime_data().crime_risk >= _rules.crime_risk) {
-            homes.push_back({house->base.tile, house->house_population()});
+        const auto& housed = house->runtime_data();
+        const uint8_t blessed[]
+          = {housed.temple_osiris, housed.temple_ra, housed.temple_ptah, housed.temple_seth, housed.temple_bast};
+        if (house->base.is_main() && house->house_population() > 0 && god < MAX_GODS && !blessed[god]) {
+            homes.push_back({house->base.tile, house->house_population(), true});
         }
     });
-    for (const int reach : {_rules.crime_radius, _rules.crime_radius / 2}) {
-        std::vector<std::pair<tile2i, int>> bare = homes;
-        buildings_valid_do(
-          [&](building& b) {
-              bare.erase(std::remove_if(bare.begin(), bare.end(),
-                           [&](const auto& home) { return calc_maximum_distance(b.tile, home.first) <= reach; }),
-                bare.end());
-          },
-          BUILDING_POLICE_STATION);
-        for (const auto& home : bare) {
-            int people = 0;
-            for (const auto& other : bare) {
-                people += calc_maximum_distance(home.first, other.first) <= reach ? other.second : 0;
-            }
-            if (people >= _rules.crime_people && people > worst.risk) {
-                worst = {BUILDING_POLICE_STATION, home.first, people};
-            }
+    return densest(BUILDING_NONE, homes, _rules.service_gap).tile;
+}
+
+governor_care_t::sick_house_t governor_care_t::unreached_sick() const {
+    for (const e_building_type healer : {BUILDING_PHYSICIAN, BUILDING_APOTHECARY}) {
+        if (!scenario().building_allowed(healer)) {
+            continue;
         }
+        std::vector<tile2i> healers;
+        buildings_valid_do([&](building& b) { healers.push_back(b.tile); }, healer);
+        std::vector<home_t> homes;
+        buildings_house_do([&](building_house* house) {
+            const auto& housed = house->runtime_data();
+            const tile2i tile = house->base.tile;
+            const bool physician = healer == BUILDING_PHYSICIAN;
+            const bool sick = (physician ? housed.disease_risk : housed.malaria_risk) >= _rules.health_risk;
+            const int served = physician ? housed.physician : housed.apothecary;
+            if (house->base.is_main() && house->house_population() > 0 && (sick || !served)
+                && std::none_of(healers.begin(), healers.end(),
+                  [&](tile2i site) { return calc_maximum_distance(site, tile) <= _rules.health_radius; })) {
+                homes.push_back({tile, house->house_population(), sick});
+            }
+        });
+        const sick_house_t worst = densest(healer, homes, _rules.health_radius);
         if (worst.healer != BUILDING_NONE) {
             return worst;
         }
     }
-    return worst;
+    return {BUILDING_NONE, tile2i::invalid, 0};
 }
 
 governor_care_t::sick_house_t governor_care_t::sick_house() const {
     sick_house_t worst{BUILDING_NONE, tile2i::invalid, 0};
     if (!_rules.health_risk) {
         return worst;
+    }
+    if (_rules.service_gap) {
+        return unreached_sick();
     }
     auto note = [&](e_building_type healer, tile2i tile, int risk) {
         if (risk < _rules.health_risk || risk <= worst.risk || !scenario().building_allowed(healer)) {

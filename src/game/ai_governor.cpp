@@ -185,7 +185,7 @@ bool ai_governor_t::place_at(e_building_type type, tile2i tile) {
     return city_building_stats().count_total(type) > before;
 }
 
-tile2i ai_governor_t::place_near(e_building_type type, tile2i center, int radius) {
+tile2i ai_governor_t::place_near(e_building_type type, tile2i center, int radius, int gap) {
     const int size = std::max(1, (int)building_static_params::get(type).building_size);
     journal_search_t search{type, center, radius};
     for (int ring = 0; ring <= radius; ++ring) {
@@ -201,6 +201,10 @@ tile2i ai_governor_t::place_near(e_building_type type, tile2i center, int radius
                 }
                 if (!map_has_road_access(tile, size)) {
                     ++search.no_road;
+                    continue;
+                }
+                if (gap && covered(tile, type, gap - 1)) {
+                    ++search.kept_free;
                     continue;
                 }
                 ++search.tried;
@@ -680,7 +684,8 @@ void ai_governor_t::heal_houses() {
     const governor_care_t::sick_house_t danger = care.malaria_danger(_fresh_healers, day);
     if (danger.healer != BUILDING_NONE && enter_build_mode(danger.healer)) {
         governor_journal_t::scope_t scope(e_journal_rule_health, danger.healer, {{"people", danger.risk}});
-        const tile2i tile = place_near(danger.healer, danger.tile, _settings.care.malaria_reach);
+        const tile2i tile = place_near(danger.healer, danger.tile, _settings.care.malaria_reach,
+          std::min(_settings.care.service_gap, _settings.care.malaria_reach));
         _next_health_day = day + (tile.valid() ? _settings.care.health_days : _settings.care.retry_days);
         report("%s %s for %d people in malaria danger near %d,%d", tile.valid() ? "placed" : "no site for",
           e_building_type_tokens.name(danger.healer), danger.risk, danger.tile.x(), danger.tile.y());
@@ -694,7 +699,7 @@ void ai_governor_t::heal_houses() {
         return;
     }
     governor_journal_t::scope_t scope(e_journal_rule_health, sick.healer, {{"risk", sick.risk}});
-    const tile2i tile = place_near(sick.healer, sick.tile, _settings.care.health_radius);
+    const tile2i tile = place_near(sick.healer, sick.tile, _settings.care.health_radius, _settings.care.service_gap);
     _next_health_day = day + (tile.valid() ? _settings.care.health_days : _settings.care.retry_days);
     report("%s %s for house at %d,%d, sickness risk %d", tile.valid() ? "placed" : "no site for",
       e_building_type_tokens.name(sick.healer), sick.tile.x(), sick.tile.y(), sick.risk);

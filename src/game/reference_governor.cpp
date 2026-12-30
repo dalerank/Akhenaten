@@ -173,7 +173,8 @@ void reference_governor_t::cover_damage(reference_playthrough_t& ref, const dama
     }
     governor_journal_t::scope_t scope(e_journal_rule_damage, type,
       {{"fire", damage.fire}, {"x", damage.tile.x()}, {"y", damage.tile.y()}});
-    const int bid = place_close(ref, type, damage.tile, _rules.place_radius);
+    const int bid
+      = place_close(ref, type, damage.tile, _rules.place_radius, std::min(_rules.care.service_gap, radius + 1));
     if (bid) {
         const tile2i placed = building_get(bid)->tile;
         report(ref, rule, "placed %s at %d,%d for %d,%d", e_building_type_tokens.name(type), placed.x(), placed.y(),
@@ -185,7 +186,7 @@ void reference_governor_t::cover_damage(reference_playthrough_t& ref, const dama
 
 bool reference_governor_t::keeps_free(e_building_type type, tile2i tile) const {
     return _active
-           && (_districts.service(tile) || _districts.street(tile) || lost_site(tile)
+           && (crowds(type, tile) || _districts.service(tile) || _districts.street(tile) || lost_site(tile)
                || governor_site_t(_rules.site).keeps_free(type, tile));
 }
 
@@ -890,7 +891,9 @@ void reference_governor_t::check_gods(reference_playthrough_t& ref) {
     const e_building_type temple = city_gods().gods[neglected].static_params().temple_type;
     governor_journal().why({{"god", e_god_tokens.name(neglected), "GOD_"},
       {"god_mood", (int)city_gods().gods[neglected].mood}, {"coverage", city_gods().coverage_avg(neglected)}});
-    const int bid = place_close(ref, temple, city_center(), _rules.care.square_radius);
+    const int gap = _rules.care.service_gap;
+    const tile2i bare = gap ? care.unblessed_houses(neglected) : tile2i::invalid;
+    const int bid = place_close(ref, temple, bare.valid() ? bare : city_center(), _rules.care.square_radius, gap);
     report(ref, "gods", "%s %s god_mood=%d coverage=%d", bid ? "placed" : "no_site",
       e_building_type_tokens.name(temple), (int)city_gods().gods[neglected].mood, city_gods().coverage_avg(neglected));
 }
@@ -903,7 +906,7 @@ void reference_governor_t::check_health(reference_playthrough_t& ref) {
     const governor_care_t::sick_house_t bare = care.uncovered_houses();
     if (bare.healer != BUILDING_NONE) {
         governor_journal().why({{"houses", bare.risk}});
-        const int bid = place_close(ref, bare.healer, bare.tile, _rules.care.cover_radius);
+        const int bid = place_close(ref, bare.healer, bare.tile, _rules.care.cover_radius, _rules.care.service_gap);
         _next_health_day = _day + (bid ? _rules.care.health_days : _rules.care.retry_days);
         report(ref, "health", "%s %s for %d houses near %d,%d", bid ? "placed" : "no_site",
           e_building_type_tokens.name(bare.healer), bare.risk, bare.tile.x(), bare.tile.y());
@@ -926,7 +929,7 @@ void reference_governor_t::check_health(reference_playthrough_t& ref) {
         return;
     }
     governor_journal().why({{"risk", sick.risk}});
-    const int bid = place_close(ref, sick.healer, sick.tile, _rules.care.health_radius);
+    const int bid = place_close(ref, sick.healer, sick.tile, _rules.care.health_radius, _rules.care.service_gap);
     _next_health_day = _day + (bid ? _rules.care.health_days : _rules.care.retry_days);
     report(ref, "health", "%s %s for house at %d,%d risk=%d", bid ? "placed" : "no_site",
       e_building_type_tokens.name(sick.healer), sick.tile.x(), sick.tile.y(), sick.risk);
@@ -941,7 +944,8 @@ void reference_governor_t::check_crime(reference_playthrough_t& ref) {
         return;
     }
     governor_journal().why({{"people", lawless.risk}, {"x", lawless.tile.x()}, {"y", lawless.tile.y()}});
-    const int bid = place_close(ref, lawless.healer, lawless.tile, _rules.care.crime_radius / 2);
+    const int bid
+      = place_close(ref, lawless.healer, lawless.tile, _rules.care.crime_radius / 2, _rules.care.service_gap);
     _next_crime_day = _day + (bid ? _rules.care.crime_days : _rules.care.retry_days);
     report(ref, "crime", "%s %s for %d people near %d,%d", bid ? "placed" : "no_site",
       e_building_type_tokens.name(lawless.healer), lawless.risk, lawless.tile.x(), lawless.tile.y());

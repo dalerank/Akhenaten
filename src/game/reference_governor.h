@@ -245,7 +245,8 @@ private:
     void clear_ruin(reference_playthrough_t& ref, tile2i tile, int size);
     enum e_road_care { e_road_clear_of_services, e_road_clear_of_districts, e_road_through_lots };
     int place_linked(reference_playthrough_t& ref, const placement_t& wish);
-    int place_close(reference_playthrough_t& ref, e_building_type type, tile2i center, int radius);
+    int place_close(reference_playthrough_t& ref, e_building_type type, tile2i center, int radius, int gap = 0);
+    bool crowds(e_building_type type, tile2i tile) const;
     int place_healer(reference_playthrough_t& ref, const governor_care_t::sick_house_t& danger);
     int place_linked(reference_playthrough_t& ref, const placement_t& wish, e_road_care care, bool lanes);
     void keep_ferries(reference_playthrough_t& ref);
@@ -361,6 +362,7 @@ private:
     int _next_temple_day = 0;
     int _next_health_day = 0;
     int _next_crime_day = 0;
+    int _apart = 0;
     std::vector<governor_care_t::healer_site_t> _fresh_healers;
     int _next_request_day = 0;
     governor_requests_t _requests;

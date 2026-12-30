@@ -121,7 +121,7 @@ private:
     bool can_spend(bool urgent) const;
     bool enter_build_mode(e_building_type type);
     bool place_at(e_building_type type, tile2i tile);
-    tile2i place_near(e_building_type type, tile2i center, int radius);
+    tile2i place_near(e_building_type type, tile2i center, int radius, int gap = 0);
     bool covered(tile2i tile, e_building_type type) const;
     bool covered(tile2i tile, e_building_type type, int radius) const;
     void clear_ruins();

@@ -54,13 +54,14 @@ struct governor_care_rules_t {
     int crime_radius;
     int crime_days;
     int crime_credit;
+    int service_gap;
 };
 ANK_CONFIG_STRUCT(governor_care_rules_t, mood_low, mood_high, mood_spare, tax_floor, tax_step, wages_over,
   square_radius, square_funds, festival_funds, god_low, god_festival_months, god_coverage, temple_funds, health_risk,
   health_radius, health_days, malaria_months, malaria_months_near, malaria_people, malaria_reach, malaria_grace_days,
   malaria_healers, cover_houses, cover_radius, request_funds, request_margin, request_radius, request_shortage,
   gift_margin, gift_savings, gift_size, gift_salary, gift_salary_funds, retry_days, crime_risk, crime_people,
-  crime_radius, crime_days, crime_credit)
+  crime_radius, crime_days, crime_credit, service_gap)
 
 class governor_care_t {
 public:
@@ -96,6 +97,7 @@ public:
     sick_house_t sick_house() const;
     sick_house_t uncovered_houses() const;
     sick_house_t lawless_houses() const;
+    tile2i unblessed_houses(e_god god) const;
     struct healer_site_t {
         tile2i tile;
         int day;
@@ -103,6 +105,14 @@ public:
     sick_house_t malaria_danger(std::vector<healer_site_t>& fresh, int day) const;
 
 private:
+    struct home_t {
+        tile2i tile;
+        int people;
+        bool urgent;
+    };
+
+    sick_house_t unreached_sick() const;
+    static sick_house_t densest(e_building_type type, const std::vector<home_t>& homes, int radius);
     const god_state* worst_god() const;
     static bool square_road(int dx, int dy);
     static void place(tile2i tile);

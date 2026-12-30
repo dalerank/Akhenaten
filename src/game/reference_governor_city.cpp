@@ -389,10 +389,20 @@ int reference_governor_t::place_architect(reference_playthrough_t& ref, const st
         governor_journal().outcome(e_journal_outcome_waiting);
         return 0;
     }
+    const int gap = std::min(_rules.care.service_gap, architects.place_radius() + 1);
+    const auto build = [&](const governor_architects_t::target_t& target) {
+        return place ? place(target)
+                     : place_linked(ref, {BUILDING_ARCHITECT_POST, target.tile, architects.place_radius(),
+                                           _rules.town.link, _rules.town.link_cost});
+    };
     for (const governor_architects_t::target_t& target : choice.targets) {
-        const int bid = place ? place(target)
-                              : place_linked(ref, {BUILDING_ARCHITECT_POST, target.tile, architects.place_radius(),
-                                                    _rules.town.link, _rules.town.link_cost});
+        _apart = gap;
+        int bid = build(target);
+        if (!bid && gap) {
+            _apart = gap / 2;
+            bid = build(target);
+        }
+        _apart = 0;
         if (bid) {
             const tile2i placed = building_get(bid)->tile;
             placed_architect(bid);
@@ -493,13 +503,15 @@ void reference_governor_t::build_services(reference_playthrough_t& ref, const go
 }
 
 int reference_governor_t::place_healer(reference_playthrough_t& ref, const governor_care_t::sick_house_t& danger) {
+    const int gap = std::min(_rules.care.service_gap, _rules.care.malaria_reach);
     for (int i = 0; i < _opened_districts; ++i) {
         const governor_district_t& district = _districts.all()[i];
         if (!district.covers(danger.tile)) {
             continue;
         }
         for (const governor_district_t::slot_t& slot : district.slots) {
-            if (!slot.service.on_danger || slot.service.building != danger.healer || stands(slot)) {
+            if (!slot.service.on_danger || slot.service.building != danger.healer || stands(slot)
+                || (gap && covered(slot.tile, danger.healer, gap - 1))) {
                 continue;
             }
             clear_ruin(ref, slot.tile, slot.size);
@@ -508,7 +520,7 @@ int reference_governor_t::place_healer(reference_playthrough_t& ref, const gover
             }
         }
     }
-    return place_close(ref, danger.healer, danger.tile, _rules.care.malaria_reach);
+    return place_close(ref, danger.healer, danger.tile, _rules.care.malaria_reach, gap);
 }
 
 void reference_governor_t::check_districts(reference_playthrough_t& ref) {
@@ -618,11 +630,25 @@ bool reference_governor_t::cuts_off(tile2i tile, int size) {
     return linked - ground.linked() > size * size + _rules.town.max_sealed;
 }
 
-int reference_governor_t::place_close(reference_playthrough_t& ref, e_building_type type, tile2i center, int radius) {
-    const int bid = ref.place_near(type, center, radius, "", true);
-    return bid || !_districts.planned()
-             ? bid
-             : place_linked(ref, {type, center, radius, _rules.town.link, _rules.town.link_cost});
+int reference_governor_t::place_close(reference_playthrough_t& ref, e_building_type type, tile2i center, int radius,
+  int gap) {
+    int bid = 0;
+    for (const int apart : {gap, gap / 2}) {
+        _apart = apart;
+        bid = ref.place_near(type, center, radius, "", true);
+        if (!bid && _districts.planned()) {
+            bid = place_linked(ref, {type, center, radius, _rules.town.link, _rules.town.link_cost});
+        }
+        _apart = 0;
+        if (bid || !apart) {
+            break;
+        }
+    }
+    return bid;
+}
+
+bool reference_governor_t::crowds(e_building_type type, tile2i tile) const {
+    return _apart && covered(tile, type, _apart - 1);
 }
 
 bool reference_governor_t::lane(tile2i tile) const {
@@ -717,7 +743,7 @@ int reference_governor_t::place_linked(reference_playthrough_t& ref, const place
             }
             tile2i from = tile2i::invalid;
             const int length = free ? join(tile, from) : -1;
-            if (length < 0 || length > wish.link || (wish.fits && !wish.fits(tile))) {
+            if (length < 0 || length > wish.link || (wish.fits && !wish.fits(tile)) || crowds(wish.type, tile)) {
                 continue;
             }
             const int worth = wish.worth ? wish.worth(tile) : 0;
@@ -869,11 +895,18 @@ void reference_governor_t::check_town(reference_playthrough_t& ref) {
         }
         governor_journal_t::scope_t scope(e_journal_rule_town, type,
           {{"people", people}, {"wanted", wanted}, {"standing", standing}});
+        const e_labor_category category = building_static_params::get(type).labor_category;
+        const bool serves = category != LABOR_CATEGORY_INDUSTRY_COMMERCE && category != LABOR_CATEGORY_FOOD_PRODUCTION;
+        _apart = standing && serves ? _rules.care.service_gap : 0;
+        int bid = 0;
         for (const bool off_works : {true, false}) {
-            if (place_linked(ref,
-                  {type, center, _rules.town.radius, _rules.town.link, _rules.town.link_cost, {}, {}, off_works})) {
-                return;
-            }
+            bid = bid ? bid
+                      : place_linked(ref, {type, center, _rules.town.radius, _rules.town.link, _rules.town.link_cost,
+                                            {}, {}, off_works});
+        }
+        _apart = 0;
+        if (bid) {
+            return;
         }
         _next_town_day = _day + _rules.town.retry_days;
         refuse(ref, "town", type);
