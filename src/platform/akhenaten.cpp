@@ -431,9 +431,10 @@ bool akhenaten_launcher_t::validate_data_directory(bool support_window_options, 
 }
 
 bool akhenaten_launcher_t::create_window(bool options_window_shown) {
+    vec2i conf_size = {0, 0};
     if (!options_window_shown) {
         if (try_load_game_features(g_args.get_data_directory().c_str())) {
-            const vec2i conf_size = game_features::gameopt_display_size.to_vec2i();
+            conf_size = game_features::gameopt_display_size.to_vec2i();
             if (conf_size.x > 0 && conf_size.y > 0 && !g_args.window_size_from_cli()) {
                 g_args.set_window_size(conf_size);
             }
@@ -448,6 +449,9 @@ bool akhenaten_launcher_t::create_window(bool options_window_shown) {
           g_args.get_display_scale_percentage(), g_args.get_window_size())) {
         logs::info("Exiting: SDL create window failed");
         return abort_startup(-2);
+    }
+    if (conf_size.x > 0 && conf_size.y > 0) {
+        game_features::gameopt_display_size.set(conf_size);
     }
 
     // The window was created from the cfg/CLI mode; keep the in-game flag in step with it.

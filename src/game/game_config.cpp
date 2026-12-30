@@ -16,10 +16,6 @@
 
 static const char* CONF_FILENAME = "akhenaten.conf";
 
-void ANK_REGISTER_CONFIG_ITERATOR(config_load_game_settings) {
-    game_features::load();
-}
-
 namespace game_features {
     svector<game_feature*, 256> _features;
     globals_settings_t _settings;
@@ -448,10 +444,6 @@ setting_variant_type game_features::game_feature::type() const {
     return _settings.type(name);
 }
 
-void game_features::load() {
-    _settings.load_global("game_settings");
-}
-
 void game_features::apply_cli_profiles(e_features_profile profile) {
     switch (profile) {
     case features_profile_enhanced:
@@ -466,15 +458,14 @@ void game_features::apply_cli_profiles(e_features_profile profile) {
     }
 }
 
-void game_features::load(e_features_profile profile, const cli_overrides_t &overrides) {
-    load();
+void game_features::apply_cli(e_features_profile profile, const cli_overrides_t& overrides) {
     apply_cli_profiles(profile);
     apply_cli_overrides(overrides);
 }
 
 void game_features::save() {
     vfs::sync_em_fs();
-    _settings.sync_global(CONF_FILENAME, "game_settings");
+    _settings.save_changes(CONF_FILENAME);
 }
 
 globals_settings_t &game_features::settings() {

@@ -115,11 +115,10 @@ bool game_t::check_valid() {
     locale_determine_language();
     anti_scum_set_clock_reseed(!g_args.is_integral_tests());
 
-    game_features::load(g_args.features_profile(), g_args.get_game_config_cli_overrides());
+    game_features::apply_cli(g_args.features_profile(), g_args.get_game_config_cli_overrides());
 
     const auto game_speed = (int)calc_bound(game_features::gameopt_game_speed.to_int(), 10, 1000);
     game_features::gameopt_game_speed.set(game_speed);
-    hotkey_bindings().load(); // hotkeys.conf
     scenario().init();
     random_init();
 

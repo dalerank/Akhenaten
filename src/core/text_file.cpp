@@ -1,6 +1,7 @@
 #include "text_file.h"
 
 #include "core/archive.h"
+#include "core/log.h"
 
 #include <algorithm>
 #include <cstdlib>
@@ -43,8 +44,6 @@ const std::unordered_map<std::string_view, int>& text_file_t::constants() {
         for (config::EnumIterator* it = config::EnumIterator::tail; it; it = it->next) {
             it->func({add});
         }
-        names.insert_or_assign("true", 1);
-        names.insert_or_assign("false", 0);
     }
     return names;
 }
@@ -68,7 +67,7 @@ int text_file_t::indent() const {
 }
 
 bool text_file_t::at_next_row() const {
-    if (!line_begins()) {
+    if (!_rows_checked || !line_begins()) {
         return false;
     }
     if (_row_indent < 0) {
@@ -209,24 +208,33 @@ bool text_file_t::read_number(text_value& out) {
     const std::string digits(_data.substr(_pos, _data.find_first_not_of("+-0123456789abcdefABCDEFxX.", _pos) - _pos));
     const size_t sign = digits[0] == '-' ? 1 : 0;
     const bool hex = digits.compare(sign, 2, "0x") == 0;
+    const bool whole = hex || digits.find_first_of(".eE") == std::string::npos;
     char* end = nullptr;
-    out.number = (int)std::strtol(digits.c_str(), &end, hex ? 16 : 10);
+    out.real = whole ? (double)std::strtol(digits.c_str(), &end, hex ? 16 : 10) : std::strtod(digits.c_str(), &end);
     if (end == digits.c_str() || *end) {
-        return fail_here("a whole number");
+        return fail_here("a number");
     }
-    out.kind = text_value::kind_number;
+    out.kind = whole ? text_value::kind_number : text_value::kind_real;
+    out.number = (int)out.real;
     _pos += digits.size();
     return true;
 }
 
 bool text_file_t::read_constant(text_value& out) {
     out.text = read_name();
+    if (out.text == "true" || out.text == "false") {
+        out.kind = text_value::kind_bool;
+        out.number = out.text == "true" ? 1 : 0;
+        out.real = out.number;
+        return true;
+    }
     const auto it = constants().find(out.text);
     if (it == constants().end()) {
         return fail(_line, "unknown name " + out.text);
     }
     out.kind = text_value::kind_number;
     out.number = it->second;
+    out.real = out.number;
     return true;
 }
 
@@ -321,7 +329,36 @@ void text_file_t::read_rows(const row_callback* on_row) {
     fail(table_line, std::string("the table is not closed with '") + close + "'");
 }
 
-bool text_file_t::read(std::string_view data, std::string_view table, const row_callback& on_row) {
+void text_file_t::read_values(text_value& out) {
+    const int table_line = _line;
+    const bool is_list = peek() == '[';
+    const char close = is_list ? ']' : '}';
+    out = {};
+    out.kind = is_list ? text_value::kind_list : text_value::kind_object;
+    out.line = table_line;
+    ++_pos;
+    for (skip_separators(); !at_end(); skip_separators()) {
+        if (peek() == close) {
+            ++_pos;
+            return;
+        }
+
+        std::string key;
+        text_value value;
+        if ((!is_list && !read_key(key)) || !read_value(value)) {
+            next_line();
+            continue;
+        }
+        if (!is_list) {
+            out.keys.push_back(std::move(key));
+        }
+        out.items.push_back(std::move(value));
+    }
+    fail(table_line, std::string("the table is not closed with '") + close + "'");
+}
+
+bool text_file_t::find_table(std::string_view data, std::string_view table,
+  const std::function<void(bool)>& read_found) {
     constexpr std::string_view bom = "\xEF\xBB\xBF";
     _data = data.substr(0, data.find('\0'));
     _pos = _data.substr(0, bom.size()) == bom ? bom.size() : 0;
@@ -332,8 +369,12 @@ bool text_file_t::read(std::string_view data, std::string_view table, const row_
     bool found = false;
     for (skip_separators(); !at_end(); skip_separators()) {
         _row_indent = -1;
-        const std::string name = read_name();
+        std::string name = read_name();
         skip_space();
+        if (name == "var") {
+            name = read_name();
+            skip_space();
+        }
         if (!name.empty() && peek() == '(') {
             if (!read_call()) {
                 next_line();
@@ -353,8 +394,27 @@ bool text_file_t::read(std::string_view data, std::string_view table, const row_
         if (!wanted) {
             fail(_line, "table " + name + " is not read, only " + std::string(table));
         }
-        read_rows(wanted ? &on_row : nullptr);
+        read_found(wanted);
         found = found || wanted;
     }
     return found;
+}
+
+bool text_file_t::read(std::string_view data, std::string_view table, const row_callback& on_row) {
+    _rows_checked = true;
+    return find_table(data, table, [&](bool wanted) { read_rows(wanted ? &on_row : nullptr); });
+}
+
+bool text_file_t::read(std::string_view data, std::string_view table, text_value& out) {
+    _rows_checked = false;
+    return find_table(data, table, [&](bool wanted) {
+        text_value skipped;
+        read_values(wanted ? out : skipped);
+    });
+}
+
+void text_file_t::log_issues(pcstr path) const {
+    for (const issue_t& issue : _issues) {
+        logs::warn("[data] %s:%d: %s", path, issue.line, issue.text.c_str());
+    }
 }

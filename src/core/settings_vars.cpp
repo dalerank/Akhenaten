@@ -2,16 +2,16 @@
 
 #include <algorithm>
 #include <cstring>
+#include <map>
 #include <optional>
 #include <unordered_map>
 #include <vector>
 
+#include "core/bstring.h"
 #include "core/vfs/vfs.h"
 #include "core/log.h"
-#include "core/xvalue.h"
-#include "js/js_game.h"
-#include "mujs/mujs.h"
-
+#include "core/text_file.h"
+#include "js/js_register.h"
 
 class settings_vars_impl_t {
 	friend class settings_vars_t;
@@ -301,127 +301,120 @@ void settings_vars_t::load(const std::string& data) {
 	}
 }
 
+static constexpr pcstr settings_table = "game_settings";
+
 globals_settings_t::globals_settings_t() {
-	set_sync_task([this] (xstring name) {
-		const auto &xvar = this->get(name);
-		sync_with_js(name, xvar);
-	});
+    set_sync_task([this](xstring) { _dirty = true; });
 }
 
-void globals_settings_t::load_global(pcstr name) {
-    if (!_file_backed) {
-        return;
+bool globals_settings_t::load_file(pcstr path) {
+    if (!_file_backed || !path || !*path) {
+        return false;
     }
-    _initialized = true;
-    _variantsDirty = false;
+    vfs::reader file = vfs::file_open(path, "rb");
+    if (!file) {
+        return false;
+    }
 
-	g_config_arch.r_objects(name, [&] (xstring key, archive arch) {
-		auto value = arch.to_variant();
-		switch (value.index()) {
-		case archive::e_variant_type::vt_none:
-			// logs::error("Unable to load settings %s", key);
-			break;
+    text_file_t text;
+    text_value table;
+    const bool found = text.read({(const char*)file->data(), (size_t)file->size()}, settings_table, table);
+    text.log_issues(path);
+    if (!found) {
+        return false;
+    }
 
-		case archive::e_variant_type::vt_float:
-		{
-			float val = std::get<float>(value);
-			set(key, val);
-		}
-		break;
-
-		case archive::e_variant_type::vt_bool:
-		{
-			bool val = std::get<bool>(value);
-			set(key, val);
-		}
-		break;
-
-		case archive::e_variant_type::vt_string:
-		{
-			xstring val = std::get<xstring>(value);
-			set(key, val);
-		}
-		break;
-
-		case archive::e_variant_type::vt_vec2i:
-		{
-			vec2i val = std::get<vec2i>(value);
-			set(key, val);
-		}
-		break;
-
-		case archive::e_variant_type::vt_array:
-			break;
-
-		case archive::e_variant_type::vt_object:
-            // vec2i settings are saved as { x, y } objects (see w_property for setting_vec2i), and
-            // to_variant reports those as plain objects.
-            if (type(key) == setting_vec2i) {
-                set(key, vec2i{arch.r_int("x"), arch.r_int("y")});
+    for (size_t i = 0; i < table.keys.size(); ++i) {
+        const xstring name = table.keys[i].c_str();
+        const text_value& value = table.items[i];
+        switch (value.kind) {
+        case text_value::kind_bool:
+            set(name, value.number != 0);
+            break;
+        case text_value::kind_number:
+        case text_value::kind_real:
+            set(name, (float)value.real);
+            break;
+        case text_value::kind_string:
+            set(name, xstring(value.text.c_str()));
+            break;
+        case text_value::kind_object:
+            if (value.find("x") && value.find("y")) {
+                set(name, vec2i{value.r_int("x"), value.r_int("y")});
             }
             break;
+        default:
+            break;
         }
-	});
+    }
+    _dirty = false;
+    logs::info("Loaded settings from %s", path);
+    return true;
 }
 
-struct settings_dump_t {
-    std::string text;
-};
+std::string globals_settings_t::file_value(const setting_variant& value) {
+    bstring128 number;
+    switch (value.index()) {
+    case setting_bool:
+        return std::get<bool>(value) ? "true" : "false";
 
-static void svarprintf(js_State *state, const char *v) {
-    xvalue<settings_dump_t>::ref().text.append(v);
-}
+    case setting_float:
+        number.printf("%.9g", std::get<float>(value));
+        return number.c_str();
 
-void globals_settings_t::sync_with_js(const xstring &name, const setting_variant &value) {
-	_variantsDirty = true;
-	switch (value.index()) {
-	case setting_bool:
-		g_config_arch.w_property("game_settings", name.c_str(), std::get<bool>(value));
-		break;
-
-	case setting_float:
-		g_config_arch.w_property("game_settings", name.c_str(), std::get<float>(value));
-		break;
-
-	case setting_vec2i:
-		g_config_arch.w_property("game_settings", name.c_str(), std::get<vec2i>(value));
-		break;
-
-	case setting_string:
-		g_config_arch.w_property("game_settings", name.c_str(), std::get<xstring>(value));
-		break;
-	}
-}
-
-void globals_settings_t::sync_global(pcstr filename, pcstr name) {
-    if (!_variantsDirty || !_file_backed) {
-        return;
+    case setting_vec2i: {
+        const vec2i size = std::get<vec2i>(value);
+        number.printf("{ x: %d, y: %d }", size.x, size.y);
+        return number.c_str();
     }
 
-    vfs::path fs_file = vfs::path(filename).resolve();
-    FILE *fp = vfs::file_open_os(fs_file, "wt");
-	if (!fp) {
-		logs::error("Unable to write settings file %s", fs_file.c_str());
-		return;
-	}
+    default:
+        break;
+    }
 
-    auto& svardata = xvalue<settings_dump_t>::ref().text;
-    svardata = "log_info(\"akhenaten: akhenaten.conf started\")\n";
-	svardata.append("var game_settings = ");
+    std::string text = "'";
+    const xstring string = std::get<xstring>(value);
+    for (pcstr c = string.empty() ? "" : string.c_str(); *c; ++c) {
+        if (*c == '\n') {
+            text += "\\n";
+            continue;
+        }
+        if (*c == '\\' || *c == '\'') {
+            text += '\\';
+        }
+        text += *c;
+    }
+    return text + "'";
+}
 
-	js_State *state = (js_State *)g_config_arch.state;
-	js_setdumping(state, &svarprintf);
-	js_getglobal(state, name);
-	if (state->isobject(-1)) {
-		js_dumpobject_ex(state, -1);
-	}
-	js_pop(state, 1);
+bool globals_settings_t::save_file(pcstr path) {
+    if (!_file_backed || !path || !*path) {
+        return false;
+    }
 
-	fprintf(fp, "%s", svardata.c_str());
-	svardata.clear();
-	_variantsDirty = false;
+    std::map<std::string, std::string> lines;
+    foreach_vars([&lines](xstring name, const setting_variant& value) { lines[name.c_str()] = file_value(value); });
 
-	vfs::file_close_os(fp);
+    const vfs::path fs_file = vfs::path(path).resolve();
+    FILE* fp = vfs::file_open_os(fs_file, "wt");
+    if (!fp) {
+        logs::error("Unable to write settings file %s", fs_file.c_str());
+        return false;
+    }
+    fprintf(fp, "var %s = {\n", settings_table);
+    for (const auto& [name, value] : lines) {
+        fprintf(fp, "\t%s: %s,\n", name.c_str(), value.c_str());
+    }
+    fprintf(fp, "}\n");
+    vfs::file_close_os(fp);
+    _dirty = false;
+    return true;
+}
+
+void globals_settings_t::save_changes(pcstr path) {
+    if (_dirty) {
+        save_file(path);
+    }
 }
 
 const e_setting_variant_type_tokens_t ANK_CONFIG_ENUM(e_setting_variant_type_tokens);

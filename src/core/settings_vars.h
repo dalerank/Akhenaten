@@ -67,18 +67,17 @@ public:
 };
 
 class globals_settings_t final : public settings_vars_t {
-	bool _variantsDirty = false;
-	bool _initialized = false;
+    bool _dirty = false;
     bool _file_backed = true;
 
-    void sync_with_js(const xstring& name, const setting_variant& value);
+    static std::string file_value(const setting_variant& value);
 
 public:
-	globals_settings_t();
+    globals_settings_t();
 
-	void load_global(pcstr name);
-	void sync_global(pcstr filename, pcstr name);
-	void mark_dirty() { _variantsDirty = true; }
+    bool load_file(pcstr path);
+    bool save_file(pcstr path);
+    void save_changes(pcstr path);
     void set_file_backed(bool file_backed) { _file_backed = file_backed; }
 };
 

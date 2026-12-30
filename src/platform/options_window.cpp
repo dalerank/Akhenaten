@@ -8,12 +8,10 @@
 #include "core/xvalue.h"
 #include "platform/renderer.h"
 #include "platform/version.hpp"
-#include "core/archive.h"
 #include "core/bstring.h"
 #include "core/log.h"
 #include "core/settings_vars.h"
 #include "game/game_config.h"
-#include "js/js_defines.h"
 #include "core/vfs/vfs.h"
 
 #include <SDL.h>
@@ -22,9 +20,6 @@
 #include "imgui_impl_sdlrenderer2.h"
 #include "dev/imguifiledialog.h"
 #include "misc/cpp/imgui_stdlib.h"
-#include "mujs/mujs.h"
-#include "mujs/jsi.h"
-#include "js/js.h"
 
 #include <algorithm>
 #include <cctype>
@@ -41,106 +36,10 @@ constexpr int BASE_CONFIG_WINDOW_W = 1280;
 constexpr int BASE_CONFIG_WINDOW_H = 720;
 constexpr pcstr CONF_FILENAME = "akhenaten.conf";
 
-void js_conf_panic(js_State *J) {
-    logs::error("MuJS panic in settings conf: %s", js_toxstring(J, -1).c_str());
-}
-
-void js_conf_log_info(js_State *J) {
-    if (!J->isundefined(1)) {
-        logs::info("%s", js_toxstring(J, 1).c_str());
-    }
-    J->pushundefined();
-}
-
-js_State *create_conf_vm() {
-    js_State *J = js_newstate(nullptr, nullptr, JS_STRICT);
-    js_atpanic(J, js_conf_panic);
-    REGISTER_GLOBAL_FUNCTION(J, js_conf_log_info, "log_info", 1);
-    return J;
-}
-
-struct conf_vm_scope {
-    js_State *J = nullptr;
-    void *prev_arch = nullptr;
-
-    explicit conf_vm_scope(js_State *state) : J(state), prev_arch(g_config_arch.state) {
-        g_config_arch = {J};
-    }
-
-    ~conf_vm_scope() {
-        g_config_arch = {prev_arch};
-        if (J) {
-            js_freestate(J);
-            J = nullptr;
-        }
-    }
-
-    conf_vm_scope(const conf_vm_scope &) = delete;
-    conf_vm_scope &operator=(const conf_vm_scope &) = delete;
-};
-
-void push_setting_to_js(const xstring &key, const setting_variant &value) {
-    switch (value.index()) {
-    case setting_bool:
-        g_config_arch.w_property("game_settings", key.c_str(), std::get<bool>(value));
-        break;
-    case setting_float:
-        g_config_arch.w_property("game_settings", key.c_str(), std::get<float>(value));
-        break;
-    case setting_vec2i:
-        g_config_arch.w_property("game_settings", key.c_str(), std::get<vec2i>(value));
-        break;
-    case setting_string:
-        g_config_arch.w_property("game_settings", key.c_str(), std::get<xstring>(value));
-        break;
-    default:
-        break;
-    }
-}
-
-bool load_settings_file(pcstr path) {
-    if (!path || !*path) {
-        return false;
-    }
-
-    vfs::reader fp = vfs::file_open(path, "rb");
-    if (!fp) {
-        return false;
-    }
-
-    js_State *J = create_conf_vm();
-    conf_vm_scope scope(J);
-
-    std::string content((const char*)fp->data(), fp->size());
-    if (js_dostring(J, content.c_str()) != 0) {
-        logs::warn("Failed to evaluate settings file %s", path);
-        return false;
-    }
-
-    game_features::settings().load_global("game_settings");
-    logs::info("Loaded settings from %s", path);
-    return true;
-}
-
 bool save_settings_file(pcstr path) {
-    if (!path || !*path) {
+    if (!game_features::settings().save_file(path)) {
         return false;
     }
-
-    js_State *J = create_conf_vm();
-    conf_vm_scope scope(J);
-
-    if (js_dostring(J, "var game_settings = {}") != 0) {
-        logs::error("Unable to create game_settings object for %s", path);
-        return false;
-    }
-
-    auto &settings = game_features::settings();
-    settings.foreach_vars([] (xstring key, const setting_variant &value) {
-        push_setting_to_js(key, value);
-    });
-    settings.mark_dirty();
-    settings.sync_global(path, "game_settings");
     logs::info("Saved settings to %s", path);
     return true;
 }
@@ -453,17 +352,17 @@ bool try_load_game_features(pcstr data_directory) {
     bstring512 path;
     if (data_directory && *data_directory) {
         path.printf("%s/%s", data_directory, CONF_FILENAME);
-        if (load_settings_file(path.c_str())) {
+        if (game_features::settings().load_file(path.c_str())) {
             return true;
         }
     }
 
     path.printf("%s/%s", platform.user_directory(), CONF_FILENAME);
-    if (load_settings_file(path.c_str())) {
+    if (game_features::settings().load_file(path.c_str())) {
         return true;
     }
 
-    return load_settings_file(CONF_FILENAME);
+    return game_features::settings().load_file(CONF_FILENAME);
 }
 
 void try_save_game_features(pcstr data_directory) {

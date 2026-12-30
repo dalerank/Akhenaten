@@ -281,8 +281,7 @@ namespace game_features {
     void apply_enhanced_profile();
     void apply_cli_profiles(e_features_profile profile);
 
-    void load();
-    void load(e_features_profile profile, const cli_overrides_t &overrides = {});
+    void apply_cli(e_features_profile profile, const cli_overrides_t& overrides = {});
     void save();
     globals_settings_t &settings();
     void apply_cli_overrides(const cli_overrides_t &overrides);

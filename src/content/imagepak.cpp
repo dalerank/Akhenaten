@@ -19,11 +19,8 @@
 #include "graphics/residency_atlas.h"
 #include "content/mods.h"
 #include "core/vfs/zipreader.hpp"
+#include "core/text_file.h"
 #include "SDL_surface.h"
-
-
-#include "js/js_register.h"
-#include "js/js.h"
 
 #include <algorithm>
 #include <array>
@@ -541,27 +538,32 @@ bool imagepak::load_zip_pak(vfs::path pak, int starting_index) {
     }
 
     vfs::path configname(datafile, "/", pak, ".js");
-    archive arch = config::load(configname);
+    text_file_t description;
+    text_value groups;
+    if (vfs::reader file = vfs::file_open(configname, "rb")) {
+        description.read({(const char*)file->data(), (size_t)file->size()}, pak.c_str(), groups);
+        description.log_issues(configname);
+    }
 
     global_image_index_offset = starting_index;
     bool groups_valid = true;
     int total_entries = 0;
-    g_config_arch.r_array(pak.c_str(), [&](archive arch) {
-        int start_index = arch.r_int("start_index");
-        int finish_index = arch.r_int("finish_index");
+    for (const text_value& group : groups.items) {
+        int start_index = group.r_int("start_index");
+        int finish_index = group.r_int("finish_index");
         if (finish_index <= 0) {
             finish_index = start_index;
         }
         if (!groups_valid || groups_num >= PAK_GROUPS_MAX || start_index < 0 || finish_index < start_index
             || finish_index - start_index >= UINT16_MAX - total_entries) {
             groups_valid = false;
-            return;
+            break;
         }
         group_image_ids[groups_num] = total_entries;
-        bmp_names[groups_num] = arch.r_string("name").c_str();
+        bmp_names[groups_num] = group.r_string("name").c_str();
         total_entries += (finish_index - start_index) + 1;
         ++groups_num;
-    });
+    }
 
     if (!groups_valid) {
         logs::error("imagepak: %s has a bad group list (more than %d groups, a bad range or more than %d images)",
@@ -683,10 +685,10 @@ bool imagepak::load_zip_pak(vfs::path pak, int starting_index) {
     }
 
     int tmp_group_id = 0, atlas_rect_id = 0;
-    g_config_arch.r_array(pak.c_str(), [&](archive arch) {
-        bstring128 prefix = arch.r_string("prefix").c_str();
-        int start_index = arch.r_int("start_index");
-        int finish_index = arch.r_int("finish_index");
+    for (const text_value& group : groups.items) {
+        bstring128 prefix = group.r_string("prefix").c_str();
+        int start_index = group.r_int("start_index");
+        int finish_index = group.r_int("finish_index");
         if (finish_index <= 0) {
             finish_index = start_index;
         }
@@ -703,7 +705,7 @@ bool imagepak::load_zip_pak(vfs::path pak, int starting_index) {
             ++atlas_rect_id;
         }
         ++tmp_group_id;
-    });
+    }
 
     packer.options.fail_policy = IMAGE_PACKER_NEW_IMAGE;
     packer.options.reduce_image_size = 1;

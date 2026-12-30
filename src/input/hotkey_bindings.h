@@ -165,6 +165,7 @@ public:
 
 private:
     void load_defaults();
+    void load_file();
 
     std::array<hotkey_mapping, 128> _hotkeys = {};
     std::array<hotkey_mapping, 128> _defaults = {};

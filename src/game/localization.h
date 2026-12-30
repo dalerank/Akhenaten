@@ -4,7 +4,7 @@
 #include "core/string.h"
 #include "core/vfs/path.h"
 #include "core/xstring.h"
-#include "game/text_file.h"
+#include "core/text_file.h"
 #include "io/gamefiles/lang.h"
 
 #include <string_view>

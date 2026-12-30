@@ -1,7 +1,5 @@
 __log_info_native("akhenaten: load modules started")
 
-include(":akhenaten.conf")
-include(":hotkeys.conf")
 
 import common
 import game

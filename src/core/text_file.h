@@ -11,11 +11,12 @@
 #include <vector>
 
 struct text_value {
-    enum e_kind : uint8_t { kind_none, kind_number, kind_string, kind_list, kind_object };
+    enum e_kind : uint8_t { kind_none, kind_number, kind_real, kind_bool, kind_string, kind_list, kind_object };
 
     e_kind kind = kind_none;
     int line = 0;
     int number = 0;
+    double real = 0;
     std::string text;
     std::vector<std::string> keys;
     std::vector<text_value> items;
@@ -36,6 +37,8 @@ public:
     using row_callback = std::function<pcstr(const std::string& key, const text_value& row)>;
 
     bool read(std::string_view data, std::string_view table, const row_callback& on_row);
+    bool read(std::string_view data, std::string_view table, text_value& out);
+    void log_issues(pcstr path) const;
     const std::vector<issue_t>& issues() const { return _issues; }
 
 private:
@@ -66,11 +69,14 @@ private:
     bool read_object(text_value& out);
     bool read_call();
     void read_rows(const row_callback* on_row);
+    void read_values(text_value& out);
+    bool find_table(std::string_view data, std::string_view table, const std::function<void(bool)>& read_found);
 
     std::string_view _data;
     size_t _pos = 0;
     size_t _line_start = 0;
     int _line = 1;
     int _row_indent = -1;
+    bool _rows_checked = true;
     std::vector<issue_t> _issues;
 };

@@ -3,6 +3,7 @@
 #include "input/hotkey.h"
 #include "core/vfs/vfs.h"
 #include "core/log.h"
+#include "core/text_file.h"
 #include "game/game_events.h"
 #include "js/js_register.h"
 #include "core/svector.h"
@@ -16,6 +17,7 @@
 #include <string.h>
 
 static const char* CONF_HOTKEYS = "hotkeys.conf";
+static const char* HOTKEYS_TABLE = "game_hotkeys";
 
 void ANK_REGISTER_CONFIG_ITERATOR(config_load_game_hotkeys) {
     hotkey_bindings().load();
@@ -143,34 +145,47 @@ const hotkey_mapping* hotkey_bindings_t::hotkey_default(e_hotkey_action action) 
     return &_defaults[action];
 }
 
-void hotkey_bindings_t::load() {
-    load_defaults();
-    init_defaults();
+void hotkey_bindings_t::load_file() {
+    vfs::reader file = vfs::file_open(vfs::path(CONF_HOTKEYS).resolve(), "rb");
+    if (!file) {
+        return;
+    }
+    text_file_t text;
+    text_value table;
+    text.read({(const char*)file->data(), (size_t)file->size()}, HOTKEYS_TABLE, table);
+    text.log_issues(CONF_HOTKEYS);
 
-    g_config_arch.r_objects("game_hotkeys", [&](xstring key, archive arch) {
-        auto value = arch.to_array_str();
-        auto it
-          = std::find_if(_hotkeys.begin(), _hotkeys.end(), [key](const hotkey_mapping& m) { return m.name == key; });
-
+    for (size_t row = 0; row < table.keys.size(); ++row) {
+        const std::string& name = table.keys[row];
+        const std::vector<text_value>& keys = table.items[row].items;
+        const auto it = std::find_if(_hotkeys.begin(), _hotkeys.end(),
+          [&name](const hotkey_mapping& m) { return !m.name.empty() && name == m.name.c_str(); });
         if (it == _hotkeys.end()) {
-            return;
+            continue;
         }
 
         hotkey_mapping_state* states[] = {&it->state, &it->alt};
         for (size_t i = 0; i < std::size(states); ++i) {
-            if (i >= value.size() || value[i].empty()) {
+            if (i >= keys.size() || keys[i].text.empty()) {
                 *states[i] = hotkey_mapping_state{};
                 continue;
             }
 
             hotkey_mapping_state parsed;
-            if (key_combination_from_name(value[i].c_str(), parsed.key, parsed.modifiers)) {
+            if (key_combination_from_name(keys[i].text.c_str(), parsed.key, parsed.modifiers)) {
                 *states[i] = parsed;
             } else {
-                logs::warn("[hotkeys] %s: unknown key %s", key.c_str(), value[i].c_str());
+                logs::warn("[hotkeys] %s: unknown key %s", name.c_str(), keys[i].text.c_str());
             }
         }
-    });
+    }
+}
+
+void hotkey_bindings_t::load() {
+    load_defaults();
+    init_defaults();
+
+    load_file();
 
     // Cleopatra overlays claim bare Y/Z/H. Old conf may still bind vacant house /
     // plaza there — move those build shortcuts to Ctrl+H / Ctrl+Z when they collide.
@@ -235,7 +250,7 @@ hotkey_match hotkey_bindings_t::match(e_key key, e_key_mode modifiers, bool pres
     return result;
 }
 
-static void write_js_string(FILE* fp, pcstr str) {
+static void write_string(FILE* fp, pcstr str) {
     fputc('"', fp);
     for (; *str; ++str) {
         if (*str == '\\' || *str == '"') {
@@ -254,7 +269,7 @@ void hotkey_bindings_t::save() {
         return;
     }
 
-    fprintf(fp, "var game_hotkeys = {\n");
+    fprintf(fp, "var %s = {\n", HOTKEYS_TABLE);
     for (int i = 0; i < HOTKEY_MAX_ITEMS; ++i) {
         const hotkey_mapping& m = _hotkeys[i];
         if (m.name.empty() || m.name == "unknown") {
@@ -262,9 +277,9 @@ void hotkey_bindings_t::save() {
         }
 
         fprintf(fp, "  %s: [", m.name.c_str());
-        write_js_string(fp, key_combination_name(m.state.key, m.state.modifiers).c_str());
+        write_string(fp, key_combination_name(m.state.key, m.state.modifiers).c_str());
         fprintf(fp, ", ");
-        write_js_string(fp, key_combination_name(m.alt.key, m.alt.modifiers).c_str());
+        write_string(fp, key_combination_name(m.alt.key, m.alt.modifiers).c_str());
         fprintf(fp, "],\n");
     }
     fprintf(fp, "}\n");
