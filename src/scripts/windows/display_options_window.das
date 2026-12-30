@@ -3,7 +3,8 @@ module display_options_window
 require window_base
 require strings
 
-let HEIGHT = 23
+let WIDTH = 30
+let HEIGHT = 27
 let SCALE_STEP = 5
 let SCALE_MIN = 50
 let SCALE_MAX = 300
@@ -11,11 +12,14 @@ let SIZE_SEPARATOR = " x "
 let CURSOR_OPTION = "gameopt_cursor_scale"
 let CURSOR_AUTO = 0
 let CURSOR_SCALES = fixed_array(CURSOR_AUTO, 100, 150, 200)
+let DRIVER_AUTO = ""
+let DRIVER_SLOW = "software"
 
 [window(kind=window)]
 struct DisplayOptionsWindow : WindowBase {
     original_scale : int
     original_cursor : float
+    original_driver : string
     original_fullscreen : bool
     original_resolution : int2
     original_size : int2
@@ -26,11 +30,11 @@ struct DisplayOptionsWindow : WindowBase {
             draw_underlying = true
             defer_relayout = true
 
-            OuterPanel background { size = (24, HEIGHT) }
+            OuterPanel background { size = (WIDTH, HEIGHT) }
 
             Header title {
                 pos = (10, 10)
-                size = (px(24), 20)
+                size = (px(WIDTH), 20)
                 text = "#display_options_title"
                 align = "center"
             }
@@ -40,8 +44,6 @@ struct DisplayOptionsWindow : WindowBase {
                 size = (224, 20)
                 onclick_event = "toggle_fullscreen"
             }
-
-            Text videodriver { pos = (px(24) / 2 + 60, 50) }
 
             Text lbl_scale {
                 pos = (16, 78)
@@ -71,38 +73,64 @@ struct DisplayOptionsWindow : WindowBase {
                 font = Font.small_plain
             }
 
+            Text lbl_driver {
+                pos = (16, 134)
+                text = "#display_options_driver"
+                font = Font.normal_black_on_light
+            }
+
+            ArrowDown arrow_driver_down { pos = (264, 130) }
+            ArrowUp arrow_driver_up { pos = (288, 130) }
+
+            Text driver_choice {
+                pos = (326, 134)
+                font = Font.small_plain
+            }
+
+            Text driver_now {
+                pos = (16, 158)
+                font = Font.small_plain
+            }
+
+            Text driver_restart {
+                pos = (16, 174)
+                text = "#display_options_driver_restart"
+                font = Font.small_plain
+            }
+
             ScrollableList resolutions {
-                pos = (16, 132)
-                size = (20, 12)
+                pos = (16, 194)
+                size = (25, 12)
                 view_items = 11
                 draw_scrollbar_always = true
                 onclick_event = "resolution_selected"
             }
 
             Text save_changes {
-                margin = Margin(left = px(24) / 2 - 80, bottom = -35)
+                margin = Margin(left = px(WIDTH) / 2 - 80, bottom = -35)
                 text = loc(43, 5)
             }
 
             OkButton btnok {
-                margin = Margin(left = px(24) / 2 + 10, bottom = -40)
+                margin = Margin(left = px(WIDTH) / 2 + 10, bottom = -40)
                 onclick_event = "accept"
             }
 
             CancelButton btncancel {
-                margin = Margin(left = px(24) / 2 + 60, bottom = -40)
+                margin = Margin(left = px(WIDTH) / 2 + 60, bottom = -40)
                 onclick_event = "go_back"
             }
         }
     }
 
     function centered() : int2 {
-        return int2(sw(-px(24)) / 2, sh(-px(HEIGHT)) / 2)
+        return int2(sw(-px(WIDTH)) / 2, sh(-px(HEIGHT)) / 2)
     }
 
     function init() {
         original_scale = display_options_get_scale()
         original_cursor = game_option(CURSOR_OPTION)
+        original_driver = display_options_saved_video_driver()
         original_fullscreen = display_options_is_fullscreen()
         original_resolution = game_option_size("gameopt_fullscreen_resolution")
         original_size = game_option_size("gameopt_display_size")
@@ -111,7 +139,6 @@ struct DisplayOptionsWindow : WindowBase {
         let desktop = !platform_is_android()
         w.resolutions.enabled = desktop && windowed
         w.btnfullscreen.enabled = windowed
-        w.videodriver.enabled = desktop
         w.lbl_cursor.enabled = desktop
         w.cursor_size.enabled = desktop
         w.arrow_cursor_down.enabled = desktop
@@ -126,15 +153,21 @@ struct DisplayOptionsWindow : WindowBase {
             }
             self.select_resolution()
         }
-        if (desktop) {
-            w.videodriver.text = display_options_video_driver_caption()
-        }
+        let choice = display_options_can_choose_video_driver()
+        w.lbl_driver.enabled = choice
+        w.arrow_driver_down.enabled = choice
+        w.arrow_driver_up.enabled = choice
+        w.driver_choice.enabled = choice
+        w.driver_restart.enabled = choice
+        w.driver_now.enabled = desktop
+        w.driver_now.text = "{loc("#display_options_driver_now")} {self.driver_text(display_options_video_driver_caption())}"
     }
 
     function draw_background() {
         w.pos = self.centered()
         w.scale_pct.text = "{display_options_get_scale()}%"
         w.cursor_size.text = self.cursor_size_text()
+        w.driver_choice.text = self.driver_text(display_options_saved_video_driver())
         if (w.btnfullscreen.enabled) {
             w.btnfullscreen.text = loc(42, display_options_is_fullscreen() ? 2 : 1)
         }
@@ -188,6 +221,34 @@ struct DisplayOptionsWindow : WindowBase {
         self.change_cursor(1)
     }
 
+    function driver_text(name : string) : string {
+        if (name == DRIVER_AUTO) {
+            return loc("#display_options_cursor_auto")
+        }
+        return name == DRIVER_SLOW ? "{name} ({loc("#display_options_driver_slow")})" : name
+    }
+
+    function change_driver(step : int) {
+        let count = display_options_video_drivers_count()
+        let saved = display_options_saved_video_driver()
+        var at = 0
+        for (i in range(count)) {
+            if (display_options_video_get_driver(i) == saved) {
+                at = i + 1
+            }
+        }
+        let next = clamp(at + step, 0, count)
+        display_options_save_video_driver(next == 0 ? DRIVER_AUTO : display_options_video_get_driver(next - 1))
+    }
+
+    function on_arrow_driver_down() {
+        self.change_driver(-1)
+    }
+
+    function on_arrow_driver_up() {
+        self.change_driver(1)
+    }
+
     function on_toggle_fullscreen() {
         emit(event_app_toggle_fullscreen(value = 0))
     }
@@ -220,6 +281,9 @@ struct DisplayOptionsWindow : WindowBase {
             self.set_scale(original_scale)
         }
         set_game_option(CURSOR_OPTION, original_cursor)
+        if (display_options_saved_video_driver() != original_driver) {
+            display_options_save_video_driver(original_driver)
+        }
         display_options_set_fullscreen_resolution(original_resolution.x, original_resolution.y)
         display_options_set_window_size_setting(original_size.x, original_size.y)
         if (display_options_is_fullscreen() != original_fullscreen) {

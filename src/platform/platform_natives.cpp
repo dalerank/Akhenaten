@@ -64,6 +64,34 @@ xstring __display_options_video_driver_caption() {
 }
 ANK_FUNCTION(__display_options_video_driver_caption)
 
+bool __display_options_can_choose_video_driver() {
+    return !(platform.is_android() || platform.is_emscripten() || platform.is_ios() || platform.is_switch())
+           && !g_render.is_fullscreen_only();
+}
+ANK_FUNCTION(__display_options_can_choose_video_driver)
+
+int __display_options_video_drivers_count() {
+    return (int)get_video_drivers(false).size();
+}
+ANK_FUNCTION(__display_options_video_drivers_count)
+
+xstring __display_options_video_get_driver(int index) {
+    const auto drivers = get_video_drivers(false);
+    return index >= 0 && index < (int)drivers.size() ? drivers[index] : xstring();
+}
+ANK_FUNCTION(__display_options_video_get_driver)
+
+xstring __display_options_saved_video_driver() {
+    return g_args.with_saved_values().get_renderer();
+}
+ANK_FUNCTION(__display_options_saved_video_driver)
+
+void __display_options_save_video_driver(pcstr name) {
+    g_args.set_renderer(name);
+    arguments::store(g_args);
+}
+ANK_FUNCTION(__display_options_save_video_driver)
+
 bool __platform_is_android() {
     return platform.is_android();
 }

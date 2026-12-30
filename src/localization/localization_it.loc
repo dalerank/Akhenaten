@@ -462,6 +462,10 @@ localization_it = [
   {key:"#mission1_goal_build_entertainment", text:"Costruisci Baracconi e Scuole dei giocolieri per aumentare la Cultura della città"}
   {key:"#exit_this_panel", text:"Esci da questo pannello"}
   {key:"#display_options_title", text:"Opzioni video"}
+  {key:"#display_options_driver", text:"Driver video"}
+  {key:"#display_options_driver_now", text:"In uso:"}
+  {key:"#display_options_driver_slow", text:"lento"}
+  {key:"#display_options_driver_restart", text:"Un nuovo driver vale dopo il riavvio del gioco."}
   {key:"#popup_dialog_quit", text:"Esci"}
   {key:"#popup_dialog_open_trade", text:"Apri via commerciale"}
   {key:"#popup_dialog_send_goods", text:"Inviare le merci?"}

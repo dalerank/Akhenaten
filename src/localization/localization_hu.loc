@@ -481,6 +481,10 @@ localization_hu = [
 
   {key: "#exit_this_panel", text:"Panel bezárása"}
   {key: "#display_options_title", text:"Megjelenítési beállítások"}
+  {key: "#display_options_driver", text:"Videomeghajtó"}
+  {key: "#display_options_driver_now", text:"Most fut:"}
+  {key: "#display_options_driver_slow", text:"lassú"}
+  {key: "#display_options_driver_restart", text:"Az új meghajtó a játék újraindítása után lép életbe."}
   {key: "#popup_dialog_quit", text:"Kilépés"}
   {key: "#popup_dialog_open_trade", text:"Kereskedelmi útvonal megnyitása"}
   {key: "#popup_dialog_send_goods", text:"Elküldöd az árut?"}

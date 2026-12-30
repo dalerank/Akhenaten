@@ -820,6 +820,10 @@ localization_po = [
   {key: "#exit_this_panel", text:"Wyjdź z tego panelu"}
   {key: "#display_options_title", text:"Opcje obrazu"}
   {key: "#display_options_ui_scale", text:"Skala interfejsu"}
+  {key: "#display_options_driver", text:"Sterownik obrazu"}
+  {key: "#display_options_driver_now", text:"Teraz działa:"}
+  {key: "#display_options_driver_slow", text:"wolny"}
+  {key: "#display_options_driver_restart", text:"Nowy sterownik zadziała po ponownym uruchomieniu gry."}
   {key: "#popup_dialog_quit", text:"Wyjście" }
   {key: "#popup_dialog_open_trade", text:"Otwórz szlak handlowy" }
   {key: "#popup_dialog_send_goods", text:"Wysłać towary?" }

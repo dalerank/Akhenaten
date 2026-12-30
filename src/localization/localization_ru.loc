@@ -521,6 +521,10 @@ localization_ru = [
     { key:"#display_options_ui_scale", text:"Масштаб интерфейса"}
     { key:"#display_options_cursor_size", text:"Размер курсора"}
     { key:"#display_options_cursor_auto", text:"авто"}
+    { key:"#display_options_driver", text:"Видеодрайвер"}
+    { key:"#display_options_driver_now", text:"Сейчас работает:"}
+    { key:"#display_options_driver_slow", text:"медленно"}
+    { key:"#display_options_driver_restart", text:"Новый драйвер заработает после перезапуска игры."}
     { key:"#popup_dialog_quit", text:"Выход" }
     { key:"#popup_dialog_open_trade", text:"Открыть торговый путь" }
     { key:"#popup_dialog_send_goods", text:"Отправить товары?" }

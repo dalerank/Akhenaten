@@ -391,6 +391,10 @@ localization_de = [
   {key: "#exit_this_panel", text:"Dieses Fenster verlassen"}
 
   {key: "#display_options_title", text:"Anzeigeoptionen"}
+  {key: "#display_options_driver", text:"Grafiktreiber"}
+  {key: "#display_options_driver_now", text:"Jetzt aktiv:"}
+  {key: "#display_options_driver_slow", text:"langsam"}
+  {key: "#display_options_driver_restart", text:"Ein neuer Treiber gilt erst nach einem Neustart des Spiels."}
 
   {key: "#popup_dialog_quit", text:"Beenden" }
   {key: "#popup_dialog_open_trade", text:"Handelsroute öffnen" }

@@ -832,6 +832,10 @@ localization_en = [
   {key: "#display_options_ui_scale", text:"Interface scale"}
   {key: "#display_options_cursor_size", text:"Cursor size"}
   {key: "#display_options_cursor_auto", text:"auto"}
+  {key: "#display_options_driver", text:"Video driver"}
+  {key: "#display_options_driver_now", text:"Running now:"}
+  {key: "#display_options_driver_slow", text:"slow"}
+  {key: "#display_options_driver_restart", text:"A new driver works after you restart the game."}
   {key: "#popup_dialog_quit", text:"Quit" }
   {key: "#popup_dialog_open_trade", text:"Open trade route" }
   {key: "#popup_dialog_send_goods", text:"Dispatch goods?" }

@@ -593,6 +593,10 @@ localization_fr = [
   { key:"#exit_this_panel", text:"Quitter ce panneau" }
   { key:"#display_options_title", text:"Affichage" }
   { key:"#display_options_ui_scale", text:"Échelle de l'interface" }
+  { key:"#display_options_driver", text:"Pilote vidéo" }
+  { key:"#display_options_driver_now", text:"Actif :" }
+  { key:"#display_options_driver_slow", text:"lent" }
+  { key:"#display_options_driver_restart", text:"Un nouveau pilote s'applique au redémarrage du jeu." }
   { key:"#popup_dialog_quit", text:"Quitter" }
   { key:"#popup_dialog_open_trade", text:"Ouvrir une route de commerce" }
   { key:"#popup_dialog_send_goods", text:"Distribuer les biens ?" }

@@ -530,6 +530,10 @@ localization_zh = [
     { key:"#exit_this_panel", text:"关闭此面板" }
     { key:"#display_options_title", text:"显示选项" }
     { key:"#display_options_ui_scale", text:"界面缩放" }
+    { key:"#display_options_driver", text:"视频驱动" }
+    { key:"#display_options_driver_now", text:"当前使用：" }
+    { key:"#display_options_driver_slow", text:"较慢" }
+    { key:"#display_options_driver_restart", text:"新的驱动在重启游戏后生效。" }
     { key:"#popup_dialog_quit", text:"退出" }
     { key:"#popup_dialog_open_trade", text:"开通贸易路线" }
     { key:"#popup_dialog_send_goods", text:"派遣货物？" }
