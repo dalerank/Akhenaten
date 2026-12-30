@@ -6,8 +6,8 @@
 #include "daScript/simulate/simulate_visit_op.h"
 #include "daScript/ast/ast_policy_types.h"
 #include "daScript/ast/ast_expressions.h"
-#include "daScript/ast/ast_generate.h"
 #include "daScript/ast/ast_visitor.h"
+#include "daScript/ast/ast_const_visitor.h"
 #include "daScript/simulate/aot_builtin_ast.h"
 #include "daScript/simulate/aot_builtin_string.h"
 #include "daScript/misc/performance_time.h"
@@ -15,6 +15,334 @@
 #include "module_builtin_ast.h"
 
 namespace das {
+
+    #include "ast_gen.inc"
+
+    class VisitorAdapter : public Visitor, AstVisitor_Adapter {
+    public:
+        VisitorAdapter ( char * pClass, const StructInfo * info, Context * ctx );
+    public:
+        // what do we visit
+        virtual bool canVisitStructure ( Structure * st ) override;
+        virtual bool canVisitGlobalVariable ( Variable * fun ) override;
+        virtual bool canVisitFunction ( Function * fun ) override;
+        virtual bool canVisitEnumeration ( Enumeration * en ) override;
+        /*
+        // TODO: implement on daslang side
+        virtual bool canVisitStructureFieldInit ( Structure * var ) override {
+            if ( auto fnCanVisit = get_canVisitStructureFieldInit(classPtr) ) {
+                bool result = true;
+                runMacroFunction(context, "canVisitStructureFieldInit", [&]() {
+                    result = invoke_canVisitStructureFieldInit(context,fnCanVisit,classPtr,var);
+                });
+                return result;
+            } else {
+                return true;
+            }
+        }
+        */
+
+        virtual bool canVisitExpr ( ExprTypeInfo * expr, Expression *subexpr ) override;
+
+        /*
+        // TODO: implement
+        virtual bool canVisitIfSubexpr ( ExprIfThenElse * ) override {
+            if ( auto fnCanVisit = get_canVisitIfSubexpr(classPtr) ) {
+                bool result = true;
+                runMacroFunction(context, "canVisitIfSubexpr", [&]() {
+                    result = invoke_canVisitIfSubexpr(context,fnCanVisit,classPtr);
+                });
+                return result;
+            } else {
+                return true;
+            }
+        }
+        */
+        virtual bool canVisitMakeStructureBlock ( ExprMakeStruct * expr, Expression * blk ) override;
+        virtual bool canVisitMakeStructureBody ( ExprMakeStruct * expr ) override;
+        virtual bool canVisitArgumentInit ( Function * fun, const VariablePtr & var, Expression * init ) override;
+        virtual bool canVisitQuoteSubexpression ( ExprQuote * expr ) override;
+        virtual bool canVisitWithAliasSubexpression ( ExprAssume * expr ) override;
+        virtual bool canVisitMakeBlockBody ( ExprMakeBlock * expr ) override;
+        virtual bool canVisitTryCatchBody ( ExprTryCatch * expr ) override;
+        virtual bool canVisitMakeArray ( ExprMakeArray * expr ) override;
+        virtual bool canVisitMakeArrayIndex ( ExprMakeArray * expr, int index, Expression * init, bool lastIndex ) override;
+        virtual bool canVisitCall ( ExprCall * expr ) override;
+        virtual bool canVisitNamedCall ( ExprNamedCall * expr ) override;
+        virtual bool canVisitLooksLikeCall ( ExprLooksLikeCall * expr ) override;
+        // WHOLE PROGRAM
+        virtual void preVisitProgram ( Program * prog ) override;
+        virtual void visitProgram ( Program * prog ) override;
+        // EACH MODULE
+        virtual void preVisitModule ( Module * mod ) override;
+        virtual void visitModule ( Module * mod ) override;
+        // TYPE
+        virtual void preVisit ( TypeDecl * td ) override;
+        virtual TypeDeclPtr visit ( TypeDecl * td ) override;
+        // ALIAS
+        virtual void preVisitAlias ( TypeDecl * td, const string & name ) override;
+        virtual TypeDeclPtr visitAlias ( TypeDecl * td, const string & name ) override;
+        // ENUMERATOIN
+        virtual void preVisit ( Enumeration * enu ) override;
+        virtual void preVisitEnumerationValue ( Enumeration * enu, const string & name, Expression * value, bool last ) override;
+        virtual ExpressionPtr visitEnumerationValue ( Enumeration * enu, const string & name, Expression * value, bool last ) override;
+        virtual EnumerationPtr visit ( Enumeration * enu ) override;
+        // STRUCTURE
+        virtual void preVisit ( Structure * var ) override;
+        virtual void preVisitStructureAlias ( Structure * var, const string & name, TypeDecl * at ) override;
+        virtual TypeDeclPtr visitStructureAlias ( Structure * var, const string & name, TypeDecl * at ) override;
+        virtual void preVisitStructureField ( Structure * var, Structure::FieldDeclaration & decl, bool last ) override;
+        virtual bool canVisitStructureFieldInit ( Structure * var ) override;
+        virtual void visitStructureField ( Structure * var, Structure::FieldDeclaration & decl, bool last ) override;
+        virtual StructurePtr visit ( Structure * var ) override;
+        // REAL THINGS (AFTER STRUCTS AND ENUMS)
+        virtual void preVisitProgramBody ( Program * prog, Module * mod ) override;
+        // FUNCTON
+        virtual void preVisit ( Function * that ) override;
+        virtual FunctionPtr visit ( Function * that ) override;
+        virtual void preVisitArgument ( Function * fn, const VariablePtr & var, bool lastArg ) override;
+        virtual VariablePtr visitArgument ( Function * fn, const VariablePtr & that, bool lastArg ) override;
+        virtual void preVisitArgumentInit ( Function * fn, const VariablePtr & var, Expression * init ) override;
+        virtual ExpressionPtr visitArgumentInit ( Function * fn, const VariablePtr & var, Expression * that ) override;
+        virtual void preVisitFunctionBody ( Function * fn, Expression * that ) override;
+        virtual ExpressionPtr visitFunctionBody ( Function * fn, Expression * that ) override;
+        // ANY
+        virtual void preVisitExpression ( Expression * expr ) override;
+        virtual ExpressionPtr visitExpression ( Expression * expr ) override;
+        // BLOCK
+        virtual void preVisitBlockArgument ( ExprBlock * block, const VariablePtr & var, bool lastArg ) override;
+        virtual VariablePtr visitBlockArgument ( ExprBlock * block, const VariablePtr & var, bool lastArg ) override;
+        virtual void preVisitBlockArgumentInit ( ExprBlock * block, const VariablePtr & var, Expression * init ) override;
+        virtual ExpressionPtr visitBlockArgumentInit ( ExprBlock * block, const VariablePtr & var, Expression * that ) override;
+        virtual void preVisitBlockExpression ( ExprBlock * block, Expression * expr ) override;
+        virtual ExpressionPtr visitBlockExpression (  ExprBlock * block, Expression * expr ) override;
+        virtual void preVisitBlockFinal ( ExprBlock * block ) override;
+        virtual void visitBlockFinal ( ExprBlock * block ) override;
+        virtual void preVisitBlockFinalExpression ( ExprBlock * block, Expression * expr ) override;
+        virtual ExpressionPtr visitBlockFinalExpression (  ExprBlock * block, Expression * expr ) override;
+        // LET
+        virtual void preVisitLet ( ExprLet * let, const VariablePtr & var, bool last ) override;
+        virtual VariablePtr visitLet ( ExprLet * let, const VariablePtr & var, bool last ) override;
+        virtual void preVisitLetInit ( ExprLet * let, const VariablePtr & var, Expression * init ) override;
+        virtual ExpressionPtr visitLetInit ( ExprLet * let, const VariablePtr & var, Expression * that ) override;
+        // GLOBAL LET
+        virtual void preVisitGlobalLetBody ( Program * prog ) override;
+        virtual void visitGlobalLetBody ( Program * prog ) override;
+        virtual void preVisitGlobalLet ( const VariablePtr & var ) override;
+        virtual VariablePtr visitGlobalLet ( const VariablePtr & var ) override;
+        virtual void preVisitGlobalLetInit ( const VariablePtr & var, Expression * that ) override;
+        virtual ExpressionPtr visitGlobalLetInit ( const VariablePtr & var, Expression * that ) override;
+        // STRING BUILDER
+        virtual void preVisit ( ExprStringBuilder * expr ) override;
+        virtual void preVisitStringBuilderElement ( ExprStringBuilder * sb, Expression * expr, bool last ) override;
+        virtual ExpressionPtr visitStringBuilderElement ( ExprStringBuilder * sb, Expression * expr, bool last ) override;
+        virtual ExpressionPtr visit ( ExprStringBuilder * expr ) override;
+        // NEW
+        virtual void preVisitNewArg ( ExprNew * call, Expression * arg, bool last ) override;
+        virtual ExpressionPtr visitNewArg ( ExprNew * call, Expression * arg , bool last ) override;
+        // NAMED CALL
+        virtual void preVisitNamedCallArg ( ExprNamedCall * call, MakeFieldDecl * arg, bool last ) override;
+        virtual MakeFieldDeclPtr visitNamedCallArg ( ExprNamedCall * call, MakeFieldDecl * arg , bool last ) override;
+        // CALL
+        virtual void preVisitCallArg ( ExprCall * call, Expression * arg, bool last ) override;
+        virtual ExpressionPtr visitCallArg ( ExprCall * call, Expression * arg , bool last ) override;
+        // CALL
+        virtual bool canVisitLooksLikeCallArg ( ExprLooksLikeCall * call, Expression * arg, bool last ) override;
+        virtual void preVisitLooksLikeCallArg ( ExprLooksLikeCall * call, Expression * arg, bool last ) override;
+        virtual ExpressionPtr visitLooksLikeCallArg ( ExprLooksLikeCall * call, Expression * arg , bool last ) override;
+        // NULL COAELESCING
+        virtual void preVisitNullCoaelescingDefault ( ExprNullCoalescing * expr, Expression * def ) override;
+        // TAG
+        virtual void preVisitTagValue ( ExprTag * expr, Expression * val ) override;
+        // AT
+        virtual void preVisitAtIndex ( ExprAt * expr, Expression * index ) override;
+        // SAFE AT
+        virtual void preVisitSafeAtIndex ( ExprSafeAt * expr, Expression * index ) override;
+        // IS
+        virtual void preVisitType ( ExprIs * expr, TypeDecl * val ) override;
+        // OP2
+        virtual void preVisitRight ( ExprOp2 * expr, Expression * right ) override;
+        // OP3
+        virtual void preVisitLeft  ( ExprOp3 * expr, Expression * left ) override;
+        virtual void preVisitRight ( ExprOp3 * expr, Expression * right ) override;
+        // COPY
+        virtual bool isRightFirst ( ExprCopy * expr ) override;
+        virtual void preVisitRight ( ExprCopy * expr, Expression * right ) override;
+        // MOVE
+        virtual bool isRightFirst ( ExprMove * expr ) override;
+        virtual void preVisitRight ( ExprMove * expr, Expression * right ) override;
+        // CLONE
+        virtual bool isRightFirst ( ExprClone * expr ) override;
+        virtual void preVisitRight ( ExprClone * expr, Expression * right ) override;
+        // WITH
+        virtual void preVisitWithBody ( ExprWith * expr, Expression * body ) override;
+        // WHILE
+        virtual void preVisitWhileBody ( ExprWhile * expr, Expression * right ) override;
+        // TRY-CATCH
+        virtual void preVisitCatch ( ExprTryCatch * expr, Expression * that ) override;
+        // IF-THEN-ELSE
+        virtual void preVisitIfBlock ( ExprIfThenElse * expr, Expression * that ) override;
+        virtual void preVisitElseBlock ( ExprIfThenElse * expr, Expression * that ) override;
+        // FOR
+        virtual void preVisitFor ( ExprFor * expr, const VariablePtr & var, bool last ) override;
+        virtual VariablePtr visitFor ( ExprFor * expr, const VariablePtr & var, bool last ) override;
+        virtual void preVisitForStack ( ExprFor * expr ) override;
+        virtual void preVisitForBody ( ExprFor * expr, Expression * /*that*/ ) override;
+        virtual void preVisitForSource ( ExprFor * expr, Expression * that, bool last ) override;
+        virtual ExpressionPtr visitForSource ( ExprFor * expr, Expression * that , bool last ) override;
+        // MAKE VARIANT
+        virtual void preVisitMakeVariantField ( ExprMakeVariant * expr, int index, MakeFieldDecl * decl, bool lastField ) override;
+        virtual MakeFieldDeclPtr visitMakeVariantField(ExprMakeVariant * expr, int index, MakeFieldDecl * decl, bool lastField) override;
+// MAKE STRUCTURE
+        virtual void preVisitMakeStructureIndex ( ExprMakeStruct * expr, int index, bool lastIndex ) override;
+        virtual void visitMakeStructureIndex ( ExprMakeStruct * expr, int index, bool lastField ) override;
+        virtual void preVisitMakeStructureField ( ExprMakeStruct * expr, int index, MakeFieldDecl * decl, bool lastField ) override;
+        virtual MakeFieldDeclPtr visitMakeStructureField ( ExprMakeStruct * expr, int index, MakeFieldDecl * decl, bool lastField ) override;
+        virtual void preVisitMakeStructureBlock ( ExprMakeStruct * expr, Expression * blk ) override;
+        virtual ExpressionPtr visitMakeStructureBlock ( ExprMakeStruct * expr, Expression * blk ) override;
+        // MAKE ARRAY
+        virtual void preVisitMakeArrayIndex ( ExprMakeArray * expr, int index, Expression * init, bool lastIndex ) override;
+        virtual ExpressionPtr visitMakeArrayIndex ( ExprMakeArray * expr, int index, Expression * init, bool lastField ) override;
+        // MAKE TUPLE
+        virtual void preVisitMakeTupleIndex ( ExprMakeTuple * expr, int index, Expression * init, bool lastIndex ) override;
+        virtual ExpressionPtr visitMakeTupleIndex ( ExprMakeTuple * expr, int index, Expression * init, bool lastField ) override;
+        // ARRAY COMPREHENSION
+        virtual void preVisitArrayComprehensionSubexpr ( ExprArrayComprehension * expr, Expression * subexpr ) override;
+        virtual void preVisitArrayComprehensionWhere ( ExprArrayComprehension * expr, Expression * where ) override;
+        // DELETE
+        virtual void preVisitDeleteSizeExpression ( ExprDelete * expr, Expression * that ) override {
+            if ( auto fnPreVisit = get_preVisitExprDeleteSizeExpression(classPtr) ) {
+                runMacroFunction(context, "preVisitDeleteSizeExpression", [&]() {
+                    invoke_preVisitExprDeleteSizeExpression(context,fnPreVisit,classPtr,expr,that);
+                });
+            }
+        }
+
+#define VISIT_EXPR(ExprType) \
+       virtual void preVisit ( ExprType * that ) override { \
+            preVisitExpression(that); \
+            if ( auto fnPreVisit = get_preVisit##ExprType(classPtr) ) { \
+                runMacroFunction(context, "preVisit", [&]() { \
+                    invoke_preVisit##ExprType(context,fnPreVisit,classPtr,that); \
+                }); \
+            } \
+        } \
+        virtual ExpressionPtr visit ( ExprType * that ) override { \
+            visitExpression(that); \
+            if ( auto fnVisit = get_visit##ExprType(classPtr) ) { \
+                ExpressionPtr result = nullptr; \
+                runMacroFunction(context, "visit", [&]() { \
+                    result = invoke_visit##ExprType(context,fnVisit,classPtr,that); \
+                }); \
+                return result ? result : that; \
+            } else { \
+                return that; \
+            } \
+        }
+        // all visitable expressions
+        VISIT_EXPR(ExprCallMacro)
+        VISIT_EXPR(ExprUnsafe)
+        VISIT_EXPR(ExprReader)
+        VISIT_EXPR(ExprLabel)
+        VISIT_EXPR(ExprGoto)
+        VISIT_EXPR(ExprRef2Value)
+        VISIT_EXPR(ExprRef2Ptr)
+        VISIT_EXPR(ExprPtr2Ref)
+        VISIT_EXPR(ExprAddr)
+        VISIT_EXPR(ExprNullCoalescing)
+        VISIT_EXPR(ExprAssert)
+        VISIT_EXPR(ExprStaticAssert)
+        VISIT_EXPR(ExprQuote)
+        VISIT_EXPR(ExprDebug)
+        VISIT_EXPR(ExprInvoke)
+        VISIT_EXPR(ExprErase)
+        VISIT_EXPR(ExprSetInsert)
+        VISIT_EXPR(ExprFind)
+        VISIT_EXPR(ExprKeyExists)
+        VISIT_EXPR(ExprAscend)
+        VISIT_EXPR(ExprCast)
+        VISIT_EXPR(ExprNew)
+        VISIT_EXPR(ExprDelete)
+        VISIT_EXPR(ExprAt)
+        VISIT_EXPR(ExprSafeAt)
+        VISIT_EXPR(ExprBlock)
+        VISIT_EXPR(ExprVar)
+        VISIT_EXPR(ExprSwizzle)
+        VISIT_EXPR(ExprField)
+        VISIT_EXPR(ExprSafeField)
+        VISIT_EXPR(ExprIsVariant)
+        VISIT_EXPR(ExprAsVariant)
+        VISIT_EXPR(ExprSafeAsVariant)
+        VISIT_EXPR(ExprOp1)
+        VISIT_EXPR(ExprOp2)
+        VISIT_EXPR(ExprOp3)
+        VISIT_EXPR(ExprCopy)
+        VISIT_EXPR(ExprMove)
+        VISIT_EXPR(ExprClone)
+        VISIT_EXPR(ExprTryCatch)
+        VISIT_EXPR(ExprReturn)
+        VISIT_EXPR(ExprYield)
+        VISIT_EXPR(ExprBreak)
+        VISIT_EXPR(ExprContinue)
+        VISIT_EXPR(ExprConst)
+        VISIT_EXPR(ExprFakeContext)
+        VISIT_EXPR(ExprFakeLineInfo)
+        VISIT_EXPR(ExprConstPtr)
+        VISIT_EXPR(ExprConstEnumeration)
+        VISIT_EXPR(ExprConstBitfield)
+        VISIT_EXPR(ExprConstInt8)
+        VISIT_EXPR(ExprConstInt16)
+        VISIT_EXPR(ExprConstInt64)
+        VISIT_EXPR(ExprConstInt)
+        VISIT_EXPR(ExprConstInt2)
+        VISIT_EXPR(ExprConstInt3)
+        VISIT_EXPR(ExprConstInt4)
+        VISIT_EXPR(ExprConstUInt8)
+        VISIT_EXPR(ExprConstUInt16)
+        VISIT_EXPR(ExprConstUInt64)
+        VISIT_EXPR(ExprConstUInt)
+        VISIT_EXPR(ExprConstUInt2)
+        VISIT_EXPR(ExprConstUInt3)
+        VISIT_EXPR(ExprConstUInt4)
+        VISIT_EXPR(ExprConstRange)
+        VISIT_EXPR(ExprConstURange)
+        VISIT_EXPR(ExprConstRange64)
+        VISIT_EXPR(ExprConstURange64)
+        VISIT_EXPR(ExprConstBool)
+        VISIT_EXPR(ExprConstFloat)
+        VISIT_EXPR(ExprConstFloat16)
+        VISIT_EXPR(ExprConstFloat2)
+        VISIT_EXPR(ExprConstFloat3)
+        VISIT_EXPR(ExprConstFloat4)
+        VISIT_EXPR(ExprConstString)
+        VISIT_EXPR(ExprConstDouble)
+        VISIT_EXPR(ExprLet)
+        VISIT_EXPR(ExprFor)
+        VISIT_EXPR(ExprLooksLikeCall)
+        VISIT_EXPR(ExprMakeBlock)
+        VISIT_EXPR(ExprMakeGenerator)
+        VISIT_EXPR(ExprTypeInfo)
+        VISIT_EXPR(ExprIs)
+        VISIT_EXPR(ExprCall)
+        VISIT_EXPR(ExprNamedCall)
+        VISIT_EXPR(ExprIfThenElse)
+        VISIT_EXPR(ExprWith)
+        VISIT_EXPR(ExprAssume)
+        VISIT_EXPR(ExprWhile)
+        VISIT_EXPR(ExprMakeStruct)
+        VISIT_EXPR(ExprMakeVariant)
+        VISIT_EXPR(ExprMakeArray)
+        VISIT_EXPR(ExprMakeTuple)
+        VISIT_EXPR(ExprArrayComprehension)
+        VISIT_EXPR(ExprMemZero)
+        VISIT_EXPR(ExprTypeDecl)
+        VISIT_EXPR(ExprTag)
+#undef VISIT_EXPR
+
+    protected:
+        void *      classPtr;
+        Context *   context;
+    };
 
     void runMacroFunction ( Context * context, const string & message, const callable<void()> & subexpr ) {
         auto timeM = ref_time_ticks();
@@ -2654,6 +2982,169 @@ namespace das {
         return res;
     }
 
+    class ConstVisitorAdapter : public ConstVisitor, AstConstVisitor_Adapter {
+    public:
+        ConstVisitorAdapter ( char * pClass, const StructInfo * info, Context * ctx )
+            : AstConstVisitor_Adapter(info), classPtr(pClass), context(ctx) {}
+#define DAS_CONST_ADAPT_VOID(DasName, Method, Params, ...) \
+        virtual void Method Params override { \
+            if ( auto fn = get_##DasName(classPtr) ) { \
+                runMacroFunction(context, #DasName, [&]() { \
+                    invoke_##DasName(context,fn,classPtr,__VA_ARGS__); \
+                }); \
+            } \
+        }
+#define DAS_CONST_ADAPT_BOOL(DasName, Method, Params, ...) \
+        virtual bool Method Params override { \
+            if ( auto fn = get_##DasName(classPtr) ) { \
+                bool result = true; \
+                runMacroFunction(context, #DasName, [&]() { \
+                    result = invoke_##DasName(context,fn,classPtr,__VA_ARGS__); \
+                }); \
+                return result; \
+            } \
+            return ConstVisitor::Method(__VA_ARGS__); \
+        }
+        DAS_CONST_ADAPT_VOID(preVisitTypeDecl, preVisit, (const TypeDecl * td), td)
+        DAS_CONST_ADAPT_VOID(visitTypeDecl, visit, (const TypeDecl * td), td)
+        DAS_CONST_ADAPT_VOID(preVisitExpression, preVisitExpression, (const Expression * expr), expr)
+        DAS_CONST_ADAPT_VOID(visitExpression, visitExpression, (const Expression * expr), expr)
+        DAS_CONST_ADAPT_VOID(preVisitExprBlockArgument, preVisitBlockArgument, (const ExprBlock * block, const Variable * var, bool lastArg), block,var,lastArg)
+        DAS_CONST_ADAPT_VOID(visitExprBlockArgument, visitBlockArgument, (const ExprBlock * block, const Variable * var, bool lastArg), block,var,lastArg)
+        DAS_CONST_ADAPT_VOID(preVisitExprBlockArgumentInit, preVisitBlockArgumentInit, (const ExprBlock * block, const Variable * var, const Expression * init), block,var,init)
+        DAS_CONST_ADAPT_VOID(visitExprBlockArgumentInit, visitBlockArgumentInit, (const ExprBlock * block, const Variable * var, const Expression * init), block,var,init)
+        DAS_CONST_ADAPT_VOID(preVisitExprBlockExpression, preVisitBlockExpression, (const ExprBlock * block, const Expression * expr), block,expr)
+        DAS_CONST_ADAPT_VOID(visitExprBlockExpression, visitBlockExpression, (const ExprBlock * block, const Expression * expr), block,expr)
+        DAS_CONST_ADAPT_VOID(preVisitExprBlockFinal, preVisitBlockFinal, (const ExprBlock * block), block)
+        DAS_CONST_ADAPT_VOID(visitExprBlockFinal, visitBlockFinal, (const ExprBlock * block), block)
+        DAS_CONST_ADAPT_VOID(preVisitExprBlockFinalExpression, preVisitBlockFinalExpression, (const ExprBlock * block, const Expression * expr), block,expr)
+        DAS_CONST_ADAPT_VOID(visitExprBlockFinalExpression, visitBlockFinalExpression, (const ExprBlock * block, const Expression * expr), block,expr)
+        DAS_CONST_ADAPT_VOID(preVisitExprLetVariable, preVisitLet, (const ExprLet * let, const Variable * var, bool last), let,var,last)
+        DAS_CONST_ADAPT_VOID(visitExprLetVariable, visitLet, (const ExprLet * let, const Variable * var, bool last), let,var,last)
+        DAS_CONST_ADAPT_VOID(preVisitExprLetVariableInit, preVisitLetInit, (const ExprLet * let, const Variable * var, const Expression * init), let,var,init)
+        DAS_CONST_ADAPT_VOID(visitExprLetVariableInit, visitLetInit, (const ExprLet * let, const Variable * var, const Expression * init), let,var,init)
+        DAS_CONST_ADAPT_VOID(preVisitExprStringBuilderElement, preVisitStringBuilderElement, (const ExprStringBuilder * sb, const Expression * expr, bool last), sb,expr,last)
+        DAS_CONST_ADAPT_VOID(visitExprStringBuilderElement, visitStringBuilderElement, (const ExprStringBuilder * sb, const Expression * expr, bool last), sb,expr,last)
+        DAS_CONST_ADAPT_VOID(preVisitExprNewArgument, preVisitNewArg, (const ExprNew * call, const Expression * arg, bool last), call,arg,last)
+        DAS_CONST_ADAPT_VOID(visitExprNewArgument, visitNewArg, (const ExprNew * call, const Expression * arg, bool last), call,arg,last)
+        DAS_CONST_ADAPT_VOID(preVisitExprNamedCallArgument, preVisitNamedCallArg, (const ExprNamedCall * call, const MakeFieldDecl * arg, bool last), call,arg,last)
+        DAS_CONST_ADAPT_VOID(visitExprNamedCallArgument, visitNamedCallArg, (const ExprNamedCall * call, const MakeFieldDecl * arg, bool last), call,arg,last)
+        DAS_CONST_ADAPT_BOOL(canVisitExprLooksLikeCallArgument, canVisitLooksLikeCallArg, (const ExprLooksLikeCall * call, const Expression * arg, bool last), call,arg,last)
+        DAS_CONST_ADAPT_VOID(preVisitExprLooksLikeCallArgument, preVisitLooksLikeCallArg, (const ExprLooksLikeCall * call, const Expression * arg, bool last), call,arg,last)
+        DAS_CONST_ADAPT_VOID(visitExprLooksLikeCallArgument, visitLooksLikeCallArg, (const ExprLooksLikeCall * call, const Expression * arg, bool last), call,arg,last)
+        DAS_CONST_ADAPT_BOOL(canVisitCall, canVisitCall, (const ExprCall * expr), expr)
+        DAS_CONST_ADAPT_BOOL(canVisitNamedCall, canVisitNamedCall, (const ExprNamedCall * expr), expr)
+        DAS_CONST_ADAPT_BOOL(canVisitLooksLikeCall, canVisitLooksLikeCall, (const ExprLooksLikeCall * expr), expr)
+        DAS_CONST_ADAPT_VOID(preVisitExprCallArgument, preVisitCallArg, (const ExprCall * call, const Expression * arg, bool last), call,arg,last)
+        DAS_CONST_ADAPT_VOID(visitExprCallArgument, visitCallArg, (const ExprCall * call, const Expression * arg, bool last), call,arg,last)
+        DAS_CONST_ADAPT_VOID(preVisitExprNullCoalescingDefault, preVisitNullCoaelescingDefault, (const ExprNullCoalescing * expr, const Expression * defval), expr,defval)
+        DAS_CONST_ADAPT_VOID(preVisitExprAtIndex, preVisitAtIndex, (const ExprAt * expr, const Expression * index), expr,index)
+        DAS_CONST_ADAPT_VOID(preVisitExprSafeAtIndex, preVisitSafeAtIndex, (const ExprSafeAt * expr, const Expression * index), expr,index)
+        DAS_CONST_ADAPT_VOID(preVisitExprIsType, preVisitType, (const ExprIs * expr, const TypeDecl * typeDecl), expr,typeDecl)
+        DAS_CONST_ADAPT_VOID(preVisitExprOp2Right, preVisitRight, (const ExprOp2 * expr, const Expression * right), expr,right)
+        DAS_CONST_ADAPT_VOID(preVisitExprOp3Left, preVisitLeft, (const ExprOp3 * expr, const Expression * left), expr,left)
+        DAS_CONST_ADAPT_VOID(preVisitExprOp3Right, preVisitRight, (const ExprOp3 * expr, const Expression * right), expr,right)
+        DAS_CONST_ADAPT_BOOL(isRightFirstExprCopy, isRightFirst, (const ExprCopy * expr), expr)
+        DAS_CONST_ADAPT_VOID(preVisitExprCopyRight, preVisitRight, (const ExprCopy * expr, const Expression * right), expr,right)
+        DAS_CONST_ADAPT_BOOL(isRightFirstExprMove, isRightFirst, (const ExprMove * expr), expr)
+        DAS_CONST_ADAPT_VOID(preVisitExprMoveRight, preVisitRight, (const ExprMove * expr, const Expression * right), expr,right)
+        DAS_CONST_ADAPT_BOOL(isRightFirstExprClone, isRightFirst, (const ExprClone * expr), expr)
+        DAS_CONST_ADAPT_VOID(preVisitExprCloneRight, preVisitRight, (const ExprClone * expr, const Expression * right), expr,right)
+        DAS_CONST_ADAPT_BOOL(canVisitWithAliasSubexpression, canVisitWithAliasSubexpression, (const ExprAssume * expr), expr)
+        DAS_CONST_ADAPT_VOID(preVisitExprWithBody, preVisitWithBody, (const ExprWith * expr, const Expression * body), expr,body)
+        DAS_CONST_ADAPT_VOID(preVisitExprWhileBody, preVisitWhileBody, (const ExprWhile * expr, const Expression * body), expr,body)
+        DAS_CONST_ADAPT_VOID(preVisitExprTryCatchCatch, preVisitCatch, (const ExprTryCatch * expr, const Expression * body), expr,body)
+        DAS_CONST_ADAPT_VOID(preVisitExprIfThenElseIfBlock, preVisitIfBlock, (const ExprIfThenElse * expr, const Expression * body), expr,body)
+        DAS_CONST_ADAPT_VOID(preVisitExprIfThenElseElseBlock, preVisitElseBlock, (const ExprIfThenElse * expr, const Expression * body), expr,body)
+        DAS_CONST_ADAPT_VOID(preVisitExprForVariable, preVisitFor, (const ExprFor * expr, const Variable * var, bool last), expr,var,last)
+        DAS_CONST_ADAPT_VOID(visitExprForVariable, visitFor, (const ExprFor * expr, const Variable * var, bool last), expr,var,last)
+        DAS_CONST_ADAPT_VOID(preVisitExprForSource, preVisitForSource, (const ExprFor * expr, const Expression * source, bool last), expr,source,last)
+        DAS_CONST_ADAPT_VOID(visitExprForSource, visitForSource, (const ExprFor * expr, const Expression * source, bool last), expr,source,last)
+        DAS_CONST_ADAPT_VOID(preVisitExprForStack, preVisitForStack, (const ExprFor * expr), expr)
+        DAS_CONST_ADAPT_VOID(preVisitExprForBody, preVisitForBody, (const ExprFor * expr, const Expression * body), expr,body)
+        DAS_CONST_ADAPT_VOID(preVisitExprMakeVariantField, preVisitMakeVariantField, (const ExprMakeVariant * expr, int index, const MakeFieldDecl * decl, bool last), expr,index,decl,last)
+        DAS_CONST_ADAPT_VOID(visitExprMakeVariantField, visitMakeVariantField, (const ExprMakeVariant * expr, int index, const MakeFieldDecl * decl, bool last), expr,index,decl,last)
+        DAS_CONST_ADAPT_BOOL(canVisitExprMakeStructBody, canVisitMakeStructureBody, (const ExprMakeStruct * expr), expr)
+        DAS_CONST_ADAPT_BOOL(canVisitExprMakeStructBlock, canVisitMakeStructureBlock, (const ExprMakeStruct * expr, const Expression * blk), expr,blk)
+        DAS_CONST_ADAPT_VOID(preVisitExprMakeStructIndex, preVisitMakeStructureIndex, (const ExprMakeStruct * expr, int index, bool last), expr,index,last)
+        DAS_CONST_ADAPT_VOID(visitExprMakeStructIndex, visitMakeStructureIndex, (const ExprMakeStruct * expr, int index, bool last), expr,index,last)
+        DAS_CONST_ADAPT_VOID(preVisitExprMakeStructField, preVisitMakeStructureField, (const ExprMakeStruct * expr, int index, const MakeFieldDecl * decl, bool last), expr,index,decl,last)
+        DAS_CONST_ADAPT_VOID(visitExprMakeStructField, visitMakeStructureField, (const ExprMakeStruct * expr, int index, const MakeFieldDecl * decl, bool last), expr,index,decl,last)
+        DAS_CONST_ADAPT_VOID(preVisitMakeStructureBlock, preVisitMakeStructureBlock, (const ExprMakeStruct * expr, const Expression * blk), expr,blk)
+        DAS_CONST_ADAPT_VOID(visitMakeStructureBlock, visitMakeStructureBlock, (const ExprMakeStruct * expr, const Expression * blk), expr,blk)
+        DAS_CONST_ADAPT_VOID(preVisitExprMakeArrayIndex, preVisitMakeArrayIndex, (const ExprMakeArray * expr, int index, const Expression * init, bool last), expr,index,init,last)
+        DAS_CONST_ADAPT_VOID(visitExprMakeArrayIndex, visitMakeArrayIndex, (const ExprMakeArray * expr, int index, const Expression * init, bool last), expr,index,init,last)
+        DAS_CONST_ADAPT_VOID(preVisitExprMakeTupleIndex, preVisitMakeTupleIndex, (const ExprMakeTuple * expr, int index, const Expression * init, bool last), expr,index,init,last)
+        DAS_CONST_ADAPT_VOID(visitExprMakeTupleIndex, visitMakeTupleIndex, (const ExprMakeTuple * expr, int index, const Expression * init, bool last), expr,index,init,last)
+        DAS_CONST_ADAPT_VOID(preVisitExprArrayComprehensionSubexpr, preVisitArrayComprehensionSubexpr, (const ExprArrayComprehension * expr, const Expression * subexpr), expr,subexpr)
+        DAS_CONST_ADAPT_VOID(preVisitExprArrayComprehensionWhere, preVisitArrayComprehensionWhere, (const ExprArrayComprehension * expr, const Expression * filter), expr,filter)
+        DAS_CONST_ADAPT_BOOL(canVisitExprTypeInfo, canVisitExpr, (const ExprTypeInfo * expr, const Expression * subexpr), expr,subexpr)
+        DAS_CONST_ADAPT_BOOL(canVisitQuoteSubexpression, canVisitQuoteSubexpression, (const ExprQuote * expr), expr)
+        DAS_CONST_ADAPT_VOID(preVisitExprDeleteSizeExpression, preVisitDeleteSizeExpression, (const ExprDelete * expr, const Expression * size), expr,size)
+        DAS_CONST_ADAPT_VOID(preVisitExprTagValue, preVisitTagValue, (const ExprTag * expr, const Expression * value), expr,value)
+        DAS_CONST_ADAPT_BOOL(canVisitMakeBlockBody, canVisitMakeBlockBody, (const ExprMakeBlock * expr), expr)
+        DAS_CONST_ADAPT_BOOL(canVisitTryCatchBody, canVisitTryCatchBody, (const ExprTryCatch * expr), expr)
+        DAS_CONST_ADAPT_BOOL(canVisitMakeArray, canVisitMakeArray, (const ExprMakeArray * expr), expr)
+        DAS_CONST_ADAPT_BOOL(canVisitMakeArrayIndex, canVisitMakeArrayIndex, (const ExprMakeArray * expr, int index, const Expression * init, bool last), expr,index,init,last)
+#define DAS_CONST_ADAPT_EXPR(ExprType) \
+        virtual void preVisit ( const ExprType * that ) override { \
+            preVisitExpression(that); \
+            if ( auto fn = get_preVisit##ExprType(classPtr) ) { \
+                runMacroFunction(context, "preVisit", [&]() { \
+                    invoke_preVisit##ExprType(context,fn,classPtr,that); \
+                }); \
+            } \
+        } \
+        virtual void visit ( const ExprType * that ) override { \
+            visitExpression(that); \
+            if ( auto fn = get_visit##ExprType(classPtr) ) { \
+                runMacroFunction(context, "visit", [&]() { \
+                    invoke_visit##ExprType(context,fn,classPtr,that); \
+                }); \
+            } \
+        }
+        DAS_CONST_ADAPT_EXPR(ExprStringBuilder)
+        DAS_CONST_VISIT_EXPR_LIST(DAS_CONST_ADAPT_EXPR)
+#undef DAS_CONST_ADAPT_EXPR
+#undef DAS_CONST_ADAPT_BOOL
+#undef DAS_CONST_ADAPT_VOID
+    protected:
+        void *      classPtr;
+        Context *   context;
+    };
+
+    struct AstConstVisitorAdapterAnnotation : ManagedStructureAnnotation<ConstVisitorAdapter,false,false> {
+        AstConstVisitorAdapterAnnotation(ModuleLibrary & ml)
+            : ManagedStructureAnnotation ("ConstVisitorAdapter", ml) {
+        }
+    };
+
+    void makeConstVisitor ( const void * pClass, const StructInfo * info,
+            const TBlock<void,ConstVisitorAdapter*> & blk, Context * context, LineInfoArg * at ) {
+        ConstVisitorAdapter adapter((char *)pClass,info,context);
+        vec4f args[1];
+        args[0] = cast<ConstVisitorAdapter*>::from(&adapter);
+        context->invoke(blk, args, nullptr, at);
+    }
+
+    void astConstVisitExpression ( const Expression * expr, ConstVisitorAdapter * adapter, Context * context, LineInfoArg * line_info ) {
+        if (!adapter)
+            context->throw_error_at(line_info, "adapter is required");
+        if (!expr)
+            context->throw_error_at(line_info, "expr is required");
+        expr->visit(*adapter);
+    }
+
+    void astConstVisitFunction ( const Function * func, ConstVisitorAdapter * adapter, Context * context, LineInfoArg * line_info ) {
+        if (!adapter)
+            context->throw_error_at(line_info, "adapter is required");
+        if (!func)
+            context->throw_error_at(line_info, "function is required");
+        if ( func->body ) {
+            func->body->visit(*adapter);
+        }
+    }
+
     void astVisitBlockFinally ( ExprBlock * expr, VisitorAdapter * adapter, Context * context, LineInfoArg * line_info ) {
         if (!adapter)
             context->throw_error_at(line_info, "adapter is required");
@@ -2701,6 +3192,16 @@ namespace das {
         addExtern<DAS_BIND_FUN(astVisitTypeDecl)>(*this, lib,  "visit",
             SideEffects::accessExternal, "astVisitTypeDecl")
                 ->args({"expression","adapter","context","line"});
+        addAnnotation(new AstConstVisitorAdapterAnnotation(lib));
+        addExtern<DAS_BIND_FUN(makeConstVisitor)>(*this, lib,  "make_const_visitor",
+            SideEffects::modifyExternal, "makeConstVisitor")
+                ->args({"class","info","blk","context","at"})->unsafeOperation = true;
+        addExtern<DAS_BIND_FUN(astConstVisitExpression)>(*this, lib,  "visit",
+            SideEffects::accessExternal, "astConstVisitExpression")
+                ->args({"expression","adapter","context","line"});
+        addExtern<DAS_BIND_FUN(astConstVisitFunction)>(*this, lib,  "visit",
+            SideEffects::accessExternal, "astConstVisitFunction")
+                ->args({"function","adapter","context","line"});
         addExtern<DAS_BIND_FUN(astVisitBlockFinally)>(*this, lib,  "visit_finally",
             SideEffects::accessExternal, "astVisitBlockFinally")
                 ->args({"expression","adapter","context","line"});

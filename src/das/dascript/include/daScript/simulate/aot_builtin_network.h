@@ -5,7 +5,7 @@
 
 namespace das {
     bool makeServer ( const void * pClass, const StructInfo * info, Context * context );
-    bool server_init ( Server * server, int port, Context * ctx, LineInfoArg * at );
+    bool server_init ( Server * server, int port, const char * host, Context * ctx, LineInfoArg * at );
     bool server_is_open ( Server * server, Context * context, LineInfoArg * at );
     bool server_is_connected ( Server * server, Context * context, LineInfoArg * at );
     bool server_send ( Server * server, uint8_t * data, int32_t size, Context * context, LineInfoArg * at );

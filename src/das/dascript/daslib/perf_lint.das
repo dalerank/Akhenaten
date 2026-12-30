@@ -43,8 +43,9 @@ module perf_lint shared private
 //!   PERF028 — console / file I/O on a hot path ([hot_path] / [no_io])
 //!
 //! PERF026-028 are annotation-gated: nothing is checked until a function declares a contract.
-//! [cold_path] prunes the walk; @scratch on a field (or on a by-ref helper parameter) declares a
-//! reused buffer whose sizing is intentional. See skills/perf_lint.md.
+//! [cold_path] prunes the walk; @scratch or @pool on a field (or
+//! on a by-ref helper parameter) declares a reused buffer whose
+//! sizing is intentional. See skills/perf_lint.md.
 //!
 //! The five markers are registered compiler-side (src/builtin/module_builtin_runtime.cpp, beside
 //! [clone]), so code under contract requires NOTHING and pays no build time. This module is the
@@ -285,25 +286,18 @@ def private perf033_delete_frees_shared(td : TypeDeclPtr; var seen : table<Struc
     return false
 }
 
-def private has_annotation(annotations; name : string) : bool {
-    for (a in annotations) {
-        if (a.name == name) return true
-    }
-    return false
-}
-
 def private is_annotated_dest(var expr : Expression?; name : string) : bool {
     return false if (expr == null)
     if (expr is ExprField) {
         var f = expr as ExprField
         let fd = f.field
-        if (fd != null && has_annotation(fd.annotation, name)) return true
+        if (fd != null && lint_has_annotation(fd.annotation, name)) return true
         return is_annotated_dest(f.value, name)
     }
     if (expr is ExprVar) {
         var v = (expr as ExprVar).variable
         if (v != null) {
-            if (has_annotation(v.annotation, name)) return true
+            if (lint_has_annotation(v.annotation, name)) return true
             if (v._type != null && v._type.flags.ref && v.init != null) {
                 return is_annotated_dest(v.init, name)
             }
@@ -317,12 +311,16 @@ def private is_annotated_dest(var expr : Expression?; name : string) : bool {
     return false
 }
 
-def private is_scratch_dest(var expr : Expression?) : bool => is_annotated_dest(expr, "scratch")
+//! `@scratch` and `@pool` both declare intentional sizing
+def private is_reused_dest(var expr : Expression?) : bool =>
+    is_annotated_dest(expr, "scratch") || is_annotated_dest(expr, "pool")
 
-def private takes_scratch_arg(fn : Function?) : bool {
+def private takes_reused_arg(fn : Function?) : bool {
     return false if (fn == null)
     for (arg in fn.arguments) {
-        if (has_annotation(arg.annotation, "scratch")) return true
+        let marked = (lint_has_annotation(arg.annotation, "scratch")
+            || lint_has_annotation(arg.annotation, "pool"))
+        return true if (marked)
     }
     return false
 }
@@ -383,8 +381,8 @@ class HotBodyScan : AstVisitor {
         return if (panic_depth > 0)
         let origin = string(expr.func.fromGeneric != null ? expr.func.fromGeneric.name : expr.func.name)
         if (!empty(expr.arguments)
-            && ((is_container_sizing(origin) && is_scratch_dest(expr.arguments[0]))
-                || takes_scratch_arg(expr.func))) {
+            && ((is_container_sizing(origin) && is_reused_dest(expr.arguments[0]))
+                || takes_reused_arg(expr.func))) {
             return
         }
         if (is_env_builtin(n)) {
@@ -425,7 +423,7 @@ class HotBodyScan : AstVisitor {
 
     def override preVisitExprAt(var expr : ExprAt?) : void {
         if (expr.subexpr == null || expr.subexpr._type == null) return
-        if (expr.subexpr._type.baseType == Type.tTable && !is_scratch_dest(expr.subexpr)) {
+        if (expr.subexpr._type.baseType == Type.tTable && !is_reused_dest(expr.subexpr)) {
             add_sink(HotBits.perf026_alloc, "table index (inserts a default entry when the key is missing)", expr)
         }
     }
@@ -2422,7 +2420,7 @@ class PerfLintVisitor : AstVisitor {
     }
 
     def check_perf032_declaration(td : TypeDeclPtr; annotations : AnnotationArgumentList; at : LineInfo) : void {
-        if (td == null || !has_annotation(annotations, "exact_size")) return
+        if (td == null || !lint_has_annotation(annotations, "exact_size")) return
         if (td.baseType != Type.tArray) {
             perf_warning("PERF032: @exact_size does not apply to " +
                 "`{describe(td, false, false, false)}` - the annotation is an array contract " +
@@ -2823,7 +2821,8 @@ class PerfLintVisitor : AstVisitor {
         }
         delete parts
         let esc = "[cold_path] on the callee, // nolint on the line, or DAS_LINT_DISABLE for a whole run"
-        let esc_alloc = "@scratch on the destination field if it is a reused buffer, {esc}"
+        let esc_alloc = ("@scratch on the destination field if it is a reused buffer " +
+            "(@pool if it owns what it holds across calls), {esc}")
         if (sink.bit.perf026_alloc) {
             perf_warning("PERF026: {sink.what} allocates or frees on a hot path, via {chain}{sink_pos}; hoist it out of the hot path. To allow it: {esc_alloc}", at)
         } elif (sink.bit.perf027_env) {

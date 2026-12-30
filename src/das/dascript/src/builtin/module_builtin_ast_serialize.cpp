@@ -638,7 +638,7 @@ namespace das {
     }
 
     bool AstSerializer::isInThisModule ( Function * & ptr ) {
-        return ptr->module == thisModule;
+        return ptr->module == thisModule && !ptr->builtIn;
     }
 
     // A module-less struct/enum (e.g. a local/anonymous type reached through a
@@ -1090,7 +1090,7 @@ namespace das {
                 DAS_SER_PROFILE(*this, "FileInfo.payload");
                 number = uint32_t(writeFileInfos.size());
                 serializeAdaptiveSize32(number);
-                info->serialize(*this);
+                *this << info->name << info->tabSize;
             } else {
                 serializeAdaptiveSize32(number);
             }
@@ -1109,13 +1109,9 @@ namespace das {
             }
             SERIALIZER_VERIFYF(number == readFileInfos.size() + 1, "corrupt stream: file info #%u past the %u numbered so far",
                 number, unsigned(readFileInfos.size()));
-            uint8_t tag = 0; *this << tag;
-            switch ( tag ) {
-                case 0: info = new FileInfo; break;
-                case 1: info = new TextFileInfo; break;
-                default: SERIALIZER_VERIFYF(false, "Unreachable");
-            }
-            info->serialize(*this);
+            info = new FileInfo;
+            *this << info->name << info->tabSize;
+            deleteUponFinish.push_back(info);
             if ( fileAccess && !info->name.empty() && !isCppBindingAt(LineInfo(info, 0, 0, 0, 0)) ) {
                 if ( FileInfo * live = fileAccess->getFileInfo(info->name) ) {
                     info = live;
@@ -1165,57 +1161,6 @@ namespace das {
                 struct_ = new Structure();
                 setReadNode(id, struct_);
                 struct_->serialize(*this);
-            }
-        }
-        return *this;
-    }
-
-    void FileAccess::serialize ( AstSerializer & ser ) {
-        if ( ser.writing ) {
-            uint8_t tag = 0;
-            ser << tag;
-        }
-        ser << files;
-    }
-
-    void ModuleFileAccess::serialize ( AstSerializer & ser ) {
-        if ( ser.writing ) {
-            uint8_t tag = 1;
-            ser << tag;
-        }
-        ser << files;
-    }
-
-    AstSerializer & AstSerializer::operator << ( FileAccessPtr & ptr ) {
-        dtag(HASH_TAG("FileAccessPtr"));
-        bool is_null = ptr == nullptr;
-        *this << is_null;
-        if ( is_null ) {
-            if ( !writing ) ptr = nullptr;
-            return *this;
-        }
-        if ( writing ) {
-            auto p = getSerializeId(ptr.get());
-            *this << p;
-            if ( !isWritten(p) ) {
-                markWritten(p);
-                ptr->serialize(*this);
-            }
-        } else {
-            SerializeNodeId p; *this << p;
-            if ( auto node = readNode<FileAccess>(p) ) {
-                ptr.orphan();
-                FileAccessPtr t = node;
-                ptr = t;
-            } else {
-                uint8_t tag = 0; *this << tag;
-                switch ( tag ) {
-                    case 0: ptr = make_smart<FileAccess>(); break;
-                    case 1: ptr = make_smart<ModuleFileAccess>(); break;
-                    default: SERIALIZER_VERIFYF(false, "Unreachable");
-                }
-                setReadNode(p, ptr.get());
-                ptr->serialize(*this);
             }
         }
         return *this;
@@ -1858,7 +1803,6 @@ namespace das {
         }
         ser << totalStackSize  << totalGenLabel;
         ser << at            << atDecl          << module;
-        ser << hash          << aotHash;  // do not serialize inferStack
         {
             DAS_SER_PROFILE(ser, "Function.aliases");
             ser << resultAliases << argumentAliases << resultAliasesGlobals;
@@ -2501,37 +2445,6 @@ namespace das {
         ser << static_cast <vector<MakeFieldDeclPtr> &> ( *this );
     }
 
-    void FileInfo::serialize ( AstSerializer & ser ) {
-        uint8_t tag = 0;
-        if ( ser.writing ) {
-            ser << tag;
-        }
-        ser << name << tabSize;
-        if ( !ser.writing ) {
-            ser.deleteUponFinish.push_back(this);
-        }
-        // Note: we do not serialize profileData
-    }
-
-    void TextFileInfo::serialize ( AstSerializer & ser ) {
-        uint8_t tag = 1; // Signify the text file info
-        if ( ser.writing ) {
-            ser << tag;
-        }
-        ser << name << tabSize;
-        ser.serializeAdaptiveSize32(sourceLength);
-        if ( !ser.writing ) {
-            ser.deleteUponFinish.push_back(this);
-        }
-        // ser << owner;
-        // if ( ser.writing ) {
-        //     ser.write((const void *) source, sourceLength);
-        // } else {
-        //     source = (char *) das_aligned_alloc16(sourceLength + 1);
-        //     ser.read((void *) source, sourceLength);
-        // }
-    }
-
     AstSerializer & AstSerializer::operator << ( CallMacro * & ptr ) {
         dtag(HASH_TAG("CallMacro *"));
         DAS_SER_PROFILE(*this, "CallMacro*");
@@ -2882,8 +2795,11 @@ namespace das {
 
     void serializeFunctions ( AstSerializer & ser, safebox<Function, FunctionPtr> & functions ) {
         if ( ser.writing ) {
-            uint64_t size = functions.unlocked_size(); ser << size;
+            uint64_t size = 0;
+            functions.foreach ( [&] ( FunctionPtr g ) { if ( !g->builtIn ) size ++; } );
+            ser << size;
             functions.foreach ( [&] ( FunctionPtr g ) {
+                if ( g->builtIn ) return;
                 string name = g->getMangledName();
                 {
                     DAS_SER_PROFILE(ser, "Functions.mangledName");
@@ -3072,6 +2988,7 @@ namespace das {
 
         DAS_SER_PROFILE(ser, "Module.useSets");
         functions.foreach ([&] ( FunctionPtr f ) {
+            if ( f->builtIn ) return;
             if ( ser.writing ) {
                 ser << f->name;
             } else {
@@ -3194,7 +3111,8 @@ namespace das {
         X(report_private_functions) X(log_compile_time) X(log_total_compile_time) \
         X(log_module_compile_time) X(log_optimization) X(log_optimization_passes) X(force_escape_free) \
         X(force_allocate_on_stack) X(force_partial_escape_free) X(log_escape_analysis) X(log_gc_time) \
-        X(debug_infer_flag) X(temp_table_lint_warning) X(module_cache) X(keep_symbol_tables)
+        X(debug_infer_flag) X(temp_table_lint_warning) X(module_cache) X(keep_symbol_tables) \
+        X(max_framed_call_depth)
 
     static bool cachedPoliciesMatch ( const CodeOfPolicies & a, const CodeOfPolicies & b ) {
     #define DAS_POLICY_FIELD_SAME(f) if ( !(a.f == b.f) ) return false;
@@ -3238,7 +3156,7 @@ namespace das {
             if ( !quietCache ) LOG(LogLevel::warning) << "das: serialize: program " << (writing ? "write" : "read") << " failed: " << r.what() << "\n";
             failed = true;
             seenNewModule = true;
-            if ( program ) program->failToCompile = true;
+            if ( program && !writing ) program->failToCompile = true;
             // scope guards in the impl repointed the active gc root during unwind;
             // the caller replaces the (now gutted) program via replaceProgramKeepGcRootValid
         } catch ( ... ) {
@@ -3248,7 +3166,7 @@ namespace das {
             if ( !quietCache ) LOG(LogLevel::warning) << "das: serialize: program " << (writing ? "write" : "read") << " failed: unknown exception\n";
             failed = true;
             seenNewModule = true;
-            if ( program ) program->failToCompile = true;
+            if ( program && !writing ) program->failToCompile = true;
         }
         // per-record scratch must never survive into the next record: a failed or
         // early-returned record leaves refs whose targets die with it (throwaway root,
@@ -3316,6 +3234,13 @@ namespace das {
         ser.profEnd();
 #endif
 
+        // throwaway already-exists reads park nodes here. They may be referenced through
+        // the patch maps, and readStrings holds views into their strings, until the record
+        // is fully read (the require and typedef module reads included), then sweep with
+        // the function scope. Declared before the reading block's ActiveRootGuard, so the
+        // guard repoints the active root before this dies.
+        gc_root throwaway_root;
+
         if ( writing ) {
             moduleLibrary = &program->library;  // Module::serialize binds *moduleLibrary (finalizeModule)
             vector<Module *> modules;
@@ -3382,9 +3307,7 @@ namespace das {
             // after this line gc_links through a dangling pointer into freed memory
             auto & activeRoot = gc_root::gc_get_active_root();
             const bool activeWasThisModule = program->thisModule && activeRoot == program->thisModule->module_gc_root.get();
-            // throwaway already-exists reads park nodes here — they may be referenced
-            // through the patch maps until all modules are read, then sweep with scope
-            gc_root throwaway_root;
+            // throwaway already-exists reads park nodes on throwaway_root, declared above
             ActiveRootGuard throwaway_guard { &throwaway_root };
             if ( activeWasThisModule ) activeRoot = &throwaway_root;
 
@@ -3496,6 +3419,22 @@ namespace das {
         }
 
         ser << program->allRequireDecl;
+        // src/ast/ARCHITECTURE.md#program-scoped-symbol-state
+        uint32_t typedefModules = uint32_t(program->usedTypedefModules.size());
+        ser << typedefModules;
+        if ( ser.writing ) {
+            vector<Module *> mods;
+            mods.reserve(typedefModules);
+            for ( auto mod : program->usedTypedefModules ) mods.push_back(const_cast<Module *>(mod));
+            sort(mods.begin(), mods.end(), [] ( Module * a, Module * b ) { return a->nameHash < b->nameHash; });
+            for ( auto & mod : mods ) ser << mod;
+        } else {
+            for ( uint32_t i = 0; i != typedefModules; ++i ) {
+                Module * mod = nullptr;
+                ser << mod;
+                if ( mod ) program->usedTypedefModules.insert(mod);
+            }
+        }
         // the node table is per program
         clearNodeIds();
     }
@@ -3530,6 +3469,7 @@ namespace das {
             ser.buffer->flush();
             return;
         }
+        if ( ser.failed ) failToCompile = true;
         if ( failToCompile ) return;
         // hosts take the program module as the library's last one: plain builtins first, then dependency order
         TopSort ts(library.modules);
@@ -3585,28 +3525,15 @@ namespace das {
     };
 
     static void listCacheRecords ( const string & dir, vector<CacheRecordInfo> & out ) {
-#ifdef _WIN32
-        struct _finddata_t c_file;
-        string findPath = dir + "*.dascache";
-        intptr_t hFile = _findfirst(findPath.c_str(), &c_file);
-        if ( hFile != -1L ) {
-            do {
-                out.push_back({dir + c_file.name, uint64_t(c_file.size), int64_t(c_file.time_write)});
-            } while ( _findnext(hFile, &c_file) == 0 );
-            _findclose(hFile);
-        }
-#else
-        if ( DIR * d = opendir(dir.c_str()) ) {
-            while ( dirent * e = readdir(d) ) {
-                string name = e->d_name;
-                if ( name.size() < 9 || name.compare(name.size() - 9, 9, ".dascache") != 0 ) continue;
-                string p = dir + name;
-                struct stat st;
-                if ( stat(p.c_str(), &st) == 0 ) out.push_back({p, uint64_t(st.st_size), int64_t(st.st_mtime)});
-            }
-            closedir(d);
-        }
-#endif
+        struct Walk { const string * dir; vector<CacheRecordInfo> * out; } walk { &dir, &out };
+        das_each_directory_entry(dir.c_str(), [](const char * entry, bool isDirectory, void * user) {
+            auto & w = *(Walk *) user;
+            string name = entry;
+            if ( isDirectory || name.size() < 9 || name.compare(name.size() - 9, 9, ".dascache") != 0 ) return;
+            string p = *w.dir + name;
+            uint64_t size; int64_t mtime; bool dirFlag;
+            if ( das_file_stat_utf8(p.c_str(), size, mtime, dirFlag) ) w.out->push_back({p, size, mtime});
+        }, &walk);
     }
 
     static long long das_process_id () {
@@ -3644,7 +3571,7 @@ namespace das {
         for ( auto & r : recs ) {
             if ( total <= limit ) break;
             if ( r.path == justWrote ) continue;
-            if ( remove(r.path.c_str()) == 0 ) total -= r.size;
+            if ( das_remove_utf8(r.path.c_str()) ) total -= r.size;
         }
     }
 #endif
@@ -3655,10 +3582,10 @@ namespace das {
         string stem = slash == string::npos ? norm : norm.substr(slash + 1);
         size_t dot = stem.rfind('.');
         if ( dot != string::npos && dot != 0 ) stem = stem.substr(0, dot);
-        struct stat bst;
         char host[64];
-        if ( !hostBinary.empty() && stat(hostBinary.c_str(), &bst) == 0 ) {
-            snprintf(host, sizeof(host), "\n%lld:%lld", (long long) bst.st_mtime, (long long) bst.st_size);
+        uint64_t hostSize; int64_t hostMtime; bool hostIsDir;
+        if ( !hostBinary.empty() && das_file_stat_utf8(hostBinary.c_str(), hostSize, hostMtime, hostIsDir) ) {
+            snprintf(host, sizeof(host), "\n%lld:%lld", (long long) hostMtime, (long long) hostSize);
         } else {
             host[0] = 0;
         }
@@ -3707,13 +3634,18 @@ namespace das {
         return key;
     }
 
+    string ModuleFileCache::embeddedPath ( const string & scriptPath, const CodeOfPolicies & policies ) {
+        char exePath[4096];
+        size_t exeLen = getExecutablePathName(exePath, sizeof(exePath));
+        return defaultPath(scriptPath, exeLen ? string(exePath, exeLen) : string(), embeddedHostOptions(policies));
+    }
+
     void ModuleFileCache::install ( const string & readFrom, const string & writeTo, bool quiet ) {
         requested = !readFrom.empty() || !writeTo.empty();
 #if !DAS_NO_FILEIO
         writePath = writeTo;
-        auto & env = *daScriptEnvironment::getBound();
         if ( !readFrom.empty() ) {
-            if ( FILE * f = fopen(readFrom.c_str(), "rb") ) {
+            if ( FILE * f = das_fopen_utf8(readFrom.c_str(), "rb") ) {
                 // 64-bit tell: plain ftell returns long (32-bit on Windows), where an
                 // oversized cache would read back negative and silently count as absent
 #ifdef _MSC_VER
@@ -3732,14 +3664,12 @@ namespace das {
             if ( !readStorage.buffer.empty() ) {
                 reader = make_unique<AstSerializer>(&readStorage, false);
                 reader->quietCache = quiet;
-                env.serializer_read = reader.get();
                 touchFile(readFrom);    // a record in use is the newest for the eviction's LRU
             }
         }
         if ( !writePath.empty() ) {
             writer = make_unique<AstSerializer>(&writeStorage, true);
             writer->quietCache = quiet;
-            env.serializer_write = writer.get();
         }
 #else
         (void) quiet;
@@ -3753,11 +3683,6 @@ namespace das {
         // from source - answer 'unavailable' rather than a silent 'none'
         if ( requested ) res.verdict = ReadVerdict::unavailable;
 #else
-        auto & env = *daScriptEnvironment::getBound();
-        // the debugger path (disableSerializationOnDebugger) may have cleared these
-        // mid-compile; clearing again is harmless, leaving them dangling is not
-        env.serializer_read = nullptr;
-        env.serializer_write = nullptr;
         if ( reader ) {
 #if DAS_SERIALIZE_PROFILE
             if ( !reader->quietCache ) { LOG tw(LogLevel::info); reader->profReport(tw); }
@@ -3787,28 +3712,40 @@ namespace das {
             if ( !writer->quietCache ) { LOG tw(LogLevel::info); writer->profReport(tw); }
 #endif
             writer->moduleLibrary = nullptr;
+            bool writeFailed = writer->failed;
             writer.reset();     // releases the parsedModules program refs before the program runs
             writeStorage.flush();
-            if ( !writeStorage.buffer.empty() ) {
+            if ( !writeFailed && !writeStorage.buffer.empty() ) {
                 // write-to-temp + rename: a concurrent reader on the same path sees a
-                // complete old or a complete new stream, never a torn one. The CRT rename
-                // cannot replace on Windows, so there is a missing-file blink there - a
-                // reader in that window just takes the cold path
+                // complete old or a complete new stream, never a torn one. On Windows the
+                // rename cannot replace a file another process holds open; the temp file
+                // was just created beside the target, so a rename refused for a holder
+                // (the error codes das_rename_utf8 classifies) onto a writable regular file
+                // there lost to that holder, whose complete stream stays in place - the
+                // cache is there, and the loser has nothing to report. POSIX rename
+                // replaces open files, so there every failure is one
                 static atomic<uint64_t> writebackSeq { 0 };
                 string tmpPath = writePath + "." + to_string(das_process_id()) + "." + to_string(writebackSeq.fetch_add(1)) + ".tmp";
                 ensureParentDirectories(writePath);
-                if ( FILE * f = fopen(tmpPath.c_str(), "wb") ) {
+                if ( FILE * f = das_fopen_utf8(tmpPath.c_str(), "wb") ) {
                     res.wroteBytes = uint64_t(fwrite(writeStorage.buffer.data(), 1, writeStorage.buffer.size(), f));
                     fclose(f);
                     res.wrote = res.wroteBytes == uint64_t(writeStorage.buffer.size());
+                    bool targetHeldByAnother = false;
                     if ( res.wrote ) {
+                        bool targetHeldOpen = false;
+                        res.wrote = das_rename_utf8(tmpPath.c_str(), writePath.c_str(), targetHeldOpen);
 #ifdef _WIN32
-                        remove(writePath.c_str());
+                        if ( targetHeldOpen ) {
+                            uint64_t size = 0; int64_t mtime = 0; bool isDirectory = false;
+                            auto wideTarget = das_utf8_to_wide(writePath.c_str());
+                            targetHeldByAnother = das_file_stat_utf8(writePath.c_str(), size, mtime, isDirectory)
+                                && !isDirectory && !wideTarget.empty() && _waccess(wideTarget.c_str(), 2) == 0;
+                        }
 #endif
-                        res.wrote = rename(tmpPath.c_str(), writePath.c_str()) == 0;
                     }
-                    if ( !res.wrote ) remove(tmpPath.c_str());   // never leave a corpse
-                    res.saveFailed = !res.wrote;
+                    if ( !res.wrote ) das_remove_utf8(tmpPath.c_str());   // never leave a corpse
+                    res.saveFailed = !res.wrote && !targetHeldByAnother;
                     if ( res.wrote ) evictModuleCache(writePath);
                 } else {
                     res.saveFailed = true;
@@ -3819,14 +3756,14 @@ namespace das {
         return res;
     }
 
-    AstSerializerState * rtti_create_ast_serializer () {
+    AstSerializerState * ast_create_serializer () {
         auto state = new AstSerializerState();
         state->storage = make_unique<SerializationStorageVector>();
         state->serializer = make_unique<AstSerializer>(state->storage.get(), true);
         return state;
     }
 
-    AstSerializerState * rtti_create_ast_deserializer ( const TArray<uint8_t> & data ) {
+    AstSerializerState * ast_create_deserializer ( const TArray<uint8_t> & data ) {
         auto state = new AstSerializerState();
         state->storage = make_unique<SerializationStorageVector>();
         state->storage->buffer.assign(data.data, data.data + data.size);
@@ -3834,14 +3771,14 @@ namespace das {
         return state;
     }
 
-    void rtti_delete_ast_serializer ( AstSerializerState * state ) {
+    void ast_delete_serializer ( AstSerializerState * state ) {
         if ( state ) {
             state->serializer->moduleLibrary = nullptr;
             delete state;
         }
     }
 
-    bool rtti_ast_serializer_serialize_program (
+    bool ast_serializer_serialize_program (
             AstSerializerState * state,
             const smart_ptr<Program> & program ) {
         auto & prog = const_cast<smart_ptr<Program> &>(program);
@@ -3849,7 +3786,7 @@ namespace das {
         return !prog->failToCompile;
     }
 
-    void rtti_ast_serializer_deserialize_program_ex (
+    void ast_serializer_deserialize_program_ex (
             AstSerializerState * state, smart_ptr<FileAccess> access, ModuleGroup * libGroup,
             const TBlock<void,bool,smart_ptr<Program>,const string> & block,
             Context * context, LineInfoArg * at ) {
@@ -3898,22 +3835,22 @@ namespace das {
         bound.g_Program = savedProg;
     }
 
-    void rtti_ast_serializer_deserialize_program (
+    void ast_serializer_deserialize_program (
             AstSerializerState * state, ModuleGroup * libGroup,
             const TBlock<void,bool,smart_ptr<Program>,const string> & block,
             Context * context, LineInfoArg * at ) {
-        rtti_ast_serializer_deserialize_program_ex(state, nullptr, libGroup, block, context, at);
+        ast_serializer_deserialize_program_ex(state, nullptr, libGroup, block, context, at);
     }
 
-    int64_t rtti_ast_serializer_finalize_usec ( AstSerializerState * state ) {
+    int64_t ast_serializer_finalize_usec ( AstSerializerState * state ) {
         return state ? int64_t(state->serializer->totFinalizeTime) : 0;
     }
 
-    int64_t rtti_ast_serializer_setup_usec ( AstSerializerState * state ) {
+    int64_t ast_serializer_setup_usec ( AstSerializerState * state ) {
         return state ? int64_t(state->serializer->totSetupTime) : 0;
     }
 
-    void rtti_ast_serializer_get_data (
+    void ast_serializer_get_data (
             AstSerializerState * state,
             const TBlock<void,TTemporary<TArray<uint8_t> const>> & block,
             Context * context, LineInfoArg * at ) {

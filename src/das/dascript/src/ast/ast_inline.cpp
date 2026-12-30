@@ -2,7 +2,9 @@
 
 #include "daScript/ast/ast.h"
 #include "daScript/ast/ast_visitor.h"
+#include "daScript/ast/ast_const_visitor.h"
 #include "daScript/ast/ast_expressions.h"
+#include "ast_generate_typed.h"
 
 namespace das {
 
@@ -27,13 +29,9 @@ namespace das {
     }
 
     // ===== [inline] splicing, auto inlining, invoke-block inlining =====
-    // runs in the patch slot (Program::patchAnnotations -> patchInline), after infer and
-    // buildAccessFlags, before lint and optimize. splices are syntax-level: cloned callee
-    // statements land in the caller, the pass reports astChanged, and the restarted infer
-    // re-resolves every name and legalizes types. three site kinds, two contracts:
     //  1. MustCall - a call to an [inline] function. fail-closed: a shape or position the
     //     splicer can't host is a compile error (bad callee shapes report at the
-    //     declaration through the annotation lint hook)
+    //     declaration through the lint pass)
     //  2. AutoCall - best-effort, optimized builds only, declines silently (counted,
     //     logged under log_optimization): calls passing a block LITERAL, plus - behind
     //     `options auto_inline_functions` - plain calls and operator sites whose callee
@@ -55,27 +53,27 @@ namespace das {
         // ----- tiny callback walk (visitor without the boilerplate) -----
 
         template <typename TT>
-        class LookupVisitor : public Visitor {
+        class LookupVisitor : public ConstVisitor {
         public:
             LookupVisitor ( const TT & cb ) : callback(cb) {}
         protected:
             const TT & callback;
-            virtual bool canVisitQuoteSubexpression ( ExprQuote * ) override { return false; }
-            virtual void preVisitExpression ( Expression * expr ) override {
-                Visitor::preVisitExpression(expr);
+            virtual bool canVisitQuoteSubexpression ( const ExprQuote * ) override { return false; }
+            virtual void preVisitExpression ( const Expression * expr ) override {
+                ConstVisitor::preVisitExpression(expr);
                 callback(expr);
             }
         };
 
         template <typename TT>
-        void lookupExpressions ( Expression * root, const TT & cb ) {
+        void lookupExpressions ( const Expression * root, const TT & cb ) {
             LookupVisitor<TT> vis(cb);
             root->visit(vis);
         }
 
         // ----- callee shape -----
 
-        class CanInlineScan : public Visitor {
+        class CanInlineScan : public ConstVisitor {
         public:
             CanInlineScan ( bool blockLiteral = false ) : forBlockLiteral(blockLiteral) {}
             string reason;
@@ -84,28 +82,28 @@ namespace das {
             bool forBlockLiteral;
             int makeBlockDepth = 0;
             int loopDepth = 0;
-            virtual bool canVisitQuoteSubexpression ( ExprQuote * ) override { return false; }
+            virtual bool canVisitQuoteSubexpression ( const ExprQuote * ) override { return false; }
             void flag ( const char * why ) { if ( !bad ) { bad = true; reason = why; } }
-            virtual void preVisit ( ExprGoto * expr ) override { Visitor::preVisit(expr); flag("body contains goto"); }
-            virtual void preVisit ( ExprLabel * expr ) override { Visitor::preVisit(expr); flag("body contains a label"); }
-            virtual void preVisit ( ExprTryCatch * expr ) override { Visitor::preVisit(expr); flag("body contains try/recover"); }
-            virtual void preVisit ( ExprYield * expr ) override { Visitor::preVisit(expr); flag("body contains yield"); }
-            virtual void preVisit ( ExprFor * expr ) override { Visitor::preVisit(expr); loopDepth ++; }
-            virtual ExpressionPtr visit ( ExprFor * expr ) override { loopDepth --; return Visitor::visit(expr); }
-            virtual void preVisit ( ExprWhile * expr ) override { Visitor::preVisit(expr); loopDepth ++; }
-            virtual ExpressionPtr visit ( ExprWhile * expr ) override { loopDepth --; return Visitor::visit(expr); }
+            virtual void preVisit ( const ExprGoto * expr ) override { ConstVisitor::preVisit(expr); flag("body contains goto"); }
+            virtual void preVisit ( const ExprLabel * expr ) override { ConstVisitor::preVisit(expr); flag("body contains a label"); }
+            virtual void preVisit ( const ExprTryCatch * expr ) override { ConstVisitor::preVisit(expr); flag("body contains try/recover"); }
+            virtual void preVisit ( const ExprYield * expr ) override { ConstVisitor::preVisit(expr); flag("body contains yield"); }
+            virtual void preVisit ( const ExprFor * expr ) override { ConstVisitor::preVisit(expr); loopDepth ++; }
+            virtual void visit ( const ExprFor * expr ) override { loopDepth --; ConstVisitor::visit(expr); }
+            virtual void preVisit ( const ExprWhile * expr ) override { ConstVisitor::preVisit(expr); loopDepth ++; }
+            virtual void visit ( const ExprWhile * expr ) override { loopDepth --; ConstVisitor::visit(expr); }
             // splicing a block body inline dissolves the block boundary; a break/continue
             // not bound to a loop inside the body would re-bind to the invoke site's loop
-            virtual void preVisit ( ExprBreak * expr ) override {
-                Visitor::preVisit(expr);
+            virtual void preVisit ( const ExprBreak * expr ) override {
+                ConstVisitor::preVisit(expr);
                 if ( forBlockLiteral && !makeBlockDepth && !loopDepth ) flag("body breaks out of the block");
             }
-            virtual void preVisit ( ExprContinue * expr ) override {
-                Visitor::preVisit(expr);
+            virtual void preVisit ( const ExprContinue * expr ) override {
+                ConstVisitor::preVisit(expr);
                 if ( forBlockLiteral && !makeBlockDepth && !loopDepth ) flag("body continues out of the block");
             }
-            virtual void preVisit ( ExprMakeBlock * expr ) override {
-                Visitor::preVisit(expr);
+            virtual void preVisit ( const ExprMakeBlock * expr ) override {
+                ConstVisitor::preVisit(expr);
                 // a plain block literal clones with the body; lambda/local-function
                 // literals lowered to generated functions - cloning those post-infer is not safe
                 if ( expr->isLambda || expr->isLocalFunction || !expr->capture.empty() ) {
@@ -113,14 +111,14 @@ namespace das {
                 }
                 makeBlockDepth ++;
             }
-            virtual ExpressionPtr visit ( ExprMakeBlock * expr ) override {
+            virtual void visit ( const ExprMakeBlock * expr ) override {
                 makeBlockDepth --;
-                return Visitor::visit(expr);
+                ConstVisitor::visit(expr);
             }
-            virtual void preVisit ( ExprMakeGenerator * expr ) override { Visitor::preVisit(expr); flag("body contains a generator"); }
+            virtual void preVisit ( const ExprMakeGenerator * expr ) override { ConstVisitor::preVisit(expr); flag("body contains a generator"); }
             // assume aliases are function-scoped by name and not renamed by the splice -
             // two spliced bodies declaring the same alias collide (30700)
-            virtual void preVisit ( ExprAssume * expr ) override { Visitor::preVisit(expr); flag("body contains an assume expression"); }
+            virtual void preVisit ( const ExprAssume * expr ) override { ConstVisitor::preVisit(expr); flag("body contains an assume expression"); }
         };
 
 
@@ -165,9 +163,11 @@ namespace das {
             das_hash_map<Variable *, int>   readCount;
             das_hash_set<Variable *>        readUnderLoop;
             das_hash_set<Variable *>        readAsRefArg;   // handed onward to a REF parameter - needs real storage, not a value
+            das_hash_set<Variable *>        readAsPlace;
+            das_hash_set<Variable *>        readAsValue;
         };
 
-        class ParamReadScan : public Visitor {
+        class ParamReadScan : public ConstVisitor {
         public:
             ParamReadScan ( const vector<VariablePtr> & paramVars, ParamReadStats & into ) : stats(into) {
                 for ( auto & arg : paramVars ) params.insert(arg);
@@ -176,42 +176,59 @@ namespace das {
             das_hash_set<Variable *> params;
             ParamReadStats & stats;
             int loopDepth = 0;
-            virtual bool canVisitQuoteSubexpression ( ExprQuote * ) override { return false; }
-            virtual void preVisit ( ExprFor * expr ) override { Visitor::preVisit(expr); loopDepth ++; }
-            virtual ExpressionPtr visit ( ExprFor * expr ) override { loopDepth --; return Visitor::visit(expr); }
-            virtual void preVisit ( ExprWhile * expr ) override { Visitor::preVisit(expr); loopDepth ++; }
-            virtual ExpressionPtr visit ( ExprWhile * expr ) override { loopDepth --; return Visitor::visit(expr); }
+            virtual bool canVisitQuoteSubexpression ( const ExprQuote * ) override { return false; }
+            virtual void preVisit ( const ExprFor * expr ) override { ConstVisitor::preVisit(expr); loopDepth ++; }
+            virtual void visit ( const ExprFor * expr ) override { loopDepth --; ConstVisitor::visit(expr); }
+            virtual void preVisit ( const ExprWhile * expr ) override { ConstVisitor::preVisit(expr); loopDepth ++; }
+            virtual void visit ( const ExprWhile * expr ) override { loopDepth --; ConstVisitor::visit(expr); }
             // a block literal's body may run any number of times - reads inside count as under-loop
-            virtual void preVisit ( ExprMakeBlock * expr ) override { Visitor::preVisit(expr); loopDepth ++; }
-            virtual ExpressionPtr visit ( ExprMakeBlock * expr ) override { loopDepth --; return Visitor::visit(expr); }
-            virtual void preVisit ( ExprVar * expr ) override {
-                Visitor::preVisit(expr);
+            virtual void preVisit ( const ExprMakeBlock * expr ) override { ConstVisitor::preVisit(expr); loopDepth ++; }
+            virtual void visit ( const ExprMakeBlock * expr ) override { loopDepth --; ConstVisitor::visit(expr); }
+            das_hash_set<const Expression *> underR2V;
+            virtual void preVisit ( const ExprRef2Value * expr ) override {
+                ConstVisitor::preVisit(expr);
+                if ( expr->subexpr->rtti_isVar() ) underR2V.insert(expr->subexpr);
+            }
+            // src/ast/ARCHITECTURE_INLINE.md#inline-read-only-var-parameter
+            das_hash_set<const Expression *> derefBase;
+            void noteDeref ( const Expression * base ) {
+                if ( base && base->rtti_isVar() && base->type && base->type->isPointer() ) derefBase.insert(base);
+            }
+            virtual void preVisit ( const ExprField * expr ) override { ConstVisitor::preVisit(expr); noteDeref(expr->value); }
+            virtual void preVisit ( const ExprSafeField * expr ) override { ConstVisitor::preVisit(expr); noteDeref(expr->value); }
+            virtual void preVisit ( const ExprAt * expr ) override { ConstVisitor::preVisit(expr); noteDeref(expr->subexpr); }
+            virtual void preVisit ( const ExprPtr2Ref * expr ) override { ConstVisitor::preVisit(expr); noteDeref(expr->subexpr); }
+            virtual void preVisit ( const ExprVar * expr ) override {
+                ConstVisitor::preVisit(expr);
                 if ( expr->variable && params.find(expr->variable)!=params.end() ) {
                     stats.readCount[expr->variable] ++;
                     if ( loopDepth ) stats.readUnderLoop.insert(expr->variable);
+                    if ( expr->r2v || underR2V.find(expr)!=underR2V.end() || derefBase.find(expr)!=derefBase.end() ) {
+                        stats.readAsValue.insert(expr->variable);
+                    } else if ( !expr->type || !expr->type->isRefType() ) {
+                        stats.readAsPlace.insert(expr->variable);
+                    }
                 }
             }
-            void notePos ( ExprCallFunc * call ) {
+            void notePos ( const ExprCallFunc * call ) {
                 if ( !call->func ) return;
                 for ( size_t i=0, is=call->arguments.size(); i!=is && i!=call->func->arguments.size(); ++i ) {
                     auto & fa = call->func->arguments[i];
                     if ( !fa->type || !fa->type->isRef() ) continue;
-                    Expression * a = call->arguments[i];
-                    if ( a && a->rtti_isR2V() ) a = static_cast<ExprRef2Value *>(a)->subexpr;
+                    const Expression * a = call->arguments[i];
+                    if ( a && a->rtti_isR2V() ) a = static_cast<const ExprRef2Value *>(a)->subexpr;
                     if ( a && a->rtti_isVar() ) {
-                        auto v = static_cast<ExprVar *>(a)->variable;
+                        auto v = static_cast<const ExprVar *>(a)->variable;
                         if ( v && params.find(v)!=params.end() ) stats.readAsRefArg.insert(v);
                     }
                 }
             }
-            virtual void preVisit ( ExprCall * expr ) override { Visitor::preVisit(expr); notePos(expr); }
-            virtual void preVisit ( ExprOp1 * expr ) override { Visitor::preVisit(expr); notePos(expr); }
-            virtual void preVisit ( ExprOp2 * expr ) override { Visitor::preVisit(expr); notePos(expr); }
+            virtual void preVisit ( const ExprCall * expr ) override { ConstVisitor::preVisit(expr); notePos(expr); }
+            virtual void preVisit ( const ExprOp1 * expr ) override { ConstVisitor::preVisit(expr); notePos(expr); }
+            virtual void preVisit ( const ExprOp2 * expr ) override { ConstVisitor::preVisit(expr); notePos(expr); }
         };
 
         // ----- cross-module reference scan (splice gate) -----
-        // a spliced body re-resolves in the DESTINATION module; the scan sorts references
-        // that stop resolving there into CrossVerdict's two severities
 
         struct CrossVerdict {
             string hard;        // symbol that stops the splice outright
@@ -219,7 +236,7 @@ namespace das {
             string scope;       // symbol that needs the with (module) wrapper
         };
 
-        class PrivateUseScan : public Visitor {
+        class PrivateUseScan : public ConstVisitor {
         public:
             PrivateUseScan ( Module * calleeModule, Module * destModule, bool programOwnsBody )
                 : mod(calleeModule), dest(destModule), underscoreExempt(programOwnsBody) {}
@@ -274,29 +291,29 @@ namespace das {
                     scopeNeed(origin->name);
                 }
             }
-            virtual bool canVisitQuoteSubexpression ( ExprQuote * ) override { return false; }
-            virtual void preVisit ( ExprCall * expr ) override {
-                Visitor::preVisit(expr);
+            virtual bool canVisitQuoteSubexpression ( const ExprQuote * ) override { return false; }
+            virtual void preVisit ( const ExprCall * expr ) override {
+                ConstVisitor::preVisit(expr);
                 checkFunc(expr->func, expr->name, expr->generated);
             }
-            virtual void preVisit ( ExprOp1 * expr ) override {
-                Visitor::preVisit(expr);
+            virtual void preVisit ( const ExprOp1 * expr ) override {
+                ConstVisitor::preVisit(expr);
                 checkFunc(expr->func, "", true);
             }
-            virtual void preVisit ( ExprOp2 * expr ) override {
-                Visitor::preVisit(expr);
+            virtual void preVisit ( const ExprOp2 * expr ) override {
+                ConstVisitor::preVisit(expr);
                 checkFunc(expr->func, "", true);
             }
-            virtual void preVisit ( ExprOp3 * expr ) override {
-                Visitor::preVisit(expr);
+            virtual void preVisit ( const ExprOp3 * expr ) override {
+                ConstVisitor::preVisit(expr);
                 checkFunc(expr->func, "", true);
             }
-            virtual void preVisit ( ExprAddr * expr ) override {
-                Visitor::preVisit(expr);
+            virtual void preVisit ( const ExprAddr * expr ) override {
+                ConstVisitor::preVisit(expr);
                 checkFunc(expr->func, expr->target, expr->generated);
             }
-            virtual void preVisit ( ExprVar * expr ) override {
-                Visitor::preVisit(expr);
+            virtual void preVisit ( const ExprVar * expr ) override {
+                ConstVisitor::preVisit(expr);
                 if ( !expr->variable || !verdict.hard.empty() ) return;
                 checkName(expr->name, expr->generated, nullptr);
                 if ( expr->variable->private_variable ) {
@@ -310,54 +327,167 @@ namespace das {
 
         // ----- cloned-body fixup: rename locals, substitute parameter reads -----
 
-        struct ArgSub {
-            Expression *    substitute = nullptr;   // tier A/B: clone this at every read
-            string          tempName;               // tier C: read this temp instead
+        class CloneShape : public Visitor {
+        public:
+            vector<Expression *> nodes;
+            vector<Variable *> vars;
+        protected:
+            virtual bool canVisitQuoteSubexpression ( ExprQuote * ) override { return false; }
+            virtual void preVisitExpression ( Expression * expr ) override {
+                Visitor::preVisitExpression(expr);
+                nodes.push_back(expr);
+            }
+            virtual void preVisitLet ( ExprLet * let, const VariablePtr & var, bool last ) override {
+                Visitor::preVisitLet(let, var, last);
+                vars.push_back(var);
+            }
+            virtual void preVisit ( ExprFor * expr ) override {
+                Visitor::preVisit(expr);
+                for ( auto & var : expr->iteratorVariables ) vars.push_back(var);
+            }
+            virtual void preVisitBlockArgument ( ExprBlock * block, const VariablePtr & var, bool lastArg ) override {
+                Visitor::preVisitBlockArgument(block, var, lastArg);
+                vars.push_back(var);
+            }
         };
 
-        // every declaration name in the caller. infer resolves LOCALS BEFORE BLOCK
-        // ARGUMENTS, so a spliced can_shadow argument loses to any same-named caller
-        // declaration - reads inside the block would silently bind the caller's variable
-        class DeclNameCollect : public Visitor {
+        class RefUnfolding : public Visitor {
+        protected:
+            virtual bool canVisitQuoteSubexpression ( ExprQuote * ) override { return false; }
+            template <typename TT>
+            Expression * unfold ( TT * expr ) {
+                if ( !expr->r2v || !expr->type ) return expr;
+                expr->r2v = false;
+                expr->type->ref = true;
+                return makeValue(expr);
+            }
+            virtual ExpressionPtr visit ( ExprVar * expr ) override { return unfold(expr); }
+            virtual ExpressionPtr visit ( ExprField * expr ) override { return unfold(expr); }
+            virtual ExpressionPtr visit ( ExprAsVariant * expr ) override { return unfold(expr); }
+            virtual ExpressionPtr visit ( ExprSafeAsVariant * expr ) override { return unfold(expr); }
+            virtual ExpressionPtr visit ( ExprAt * expr ) override { return unfold(expr); }
+        };
+
+        Expression * cloneTyped ( Expression * src, const das_hash_set<Variable *> * boundParams = nullptr ) {
+            Expression * res = src->clone();
+            CloneShape from, to;
+            src->visit(from);
+            res->visit(to);
+            DAS_VERIFYF(from.nodes.size()==to.nodes.size() && from.vars.size()==to.vars.size(),
+                "typed clone: the clone has a different shape");
+            das_hash_map<Expression *, Expression *> nodeMap;
+            das_hash_map<Variable *, Variable *> varMap;
+            for ( size_t i=0, is=from.nodes.size(); i!=is; ++i ) nodeMap[from.nodes[i]] = to.nodes[i];
+            for ( size_t i=0, is=from.vars.size(); i!=is; ++i ) {
+                if ( boundParams && boundParams->find(from.vars[i])!=boundParams->end() ) continue;
+                varMap[from.vars[i]] = to.vars[i];
+            }
+            auto mapBlock = [&]( ExprBlock * blk ) -> ExprBlock * {
+                auto it = nodeMap.find(blk);
+                return it!=nodeMap.end() ? static_cast<ExprBlock *>(it->second) : blk;
+            };
+            for ( size_t i=0, is=from.nodes.size(); i!=is; ++i ) {
+                Expression * o = from.nodes[i];
+                Expression * c = to.nodes[i];
+                c->isForLoopSource = o->isForLoopSource;
+                c->isCallArgument = o->isCallArgument;
+                if ( o->rtti_isCallFunc() ) {
+                    static_cast<ExprCallFunc *>(c)->func = static_cast<ExprCallFunc *>(o)->func;
+                }
+                if ( o->rtti_isVar() ) {
+                    auto ov = static_cast<ExprVar *>(o);
+                    auto cv = static_cast<ExprVar *>(c);
+                    cv->varFlags = ov->varFlags;
+                    if ( ov->variable ) {
+                        auto it = varMap.find(ov->variable);
+                        if ( it!=varMap.end() ) cv->variable = it->second;
+                    }
+                    if ( ov->pBlock ) cv->pBlock = mapBlock(ov->pBlock);
+                } else if ( o->rtti_isReturn() ) {
+                    auto orr = static_cast<ExprReturn *>(o);
+                    auto cr = static_cast<ExprReturn *>(c);
+                    cr->returnReference = orr->returnReference;
+                    cr->returnInBlock = orr->returnInBlock;
+                    if ( orr->returnType ) cr->returnType = new TypeDecl(*orr->returnType);
+                } else if ( o->rtti_isMakeStruct() ) {
+                    auto om = static_cast<ExprMakeStruct *>(o);
+                    auto cm = static_cast<ExprMakeStruct *>(c);
+                    cm->constructor = om->constructor;
+                    cm->initAllFields = om->initAllFields;
+                } else if ( o->rtti_isFor() ) {
+                    auto cf = static_cast<ExprFor *>(c);
+                    for ( size_t vi=0, vis=das::min(cf->iteratorVariables.size(), cf->sources.size()); vi!=vis; ++vi ) {
+                        cf->iteratorVariables[vi]->loop_source = cf->sources[vi];
+                    }
+                } else if ( o->rtti_isSwizzle() ) {
+                    auto os = static_cast<ExprSwizzle *>(o);
+                    auto cs = static_cast<ExprSwizzle *>(c);
+                    cs->fields = os->fields;
+                    cs->fieldFlags = os->fieldFlags;
+                } else if ( o->rtti_isField() || o->rtti_isSafeField() || o->rtti_isAsVariant()
+                        || o->rtti_isSafeAsVariant() || o->rtti_isIsVariant() ) {
+                    auto of = static_cast<ExprField *>(o);
+                    auto cf = static_cast<ExprField *>(c);
+                    cf->fieldFlags = of->fieldFlags;
+                    cf->derefFlags = of->derefFlags;
+                    cf->annotation = of->annotation;
+                    if ( o->rtti_isSafeField() ) static_cast<ExprSafeField *>(c)->skipQQ = static_cast<ExprSafeField *>(o)->skipQQ;
+                    if ( o->rtti_isSafeAsVariant() ) static_cast<ExprSafeAsVariant *>(c)->skipQQ = static_cast<ExprSafeAsVariant *>(o)->skipQQ;
+                } else if ( o->rtti_isAt() || o->rtti_isSafeAt() ) {
+                    static_cast<ExprAt *>(c)->atFlags = static_cast<ExprAt *>(o)->atFlags;
+                } else if ( o->rtti_isPtr2Ref() ) {
+                    static_cast<ExprPtr2Ref *>(c)->unsafeDeref = static_cast<ExprPtr2Ref *>(o)->unsafeDeref;
+                } else if ( strcmp(o->__rtti, "ExprTypeInfo")==0 ) {
+                    static_cast<ExprTypeInfo *>(c)->macro = static_cast<ExprTypeInfo *>(o)->macro;
+                }
+            }
+            RefUnfolding unfolding;
+            return res->visit(unfolding);
+        }
+
+        struct ArgSub {
+            Expression *    substitute = nullptr;   // tier A/B: clone this at every read
+            Variable *      temp = nullptr;         // tier C: read this temp instead
+        };
+
+        class DeclNameCollect : public ConstVisitor {
         public:
             DeclNameCollect ( das_hash_set<string> & nn ) : names(nn) {}
         protected:
             das_hash_set<string> & names;
-            virtual bool canVisitQuoteSubexpression ( ExprQuote * ) override { return false; }
-            void add ( const VariablePtr & var ) {
+            virtual bool canVisitQuoteSubexpression ( const ExprQuote * ) override { return false; }
+            void add ( const Variable * var ) {
                 names.insert(var->name);
                 if ( !var->aka.empty() ) names.insert(var->aka);
             }
-            virtual void preVisitLet ( ExprLet * let, const VariablePtr & var, bool last ) override {
-                Visitor::preVisitLet(let, var, last);
+            virtual void preVisitLet ( const ExprLet * let, const Variable * var, bool last ) override {
+                ConstVisitor::preVisitLet(let, var, last);
                 add(var);
             }
-            virtual void preVisit ( ExprFor * expr ) override {
-                Visitor::preVisit(expr);
+            virtual void preVisit ( const ExprFor * expr ) override {
+                ConstVisitor::preVisit(expr);
                 for ( auto & var : expr->iteratorVariables ) add(var);
             }
-            virtual void preVisitBlockArgument ( ExprBlock * block, const VariablePtr & var, bool lastArg ) override {
-                Visitor::preVisitBlockArgument(block, var, lastArg);
+            virtual void preVisitBlockArgument ( const ExprBlock * block, const Variable * var, bool lastArg ) override {
+                ConstVisitor::preVisitBlockArgument(block, var, lastArg);
                 add(var);
             }
         };
 
         // free variable names of an expression (the can_shadow capture-check input)
-        class FreeNameCollect : public Visitor {
+        class FreeNameCollect : public ConstVisitor {
         public:
             FreeNameCollect ( das_hash_set<string> & nn ) : names(nn) {}
         protected:
             das_hash_set<string> & names;
-            virtual bool canVisitQuoteSubexpression ( ExprQuote * ) override { return false; }
-            virtual void preVisit ( ExprVar * expr ) override {
-                Visitor::preVisit(expr);
+            virtual bool canVisitQuoteSubexpression ( const ExprQuote * ) override { return false; }
+            virtual void preVisit ( const ExprVar * expr ) override {
+                ConstVisitor::preVisit(expr);
                 names.insert(expr->name);
             }
         };
 
-        // the callee's local declarations, so reads can be renamed by name
-        // (infer re-resolves every ExprVar by name; consistent renaming is all it takes)
-        class LocalNameCollect : public Visitor {
+        class LocalNameCollect : public ConstVisitor {
         public:
             LocalNameCollect ( das_hash_map<string, string> & r, das_hash_set<string> & cs, const string & p )
                 : rename(r), canShadowArgs(cs), prefix(p) {}
@@ -367,23 +497,23 @@ namespace das {
             // argument name) - never renamed; colliding sites decline instead
             das_hash_set<string> & canShadowArgs;
             string prefix;
-            virtual bool canVisitQuoteSubexpression ( ExprQuote * ) override { return false; }
+            virtual bool canVisitQuoteSubexpression ( const ExprQuote * ) override { return false; }
             void renameVar ( const string & name, const string & aka ) {
                 if ( rename.find(name)==rename.end() ) rename[name] = joinInlineName(prefix, name);
                 if ( !aka.empty() && rename.find(aka)==rename.end() ) rename[aka] = joinInlineName(prefix, name);
             }
-            virtual void preVisitLet ( ExprLet * let, const VariablePtr & var, bool last ) override {
-                Visitor::preVisitLet(let, var, last);
+            virtual void preVisitLet ( const ExprLet * let, const Variable * var, bool last ) override {
+                ConstVisitor::preVisitLet(let, var, last);
                 renameVar(var->name, var->aka);
             }
-            virtual void preVisit ( ExprFor * expr ) override {
-                Visitor::preVisit(expr);
+            virtual void preVisit ( const ExprFor * expr ) override {
+                ConstVisitor::preVisit(expr);
                 for ( auto & var : expr->iteratorVariables ) renameVar(var->name, var->aka);
             }
             // block-literal arguments rename too: after the splice they sit in the caller's
             // scope chain, and an unrenamed argument could shadow a caller local (an error)
-            virtual void preVisitBlockArgument ( ExprBlock * block, const VariablePtr & var, bool lastArg ) override {
-                Visitor::preVisitBlockArgument(block, var, lastArg);
+            virtual void preVisitBlockArgument ( const ExprBlock * block, const Variable * var, bool lastArg ) override {
+                ConstVisitor::preVisitBlockArgument(block, var, lastArg);
                 // a plain argument must rename: after the splice it can shadow a caller-side
                 // name, which is 30701. a can_shadow argument keeps its (semantic) name.
                 if ( var->can_shadow ) {
@@ -395,9 +525,6 @@ namespace das {
             }
         };
 
-        // rewrites a cloned callee subtree for splicing: parameter reads become their
-        // planned substitution or temp read, locals rename, and r2v flags clear - a
-        // compiled callee's flags are post-optimize, the restarted infer re-derives them
         class InlineBodyRewriter : public Visitor {
         public:
             InlineBodyRewriter ( das_hash_map<Variable *, ArgSub> & ps, das_hash_map<string, string> & rn,
@@ -439,36 +566,39 @@ namespace das {
                 if ( expr->variable ) {
                     auto it = paramSub.find(expr->variable);
                     if ( it != paramSub.end() ) {
-                        if ( it->second.substitute ) {
-                            auto sub = it->second.substitute->clone();
-                            if ( expr->alwaysSafe && sub->rtti_isVar() ) sub->alwaysSafe = true;
-                            return sub;
+                        auto & sub = it->second;
+                        ExprVar * read = nullptr;
+                        if ( sub.temp ) {
+                            read = makeLocalRead(tempAt, sub.temp);
+                        } else {
+                            Expression * res = cloneTyped(sub.substitute);
+                            if ( !res->rtti_isVar() ) return res;
+                            read = static_cast<ExprVar *>(res);
+                            if ( expr->alwaysSafe ) read->alwaysSafe = true;
                         }
-                        return new ExprVar(tempAt, it->second.tempName);
+                        read->type->constant |= expr->type->constant;
+                        return read;
                     }
                 }
                 auto rit = rename.find(expr->name);
                 if ( rit != rename.end() && renameActive(expr->name) ) {
                     expr->name = rit->second;
-                    expr->variable = nullptr;   // infer re-resolves by name
                 }
-                expr->r2v = false;
                 return Visitor::visit(expr);
             }
             virtual ExpressionPtr visit ( ExprRef2Value * expr ) override {
-                // a substituted VALUE under an r2v wrapper: drop the wrapper
-                if ( expr->subexpr && expr->subexpr->type && !expr->subexpr->type->ref ) {
-                    return expr->subexpr;
+                auto sub = expr->subexpr;
+                if ( sub->rtti_isTypeDecl() && sub->type ) {
+                    if ( auto zero = makeTypeWitnessZero(expr->at, sub->type) ) return zero;
+                    return Visitor::visit(expr);
+                }
+                if ( sub->type && !sub->type->isRef() ) return sub;
+                if ( sub->type ) {
+                    expr->type = new TypeDecl(*sub->type);
+                    expr->type->ref = false;
                 }
                 return Visitor::visit(expr);
             }
-            virtual void preVisit ( ExprField * expr ) override { Visitor::preVisit(expr); expr->r2v = false; }
-            virtual void preVisit ( ExprSafeField * expr ) override { Visitor::preVisit(expr); expr->r2v = false; }
-            virtual void preVisit ( ExprAsVariant * expr ) override { Visitor::preVisit(expr); expr->r2v = false; }
-            virtual void preVisit ( ExprSafeAsVariant * expr ) override { Visitor::preVisit(expr); expr->r2v = false; }
-            virtual void preVisit ( ExprSwizzle * expr ) override { Visitor::preVisit(expr); expr->r2v = false; }
-            virtual void preVisit ( ExprAt * expr ) override { Visitor::preVisit(expr); expr->r2v = false; }
-            virtual void preVisit ( ExprSafeAt * expr ) override { Visitor::preVisit(expr); expr->r2v = false; }
             virtual void preVisitLet ( ExprLet * let, const VariablePtr & var, bool last ) override {
                 Visitor::preVisitLet(let, var, last);
                 auto rit = rename.find(var->name);
@@ -504,6 +634,14 @@ namespace das {
             virtual ExpressionPtr visit ( ExprBlock * block ) override {
                 popDeclFrame();
                 return Visitor::visit(block);
+            }
+            virtual ExpressionPtr visit ( ExprCast * expr ) override {
+                if ( expr->type && expr->subexpr->type ) expr->type->ref = expr->subexpr->type->ref;
+                return Visitor::visit(expr);
+            }
+            virtual ExpressionPtr visit ( ExprMakeBlock * expr ) override {
+                expr->type = static_cast<ExprBlock *>(expr->block)->makeBlockType();
+                return Visitor::visit(expr);
             }
             virtual void preVisitBlockArgument ( ExprBlock * block, const VariablePtr & var, bool lastArg ) override {
                 Visitor::preVisitBlockArgument(block, var, lastArg);
@@ -608,11 +746,11 @@ namespace das {
 
         BodyCost bodyCost ( Expression * body ) {
             BodyCost bc;
-            lookupExpressions(body, [&](Expression * e) {
+            lookupExpressions(body, [&](const Expression * e) {
                 bc.nodes ++;
                 if ( e->rtti_isFor() || e->rtti_isWhile() ) bc.hasLoop = true;
                 if ( e->rtti_isLet() ) {
-                    auto let = static_cast<ExprLet *>(e);
+                    auto let = static_cast<const ExprLet *>(e);
                     for ( auto & v : let->variables ) {
                         if ( v->type && !v->type->isAutoOrAlias() ) bc.stackBytes += v->type->getSizeOf64();
                     }
@@ -659,7 +797,7 @@ namespace das {
             return fitsAutoInlineBudget(fn, cfg);
         }
 
-        bool autoEligibleCall ( ExprCall * call, const AutoInlineCfg & cfg ) {
+        bool autoEligibleCall ( const ExprCall * call, const AutoInlineCfg & cfg ) {
             if ( !call->func || call->func->mustInline || call->func->builtIn ) return false;
             if ( !call->func->body || call->func->isTemplate ) return false;
             if ( call->func->neverInline ) return false;    // explicit opt-out, both tiers
@@ -674,10 +812,10 @@ namespace das {
         // the func behind a call-like splice edge: a direct call or an ExprOp1/2/3 site.
         // rtti_isOp2 is true for copy/move/clone too - their func never passes the
         // eligibility gates, so the over-approximation is harmless
-        Function * callLikeFunc ( Expression * expr ) {
-            if ( expr->rtti_isCall() ) return static_cast<ExprCall *>(expr)->func;
+        Function * callLikeFunc ( const Expression * expr ) {
+            if ( expr->rtti_isCall() ) return static_cast<const ExprCall *>(expr)->func;
             if ( expr->rtti_isOp1() || expr->rtti_isOp2() || expr->rtti_isOp3() ) {
-                return static_cast<ExprCallFunc *>(expr)->func;
+                return static_cast<const ExprCallFunc *>(expr)->func;
             }
             return nullptr;
         }
@@ -846,8 +984,9 @@ namespace das {
                 auto nc = static_cast<ExprNullCoalescing *>(e);
                 out.emplace_back(nc->subexpr, EvalKind::Eager);
                 out.emplace_back(nc->defaultValue, EvalKind::Unlowerable);
-            } else if ( e->rtti_isSafeField() ) {
-                out.emplace_back(static_cast<ExprSafeField *>(e)->value, EvalKind::Eager);
+            } else if ( e->rtti_isField() || e->rtti_isSafeField() || e->rtti_isAsVariant()
+                    || e->rtti_isIsVariant() || e->rtti_isSafeAsVariant() ) {
+                out.emplace_back(static_cast<ExprField *>(e)->value, EvalKind::Eager);
             } else if ( e->rtti_isSafeAt() ) {
                 auto sa = static_cast<ExprSafeAt *>(e);
                 out.emplace_back(sa->subexpr, EvalKind::Eager);
@@ -856,12 +995,6 @@ namespace das {
                 out.emplace_back(static_cast<ExprOp1 *>(e)->subexpr, EvalKind::Eager);
             } else if ( e->rtti_isR2V() ) {
                 out.emplace_back(static_cast<ExprRef2Value *>(e)->subexpr, EvalKind::Eager);
-            } else if ( e->rtti_isCall() ) {
-                auto c = static_cast<ExprCall *>(e);
-                for ( auto & a : c->arguments ) out.emplace_back(a, EvalKind::Eager);
-            } else if ( e->rtti_isInvoke() ) {
-                auto inv = static_cast<ExprInvoke *>(e);
-                for ( auto & a : inv->arguments ) out.emplace_back(a, EvalKind::Eager);
             } else if ( e->rtti_isStringBuilder() ) {
                 auto sb = static_cast<ExprStringBuilder *>(e);
                 for ( auto & a : sb->elements ) out.emplace_back(a, EvalKind::Eager);
@@ -881,8 +1014,6 @@ namespace das {
             } else if ( e->rtti_isWith() ) {
                 auto wi = static_cast<ExprWith *>(e);
                 if ( wi->with ) out.emplace_back(wi->with, EvalKind::Eager);
-            } else if ( e->rtti_isField() ) {
-                out.emplace_back(static_cast<ExprField *>(e)->value, EvalKind::Eager);
             } else if ( e->rtti_isAt() ) {
                 auto at = static_cast<ExprAt *>(e);
                 out.emplace_back(at->subexpr, EvalKind::Eager);
@@ -891,30 +1022,25 @@ namespace das {
                 out.emplace_back(static_cast<ExprCast *>(e)->subexpr, EvalKind::Eager);
             } else if ( e->rtti_isUnsafe() ) {
                 out.emplace_back(static_cast<ExprUnsafe *>(e)->body, EvalKind::Eager);
-            }
-        }
-
-        // mirrors lint's 30250 detection: two non-deref ref lookups into the same table
-        // (by textual identity) within one statement. lint runs AFTER the patch slot -
-        // splicing such a statement would erase the diagnostic while keeping the UB
-        void scanStatementTableAts ( Expression * e, das_hash_set<uint64_t> & seen, bool & collides ) {
-            if ( !e || collides ) return;
-            if ( e->rtti_isAt() ) {
-                auto at = static_cast<ExprAt *>(e);
-                if ( !at->underDeref && at->subexpr->type && at->subexpr->type->isGoodTableType() ) {
-                    auto h = hash64z(at->subexpr->describe().c_str());
-                    if ( !seen.insert(h).second ) { collides = true; return; }
+            } else if ( e->rtti_isRef2Ptr() ) {
+                out.emplace_back(static_cast<ExprRef2Ptr *>(e)->subexpr, EvalKind::Eager);
+            } else if ( e->rtti_isPtr2Ref() ) {
+                out.emplace_back(static_cast<ExprPtr2Ref *>(e)->subexpr, EvalKind::Eager);
+            } else if ( e->rtti_isSwizzle() ) {
+                out.emplace_back(static_cast<ExprSwizzle *>(e)->value, EvalKind::Eager);
+            } else if ( e->rtti_isAscend() ) {
+                out.emplace_back(static_cast<ExprAscend *>(e)->subexpr, EvalKind::Eager);
+            } else if ( e->rtti_isMakeStruct() ) {
+                for ( auto & fields : static_cast<ExprMakeStruct *>(e)->structs ) {
+                    for ( auto & field : *fields ) out.emplace_back(field->value, EvalKind::Eager);
                 }
+            } else if ( e->rtti_isMakeVariant() ) {
+                for ( auto & field : static_cast<ExprMakeVariant *>(e)->variants ) out.emplace_back(field->value, EvalKind::Eager);
+            } else if ( e->rtti_isMakeArray() ) {
+                for ( auto & v : static_cast<ExprMakeArray *>(e)->values ) out.emplace_back(v, EvalKind::Eager);
+            } else if ( e->rtti_isCallLikeExpr() ) {
+                for ( auto & a : static_cast<ExprLooksLikeCall *>(e)->arguments ) out.emplace_back(a, EvalKind::Eager);
             }
-            vector<pair<Expression *,EvalKind>> kids;
-            childrenInEvalOrder(e, kids);
-            for ( auto & k : kids ) scanStatementTableAts(k.first, seen, collides);
-        }
-        bool statementHasTableLookupCollision ( Expression * stmt ) {
-            das_hash_set<uint64_t> seen;
-            bool collides = false;
-            scanStatementTableAts(stmt, seen, collides);
-            return collides;
         }
 
         // an lvalue chain whose root is a global variable, walked through field/index/cast views
@@ -1073,6 +1199,47 @@ namespace das {
             return false;
         }
 
+        // src/ast/ARCHITECTURE_INLINE.md#inline-unlisted-position
+        Expression * unlistedHolderOf ( Expression * stmt, Expression * call ) {
+            bool present = false;
+            lookupExpressions(stmt, [&](const Expression * e) { present |= e==call; });
+            if ( !present ) return nullptr;
+            Expression * holder = stmt;
+            vector<pair<Expression *,EvalKind>> kids;
+            for ( ;; ) {
+                childrenInEvalOrder(holder, kids);
+                Expression * next = nullptr;
+                for ( auto & k : kids ) {
+                    if ( k.first && exprContains(k.first, call) ) { next = k.first; break; }
+                }
+                if ( !next ) return holder;
+                holder = next;
+            }
+        }
+
+        // src/ast/ARCHITECTURE_INLINE.md#inline-unsafe-expression-graft
+        ExprReturn * soleReturn ( ExprBlock * body ) {
+            for ( ;; ) {
+                if ( body->list.size()!=1 || !body->finalList.empty() ) return nullptr;
+                Expression * only = body->list.back();
+                if ( only->rtti_isReturn() ) return static_cast<ExprReturn *>(only);
+                if ( only->rtti_isUnsafe() ) only = static_cast<ExprUnsafe *>(only)->body;
+                if ( !only || !only->rtti_isBlock() ) return nullptr;
+                body = static_cast<ExprBlock *>(only);
+                if ( body->isClosure ) return nullptr;
+            }
+        }
+
+        // src/ast/ARCHITECTURE_INLINE.md#inline-unsafe-expression-graft
+        Expression * underCalleeUnsafe ( Function * callee, Expression * grafted, const LineInfo & at ) {
+            if ( !callee || !callee->hasUnsafe || !grafted ) return grafted;
+            auto wrap = new ExprUnsafe(at);
+            wrap->body = grafted;
+            wrap->generated = true;
+            if ( grafted->type ) wrap->type = new TypeDecl(*grafted->type);
+            return wrap;
+        }
+
         enum class SitePosition { Eager, Conditional, NotFound, Unsupported };
 
         struct PathScan {
@@ -1115,26 +1282,63 @@ namespace das {
             }
         }
 
-        // manufactured `let/var name [&] = init` (or an uninitialized declaration)
-        ExprLet * makeTemp ( const LineInfo & at, const string & name, Expression * init,
+        // a cast reinterprets its subexpression's storage without creating any of its own,
+        // so what the argument IS is always the thing under the casts
+        Expression * peelCasts ( Expression * e ) {
+            while ( e && e->rtti_isCast() ) e = static_cast<ExprCast *>(e)->subexpr;
+            return e;
+        }
+
+        // shapes that always produce a fresh value, never a view of caller storage. a
+        // ref-returning call types ref=true and binds a reference before reaching here; the
+        // ternary derives from ExprCallFunc yet SELECTS an arm, so it yields a view
+        bool isProvenRvalue ( Expression * e ) {
+            e = peelCasts(e);
+            if ( !e || e->rtti_isOp3() ) return false;
+            return e->rtti_isCallFunc() || e->rtti_isInvoke()
+                || e->rtti_isMakeStruct() || e->rtti_isMakeArray() || e->rtti_isMakeTuple()
+                || e->rtti_isMakeVariant();
+        }
+
+        struct TempPolicies {
+            bool relaxedPointerConst = false;
+            bool unsafeTableLookup = false;
+        };
+
+        // manufactured `let/var name [&] = init`
+        ExprLet * makeTemp ( const TempPolicies & tempPolicies, const LineInfo & at, const string & name, Expression * init,
                              bool isConst, bool isRef, bool viaMove ) {
+            // a move from a CONST source is 30940: a block holder clone-initializes, a workhorse
+            // copies, a proven rvalue moves unconst, anything else refuses
+            bool moveFromConst = viaMove && init->type->constant;
+            bool blockHolder = !isRef && init->type->isGoodBlockType();
+            if ( moveFromConst && !blockHolder && !init->type->isWorkhorseType() ) {
+                if ( !isProvenRvalue(init) ) return nullptr;
+                init->type->constant = false;
+                moveFromConst = false;
+            }
             auto var = new Variable();
             var->name = name;
             var->at = at;
             var->generated = true;
-            var->type = new TypeDecl(Type::autoinfer, at);
-            var->type->constant = isConst;
-            var->type->removeConstant = !isConst;
-            var->type->ref = isRef;
+            TypeDeclPtr autoT = new TypeDecl(Type::autoinfer, at);
+            autoT->constant = isConst;
+            autoT->removeConstant = !isConst;
+            autoT->ref = isRef;
+            auto varT = inferLetInitType(autoT, init->type, moveFromConst, tempPolicies.relaxedPointerConst);
+            if ( !varT || varT->isVoid() ) return nullptr;
+            var->type = varT;
+            if ( !var->type->at.fileInfo ) var->type->at = at;
+            var->type->sanitize();
+            init->markNoDiscard();
             var->init = init;
-            // a move from a CONST source is 30940 - it clone-initializes instead
-            bool viaClone = viaMove && init && init->type && init->type->constant;
-            var->init_via_move = viaMove && !viaClone;
-            var->init_via_clone = viaClone;
+            var->init_via_move = viaMove && !moveFromConst;
+            var->init_via_clone = moveFromConst && blockHolder;
+            if ( tempPolicies.unsafeTableLookup && !var->type->ref ) markSafeTableLookupInit(init);
             auto let = new ExprLet();
             let->at = at;
             // visibility stays closed until the init ran
-            let->atInit = init ? init->at : at;
+            let->atInit = init->at;
             let->variables.push_back(var);
             return let;
         }
@@ -1166,31 +1370,13 @@ namespace das {
         // an ExprVar on a refType parameter leaves type->ref unset (implicit ref via
         // isRefType), and casts copy that flag - so a cast/reinterpret chain rooted in
         // a parameter reads flag-false yet names caller storage
-        // a cast reinterprets its subexpression's storage without creating any of its own,
-        // so what the argument IS is always the thing under the casts
-        Expression * peelCasts ( Expression * e ) {
-            while ( e && e->rtti_isCast() ) e = static_cast<ExprCast *>(e)->subexpr;
-            return e;
-        }
-
         bool rootsInVar ( Expression * e ) {
             auto root = peelCasts(e);
             return root && root->rtti_isVar();
         }
 
-        // shapes that always produce a fresh value, never a view of caller storage. a
-        // ref-returning call types ref=true and binds a reference before reaching here; the
-        // ternary derives from ExprCallFunc yet SELECTS an arm, so it yields a view
-        bool isProvenRvalue ( Expression * e ) {
-            e = peelCasts(e);
-            if ( !e || e->rtti_isOp3() ) return false;
-            return e->rtti_isCallFunc() || e->rtti_isInvoke()
-                || e->rtti_isMakeStruct() || e->rtti_isMakeArray() || e->rtti_isMakeTuple()
-                || e->rtti_isMakeVariant();
-        }
-
-        // a by-value temp is a local, and infer rejects a local of a type that cannot be
-        // one (31020/30199) - refusing keeps the call a call, instead of erroring on a generated name
+        // a by-value temp is a local, and a type that cannot be one (31020/30199) would make
+        // an illegal local - refusing keeps the call a call, instead of erroring on a generated name
         bool tempTypeIsLocal ( Expression * init, bool ref, bool callerIsGenerator ) {
             if ( ref || !init->type ) return true;
             // block locals are legal (initialized with a make-block) - except in a generator,
@@ -1214,12 +1400,14 @@ namespace das {
         // the store runs before the unwind. NO goto: a label would disqualify the whole
         // caller from CSE and DSE
 
-        enum class RetExit { None, Maybe, Always };
+        enum class RetExit { None, Maybe, FromInnerLoop, Always };
 
         struct ReturnStoreRewrite {
-            ReturnStoreRewrite ( const string & res, const string & flag ) : resName(res), flagName(flag) {}
-            string resName;     // empty = void subject
-            string flagName;
+            ReturnStoreRewrite ( Variable * res, Variable * flag, Function * nf )
+                : resVar(res), flagVar(flag), notFn(nf) {}
+            Variable * resVar;
+            Variable * flagVar;
+            Function * notFn;
             bool flagUsed = false;
             void apply ( ExprBlock * body ) {
                 if ( blockTerminal(body, true, false) ) {
@@ -1293,8 +1481,6 @@ namespace das {
             static bool blockHasEarlyReturnWithFinally ( ExprBlock * blk ) {
                 auto & list = blk->list;
                 for ( size_t i=0, n=list.size(); i!=n; ++i ) {
-                    // a return mid-list of a finally-carrying block: the flag tier would wrap the
-                    // tail, hiding declarations the finally resolves by name on re-infer
                     if ( !blk->finalList.empty() && i+1<n && stmtHasReturn(list[i]) ) return true;
                     if ( stmtHasEarlyReturnWithFinally(list[i]) ) return true;
                 }
@@ -1304,16 +1490,16 @@ namespace das {
             // a PROVEN copyable rvalue demotes the move to a copy (ExprMove rejects
             // rvalues, 30941); an unproven one keeps it - a wrong demote is 30950
             Expression * makeStore ( ExprReturn * ret ) const {
-                if ( resName.empty() ) return ret->subexpr; // void: keep the side effects, if any
+                if ( !resVar ) return ret->subexpr;         // void: keep the side effects, if any
                 if ( !ret->subexpr ) return nullptr;        // defensive - infer rejects value-less returns
                 bool storeAsCopy = ret->moveSemantics
                     && ret->subexpr->type
                     && !ret->subexpr->type->ref
                     && ret->subexpr->type->canCopy();
                 if ( ret->moveSemantics && !storeAsCopy ) {
-                    return new ExprMove(ret->at, new ExprVar(ret->at, resName), ret->subexpr, true);
+                    return makeMove(ret->at, makeLocalRead(ret->at, resVar), ret->subexpr);
                 }
-                return new ExprCopy(ret->at, new ExprVar(ret->at, resName), ret->subexpr, true);
+                return makeCopy(ret->at, makeLocalRead(ret->at, resVar), ret->subexpr);
             }
         protected:
             // ----- terminality prescan (read-only) -----
@@ -1402,10 +1588,10 @@ namespace das {
             }
             // ----- flag tier -----
             Expression * flagRead ( const LineInfo & at ) const {
-                return new ExprVar(at, flagName);
+                return makeLocalRead(at, flagVar);
             }
             Expression * flagSet ( const LineInfo & at ) const {
-                return new ExprCopy(at, new ExprVar(at, flagName), new ExprConstBool(at, true), true);
+                return makeCopy(at, makeLocalRead(at, flagVar), makeConstBool(at, true));
             }
             // in a loop:  S_ret; REST   =>   S_ret'; if (_ret) { break }; REST
             // elsewhere:  S_ret; TAIL   =>   S_ret'; if (!_ret) { TAIL }
@@ -1418,29 +1604,28 @@ namespace das {
                         list.resize(i+1);   // anything after is dead
                         return RetExit::Always;
                     }
-                    if ( exitKind!=RetExit::Maybe ) continue;
+                    if ( exitKind==RetExit::None ) continue;
                     overall = RetExit::Maybe;
-                    if ( i+1 >= list.size() ) break;
                     if ( inLoop ) {
-                        // control past a flagged inner exit leaves this loop too; for a
-                        // non-loop Maybe the returning paths already broke - the guard is
-                        // dead there and folds away
+                        // the returning paths of any other statement already broke out of this loop
+                        if ( exitKind!=RetExit::FromInnerLoop ) continue;
                         auto brkBlk = new ExprBlock();
                         brkBlk->at = list[i]->at;
                         brkBlk->list.push_back(new ExprBreak(list[i]->at));
                         list.insert(list.begin()+i+1,
-                            new ExprIfThenElse(list[i]->at, flagRead(list[i]->at), brkBlk, nullptr));
+                            makeIf(list[i]->at, flagRead(list[i]->at), brkBlk, nullptr));
                         ++i;    // past the guard
                         continue;
                     }
+                    if ( i+1 >= list.size() ) break;
                     // non-loop level: the tail runs only when no return fired
                     auto tailBlk = new ExprBlock();
                     tailBlk->at = list[i+1]->at;
                     tailBlk->list.assign(list.begin()+i+1, list.end());
                     list.resize(i+1);
                     RetExit tailExit = transformBlock(tailBlk, false);
-                    list.push_back(new ExprIfThenElse(tailBlk->at,
-                        new ExprOp1(tailBlk->at, "!", flagRead(tailBlk->at)), tailBlk, nullptr));
+                    list.push_back(makeIf(tailBlk->at,
+                        makeNot(tailBlk->at, notFn, flagRead(tailBlk->at)), tailBlk, nullptr));
                     // flagged paths returned, and an always-returning tail covers the rest
                     return tailExit==RetExit::Always ? RetExit::Always : RetExit::Maybe;
                 }
@@ -1473,6 +1658,7 @@ namespace das {
                     RetExit a = transformArm(ite->if_true, inLoop);
                     RetExit b = ite->if_false ? transformArm(ite->if_false, inLoop) : RetExit::None;
                     if ( a==RetExit::Always && ite->if_false && b==RetExit::Always ) return RetExit::Always;
+                    if ( a==RetExit::FromInnerLoop || b==RetExit::FromInnerLoop ) return RetExit::FromInnerLoop;
                     if ( a!=RetExit::None || b!=RetExit::None ) return RetExit::Maybe;
                     return RetExit::None;
                 }
@@ -1483,7 +1669,7 @@ namespace das {
                     auto f = static_cast<ExprFor *>(s);
                     if ( f->body && f->body->rtti_isBlock() ) {
                         if ( transformBlock(static_cast<ExprBlock *>(f->body), true)!=RetExit::None ) {
-                            return RetExit::Maybe;  // may have exited via a flagged break
+                            return RetExit::FromInnerLoop;  // may have exited via a flagged break
                         }
                     }
                     return RetExit::None;
@@ -1492,7 +1678,7 @@ namespace das {
                     auto w = static_cast<ExprWhile *>(s);
                     if ( w->body && w->body->rtti_isBlock() ) {
                         if ( transformBlock(static_cast<ExprBlock *>(w->body), true)!=RetExit::None ) {
-                            return RetExit::Maybe;
+                            return RetExit::FromInnerLoop;
                         }
                     }
                     return RetExit::None;
@@ -1521,7 +1707,6 @@ namespace das {
         if ( !fn->body->rtti_isBlock() ) { err = "[inline] requires a block body"; return false; }
         if ( fn->generator ) { err = "[inline] does not support generators"; return false; }
         if ( fn->lambda ) { err = "[inline] does not support lambdas"; return false; }
-        if ( fn->isClassMethod || fn->classParent ) { err = "[inline] does not support class methods"; return false; }
         if ( fn->isCustomProperty || fn->propertyFunction ) { err = "[inline] does not support property functions"; return false; }
         // ExprOp-dispatched operator overloads splice; punctuation functions whose
         // call sites are other node kinds ([], ??, properties) can't honor the contract
@@ -1560,7 +1745,7 @@ namespace das {
     static bool inlineGraphReaches ( Function * target, Function * cur, das_hash_set<Function *> & visited ) {
         if ( !cur->body ) return false;
         bool found = false;
-        lookupExpressions(cur->body, [&](Expression * expr) {
+        lookupExpressions(cur->body, [&](const Expression * expr) {
             if ( found ) return;
             Function * fn = callLikeFunc(expr);
             if ( !fn || !fn->mustInline ) return;
@@ -1587,9 +1772,9 @@ namespace das {
         // manufactured argument references of an earlier splice round
         bool bindsLocalRef ( Expression * root ) {
             bool found = false;
-            lookupExpressions(root, [&](Expression * e) {
+            lookupExpressions(root, [&](const Expression * e) {
                 if ( found || !e->rtti_isLet() ) return;
-                auto let = static_cast<ExprLet *>(e);
+                auto let = static_cast<const ExprLet *>(e);
                 for ( auto & v : let->variables ) {
                     if ( v->type && v->type->ref ) { found = true; return; }
                 }
@@ -1601,10 +1786,10 @@ namespace das {
         // node, but spliced, the temp's lifetime is no longer fenced by the call boundary
         bool hasTempArgumentMismatch ( Expression * root ) {
             bool mismatch = false;
-            lookupExpressions(root, [&](Expression * e) {
+            lookupExpressions(root, [&](const Expression * e) {
                 if ( mismatch ) return;
                 if ( e->rtti_isCall() ) {
-                    auto c = static_cast<ExprCall *>(e);
+                    auto c = static_cast<const ExprCall *>(e);
                     if ( !c->func ) return;
                     size_t n = das::min(c->arguments.size(), c->func->arguments.size());
                     for ( size_t i=0; i!=n; ++i ) {
@@ -1616,7 +1801,7 @@ namespace das {
                         }
                     }
                 } else if ( e->rtti_isInvoke() ) {
-                    auto inv = static_cast<ExprInvoke *>(e);
+                    auto inv = static_cast<const ExprInvoke *>(e);
                     if ( inv->arguments.empty() ) return;
                     auto & bt = inv->arguments[0]->type;
                     if ( !bt || bt->argTypes.empty() ) return;
@@ -1642,7 +1827,9 @@ namespace das {
             if ( !mkb->block || !mkb->block->rtti_isBlock() ) { why = "no block body"; return false; }
             auto blk = static_cast<ExprBlock *>(mkb->block);
             for ( auto & ann : blk->annotations ) {
-                if ( ann->annotation && ann->annotation->name=="never_inline" ) { why = "block is [never_inline]"; return false; }
+                if ( !ann->annotation ) continue;
+                why = "annotated block [" + ann->annotation->name + "]";   // the splice would drop the annotation's call-site semantics
+                return false;
             }
             bool isVoid = !blk->returnType || blk->returnType->isVoid();
             if ( !isVoid && blk->returnType->ref ) { why = "result is not by-value"; return false; }
@@ -1667,13 +1854,13 @@ namespace das {
                 das_hash_set<Function *> & visited ) {
             if ( !cur->body ) return false;
             bool found = false;
-            lookupExpressions(cur->body, [&](Expression * expr) {
+            lookupExpressions(cur->body, [&](const Expression * expr) {
                 if ( found ) return;
                 Function * fn = callLikeFunc(expr);
                 if ( !fn ) return;
                 if ( !fn->mustInline ) {
                     bool eligible = expr->rtti_isCall()
-                        ? autoEligibleCall(static_cast<ExprCall *>(expr), cfg)
+                        ? autoEligibleCall(static_cast<const ExprCall *>(expr), cfg)
                         : autoEligibleFn(fn, cfg);
                     if ( !eligible ) return;
                 }
@@ -1698,10 +1885,37 @@ namespace das {
 
     namespace {
 
+        bool blockHasLabel ( ExprBlock * blk ) {
+            for ( auto & e : blk->list ) {
+                if ( e->rtti_isLabel() ) return true;
+            }
+            return false;
+        }
+
+        void scopeStatements ( ExprBlock * blk, int from, int count, das_hash_map<ExprBlock *, int> & indexShift ) {
+            if ( count<=0 ) return;
+            auto & list = blk->list;
+            auto scope = new ExprBlock();
+            scope->at = list[from]->at;
+            scope->generated = true;
+            scope->list.assign(list.begin()+from, list.begin()+from+count);
+            list.erase(list.begin()+from, list.begin()+from+count);
+            list.insert(list.begin()+from, scope);
+            indexShift[blk] -= count - 1;
+        }
+
         struct InlinePatch {
             InlinePatch ( Program * prog, TextWriter * log, bool logOptimization, bool must, const AutoInlineCfg & cfg )
-                : program(prog), logs(log), logOpt(logOptimization), mustEnabled(must), moduleAutoCfg(cfg) {}
+                : program(prog), logs(log), logOpt(logOptimization), mustEnabled(must), moduleAutoCfg(cfg) {
+                tempPolicies.relaxedPointerConst = prog->options.getBoolOption("relaxed_pointer_const", prog->policies.relaxed_pointer_const);
+                tempPolicies.unsafeTableLookup = prog->options.getBoolOption("unsafe_table_lookup", prog->policies.unsafe_table_lookup);
+                TypeDecl boolType(Type::tBool, LineInfo());
+                notFn = findBuiltinOperator(prog->library, "!", &boolType);
+            }
             Program * program = nullptr;
+            TempPolicies tempPolicies;
+            Function * notFn = nullptr;
+            das_hash_set<Function *> splicedCallers;
             TextWriter * logs = nullptr;
             bool logOpt = false;
             bool mustEnabled = true;
@@ -1736,7 +1950,7 @@ namespace das {
                 while ( !work.empty() && !found ) {
                     Function * cur = work.back();
                     work.pop_back();
-                    lookupExpressions(cur->body, [&](Expression * e) {
+                    lookupExpressions(cur->body, [&](const Expression * e) {
                         if ( found ) return;
                         Function * callee = callLikeFunc(e);
                         if ( !callee ) return;
@@ -1776,9 +1990,9 @@ namespace das {
                     ok = false;
                 } else {
                     string genericAlias;    // type<TT> naming the generic's own alias
-                    lookupExpressions(fn->body, [&](Expression * expr) {
+                    lookupExpressions(fn->body, [&](const Expression * expr) {
                         if ( !genericAlias.empty() || !expr->rtti_isTypeDecl() ) return;
-                        auto td = static_cast<ExprTypeDecl *>(expr);
+                        auto td = static_cast<const ExprTypeDecl *>(expr);
                         if ( td->typeexpr && td->typeexpr->isAutoOrAlias() ) genericAlias = td->typeexpr->describe();
                     });
                     if ( !genericAlias.empty() ) {
@@ -1886,12 +2100,13 @@ namespace das {
 
             AutoInlineCfg callerAutoCfg ( Function * caller );
             bool resolveSubject ( const PlannedSite & site, CallerSpliceState & state, SpliceSubject & subj );
-            int liveAnchorIndex ( const PlannedSite & site, CallerSpliceState & state );
+            int liveAnchorIndex ( const PlannedSite & site, const string & subjName, CallerSpliceState & state );
             bool canInlineSubjectAtSite ( const PlannedSite & site, const SpliceSubject & subj, SpliceInputs & in );
             // how every argument reaches the spliced body
 
             struct ArgPlan {
                 das_hash_map<Variable *, ArgSub> paramSub;  // keyed by the ORIGINAL callee param
+                das_hash_set<Variable *> boundParams;
                 vector<ExpressionPtr> temps;                // `let _inl<N>_arg_*`, in call-argument order
             };
 
@@ -1907,6 +2122,7 @@ namespace das {
             bool classifyArguments ( Function * caller, const PlannedSite & site, const SpliceSubject & subj, const SpliceInputs & in, ArgPlan & plan );
             void processSite ( Function * caller, const PlannedSite & site, CallerSpliceState & state );
             void processFunction ( Function * caller );
+            void reportUnsplicedCalls ( Function * caller );
         };
 
         AutoInlineCfg InlinePatch::callerAutoCfg ( Function * caller ) {
@@ -1948,8 +2164,27 @@ namespace das {
                     if ( !arg->aka.empty() ) state.callerDeclNames.insert(arg->aka);
                 }
             }
+            bool changedBefore = changed;
+            changed = false;
             for ( auto & site : collect.sites ) {
                 processSite(caller, site, state);
+            }
+            if ( changed ) splicedCallers.insert(caller);
+            changed |= changedBefore;
+        }
+
+        // src/ast/ARCHITECTURE_INLINE.md#inline-unspliced-call
+        void InlinePatch::reportUnsplicedCalls ( Function * caller ) {
+            if ( moduleNeverInlines(caller) ) return;
+            AutoInlineCfg callerCfg = callerAutoCfg(caller);
+            InlineCollect collect(callerCfg);
+            caller->body->visit(collect);
+            for ( auto & site : collect.sites ) {
+                if ( site.kind!=SiteKind::MustCall ) continue;
+                string name = "the callee";
+                if ( auto callee = callLikeFunc(site.callLike) ) name = callee->name;
+                error("can't inline " + name + ": the call was left in place and no reason was reported"
+                    " - bind the call's result to a local first", site.callLike->at);
             }
         }
 
@@ -1972,10 +2207,6 @@ namespace das {
                                 return false;
                             }
                             subj.literal = bit->second.literal;
-                            // the splice eats this read, usually the holder's only one. lint runs
-                            // after the patch slot but before optimize reaps the dead `let`, so it
-                            // would report LINT002 on a variable the user demonstrably uses
-                            v->variable->marked_used = true;
                         }
                     }
                 }
@@ -1989,7 +2220,7 @@ namespace das {
         }
 
         // the site's statement index in its anchor block, or -1 to skip (next round re-collects)
-        int InlinePatch::liveAnchorIndex ( const PlannedSite & site, CallerSpliceState & state ) {
+        int InlinePatch::liveAnchorIndex ( const PlannedSite & site, const string & subjName, CallerSpliceState & state ) {
             auto callLike = site.callLike;
             int anchorIndex = site.anchor.index + state.indexShift[site.anchor.block];     // if the block shifted, adjust the index
             if ( anchorIndex < 0 || anchorIndex >= int(site.anchor.block->list.size())
@@ -2008,7 +2239,13 @@ namespace das {
                     lite = inner;
                 }
             }
-            return siteLive ? anchorIndex : -1;
+            if ( siteLive ) return anchorIndex;
+            if ( auto holder = unlistedHolderOf(site.stmt, callLike) ) {
+                string where = holder->rtti_isGoto() ? "is the target of a computed goto" : "sits under " + string(holder->__rtti);
+                siteFail(site, "can't inline " + subjName + ": the call " + where
+                    + ", a position the inliner can't host - bind the call's result to a local first", callLike->at);
+            }
+            return -1;
         }
 
         // false = this site does not splice: declined, failed (reported), or a defensive skip
@@ -2092,8 +2329,14 @@ namespace das {
                 return false;
             }
             string tname = joinInlineName(INLINE_TEMP_PREFIX + to_string(program->thisModule->inlineTempIndex) + "_arg_", param->name);
-            temps.push_back(makeTemp(site.callLike->at, tname, init, cnst, ref, viaMove));
-            sub.tempName = tname;
+            auto let = makeTemp(tempPolicies, site.callLike->at, tname, init, cnst, ref, viaMove);
+            if ( !let ) {
+                siteFail(site, "can't inline " + subjName + ": argument '" + param->name
+                    + "' would need a clone of " + init->type->describe() + " into its temporary", site.callLike->at);
+                return false;
+            }
+            temps.push_back(let);
+            sub.temp = let->variables[0];
             return true;
         }
 
@@ -2108,12 +2351,23 @@ namespace das {
             auto & paramSub = plan.paramSub;
             auto & stats = paramStats(in.body, *sa.params);
             bool writeFree = subj.fn ? calleeWriteFree(subj.fn) : false;   // a block body is judged unknown
+            // src/ast/ARCHITECTURE_INLINE.md#inline-argument-after-sibling
+            vector<bool> effectsAfter(sa.count(), false);
+            bool effectSeen = false;
+            for ( size_t ai=sa.count(); ai-- > 0; ) {
+                effectsAfter[ai] = effectSeen;
+                effectSeen = effectSeen || !isReorderSafe(sa.arg(ai));
+            }
             for ( size_t ai=0, ais=sa.count(); ai!=ais; ++ai ) {
                 Expression * arg = sa.arg(ai);
                 auto & param = sa.param(ai);
                 ArgSub sub;
                 bool byRefParam = param->type->ref || param->type->isRefType();
                 bool varParam = !param->type->constant;
+                // src/ast/ARCHITECTURE_INLINE.md#inline-read-only-var-parameter
+                bool usedAsPlace = stats.readAsPlace.find(param)!=stats.readAsPlace.end()
+                    || stats.readAsRefArg.find(param)!=stats.readAsRefArg.end();
+                bool argNonCopyable = arg->type && !arg->type->canCopy();
                 Expression * argLeaf = arg;
                 if ( argLeaf->rtti_isR2V() ) argLeaf = static_cast<ExprRef2Value *>(argLeaf)->subexpr;
                 bool leafConst = argLeaf->rtti_isConstant();
@@ -2162,7 +2416,7 @@ namespace das {
                     if ( leafVar && sameConstView && !globalUnderScope ) {
                         sub.substitute = argLeaf;             // same aliasing as the call itself
                     } else if ( leafVar ) {                 // const-widened var: bind a const reference - falling through would materialize
-                        auto init = arg->clone();
+                        auto init = cloneTyped(arg);
                         init->alwaysSafe = true;            // generated binding to real storage
                         if ( !makeArgTemp(init, !varParam, true, false) ) return false;
                     } else if ( argLeaf->rtti_isMakeBlock() ) {
@@ -2179,10 +2433,10 @@ namespace das {
                                 + param->name + "' can't bind outside the module scope", callLike->at);
                             return false;
                         } else {
-                            if ( !makeArgTemp(arg->clone(), false, false, true) ) return false;
+                            if ( !makeArgTemp(cloneTyped(arg), false, false, true) ) return false;
                         }
                     } else if ( arg->type && (arg->type->ref || rootsInVar(argLeaf)) ) {  // lvalue chain: bind a reference once, like the call did
-                        auto init = arg->clone();
+                        auto init = cloneTyped(arg);
                         init->alwaysSafe = true;            // generated binding to real storage
                         if ( !makeArgTemp(init, !varParam, true, false) ) return false;
                     } else if ( varParam && !isProvenRvalue(argLeaf) ) {
@@ -2192,17 +2446,14 @@ namespace das {
                     } else {
                         // rvalue into a ref param: materialize. a block holder must be var -
                         // const would propagate into the invoke, rejecting the block's own var params
-                        bool nonCopyable = arg->type && !arg->type->canCopy();
                         bool blockValue = arg->type && arg->type->baseType==Type::tBlock;
-                        if ( !makeArgTemp(arg->clone(), !varParam && !blockValue, false, nonCopyable) ) return false;
+                        if ( !makeArgTemp(cloneTyped(arg), !varParam && !blockValue, false, argNonCopyable) ) return false;
                     }
-                } else if ( varParam ) {                    // a mutable by-value param IS the local copy
-                    if ( !makeArgTemp(arg->clone(), false, false, arg->type && !arg->type->canCopy()) ) return false;
+                } else if ( varParam && usedAsPlace ) {
+                    if ( !makeArgTemp(cloneTyped(arg), false, false, argNonCopyable) ) return false;
                 } else if ( leafConst ) {
-                    if ( stats.readAsRefArg.find(param)!=stats.readAsRefArg.end() ) {
-                        if ( !makeArgTemp(arg->clone(), true, false, false) ) return false;
-                    } else if ( needScope && argLeaf->type && argLeaf->type->isEnumT() ) {  // an enum re-resolves by name - the wrong module under the wrap
-                        if ( !makeArgTemp(arg->clone(), true, false, false) ) return false;
+                    if ( usedAsPlace ) {
+                        if ( !makeArgTemp(cloneTyped(arg), true, false, false) ) return false;
                     } else {
                         sub.substitute = argLeaf;
                     }
@@ -2224,13 +2475,12 @@ namespace das {
                             }
                         }
                         if ( !hazard && (av->isGlobalVariable() || av->variable->access_ref) ) {
-                            hazard = !writeFree;
+                            hazard = !writeFree || effectsAfter[ai];
                         }
-                        if ( needScope && av->isGlobalVariable() ) hazard = true;  // the unqualified name would re-resolve inside the wrap
                     }
-                    bool constWidened = param->type->constant && !(argLeaf->type && argLeaf->type->constant);  // an ==const-locked callee stops matching on re-infer (30341)
-                    if ( hazard || constWidened ) {
-                        if ( !makeArgTemp(arg->clone(), true, false, false) ) return false;
+                    bool constForVarParam = varParam && argLeaf->type && argLeaf->type->constant;
+                    if ( hazard || constForVarParam ) {
+                        if ( !makeArgTemp(cloneTyped(arg), !varParam, false, varParam && argNonCopyable) ) return false;
                     } else {
                         sub.substitute = argLeaf;
                     }
@@ -2240,26 +2490,24 @@ namespace das {
                     auto rit = stats.readCount.find(param);
                     if ( rit != stats.readCount.end() ) reads = rit->second;
                     bool underLoop = stats.readUnderLoop.find(param)!=stats.readUnderLoop.end();
-                    bool canCalleeInvalidate = !writeFree && !argReadsOnlyPrivateLocals(arg, sa);
-                    bool needsStorage = stats.readAsRefArg.find(param)!=stats.readAsRefArg.end()
-                        && !(arg->type && arg->type->ref);
+                    bool canCalleeInvalidate = (!writeFree || effectsAfter[ai]) && !argReadsOnlyPrivateLocals(arg, sa);
+                    bool needsStorage = (stats.readAsRefArg.find(param)!=stats.readAsRefArg.end() && !(arg->type && arg->type->ref))
+                        || (stats.readAsPlace.find(param)!=stats.readAsPlace.end() && !(arg->type && arg->type->isRef()));
                     if ( reads<=1 && !underLoop && isReorderSafe(arg) && !canCalleeInvalidate && !needScope && !needsStorage ) {
                         sub.substitute = arg;
                     } else {
-                        if ( !makeArgTemp(arg->clone(), true, false, arg->type && !arg->type->canCopy()) ) return false;
+                        if ( !makeArgTemp(cloneTyped(arg), !varParam, false, argNonCopyable) ) return false;
                     }
                 }
                 paramSub[param] = sub;
             }
+            for ( auto & kv : paramSub ) plan.boundParams.insert(kv.first);
             return true;
         }
 
         // ----- pure graft: no statements, no anchors, legal in any position -----
         //      def foo(a, b : int) => a + b
         //      let x = foo(p, 2) * k   =>   let x = (p + 2) * k
-        // the call node is replaced in place. a can_shadow block argument in the body
-        // keeps its semantic name, so a same-named substituted caller expression would
-        // SILENTLY re-bind to it after the splice - the check below refuses such sites
         void InlinePatch::graftExpressionBody ( Function * caller, const PlannedSite & site, const SpliceSubject & subj,
                 const SpliceInputs & in, ArgPlan & plan, CallerSpliceState & state, int anchorIndex ) {
             auto callLike = site.callLike;
@@ -2282,15 +2530,15 @@ namespace das {
                 }
             }
             InlineBodyRewriter rewriter(plan.paramSub, rename, callLike->at, subj.fn != nullptr);
-            auto ret = static_cast<ExprReturn *>(in.body->list.back());
+            auto ret = soleReturn(in.body);
             ExpressionPtr callReplacement = nullptr;
             if ( ret->subexpr ) {
-                auto cloned = ret->subexpr->clone();
+                ExpressionPtr cloned = cloneTyped(ret->subexpr, &plan.boundParams);
                 if ( subj.fn ) {    // callee-origin lines; a literal's body is already caller code
                     SpliceAtStamp stamp(callLike->at);
                     cloned = cloned->visit(stamp);
                 }
-                callReplacement = cloned->visit(rewriter);
+                callReplacement = underCalleeUnsafe(subj.fn, cloned->visit(rewriter), callLike->at);
             }
             if ( site.stmt==callLike ) {
                 auto & list = site.anchor.block->list;
@@ -2335,11 +2583,17 @@ namespace das {
                     auto brkBlock = new ExprBlock();
                     brkBlock->at = wh->cond->at;
                     brkBlock->list.push_back(new ExprBreak(wh->cond->at));
-                    auto guard = new ExprIfThenElse(wh->cond->at,
-                        new ExprOp1(wh->cond->at, "!", wh->cond), brkBlock, nullptr);
+                    auto guard = makeIf(wh->cond->at,
+                        makeNot(wh->cond->at, notFn, wh->cond), brkBlock, nullptr);
                     auto oldBody = static_cast<ExprBlock *>(wh->body);
-                    oldBody->list.insert(oldBody->list.begin(), guard);
-                    wh->cond = new ExprConstBool(wh->cond->at, true);
+                    auto newBody = new ExprBlock();
+                    newBody->at = oldBody->at;
+                    newBody->inTheLoop = true;
+                    oldBody->inTheLoop = false;
+                    newBody->list.push_back(guard);
+                    newBody->list.push_back(oldBody);
+                    wh->body = newBody;
+                    wh->cond = makeConstBool(wh->cond->at, true);
                     changed = true;
                     return true;
                 }
@@ -2391,10 +2645,10 @@ namespace das {
                         auto & list = site.anchor.block->list;
                         auto thenBlk = new ExprBlock();
                         thenBlk->at = sop->at;
-                        thenBlk->list.push_back(new ExprCopy(sop->at, sop->left->clone(), sop->right, true));
-                        ExpressionPtr cond = sop->left->clone();
-                        if ( sop->op=="||=" ) cond = new ExprOp1(sop->at, "!", cond);
-                        list[anchorIndex] = new ExprIfThenElse(sop->at, cond, thenBlk, nullptr);
+                        thenBlk->list.push_back(makeCopy(sop->at, cloneTyped(sop->left), sop->right));
+                        Expression * cond = cloneTyped(sop->left);
+                        if ( sop->op=="||=" ) cond = makeNot(sop->at, notFn, cond);
+                        list[anchorIndex] = makeIf(sop->at, cond, thenBlk, nullptr);
                         changed = true;
                         return true;
                     }
@@ -2435,12 +2689,21 @@ namespace das {
                     }
                 }
                 auto & list = site.anchor.block->list;
+                bool labeled = blockHasLabel(site.anchor.block);
+                if ( labeled && site.stmt->rtti_isLet() ) {
+                    siteFail(site, "can't inline " + subjName + " here: a declaration in a block with labels - hoist the call into its own statement", callLike->at);
+                    return true;
+                }
                 if ( !rootVar ) {
                     string tname = INLINE_TEMP_PREFIX + to_string(inlineId) + "_low";
                     inlineId ++;
                     // non-const: a `var p = <temp>` pointer consumer rejects a const reference
-                    auto hoist = makeTemp(callLike->at, tname, condOp, false, false, condOp->type && !condOp->type->canCopy());
-                    ReplaceNode rn(condOp, new ExprVar(callLike->at, tname));
+                    auto hoist = makeTemp(tempPolicies, callLike->at, tname, condOp, false, false, condOp->type && !condOp->type->canCopy());
+                    if ( !hoist ) {
+                        siteFail(site, "can't inline " + subjName + ": '" + opName + "' result would need a clone - hoist the call into its own statement", callLike->at);
+                        return true;
+                    }
+                    ReplaceNode rn(condOp, makeValue(makeLocalRead(callLike->at, hoist->variables[0])));
                     list[anchorIndex] = list[anchorIndex]->visit(rn);
                     if ( !rn.done ) {
                         error("internal error: conditional operator not found in its statement", callLike->at);
@@ -2451,11 +2714,26 @@ namespace das {
                     rootVar = hoist->variables[0];
                 }
                 vector<ExpressionPtr> replacement;
-                replacement.push_back(makeUninitDecl(site.stmt->at, rootVar->name, condOp->type));
-                auto readT = [&]() { return new ExprVar(site.stmt->at, rootVar->name); };
+                bool storeViaMove = rootVar->init_via_move;
+                {
+                    auto decl = new ExprLet();
+                    decl->at = site.stmt->at;
+                    auto declT = new TypeDecl(*condOp->type);
+                    if ( !declT->at.fileInfo ) declT->at = site.stmt->at;
+                    declT->constant = false;
+                    declT->ref = false;
+                    declT->safeWhenUninitialized = true;
+                    rootVar->type = declT;
+                    rootVar->init = nullptr;
+                    rootVar->init_via_move = false;
+                    rootVar->init_via_clone = false;
+                    decl->variables.push_back(rootVar);
+                    replacement.push_back(decl);
+                }
+                auto readT = [&]() { return makeLocalRead(site.stmt->at, rootVar); };
                 auto armStore = [&]( const LineInfo & at, Expression * src ) -> Expression * {   // mirror the hoist's own init semantics
-                    if ( rootVar->init_via_move ) return new ExprMove(at, readT(), src, true);
-                    return new ExprCopy(at, readT(), src, true);
+                    if ( storeViaMove ) return makeMove(at, readT(), src);
+                    return makeCopy(at, readT(), src);
                 };
                 if ( condOp->rtti_isOp3() ) {
                     // let t = c ? A : call()   =>   var t; if (c) { t = A } else { t = call() }
@@ -2466,7 +2744,7 @@ namespace das {
                     auto elseBlk = new ExprBlock();
                     elseBlk->at = op3->at;
                     elseBlk->list.push_back(armStore(op3->at, op3->right));
-                    replacement.push_back(new ExprIfThenElse(op3->at, op3->subexpr, thenBlk, elseBlk));
+                    replacement.push_back(makeIf(op3->at, op3->subexpr, thenBlk, elseBlk));
                 } else if ( condOp->rtti_isOp2() ) {
                     // let t = a && call()   =>   var t; t = a; if (t) { t = call() }   (|| negates the guard)
                     auto op2 = static_cast<ExprOp2 *>(condOp);
@@ -2474,9 +2752,9 @@ namespace das {
                     auto thenBlk = new ExprBlock();
                     thenBlk->at = op2->at;
                     thenBlk->list.push_back(armStore(op2->at, op2->right));
-                    ExpressionPtr cond = readT();
-                    if ( op2->op=="||" ) cond = new ExprOp1(op2->at, "!", cond);
-                    replacement.push_back(new ExprIfThenElse(op2->at, cond, thenBlk, nullptr));
+                    Expression * cond = readT();
+                    if ( op2->op=="||" ) cond = makeNot(op2->at, notFn, cond);
+                    replacement.push_back(makeIf(op2->at, cond, thenBlk, nullptr));
                 } else {
                     siteFail(site, "can't inline " + subjName + " inside '" + opName + "' - hoist the call into its own statement", callLike->at);
                     return true;
@@ -2484,6 +2762,7 @@ namespace das {
                 list.erase(list.begin()+anchorIndex);
                 list.insert(list.begin()+anchorIndex, replacement.begin(), replacement.end());
                 indexShift[site.anchor.block] += int(replacement.size()) - 1;
+                if ( labeled ) scopeStatements(site.anchor.block, anchorIndex, int(replacement.size()) + 1, indexShift);
                 changed = true;
                 return true;
             }
@@ -2516,6 +2795,17 @@ namespace das {
                 if ( pe->type && pe->type->baseType==Type::tIterator && !pe->rtti_isVar() ) {
                     // same borrow hazard as iterator arguments
                     siteFail(site, "can't inline " + subjName + " here: iterator expression in the evaluation prefix", callLike->at);
+                    return;
+                }
+            }
+            bool labeled = blockHasLabel(site.anchor.block);
+            if ( labeled && site.stmt->rtti_isLet() ) {
+                siteFail(site, "can't inline " + subjName + " here: a declaration in a block with labels - hoist the call into its own statement", callLike->at);
+                return;
+            }
+            for ( auto pe : prefix ) {
+                if ( pe->type && !pe->type->ref && !pe->type->canCopy() && pe->type->constant && !pe->type->isWorkhorseType() ) {
+                    siteFail(site, "can't inline " + subjName + " here: a constant non-copyable " + pe->type->describe() + " in the evaluation prefix", callLike->at);
                     return;
                 }
             }
@@ -2553,13 +2843,18 @@ namespace das {
                 auto peAt = pe->at;                 // the host-side read keeps the real position
                 ExprLet * tl = nullptr;
                 // non-const throughout: a const temp read would stop matching var pointer params downstream
-                if ( pe->type && pe->type->ref ) {
+                bool peRef = pe->type && pe->type->ref;
+                if ( peRef ) {
                     // lvalue: bind a reference - identity survives, writes land in the original place
                     pe->alwaysSafe = true;          // generated binding to real storage
                     // callLike->at, not pe->at: the temp must be in scope at the splice's park point
-                    tl = makeTemp(callLike->at, tname, pe, pe->type->constant, true, false);
+                    tl = makeTemp(tempPolicies, callLike->at, tname, pe, pe->type->constant, true, false);
                 } else {
-                    tl = makeTemp(callLike->at, tname, pe, false, false, pe->type && !pe->type->canCopy());
+                    tl = makeTemp(tempPolicies, callLike->at, tname, pe, false, false, pe->type && !pe->type->canCopy());
+                }
+                if ( !tl ) {
+                    error("internal error: prefix temporary can't be declared", callLike->at);
+                    return;
                 }
                 if ( calleeFn ) {
                     stamp.markGenerated = false;    // caller-authored init, only relocated
@@ -2567,7 +2862,8 @@ namespace das {
                     stamp.markGenerated = true;
                 }
                 splice.push_back(tl);
-                ReplaceNode rn(pe, new ExprVar(peAt, tname));
+                Expression * peRead = makeLocalRead(peAt, tl->variables[0]);
+                ReplaceNode rn(pe, peRef ? peRead : makeValue(peRead));
                 auto & slot = site.anchor.block->list[anchorIndex];
                 slot = slot->visit(rn);
                 if ( !rn.done ) {
@@ -2583,15 +2879,15 @@ namespace das {
                 stamp.markGenerated = true;
             }
             if ( exprBody ) {
-                auto ret = static_cast<ExprReturn *>(in.body->list.back());
+                auto ret = soleReturn(in.body);
                 if ( ret->subexpr ) {
-                    auto cloned = ret->subexpr->clone();
+                    ExpressionPtr cloned = cloneTyped(ret->subexpr, &plan.boundParams);
                     if ( calleeFn ) cloned = cloned->visit(stamp);
-                    callReplacement = cloned->visit(rewriter);
+                    callReplacement = underCalleeUnsafe(calleeFn, cloned->visit(rewriter), callLike->at);
                 }
                 for ( auto & t : temps ) splice.push_back(t);
             } else {
-                auto bodyClone = static_cast<ExprBlock *>(in.body->clone());
+                auto bodyClone = static_cast<ExprBlock *>(cloneTyped(in.body, &plan.boundParams));
                 if ( calleeFn ) bodyClone->visit(stamp);
                 if ( site.kind==SiteKind::InvokeBlock ) {
                     // parameters became substitutions, the result becomes the result temp - a plain scope block remains
@@ -2604,25 +2900,23 @@ namespace das {
                     bodyClone->copyOnReturn = false;
                     bodyClone->moveOnReturn = false;
                 }
-                ReturnStoreRewrite rsr(in.result ? INLINE_TEMP_PREFIX + to_string(inlineId) + "_res" : string(),
-                    INLINE_TEMP_PREFIX + to_string(inlineId) + "_ret");
                 // _res goes FIRST: a no-init decl zero-fills its slot, so the walk reads
                 // zeros until a return-store writes it
+                Variable * resVar = nullptr;
                 if ( in.result ) {
-                    auto resLet = makeUninitDecl(callLike->at, rsr.resName, in.result);
+                    auto resLet = makeUninitDecl(callLike->at, INLINE_TEMP_PREFIX + to_string(inlineId) + "_res", in.result);
+                    resVar = resLet->variables[0];
                     splice.insert(splice.begin(), resLet);
                 }
+                auto flagLet = makeTemp(tempPolicies, callLike->at, INLINE_TEMP_PREFIX + to_string(inlineId) + "_ret",
+                    makeConstBool(callLike->at, false), false, false, false);
+                ReturnStoreRewrite rsr(resVar, flagLet->variables[0], notFn);
                 rsr.apply(bodyClone);
-                if ( in.result ) {
-                    callReplacement = new ExprVar(callLike->at, rsr.resName);
+                if ( resVar ) {
+                    callReplacement = makeValue(makeLocalRead(callLike->at, resVar));
                 }
                 ExpressionPtr spliced = bodyClone->visit(rewriter);
-                if ( calleeFn && calleeFn->hasUnsafe ) {    // spliced => unsafe { spliced } - foldUnsafe ate the callee's own wrappers
-                    auto wrap = new ExprUnsafe(callLike->at);
-                    wrap->body = spliced;
-                    wrap->generated = true;
-                    spliced = wrap;
-                }
+                spliced = underCalleeUnsafe(calleeFn, spliced, callLike->at);   // spliced => unsafe { spliced } - foldUnsafe ate the callee's own wrappers
                 if ( in.needScope ) {                       // spliced => with (module <origin>) { spliced }
                     // arg and prefix temps stay OUTSIDE (caller code resolves at the caller); the
                     // unsafe wrapper stays INSIDE so later splices anchor within its authorization
@@ -2644,10 +2938,7 @@ namespace das {
                     auto scope = new ExprBlock();
                     scope->at = callLike->at;
                     for ( auto & t : temps ) scope->list.push_back(t);
-                    if ( rsr.flagUsed ) {
-                        scope->list.push_back(makeTemp(callLike->at, rsr.flagName,
-                            new ExprConstBool(callLike->at, false), false, false, false));
-                    }
+                    if ( rsr.flagUsed ) scope->list.push_back(flagLet);
                     scope->list.push_back(spliced);
                     spliced = scope;
                 }
@@ -2658,12 +2949,14 @@ namespace das {
             list.insert(list.begin()+anchorIndex, splice.begin(), splice.end());
             indexShift[site.anchor.block] += int(splice.size());
             int stmtIndex = anchorIndex + int(splice.size());
+            bool stmtKept = true;
             if ( list[stmtIndex]==callLike ) {
                 if ( callReplacement ) {
                     list[stmtIndex] = callReplacement;
                 } else {
                     list.erase(list.begin()+stmtIndex);
                     indexShift[site.anchor.block] -= 1;
+                    stmtKept = false;
                 }
             } else {
                 ReplaceNode rn(callLike, callReplacement);
@@ -2673,6 +2966,7 @@ namespace das {
                     return;
                 }
             }
+            if ( labeled ) scopeStatements(site.anchor.block, anchorIndex, int(splice.size()) + (stmtKept ? 1 : 0), indexShift);
             recordCompletedSite(site, caller, subjName, in.scopeModule);
             inlineId ++;
         }
@@ -2691,13 +2985,8 @@ namespace das {
                 siteFail(site, "can't inline " + subjName + ": the call has no anchoring statement in a function body - hoist the call into its own statement", callLike->at);
                 return;
             }
-            int anchorIndex = liveAnchorIndex(site, state);
+            int anchorIndex = liveAnchorIndex(site, subj.name, state);
             if ( anchorIndex < 0 ) return;
-            // lint runs after the patch slot - splicing would erase the 30250 error, not the UB
-            if ( site.kind!=SiteKind::MustCall && statementHasTableLookupCollision(site.stmt) ) {
-                decline(site, "the statement has a potential table lookup collision (error 30250 preserved for lint)", callLike->at);
-                return;
-            }
             if ( site.kind==SiteKind::AutoCall && calleeFn ) {
                 int64_t calleeBytes = bodyCost(calleeFn->body).stackBytes;
                 if ( state.grownBytes + calleeBytes > AUTO_INLINE_CALLER_GROWTH_BYTES ) {
@@ -2715,10 +3004,17 @@ namespace das {
             }
             ArgPlan plan;
             if ( !classifyArguments(caller, site, subj, in, plan) ) return;
-            bool exprBody = in.body->list.size()==1 && in.body->list.back()->rtti_isReturn()
-                && !static_cast<ExprReturn *>(in.body->list.back())->moveSemantics    // a substituted read would COPY where the callee moved
-                && !(calleeFn && calleeFn->hasUnsafe)   // the generated unsafe wrapper must be a statement
-                && !in.needScope;                       // so must the with (module) wrapper
+            bool storesInPlace = false;
+            if ( site.stmt->rtti_isOp2() && callLike->type && callLike->type->isRefType() && !callLike->type->ref ) {
+                auto store = static_cast<ExprOp2 *>(site.stmt);
+                storesInPlace = (store->op=="=" || store->op=="<-" || store->op==":=")
+                    && peelCasts(store->right)==callLike;
+            }
+            auto onlyReturn = soleReturn(in.body);
+            bool exprBody = !storesInPlace
+                && onlyReturn
+                && !onlyReturn->moveSemantics           // a substituted read would COPY where the callee moved
+                && !in.needScope;                       // the with (module) wrapper must be a statement
             bool needStatements = !plan.temps.empty() || !exprBody;
             if ( !needStatements ) {
                 graftExpressionBody(caller, site, subj, in, plan, state, anchorIndex);
@@ -2735,11 +3031,11 @@ namespace das {
             if ( !fn->body || fn->isTemplate || fn->stub ) return;
             if ( fn->module != thisMod ) return;
             if ( !seen.insert(fn).second ) return;
-            lookupExpressions(fn->body, [&](Expression * expr) {
+            lookupExpressions(fn->body, [&](const Expression * expr) {
                 Function * callee = callLikeFunc(expr);
                 if ( !callee ) return;
                 bool eligible = callee->mustInline || (expr->rtti_isCall()
-                    ? autoEligibleCall(static_cast<ExprCall *>(expr), cfg)
+                    ? autoEligibleCall(static_cast<const ExprCall *>(expr), cfg)
                     : autoEligibleFn(callee, cfg));
                 if ( eligible ) {
                     orderInlineFunctions(thisMod, callee, cfg, order, seen);
@@ -2753,10 +3049,6 @@ namespace das {
         // optimized builds canonicalize early-exit shapes before candidates are evaluated:
         //  (1) if (c) { ...; return }; TAIL          =>   if (c) { ...; return } else { TAIL }
         //  (2) if (c) { return a } else { return b } =>   return c ? a : b
-        // together they turn early-exit bodies into terminal-return shapes the splicer
-        // stores in place with zero overhead. new nodes are untyped - the restarted infer
-        // legalizes them, the same protocol as a splice. the optimize-time CondFolding
-        // copy stays: it serves compiles this pre-pass never sees
         class ReturnCanonicalization : public Visitor {
         public:
             bool changed = false;
@@ -2778,14 +3070,13 @@ namespace das {
                 if ( ret && ret->subexpr && ret->subexpr->rtti_isMakeLocal() ) ret = nullptr;
                 return ret;
             }
-            // infer expects parser shapes - an if arm is a block. an inner fold can leave
-            // a naked return as an elif arm; re-block it when the outer if did not fold
-            static void reblockArm ( ExpressionPtr & arm ) {
+            void reblockArm ( ExpressionPtr & arm ) {
                 if ( arm && arm->rtti_isReturn() ) {
                     auto blk = new ExprBlock();
                     blk->at = arm->at;
                     blk->list.push_back(arm);
                     arm = blk;
+                    changed = true;
                 }
             }
             virtual ExpressionPtr visit ( ExprIfThenElse * expr ) override {
@@ -2802,9 +3093,15 @@ namespace das {
                             && !lr->subexpr->type->isVoid()
                             && !lr->subexpr->type->isVoidPointer() && !rr->subexpr->type->isVoidPointer()
                             && lr->subexpr->type->isSameType(*rr->subexpr->type, RefMatters::no, ConstMatters::no, TemporaryMatters::yes) ) {
-                            auto ternary = new ExprOp3(expr->at, "?", expr->cond, lr->subexpr, rr->subexpr);
+                            auto ternary = new ExprOp3(expr->at, "?", makeValue(expr->cond), lr->subexpr, rr->subexpr);
+                            ternary->type = new TypeDecl(*ternary->left->type);
+                            ternary->type->constant |= ternary->right->type->constant;
                             auto ret = new ExprReturn(expr->at, ternary);
-                            ret->moveSemantics = lr->moveSemantics;
+                            ret->returnFlags = lr->returnFlags;
+                            ret->returnFunc = lr->returnFunc;
+                            ret->block = lr->block;
+                            if ( lr->returnType ) ret->returnType = new TypeDecl(*lr->returnType);
+                            ret->type = new TypeDecl();
                             changed = true;
                             return ret;
                         } else if ( !lr->subexpr && !rr->subexpr && isReorderSafe(expr->cond) ) {
@@ -2819,8 +3116,6 @@ namespace das {
                 return Visitor::visit(expr);
             }
             virtual ExpressionPtr visit ( ExprBlock * block ) override {
-                // a finally resolves block locals BY NAME on re-infer - a synthesized else
-                // would nest the tail's declarations out of its sight
                 if ( !block->finalList.empty() ) return Visitor::visit(block);
                 // tail-else synthesis, reversed order so one walk handles a whole batch
                 bool any = false;
@@ -2851,9 +3146,6 @@ namespace das {
             if ( fn->generator || fn->isTemplate ) return false;
             if ( fn->neverInline ) return false;
             if ( moduleNeverInlines(fn) ) return false;
-            // the rewrite costs a re-infer round, so only plausible splice candidates
-            // qualify: [inline], a block parameter, or - heuristic tier on - a body near
-            // the auto-inline budget (25% slack: folding can shrink it in) or budget-exempt
             bool hasBlockParam = false;
             for ( auto & arg : fn->arguments ) {
                 if ( arg->type && arg->type->baseType==Type::tBlock ) { hasBlockParam = true; break; }
@@ -2870,7 +3162,7 @@ namespace das {
             // goto can target a label in a tail this pass would move into an else arm; the
             // feature is rare enough that any use opts the whole function out
             bool hasGotoOrLabel = false;
-            lookupExpressions(fn->body, [&](Expression * e) {
+            lookupExpressions(fn->body, [&](const Expression * e) {
                 if ( hasGotoOrLabel ) return;
                 if ( e->rtti_isGoto() || e->rtti_isLabel() ) hasGotoOrLabel = true;
             });
@@ -2885,6 +3177,105 @@ namespace das {
             return any;
         }
 
+        class InferFlagRefresh : public Visitor {
+        public:
+            InferFlagRefresh ( Function * f, bool inscopePod ) : func(f), forceInscopePod(inscopePod) {}
+            void run () {
+                func->hasReturn = false;
+                func->body = func->body->visit(*this);
+                if ( forceInscopePod && firstReturn && returnCount==1 && firstReturn->moveSemantics
+                    && firstReturn->subexpr && firstReturn->subexpr->type && firstReturn->subexpr->rtti_isVar() ) {
+                    auto ev = static_cast<ExprVar *>(firstReturn->subexpr);
+                    if ( ev->variable ) ev->variable->single_return_via_move = true;
+                }
+            }
+        protected:
+            Function * func;
+            bool forceInscopePod;
+            vector<ExprBlock *> scopes;
+            vector<ExprBlock *> returnTargets;
+            vector<bool> inFinally;
+            ExprReturn * firstReturn = nullptr;
+            int returnCount = 0;
+            virtual bool canVisitQuoteSubexpression ( ExprQuote * ) override { return false; }
+            virtual void preVisitExpression ( Expression * expr ) override {
+                Visitor::preVisitExpression(expr);
+                if ( expr->userSaidItsSafe && !expr->generated ) func->hasUnsafe = true;
+            }
+            virtual void preVisit ( ExprBlock * block ) override {
+                Visitor::preVisit(block);
+                resetBlockFlow(block);
+                if ( block->isClosure && block->returnType ) returnTargets.push_back(block);
+                scopes.push_back(block);
+                inFinally.push_back(false);
+                block->inFunction = func;
+            }
+            virtual void preVisitBlockFinal ( ExprBlock * block ) override {
+                Visitor::preVisitBlockFinal(block);
+                inFinally.back() = true;
+            }
+            virtual ExpressionPtr visit ( ExprBlock * block ) override {
+                scopes.pop_back();
+                inFinally.pop_back();
+                if ( block->isClosure && block->returnType ) returnTargets.pop_back();
+                return Visitor::visit(block);
+            }
+            virtual ExpressionPtr visit ( ExprFor * expr ) override {
+                if ( expr->body && expr->body->rtti_isBlock() ) static_cast<ExprBlock *>(expr->body)->forLoop = true;
+                return Visitor::visit(expr);
+            }
+            virtual void preVisit ( ExprUnsafe * expr ) override {
+                Visitor::preVisit(expr);
+                func->hasUnsafe = true;
+            }
+            virtual void preVisit ( ExprReturn * expr ) override {
+                Visitor::preVisit(expr);
+                markScopesEarlyOut(scopes);
+            }
+            virtual ExpressionPtr visit ( ExprReturn * expr ) override {
+                if ( !returnTargets.empty() ) {
+                    expr->block = returnTargets.back();
+                    returnTargets.back()->hasReturn = true;
+                } else {
+                    expr->block = nullptr;
+                    func->hasReturn = true;
+                }
+                if ( forceInscopePod ) {
+                    if ( returnCount==0 ) firstReturn = expr;
+                    returnCount ++;
+                }
+                return Visitor::visit(expr);
+            }
+            virtual ExpressionPtr visit ( ExprBreak * expr ) override {
+                markScopesEarlyOut(scopes);
+                return Visitor::visit(expr);
+            }
+            virtual ExpressionPtr visit ( ExprContinue * expr ) override {
+                markScopesEarlyOut(scopes);
+                return Visitor::visit(expr);
+            }
+            virtual void preVisit ( ExprLet * expr ) override {
+                Visitor::preVisit(expr);
+                setLetVisibility(expr, scopes.back());
+            }
+            virtual void preVisitLet ( ExprLet * expr, const VariablePtr & var, bool last ) override {
+                Visitor::preVisitLet(expr, var, last);
+                var->single_return_via_move = false;
+            }
+            virtual ExpressionPtr visit ( ExprLet * expr ) override {
+                setLetEarlyOut(expr, scopes.back()->hasEarlyOut);
+                return Visitor::visit(expr);
+            }
+            virtual ExpressionPtr visit ( ExprVar * expr ) override {
+                if ( expr->local && expr->variable ) {
+                    expr->variable->used_in_finally = inFinally.empty() ? false : inFinally.back();
+                } else if ( expr->block ) {
+                    expr->thisBlock = !returnTargets.empty() && expr->pBlock==returnTargets.back();
+                }
+                return Visitor::visit(expr);
+            }
+        };
+
     } // anonymous namespace
 
     bool Program::patchInline() {
@@ -2898,11 +3289,8 @@ namespace das {
         // the debugger needs true frames and true lines - same reason it disables fastcall
         bool autoEnabled = getOptimize() && !getDebugger()
             && !options.getBoolOption("disable_auto_inline", policies.disable_auto_inline);
-        // under `options no_aliasing` call-result aliasing is an ERROR; splicing calls away
-        // would change which programs compile - diagnostics must not depend on a perf knob
         bool autoFns = autoEnabled
-            && options.getBoolOption("auto_inline_functions", policies.auto_inline_functions)
-            && !options.getBoolOption("no_aliasing", policies.no_aliasing);
+            && options.getBoolOption("auto_inline_functions", policies.auto_inline_functions);
         das_hash_map<Function *, bool> budgetCache;
         das_hash_set<Function *> budgetExempt;
         AutoInlineCfg autoCfg;
@@ -2929,14 +3317,14 @@ namespace das {
                     && !f->macroFunction;
             };
             auto scanRefs = [&](Expression * root, bool inBody) {
-                lookupExpressions(root, [&](Expression * e) {
+                lookupExpressions(root, [&](const Expression * e) {
                     Function * f = nullptr;
                     bool plainCall = false;
-                    if ( e->rtti_isCall() ) { f = static_cast<ExprCall *>(e)->func; plainCall = true; }
-                    else if ( e->rtti_isOp1() ) f = static_cast<ExprOp1 *>(e)->func;
-                    else if ( e->rtti_isOp2() ) f = static_cast<ExprOp2 *>(e)->func;
-                    else if ( e->rtti_isOp3() ) f = static_cast<ExprOp3 *>(e)->func;
-                    else if ( e->rtti_isAddr() ) f = static_cast<ExprAddr *>(e)->func;
+                    if ( e->rtti_isCall() ) { f = static_cast<const ExprCall *>(e)->func; plainCall = true; }
+                    else if ( e->rtti_isOp1() ) f = static_cast<const ExprOp1 *>(e)->func;
+                    else if ( e->rtti_isOp2() ) f = static_cast<const ExprOp2 *>(e)->func;
+                    else if ( e->rtti_isOp3() ) f = static_cast<const ExprOp3 *>(e)->func;
+                    else if ( e->rtti_isAddr() ) f = static_cast<const ExprAddr *>(e)->func;
                     if ( !f || !exemptCandidate(f) ) return;
                     refs[f] ++;
                     if ( inBody && plainCall ) callSites[f] ++;
@@ -2957,15 +3345,17 @@ namespace das {
                 if ( kv.second==1 && callSites[kv.first]==1 ) budgetExempt.insert(kv.first);
             }
         }
-        // canonicalize ahead of candidacy; the reshape must settle through re-infer before
-        // anything splices on top. gated on auto inlining: `disable_auto_inline` is the one
-        // knob that promises "no patch-slot reshaping" to shape-pinning tests and macros
+        bool forceInscopePod = options.getBoolOption("force_inscope_pod", policies.force_inscope_pod);
         if ( autoEnabled && !failed() ) {
-            bool canon = false;
+            vector<Function *> canon;
             thisModule->functions.foreach([&](auto fn) {
-                canon |= canonicalizeReturns(fn, autoCfg);
+                if ( canonicalizeReturns(fn, autoCfg) ) canon.push_back(fn);
             });
-            if ( canon ) return true;
+            for ( auto fn : canon ) InferFlagRefresh(fn, forceInscopePod).run();
+            if ( !canon.empty() ) {
+                astChanged();
+                return true;
+            }
         }
         // cheap gate: any [inline] function visible at all?
         bool anyInline = false;
@@ -2996,6 +3386,11 @@ namespace das {
             patch.processFunction(fn);
             if ( failed() ) break;
         }
+        for ( auto fn : patch.splicedCallers ) InferFlagRefresh(fn, forceInscopePod).run();
+        if ( !patch.changed && mustEnabled && anyInline && !failed() ) {
+            for ( auto fn : order ) patch.reportUnsplicedCalls(fn);
+        }
+        if ( patch.changed ) astChanged();
         if ( patch.logOpt && patch.logs
             && (patch.inlined || patch.inlinedAuto || patch.invokeBlocks || patch.declined) ) {
             *patch.logs << "INLINE: " << patch.inlined << " must + " << patch.inlinedAuto

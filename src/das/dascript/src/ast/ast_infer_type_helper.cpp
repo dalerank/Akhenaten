@@ -1,7 +1,8 @@
 #include "daScript/misc/platform.h"
 #include "daScript/ast/ast.h"
 #include "daScript/ast/ast_generate.h"
-#include "daScript/ast/ast_infer_type.h"
+#include "ast_generate_typed.h"
+#include "ast_infer_type.h"
 #include "daScript/ast/ast_visitor.h"
 
 namespace das {
@@ -85,6 +86,29 @@ namespace das {
     string InferTypes::describeFunction(const Function *fun) const {
         return verbose ? fun->describe() : "";
     }
+    ___noinline void InferTypes::typeError(const char *what, const TypeDecl *shown, const LineInfo &at, CompilationError cerr) const {
+        if (shown) {
+            error(string(what) + ": '" + describeType(shown) + "'", "", "", at, cerr);
+        } else {
+            error(what, "", "", at, cerr);
+        }
+    }
+
+    ___noinline void InferTypes::malformedTypeError(const TypeDeclPtr &decl) const {
+        string allNames = "\t";
+        for (const auto &na : decl->argNames) {
+            allNames += na + " ";
+        }
+        error("malformed type: '" + describeType(decl) + "'", allNames, "",
+              decl->at, CompilationError::invalid_type);
+    }
+
+    ___noinline void InferTypes::templateStructureError(const TypeDeclPtr &decl) const {
+        error("can't use template structure " + decl->structType->name + " without instantiation", "", "",
+              decl->at, CompilationError::invalid_structure_template);
+    }
+
+    // src/ast/ARCHITECTURE_INFER.md#instance-type-size
     void InferTypes::verifyType(const TypeDeclPtr &decl, bool allowExplicit, bool classMethod, bool allowTemplate) const {
         // TODO: enable and cleanup
         if (decl->isExplicit && !allowExplicit) {
@@ -96,39 +120,29 @@ namespace das {
         if (decl->baseType == Type::tFunction || decl->baseType == Type::tLambda || decl->baseType == Type::tBlock || decl->baseType == Type::tVariant ||
             decl->baseType == Type::tTuple) {
             if (decl->argNames.size() && decl->argNames.size() != decl->argTypes.size()) {
-                string allNames = "\t";
-                for (const auto &na : decl->argNames) {
-                    allNames += na + " ";
-                }
-                error("malformed type: '" + describeType(decl) + "'", allNames, "",
-                      decl->at, CompilationError::invalid_type);
+                malformedTypeError(decl);
             }
         }
         if (decl->baseType == Type::tVoid) {
             if (decl->ref) {
-                error("can't declare a void reference: '" + describeType(decl) + "'", "", "",
-                      decl->at, CompilationError::invalid_type);
+                typeError("can't declare a void reference", decl, decl->at, CompilationError::invalid_type);
             }
         } else if (decl->baseType == Type::tPointer) {
             if (auto ptrType = decl->firstType) {
                 if (ptrType->ref) {
-                    error("can't declare a pointer to a reference: '" + describeType(decl) + "'", "", "",
-                          ptrType->at, CompilationError::invalid_type);
+                    typeError("can't declare a pointer to a reference", decl, ptrType->at, CompilationError::invalid_type);
                 }
                 if (decl->smartPtr) {
                     if (ptrType->baseType != Type::tHandle) {
-                        error("can't declare a smart pointer to anything other than annotation: '" + describeType(decl) + "'", "", "",
-                              ptrType->at, CompilationError::invalid_type);
+                        typeError("can't declare a smart pointer to anything other than annotation", decl, ptrType->at, CompilationError::invalid_type);
                     } else if (!ptrType->annotation->isSmart()) {
-                        error("this annotation does not support smart pointers: '" + describeType(decl) + "'", "", "",
-                              ptrType->at, CompilationError::invalid_annotation_type);
+                        typeError("this annotation does not support smart pointers", decl, ptrType->at, CompilationError::invalid_annotation_type);
                     }
                 }
                 verifyType(ptrType, false, false, allowTemplate);
             } else {
                 if (decl->smartPtr) {
-                    error("can't declare a void smart pointer", "", "",
-                          decl->at, CompilationError::invalid_type);
+                    typeError("can't declare a void smart pointer", nullptr, decl->at, CompilationError::invalid_type);
                 }
             }
         } else if (decl->baseType == Type::tIterator) {
@@ -137,8 +151,7 @@ namespace das {
             }
         } else if (decl->baseType == Type::tFixedArray) {
             if (decl->fixedDim <= 0) {
-                error("array dimension can't be 0 or less: '" + describeType(decl) + "'", "", "",
-                      decl->at, CompilationError::invalid_array_dimension);
+                typeError("array dimension can't be 0 or less", decl, decl->at, CompilationError::invalid_array_dimension);
             } else {
                 // master parity: the infer-time limit is the flattened ELEMENT COUNT, not bytes;
                 // byte-size limits are enforced later by lint with site-specific errors
@@ -146,126 +159,103 @@ namespace das {
                 for (auto t = decl; t->baseType == Type::tFixedArray && t->firstType; t = t->firstType) {
                     if (t->fixedDim > 0) count *= uint64_t(t->fixedDim);
                     if (count > 0x7fffffff) {
-                        error("array is too big: '" + describeType(decl) + "'", "", "",
-                              decl->at, CompilationError::exceeds_array);
+                        typeError("array is too big", decl, decl->at, CompilationError::exceeds_array);
                         break;
                     }
                 }
             }
             if (auto elemType = decl->firstType) {
                 if (elemType->ref) {
-                    error("can't declare an array of references: '" + describeType(elemType) + "'", "", "",
-                          elemType->at, CompilationError::invalid_array);
+                    typeError("can't declare an array of references", elemType, elemType->at, CompilationError::invalid_array);
                 }
                 if (elemType->baseType == Type::tVoid) {
-                    error("can't declare an array of void: '" + describeType(decl) + "'", "", "",
-                          decl->at, CompilationError::invalid_array);
+                    typeError("can't declare an array of void", decl, decl->at, CompilationError::invalid_array);
                 }
                 verifyType(elemType, false, false, allowTemplate);
             }
         } else if (decl->baseType == Type::tDistinct) {
             auto underlying = decl->firstType;
             if (!underlying) {
-                error("distinct type is missing its underlying type: '" + describeType(decl) + "'", "", "",
-                      decl->at, CompilationError::invalid_distinct_type);
+                typeError("distinct type is missing its underlying type", decl, decl->at, CompilationError::invalid_distinct_type);
             } else if (underlying->baseType == Type::tDistinct) {
-                error("distinct type can't be defined in terms of another distinct type: '" + describeType(decl) + "'", "", "",
-                      decl->at, CompilationError::invalid_distinct_type);
+                typeError("distinct type can't be defined in terms of another distinct type", decl, decl->at, CompilationError::invalid_distinct_type);
             } else if (!underlying->isAutoOrAlias() && !underlying->isWorkhorseType()) {
-                error("distinct type underlying type must be a workhorse type: '" + describeType(decl) + "'", "", "",
-                      decl->at, CompilationError::invalid_distinct_type);
+                typeError("distinct type underlying type must be a workhorse type", decl, decl->at, CompilationError::invalid_distinct_type);
             }
         } else if (decl->baseType == Type::tArray) {
             if (auto arrayType = decl->firstType) {
                 if (arrayType->isAutoOrAlias()) {
-                    error("array type is not fully resolved: '" + describeType(arrayType) + "'", "", "",
-                      arrayType->at, CompilationError::not_resolved_yet_array_type);
+                    typeError("array type is not fully resolved", arrayType, arrayType->at, CompilationError::not_resolved_yet_array_type);
                 }
                 if (arrayType->ref) {
-                    error("can't declare an array of references: '" + describeType(arrayType) + "'", "", "",
-                          arrayType->at, CompilationError::invalid_array);
+                    typeError("can't declare an array of references", arrayType, arrayType->at, CompilationError::invalid_array);
                 }
                 if (arrayType->baseType == Type::tVoid) {
-                    error("can't declare a void array: '" + describeType(arrayType) + "'", "", "",
-                          arrayType->at, CompilationError::invalid_array);
+                    typeError("can't declare a void array", arrayType, arrayType->at, CompilationError::invalid_array);
                 }
                 if (!arrayType->canBePlacedInContainer()) {
-                    error("can't have array of non-trivial type: '" + describeType(arrayType) + "'", "", "",
-                          arrayType->at, CompilationError::invalid_array_type);
+                    typeError("can't have array of non-trivial type", arrayType, arrayType->at, CompilationError::invalid_array_type);
                 }
                 verifyType(arrayType, false, false, allowTemplate);
             }
         } else if (decl->baseType == Type::tTable) {
             if (auto keyType = decl->firstType) {
                 if (keyType->isAutoOrAlias()) {
-                    error("table key is not fully resolved: '" + describeType(keyType) + "'", "", "",
-                      keyType->at, CompilationError::not_resolved_yet_table_type);
+                    typeError("table key is not fully resolved", keyType, keyType->at, CompilationError::not_resolved_yet_table_type);
                 }
                 if (keyType->ref) {
-                    error("table key can't be declared as a reference: '" + describeType(keyType) + "'", "", "",
-                          keyType->at, CompilationError::invalid_table);
+                    typeError("table key can't be declared as a reference", keyType, keyType->at, CompilationError::invalid_table);
                 }
                 if (!keyType->isTableKeyType()) {
-                    error("table key has to be declared as a basic 'hashable' type: '" + describeType(keyType) + "'", "", "",
-                          keyType->at, CompilationError::invalid_table_type);
+                    typeError("table key has to be declared as a basic 'hashable' type", keyType, keyType->at, CompilationError::invalid_table_type);
                 }
                 verifyType(keyType, false, false, allowTemplate);
             }
             if (auto valueType = decl->secondType) {
                 if (valueType->isAutoOrAlias()) {
-                    error("table value is not fully resolved: '" + describeType(valueType) + "'", "", "",
-                      valueType->at, CompilationError::not_resolved_yet_table_type);
+                    typeError("table value is not fully resolved", valueType, valueType->at, CompilationError::not_resolved_yet_table_type);
                 }
                 if (valueType->ref) {
-                    error("table value can't be declared as a reference: '" + describeType(valueType) + "'", "", "",
-                          valueType->at, CompilationError::invalid_table);
+                    typeError("table value can't be declared as a reference", valueType, valueType->at, CompilationError::invalid_table);
                 }
                 if (!valueType->canBePlacedInContainer()) {
-                    error("can't have table value of non-trivial type: '" + describeType(valueType) + "'", "", "",
-                          valueType->at, CompilationError::invalid_table_type);
+                    typeError("can't have table value of non-trivial type", valueType, valueType->at, CompilationError::invalid_table_type);
                 }
                 verifyType(valueType, false, false, allowTemplate);
             }
         } else if (decl->baseType == Type::tBlock || decl->baseType == Type::tFunction || decl->baseType == Type::tLambda) {
             if (auto resultType = decl->firstType) {
                 if (!resultType->isReturnType()) {
-                    error("not a valid return type: '" + describeType(resultType) + "'", "", "",
-                          resultType->at, CompilationError::invalid_result_type);
+                    typeError("not a valid return type", resultType, resultType->at, CompilationError::invalid_result_type);
                 }
                 verifyType(resultType, false, false, allowTemplate);
             }
             for (auto &argType : decl->argTypes) {
                 if (!classMethod && (argType->ref && argType->isRefType())) {
-                    error("can't pass a boxed type by a reference: '" + describeType(argType) + "'", "", "",
-                          argType->at, CompilationError::invalid_argument_type);
+                    typeError("can't pass a boxed type by a reference", argType, argType->at, CompilationError::invalid_argument_type);
                 }
                 verifyType(argType, true, false, allowTemplate);
             }
         } else if (decl->baseType == Type::tTuple) {
             for (auto &argType : decl->argTypes) {
                 if (argType->ref) {
-                    error("tuple element can't be a reference: '" + describeType(argType) + "'", "", "",
-                          argType->at, CompilationError::invalid_tuple);
+                    typeError("tuple element can't be a reference", argType, argType->at, CompilationError::invalid_tuple);
                 }
                 if (argType->isVoid()) {
-                    error("tuple element can't be void", "", "",
-                          argType->at, CompilationError::invalid_tuple);
+                    typeError("tuple element can't be void", nullptr, argType->at, CompilationError::invalid_tuple);
                 }
                 if (!argType->canBePlacedInContainer()) {
-                    error("invalid tuple element type: '" + describeType(argType) + "'", "", "",
-                          argType->at, CompilationError::invalid_tuple_type);
+                    typeError("invalid tuple element type", argType, argType->at, CompilationError::invalid_tuple_type);
                 }
                 verifyType(argType, false, false, allowTemplate);
             }
         } else if (decl->baseType == Type::tVariant) {
             for (auto &argType : decl->argTypes) {
                 if (argType->ref) {
-                    error("variant element can't be a reference: '" + describeType(argType) + "'", "", "",
-                          argType->at, CompilationError::invalid_variant);
+                    typeError("variant element can't be a reference", argType, argType->at, CompilationError::invalid_variant);
                 }
                 if (!argType->isVoid() && !argType->canBePlacedInContainer()) {
-                    error("invalid variant element type: '" + describeType(argType) + "'", "", "",
-                          argType->at, CompilationError::invalid_variant_type);
+                    typeError("invalid variant element type", argType, argType->at, CompilationError::invalid_variant_type);
                 }
                 verifyType(argType, false, false, allowTemplate);
             }
@@ -275,8 +265,7 @@ namespace das {
             // inside type<>/typeinfo introspection, which is how the typemacro machinery
             // reads a template's fields to instantiate it -- those sites pass allowTemplate.
             if (!allowTemplate && decl->structType && decl->structType->isTemplate) {
-                error("can't use template structure " + decl->structType->name + " without instantiation", "", "",
-                        decl->at, CompilationError::invalid_structure_template);
+                templateStructureError(decl);
             }
         }
     }
@@ -291,14 +280,18 @@ namespace das {
             subexprType->temporary = false; // array<int#> -> int
         }
     }
-    TypeDeclPtr InferTypes::findFuncAlias(const FunctionPtr &fptr, const string &name, bool *constUnderDim) const {
-        for (auto &arg : fptr->arguments) {
-            if (auto aT = arg->type->findAlias(name, true, constUnderDim)) {
+    TypeDecl *InferTypes::findArgumentOrResultAlias(Function *fn, const string &name, bool allowAuto, bool *constUnderDim) {
+        for (auto &arg : fn->arguments) {
+            if (!arg->type) continue;
+            if (auto aT = arg->type->findAlias(name, allowAuto, constUnderDim)) {
                 return aT;
             }
         }
-        if (auto rT = fptr->result->findAlias(name, true, constUnderDim)) {
-            return rT;
+        return fn->result ? fn->result->findAlias(name, allowAuto, constUnderDim) : nullptr;
+    }
+    TypeDeclPtr InferTypes::findFuncAlias(const FunctionPtr &fptr, const string &name, bool *constUnderDim) const {
+        if (auto aT = findArgumentOrResultAlias(fptr, name, true, constUnderDim)) {
+            return aT;
         }
         TypeDeclPtr rT = nullptr;
         thisModule->globals.find_first([&](auto gvar) {
@@ -698,11 +691,12 @@ namespace das {
                     pSt = eWT->firstType->structType;
                 }
                 if (pSt) {
+                    auto withValue = eW->with->clone();
                     if (eWT->isPointer()) {
-                        if (auto opE = tryPropertyThroughDeref(probe, expr->at, eW->with, right))
+                        if (auto opE = tryPropertyThroughDeref(probe, expr->at, withValue, right))
                             return opE;
                     } else {
-                        if (auto opE = tryProperty(probe, expr->at, eW->with, right))
+                        if (auto opE = tryProperty(probe, expr->at, withValue, right))
                             return opE;
                     }
                 }
@@ -725,7 +719,7 @@ namespace das {
                 return true; }, moduleName);
         return result;
     }
-    bool InferTypes::inferTypeExpr(TypeDeclPtr &type) {
+    bool InferTypes::inferTypeExpr(TypeDeclPtr &type, bool expandTypeMacros) {
         bool any = false;
         if (type->baseType == Type::tFixedArray && type->fixedDim == TypeDecl::dimConst) {
             if (type->fixedDimExpr) {
@@ -774,6 +768,7 @@ namespace das {
                   type->at, CompilationError::not_resolved_yet_type);
             }
         } else if (type->baseType == Type::typeMacro) {
+            if (!expandTypeMacros) return any;
             auto tmn = type->typeMacroName();
             auto tms = findTypeMacro(tmn);
             if (tms.size() == 0) {
@@ -795,15 +790,75 @@ namespace das {
             }
         }
         if (type->firstType) {
-            any |= inferTypeExpr(type->firstType);
+            any |= inferTypeExpr(type->firstType, expandTypeMacros);
         }
         if (type->secondType) {
-            any |= inferTypeExpr(type->secondType);
+            any |= inferTypeExpr(type->secondType, expandTypeMacros);
         }
         for (auto &argType : type->argTypes) {
-            any |= inferTypeExpr(argType);
+            any |= inferTypeExpr(argType, expandTypeMacros);
         }
         return any;
+    }
+    static bool hasTypeMacro(const TypeDecl *type) {
+        return anyTypeNode(type, [](const TypeDecl *node) {
+            return node->baseType == Type::typeMacro ? TypeNodeWalk::match : TypeNodeWalk::descend;
+        });
+    }
+    bool InferTypes::foldArgumentAliases(Function *generic, TypeDeclPtr &type, bool canFold) {
+        vector<string> names;
+        type->collectAliasList(names);
+        bool bound = false;
+        for (auto &name : names) {
+            if (findArgumentOrResultAlias(generic, name, true)) {
+                bound = true;
+                continue;
+            }
+            auto moduleAlias = thisModule->aliasTypes.find(name);
+            if (moduleAlias && moduleAlias->isAliasOrExpr()) {
+                pendingGenerics.insert(generic);
+                return false;
+            }
+        }
+        if (bound || !canFold) return false;
+        auto aliasT = inferAlias(type);
+        if (!aliasT) return false;
+        type = aliasT;
+        return true;
+    }
+    // src/ast/ARCHITECTURE_INFER.md#generic-argument-fold
+    void InferTypes::foldGenericArguments(Function *generic) {
+        const bool savedFolding = enableInferTimeFolding;
+        enableInferTimeFolding = true;
+        bool hasMacroArgument = false;
+        for (auto &arg : generic->arguments) {
+            hasMacroArgument |= arg->type && hasTypeMacro(arg->type);
+        }
+        for (auto &arg : generic->arguments) {
+            if (!arg->type) continue;
+            bool folded = false;
+            if (arg->type->isAlias()) {
+                folded = foldArgumentAliases(generic, arg->type, !hasMacroArgument && !arg->type->isAuto());
+            }
+            if (hasTypeExpression(arg->type)) {
+                func = generic;
+                arg->type->visit(*this, false);
+                folded |= inferTypeExpr(arg->type, false);
+                func = nullptr;
+            }
+            if (folded) {
+                genericArgumentsFolded = true;
+                reportAstChanged();
+            }
+        }
+        enableInferTimeFolding = savedFolding;
+    }
+    // src/ast/ARCHITECTURE_INFER.md#generic-argument-fold
+    void InferTypes::visitGlobalLetBody(Program *prog) {
+        Visitor::visitGlobalLetBody(prog);
+        thisModule->generics.foreach([&](auto &generic) {
+            if (!generic->isTemplate) foldGenericArguments(generic);
+        });
     }
     FunctionPtr InferTypes::getOrCreateDummy(Module *mod) {
         auto dummy = new Function();
@@ -855,10 +910,7 @@ namespace das {
                     compatibleCast = cT->structType->isCompatibleCast(*seT->structType);
                 }
                 if (compatibleCast) {
-                    auto exprType = new TypeDecl(*cT);
-                    exprType->ref = seT->ref;
-                    exprType->constant = seT->constant;
-                    return exprType;
+                    return makeStructCastType(seT, cT);
                 } else {
                     error("incompatible cast, can't cast " + seT->structType->name + " to " + cT->structType->name, "", "",
                           at, CompilationError::invalid_cast_structure);
@@ -876,10 +928,7 @@ namespace das {
                     compatibleCast = cT->firstType->structType->isCompatibleCast(*seT->firstType->structType);
                 }
                 if (compatibleCast) {
-                    auto exprType = new TypeDecl(*cT);
-                    exprType->ref = seT->ref;
-                    exprType->constant = seT->constant;
-                    return exprType;
+                    return makeStructCastType(seT, cT);
                 } else {
                     error("incompatible cast, can't cast '" + seT->firstType->structType->name + "?' to '" + cT->firstType->structType->name + "?'", "", "",
                           at, CompilationError::invalid_cast_structure_pointer);
@@ -1026,10 +1075,12 @@ namespace das {
             gc_free_now(conststring);
             return nullptr;
         }
+        const auto pendingMark = pendingCandidateCount;
         if (probe.hasNamed) {
             if (auto opE = inferGenericOperator(probe.fnName, at, value, nullptr))
                 return opE;
         }
+        if (pendingSince(pendingMark)) return nullptr;
         if (probe.hasWithName) {
             if (auto opE = inferGenericOperatorWithName(".", at, value, probe.fieldName))
                 return opE;
@@ -1365,6 +1416,12 @@ namespace das {
                 parts.push_back(name.substr(pos, npos - pos));
                 pos = npos + 1;
             }
+        }
+        auto isNumber = [](const string & part) {
+            return !part.empty() && all_of(part.begin(), part.end(), [](char ch){ return ch>='0' && ch<='9'; });
+        };
+        if (parts.size() > 3 && parts[parts.size()-3] == "at" && isNumber(parts[parts.size()-2]) && isNumber(parts.back())) {
+            parts.resize(parts.size() - 3);     // ast_allocate_stack.cpp RelocatePotentiallyUninitialized rename
         }
         // `_` is the discard: it binds nothing and collides with nothing, any number of times.
         // destructuring forces a name per position, so unlike a plain `let _` there is no way

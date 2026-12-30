@@ -3,6 +3,7 @@
 #include "daScript/misc/network.h"
 
 #include <chrono>
+#include <thread>
 
 #ifdef _WIN32
 
@@ -99,19 +100,40 @@ namespace das {
 #endif
     }
 
+    // this machine when there is no host; "0.0.0.0" is known on every platform, inet_pton is not
+    static bool ipv4_address ( const char * host, struct sockaddr_in & address ) {
+        memset(&address, 0, sizeof(address));
+        address.sin_family = AF_INET;
+        if ( !host || !*host || strcmp(host, "localhost")==0 ) {
+            address.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+            return true;
+        }
+        if ( strcmp(host, "0.0.0.0")==0 ) {
+            address.sin_addr.s_addr = htonl(INADDR_ANY);
+            return true;
+        }
+#if DAS_NETWORK_CLIENT
+        return inet_pton(AF_INET, host, &address.sin_addr) == 1;
+#else
+        return false;
+#endif
+    }
+
     Server::Server() {
     }
 
-    bool Server::init ( int port ) {
+    bool Server::init ( int port, const char * host ) {
         errno = 0;
+        struct sockaddr_in address;
+        if ( !ipv4_address(host, address) ) {
+            onError("the address to listen on is not an IPv4 one", -1);
+            return false;
+        }
         server_fd = socket(AF_INET, SOCK_STREAM, 0);
         if ( !server_fd ) {
             onError("can't socket", last_socket_error());
             return false;
         }
-        struct sockaddr_in address;
-        address.sin_family = AF_INET;
-        address.sin_addr.s_addr = INADDR_ANY;
         address.sin_port = htons(uint16_t(port) );
 #if defined(__APPLE__)
         int val = 1;
@@ -232,14 +254,39 @@ namespace das {
         }
     }
 
-    Server::~Server() {
-        errno = 0;
-        if ( client_fd >0 ) {
-            closesocket(client_fd);
+    static const int CLOSE_DRAIN_MS = 1000;
+
+    static void close_after_peer_reads ( socket_t fd ) {
+#ifdef _WIN32
+        ::shutdown(fd, SD_SEND);
+#else
+        ::shutdown(fd, SHUT_WR);
+#endif
+        auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(CLOSE_DRAIN_MS);
+        char discard[1024];
+        while ( std::chrono::steady_clock::now() < deadline ) {
+            int res = recv(fd, discard, int(sizeof(discard)), 0);
+            if ( res > 0 ) continue;
+            if ( res == 0 || !socket_would_block(last_socket_error()) ) break;
+            std::this_thread::sleep_for(std::chrono::milliseconds(1));
         }
-        if ( server_fd ) {
+        closesocket(fd);
+    }
+
+    Server::~Server() {
+        close_sockets();
+    }
+
+    void Server::close_sockets() {
+        errno = 0;
+        if ( client_fd >0 && !invalid_socket(client_fd) ) {
+            close_after_peer_reads(client_fd);
+        }
+        client_fd = 0;
+        if ( server_fd && !invalid_socket(server_fd) ) {
             closesocket(server_fd);
         }
+        server_fd = 0;
     }
 
     bool Server::is_open() const {
@@ -248,20 +295,6 @@ namespace das {
 
     bool Server::is_connected() const {
         return client_fd > 0;
-    }
-
-    static bool loopback_address ( const char * host, struct sockaddr_in & address ) {
-        memset(&address, 0, sizeof(address));
-        address.sin_family = AF_INET;
-        if ( !host || !*host || strcmp(host, "localhost")==0 ) {
-            address.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
-            return true;
-        }
-#if DAS_NETWORK_CLIENT
-        return inet_pton(AF_INET, host, &address.sin_addr) == 1;
-#else
-        return false;
-#endif
     }
 
     static const int SEND_WAIT_MS = 10000;
@@ -506,11 +539,15 @@ namespace das {
 
     int probe_local_port ( const char * host, int port ) {
         struct sockaddr_in address;
-        if ( !loopback_address(host, address) ) return -1;
+        if ( !ipv4_address(host, address) ) return -1;
         address.sin_addr.s_addr = htonl(INADDR_ANY);
         address.sin_port = htons(uint16_t(port));
         socket_t sock = socket(AF_INET, SOCK_STREAM, 0);
         if ( invalid_socket(sock) ) return -1;
+#ifdef _WIN32
+        int exclusive = 1;  // without it the wildcard is free beside a holder of 127.0.0.1
+        setsockopt(sock, SOL_SOCKET, SO_EXCLUSIVEADDRUSE, (const char *)&exclusive, sizeof(exclusive));
+#endif
         int bound = -1;
         if ( ::bind(sock, (struct sockaddr *)&address, sizeof(address)) == 0 ) {
             socklen_t len = sizeof(address);

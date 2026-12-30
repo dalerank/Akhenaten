@@ -6,14 +6,18 @@
 #include "daScript/misc/das_common.h"
 #include "daScript/daScriptModule.h"
 #include "daScript/misc/handle_registry.h"
-#include "daScript/simulate/simulate_fusion.h"
+#include "daScript/simulate/simulate_fusion_hooks.h"
 #include "daScript/ast/dyn_modules.h"
 #include "daScript/ast/ast_serializer.h"
+#include "daScript/misc/das_asan.h"
 
 #include <atomic>
 #include <mutex>
 
 namespace das {
+
+    // fusion function pointers (defined here in main lib, set by fusion lib)
+    void (*g_fusionContextFn) ( Context & context, TextWriter & logs, bool enableFusion ) = nullptr;
 
     struct SubstituteModuleRefs : Visitor {
         SubstituteModuleRefs ( Module * from, Module * to ) : to(to), from(from) {}
@@ -223,6 +227,20 @@ namespace das {
         return members;
     }
 
+    static void fillGcFlags ( Module * mod ) {
+        for ( auto & [key, ann] : mod->handleTypes ) {
+            if ( ann && ann->rtti_isHandledTypeAnnotation() ) {
+                TypeDecl probe(Type::tHandle, LineInfo());
+                probe.annotation = static_cast<TypeAnnotation *>(ann);
+                probe.gcFlags();
+            }
+        }
+        mod->structures.foreach([](Structure * st) {
+            TypeDecl probe(st);
+            probe.gcFlags();
+        });
+    }
+
     void Module::Initialize() {
         daScriptEnvironment::ensure();
         static bool atexit_registered = (atexit(daslang_atexit_audit), true);
@@ -247,6 +265,9 @@ namespace das {
             m->gc_collect(&threadRoot);
         }
         threadRoot.gc_sweep();
+        for ( auto m = daScriptEnvironment::getBound()->modules; m ; m = m->next ) {
+            m->freeze();
+        }
         daScriptEnvironment::getBound()->g_modulesInitialized = true;
     }
 
@@ -264,11 +285,11 @@ namespace das {
         return handleRegistry_countAll();
     }
 
-    void Module::shutdownInternal ( bool dumpHandleLeaks, bool resetFusion ) {
+    // src/ast/ARCHITECTURE_MODULE_SCAN.md#one-scan-per-process
+    void Module::shutdownInternal ( bool dumpHandleLeaks ) {
         DAS_ASSERT(daScriptEnvironment::getOwned()!=nullptr);
         DAS_ASSERT(daScriptEnvironment::getBound()!=nullptr);
-        g_envTotal --;
-        if ( g_envTotal==0 ) {
+        if ( --g_envTotal==0 ) {
             shutdownDebugAgent();
         }
         auto m = daScriptEnvironment::getBound()->modules;
@@ -288,15 +309,6 @@ namespace das {
         setDeferredModuleLoader(nullptr);
 
         clearGlobalAotLibrary();
-        // the standalone runtime links no fusion library and sets no hook; with one, a
-        // shutdown that does not reset orphans the table instead of leaving it to the
-        // thread-local's destructor at exit, which would free it all the same
-        if ( resetFusion ) {
-            DAS_ASSERTF(g_resetFusionEngineFn, "fusion library not loaded");
-            g_resetFusionEngineFn(false);
-        } else if ( g_resetFusionEngineFn ) {
-            g_resetFusionEngineFn(true);
-        }
         daScriptEnvironment::setBound(nullptr);
         if ( daScriptEnvironment::getOwned() ) {
             delete daScriptEnvironment::getOwned();
@@ -304,8 +316,8 @@ namespace das {
         }
     }
 
-    void Module::Shutdown( bool dumpHandleLeaks, bool resetFusion ) {
-        shutdownInternal(dumpHandleLeaks, resetFusion);
+    void Module::Shutdown( bool dumpHandleLeaks ) {
+        shutdownInternal(dumpHandleLeaks);
     }
 
     // Standalone exes built with `daslang -exe` link only libDaScript*_runtime
@@ -314,7 +326,7 @@ namespace das {
     // the runtime is still alive — avoids the __cxa_finalize_ranges race on
     // ref_count_mutex documented in issue #2583.
     void Module::ShutdownStandalone( bool dumpHandleLeaks ) {
-        shutdownInternal(dumpHandleLeaks, /*resetFusion=*/false);
+        shutdownInternal(dumpHandleLeaks);
     }
 
     void Module::Reset(bool debAg) {
@@ -418,6 +430,17 @@ namespace das {
         }
         isModule = !n.empty();
         isPublic = true;
+    }
+
+    void Module::freeze() {
+        fillGcFlags(this);
+        frozen = true;
+        aliasTypes.freeze();
+        structures.freeze();
+        enumerations.freeze();
+        globals.freeze();
+        functions.freeze();
+        generics.freeze();
     }
 
     void Module::promoteToBuiltin(const FileAccessPtr & access, const string & requireName) {
@@ -781,6 +804,7 @@ namespace das {
             fn->neverInline, fn->tempStringResult, fn->needCallerStackFrame, fn->nttp,
         };
         hb.updateString((const char *)traits, sizeof(traits));
+        hb.update(fn->builtIn && static_cast<const BuiltInFunction *>(fn)->noFolding);
         return hb.getHash();
     }
 

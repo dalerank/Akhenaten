@@ -127,11 +127,7 @@ namespace das {
         VariablePtr             cmresVAR = nullptr;
         bool                    failedToCMRES = false;
         bool                    isEverything = false;
-        // SimNode_MakeArrayHeap repoints abiCMRES at the heap block while constructing
-        // elements, so a CMRES-aliased local read inside a heap-mode literal would resolve
-        // into the (zeroed) heap buffer instead of the return slot. Track such reads and
-        // decline the elision for that variable — an extra move at return, always correct.
-        das_hash_set<Variable *> usedInHeapLiteral;
+        das_hash_set<Variable *> needsStableStorage;
         int                     heapLiteralDepth = 0;
     protected:
 
@@ -147,11 +143,11 @@ namespace das {
         }
         virtual FunctionPtr visit ( Function * that ) override {
             if ( cmresVAR && !failedToCMRES
-                && usedInHeapLiteral.find(cmresVAR) == usedInHeapLiteral.end() ) cmresVAR->aliasCMRES = true;
+                && needsStableStorage.find(cmresVAR) == needsStableStorage.end() ) cmresVAR->aliasCMRES = true;
             func = nullptr;
             cmresVAR = nullptr;
             failedToCMRES = false;
-            usedInHeapLiteral.clear();
+            needsStableStorage.clear();
             DAS_ASSERT(blocks.size()==0);
             DAS_ASSERT(heapLiteralDepth==0);
             return Visitor::visit(that);
@@ -165,10 +161,11 @@ namespace das {
             if ( expr->makeArrayOnHeap ) heapLiteralDepth --;
             return Visitor::visit(expr);
         }
+        // src/ast/ARCHITECTURE.md#return-local-storage
         virtual void preVisit ( ExprVar * expr ) override {
             Visitor::preVisit(expr);
-            if ( heapLiteralDepth && expr->local && expr->variable ) {
-                usedInHeapLiteral.insert(expr->variable);
+            if ( (heapLiteralDepth || !blocks.empty()) && expr->local && expr->variable ) {
+                needsStableStorage.insert(expr->variable);
             }
         }
     // ExprBlock
@@ -602,6 +599,10 @@ namespace das {
             }
         }
     // ExprCall
+        // src/ast/ARCHITECTURE_LOOP_SOURCE.md#for-source-temporary
+        static bool holdsLoopSourceTemporaries ( const ExprCall * expr ) {
+            return expr->isForLoopSource && expr->func->unsafeOutsideOfFor;
+        }
         virtual void preVisit ( ExprCall * expr ) override {
             Visitor::preVisit(expr);
             // temp-string marking (builders and [temp_string_result] calls) lives in
@@ -621,6 +622,7 @@ namespace das {
             }
             // order of evaluation for interop functions is not specified
             onPreExprCallFunc(expr);
+            doNotOptimize += holdsLoopSourceTemporaries(expr);
             pushSp();
         }
 
@@ -629,6 +631,7 @@ namespace das {
             if (!inStruct && efun != nullptr) {
                 onExprCallFunc(expr);
                 popSp();
+                doNotOptimize -= holdsLoopSourceTemporaries(expr);
             }
             return Visitor::visit(expr);
         }
@@ -1034,36 +1037,6 @@ namespace das {
 
     };
 
-    class AllocateConstString : public Visitor {
-    public:
-        AllocateConstString ( Program * prog ) : program(prog) {}
-        Program * program = nullptr;
-        uint32_t bytesTotal = 0;
-        das_hash_set<string>    uniStr;
-    public:
-        virtual bool canVisitStructureFieldInit ( Structure * ) override { return false; }
-        virtual bool canVisitArgumentInit ( Function * , const VariablePtr &, Expression * ) override { return false; }
-        virtual bool canVisitQuoteSubexpression ( ExprQuote * ) override { return false; }
-        virtual bool canVisitGlobalVariable ( Variable * var ) override { return program->isUsed(var); }
-        virtual bool canVisitFunction ( Function * fun ) override {
-            return !fun->isTemplate && program->isUsed(fun);
-        }
-        void allocateString ( const string & message ) {
-            if ( !message.empty() ) {
-                if ( uniStr.find(message)==uniStr.end() ) {
-                    uniStr.insert(message);
-                    uint32_t allocSize = uint32_t(message.length()) + 1;
-                    allocSize = (allocSize + 3) & ~3;
-                    bytesTotal += allocSize;
-                }
-            }
-        }
-        virtual void preVisit ( ExprConstString * expr ) override {
-            Visitor::preVisit(expr);
-            allocateString(expr->text);
-        }
-    };
-
     // Temp-string reclaim: pick ONE queue site per consuming call and route it through the
     // 1-slot dispose queue - a marked string builder (allocates, then queues itself) or a
     // [temp_string_result] call wrapped in _temp_string_result (frees the previously queued
@@ -1369,90 +1342,12 @@ namespace das {
                 visit(wlt);
             }
         }
-        // string heap
-        AllocateConstString vstr(this);
-        for (auto & pm : library.modules) {
-            for ( auto & var : pm->globals.each() ) {
-                if (isUsed(var) && var->init) {
-                    var->init->visit(vstr);
-                }
-            }
-            for ( auto & func : pm->functions.each() ) {
-                if (isUsed(func)) {
-                    func->visit(vstr);
-                }
-            }
-        }
-        globalStringHeapSize = vstr.bytesTotal;
         // move some variables to CMRES
         VarCMRes vcm(this, everything);
         visit(vcm);
         // allocate stack for the rest of them
         AllocateStack context(this, permanent, everything, logs);
         visit(context);
-        // adjust stack size for all the used variables
-        for (auto & pm : library.modules) {
-            for ( auto & var : pm->globals.each() ) {
-                if ( isUsed(var) ) {
-                    globalInitStackSize = das::max(globalInitStackSize, var->initStackSize);
-                }
-            }
-        }
-        // allocate used variables and functions indices - per pass, so -1 means this pass never saw it
-        functionIndices.clear();
-        variableIndices.clear();
-        totalVariables = 0;
-        totalFunctions = 0;
-        auto log = options.getBoolOption("log_stack");
-        if ( log ) {
-            logs << "INIT STACK SIZE:\t" << globalInitStackSize << "\n";
-            logs << "FUNCTION TABLE:\n";
-        }
-        for (auto & pm : library.modules) {
-            for ( auto & func : pm->functions.each() ) {
-                if ( isUsed(func) && !func->builtIn && !func->isTemplate ) {
-                    auto index = totalFunctions++;
-                    setIndex(func, index);
-                    if ( log ) {
-                        logs << "\t" << index << "\t" << func->totalStackSize << "\t" << func->getMangledName();
-                        if ( func->init ) {
-                            logs << " [init";
-                            if (func->lateInit ) logs << "(late)";
-                            logs << "]";
-                        }
-                        if ( func->shutdown ) {
-                            logs << " [finalize";
-                            if (func->lateShutdown ) logs << "(late)";
-                            logs << "]";
-                        }
-                        logs << " // " << HEX << func->getMangledNameHash() << DEC;
-                        logs << "\n";
-                    }
-                }
-                else {
-                    setIndex(func, -2);
-                }
-            }
-        }
-        if ( log ) {
-            logs << "VARIABLE TABLE:\n";
-        }
-        library.foreach_in_order([&](Module * pm){
-            for ( auto & var : pm->globals.each() ) {
-                if (isUsed(var)) {
-                    auto index = totalVariables++;
-                    setIndex(var, index);
-                    if ( log ) {
-                        logs << "\t" << index << "\t"  << var->stackTop << "\t"
-                            << var->type->getSizeOf() << "\t" << var->getMangledName() << "\n";
-                    }
-                }
-                else {
-                    setIndex(var, -2);
-                }
-            }
-            return true;
-        }, thisModule.get());
     }
 
     class RenameVariables : public Visitor {

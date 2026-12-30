@@ -235,6 +235,10 @@ namespace das {
         }
     }
 
+    AstFuncLookup & Program::functionLookup ( const Function * fn ) {
+        return functionLookups[fn];
+    }
+
     Program::Program() {
         ref_count_magic = TRACK_PTR_PROGRAM;
         thisModule = make_unique<ModuleDas>();
@@ -247,13 +251,37 @@ namespace das {
         das::vector<das::AnnotationPtr> handles;
         das::vector<das::EnumerationPtr> enums;
         das::vector<das::TypeDeclPtr> aliases;
+        das::vector<Module *> aliasHomes;
         if ( !perspective ) perspective = thisModule.get();
         library.findWithCallback(name, perspective, [&](Module * pm, const string &name, Module * inWhichModule) {
             library.findStructure(structs, pm, name, inWhichModule);
             library.findAnnotation(handles, pm, name, inWhichModule);
             library.findEnum(enums, pm, name, inWhichModule);
+            auto found = aliases.size();
             library.findAlias(aliases, pm, name, inWhichModule);
+            if ( aliases.size()!=found ) aliasHomes.push_back(pm);
         });
+        das::vector<das::TypeDeclPtr> distinctAliases;
+        for ( auto & alias : aliases ) {
+            auto duplicate = false;
+            if ( alias->baseType==Type::tStructure && alias->structType ) {
+                duplicate = find(structs.begin(), structs.end(), alias->structType) != structs.end();
+            } else if ( alias->baseType==Type::tEnumeration && alias->enumType ) {
+                duplicate = find(enums.begin(), enums.end(), alias->enumType) != enums.end();
+            } else if ( alias->baseType==Type::tHandle && alias->annotation ) {
+                duplicate = find(handles.begin(), handles.end(), alias->annotation) != handles.end();
+            }
+            if ( !duplicate ) {
+                for ( auto & seen : distinctAliases ) {
+                    if ( seen->isSameType(*alias, RefMatters::yes, ConstMatters::yes, TemporaryMatters::yes) ) {
+                        duplicate = true;
+                        break;
+                    }
+                }
+            }
+            if ( !duplicate ) distinctAliases.push_back(alias);
+        }
+        aliases = das::move(distinctAliases);
 
         if ( ((structs.size()!=0)+(handles.size()!=0)+(enums.size()!=0)+(aliases.size()!=0)) > 1 ) {
             string candidates = describeCandidates(structs);
@@ -322,6 +350,12 @@ namespace das {
             if ( aliases.size()==1 ) {
                 auto pTD = new TypeDecl(*aliases.back());
                 pTD->at = at;
+                // src/ast/ARCHITECTURE.md#program-scoped-symbol-state
+                if ( perspective==thisModule.get() ) {
+                    for ( auto home : aliasHomes ) {
+                        if ( home!=perspective ) usedTypedefModules.insert(home);
+                    }
+                }
                 return pTD;
             } else {
                 string candidates = describeCandidates(aliases);
@@ -528,8 +562,9 @@ namespace das {
         if ( !type ) return;
         // a function, lambda or block value is a handle: the types in its signature are not stored by value
         if ( type->baseType == Type::tFunction || type->baseType == Type::tLambda || type->baseType == Type::tBlock ) return;
+        // a pointer's pointee is reached through the forward declaration, whatever it holds
+        if ( type->baseType == Type::tPointer ) return;
         if ( type->baseType == Type::tStructure && type->structType && type->structType != owner ) {
-            if ( type->isPointer() ) return;   // pointers don't need full definition
             if ( !deps.insert(type->structType).second ) return;   // already visited
             // recurse into the struct's own fields
             for ( auto & field : type->structType->fields ) {

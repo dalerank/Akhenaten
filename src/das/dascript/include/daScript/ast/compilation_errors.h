@@ -54,6 +54,7 @@ namespace das
 // exceeds_*
 
     ,   exceeds_bitfield                                            =   20300    // 4 site(s)
+    ,   exceeds_type_nesting                                        =   20301    // 1 site(s)
 
 // ambiguous_*
 
@@ -297,6 +298,7 @@ namespace das
     ,   invalid_empty_name                                          =   30296    // AST node with empty name; usually a macro emission bug
     ,   invalid_distinct_type                                       =   30297    // distinct underlying must be a workhorse type, not another distinct
     ,   invalid_with_module                                         =   30298    // with (module foo) names a module that is not part of the program
+    ,   return_in_try_recover                                       =   30299    // a return inside a try or recover arm
 
 // missing_*
 
@@ -357,6 +359,7 @@ namespace das
     ,   exceeds_type_alias                                          =   30513    // 1 site(s)
     ,   exceeds_typeinfo_sizeof                                     =   30514    // 1 site(s)
     ,   exceeds_constant_range                                      =   30515    // 1 site(s)
+    ,   exceeds_instance_type                                       =   30516    // 1 site(s)
 
 // ambiguous_*
 
@@ -488,7 +491,7 @@ namespace das
     ,   cant_tuple                                                  =   30949    // 1 site(s)
     ,   cant_type                                                   =   30950    // 6 site(s)
     ,   cant_variant_field                                          =   30951    // 2 site(s)
-    ,   cant_write                                                  =   30952    // 1 site(s)
+    ,   cant_write                                                  =   30952    // 5 site(s)
 
 // unsafe_*
 

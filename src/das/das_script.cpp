@@ -264,10 +264,11 @@ bool das_script::load(pcstr path, pcstr scripts_folder, uint32_t load_flags) {
     const std::string file = path;
     const std::string tests = (load_flags & LOAD_TEST) ? file.substr(0, file.find_last_of("/\\")) + "/das" : "";
     files = das::make_smart<das_file_access>(scripts_folder, tests);
+    das::ModuleCacheStream cached;
     if (load_flags & LOAD_CACHED) {
-        cache.open(path);
+        cached = cache.open(path);
     }
-    program = das::compileDaScript(path, files, tout, group, policies);
+    program = das::compileDaScript(path, files, tout, group, policies, cached);
     cache.close();
     const double compile_ms = ms_since(t0);
     if (program->failed()) {

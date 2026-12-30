@@ -1,6 +1,6 @@
 # daScript (our modified version)
 
-daScript v0.6.5 with our changes. The sources belong to the game and are the same as in our full daScript repository, which
+daScript v0.6.6-RC1 with our changes. The sources belong to the game and are the same as in our full daScript repository, which
 has the history, upstream's tests and the merges of newer versions. Edit them on either side, commit, then sync:
 
 ```

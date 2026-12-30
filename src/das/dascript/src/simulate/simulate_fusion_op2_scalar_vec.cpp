@@ -4,14 +4,13 @@
 #pragma warning(disable:4505)
 #endif
 
-#include "daScript/simulate/simulate_fusion.h"
+#include "simulate_fusion.h"
 
 #if DAS_FUSION>=2
 
 #include "daScript/simulate/sim_policy.h"
-#include "daScript/ast/ast.h"
-#include "daScript/simulate/simulate_fusion_op2.h"
-#include "daScript/simulate/simulate_fusion_op2_vec_settings.h"
+#include "simulate_fusion_op2.h"
+#include "simulate_fusion_op2_vec_settings.h"
 
 // fake DAS_NODE to support regular eval
 #undef DAS_NODE
@@ -37,20 +36,14 @@ namespace das {
     IMPLEMENT_OP2_NUMERIC_VEC(MulScalVec);
     IMPLEMENT_OP2_NUMERIC_VEC(DivScalVec);
 
-    void createFusionEngine_op2_scalar_vec()
-    {
-        REGISTER_OP2_NUMERIC_VEC(MulVecScal);
-        REGISTER_OP2_NUMERIC_VEC(DivVecScal);
-        REGISTER_OP2_NUMERIC_VEC(MulScalVec);
-        REGISTER_OP2_NUMERIC_VEC(DivScalVec);
-    }
-}
+    static constexpr FusionEntry fusionEntries_op2_scalar_vec[] = {
+        REGISTER_OP2_NUMERIC_VEC(MulVecScal)
+        REGISTER_OP2_NUMERIC_VEC(DivVecScal)
+        REGISTER_OP2_NUMERIC_VEC(MulScalVec)
+        REGISTER_OP2_NUMERIC_VEC(DivScalVec)
+    };
 
-#else
-
-namespace das {
-    void createFusionEngine_op2_scalar_vec() {
-    }
+    FUSION_TABLE(fusionTable_op2_scalar_vec, fusionEntries_op2_scalar_vec)
 }
 
 #endif

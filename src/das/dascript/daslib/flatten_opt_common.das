@@ -673,8 +673,8 @@ def public recip_const(e : ExpressionPtr) : ExpressionPtr {
     if (L.kind != CK_FLOAT) return null
     for (k in range(L.dim)) {
         if (L.f[k] == 0.0) return null
+        L.f[k] = float(1.0lf / double(L.f[k]))
     }
-    L.f = float4(1.0, 1.0, 1.0, 1.0) / L.f
     return make_const_lanes(L, e.at)
 }
 
@@ -726,6 +726,14 @@ def public scalar_float_const(e : ExpressionPtr; var v : float&) : bool {
     if (L.kind != CK_FLOAT || L.dim != 1) return false
     v = L.f.x
     return true
+}
+
+def public float_ctor_of(e : ExpressionPtr) : ExprCall? {
+    if (e == null || !(e is ExprCall)) return null
+    var c = e as ExprCall
+    let nm = simple_name("{c.name}")
+    if (nm != "float2" && nm != "float3" && nm != "float4") return null
+    return c
 }
 
 def public make_float_splat(d : int; at : LineInfo; var sc : ExpressionPtr) : ExpressionPtr {

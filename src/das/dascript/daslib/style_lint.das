@@ -4399,6 +4399,9 @@ class StyleLintVisitor : AstVisitor {
     def st029_check_requires(prog : ProgramPtr) : void {
         if (!analyze_requires || this_module == null) return
         let this_name = "{this_module.name}"
+        program_for_each_module(prog) $(mod) {
+            if (is_typedef_used(prog, mod)) st029_note_module(mod)
+        }
         var module_files : table<string>
         let primary = string(this_module.fileName)
         if (!empty(primary)) module_files |> insert(primary)
@@ -4437,7 +4440,7 @@ class StyleLintVisitor : AstVisitor {
         st030_report_requires(prog, module_files, this_name, hook_reach)
     }
 
-    [arch(at="ARCHITECTURE_LINT.md#style-lint-require-group")]
+    [arch(at="ARCHITECTURE_STYLE_LINT.md#style-lint-require-group")]
     def st030_report_requires(prog : ProgramPtr; module_files : table<string>; // nolint:STYLE038
                               this_name : string; hook_reach : table<string; int>) : void {
         var group_line : table<string; bool>
@@ -4824,7 +4827,8 @@ class StyleLintVisitor : AstVisitor {
     }
 
     def override visitExpression(var expr : ExpressionPtr) : ExpressionPtr {
-        //! The frame is the subtree's unsafe-requirement summary; mechanics in daslib/ARCHITECTURE_LINT.md.
+        //! The frame is the subtree's unsafe-requirement summary;
+        //! mechanics in daslib/ARCHITECTURE_STYLE_LINT.md.
         let n = length(unsafe_stack)
         var frame = unsafe_stack[n - 1]
         unsafe_stack |> pop

@@ -187,6 +187,11 @@ namespace das
     }
 
     TypeDeclPtr TypeDecl::visit ( Visitor & vis ) {
+        return visit(vis, true);
+    }
+
+    TypeDeclPtr TypeDecl::visit ( Visitor & vis, bool typeMacros ) {
+        if ( baseType==Type::typeMacro && !typeMacros ) return this;
         if ( baseType==Type::typeDecl || baseType==Type::typeMacro ) {
             for ( size_t i=0, is=typeMacroExpr.size(); i!=is; ++i ) {
                 if ( typeMacroExpr[i] ) {
@@ -200,15 +205,15 @@ namespace das
         }
         if ( firstType ) {
             vis.preVisit(firstType);
-            firstType = firstType->visit(vis);
+            firstType = firstType->visit(vis, typeMacros);
         }
         if ( secondType ) {
             vis.preVisit(secondType);
-            secondType = secondType->visit(vis);
+            secondType = secondType->visit(vis, typeMacros);
         }
         for ( auto & argType : argTypes ) {
             vis.preVisit(argType);
-            argType = argType->visit(vis);
+            argType = argType->visit(vis, typeMacros);
         }
         return this;
     }
@@ -507,20 +512,9 @@ namespace das
         return hash;
     }
 
-    // Save/clear/restore the lazy findAlias cache bits (PR #2849) so they don't
-    // enter the lookup/semantic hash. The bits reflect runtime cache state, not
-    // type identity; two compiles of the same source can leave them differently
-    // set depending on findAlias lifecycle, and we don't want that to leak.
+    // the lazy findAlias cache bits are cache state, not type identity, so they stay out of the hashes
     static __forceinline uint32_t flagsWithoutAliasCache(const TypeDecl * td) {
-        TypeDecl * mut = const_cast<TypeDecl*>(td);
-        const bool savedV = mut->aliasCacheValid;
-        const bool savedH = mut->aliasCacheHasAlias;
-        mut->aliasCacheValid = false;
-        mut->aliasCacheHasAlias = false;
-        const uint32_t result = mut->flags;
-        mut->aliasCacheValid = savedV;
-        mut->aliasCacheHasAlias = savedH;
-        return result;
+        return td->flags & ~TypeDecl::aliasCacheFlags();
     }
 
     void TypeDecl::getLookupHash(uint64_t & hash) const {
@@ -966,6 +960,17 @@ namespace das
         argNames = decl.argNames;
     }
 
+    bool TypeDecl::fitsNodeBudget ( uint32_t & budget ) const {
+        if ( budget==0 ) return false;
+        budget --;
+        if ( firstType && !firstType->fitsNodeBudget(budget) ) return false;
+        if ( secondType && !secondType->fitsNodeBudget(budget) ) return false;
+        for ( auto & arg : argTypes ) {
+            if ( arg && !arg->fitsNodeBudget(budget) ) return false;
+        }
+        return true;
+    }
+
     void TypeDecl::clone ( TypeDeclPtr & dest, const TypeDeclPtr & src ) {
         // this only works when there are no duplicated types whatsoever
         // daslib/ast_verify reports a duplicated type; if you suspect this is whats causing a
@@ -1087,6 +1092,7 @@ namespace das
         for ( auto & t : argTypes ) gc_collect_type(t, target, from);
         if ( target->typeRemap && !fixedDimExpr && typeMacroExpr.empty() ) {
             target->typeRemap->nodes.insert(this);
+            computeAliasCache();
         }
         if ( fixedDimExpr ) fixedDimExpr->gc_collect(target, from);
         for ( auto & de : typeMacroExpr ) if ( de ) de->gc_collect(target, from);
@@ -1690,7 +1696,10 @@ namespace das
                 for ( auto fld : structType->fields ) {
                     gcf |= fld.type->gcFlags(dep,depA);
                 }
-                if ( topLevel ) structType->cachedGcFlags = gcf;
+                if ( topLevel ) {
+                    DAS_VERIFYF(!structType->module || !structType->module->frozen, "gc flags of a frozen module's structure are filled before it freezes");
+                    structType->cachedGcFlags = gcf;
+                }
             }
         } else if ( baseType==Type::tTuple || baseType==Type::tVariant || baseType == Type::option ) {
             for ( const auto & arg : argTypes ) {
@@ -1711,7 +1720,10 @@ namespace das
             bool topLevel = dep.empty() && depA.empty();
             depA.insert(annotation);
             gcf |= ann->getGcFlags(dep,depA);
-            if ( topLevel ) ann->cachedGcFlags = gcf;
+            if ( topLevel ) {
+                DAS_VERIFYF(!ann->module || !ann->module->frozen, "gc flags of a frozen module's handled type are filled before it freezes");
+                ann->cachedGcFlags = gcf;
+            }
         } else if ( baseType==Type::tString ) {
             gcf |= gcFlag_stringHeap;
         } else if ( baseType==Type::tPointer ) {
@@ -1838,6 +1850,21 @@ namespace das
         return true;
     }
 
+    static bool pointerVoidnessDiffers ( const TypeDecl & a, const TypeDecl & b ) {
+        if ( a.baseType != b.baseType ) return false;
+        if ( a.baseType==Type::tPointer || a.baseType==Type::tIterator ) {
+            bool aIsVoid = !a.firstType || a.firstType->isVoid();
+            bool bIsVoid = !b.firstType || b.firstType->isVoid();
+            return aIsVoid != bIsVoid;
+        }
+        if ( (a.baseType==Type::tTuple || a.baseType==Type::tVariant) && a.argTypes.size()==b.argTypes.size() ) {
+            for ( size_t i=0, is=a.argTypes.size(); i!=is; ++i ) {
+                if ( pointerVoidnessDiffers(*a.argTypes[i], *b.argTypes[i]) ) return true;
+            }
+        }
+        return false;
+    }
+
     bool TypeDecl::isSameType ( const TypeDecl & decl,
              RefMatters refMatters,
              ConstMatters constMatters,
@@ -1846,6 +1873,9 @@ namespace das
              bool topLevel,
              bool isPassType ) const {
         if ( baseType!=decl.baseType ) {
+            return false;
+        }
+        if ( isExplicit && pointerVoidnessDiffers(*this, decl) ) {
             return false;
         }
         if ( topLevel && !isPointer() && !isRef()  ) {
@@ -3549,7 +3579,7 @@ namespace das
         } else if ( isEnumT() ) {
             return enumType ? getTypeBaseSize(enumType->baseType) : getTypeBaseSize(Type::tInt);
         } else {
-            if ( baseType==Type::alias || baseType==Type::autoinfer || baseType==Type::option || baseType==Type::typeMacro ) {
+            if ( baseType==Type::alias || baseType==Type::autoinfer || baseType==Type::option || baseType==Type::typeDecl || baseType==Type::typeMacro ) {
                 failed = true;
                 return 0;
             }
@@ -3595,7 +3625,7 @@ namespace das
         } else if ( isEnumT() ) {
             return enumType ? getTypeBaseAlign(enumType->baseType) : getTypeBaseAlign(Type::tInt);
         } else {
-            if ( baseType==Type::alias || baseType==Type::autoinfer || baseType==Type::option || baseType==Type::typeMacro ) {
+            if ( baseType==Type::alias || baseType==Type::autoinfer || baseType==Type::option || baseType==Type::typeDecl || baseType==Type::typeMacro ) {
                 failed = true;
                 return 0;
             }
@@ -3718,6 +3748,16 @@ namespace das
         return ss.str();
     }
 
+    // src/ast/ARCHITECTURE_INFER.md#mangled-key-refresh
+    static uint64_t expressionTextHash ( const vector<ExpressionPtr> & exprs, size_t first ) {
+        TextWriter tw;
+        for ( size_t i=first; i<exprs.size(); ++i ) {
+            if ( i!=first ) tw << ",";
+            tw << *exprs[i];
+        }
+        return hash64z(tw.str().c_str());
+    }
+
     void TypeDecl::getMangledName ( TextWriter & ss, bool fullName ) const {
         if ( constant )     ss << "C";
         if ( ref )          ss << "&";
@@ -3729,8 +3769,11 @@ namespace das
         if ( aotAlias )     ss << "F";
         if ( baseType==Type::tFixedArray ) {
             // natural recursion: this node's [d] + alias, then the element directly (no 1<>
-            // wrapper) — unaliased chains stay byte-identical to the old dim-vector text
+            // wrapper) — resolved unaliased chains stay byte-identical to the old dim-vector text
             ss << "[" << fixedDim << "]";
+            if ( fixedDim==TypeDecl::dimConst && fixedDimExpr ) {
+                ss << "<" << expressionTextHash({fixedDimExpr}, 0) << ">";
+            }
             if ( fullName ) {
                 if ( removeDim )        ss << "-[]";
                 if ( removeConstant )   ss << "-C";
@@ -3818,12 +3861,7 @@ namespace das
                 ss << (smartPtrNative ? "W" : "M");
             }
         } else if ( baseType==Type::typeMacro ) {
-            TextWriter tw;
-            for ( size_t i=1; i<typeMacroExpr.size(); ++i ) {
-                if ( i!=1 ) tw << ",";
-                tw << *typeMacroExpr[i];
-            }
-            ss << "^<" << typeMacroName() << ";" << hash64z(tw.str().c_str()) << ">";
+            ss << "^<" << typeMacroName() << ";" << expressionTextHash(typeMacroExpr, 1) << ">";
         } else {
             switch ( baseType ) {
                 case Type::anyArgument:     ss << "*"; break;
@@ -3831,7 +3869,12 @@ namespace das
                 case Type::fakeLineInfo:    ss << "_l"; break;
                 case Type::autoinfer:       ss << "."; break;
                 case Type::option:          ss << "|"; break;
-                case Type::typeDecl:        ss << "D"; break;
+                case Type::typeDecl:
+                    ss << "D";
+                    if ( typeMacroExpr.size()==1 && typeMacroExpr[0] ) {
+                        ss << "<" << expressionTextHash(typeMacroExpr, 0) << ">";
+                    }
+                    break;
                 case Type::alias:           ss << "L"; break;
                 case Type::tIterator:       ss << "G"; break;
                 case Type::tArray:          ss << "A"; break;
@@ -4162,7 +4205,7 @@ namespace das
         {   Type::tVariant,     "Variant"  }
     };
 
-    static string g_aotMainModuleName;
+    static thread_local string g_aotMainModuleName;
 
     void setAotMainModuleName ( const string & name ) {
         g_aotMainModuleName = name;
@@ -4475,7 +4518,8 @@ namespace das
                 if ( neg ) di = -di;
                 auto pt = new TypeDecl(Type::tFixedArray, at);
                 pt->fixedDim = di;
-                // fullName remove-suffixes emitted right after this node's [d] land back on it
+                if ( *ch=='<' ) parseAnyNameInBrackets(ch,false);
+                // fullName remove-suffixes emitted after this node's [d] and its expression hash land back on it
                 for ( ;; ) {
                     if ( ch[0]=='-' && ch[1]=='[' && ch[2]==']' )   { ch += 3; pt->removeDim = true; }
                     else if ( ch[0]=='-' && ch[1]=='C' )            { ch += 2; pt->removeConstant = true; }
@@ -4675,7 +4719,7 @@ namespace das
                 else                                        { ch+=1; return new TypeDecl(Type::tFloat, at); }
             case '.':   ch++; return new TypeDecl(Type::autoinfer, at);
             case '|':   ch++; return new TypeDecl(Type::option, at);
-            case 'D':   ch++; return new TypeDecl(Type::typeDecl, at);
+            case 'D':   ch++; if ( *ch=='<' ) parseAnyNameInBrackets(ch,false); return new TypeDecl(Type::typeDecl, at);
             case '^':   ch++; return new TypeDecl(Type::typeMacro, at);
             case '*':   ch++; return new TypeDecl(Type::anyArgument, at);
             case 'L':   ch++; return new TypeDecl(Type::alias, at);

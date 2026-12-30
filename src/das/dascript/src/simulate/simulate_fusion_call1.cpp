@@ -4,13 +4,12 @@
 #pragma warning(disable:4505)
 #endif
 
-#include "daScript/simulate/simulate_fusion.h"
+#include "simulate_fusion.h"
 
 #if DAS_FUSION
 
 #include "daScript/simulate/sim_policy.h"
-#include "daScript/ast/ast.h"
-#include "daScript/simulate/simulate_fusion_op1.h"
+#include "simulate_fusion_op1.h"
 #include "daScript/simulate/simulate_visit_op.h"
 #include "vecmath/dag_vecMathDecl.h"
 
@@ -102,8 +101,7 @@ __forceinline SimNode * safeArg1 ( SimNode * node, int index ) {
         NO_ASAN_INLINE vec4f compute(Context & context) { \
             DAS_PROFILE_NODE \
             vec4f argValues[1]; \
-            argValues[0] = v_zero(); \
-            memcpy(&argValues[0], subexpr.compute##COMPUTE(context), loadSize); \
+            argValues[0] = fusionLoadArgument(subexpr.compute##COMPUTE(context), loadSize); \
             auto aa = context.abiArg; \
             context.abiArg = argValues; \
             auto res = fnPtr->code->eval(context); \
@@ -117,8 +115,8 @@ __forceinline SimNode * safeArg1 ( SimNode * node, int index ) {
         DAS_EVAL_NODE \
     };
 
-#include "daScript/simulate/simulate_fusion_op1_impl.h"
-#include "daScript/simulate/simulate_fusion_op1_perm.h"
+#include "simulate_fusion_op1_impl.h"
+#include "simulate_fusion_op1_perm.h"
 
     IMPLEMENT_ANY_OP1_FUSION_POINT(__forceinline,FastCall,,vec4f,vec4f)
 
@@ -130,8 +128,7 @@ __forceinline SimNode * safeArg1 ( SimNode * node, int index ) {
         NO_ASAN_INLINE vec4f compute(Context & context) { \
             DAS_PROFILE_NODE \
             vec4f argValues[1]; \
-            argValues[0] = v_zero(); \
-            memcpy(&argValues[0], subexpr.compute##COMPUTE(context), loadSize); \
+            argValues[0] = fusionLoadArgument(subexpr.compute##COMPUTE(context), loadSize); \
             context.enterCheckedFastCall(debugInfo, fnPtr); \
             auto aa = context.abiArg; \
             context.abiArg = argValues; \
@@ -147,8 +144,8 @@ __forceinline SimNode * safeArg1 ( SimNode * node, int index ) {
         DAS_EVAL_NODE \
     };
 
-#include "daScript/simulate/simulate_fusion_op1_impl.h"
-#include "daScript/simulate/simulate_fusion_op1_perm.h"
+#include "simulate_fusion_op1_impl.h"
+#include "simulate_fusion_op1_perm.h"
 
     IMPLEMENT_ANY_OP1_FUSION_POINT(__forceinline,FastCallChecked,,vec4f,vec4f)
 
@@ -160,8 +157,7 @@ __forceinline SimNode * safeArg1 ( SimNode * node, int index ) {
         NO_ASAN_INLINE vec4f compute(Context & context) { \
             DAS_PROFILE_NODE \
             vec4f argValues[1]; \
-            argValues[0] = v_zero(); \
-            memcpy(&argValues[0], subexpr.compute##COMPUTE(context), loadSize); \
+            argValues[0] = fusionLoadArgument(subexpr.compute##COMPUTE(context), loadSize); \
             return context.call(fnPtr, argValues, &debugInfo); \
         } \
         DAS_EVAL_ABI virtual vec4f eval ( Context & context ) override { \
@@ -170,17 +166,45 @@ __forceinline SimNode * safeArg1 ( SimNode * node, int index ) {
         DAS_EVAL_NODE \
     };
 
-#include "daScript/simulate/simulate_fusion_op1_impl.h"
-#include "daScript/simulate/simulate_fusion_op1_perm.h"
+#include "simulate_fusion_op1_impl.h"
+#include "simulate_fusion_op1_perm.h"
 
     IMPLEMENT_ANY_OP1_FUSION_POINT(__forceinline,Call,,vec4f,vec4f)
 
-    void createFusionEngine_call1()
-    {
-        (*getFusionEngine())["FastCall"].emplace_back(new Op1FusionPoint_FastCall_vec4f());
-        (*getFusionEngine())["FastCallChecked"].emplace_back(new Op1FusionPoint_FastCallChecked_vec4f());
-        (*getFusionEngine())["Call"].emplace_back(new Op1FusionPoint_Call_vec4f());
-    }
+/* CallChecked op1 */
+
+#undef IMPLEMENT_ANY_OP1_NODE
+#define IMPLEMENT_ANY_OP1_NODE(INLINE,OPNAME,TYPE,CTYPE,RCTYPE,COMPUTE) \
+    struct SimNode_Op1##COMPUTE : SimNode_Op1Call1 { \
+        NO_ASAN_INLINE vec4f compute(Context & context) { \
+            DAS_PROFILE_NODE \
+            vec4f argValues[1]; \
+            argValues[0] = v_zero(); \
+            memcpy(&argValues[0], subexpr.compute##COMPUTE(context), loadSize); \
+            context.enterCheckedFramedCall(debugInfo, fnPtr); \
+            auto res = context.call(fnPtr, argValues, &debugInfo); \
+            context.framedCallDepth --; \
+            return res; \
+        } \
+        DAS_EVAL_ABI virtual vec4f eval ( Context & context ) override { \
+            return compute(context); \
+        } \
+        DAS_EVAL_NODE \
+    };
+
+#include "simulate_fusion_op1_impl.h"
+#include "simulate_fusion_op1_perm.h"
+
+    IMPLEMENT_ANY_OP1_FUSION_POINT(__forceinline,CallChecked,,vec4f,vec4f)
+
+    static constexpr FusionEntry fusionEntries_call1[] = {
+        FUSION_ENTRY("FastCall","",Op1FusionPoint_FastCall_vec4f)
+        FUSION_ENTRY("FastCallChecked","",Op1FusionPoint_FastCallChecked_vec4f)
+        FUSION_ENTRY("Call","",Op1FusionPoint_Call_vec4f)
+        FUSION_ENTRY("CallChecked","",Op1FusionPoint_CallChecked_vec4f)
+    };
+
+    FUSION_TABLE(fusionTable_call1, fusionEntries_call1)
 }
 
 #endif

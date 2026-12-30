@@ -7,6 +7,8 @@ module network shared public
 require network_core public
 require daslib/rtti
 
+//! one listening TCP socket with one client at a time. `init` listens on 127.0.0.1, so only this machine
+//! gets in; its `host` names another IPv4 address to listen on, "0.0.0.0" is every one the machine has
 class Server {
     _server : NetworkServer?
     def Server {
@@ -18,7 +20,7 @@ class Server {
             panic("can't make server")
         }
     }
-    def init(port : int) : bool => server_init(_server, port)
+    def init(port : int; host : string = "") : bool => server_init(_server, port, host)
     def restore(var shared_orphan : NetworkServer?&) {
         _server = shared_orphan
         shared_orphan = null

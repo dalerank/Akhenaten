@@ -95,6 +95,7 @@ namespace das {
 
     DAS_API const FILE * builtin_fopen  ( const char * name, const char * mode, Context * context, LineInfoArg * at );
     DAS_API void builtin_fclose ( const FILE * f, Context * context, LineInfoArg * at );
+    DAS_API void builtin_fopen_with ( const char * name, const char * mode, const TBlock<void, const FILE *> & blk, Context * context, LineInfoArg * at );
     //! Tries an exclusive OS lock without waiting; false includes unsupported hosts. Close FILE to release; keep the path while contenders may hold it open.
     DAS_API bool builtin_try_lock_file ( const FILE * file );
     DAS_API void builtin_fflush ( const FILE * f, Context * context, LineInfoArg * at );
@@ -134,6 +135,7 @@ namespace das {
     DAS_API bool builtin_stat ( const char * filename, FStat & fs );
     DAS_API void builtin_dir ( const char * path, const Block & fblk, Context * context, LineInfoArg * at );
     DAS_API bool builtin_mkdir ( const char * path );
+    DAS_API bool builtin_mkdir_rec ( const char * path );
     DAS_API bool builtin_chdir ( const char * path );
     DAS_API char * builtin_getcwd ( Context * context, LineInfoArg * at );
     DAS_API const FILE * builtin_stdin();
@@ -206,6 +208,7 @@ namespace das {
     DAS_API bool    builtin_remove_file_ec ( const char * path, char * & error, Context * context, LineInfoArg * at );
     DAS_API bool    builtin_rename_file_ec ( const char * old_path, const char * new_path, char * & error, Context * context, LineInfoArg * at );
     DAS_API bool    builtin_mkdir_ec ( const char * path, char * & error, Context * context, LineInfoArg * at );
+    DAS_API bool    builtin_mkdir_rec_ec ( const char * path, char * & error, Context * context, LineInfoArg * at );
     DAS_API bool    builtin_rmdir_ec ( const char * path, char * & error, Context * context, LineInfoArg * at );
     DAS_API bool    builtin_rmdir_rec_ec ( const char * path, char * & error, Context * context, LineInfoArg * at );
 }

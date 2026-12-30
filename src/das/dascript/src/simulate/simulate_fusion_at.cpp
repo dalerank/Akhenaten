@@ -4,12 +4,11 @@
 #pragma warning(disable:4505)
 #endif
 
-#include "daScript/simulate/simulate_fusion.h"
+#include "simulate_fusion.h"
 
 #if DAS_FUSION
 
 #include "daScript/simulate/sim_policy.h"
-#include "daScript/ast/ast.h"
 #include "daScript/simulate/simulate_visit_op.h"
 
 namespace das {
@@ -78,8 +77,8 @@ namespace das {
 #define FUSION_OP2_SUBEXPR_LEFT(CTYPE,node)     ((static_cast<SimNode_At *>(node))->value)
 #define FUSION_OP2_SUBEXPR_RIGHT(CTYPE,node)    ((static_cast<SimNode_At *>(node))->index)
 
-#include "daScript/simulate/simulate_fusion_op2_set_impl.h"
-#include "daScript/simulate/simulate_fusion_op2_set_perm.h"
+#include "simulate_fusion_op2_set_impl.h"
+#include "simulate_fusion_op2_set_perm.h"
 
 #define DAS_AT_CHECK DAS_AT_CHECK_ON
     IMPLEMENT_SETOP_SCALAR(AtR2V);
@@ -118,8 +117,8 @@ namespace das {
         } \
     };
 
-#include "daScript/simulate/simulate_fusion_op2_set_impl.h"
-#include "daScript/simulate/simulate_fusion_op2_set_perm.h"
+#include "simulate_fusion_op2_set_impl.h"
+#include "simulate_fusion_op2_set_perm.h"
 
 #define DAS_AT_CHECK DAS_AT_CHECK_ON
     IMPLEMENT_SETOP_NUMERIC_VEC(AtR2V);
@@ -166,8 +165,8 @@ namespace das {
     rn->range = sn->range; \
     rn->baseType = Type::none;
 
-#include "daScript/simulate/simulate_fusion_op2_set_impl.h"
-#include "daScript/simulate/simulate_fusion_op2_set_perm.h"
+#include "simulate_fusion_op2_set_impl.h"
+#include "simulate_fusion_op2_set_perm.h"
 
 #define DAS_AT_CHECK DAS_AT_CHECK_ON
     IMPLEMENT_ANY_SETOP(__forceinline, At, Ptr, StringPtr, StringPtr);
@@ -223,8 +222,8 @@ namespace das {
 #define FUSION_OP2_SUBEXPR_LEFT(CTYPE,node)     ((static_cast<SimNode_At_I64 *>(node))->value)
 #define FUSION_OP2_SUBEXPR_RIGHT(CTYPE,node)    ((static_cast<SimNode_At_I64 *>(node))->index)
 
-#include "daScript/simulate/simulate_fusion_op2_set_impl.h"
-#include "daScript/simulate/simulate_fusion_op2_set_perm.h"
+#include "simulate_fusion_op2_set_impl.h"
+#include "simulate_fusion_op2_set_perm.h"
 
     IMPLEMENT_SETOP_SCALAR(AtR2V_I64);
 
@@ -258,8 +257,8 @@ namespace das {
         } \
     };
 
-#include "daScript/simulate/simulate_fusion_op2_set_impl.h"
-#include "daScript/simulate/simulate_fusion_op2_set_perm.h"
+#include "simulate_fusion_op2_set_impl.h"
+#include "simulate_fusion_op2_set_perm.h"
 
     IMPLEMENT_SETOP_NUMERIC_VEC(AtR2V_I64);
 
@@ -301,8 +300,8 @@ namespace das {
     rn->range = sn->range; \
     rn->baseType = Type::none;
 
-#include "daScript/simulate/simulate_fusion_op2_set_impl.h"
-#include "daScript/simulate/simulate_fusion_op2_set_perm.h"
+#include "simulate_fusion_op2_set_impl.h"
+#include "simulate_fusion_op2_set_perm.h"
 
     IMPLEMENT_ANY_SETOP(__forceinline, At_I64, Ptr, StringPtr, StringPtr);
     IMPLEMENT_ANY_SETOP(__forceinline, At_I64, Ptr, VoidPtr, StringPtr);
@@ -349,8 +348,8 @@ namespace das {
 #define FUSION_OP2_SUBEXPR_LEFT(CTYPE,node)     ((static_cast<SimNode_At_U64 *>(node))->value)
 #define FUSION_OP2_SUBEXPR_RIGHT(CTYPE,node)    ((static_cast<SimNode_At_U64 *>(node))->index)
 
-#include "daScript/simulate/simulate_fusion_op2_set_impl.h"
-#include "daScript/simulate/simulate_fusion_op2_set_perm.h"
+#include "simulate_fusion_op2_set_impl.h"
+#include "simulate_fusion_op2_set_perm.h"
 
     IMPLEMENT_SETOP_SCALAR(AtR2V_U64);
 
@@ -384,8 +383,8 @@ namespace das {
         } \
     };
 
-#include "daScript/simulate/simulate_fusion_op2_set_impl.h"
-#include "daScript/simulate/simulate_fusion_op2_set_perm.h"
+#include "simulate_fusion_op2_set_impl.h"
+#include "simulate_fusion_op2_set_perm.h"
 
     IMPLEMENT_SETOP_NUMERIC_VEC(AtR2V_U64);
 
@@ -427,30 +426,32 @@ namespace das {
     rn->range = sn->range; \
     rn->baseType = Type::none;
 
-#include "daScript/simulate/simulate_fusion_op2_set_impl.h"
-#include "daScript/simulate/simulate_fusion_op2_set_perm.h"
+#include "simulate_fusion_op2_set_impl.h"
+#include "simulate_fusion_op2_set_perm.h"
 
     IMPLEMENT_ANY_SETOP(__forceinline, At_U64, Ptr, StringPtr, StringPtr);
     IMPLEMENT_ANY_SETOP(__forceinline, At_U64, Ptr, VoidPtr, StringPtr);
 
-    void createFusionEngine_at() {
-        REGISTER_SETOP_SCALAR(AtR2V);
-        REGISTER_SETOP_NUMERIC_VEC(AtR2V);
-        (*getFusionEngine())["At"].emplace_back(new FusionPoint_Set_At_StringPtr());
-        (*getFusionEngine())["At"].emplace_back(new FusionPoint_Set_At_VoidPtr());
-        REGISTER_SETOP_SCALAR(AtR2V_I64);
-        REGISTER_SETOP_NUMERIC_VEC(AtR2V_I64);
-        (*getFusionEngine())["At_I64"].emplace_back(new FusionPoint_Set_At_I64_StringPtr());
-        (*getFusionEngine())["At_I64"].emplace_back(new FusionPoint_Set_At_I64_VoidPtr());
-        REGISTER_SETOP_SCALAR(AtR2V_U64);
-        REGISTER_SETOP_NUMERIC_VEC(AtR2V_U64);
-        (*getFusionEngine())["At_U64"].emplace_back(new FusionPoint_Set_At_U64_StringPtr());
-        (*getFusionEngine())["At_U64"].emplace_back(new FusionPoint_Set_At_U64_VoidPtr());
-        REGISTER_SETOP_SCALAR(AtR2VU);
-        REGISTER_SETOP_NUMERIC_VEC(AtR2VU);
-        (*getFusionEngine())["AtU"].emplace_back(new FusionPoint_Set_AtU_StringPtr());
-        (*getFusionEngine())["AtU"].emplace_back(new FusionPoint_Set_AtU_VoidPtr());
-    }
+    static constexpr FusionEntry fusionEntries_at[] = {
+        REGISTER_SETOP_SCALAR(AtR2V)
+        REGISTER_SETOP_NUMERIC_VEC(AtR2V)
+        FUSION_ENTRY("At","",FusionPoint_Set_At_StringPtr)
+        FUSION_ENTRY("At","",FusionPoint_Set_At_VoidPtr)
+        REGISTER_SETOP_SCALAR(AtR2V_I64)
+        REGISTER_SETOP_NUMERIC_VEC(AtR2V_I64)
+        FUSION_ENTRY("At_I64","",FusionPoint_Set_At_I64_StringPtr)
+        FUSION_ENTRY("At_I64","",FusionPoint_Set_At_I64_VoidPtr)
+        REGISTER_SETOP_SCALAR(AtR2V_U64)
+        REGISTER_SETOP_NUMERIC_VEC(AtR2V_U64)
+        FUSION_ENTRY("At_U64","",FusionPoint_Set_At_U64_StringPtr)
+        FUSION_ENTRY("At_U64","",FusionPoint_Set_At_U64_VoidPtr)
+        REGISTER_SETOP_SCALAR(AtR2VU)
+        REGISTER_SETOP_NUMERIC_VEC(AtR2VU)
+        FUSION_ENTRY("AtU","",FusionPoint_Set_AtU_StringPtr)
+        FUSION_ENTRY("AtU","",FusionPoint_Set_AtU_VoidPtr)
+    };
+
+    FUSION_TABLE(fusionTable_at, fusionEntries_at)
 }
 
 #endif

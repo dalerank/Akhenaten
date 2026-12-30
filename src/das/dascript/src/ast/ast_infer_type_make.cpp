@@ -1,7 +1,7 @@
 #include "daScript/misc/platform.h"
 #include "daScript/ast/ast.h"
 #include "daScript/ast/ast_generate.h"
-#include "daScript/ast/ast_infer_type.h"
+#include "ast_infer_type.h"
 #include "daScript/ast/ast_visitor.h"
 
 namespace das {
@@ -664,11 +664,18 @@ namespace das {
         reportAstChanged();
     }
     MakeFieldDeclPtr InferTypes::visitMakeStructureField(ExprMakeStruct *expr, int index, MakeFieldDecl *decl, bool last) {
+        auto mkBaseT = expr->makeType;
+        while (mkBaseT->baseType==Type::tFixedArray && mkBaseT->firstType) mkBaseT = mkBaseT->firstType;
+        if (mkBaseT->baseType == Type::tStructure && mkBaseT->structType) {
+            if (auto field = mkBaseT->structType->findField(decl->name)) {
+                if (seedAutoLiteralFromTarget(decl->value, field->type) == SeedLiteral::seeded) {
+                    return Visitor::visitMakeStructureField(expr, index, decl, last);
+                }
+            }
+        }
         if (!decl->value->type) {
             return Visitor::visitMakeStructureField(expr, index, decl, last);
         }
-        auto mkBaseT = expr->makeType;
-        while (mkBaseT->baseType==Type::tFixedArray && mkBaseT->firstType) mkBaseT = mkBaseT->firstType;
         if (decl->value->rtti_isStringConstant() && static_cast<ExprConstString *>(decl->value)->dataElementName) {
             TypeDeclPtr fieldType = nullptr;
             if (mkBaseT->baseType == Type::tStructure) {
@@ -705,6 +712,11 @@ namespace das {
             return Visitor::visitMakeStructureField(expr, index, decl, last);
         }
         if (mkBaseT->baseType == Type::tStructure) {
+            if (!(func && func->generated) && mkBaseT->structType->isSealedMethod(decl->name)) {
+                error("can't initialize sealed method " + mkBaseT->structType->name + "." + decl->name, "", "",
+                      decl->at, CompilationError::cant_write);
+                return Visitor::visitMakeStructureField(expr, index, decl, last);
+            }
             if (auto field = mkBaseT->structType->findField(decl->name)) {
                 auto copyFieldType = field->type;
                 if (field->capturedConstant) {
@@ -1318,6 +1330,9 @@ namespace das {
             if (int64_t(expr->recordType->argTypes.size()) <= index) {
                 error("tuple element _" + to_string(index) + " out of element range", "", "",
                       init->at, CompilationError::exceeds_tuple_index);
+                return Visitor::visitMakeTupleIndex(expr, index, init, lastField);
+            }
+            if (seedAutoLiteralFromTarget(init, expr->recordType->argTypes[index]) == SeedLiteral::seeded) {
                 return Visitor::visitMakeTupleIndex(expr, index, init, lastField);
             }
             {

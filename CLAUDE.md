@@ -311,5 +311,5 @@ src/
 └── platform/     platform-specific code (Android, Vita, Switch)
 ```
 (`bzip/`, `lame/`, `lzma/` are vendored third-party sources — don't edit them.
-`das/dascript/` is our modified daScript (v0.6.5), kept in sync with its own repository — see
+`das/dascript/` is our modified daScript (v0.6.6-RC1), kept in sync with its own repository — see
 `src/das/dascript/CLAUDE.md`.)

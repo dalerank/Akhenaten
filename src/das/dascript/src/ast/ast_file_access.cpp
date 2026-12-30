@@ -1,6 +1,7 @@
 #include "daScript/misc/platform.h"
 #include "daScript/ast/ast.h"
 #include "daScript/simulate/debug_info.h"
+#include "daScript/misc/sysos.h"
 
 #if !defined(DAS_NO_FILEIO)
 #include <sys/stat.h>
@@ -9,6 +10,20 @@
 das::Context * get_context ( int stackSize=0 );
 
 namespace das {
+
+    void TextFileInfo::getSourceAndLength ( const char * & src, uint32_t & len ) {
+        src = source;
+        len = source ? sourceLength : 0;    // a cached record carries sourceLength with no bytes; callers dereference src whenever len > 0
+    }
+
+    void TextFileInfo::freeSourceData() {
+        FileInfo::freeSourceData();
+        if ( source ) {
+            das_aligned_free16((void*)source);
+            source = nullptr;
+            sourceLength = 0;
+        }
+    }
 
     ModuleFileAccess::ModuleFileAccess() {
     }
@@ -26,6 +41,7 @@ namespace das {
                 }
                 DAS_FATAL_ERROR("failed to compile: %s\n%s\n", pak.c_str(), tout.str().c_str());
             } else {
+                projectAccess = program->access;
                 context = get_context(program->getContextStackSize());
                 if ( !program->simulate(*context, tout) ) {
                     tout << "failed to simulate\n";
@@ -75,26 +91,6 @@ namespace das {
         } else {
             DAS_FATAL_ERROR("failed to compile: %s\n%s", pak.c_str(), tout.str().c_str());
         }
-    }
-
-    int64_t FileAccess::getFileMtime ( const string & fileName) const {
-#if !defined(DAS_NO_FILEIO)
-        struct stat st;
-        if ( stat(fileName.c_str(), &st) != 0 ) return -1;  // never key a cache on uninitialized stack
-        return st.st_mtime;
-#else
-        return -1;
-#endif
-    }
-
-    int64_t FileAccess::getFileSize ( const string & fileName) const {
-#if !defined(DAS_NO_FILEIO)
-        struct stat st;
-        if ( stat(fileName.c_str(), &st) != 0 ) return -1;
-        return int64_t(st.st_size);
-#else
-        return -1;
-#endif
     }
 
     bool ModuleFileAccess::canModuleBeUnsafe ( const string & mod, const string & fileName ) const {

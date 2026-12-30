@@ -5,7 +5,6 @@
 #include "daScript/simulate/simulate_visit_op.h"
 #include "daScript/ast/ast_policy_types.h"
 #include "daScript/ast/ast_expressions.h"
-#include "daScript/ast/ast_generate.h"
 #include "daScript/ast/ast_visitor.h"
 #include "daScript/simulate/aot_builtin_ast.h"
 #include "daScript/simulate/aot_builtin_string.h"
@@ -228,8 +227,6 @@ namespace das {
                 offsetof(Function, sideEffectFlags), makeFunctionSideEffectFlags() );
             this->template addField<DAS_BIND_MANAGED_FIELD(inferStack)>("inferStack");
             this->template addField<DAS_BIND_MANAGED_FIELD(fromGeneric)>("fromGeneric");
-            this->template addField<DAS_BIND_MANAGED_FIELD(hash)>("hash");
-            this->template addField<DAS_BIND_MANAGED_FIELD(aotHash)>("aotHash");
             // properties
             this->template addProperty<DAS_BIND_MANAGED_PROP(getOriginPtr)>("origin","getOriginPtr");
             this->template addProperty<DAS_BIND_MANAGED_PROP(getMangledNameHash)>("getMangledNameHash");

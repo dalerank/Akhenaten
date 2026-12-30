@@ -22,6 +22,7 @@ namespace das {
                 Server::startup();
         }
         virtual ~ServerAdapter() {
+            close_sockets();
             if ( !--g_moduleNetworkTotalSockets )
                 Server::shutdown();
         }
@@ -101,6 +102,7 @@ namespace das {
                 Server::startup();
         }
         virtual ~ClientAdapter() {
+            disconnect();
             if ( !--g_moduleNetworkTotalSockets )
                 Server::shutdown();
         }
@@ -197,9 +199,9 @@ namespace das {
         return true;
     }
 
-    bool server_init ( Server * server, int port, Context * context, LineInfoArg * at ) {
+    bool server_init ( Server * server, int port, const char * host, Context * context, LineInfoArg * at ) {
         if ( !server ) context->throw_error_at(at, "null server");
-        return server->init(port);
+        return server->init(port, host);
     }
 
     bool server_is_open ( Server * server, Context * context, LineInfoArg * at ) {
@@ -242,7 +244,8 @@ namespace das {
                     ->args({"class","info","context"});
             addExtern<DAS_BIND_FUN(server_init)>(*this, lib,  "server_init",
                 SideEffects::modifyArgumentAndExternal, "server_init")
-                    ->args({"server","port","context","at"});
+                    ->args({"server","port","host","context","at"})
+                    ->arg_init(2, new ExprConstString(""));
             addExtern<DAS_BIND_FUN(server_is_open)>(*this, lib,  "server_is_open",
                 SideEffects::modifyArgumentAndExternal, "server_is_open")
                     ->args({"server","context","at"});

@@ -2,6 +2,14 @@
 
 #include "daScript/ast/ast.h"
 #include "daScript/ast/ast_visitor.h"
+#include "daScript/simulate/hash.h"
+#include "daScript/simulate/aot_builtin_ast.h"
+
+#if 1
+#define debug_aot_hash(...)
+#else
+#define debug_aot_hash  printf
+#endif
 
 namespace das {
 
@@ -161,7 +169,7 @@ namespace das {
             mod.functionsByName.clear();
             // mod.globals.clear();
             for ( auto & fn : functions.each() ) {
-                if ( program->isUsed(fn) ) {
+                if ( fn->builtIn || program->isUsed(fn) ) {
                     if ( !mod.addFunction(fn, true) ) {
                         program->error("internal error, failed to add function " + fn->name,"","", fn->at, CompilationError::internal_function );
                     }
@@ -324,8 +332,17 @@ namespace das {
     };
 
     void Program::clearSymbolUse() {
-        usedFunctions.clear();
-        usedVariables.clear();
+        for ( auto & it : functionStates ) it.second.used = false;
+        for ( auto & it : variableStates ) it.second.used = false;
+    }
+
+    void Program::clearIndices() {
+        for ( auto & it : functionStates ) it.second.index = -1;
+        for ( auto & it : variableStates ) it.second.index = -1;
+    }
+
+    void Program::clearJitSelection() {
+        for ( auto & it : functionStates ) it.second.jitSelected = false;
     }
 
     void Program::markModuleSymbolUse(TextWriter * logs) {
@@ -389,13 +406,13 @@ namespace das {
             if ( !workFn.empty() ) {
                 auto f = workFn.back();
                 workFn.pop_back();
-                f->visit(vis);
+                if ( f->module == thisModule.get() ) f->visit(vis);
                 for ( auto df : f->useFunctions ) pushFn(df);
                 for ( auto dv : f->useGlobalVariables ) pushVar(dv);
             } else {
                 auto v = workVar.back();
                 workVar.pop_back();
-                visitGlobalVariable(bvis, v);
+                if ( v->module == thisModule.get() ) visitGlobalVariable(bvis, v);
                 for ( auto df : v->useFunctions ) pushFn(df);
                 for ( auto dv : v->useGlobalVariables ) pushVar(dv);
             }
@@ -436,5 +453,144 @@ namespace das {
             }
         }
         logs << "\n\n";
+    }
+
+    struct DependencyCollector {
+        void collect ( const Function * fun ) {
+            if ( functions.find(fun) != functions.end() ) return;
+            functions.insert(fun);
+            for ( const auto & depF : fun->useFunctions ) {
+                collect(depF);
+            }
+            for ( const auto & depV : fun->useGlobalVariables ) {
+                collect(depV);
+            }
+        }
+        void collect ( const Variable * var ) {
+            if ( variables.find(var) != variables.end() ) return;
+            variables.insert(var);
+            for ( const auto & depF : var->useFunctions ) {
+                collect(depF);
+            }
+            for ( const auto & depV : var->useGlobalVariables ) {
+                collect(depV);
+            }
+        }
+        using FunAndName = pair<const Function *,string>;
+        vector<FunAndName> getDependenciesByMangledName() {
+            vector<FunAndName> vec;
+            vec.reserve(functions.size());
+            for ( const auto & it : functions ) {
+                vec.emplace_back(make_pair(it,it->getMangledName()));
+            }
+            sort(vec.begin(), vec.end(), [&](const FunAndName & a, const FunAndName & b){
+                return a.second < b.second;
+            });
+            DAS_ASSERT(adjacent_find(vec.begin(), vec.end(), [](const FunAndName & a, const FunAndName & b){ return a.second == b.second; }) == vec.end());
+            return vec;
+        }
+        using VarAndName = pair<const Variable *,string>;
+        vector<VarAndName> getVariableDependenciesByMangledName() {
+            vector<VarAndName> vec;
+            vec.reserve(variables.size());
+            for ( const auto & it : variables ) {
+                vec.emplace_back(make_pair(it,it->getMangledName()));
+            }
+            sort(vec.begin(), vec.end(), [&](const VarAndName & a, const VarAndName & b){
+                return a.second < b.second;
+            });
+            DAS_ASSERT(adjacent_find(vec.begin(), vec.end(), [](const VarAndName & a, const VarAndName & b){ return a.second == b.second; }) == vec.end());
+            return vec;
+        }
+        das_hash_set<const Function *> functions;
+        das_hash_set<const Variable *> variables;
+    };
+
+    DAS_CC_API void collectDependencies ( FunctionPtr fun, const TBlock<void,TArray<Function *>,TArray<Variable *>> & block, Context * context, LineInfoArg * line ) {
+        auto program = daScriptEnvironment::getBound()->g_Program;
+        if ( !program ) context->throw_error_at(line, "Can't collect dependencies outside of compilation.");
+        program->markFunctionDependencies(fun);
+        DependencyCollector collector;
+        collector.collect(fun);
+        auto vecFunc = collector.getDependenciesByMangledName();
+        auto vecVars = collector.getVariableDependenciesByMangledName();
+        vector<const Function *> tfun;
+        tfun.reserve(vecFunc.size());
+        for ( auto & fn : vecFunc ) {
+            tfun.push_back(fn.first);
+        }
+        vector<const Variable *> tvar;
+        tvar.reserve(vecVars.size());
+        for ( auto & fn : vecVars ) {
+            tvar.push_back(fn.first);
+        }
+        // Always call array_mark_locked, even when the dependency list is empty: an
+        // un-marked Array carries uninitialised `magic` which fails the lock-magic check
+        // on the das-side `for (... in ...)` iterator, crashing the macro with
+        // "array magic mismatch on lock" on a function whose body references neither
+        // a function dependency nor a global variable (e.g. an empty-body [compute_shader]).
+        Array afun, avar;
+        array_mark_locked(afun, tfun.size() ? (void*)tfun.data() : nullptr, uint32_t(tfun.size()));
+        array_mark_locked(avar, tvar.size() ? (void*)tvar.data() : nullptr, uint32_t(tvar.size()));
+        vec4f args[2];
+        args[0] = cast<Array &>::from(afun);
+        args[1] = cast<Array &>::from(avar);
+        context->invoke(block, args, nullptr, line);
+    }
+
+    uint64_t getFunctionAotHash ( Program * program, const Function * fun ) {
+        auto & state = program->functionStates[fun];
+        if ( state.aotHash != 0 ) return state.aotHash; // cached
+        DependencyCollector collector;
+        collector.collect(fun);
+        auto vec = collector.getDependenciesByMangledName();
+        vector<uint64_t> uvec;
+        uvec.reserve(vec.size() + 1);
+        debug_aot_hash("HASH %s %" PRIx64 "\n", fun->getMangledName().c_str(), program->hashOf(fun));
+        uvec.push_back(program->hashOf(fun));
+        for ( const auto & fn : vec ) {
+            if ( !fn.first->noAot &&!fn.first->builtIn ) {
+                DAS_ASSERTF(program->hashOf(fn.first),"%s has dependency on %s, which hash hash of 0",
+                    fun->getMangledName().c_str(), fn.first->getMangledName().c_str());
+                uvec.push_back(program->hashOf(fn.first));
+                debug_aot_hash("\t%s %" PRIx64 "\n", fn.second.c_str(), program->hashOf(fn.first));
+            }
+        }
+        uint64_t res = hash_block64((const uint8_t *)uvec.data(), uint32_t(uvec.size()*sizeof(uint64_t)));
+        debug_aot_hash("AOT HASH %" PRIx64 "\n", res);
+        state.aotHash = res;
+        return res;
+    }
+
+    string getAotHashComment ( const Program * program, const Function * fun ) {
+        DependencyCollector collector;
+        collector.collect(fun);
+        auto vec = collector.getDependenciesByMangledName();
+        TextWriter tw;
+        tw << fun->getMangledName() << " hash=0x" << HEX << program->hashOf(fun);
+        for ( const auto & fn : vec ) {
+            if ( !fn.first->noAot && !fn.first->builtIn && fn.first != fun ) {
+                tw << ", " << fn.second << "=0x" << program->hashOf(fn.first);
+            }
+        }
+        tw << DEC;
+        return tw.str();
+    }
+
+    uint64_t getVariableListAotHash ( const Program * program, const vector<const Variable *> & globs, uint64_t initHash ) {
+        DependencyCollector collector;
+        for ( const auto & var : globs ) {
+            collector.collect(var);
+        }
+        auto vec = collector.getDependenciesByMangledName();
+        vector<uint64_t> uvec;
+        uvec.reserve(vec.size() + 1);
+        uvec.push_back(initHash);
+        for ( const auto & fn : vec ) {
+            if ( !fn.first->noAot ) {
+                uvec.push_back(program->hashOf(fn.first));
+            }
+        }
+        return hash_block64((const uint8_t *)uvec.data(), uint32_t(uvec.size()*sizeof(uint64_t)));
     }
 }

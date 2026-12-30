@@ -1,15 +1,27 @@
 # The Akhenaten fork of daScript
 
-A fork of daScript (https://github.com/GaijinEntertainment/daScript, BSD-3, `LICENSE`), started at tag v0.6.5, commit
-5b58f7c5ee3488b83c569a8a379e145479b56db1. It is the script language of the game Akhenaten
+A fork of daScript (https://github.com/GaijinEntertainment/daScript, BSD-3, `LICENSE`). It started at tag v0.6.5, commit
+5b58f7c5ee3488b83c569a8a379e145479b56db1; the last upstream version merged into it is tag v0.6.6-RC1, commit
+3d46a124b93e80cc6b0f375266dcb3143904f24f. It is the script language of the game Akhenaten
 (https://github.com/dalerank/Akhenaten).
 
 The branch `akhenaten` is the fork; `upstream` is the original repository. The fork changes the language on purpose, so
 a newer upstream is merged as a reviewed merge (`git merge <upstream tag>`), never taken over blindly. After such a
-merge delete the `options gen2` lines from the new `daslib/*.das` files and from `modules/dasUnitTest/unit_test.das`.
+merge delete the `options gen2` lines from the new `daslib/*.das` files and from `modules/dasUnitTest/unit_test.das`;
+`daslib/try_exits.das` is one of the files the JIT is pinned to, so set `LLVM_JIT_EMITTER_HASH` in
+`modules/dasLLVM/daslib/llvm_jit_run.das` to the value that `tests-cpp-small` prints.
 
-The game builds `include/`, `src/`, `daslib/` and the fmt and uriparser sources from its own folder `src/das/dascript`.
-The two are kept the same: commit a change on either side, then run the game's `cmake/SyncDaScript.cmake`.
+Upstream has fixed three of the points below in its own way after v0.6.6-RC1; at the next merge take its version and
+drop ours: `if (x == 0)` (f4ff1c15bd), the `daslib` modules that opt out of `no_global_variables` (7933a06a3d),
+`system()` on iOS (496149d7b7).
+
+Two fixes of upstream that are newer than v0.6.6-RC1 are already here as cherry-picks: strings of a module cache record
+read after they were freed (714593550a), and the `finally` of a loop body that ran before the body did (aefe5d0d26). Their
+tests are written for the helpers of v0.6.6-RC1; at the next merge take the upstream files.
+
+The game builds `include/`, `src/`, `daslib/` and the fmt, fast_float and uriparser sources from its own folder
+`src/das/dascript`. The two are kept the same: commit a change on either side, then run the game's
+`cmake/SyncDaScript.cmake`.
 
 ## Building it alone
 
@@ -20,6 +32,9 @@ cmake -B build -DDAS_HV_DISABLED=ON -DDAS_GLFW_DISABLED=ON -DDAS_IMGUI_DISABLED=
 cmake --build build --config Release --target daslang
 bin/Release/daslang dastest/dastest.das -- --test tests/language
 ```
+
+The C++ tests are the target `tests-cpp-small`; it needs the terminal module, so configure without
+`-DDAS_TERMINAL_DISABLED=ON` for it.
 
 Upstream's CMake starts one MSVC compiler per core; the environment variable `_CL_=/MP4` limits it to four.
 
@@ -33,11 +48,12 @@ into an error).
 Syntax:
 
 - Only the second-generation syntax is left: the old parser (`ds_parser`, `ds_lexer`), the `version_2_syntax` /
-  `gen2_make_syntax` policies, `options print_c_style`, `daslib/rst_comment.das` (old syntax), the converter
-  `utils/gen1-to-gen2` and the tests of the old syntax are removed. The reference generator
-  `doc/reflections/das2rst.das` needs `rst_comment` and does not run here.
+  `gen2_make_syntax` policies, `options print_c_style`, `daslib/rst_comment.das` (old syntax) with its gate
+  `daslib/REVIEW.das`, the converter `utils/gen1-to-gen2` and the tests of the old syntax are removed. The reference
+  generator `doc/reflections/das2rst.das` needs `rst_comment` and does not run here.
   `options gen2` is an unknown option for the library; the programs of this repository (`daslang`, `daslang-live`,
-  `tests-cpp`) register it, so that upstream's own scripts and tests still load.
+  `tests-cpp`) register it, so that upstream's own scripts and tests still load. A text given to `compile` has
+  no modules to look it up in and must not name it.
 - `function name(...)` defines a function, the same as `def name(...)`. `def` and `|>` stay for `daslib/`.
 - Data blocks, for windows and other nested tables. `target` is any variable with a method or function
   `add(name, record)`:
@@ -109,6 +125,13 @@ Host interface:
   host macro can copy a prepared record instead of running the struct initializers on every call.
 - `daslib/ast`, `daslib/quote` and `daslib/rtti` opt out of `no_global_variables` / `no_global_heap`, so a host can set
   these policies for every compile.
+
+Network:
+
+- `Server::init(port, host)`, `Server.init` of `daslib/network` and `server_init` listen on 127.0.0.1 unless `host` names
+  another IPv4 address; upstream listens on every address. `"0.0.0.0"` is every address, as before. The debugger
+  (`daslib/debug`) takes the address from `--das-debug-host`: it has no password, so a debugger on another machine has
+  to be let in by name. `probe_local_port` sees a server on 127.0.0.1 on Windows too.
 
 Platforms:
 

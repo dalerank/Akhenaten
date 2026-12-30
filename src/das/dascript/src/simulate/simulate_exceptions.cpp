@@ -14,6 +14,9 @@
 */
 
 namespace das {
+    // include/daScript/simulate/ARCHITECTURE.md#exception-type-identity
+    dasException::~dasException() noexcept = default;
+
     static void stackWalkToErr(Context & ctx, const LineInfo & at, bool showArguments, bool showLocalVariables) {
         const das::string stack = ctx.getStackWalk(&at, showArguments, showLocalVariables);
         ctx.to_err(&at, stack.c_str());
@@ -92,7 +95,7 @@ namespace das {
         auto aa = abiArg;
         auto acm = abiCMRES;
         auto atba = abiThisBlockArg;
-        auto fcd = fastCallDepth;
+        auto fcd = fastCallDepth; auto fcd2 = framedCallDepth;
         char * EP, * SP;
         stack.watermark(EP,SP);
         vec4f vres = v_zero();
@@ -103,7 +106,7 @@ namespace das {
             abiArg = aa;
             abiCMRES = acm;
             abiThisBlockArg = atba;
-            fastCallDepth = fcd;
+            fastCallDepth = fcd; framedCallDepth = fcd2;
             stack.pop(EP,SP);
             exceptionMessage = ex.what();
             exception = exceptionMessage.c_str();
@@ -119,7 +122,7 @@ namespace das {
             abiArg = aa;
             abiCMRES = acm;
             abiThisBlockArg = atba;
-            fastCallDepth = fcd;
+            fastCallDepth = fcd; framedCallDepth = fcd2;
             stack.pop(EP,SP);
         }
         throwBuf = JB;
@@ -131,7 +134,7 @@ namespace das {
         auto aa = abiArg;
         auto acm = abiCMRES;
         auto atba = abiThisBlockArg;
-        auto fcd = fastCallDepth;
+        auto fcd = fastCallDepth; auto fcd2 = framedCallDepth;
         char * EP, * SP;
         stack.watermark(EP,SP);
         bool bres = false;
@@ -143,7 +146,7 @@ namespace das {
             abiArg = aa;
             abiCMRES = acm;
             abiThisBlockArg = atba;
-            fastCallDepth = fcd;
+            fastCallDepth = fcd; framedCallDepth = fcd2;
             stack.pop(EP,SP);
             exceptionMessage = ex.what();
             exception = exceptionMessage.c_str();
@@ -160,7 +163,7 @@ namespace das {
             abiArg = aa;
             abiCMRES = acm;
             abiThisBlockArg = atba;
-            fastCallDepth = fcd;
+            fastCallDepth = fcd; framedCallDepth = fcd2;
             stack.pop(EP,SP);
         }
         throwBuf = JB;
@@ -184,7 +187,7 @@ namespace das {
         auto aa = abiArg;
         auto acm = abiCMRES;
         auto atba = abiThisBlockArg;
-        auto fcd = fastCallDepth;
+        auto fcd = fastCallDepth; auto fcd2 = framedCallDepth;
         char * EP, * SP;
         stack.watermark(EP,SP);
         vec4f vres = v_zero();
@@ -195,7 +198,7 @@ namespace das {
             abiArg = aa;
             abiCMRES = acm;
             abiThisBlockArg = atba;
-            fastCallDepth = fcd;
+            fastCallDepth = fcd; framedCallDepth = fcd2;
             stack.pop(EP,SP);
             exceptionMessage = ex.what();
             exception = exceptionMessage.c_str();
@@ -211,7 +214,7 @@ namespace das {
             abiArg = aa;
             abiCMRES = acm;
             abiThisBlockArg = atba;
-            fastCallDepth = fcd;
+            fastCallDepth = fcd; framedCallDepth = fcd2;
             stack.pop(EP,SP);
         }
         throwBuf = JB;
@@ -221,114 +224,25 @@ namespace das {
 
     // SimNode_TryCatch
 
-    vec4f WIN_EH_NO_ASAN SimNode_TryCatch::eval ( Context & context ) {
-        DAS_PROFILE_NODE
-        auto aa = context.abiArg; auto acm = context.abiCMRES; auto fcd = context.fastCallDepth;
-        auto atba = context.abiThisBlockArg;
-        char * EP, * SP;
-        context.stack.watermark(EP,SP);
-        #if DAS_ENABLE_EXCEPTIONS
-            try {
-                try_block->eval(context);
-            } catch ( const dasException & ) {
-                context.abiArg = aa;
-                context.abiCMRES = acm;
-                context.abiThisBlockArg = atba;
-                context.fastCallDepth = fcd;
-                context.stack.pop(EP,SP);
-                context.stopFlags = 0;
-                context.last_exception = context.exception;
-                context.exception = nullptr;
-                catch_block->eval(context);
-            }
-        #else
-            jmp_buf ev;
-            jmp_buf * JB = context.throwBuf;
-            context.throwBuf = &ev;
-            if ( !das_setjmp(ev) ) {
-                try_block->eval(context);
-            } else {
-                context.throwBuf = JB;
-                context.abiArg = aa;
-                context.abiCMRES = acm;
-                context.abiThisBlockArg = atba;
-                context.fastCallDepth = fcd;
-                context.stack.pop(EP,SP);
-                context.stopFlags = 0;
-                context.last_exception = context.exception;
-                context.exception = nullptr;
-                catch_block->eval(context);
-            }
-            context.throwBuf = JB;
-        #endif
-        return v_zero();
-    }
-
 #if DAS_DEBUGGER
-    vec4f WIN_EH_NO_ASAN SimNodeDebug_TryCatch::eval ( Context & context ) {
-        DAS_PROFILE_NODE
-        auto aa = context.abiArg; auto acm = context.abiCMRES; auto fcd = context.fastCallDepth;
-        auto atba = context.abiThisBlockArg;
-        char * EP, * SP;
-        context.stack.watermark(EP,SP);
-        #if DAS_ENABLE_EXCEPTIONS
-            try {
-                DAS_SINGLE_STEP(context,try_block->debugInfo,false);
-                try_block->eval(context);
-            } catch ( const dasException & ) {
-                context.abiArg = aa;
-                context.abiCMRES = acm;
-                context.abiThisBlockArg = atba;
-                context.fastCallDepth = fcd;
-                context.stack.pop(EP,SP);
-                context.stopFlags = 0;
-                context.last_exception = context.exception;
-                context.exception = nullptr;
-                DAS_SINGLE_STEP(context,catch_block->debugInfo,false);
-                catch_block->eval(context);
-            }
-        #else
-            jmp_buf ev;
-            jmp_buf * JB = context.throwBuf;
-            context.throwBuf = &ev;
-            if ( !das_setjmp(ev) ) {
-                DAS_SINGLE_STEP(context,try_block->debugInfo,false);
-                try_block->eval(context);
-            } else {
-                context.throwBuf = JB;
-                context.abiArg = aa;
-                context.abiCMRES = acm;
-                context.abiThisBlockArg = atba;
-                context.fastCallDepth = fcd;
-                context.stack.pop(EP,SP);
-                context.stopFlags = 0;
-                context.last_exception = context.exception;
-                context.exception = nullptr;
-                DAS_SINGLE_STEP(context,catch_block->debugInfo,false);
-                catch_block->eval(context);
-            }
-            context.throwBuf = JB;
-        #endif
-        return v_zero();
-    }
 #endif
 
     void WIN_EH_NO_ASAN das_try_recover ( Context * __context__, const callable<void()> & try_block, const callable<void()> & catch_block ) {
-        auto aa = __context__->abiArg; auto acm = __context__->abiCMRES; auto fcd = __context__->fastCallDepth;
+        auto aa = __context__->abiArg; auto acm = __context__->abiCMRES; auto fcd = __context__->fastCallDepth; auto fcd2 = __context__->framedCallDepth;
         char * EP, * SP;
         __context__->stack.watermark(EP,SP);
 #if DAS_ENABLE_EXCEPTIONS
         try {
             try_block();
         } catch ( const dasException & ) {
-            __context__->fastCallDepth = fcd;
+            __context__->fastCallDepth = fcd; __context__->framedCallDepth = fcd2; //-V1048
+            __context__->last_exception = __context__->exception;
+            __context__->exception = nullptr;
             catch_block();
             __context__->abiArg = aa;
             __context__->abiCMRES = acm;
             __context__->stack.pop(EP,SP);
             __context__->stopFlags = 0;
-            __context__->last_exception = __context__->exception;
-            __context__->exception = nullptr;
         }
 #else
         jmp_buf ev;
@@ -337,15 +251,15 @@ namespace das {
         if ( !das_setjmp(ev) ) {
             try_block();
         } else {
-            __context__->fastCallDepth = fcd;
+            __context__->fastCallDepth = fcd; __context__->framedCallDepth = fcd2;
+            __context__->last_exception = __context__->exception;
+            __context__->exception = nullptr;
             catch_block();
             __context__->throwBuf = JB;
             __context__->abiArg = aa;
             __context__->abiCMRES = acm;
             __context__->stack.pop(EP,SP);
             __context__->stopFlags = 0;
-            __context__->last_exception = __context__->exception;
-            __context__->exception = nullptr;
         }
         __context__->throwBuf = JB;
 #endif

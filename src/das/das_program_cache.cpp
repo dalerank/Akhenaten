@@ -70,29 +70,23 @@ bool das_program_cache::write_file() {
     return true;
 }
 
-void das_program_cache::open(pcstr script) {
+das::ModuleCacheStream das_program_cache::open(pcstr script) {
     file = fs::u8path(platform.user_directory()) / "das_cache" / fs::path(script).stem();
     file += ".bin";
 
-    das::daScriptEnvironment& env = *das::daScriptEnvironment::getBound();
     if (read_file()) {
         reader = std::make_unique<das::AstSerializer>(&stored, false);
         reader->quietCache = true;
-        env.serializer_read = reader.get();
     }
     writer = std::make_unique<das::AstSerializer>(&fresh, true);
     writer->quietCache = true;
-    env.serializer_write = writer.get();
+    return {reader.get(), writer.get()};
 }
 
 void das_program_cache::close() {
     if (!writer) {
         return;
     }
-    das::daScriptEnvironment& env = *das::daScriptEnvironment::getBound();
-    env.serializer_read = nullptr;
-    env.serializer_write = nullptr;
-
     state = "no cache";
     if (reader) {
         state = std::to_string(reader->servedModules) + " modules from the cache";

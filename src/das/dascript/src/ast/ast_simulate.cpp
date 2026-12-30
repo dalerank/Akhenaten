@@ -1,11 +1,11 @@
 #include "daScript/misc/platform.h"
 
 #include "daScript/ast/ast.h"
-#include "daScript/ast/ast_match.h"
+#include "ast_match.h"
 #include "daScript/ast/ast_expressions.h"
 #include "daScript/ast/ast_visitor.h"
 #include "daScript/ast/ast_simulate.h"
-#include "daScript/simulate/simulate_fusion.h"
+#include "daScript/simulate/simulate_fusion_hooks.h"
 
 #include "daScript/simulate/runtime_array.h"
 #include "daScript/simulate/runtime_table_nodes.h"
@@ -25,10 +25,6 @@ das::Context * get_context ( int stackSize=0 );//link time resolved dependencies
 
 namespace das
 {
-    // fusion function pointers (defined here in main lib, set by fusion lib)
-    void (*g_fusionContextFn) ( Context & context, TextWriter & logs, bool enableFusion ) = nullptr;
-    void (*g_resetFusionEngineFn) ( bool orphan ) = nullptr;
-
     // src/ast/ARCHITECTURE.md#program-scoped-symbol-state
     static __forceinline int32_t programIndexOf ( const Context & context, const Function * fn ) {
         return context.thisProgram ? context.thisProgram->indexOf(fn) : -1;
@@ -147,7 +143,7 @@ namespace das
         return keyStr;
     }
 
-    struct SimulateVisitor : Visitor {
+    struct SimulateVisitor : ConstVisitor {
         Context & context;
         das_hash_map<const Expression*, SimNode*> e2v;
         das_hash_map<const Expression*, vector<SimNode*>> makeLocalInits;
@@ -155,8 +151,12 @@ namespace das
 
         SimulateVisitor ( Context & ctx ) : context(ctx) {}
 
-        virtual bool canVisitLabel ( ExprLabel * ) override { return false; }
-        virtual bool canVisitReader ( ExprReader * ) override { return false; }
+        struct LabelScope { const Expression * root; const uint8_t * known = nullptr; uint32_t total = 0; };
+        vector<LabelScope> labelScopes;
+        void sv_collectKnownLabels();
+
+        virtual bool canVisitLabel ( const ExprLabel * ) override { return false; }
+        virtual bool canVisitReader ( const ExprReader * ) override { return false; }
 
         void setE ( const Expression * e, SimNode * n ) {
             e2v[e] = n;
@@ -171,14 +171,14 @@ namespace das
         }
 
         // All expression types must be handled by explicit visit() overrides.
-        virtual ExpressionPtr visitExpression ( Expression * expr ) override {
+        virtual void visitExpression ( const Expression * expr ) override {
             DAS_ASSERTF(0, "SimulateVisitor: unhandled expression type %s", expr->__rtti);
             setE(expr, nullptr);
-            return expr;
         }
 
         // Simulate an expression subtree via the visitor walk
-        SimNode * simulateExpression ( Expression * expr ) {
+        SimNode * simulateExpression ( const Expression * expr ) {
+            if ( labelScopes.empty() ) labelScopes.push_back({ expr });
             expr->visit(*this);
             return getE(expr);
         }
@@ -216,13 +216,12 @@ namespace das
 
         // All ExprConstXxx types simulate identically: ConstValue(at, value)
 #define SV_CONST_VISIT(ExprType) \
-        ExpressionPtr visit(ExprType * expr) override { \
+        void visit(const ExprType * expr) override { \
             setE(expr, context.code->makeNode<SimNode_ConstValue>(expr->at, expr->value)); \
-            return expr; \
         }
         // ExprConst is called as final dispatch after specific ExprConstXxx visitors.
         // Those already set e2v, so this is a no-op passthrough.
-        ExpressionPtr visit(ExprConst * expr) override { return expr; }
+        void visit(const ExprConst *) override {}
         SV_CONST_VISIT(ExprFakeContext)
         SV_CONST_VISIT(ExprFakeLineInfo)
         SV_CONST_VISIT(ExprConstPtr)
@@ -255,79 +254,80 @@ namespace das
         SV_CONST_VISIT(ExprConstDouble)
 #undef SV_CONST_VISIT
 
-        ExpressionPtr visit(ExprConstString * expr) override;
-        ExpressionPtr visit(ExprLooksLikeCall * expr) override { return expr; }
-        ExpressionPtr visit(ExprVar * expr) override;
-        ExpressionPtr visit(ExprAddr * expr) override;
-        ExpressionPtr visit(ExprTypeDecl * expr) override;
-        ExpressionPtr visit(ExprBreak * expr) override;
-        ExpressionPtr visit(ExprContinue * expr) override;
-        ExpressionPtr visit(ExprAssume * expr) override;
-        ExpressionPtr visit(ExprStaticAssert * expr) override;
+        void visit(const ExprConstString * expr) override;
+        void visit(const ExprLooksLikeCall *) override {}
+        void visit(const ExprVar * expr) override;
+        void visit(const ExprAddr * expr) override;
+        void visit(const ExprTypeDecl * expr) override;
+        void visit(const ExprBreak * expr) override;
+        void visit(const ExprContinue * expr) override;
+        void visit(const ExprAssume * expr) override;
+        void visit(const ExprStaticAssert * expr) override;
 
-        ExpressionPtr visit(ExprReader * expr) override;
-        ExpressionPtr visit(ExprLabel * expr) override;
-        ExpressionPtr visit(ExprTag * expr) override;
-        ExpressionPtr visit(ExprIs * expr) override;
-        ExpressionPtr visit(ExprMakeGenerator * expr) override;
-        ExpressionPtr visit(ExprYield * expr) override;
-        ExpressionPtr visit(ExprArrayComprehension * expr) override;
+        void visit(const ExprReader * expr) override;
+        void visit(const ExprLabel * expr) override;
+        void visit(const ExprTag * expr) override;
+        void visit(const ExprIs * expr) override;
+        void visit(const ExprMakeGenerator * expr) override;
+        void visit(const ExprYield * expr) override;
+        void visit(const ExprArrayComprehension * expr) override;
 
-        ExpressionPtr visit(ExprRef2Value * expr) override;
-        ExpressionPtr visit(ExprRef2Ptr * expr) override;
-        ExpressionPtr visit(ExprPtr2Ref * expr) override;
-        ExpressionPtr visit(ExprCast * expr) override;
-        ExpressionPtr visit(ExprAscend * expr) override;
-        ExpressionPtr visit(ExprDelete * expr) override;
-        ExpressionPtr visit(ExprMemZero * expr) override;
-        ExpressionPtr visit(ExprUnsafe * expr) override;
-        ExpressionPtr visit(ExprWith * expr) override;
+        void visit(const ExprRef2Value * expr) override;
+        void visit(const ExprRef2Ptr * expr) override;
+        void visit(const ExprPtr2Ref * expr) override;
+        void visit(const ExprCast * expr) override;
+        void visit(const ExprAscend * expr) override;
+        void visit(const ExprDelete * expr) override;
+        void visit(const ExprMemZero * expr) override;
+        void visit(const ExprUnsafe * expr) override;
+        void visit(const ExprWith * expr) override;
 
-        ExpressionPtr visit(ExprNullCoalescing * expr) override;
-        ExpressionPtr visit(ExprGoto * expr) override;
-        ExpressionPtr visit(ExprOp1 * expr) override;
-        ExpressionPtr visit(ExprOp2 * expr) override;
-        ExpressionPtr visit(ExprOp3 * expr) override;
-        ExpressionPtr visit(ExprCopy * expr) override;
-        ExpressionPtr visit(ExprMove * expr) override;
-        ExpressionPtr visit(ExprClone * expr) override;
-        ExpressionPtr visit(ExprTryCatch * expr) override;
+        void visit(const ExprNullCoalescing * expr) override;
+        void visit(const ExprGoto * expr) override;
+        void visit(const ExprOp1 * expr) override;
+        void visit(const ExprOp2 * expr) override;
+        void visit(const ExprOp3 * expr) override;
+        void visit(const ExprCopy * expr) override;
+        void visit(const ExprMove * expr) override;
+        void visit(const ExprClone * expr) override;
+        void visit(const ExprTryCatch * expr) override;
 
-        ExpressionPtr visit(ExprAssert * expr) override;
-        ExpressionPtr visit(ExprQuote * expr) override;
-        ExpressionPtr visit(ExprDebug * expr) override;
-        ExpressionPtr visit(ExprInvoke * expr) override;
-        ExpressionPtr visit(ExprErase * expr) override;
-        ExpressionPtr visit(ExprSetInsert * expr) override;
-        ExpressionPtr visit(ExprFind * expr) override;
-        ExpressionPtr visit(ExprKeyExists * expr) override;
-        ExpressionPtr visit(ExprTypeInfo * expr) override;
-        ExpressionPtr visit(ExprCall * expr) override;
-        ExpressionPtr visit(ExprNamedCall * expr) override;
-        ExpressionPtr visit(ExprNew * expr) override;
+        void visit(const ExprAssert * expr) override;
+        void visit(const ExprQuote * expr) override;
+        void visit(const ExprDebug * expr) override;
+        void visit(const ExprInvoke * expr) override;
+        void visit(const ExprErase * expr) override;
+        void visit(const ExprSetInsert * expr) override;
+        void visit(const ExprFind * expr) override;
+        void visit(const ExprKeyExists * expr) override;
+        void visit(const ExprTypeInfo * expr) override;
+        void visit(const ExprCall * expr) override;
+        void visit(const ExprNamedCall * expr) override;
+        void visit(const ExprNew * expr) override;
 
-        ExpressionPtr visit(ExprAt * expr) override;
-        ExpressionPtr visit(ExprSafeAt * expr) override;
-        ExpressionPtr visit(ExprSwizzle * expr) override;
-        ExpressionPtr visit(ExprField * expr) override;
-        ExpressionPtr visit(ExprSafeField * expr) override;
-        ExpressionPtr visit(ExprIsVariant * expr) override;
-        ExpressionPtr visit(ExprAsVariant * expr) override;
-        ExpressionPtr visit(ExprSafeAsVariant * expr) override;
-        ExpressionPtr visit(ExprStringBuilder * expr) override;
+        void visit(const ExprAt * expr) override;
+        void visit(const ExprSafeAt * expr) override;
+        void visit(const ExprSwizzle * expr) override;
+        void visit(const ExprField * expr) override;
+        void visit(const ExprSafeField * expr) override;
+        void visit(const ExprIsVariant * expr) override;
+        void visit(const ExprAsVariant * expr) override;
+        void visit(const ExprSafeAsVariant * expr) override;
+        void visit(const ExprStringBuilder * expr) override;
 
-        ExpressionPtr visit(ExprReturn * expr) override;
-        ExpressionPtr visit(ExprIfThenElse * expr) override;
-        ExpressionPtr visit(ExprWhile * expr) override;
-        ExpressionPtr visit(ExprFor * expr) override;
+        void visit(const ExprReturn * expr) override;
+        void visit(const ExprIfThenElse * expr) override;
+        void visit(const ExprWhile * expr) override;
+        void visit(const ExprFor * expr) override;
 
-        ExpressionPtr visit(ExprBlock * expr) override;
-        ExpressionPtr visit(ExprLet * expr) override;
-        ExpressionPtr visit(ExprMakeBlock * expr) override;
-        ExpressionPtr visit(ExprMakeVariant * expr) override;
-        ExpressionPtr visit(ExprMakeStruct * expr) override;
-        ExpressionPtr visit(ExprMakeArray * expr) override;
-        ExpressionPtr visit(ExprMakeTuple * expr) override;
+        void visit(const ExprBlock * expr) override;
+        void visit(const ExprLet * expr) override;
+        void preVisit(const ExprMakeBlock * expr) override;
+        void visit(const ExprMakeBlock * expr) override;
+        void visit(const ExprMakeVariant * expr) override;
+        void visit(const ExprMakeStruct * expr) override;
+        void visit(const ExprMakeArray * expr) override;
+        void visit(const ExprMakeTuple * expr) override;
     };
 
     // Free function wrapper for SimulateVisitor — usable from other translation units.
@@ -625,20 +625,6 @@ namespace das
         }
     }
 
-    SimNode * Function::makeSimNode ( Context & context, const vector<ExpressionPtr> & ) {
-        if ( copyOnReturn || moveOnReturn ) {
-            return context.code->makeNodeUnrollAny<SimNode_CallAndCopyOrMove>(int(arguments.size()), at);
-        } else if ( fastCall ) {
-            // include/daScript/simulate/ARCHITECTURE.md#fastcall-depth-guard
-            if ( context.maxFastCallDepth ) {
-                return context.code->makeNodeUnrollAny<SimNode_FastCallChecked>(int(arguments.size()), at);
-            }
-            return context.code->makeNodeUnrollAny<SimNode_FastCall>(int(arguments.size()), at);
-        } else {
-            return context.code->makeNodeUnrollAny<SimNode_Call>(int(arguments.size()), at);
-        }
-    }
-
     SimNode * Function::simulate (Context & context) const {
         if ( builtIn ) {
             DAS_ASSERTF(0, "can only simulate non built-in function");
@@ -716,9 +702,7 @@ namespace das
             int bytes = stride;
             SimNode * init0;
             if ( mkv->useCMRES ) {
-                if ( bytes==0 ) {
-                    init0 = nullptr;
-                } else if ( bytes <= 32 ) {
+                if ( bytes <= 32 ) {
                     init0 = context.code->makeNodeUnrollNZ<SimNode_InitLocalCMResN>(bytes, mkv->at, mkv->extraOffset);
                 } else {
                     init0 = context.code->makeNode<SimNode_InitLocalCMRes>(mkv->at, mkv->extraOffset, bytes);
@@ -728,7 +712,7 @@ namespace das
             } else {
                 init0 = context.code->makeNode<SimNode_InitLocal>(mkv->at, mkv->stackTop + mkv->extraOffset, bytes);
             }
-            if (init0) simlist.push_back(init0);
+            simlist.push_back(init0);
         }
         // now fields
         for ( const auto & decl : mkv->variants ) {
@@ -786,7 +770,7 @@ namespace das
         return simlist;
     }
 
-    ExpressionPtr SimulateVisitor::visit(ExprMakeVariant * expr) {
+    void SimulateVisitor::visit(const ExprMakeVariant * expr) {
         const auto &at = expr->at;
         SimNode_Block * block;
         if ( expr->useCMRES ) {
@@ -800,7 +784,6 @@ namespace das
         for ( uint32_t i=0, is=block->total; i!=is; ++i )
             block->list[i] = simlist[i];
         setE(expr, block);
-        return expr;
     }
 
     vector<SimNode *> SimulateVisitor::simulateExprMakeStruct(const ExprMakeStruct *mks) {
@@ -974,7 +957,8 @@ namespace das
                 fakeVariable->aliasCMRES = true;
                 fakeVariable->extraLocalOffset = mks->extraOffset;
             } else if ( mks->useStackRef ) {
-                fakeVariable->stackTop = mks->stackTop + mks->extraOffset;
+                fakeVariable->stackTop = mks->stackTop;
+                fakeVariable->extraLocalOffset = mks->extraOffset;
                 fakeVariable->type->ref = true;
             } else {
                 fakeVariable->stackTop = mks->stackTop + mks->extraOffset;
@@ -996,7 +980,7 @@ namespace das
         return simlist;
     }
 
-    ExpressionPtr SimulateVisitor::visit(ExprMakeStruct * expr) {
+    void SimulateVisitor::visit(const ExprMakeStruct * expr) {
         const auto &at = expr->at;
         SimNode_Block * blk;
         if ( expr->useCMRES ) {
@@ -1010,7 +994,6 @@ namespace das
         for ( uint32_t i=0, is=blk->total; i!=is; ++i )
             blk->list[i] = simlist[i];
         setE(expr, blk);
-        return expr;
     }
 
 
@@ -1074,7 +1057,7 @@ namespace das
         return simlist;
     }
 
-    ExpressionPtr SimulateVisitor::visit(ExprMakeArray * expr) {
+    void SimulateVisitor::visit(const ExprMakeArray * expr) {
         const auto &at = expr->at;
         SimNode_Block * block;
         if ( expr->makeArrayOnHeap ) {
@@ -1094,7 +1077,6 @@ namespace das
         for ( uint32_t i=0, is=block->total; i!=is; ++i )
             block->list[i] = simlist[i];
         setE(expr, block);
-        return expr;
     }
 
     vector<SimNode *> SimulateVisitor::simulateExprMakeTuple(const ExprMakeTuple *mkt) {
@@ -1156,7 +1138,7 @@ namespace das
         return simlist;
     }
 
-    ExpressionPtr SimulateVisitor::visit(ExprMakeTuple * expr) {
+    void SimulateVisitor::visit(const ExprMakeTuple * expr) {
         const auto &at = expr->at;
         SimNode_Block * block;
         if ( expr->useCMRES ) {
@@ -1170,32 +1152,53 @@ namespace das
         for ( uint32_t i=0, is=block->total; i!=is; ++i )
             block->list[i] = simlist[i];
         setE(expr, block);
-        return expr;
     }
 
     // reader
 
-    ExpressionPtr SimulateVisitor::visit(ExprReader * expr) {
+    void SimulateVisitor::visit(const ExprReader * expr) {
         context.thisProgram->error("internal compilation error, calling 'simulate' on reader", "", "", expr->at, CompilationError::internal_macro);
         setE(expr, nullptr);
-        return expr;
     }
 
     // label
 
-    ExpressionPtr SimulateVisitor::visit(ExprLabel * expr) {
+    void SimulateVisitor::visit(const ExprLabel * expr) {
         context.thisProgram->error("internal compilation error, calling 'simulate' on label", "", "", expr->at, CompilationError::internal_label);
         setE(expr, nullptr);
-        return expr;
     }
 
     // goto
 
-    ExpressionPtr SimulateVisitor::visit(ExprGoto * expr) {
+    struct FunctionLabelCollector : ConstVisitor {
+        vector<int32_t> labels;
+        virtual bool canVisitMakeBlockBody ( const ExprMakeBlock * ) override { return false; }
+        virtual void visit ( const ExprLabel * expr ) override {
+            labels.push_back(expr->label);
+        }
+    };
+
+    void SimulateVisitor::sv_collectKnownLabels() {
+        auto & scope = labelScopes.back();
+        if ( scope.known ) return;
+        FunctionLabelCollector collector;
+        scope.root->visit(collector);
+        int32_t maxLabel = -1;
+        for ( auto label : collector.labels ) maxLabel = das::max(maxLabel, label);
+        scope.total = das::max(uint32_t(maxLabel + 1), 1u);
+        auto known = (uint8_t *) context.code->allocate(scope.total);
+        memset(known, 0, scope.total);
+        for ( auto label : collector.labels ) if ( label>=0 ) known[label] = 1;
+        scope.known = known;
+    }
+
+    void SimulateVisitor::visit(const ExprGoto * expr) {
         const auto &at = expr->at;
         SimNode * result = nullptr;
         if ( expr->subexpr ) {
-            result = context.code->makeNode<SimNode_Goto>(at, getE(expr->subexpr));
+            sv_collectKnownLabels();
+            const auto & scope = labelScopes.back();
+            result = context.code->makeNode<SimNode_Goto>(at, getE(expr->subexpr), scope.known, scope.total);
         } else {
             result = context.code->makeNode<SimNode_GotoLabel>(at, expr->label);
         }
@@ -1205,35 +1208,25 @@ namespace das
         }
 #endif
         setE(expr, result);
-        return expr;
     }
 
     // r2v
 
-    SimNode * GetR2V ( Context & context, const LineInfo & at, const TypeDeclPtr & type, SimNode * expr ) {
-        if ( type->isRefType() ) {
-            return expr;
-        } else {
-            return context.code->makeValueNode<SimNode_Ref2Value>(type->getR2VType(), at, expr);
-        }
-    }
-
-    ExpressionPtr SimulateVisitor::visit(ExprRef2Value * expr) {
+    void SimulateVisitor::visit(const ExprRef2Value * expr) {
         const auto &at = expr->at;
         setE(expr, GetR2V(context, at, expr->type, getE(expr->subexpr)));
-        return expr;
     }
 
-    ExpressionPtr SimulateVisitor::visit(ExprAddr * expr) {
+    void SimulateVisitor::visit(const ExprAddr * expr) {
         const auto &at = expr->at;
         if ( !expr->func ) {
             context.thisProgram->error("internal compilation error, ExprAddr func is null", "", "", at, CompilationError::internal_function);
             setE(expr, nullptr);
-            return expr;
+            return;
         } else if ( programIndexOf(context,expr->func)<0 ) {
             context.thisProgram->error("internal compilation error, ExprAddr func->index is unused", "", "", at, CompilationError::internal_function);
             setE(expr, nullptr);
-            return expr;
+            return;
 
         }
         union {
@@ -1250,10 +1243,9 @@ namespace das
             temp.mnh = expr->func->getMangledNameHash();
             setE(expr, context.code->makeNode<SimNode_FuncConstValueMnh>(at,temp.cval));
         }
-        return expr;
     }
 
-    ExpressionPtr SimulateVisitor::visit(ExprPtr2Ref * expr) {
+    void SimulateVisitor::visit(const ExprPtr2Ref * expr) {
         const auto &at = expr->at;
         if ( expr->subexpr->type && expr->subexpr->type->isDistinct() ) {
             setE(expr, getE(expr->subexpr));    // distinct deref is a compile-time relabel
@@ -1263,15 +1255,13 @@ namespace das
             auto errorMessage = context.code->allocateName(", "+expr->subexpr->describe()+" is null");
             setE(expr, context.code->makeNode<SimNode_Ptr2Ref>(at, getE(expr->subexpr), errorMessage));
         }
-        return expr;
     }
 
-    ExpressionPtr SimulateVisitor::visit(ExprRef2Ptr * expr) {
+    void SimulateVisitor::visit(const ExprRef2Ptr * expr) {
         setE(expr, getE(expr->subexpr));
-        return expr;
     }
 
-    ExpressionPtr SimulateVisitor::visit(ExprNullCoalescing * expr) {
+    void SimulateVisitor::visit(const ExprNullCoalescing * expr) {
         const auto &at = expr->at;
         if ( expr->type->isRef() ) {
             setE(expr, context.code->makeNode<SimNode_NullCoalescingRef>(at, getE(expr->subexpr), getE(expr->defaultValue)));
@@ -1284,10 +1274,9 @@ namespace das
         } else {
             setE(expr, context.code->makeValueNode<SimNode_NullCoalescing>(expr->type->getR2VType(), at, getE(expr->subexpr), getE(expr->defaultValue)));
         }
-        return expr;
     }
 
-    ExpressionPtr SimulateVisitor::visit(ExprConstString * expr) {
+    void SimulateVisitor::visit(const ExprConstString * expr) {
         const auto &at = expr->at;
         if ( !expr->text.empty() ) {
             char* str = context.constStringHeap->impl_allocateString(expr->text);
@@ -1295,22 +1284,19 @@ namespace das
         } else {
             setE(expr, context.code->makeNode<SimNode_ConstString>(at, nullptr));
         }
-        return expr;
     }
 
-    ExpressionPtr SimulateVisitor::visit(ExprStaticAssert * expr) {
+    void SimulateVisitor::visit(const ExprStaticAssert * expr) {
         setE(expr, nullptr);
-        return expr;
     }
 
-    ExpressionPtr SimulateVisitor::visit(ExprAssert * expr) {
+    void SimulateVisitor::visit(const ExprAssert * expr) {
         const auto &at = expr->at;
         string message;
         if ( expr->arguments.size()==2 && expr->arguments[1]->rtti_isStringConstant() )
             message = static_cast<ExprConstString*>(expr->arguments[1])->getValue();
         setE(expr, context.code->makeNode<SimNode_Assert>(at, getE(expr->arguments[0]),
             context.constStringHeap->impl_allocateString(message)));
-        return expr;
     }
 
     struct SimNode_AstGetExpression : SimNode_CallBase {
@@ -1339,7 +1325,7 @@ namespace das
         char *        descr;
     };
 
-    ExpressionPtr SimulateVisitor::visit(ExprQuote * expr) {
+    void SimulateVisitor::visit(const ExprQuote * expr) {
         const auto &at = expr->at;
         DAS_ASSERTF(expr->arguments.size()==1,"Quote expects to return only one ExpressionPtr."
         "We should not be here, since typeinfer should catch the mismatch.");
@@ -1347,10 +1333,9 @@ namespace das
         ss << *expr->arguments[0];
         char * descr = context.code->allocateName(ss.str());
         setE(expr, context.code->makeNode<SimNode_AstGetExpression>(at, expr->arguments[0], descr));
-        return expr;
     }
 
-    ExpressionPtr SimulateVisitor::visit(ExprDebug * expr) {
+    void SimulateVisitor::visit(const ExprDebug * expr) {
         const auto &at = expr->at;
         TypeInfo * pTypeInfo = context.thisHelper->makeTypeInfo(nullptr, expr->arguments[0]->type);
         string message;
@@ -1358,42 +1343,42 @@ namespace das
             message = static_cast<ExprConstString*>(expr->arguments[1])->getValue();
         setE(expr, context.code->makeNode<SimNode_Debug>(at, getE(expr->arguments[0]),
             pTypeInfo, context.constStringHeap->impl_allocateString(message)));
-        return expr;
     }
 
-    ExpressionPtr SimulateVisitor::visit(ExprMemZero * expr) {
+    void SimulateVisitor::visit(const ExprMemZero * expr) {
         const auto &at = expr->at;
         const auto & subexpr = expr->arguments[0];
         uint32_t dataSize = subexpr->type->getSizeOf();
         setE(expr, context.code->makeNode<SimNode_MemZero>(at, getE(subexpr), dataSize));
-        return expr;
     }
 
-    ExpressionPtr SimulateVisitor::visit(ExprMakeGenerator * expr) {
+    void SimulateVisitor::visit(const ExprMakeGenerator * expr) {
         const auto &at = expr->at;
         DAS_ASSERTF(0, "we should not be here ever, ExprMakeGenerator should completly fold during type inference.");
         context.thisProgram->error("internal compilation error, generating node for ExprMakeGenerator", "", "", at, CompilationError::internal_generator);
         setE(expr, nullptr);
-        return expr;
     }
 
-    ExpressionPtr SimulateVisitor::visit(ExprYield * expr) {
+    void SimulateVisitor::visit(const ExprYield * expr) {
         const auto &at = expr->at;
         DAS_ASSERTF(0, "we should not be here ever, ExprYield should completly fold during type inference.");
         context.thisProgram->error("internal compilation error, generating node for ExprYield", "", "", at, CompilationError::internal_generator);
         setE(expr, nullptr);
-        return expr;
     }
 
-    ExpressionPtr SimulateVisitor::visit(ExprArrayComprehension * expr) {
+    void SimulateVisitor::visit(const ExprArrayComprehension * expr) {
         const auto &at = expr->at;
         DAS_ASSERTF(0, "we should not be here ever, ExprArrayComprehension should completly fold during type inference.");
         context.thisProgram->error("internal compilation error, generating node for ExprArrayComprehension", "", "", at, CompilationError::internal_array);
         setE(expr, nullptr);
-        return expr;
     }
 
-    ExpressionPtr SimulateVisitor::visit(ExprMakeBlock * expr) {
+    void SimulateVisitor::preVisit(const ExprMakeBlock * expr) {
+        labelScopes.push_back({ expr->block });
+    }
+
+    void SimulateVisitor::visit(const ExprMakeBlock * expr) {
+        labelScopes.pop_back();
         const auto &at = expr->at;
         gc_guard gc_scope;
         auto blk = static_cast<ExprBlock*>(expr->block);
@@ -1407,38 +1392,21 @@ namespace das
             context.thisHelper->appendLocalVariables(info, (Expression *)expr);
         }
         setE(expr, context.code->makeNode<SimNode_MakeBlock>(at, getE(expr->block), argSp, expr->stackTop, info));
-        return expr;
     }
 
-    bool ExprInvoke::isCopyOrMove() const {
-        auto blockT = arguments[0]->type;
-        return blockT->firstType && blockT->firstType->isRefType() && !blockT->firstType->ref;
-    }
-
-    ExpressionPtr SimulateVisitor::visit(ExprInvoke * expr) {
+    void SimulateVisitor::visit(const ExprInvoke * expr) {
         const auto &at = expr->at;
         auto blockT = expr->arguments[0]->type;
         SimNode_CallBase * pInvoke;
         uint32_t methodOffset = 0;
         if ( expr->isInvokeMethod ) {
-            bool foundOffset = false;
-            if ( expr->arguments[0]->rtti_isField() ) {
-                auto field = static_cast<ExprField*>(expr->arguments[0]);
-                methodOffset = field->fieldRef->offset;
-                foundOffset = true;
-            } else if ( expr->arguments[0]->rtti_isR2V() ) {
-                auto eR2V = static_cast<ExprRef2Value*>(expr->arguments[0]);
-                if ( eR2V->subexpr->rtti_isField() ) {
-                    auto field = static_cast<ExprField*>(eR2V->subexpr);
-                    methodOffset = field->fieldRef->offset;
-                    foundOffset = true;
-                }
-            }
-            if (!foundOffset) {
+            auto field = expr->methodField();
+            if ( !field ) {
                 context.thisProgram->error("internal compilation error, invoke method expects field", "", "", at, CompilationError::internal_field);
                 setE(expr, nullptr);
-                return expr;
+                return;
             }
+            methodOffset = field->fieldRef->offset;
         }
         {
             if ( expr->isCopyOrMove() ) {
@@ -1502,10 +1470,9 @@ namespace das
             pInvoke->nArguments = 0;
         }
         setE(expr, sv_keepAlive(at, pInvoke));
-        return expr;
     }
 
-    ExpressionPtr SimulateVisitor::visit(ExprErase * expr) {
+    void SimulateVisitor::visit(const ExprErase * expr) {
         const auto &at = expr->at;
         auto cont = getE(expr->arguments[0]);
         auto val = getE(expr->arguments[1]);
@@ -1521,10 +1488,9 @@ namespace das
             context.thisProgram->error("internal compilation error, generating erase for non-table type", "", "", at, CompilationError::internal_table);
             setE(expr, nullptr);
         }
-        return expr;
     }
 
-    ExpressionPtr SimulateVisitor::visit(ExprSetInsert * expr) {
+    void SimulateVisitor::visit(const ExprSetInsert * expr) {
         const auto &at = expr->at;
         auto cont = getE(expr->arguments[0]);
         auto val = getE(expr->arguments[1]);
@@ -1540,10 +1506,9 @@ namespace das
             context.thisProgram->error("internal compilation error, generating set insert for non-table type", "", "", at, CompilationError::internal_table);
             setE(expr, nullptr);
         }
-        return expr;
     }
 
-    ExpressionPtr SimulateVisitor::visit(ExprFind * expr) {
+    void SimulateVisitor::visit(const ExprFind * expr) {
         const auto &at = expr->at;
         auto cont = getE(expr->arguments[0]);
         if ( expr->arguments[0]->type->isGoodTableType() ) {
@@ -1565,10 +1530,9 @@ namespace das
             context.thisProgram->error("internal compilation error, generating find for non-table type", "", "", at, CompilationError::internal_table);
             setE(expr, nullptr);
         }
-        return expr;
     }
 
-    ExpressionPtr SimulateVisitor::visit(ExprKeyExists * expr) {
+    void SimulateVisitor::visit(const ExprKeyExists * expr) {
         const auto &at = expr->at;
         auto cont = getE(expr->arguments[0]);
         if ( expr->arguments[0]->type->isGoodTableType() ) {
@@ -1590,24 +1554,21 @@ namespace das
             context.thisProgram->error("internal compilation error, generating find for non-table type", "", "", at, CompilationError::internal_table);
             setE(expr, nullptr);
         }
-        return expr;
     }
 
-    ExpressionPtr SimulateVisitor::visit(ExprIs * expr) {
+    void SimulateVisitor::visit(const ExprIs * expr) {
         const auto &at = expr->at;
         DAS_ASSERTF(0, "we should not even be here. 'is' should resolve to const during infer pass.");
         context.thisProgram->error("internal compilation error, generating 'is'", "", "", at, CompilationError::internal_expression);
         setE(expr, nullptr);
-        return expr;
     }
 
-    ExpressionPtr SimulateVisitor::visit(ExprTypeDecl * expr) {
+    void SimulateVisitor::visit(const ExprTypeDecl * expr) {
         const auto &at = expr->at;
         setE(expr, context.code->makeNode<SimNode_ConstValue>(at, v_zero()));
-        return expr;
     }
 
-    ExpressionPtr SimulateVisitor::visit(ExprTypeInfo * expr) {
+    void SimulateVisitor::visit(const ExprTypeInfo * expr) {
         const auto &at = expr->at;
         if ( !expr->macro ) {
             DAS_ASSERTF(0, "we should not even be here. typeinfo should resolve to const during infer pass.");
@@ -1622,10 +1583,9 @@ namespace das
             }
             setE(expr, node);
         }
-        return expr;
     }
 
-    ExpressionPtr SimulateVisitor::visit(ExprDelete * expr) {
+    void SimulateVisitor::visit(const ExprDelete * expr) {
         const auto &at = expr->at;
         uint32_t total = uint32_t(expr->subexpr->type->getCountOf());
         DAS_ASSERTF(total==1,"we should not be deleting more than one at a time");
@@ -1689,25 +1649,37 @@ namespace das
             context.thisProgram->error("internal compiler error: generating node for unsupported ExprDelete", "", "", at, CompilationError::internal_expression);
             setE(expr, nullptr);
         }
-        return expr;
     }
 
     SimNode * SimulateVisitor::sv_trySimulate_Cast(const ExprCast * expr, uint32_t extraOffset, const TypeDeclPtr & r2vType) {
         return sv_trySimulate(expr->subexpr, extraOffset, r2vType);
     }
 
-    ExpressionPtr SimulateVisitor::visit(ExprCast * expr) {
-        setE(expr, getE(expr->subexpr));
-        return expr;
+    static bool readsThroughAnotherSlot ( const ExprCast * expr ) {
+        const auto & fromType = expr->subexpr->type;
+        const auto & toType = expr->type;
+        if ( !expr->reinterpret || fromType->isRef() || toType->isRef() ) return false;
+        if ( fromType->getR2VType() == toType->getR2VType() ) return false;
+        if ( !expr->subexpr->rtti_isCallFunc() ) return false;
+        auto call = static_cast<const ExprCallFunc *>(expr->subexpr);
+        return call->func && call->func->builtIn;
     }
 
-    ExpressionPtr SimulateVisitor::visit(ExprAscend * expr) {
+    void SimulateVisitor::visit(const ExprCast * expr) {
+        auto se = getE(expr->subexpr);
+        if ( readsThroughAnotherSlot(expr) ) {
+            se = context.code->makeNode<SimNode_ReinterpretSlot>(expr->at, se);
+        }
+        setE(expr, se);
+    }
+
+    void SimulateVisitor::visit(const ExprAscend * expr) {
         const auto &at = expr->at;
         auto se = getE(expr->subexpr);
         if ( expr->allocate_on_stack && !expr->needTypeInfo ) {
             // the make-local sub-expression already builds into the frame slot and returns sp+stackTop
             setE(expr, se);
-            return expr;
+            return;
         }
         auto bytes = expr->subexpr->type->getSizeOf();
         TypeInfo * typeInfo = nullptr;
@@ -1733,10 +1705,9 @@ namespace das
             }
         }
         setE(expr, result);
-        return expr;
     }
 
-    ExpressionPtr SimulateVisitor::visit(ExprNew * expr) {
+    void SimulateVisitor::visit(const ExprNew * expr) {
         const auto &at = expr->at;
         SimNode * newNode;
         auto newBaseT = expr->typeexpr;     // element view - may be a fixed-array chain
@@ -1752,7 +1723,7 @@ namespace das
                                             at, CompilationError::internal_expression );
                 }
                 setE(expr, pCall);
-                return expr;
+                return;
             } else {
                 newNode = newBaseT->annotation->simulateGetNew(context, at);
                 if ( !newNode ) {
@@ -1787,7 +1758,6 @@ namespace das
         } else {
             setE(expr, newNode);
         }
-        return expr;
     }
 
     SimNode * SimulateVisitor::sv_trySimulate_At(const ExprAt * expr, uint32_t extraOffset, const TypeDeclPtr & r2vType) {
@@ -1797,15 +1767,31 @@ namespace das
         } else if ( expr->subexpr->type->isGoodTableType() ) {
             return nullptr;
         } else if ( expr->subexpr->type->isHandle() ) {
+            auto annotation = expr->subexpr->type->annotation;
+            uint32_t stride = 0, count = 0;
+            if ( expr->index->rtti_isConstant() && annotation->constIndexLayout(stride, count) ) {
+                uint32_t idxC = cast<uint32_t>::to(static_cast<ExprConst *>(expr->index)->value);
+                if ( idxC >= count ) {
+                    context.thisProgram->error("matrix index out of range", "", "",
+                        expr->subexpr->at, CompilationError::exceeds_array_index);
+                    return nullptr;
+                }
+                gc_local<TypeDecl> readType = new TypeDecl(r2vType->baseType, cppBindingLineInfo());
+                if ( auto tnode = sv_trySimulate(expr->subexpr, idxC*stride + extraOffset, readType.ptr) ) {
+                    return tnode;
+                }
+            }
+            auto prv = simulateExpression(expr->subexpr);
+            auto pidx = simulateExpression(expr->index);
             SimNode * result;
             if ( r2vType->baseType!=Type::none ) {
-                result = expr->subexpr->type->annotation->simulateGetAtR2V(context, at, r2vType, expr->subexpr, expr->index, extraOffset);
+                result = annotation->simulateGetAtR2V(context, at, r2vType, prv, pidx, extraOffset);
                 if ( !result ) {
                     context.thisProgram->error("integration error, simulateGetAtR2V returned null", "", "",
                                                at, CompilationError::internal_expression );
                 }
             } else {
-                result = expr->subexpr->type->annotation->simulateGetAt(context, at, r2vType, expr->subexpr, expr->index, extraOffset);
+                result = annotation->simulateGetAt(context, at, r2vType, prv, pidx, extraOffset);
                 if ( !result ) {
                     context.thisProgram->error("integration error, simulateGetAt returned null", "", "",
                                                at, CompilationError::internal_expression );
@@ -1935,7 +1921,7 @@ namespace das
         }
     }
 
-    ExpressionPtr SimulateVisitor::visit(ExprAt * expr) {
+    void SimulateVisitor::visit(const ExprAt * expr) {
         const auto &at = expr->at;
         if ( expr->subexpr->type->isVectorType() ) {
             auto prv = getE(expr->subexpr);
@@ -2027,10 +2013,9 @@ namespace das
                 setE(expr, sv_trySimulate(expr, 0, noneType));
             }
         }
-        return expr;
     }
 
-    ExpressionPtr SimulateVisitor::visit(ExprSafeAt * expr) {
+    void SimulateVisitor::visit(const ExprSafeAt * expr) {
         const auto &at = expr->at;
         if ( expr->subexpr->type->isPointer() ) {
             const auto & seT = expr->subexpr->type->firstType;
@@ -2134,7 +2119,6 @@ namespace das
                 setE(expr, nullptr);
             }
         }
-        return expr;
     }
 
     vector<SimNode *> SimulateVisitor::sv_collectExpressions ( const vector<ExpressionPtr> & lis,
@@ -2198,14 +2182,14 @@ namespace das
         }
     }
 
-    ExpressionPtr SimulateVisitor::visit(ExprBlock * expr) {
+    void SimulateVisitor::visit(const ExprBlock * expr) {
         das_map<int32_t,uint32_t> ofsmap;
         const auto &at = expr->at;
         vector<SimNode *> simlist = sv_collectExpressions(expr->list, &ofsmap);
         // wow, such empty
         if ( expr->finalList.size()==0 && simlist.size()==0 && !expr->annotationDataSid ) {
             setE(expr, context.code->makeNode<SimNode_NOP>(at));
-            return expr;
+            return;
         }
         // we memzero block's stack memory, if there is a finally section
         // bad scenario we fight is ( in scope X ; return ; in scope Y )
@@ -2224,17 +2208,29 @@ namespace das
             SimNode_Block * block;
             if ( expr->isClosure ) {
                 bool needResult = expr->type!=nullptr && expr->type->baseType!=Type::tVoid;
-                // the invokeEx code0 fast path evals list[0] bare, skipping the ClosureBlock
-                // epilogue that clears stopForReturn — a block containing a return must take
-                // the full path or the flag leaks into the invoking enumeration and its caller
-                bool C0 = !needResult && simlist.size()==1 && expr->finalList.size()==0 && !expr->hasReturn;
+                if ( expr->maxLabelIndex!=-1 ) {
 #if DAS_DEBUGGER
-                if ( context.debugger ) {
-                    block = context.code->makeNode<SimNodeDebug_ClosureBlock>(at, needResult, C0, expr->annotationData);
-                } else
+                    if ( context.debugger ) {
+                        block = context.code->makeNode<SimNodeDebug_ClosureBlockWithLabels>(at, needResult, expr->annotationData);
+                    } else
 #endif
-                {
-                    block = context.code->makeNode<SimNode_ClosureBlock>(at, needResult, C0, expr->annotationData);
+                    {
+                        block = context.code->makeNode<SimNode_ClosureBlockWithLabels>(at, needResult, expr->annotationData);
+                    }
+                    sv_simulateLabels(expr, block, ofsmap);
+                } else {
+                    // the invokeEx code0 fast path evals list[0] bare, skipping the ClosureBlock
+                    // epilogue that clears stopForReturn — a block containing a return must take
+                    // the full path or the flag leaks into the invoking enumeration and its caller
+                    bool C0 = !needResult && simlist.size()==1 && expr->finalList.size()==0 && !expr->hasReturn;
+#if DAS_DEBUGGER
+                    if ( context.debugger ) {
+                        block = context.code->makeNode<SimNodeDebug_ClosureBlock>(at, needResult, C0, expr->annotationData);
+                    } else
+#endif
+                    {
+                        block = context.code->makeNode<SimNode_ClosureBlock>(at, needResult, C0, expr->annotationData);
+                    }
                 }
             } else {
                 if ( expr->maxLabelIndex!=-1 ) {
@@ -2284,7 +2280,6 @@ namespace das
         } else {
             setE(expr, simlist[0]);
         }
-        return expr;
     }
 
     SimNode * SimulateVisitor::sv_trySimulate_Swizzle(const ExprSwizzle * expr, uint32_t extraOffset, const TypeDeclPtr & r2vType) {
@@ -2308,7 +2303,7 @@ namespace das
         }
     }
 
-    ExpressionPtr SimulateVisitor::visit(ExprSwizzle * expr) {
+    void SimulateVisitor::visit(const ExprSwizzle * expr) {
         const auto &at = expr->at;
         if ( !expr->type->ref ) {
             bool seq = TypeDecl::isSequencialMask(expr->fields);
@@ -2348,10 +2343,9 @@ namespace das
                 setE(expr, sv_trySimulate(expr, 0, noneType));
             }
         }
-        return expr;
     }
 
-    ExpressionPtr SimulateVisitor::visit(ExprField * expr) {
+    void SimulateVisitor::visit(const ExprField * expr) {
         const auto &at = expr->at;
         if ( expr->value->type->isBitfield() ) {
             auto simV = getE(expr->value);
@@ -2365,7 +2359,6 @@ namespace das
                 setE(expr, sv_trySimulate(expr, 0, noneType));
             }
         }
-        return expr;
     }
 
     SimNode * SimulateVisitor::sv_trySimulate_Field(const ExprField * expr, uint32_t extraOffset, const TypeDeclPtr & r2vType) {
@@ -2426,14 +2419,13 @@ namespace das
         }
     }
 
-    ExpressionPtr SimulateVisitor::visit(ExprIsVariant * expr) {
+    void SimulateVisitor::visit(const ExprIsVariant * expr) {
         const auto &at = expr->at;
         DAS_ASSERT(expr->fieldIndex != -1);
         setE(expr, context.code->makeNode<SimNode_IsVariant>(at, getE(expr->value), expr->fieldIndex));
-        return expr;
     }
 
-    ExpressionPtr SimulateVisitor::visit(ExprAsVariant * expr) {
+    void SimulateVisitor::visit(const ExprAsVariant * expr) {
         const auto &at = expr->at;
         int fieldOffset = expr->value->type->getVariantFieldOffset(expr->fieldIndex);
         auto simV = getE(expr->value);
@@ -2443,10 +2435,9 @@ namespace das
         } else {
             setE(expr, context.code->makeNode<SimNode_VariantFieldDeref>(at, simV, fieldOffset, expr->fieldIndex, errorMessage));
         }
-        return expr;
     }
 
-    ExpressionPtr SimulateVisitor::visit(ExprSafeAsVariant * expr) {
+    void SimulateVisitor::visit(const ExprSafeAsVariant * expr) {
         const auto &at = expr->at;
         int fieldOffset = expr->value->type->isPointer() ?
             expr->value->type->firstType->getVariantFieldOffset(expr->fieldIndex) :
@@ -2457,10 +2448,9 @@ namespace das
         } else {
             setE(expr, context.code->makeNode<SimNode_SafeVariantFieldDeref>(at, simV, fieldOffset, expr->fieldIndex));
         }
-        return expr;
     }
 
-    ExpressionPtr SimulateVisitor::visit(ExprSafeField * expr) {
+    void SimulateVisitor::visit(const ExprSafeField * expr) {
         const auto &at = expr->at;
         int fieldOffset = -1;
         if ( !expr->annotation ) {
@@ -2481,10 +2471,9 @@ namespace das
         } else {
             setE(expr, context.code->makeNode<SimNode_SafeFieldDeref>(at, getE(expr->value), fieldOffset));
         }
-        return expr;
     }
 
-    ExpressionPtr SimulateVisitor::visit(ExprStringBuilder * expr) {
+    void SimulateVisitor::visit(const ExprStringBuilder * expr) {
         const auto &at = expr->at;
         SimNode_StringBuilder * pSB = context.code->makeNode<SimNode_StringBuilder>(expr->isTempString, at);
         if ( int nArg = (int) expr->elements.size() ) {
@@ -2501,7 +2490,6 @@ namespace das
             pSB->nArguments = 0;
         }
         setE(expr, pSB);
-        return expr;
     }
 
 
@@ -2556,7 +2544,7 @@ namespace das
         return nullptr;
     }
 
-    ExpressionPtr SimulateVisitor::visit(ExprVar * expr) {
+    void SimulateVisitor::visit(const ExprVar * expr) {
         const auto &at = expr->at;
         if ( expr->block ) {
             auto blk = expr->pBlock;
@@ -2622,7 +2610,7 @@ namespace das
             if ( programIndexOf(context,expr->variable) < 0 && expr->variable->init
                  && expr->variable->init->rtti_isConstant() ) {
                 setE(expr, simulateExpression(expr->variable->init));
-                return expr;
+                return;
             }
             DAS_ASSERT(programIndexOf(context,expr->variable) >= 0 && "using variable which is not used. how?");
             uint64_t mnh = expr->variable->getMangledNameHash();
@@ -2657,10 +2645,9 @@ namespace das
                 }
             }
         }
-        return expr;
     }
 
-    ExpressionPtr SimulateVisitor::visit(ExprOp1 * expr) {
+    void SimulateVisitor::visit(const ExprOp1 * expr) {
         const auto &at = expr->at;
         vector<ExpressionPtr> sarguments = { expr->subexpr };
         if ( expr->func->builtIn && !expr->func->callBased ) {
@@ -2678,7 +2665,6 @@ namespace das
             pCall->cmresEval = context.code->makeNode<SimNode_GetLocal>(at, expr->stackTop);
             setE(expr, pCall);
         }
-        return expr;
     }
 
     // we flatten or(or(or(a,b),c),d) into a single vector {a,b,c,d}
@@ -2695,7 +2681,7 @@ namespace das
         }
     }
 
-    ExpressionPtr SimulateVisitor::visit(ExprOp2 * expr) {
+    void SimulateVisitor::visit(const ExprOp2 * expr) {
         const auto &at = expr->at;
         // special case for logical operator sequence
         if ( expr->func->builtIn && expr->func->module->name=="$" && expr->func->arguments[0]->type->isBool() ) {
@@ -2711,7 +2697,7 @@ namespace das
                     } else {
                         DAS_ASSERTF(0, "unknown logical operator");
                         setE(expr, nullptr);
-                        return expr;
+                        return;
                     }
                     pSimNode->nArguments = (uint32_t) flat.size();
                     pSimNode->arguments = (SimNode **) context.code->allocate((uint32_t)(flat.size() * sizeof(SimNode *)));
@@ -2719,7 +2705,7 @@ namespace das
                         pSimNode->arguments[i] = getE(flat[i]);
                     }
                     setE(expr, pSimNode);
-                    return expr;
+                    return;
                 }
             }
         }
@@ -2741,24 +2727,21 @@ namespace das
             pCall->cmresEval = context.code->makeNode<SimNode_GetLocal>(at, expr->stackTop);
             setE(expr, pCall);
         }
-        return expr;
     }
 
-    ExpressionPtr SimulateVisitor::visit(ExprOp3 * expr) {
+    void SimulateVisitor::visit(const ExprOp3 * expr) {
         const auto &at = expr->at;
         setE(expr, context.code->makeNode<SimNode_IfThenElse>(at,
             getE(expr->subexpr), getE(expr->left), getE(expr->right)));
-        return expr;
     }
 
-    ExpressionPtr SimulateVisitor::visit(ExprTag * expr) {
+    void SimulateVisitor::visit(const ExprTag * expr) {
         const auto &at = expr->at;
         context.thisProgram->error("internal compilation error, trying to simulate a tag", "", "", at, CompilationError::internal_macro);
         setE(expr, nullptr);
-        return expr;
     }
 
-    ExpressionPtr SimulateVisitor::visit(ExprMove * expr) {
+    void SimulateVisitor::visit(const ExprMove * expr) {
         const auto &at = expr->at;
         if ( expr->takeOverRightStack ) {
             auto sl = getE(expr->left);
@@ -2771,10 +2754,9 @@ namespace das
             }
             setE(expr, retN);
         }
-        return expr;
     }
 
-    ExpressionPtr SimulateVisitor::visit(ExprClone * expr) {
+    void SimulateVisitor::visit(const ExprClone * expr) {
         const auto &at = expr->at;
         SimNode * retN = nullptr;
         if ( expr->left->type->isHandle() ) {
@@ -2792,10 +2774,9 @@ namespace das
             context.thisProgram->error("internal compilation error, can't generate clone", "", "", at, CompilationError::internal_expression);
         }
         setE(expr, retN);
-        return expr;
     }
 
-    ExpressionPtr SimulateVisitor::visit(ExprCopy * expr) {
+    void SimulateVisitor::visit(const ExprCopy * expr) {
         const auto &at = expr->at;
         if ( expr->takeOverRightStack ) {
             auto sl = getE(expr->left);
@@ -2808,10 +2789,9 @@ namespace das
             }
             setE(expr, retN);
         }
-        return expr;
     }
 
-    ExpressionPtr SimulateVisitor::visit(ExprTryCatch * expr) {
+    void SimulateVisitor::visit(const ExprTryCatch * expr) {
         const auto &at = expr->at;
 #if DAS_DEBUGGER
         if ( context.debugger ) {
@@ -2821,10 +2801,9 @@ namespace das
         {
             setE(expr, context.code->makeNode<SimNode_TryCatch>(at, getE(expr->try_block), getE(expr->catch_block)));
         }
-        return expr;
     }
 
-    ExpressionPtr SimulateVisitor::visit(ExprReturn * expr) {
+    void SimulateVisitor::visit(const ExprReturn * expr) {
         const auto &at = expr->at;
         // return string is its own thing
         if (expr->subexpr && expr->subexpr->type && expr->subexpr->rtti_isConstant()) {
@@ -2832,7 +2811,7 @@ namespace das
                 auto cVal = static_cast<ExprConstString*>(expr->subexpr);
                 char * str = context.constStringHeap->impl_allocateString(cVal->text);
                 setE(expr, context.code->makeNode<SimNode_ReturnConstString>(at, str));
-                return expr;
+                return;
             }
         }
         // now, lets do the standard everything
@@ -2845,15 +2824,15 @@ namespace das
         SimNode * simSubE = (expr->subexpr && !skipIt) ? getE(expr->subexpr) : nullptr;
         if ( expr->subexpr && !skipIt && !simSubE ) {
             setE(expr, nullptr);
-            return expr;
+            return;
         }
         if (!expr->subexpr) {
             setE(expr, context.code->makeNode<SimNode_ReturnNothing>(at));
-            return expr;
+            return;
         } else if ( expr->subexpr->rtti_isConstant() ) {
             auto cVal = static_cast<ExprConst*>(expr->subexpr);
             setE(expr, context.code->makeNode<SimNode_ReturnConst>(at, cVal->value));
-            return expr;
+            return;
         }
         if ( expr->returnReference ) {
             if ( expr->returnInBlock ) {
@@ -2898,7 +2877,7 @@ namespace das
                         for ( uint32_t i=0, is=blockT->total; i!=is; ++i )
                             blockT->list[i] = simlist[i];
                         setE(expr, blockT);
-                        return expr;
+                        return;
                     }
                 }
                 DAS_VERIFYF(simSubE, "internal error. can't be zero");
@@ -2918,7 +2897,7 @@ namespace das
             if ( !simSubE ) {
                 // this is when subexpr produces no expression worth simulating (meaning its internal reported error or internal error)
                 setE(expr, nullptr);
-                return expr;
+                return;
             }
             if ( expr->moveSemantics ) {
                 if ( expr->subexpr->type->isRef() ) {
@@ -2930,22 +2909,19 @@ namespace das
                 setE(expr, context.code->makeNode<SimNode_Return>(at, simSubE));
             }
         }
-        return expr;
     }
 
-    ExpressionPtr SimulateVisitor::visit(ExprBreak * expr) {
+    void SimulateVisitor::visit(const ExprBreak * expr) {
         const auto &at = expr->at;
         setE(expr, context.code->makeNode<SimNode_Break>(at));
-        return expr;
     }
 
-    ExpressionPtr SimulateVisitor::visit(ExprContinue * expr) {
+    void SimulateVisitor::visit(const ExprContinue * expr) {
         const auto &at = expr->at;
         setE(expr, context.code->makeNode<SimNode_Continue>(at));
-        return expr;
     }
 
-    ExpressionPtr SimulateVisitor::visit(ExprIfThenElse * expr) {
+    void SimulateVisitor::visit(const ExprIfThenElse * expr) {
         const auto &at = expr->at;
         ExpressionPtr zeroCond = nullptr;
         bool condIfZero = false;
@@ -3012,17 +2988,14 @@ namespace das
                 }
             }
         }
-        return expr;
     }
 
-    ExpressionPtr SimulateVisitor::visit(ExprWith * expr) {
+    void SimulateVisitor::visit(const ExprWith * expr) {
         setE(expr, getE(expr->body));
-        return expr;
     }
 
-    ExpressionPtr SimulateVisitor::visit(ExprAssume * expr) {
+    void SimulateVisitor::visit(const ExprAssume * expr) {
         setE(expr, nullptr);
-        return expr;
     }
 
     void SimulateVisitor::sv_whileSimulateFinal ( ExpressionPtr bod, SimNode_Block * blk ) {
@@ -3035,7 +3008,7 @@ namespace das
         }
     }
 
-    ExpressionPtr SimulateVisitor::visit(ExprWhile * expr) {
+    void SimulateVisitor::visit(const ExprWhile * expr) {
         const auto &at = expr->at;
         SimNode_Block * whileNode = nullptr;
 #if DAS_DEBUGGER
@@ -3053,15 +3026,13 @@ namespace das
         }
         sv_whileSimulateFinal(expr->body, whileNode);
         setE(expr, whileNode);
-        return expr;
     }
 
-    ExpressionPtr SimulateVisitor::visit(ExprUnsafe * expr) {
+    void SimulateVisitor::visit(const ExprUnsafe * expr) {
         setE(expr, getE(expr->body));
-        return expr;
     }
 
-    ExpressionPtr SimulateVisitor::visit(ExprFor * expr) {
+    void SimulateVisitor::visit(const ExprFor * expr) {
         const auto &at = expr->at;
         // determine iteration types
         bool nativeIterators = false;
@@ -3139,18 +3110,11 @@ namespace das
                         expr->sources[t]->at,
                         getE(expr->sources[t]));
                 } else if ( expr->sources[t]->type->isHandle() ) {
-                    if ( !result ) {
-                        context.thisProgram->error("integration error, simulateGetIterator returned null", "", "",
-                                                   at, CompilationError::internal_expression );
-                        setE(expr, nullptr);
-                        return expr;
-                    } else {
-                        result->source_iterators[t] = expr->sources[t]->type->annotation->simulateGetIterator(
-                            context,
-                            expr->sources[t]->at,
-                            expr->sources[t]
-                        );
-                    }
+                    result->source_iterators[t] = expr->sources[t]->type->annotation->simulateGetIterator(
+                        context,
+                        expr->sources[t]->at,
+                        getE(expr->sources[t])
+                    );
                 } else if ( expr->sources[t]->type->baseType==Type::tFixedArray ) {
                     result->source_iterators[t] = context.code->makeNode<SimNode_FixedArrayIterator>(
                         expr->sources[t]->at,
@@ -3161,7 +3125,7 @@ namespace das
                     DAS_ASSERTF(0, "we should not be here. we are doing iterator for on an unsupported type.");
                     context.thisProgram->error("internal compilation error, generating for-with-iterator", "", "", at, CompilationError::internal_expression);
                     setE(expr, nullptr);
-                    return expr;
+                    return;
                 }
                 result->stackTop[t] = expr->iteratorVariables[t]->stackTop;
             }
@@ -3195,7 +3159,7 @@ namespace das
                 }
                 if ( pureSources ) {
                     setE(expr, nullptr);
-                    return expr;
+                    return;
                 }
             }
 #if DAS_DEBUGGER
@@ -3231,7 +3195,7 @@ namespace das
                     DAS_ASSERTF(0, "we should not be here yet. logic above assumes optimized for path of some kind.");
                     context.thisProgram->error("internal compilation error, generating for", "", "", at, CompilationError::internal_expression);
                     setE(expr, nullptr);
-                    return expr;
+                    return;
                 }
             } else
 #endif
@@ -3268,7 +3232,7 @@ namespace das
                     DAS_ASSERTF(0, "we should not be here yet. logic above assumes optimized for path of some kind.");
                     context.thisProgram->error("internal compilation error, generating for", "", "", at, CompilationError::internal_expression);
                     setE(expr, nullptr);
-                    return expr;
+                    return;
                 }
             } else
 #endif
@@ -3304,7 +3268,7 @@ namespace das
                     DAS_ASSERTF(0, "we should not be here yet. logic above assumes optimized for path of some kind.");
                     context.thisProgram->error("internal compilation error, generating for", "", "", at, CompilationError::internal_expression);
                     setE(expr, nullptr);
-                    return expr;
+                    return;
                 }
             }
             result->allocateFor(context.code.get(), total);
@@ -3327,7 +3291,6 @@ namespace das
             result->totalFinal = forBody.totalFinal;
             setE(expr, result);
         }
-        return expr;
     }
 
     vector<SimNode *> SimulateVisitor::sv_simulateLetInits(const ExprLet * pLet) {
@@ -3433,7 +3396,7 @@ namespace das
         }
     }
 
-    ExpressionPtr SimulateVisitor::visit(ExprLet * expr) {
+    void SimulateVisitor::visit(const ExprLet * expr) {
         const auto &at = expr->at;
         auto let = context.code->makeNode<SimNode_Let>(at);
         let->total = (uint32_t) expr->variables.size();
@@ -3442,7 +3405,6 @@ namespace das
         letInitVec[expr] = simList;
         copy(simList.data(), simList.data() + simList.size(), let->list);
         setE(expr, let);
-        return expr;
     }
 
     SimNode * SimulateVisitor::sv_keepAlive ( const LineInfo & at, SimNode * result ) {
@@ -3538,7 +3500,7 @@ namespace das
         return vector<SimNode*>();
     }
 
-    ExpressionPtr SimulateVisitor::visit(ExprCall * expr) {
+    void SimulateVisitor::visit(const ExprCall * expr) {
         const auto &at = expr->at;
         auto pCall = static_cast<SimNode_CallBase *>(expr->func->makeSimNode(context, expr->arguments));
         sv_simulateCall(expr->func, expr, pCall);
@@ -3552,13 +3514,11 @@ namespace das
         } else {
             setE(expr, sv_keepAlive(at, pCall));
         }
-        return expr;
     }
 
-    ExpressionPtr SimulateVisitor::visit(ExprNamedCall * expr) {
+    void SimulateVisitor::visit(const ExprNamedCall * expr) {
         DAS_ASSERTF(false, "we should not be here. named call should be promoted to regular call");
         setE(expr, nullptr);
-        return expr;
     }
 
     void Program::buildGMNLookup ( Context & context, TextWriter & logs ) {
@@ -3679,6 +3639,8 @@ namespace das
         });
     }
 
+    void linkProgram ( Program * program, TextWriter & logs );
+
     bool Program::simulate ( Context & context, TextWriter & logs, StackAllocator * sharedStack ) {
         CompilationCallbackGuard callbackGuard("", thisModule->fileName, "simulation");
         auto time0 = ref_time_ticks();
@@ -3691,6 +3653,7 @@ namespace das
         if ( policies.keep_alive ) {
             updateKeepAliveFlags();
         }
+        linkProgram(this, logs);
         isSimulating = true;
         // the simulate is this program's compile: its init script and its simulate macros run with it bound
         auto bound_env = daScriptEnvironment::getBound();
@@ -3704,6 +3667,7 @@ namespace das
         context.verySafeContext = options.getBoolOption("very_safe_context",policies.very_safe_context);
         context.maxUnreservedSize = options.getUInt64Option("max_unreserved_size", policies.max_unreserved_size);
         context.maxFastCallDepth = uint32_t(options.getIntOption("max_fast_call_depth", int32_t(policies.max_fast_call_depth)));
+        context.maxFramedCallDepth = uint32_t(options.getIntOption("max_framed_call_depth", int32_t(policies.max_framed_call_depth)));
         astTypeInfo.clear();    // this is to be filled via typeinfo(ast_typedecl and such)
         auto disableInit = options.getBoolOption("no_init", policies.no_init);
         context.thisProgram = this;
@@ -3906,11 +3870,11 @@ namespace das
         bool aot_hint = policies.aot && !folding && !thisModule->isModule;
 #if DAS_FUSION
         if ( !folding ) {               // note: only run fusion when not folding
-            DAS_ASSERTF(g_fusionContextFn, "fusion library not loaded, add call to NEED_FUSION macro.");
             // under the jit the interpreter's nodes are the fallback, not the product, so a
             // user context never fuses and a macro context fuses only when its module asks
             // (options fusion = true); without the jit the option keeps its meaning.
             // jit_emit_object must fuse exactly as the aot run that binds its object, or error[50101]
+            DAS_ASSERTF(g_fusionContextFn, "fusion library not loaded, add call to NEED_FUSION macro.");
             bool fusion = options.getBoolOption("fusion", policies.fusion);
             if ( policies.jit_enabled && !policies.jit_emit_object ) fusion = isCompilingMacros && options.getBoolOption("fusion", false);
             g_fusionContextFn(context, logs, fusion);
@@ -4096,11 +4060,7 @@ namespace das
         // never asked, and a function it shares with the user program gets hashed by that
         // program's own simulate
         if ( !isCompilingMacros ) {
-            for ( int i=0, is=context.totalFunctions; i!=is; ++i ) {
-                Function * func = indexToFunction[i];
-                SimFunction & fn = context.functions[i];
-                func->hash = getFunctionHash(func, fn.code, &context);
-            }
+            hashFunctions(context, indexToFunction);
         }
         for (auto pm : library.modules) {
             pm->structures.foreach([&](auto st){
@@ -4133,9 +4093,8 @@ namespace das
             // a host may keep the program, so free its tables after the main simulate; the folder and the macro
             // module simulate it mid-compile, AOT and JIT emitters read the tables later, hosts read usedVariables
             if ( !policies.keep_symbol_tables && !folding && !isCompilingMacros && !is_in_aot() && !policies.jit_enabled ) {
-                usedFunctions = {};
-                functionIndices = {};
-                variableIndices = {};
+                functionStates = {};
+                for ( auto & it : variableStates ) it.second.index = -1;
             }
         }
         if ( options.getBoolOption("log_total_compile_time",policies.log_total_compile_time)
@@ -4160,18 +4119,26 @@ namespace das
                 }
             });
         }
-        uint64_t res = getVariableListAotHash(globs, initHash);
+        uint64_t res = getVariableListAotHash(this, globs, initHash);
         // add init functions to dependencies
         const uint64_t fnv_prime = 1099511628211ul;
         for (auto& pm : library.modules) {
             pm->functions.foreach([&](auto pfun){
                 if (indexOf(pfun) < 0 || !isUsed(pfun) || !pfun->init)
                     return;
-                res = (res ^ pfun->aotHash) * fnv_prime;
+                res = (res ^ getFunctionAotHash(this, pfun)) * fnv_prime;
             });
         }
         initSemanticHashWithDep = res; // pass it to the standalone context registration
         return initSemanticHashWithDep;
+    }
+
+    // src/ast/ARCHITECTURE.md#program-scoped-symbol-state
+    void Program::hashFunctions ( Context & context, const das_hash_map<int,Function *> & byIndex ) {
+        for ( auto & it : functionStates ) it.second.aotHash = 0;
+        for ( auto & [index, func] : byIndex ) {
+            setHash(func, getFunctionHash(func, context.functions[index].code, &context));
+        }
     }
 
     void Program::linkCppAot ( Context & context, AotLibrary & aotLib, TextWriter & logs ) {
@@ -4188,20 +4155,19 @@ namespace das
                 indexToFunction[indexOf(pfun)] = pfun;
             });
         }
-        for ( int fni=0, fnis=context.totalFunctions; fni!=fnis; ++fni ) {
-            if ( !fnn[fni]->noAot ) {
-                SimFunction & fn = context.functions[fni];
-                fnn[fni]->hash = getFunctionHash(fnn[fni], fn.code, &context);
-            }
-        }
+        hashFunctions(context, indexToFunction);
         vector<pair<int,uint64_t>> misses;
+        vector<pair<int,const char *>> declined;
         das_hash_map<Module *,int> linkedPerModule;
         for ( int fni=0, fnis=context.totalFunctions; fni!=fnis; ++fni ) {
             if ( !fnn[fni]->noAot && !(isLlvmAot && fnn[fni]->requestNoJit) ) {
                 SimFunction & fn = context.functions[fni];
-                uint64_t semHash = getFunctionAotHash(fnn[fni]);
+                uint64_t semHash = getFunctionAotHash(this, fnn[fni]);
                 auto it = aotLib.find(semHash);
-                if ( it != aotLib.end() ) {
+                if ( it != aotLib.end() && it->second.declineReason ) {
+                    if ( logIt ) logs << "DECLINED " << fn.mangledName << " AOT=0x" << HEX << semHash << DEC << ": " << it->second.declineReason << "\n";
+                    declined.emplace_back(fni, it->second.declineReason);
+                } else if ( it != aotLib.end() ) {
                     fn.code = (it->second)(context);
                     if ( fn.code->rtti_node_isJit() ) {
                         fn.jit = true;
@@ -4233,8 +4199,14 @@ namespace das
                 tp << "other functions of module '" << fnModule->name << "' link, so its AOT artifact (C++ or LLVM object) is stale for this one\n";
                 tp << "regenerate the artifact and rebuild (skills/internal/aot_hash_desync_debugging.md)\n";
             }
-            tp << "// " << getAotHashComment(fnn[fni]) << "\n";
+            tp << "// " << getAotHashComment(this, fnn[fni]) << "\n";
             printSimFunction(tp, &context, indexToFunction[fni], fn.code, true);
+            linkError(string(fn.mangledName), tp.str() );
+        }
+        for ( auto & [fni, reason] : declined ) {
+            SimFunction & fn = context.functions[fni];
+            TextWriter tp;
+            tp << "LLVM AOT declined this function (it interprets unless fail_on_no_aot is set): " << reason << "\n";
             linkError(string(fn.mangledName), tp.str() );
         }
     }

@@ -4,12 +4,11 @@
 #pragma warning(disable:4505)
 #endif
 
-#include "daScript/simulate/simulate_fusion.h"
+#include "simulate_fusion.h"
 
 #if DAS_FUSION
 
 #include "daScript/simulate/sim_policy.h"
-#include "daScript/ast/ast.h"
 #include "daScript/simulate/simulate_visit_op.h"
 #include "vecmath/dag_vecMathDecl.h"
 
@@ -75,8 +74,7 @@ namespace das {
             DAS_PROFILE_NODE \
             vec4f argValues[2]; \
             argValues[0] = l.subexpr->eval(context); \
-            argValues[1] = v_zero(); \
-            memcpy(&argValues[1], r.compute##COMPUTEL(context), rightLoadSize); \
+            argValues[1] = fusionLoadArgument(r.compute##COMPUTEL(context), rightLoadSize); \
             return context.call(fnPtr, argValues, &debugInfo); \
         } \
         DAS_EVAL_ABI virtual vec4f eval ( Context & context ) override { \
@@ -92,8 +90,7 @@ namespace das {
         NO_ASAN_INLINE auto compute ( Context & context ) { \
             DAS_PROFILE_NODE \
             vec4f argValues[2]; \
-            argValues[0] = v_zero(); \
-            memcpy(&argValues[0], l.compute##COMPUTER(context), leftLoadSize); \
+            argValues[0] = fusionLoadArgument(l.compute##COMPUTER(context), leftLoadSize); \
             argValues[1] = r.subexpr->eval(context); \
             return context.call(fnPtr, argValues, &debugInfo); \
         } \
@@ -110,10 +107,8 @@ namespace das {
         NO_ASAN_INLINE auto compute ( Context & context ) { \
             DAS_PROFILE_NODE \
             vec4f argValues[2]; \
-            argValues[0] = v_zero(); \
-            memcpy(&argValues[0], l.compute##COMPUTEL(context), leftLoadSize); \
-            argValues[1] = v_zero(); \
-            memcpy(&argValues[1], r.compute##COMPUTER(context), rightLoadSize); \
+            argValues[0] = fusionLoadArgument(l.compute##COMPUTEL(context), leftLoadSize); \
+            argValues[1] = fusionLoadArgument(r.compute##COMPUTER(context), rightLoadSize); \
             return context.call(fnPtr, argValues, &debugInfo); \
         } \
         DAS_EVAL_ABI virtual vec4f eval ( Context & context ) override { \
@@ -152,7 +147,7 @@ __forceinline SimNode * safeArg2 ( SimNode * node, int index ) {
 #define FUSION_OP2_SUBEXPR_LEFT(CTYPE,node)     (safeArg2(node,0))
 #define FUSION_OP2_SUBEXPR_RIGHT(CTYPE,node)    (safeArg2(node,1))
 
-#include "daScript/simulate/simulate_fusion_op2_impl.h"
+#include "simulate_fusion_op2_impl.h"
 
 IMPLEMENT_ANY_OP2(__forceinline, Call, Ptr, StringPtr)
 
@@ -167,8 +162,7 @@ IMPLEMENT_ANY_OP2(__forceinline, Call, Ptr, StringPtr)
             auto cmres = cmresEval->evalPtr(context); \
             vec4f argValues[2]; \
             argValues[0] = l.subexpr->eval(context); \
-            argValues[1] = v_zero(); \
-            memcpy(&argValues[1], r.compute##COMPUTEL(context), rightLoadSize); \
+            argValues[1] = fusionLoadArgument(r.compute##COMPUTEL(context), rightLoadSize); \
             return cast<char *>::to(context.callWithCopyOnReturn(fnPtr, argValues, cmres, &debugInfo)); \
         } \
         DAS_PTR_NODE; \
@@ -182,8 +176,7 @@ IMPLEMENT_ANY_OP2(__forceinline, Call, Ptr, StringPtr)
             DAS_PROFILE_NODE \
             auto cmres = cmresEval->evalPtr(context); \
             vec4f argValues[2]; \
-            argValues[0] = v_zero(); \
-            memcpy(&argValues[0], l.compute##COMPUTER(context), leftLoadSize); \
+            argValues[0] = fusionLoadArgument(l.compute##COMPUTER(context), leftLoadSize); \
             argValues[1] = r.subexpr->eval(context); \
             return cast<char *>::to(context.callWithCopyOnReturn(fnPtr, argValues, cmres, &debugInfo)); \
         } \
@@ -198,16 +191,14 @@ IMPLEMENT_ANY_OP2(__forceinline, Call, Ptr, StringPtr)
             DAS_PROFILE_NODE \
             auto cmres = cmresEval->evalPtr(context); \
             vec4f argValues[2]; \
-            argValues[0] = v_zero(); \
-            memcpy(&argValues[0], l.compute##COMPUTEL(context), leftLoadSize); \
-            argValues[1] = v_zero(); \
-            memcpy(&argValues[1], r.compute##COMPUTER(context), rightLoadSize); \
+            argValues[0] = fusionLoadArgument(l.compute##COMPUTEL(context), leftLoadSize); \
+            argValues[1] = fusionLoadArgument(r.compute##COMPUTER(context), rightLoadSize); \
             return cast<char *>::to(context.callWithCopyOnReturn(fnPtr, argValues, cmres, &debugInfo)); \
         } \
         DAS_PTR_NODE; \
     };
 
-#include "daScript/simulate/simulate_fusion_op2_impl.h"
+#include "simulate_fusion_op2_impl.h"
 
 IMPLEMENT_ANY_OP2(__forceinline, CallAndCopyOrMove, Ptr, StringPtr)
 
@@ -221,8 +212,7 @@ IMPLEMENT_ANY_OP2(__forceinline, CallAndCopyOrMove, Ptr, StringPtr)
             DAS_PROFILE_NODE \
             vec4f argValues[2]; \
             argValues[0] = l.subexpr->eval(context); \
-            argValues[1] = v_zero(); \
-            memcpy(&argValues[1], r.compute##COMPUTEL(context), rightLoadSize); \
+            argValues[1] = fusionLoadArgument(r.compute##COMPUTEL(context), rightLoadSize); \
             auto aa = context.abiArg; \
             context.abiArg = argValues; \
             auto res = fnPtr->code->eval(context); \
@@ -243,8 +233,7 @@ IMPLEMENT_ANY_OP2(__forceinline, CallAndCopyOrMove, Ptr, StringPtr)
         NO_ASAN_INLINE auto compute ( Context & context ) { \
             DAS_PROFILE_NODE \
             vec4f argValues[2]; \
-            argValues[0] = v_zero(); \
-            memcpy(&argValues[0], l.compute##COMPUTER(context), leftLoadSize); \
+            argValues[0] = fusionLoadArgument(l.compute##COMPUTER(context), leftLoadSize); \
             argValues[1] = r.subexpr->eval(context); \
             auto aa = context.abiArg; \
             context.abiArg = argValues; \
@@ -266,10 +255,8 @@ IMPLEMENT_ANY_OP2(__forceinline, CallAndCopyOrMove, Ptr, StringPtr)
         NO_ASAN_INLINE auto compute ( Context & context ) { \
             DAS_PROFILE_NODE \
             vec4f argValues[2]; \
-            argValues[0] = v_zero(); \
-            memcpy(&argValues[0], l.compute##COMPUTEL(context), leftLoadSize); \
-            argValues[1] = v_zero(); \
-            memcpy(&argValues[1], r.compute##COMPUTER(context), rightLoadSize); \
+            argValues[0] = fusionLoadArgument(l.compute##COMPUTEL(context), leftLoadSize); \
+            argValues[1] = fusionLoadArgument(r.compute##COMPUTER(context), rightLoadSize); \
             auto aa = context.abiArg; \
             context.abiArg = argValues; \
             auto res = fnPtr->code->eval(context); \
@@ -283,7 +270,7 @@ IMPLEMENT_ANY_OP2(__forceinline, CallAndCopyOrMove, Ptr, StringPtr)
         DAS_EVAL_NODE \
     };
 
-#include "daScript/simulate/simulate_fusion_op2_impl.h"
+#include "simulate_fusion_op2_impl.h"
 
 IMPLEMENT_ANY_OP2(__forceinline, FastCall, Ptr, StringPtr)
 
@@ -297,8 +284,7 @@ IMPLEMENT_ANY_OP2(__forceinline, FastCall, Ptr, StringPtr)
             DAS_PROFILE_NODE \
             vec4f argValues[2]; \
             argValues[0] = l.subexpr->eval(context); \
-            argValues[1] = v_zero(); \
-            memcpy(&argValues[1], r.compute##COMPUTEL(context), rightLoadSize); \
+            argValues[1] = fusionLoadArgument(r.compute##COMPUTEL(context), rightLoadSize); \
             context.enterCheckedFastCall(debugInfo, fnPtr); \
             auto aa = context.abiArg; \
             context.abiArg = argValues; \
@@ -321,8 +307,7 @@ IMPLEMENT_ANY_OP2(__forceinline, FastCall, Ptr, StringPtr)
         NO_ASAN_INLINE auto compute ( Context & context ) { \
             DAS_PROFILE_NODE \
             vec4f argValues[2]; \
-            argValues[0] = v_zero(); \
-            memcpy(&argValues[0], l.compute##COMPUTER(context), leftLoadSize); \
+            argValues[0] = fusionLoadArgument(l.compute##COMPUTER(context), leftLoadSize); \
             argValues[1] = r.subexpr->eval(context); \
             context.enterCheckedFastCall(debugInfo, fnPtr); \
             auto aa = context.abiArg; \
@@ -346,10 +331,8 @@ IMPLEMENT_ANY_OP2(__forceinline, FastCall, Ptr, StringPtr)
         NO_ASAN_INLINE auto compute ( Context & context ) { \
             DAS_PROFILE_NODE \
             vec4f argValues[2]; \
-            argValues[0] = v_zero(); \
-            memcpy(&argValues[0], l.compute##COMPUTEL(context), leftLoadSize); \
-            argValues[1] = v_zero(); \
-            memcpy(&argValues[1], r.compute##COMPUTER(context), rightLoadSize); \
+            argValues[0] = fusionLoadArgument(l.compute##COMPUTEL(context), leftLoadSize); \
+            argValues[1] = fusionLoadArgument(r.compute##COMPUTER(context), rightLoadSize); \
             context.enterCheckedFastCall(debugInfo, fnPtr); \
             auto aa = context.abiArg; \
             context.abiArg = argValues; \
@@ -365,16 +348,89 @@ IMPLEMENT_ANY_OP2(__forceinline, FastCall, Ptr, StringPtr)
         DAS_EVAL_NODE \
     };
 
-#include "daScript/simulate/simulate_fusion_op2_impl.h"
+#include "simulate_fusion_op2_impl.h"
 
 IMPLEMENT_ANY_OP2(__forceinline, FastCallChecked, Ptr, StringPtr)
 
-    void createFusionEngine_call2() {
-        (*getFusionEngine())["Call"].emplace_back(new FusionPoint_Call_StringPtr());
-        (*getFusionEngine())["CallAndCopyOrMove"].emplace_back(new FusionPoint_CallAndCopyOrMove_StringPtr());
-        (*getFusionEngine())["FastCall"].emplace_back(new FusionPoint_FastCall_StringPtr());
-        (*getFusionEngine())["FastCallChecked"].emplace_back(new FusionPoint_FastCallChecked_StringPtr());
-    }
+/* CallChecked */
+
+// OP(COMPUTEL,*)
+#undef IMPLEMENT_OP2_NODE_ANYR
+#define IMPLEMENT_OP2_NODE_ANYR(INLINE,OPNAME,TYPE,CTYPE,COMPUTEL) \
+    struct SimNode_##OPNAME##_Any_##COMPUTEL : SimNode_Op2Call2 { \
+        NO_ASAN_INLINE auto compute ( Context & context ) { \
+            DAS_PROFILE_NODE \
+            vec4f argValues[2]; \
+            argValues[0] = l.subexpr->eval(context); \
+            argValues[1] = v_zero(); \
+            memcpy(&argValues[1], r.compute##COMPUTEL(context), rightLoadSize); \
+            context.enterCheckedFramedCall(debugInfo, fnPtr); \
+            auto res = context.call(fnPtr, argValues, &debugInfo); \
+            context.framedCallDepth --; \
+            return res; \
+        } \
+        DAS_EVAL_ABI virtual vec4f eval ( Context & context ) override { \
+            return compute(context); \
+        } \
+        DAS_EVAL_NODE \
+    };
+
+// OP(*,COMPUTER)
+#undef IMPLEMENT_OP2_NODE_ANYL
+#define IMPLEMENT_OP2_NODE_ANYL(INLINE,OPNAME,TYPE,CTYPE,COMPUTER) \
+    struct SimNode_##OPNAME##_##COMPUTER##_Any : SimNode_Op2Call2 { \
+        NO_ASAN_INLINE auto compute ( Context & context ) { \
+            DAS_PROFILE_NODE \
+            vec4f argValues[2]; \
+            argValues[0] = v_zero(); \
+            memcpy(&argValues[0], l.compute##COMPUTER(context), leftLoadSize); \
+            argValues[1] = r.subexpr->eval(context); \
+            context.enterCheckedFramedCall(debugInfo, fnPtr); \
+            auto res = context.call(fnPtr, argValues, &debugInfo); \
+            context.framedCallDepth --; \
+            return res; \
+        } \
+        DAS_EVAL_ABI virtual vec4f eval ( Context & context ) override { \
+            return compute(context); \
+        } \
+        DAS_EVAL_NODE \
+    };
+
+// OP(COMPUTEL,COMPUTER)
+#undef IMPLEMENT_OP2_NODE
+#define IMPLEMENT_OP2_NODE(INLINE,OPNAME,TYPE,CTYPE,COMPUTEL,COMPUTER) \
+    struct SimNode_##OPNAME##_##COMPUTEL##_##COMPUTER : SimNode_Op2Call2 { \
+        NO_ASAN_INLINE auto compute ( Context & context ) { \
+            DAS_PROFILE_NODE \
+            vec4f argValues[2]; \
+            argValues[0] = v_zero(); \
+            memcpy(&argValues[0], l.compute##COMPUTEL(context), leftLoadSize); \
+            argValues[1] = v_zero(); \
+            memcpy(&argValues[1], r.compute##COMPUTER(context), rightLoadSize); \
+            context.enterCheckedFramedCall(debugInfo, fnPtr); \
+            auto res = context.call(fnPtr, argValues, &debugInfo); \
+            context.framedCallDepth --; \
+            return res; \
+        } \
+        DAS_EVAL_ABI virtual vec4f eval ( Context & context ) override { \
+            return compute(context); \
+        } \
+        DAS_EVAL_NODE \
+    };
+
+#include "simulate_fusion_op2_impl.h"
+
+IMPLEMENT_ANY_OP2(__forceinline, CallChecked, Ptr, StringPtr)
+
+    static constexpr FusionEntry fusionEntries_call2[] = {
+        FUSION_ENTRY("Call","",FusionPoint_Call_StringPtr)
+        FUSION_ENTRY("CallAndCopyOrMove","",FusionPoint_CallAndCopyOrMove_StringPtr)
+        FUSION_ENTRY("FastCall","",FusionPoint_FastCall_StringPtr)
+        FUSION_ENTRY("FastCallChecked","",FusionPoint_FastCallChecked_StringPtr)
+        FUSION_ENTRY("CallChecked","",FusionPoint_CallChecked_StringPtr)
+    };
+
+    FUSION_TABLE(fusionTable_call2, fusionEntries_call2)
 }
 
 #endif

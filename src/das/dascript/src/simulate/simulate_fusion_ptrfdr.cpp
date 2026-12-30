@@ -4,13 +4,12 @@
 #pragma warning(disable:4505)
 #endif
 
-#include "daScript/simulate/simulate_fusion.h"
+#include "simulate_fusion.h"
 
 #if DAS_FUSION
 
 #include "daScript/simulate/sim_policy.h"
-#include "daScript/ast/ast.h"
-#include "daScript/simulate/simulate_fusion_op1.h"
+#include "simulate_fusion_op1.h"
 #include "daScript/simulate/simulate_visit_op.h"
 
 namespace das {
@@ -58,8 +57,8 @@ namespace das {
         DAS_PTR_NODE; \
     };
 
-#include "daScript/simulate/simulate_fusion_op1_impl.h"
-#include "daScript/simulate/simulate_fusion_op1_perm.h"
+#include "simulate_fusion_op1_impl.h"
+#include "simulate_fusion_op1_perm.h"
 
     IMPLEMENT_ANY_OP1_FUSION_POINT(__forceinline,PtrFieldDeref,,vec4f,vec4f)
 
@@ -76,8 +75,8 @@ namespace das {
         DAS_PTR_NODE; \
     };
 
-#include "daScript/simulate/simulate_fusion_op1_impl.h"
-#include "daScript/simulate/simulate_fusion_op1_perm.h"
+#include "simulate_fusion_op1_impl.h"
+#include "simulate_fusion_op1_perm.h"
 
     IMPLEMENT_ANY_OP1_FUSION_POINT(__forceinline,FieldDeref,,vec4f,vec4f)
 
@@ -101,8 +100,8 @@ namespace das {
         DAS_NODE(TYPE,RCTYPE); \
     };
 
-#include "daScript/simulate/simulate_fusion_op1_impl.h"
-#include "daScript/simulate/simulate_fusion_op1_perm.h"
+#include "simulate_fusion_op1_impl.h"
+#include "simulate_fusion_op1_perm.h"
 
     IMPLEMENT_OP1_WORKHORSE_FUSION_POINT(PtrFieldDerefR2V);
 
@@ -119,8 +118,8 @@ namespace das {
         DAS_NODE(TYPE,RCTYPE); \
     };
 
-#include "daScript/simulate/simulate_fusion_op1_impl.h"
-#include "daScript/simulate/simulate_fusion_op1_perm.h"
+#include "simulate_fusion_op1_impl.h"
+#include "simulate_fusion_op1_perm.h"
 
     IMPLEMENT_OP1_WORKHORSE_FUSION_POINT(FieldDerefR2V);
 
@@ -139,8 +138,8 @@ namespace das {
         } \
     };
 
-#include "daScript/simulate/simulate_fusion_op1_impl.h"
-#include "daScript/simulate/simulate_fusion_op1_perm.h"
+#include "simulate_fusion_op1_impl.h"
+#include "simulate_fusion_op1_perm.h"
 
     IMPLEMENT_OP1_NUMERIC_VEC(PtrFieldDerefR2V);
 
@@ -158,23 +157,24 @@ namespace das {
         } \
     };
 
-#include "daScript/simulate/simulate_fusion_op1_impl.h"
-#include "daScript/simulate/simulate_fusion_op1_perm.h"
+#include "simulate_fusion_op1_impl.h"
+#include "simulate_fusion_op1_perm.h"
 
     IMPLEMENT_OP1_NUMERIC_VEC(FieldDerefR2V);
 
-#include "daScript/simulate/simulate_fusion_op1_reg.h"
+#include "simulate_fusion_op1_reg.h"
 
-    void createFusionEngine_ptrfdr()
-    {
-        REGISTER_OP1_WORKHORSE_FUSION_POINT(FieldDerefR2V);
-        REGISTER_OP1_NUMERIC_VEC(FieldDerefR2V);
-        (*getFusionEngine())["FieldDeref"].emplace_back(new Op1FusionPoint_FieldDeref_vec4f());
+    static constexpr FusionEntry fusionEntries_ptrfdr[] = {
+        REGISTER_OP1_WORKHORSE_FUSION_POINT(FieldDerefR2V)
+        REGISTER_OP1_NUMERIC_VEC(FieldDerefR2V)
+        FUSION_ENTRY("FieldDeref","",Op1FusionPoint_FieldDeref_vec4f)
 
-        REGISTER_OP1_WORKHORSE_FUSION_POINT(PtrFieldDerefR2V);
-        REGISTER_OP1_NUMERIC_VEC(PtrFieldDerefR2V);
-        (*getFusionEngine())["PtrFieldDeref"].emplace_back(new Op1FusionPoint_PtrFieldDeref_vec4f());
-    }
+        REGISTER_OP1_WORKHORSE_FUSION_POINT(PtrFieldDerefR2V)
+        REGISTER_OP1_NUMERIC_VEC(PtrFieldDerefR2V)
+        FUSION_ENTRY("PtrFieldDeref","",Op1FusionPoint_PtrFieldDeref_vec4f)
+    };
+
+    FUSION_TABLE(fusionTable_ptrfdr, fusionEntries_ptrfdr)
 }
 
 #endif

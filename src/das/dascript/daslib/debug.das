@@ -88,6 +88,11 @@ def private get_int_arg(args : array<string>; name : string; def_val : int) : in
     return idx >= 0 && idx + 1 < length(args) ? int(args[idx + 1]) : def_val
 }
 
+def private get_string_arg(args : array<string>; name : string; def_val : string) : string {
+    let idx = find_index(args, name)
+    return idx >= 0 && idx + 1 < length(args) ? args[idx + 1] : def_val
+}
+
 def private ends_with_separator(str : string) : bool {
     for (c in "\\/") {
         if (ends_with(str, to_char(c))) return true
@@ -925,14 +930,16 @@ class private DAgent : DapiDebugAgent {
     }
 
     def startServer() {
-        //! Creates and starts the DAP debug server on the configured port.
+        //! Creates and starts the DAP debug server on the configured port. There is no password, so it answers on this
+        //! machine only, until `--das-debug-host` names another address of it; "0.0.0.0" is every one.
         let args <- get_command_line_arguments()
         let port = args |> get_int_arg("--das-debug-port", 10000)
+        let host = args |> get_string_arg("--das-debug-host", "127.0.0.1")
         server = new DAServer()
         server.port = port
         server.agent = addr(self)
         server->make_server_adapter()
-        if (!server->init(port)) {
+        if (!server->init(port, host)) {
             to_log(LOG_ERROR, "debug server failed to initialize\n")
             unsafe {
                 delete server
@@ -1292,8 +1299,12 @@ class private DAgent : DapiDebugAgent {
                 server->tick()
             } else {
                 waitConnection = false
+                let exiting = server.exitRequested
                 unsafe {
                     delete server
+                }
+                if (exiting) {
+                    unsafe(fio::exit(0))
                 }
                 startServer()
             }
@@ -1486,6 +1497,7 @@ class private DAServer : Server {
     @do_not_delete agent : DAgent?
 
     disconnected : bool = false
+    exitRequested : bool = false   //! terminate answered: close the socket, then exit
 
     current_string : array<uint8>
     toRead : int = 0
@@ -1721,9 +1733,12 @@ class private DAServer : Server {
     }
 
     def reqTerminate(seq : double; command : string; data : JsonValue?) {
-        //! Handles the DAP terminate request, exiting the process.
+        //! Answers the DAP terminate request, then leaves the exit to the
+        //! agent's next tick, which closes the socket first: exiting with it
+        //! open aborts the connection on Windows before the reply is read.
         sendSuccessResponse(seq, command, null)
-        unsafe(fio::exit(0))
+        disconnected = true
+        exitRequested = true
     }
 
     def reqSetBreakpoints(seq : double; command : string; data : JsonValue?) {

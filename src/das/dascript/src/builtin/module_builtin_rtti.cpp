@@ -55,7 +55,7 @@ private:
     "exceeds_constant", "exceeds_file", "invalid_aka", "invalid_capture", "invalid_escape", "invalid_field",
     "invalid_field_static", "invalid_function", "invalid_function_annotation", "invalid_function_static", "invalid_global_aka", "invalid_macro",
     "invalid_module", "invalid_module_require", "invalid_name", "invalid_type_aka", "invalid_type_alias", "missing_module_name",
-    "exceeds_bitfield", "ambiguous_function_argument_type", "already_declared_enumeration", "already_declared_enumerator", "already_declared_field", "already_declared_field_static",
+    "exceeds_bitfield", "exceeds_type_nesting", "ambiguous_function_argument_type", "already_declared_enumeration", "already_declared_enumerator", "already_declared_field", "already_declared_field_static",
     "already_declared_function_argument", "already_declared_global", "already_declared_global_bitfield", "already_declared_local", "already_declared_module", "already_declared_module_name",
     "already_declared_structure", "already_declared_type_alias", "lookup_annotation", "lookup_enumeration", "lookup_file", "lookup_module",
     "lookup_structure", "cant_structure", "runtime_annotation", "internal_module", "invalid_annotation", "invalid_annotation_field",
@@ -99,7 +99,7 @@ private:
     "mismatching_result_type", "mismatching_structure_dimension", "mismatching_tuple_argument_count", "mismatching_tuple_field_names", "mismatching_type", "mismatching_variant_dimension",
     "exceeds_argument", "exceeds_array_index", "exceeds_call_depth", "exceeds_expression_recursion", "exceeds_function_argument", "exceeds_infer_passes",
     "exceeds_local", "exceeds_new_argument", "exceeds_structure", "exceeds_tuple_index", "exceeds_type", "exceeds_type_alias",
-    "exceeds_typeinfo_sizeof", "exceeds_constant_range", "ambiguous_annotation", "ambiguous_bitfield", "ambiguous_call_macro", "ambiguous_enumeration", "ambiguous_field",
+    "exceeds_typeinfo_sizeof", "exceeds_constant_range", "exceeds_instance_type", "ambiguous_annotation", "ambiguous_bitfield", "ambiguous_call_macro", "ambiguous_enumeration", "ambiguous_field",
     "ambiguous_field_lookup", "ambiguous_finalizer", "ambiguous_function", "ambiguous_macro", "ambiguous_structure", "ambiguous_super_call",
     "ambiguous_super_constructor", "ambiguous_type", "ambiguous_type_alias", "ambiguous_typeinfo_macro", "ambiguous_variable", "already_declared_assume_alias",
     "already_declared_block_argument", "already_declared_function", "already_declared_label", "already_declared_local_variable", "already_declared_structure_field_init", "already_declared_table",
@@ -161,7 +161,7 @@ public:
     das::CompilationError::invalid_field_static, das::CompilationError::invalid_function, das::CompilationError::invalid_function_annotation, das::CompilationError::invalid_function_static,
     das::CompilationError::invalid_global_aka, das::CompilationError::invalid_macro, das::CompilationError::invalid_module, das::CompilationError::invalid_module_require,
     das::CompilationError::invalid_name, das::CompilationError::invalid_type_aka, das::CompilationError::invalid_type_alias, das::CompilationError::missing_module_name,
-    das::CompilationError::exceeds_bitfield, das::CompilationError::ambiguous_function_argument_type, das::CompilationError::already_declared_enumeration, das::CompilationError::already_declared_enumerator,
+    das::CompilationError::exceeds_bitfield, das::CompilationError::exceeds_type_nesting, das::CompilationError::ambiguous_function_argument_type, das::CompilationError::already_declared_enumeration, das::CompilationError::already_declared_enumerator,
     das::CompilationError::already_declared_field, das::CompilationError::already_declared_field_static, das::CompilationError::already_declared_function_argument, das::CompilationError::already_declared_global,
     das::CompilationError::already_declared_global_bitfield, das::CompilationError::already_declared_local, das::CompilationError::already_declared_module, das::CompilationError::already_declared_module_name,
     das::CompilationError::already_declared_structure, das::CompilationError::already_declared_type_alias, das::CompilationError::lookup_annotation, das::CompilationError::lookup_enumeration,
@@ -227,7 +227,7 @@ public:
     das::CompilationError::exceeds_argument, das::CompilationError::exceeds_array_index, das::CompilationError::exceeds_call_depth, das::CompilationError::exceeds_expression_recursion,
     das::CompilationError::exceeds_function_argument, das::CompilationError::exceeds_infer_passes, das::CompilationError::exceeds_local, das::CompilationError::exceeds_new_argument,
     das::CompilationError::exceeds_structure, das::CompilationError::exceeds_tuple_index, das::CompilationError::exceeds_type, das::CompilationError::exceeds_type_alias,
-    das::CompilationError::exceeds_typeinfo_sizeof, das::CompilationError::exceeds_constant_range, das::CompilationError::ambiguous_annotation, das::CompilationError::ambiguous_bitfield, das::CompilationError::ambiguous_call_macro,
+    das::CompilationError::exceeds_typeinfo_sizeof, das::CompilationError::exceeds_constant_range, das::CompilationError::exceeds_instance_type, das::CompilationError::ambiguous_annotation, das::CompilationError::ambiguous_bitfield, das::CompilationError::ambiguous_call_macro,
     das::CompilationError::ambiguous_enumeration, das::CompilationError::ambiguous_field, das::CompilationError::ambiguous_field_lookup, das::CompilationError::ambiguous_finalizer,
     das::CompilationError::ambiguous_function, das::CompilationError::ambiguous_macro, das::CompilationError::ambiguous_structure, das::CompilationError::ambiguous_super_call,
     das::CompilationError::ambiguous_super_constructor, das::CompilationError::ambiguous_type, das::CompilationError::ambiguous_type_alias, das::CompilationError::ambiguous_typeinfo_macro,
@@ -315,7 +315,6 @@ namespace das {
 }
 
 das::FileAccessPtr get_file_access( char * pak );//link time resolved dependencies
-das::Context * get_context ( int stackSize=0 );//link time resolved dependencies
 
 namespace das {
 
@@ -729,10 +728,10 @@ namespace das {
             return new TypeDecl(*fieldType);
         }
         virtual SimNode * simulateGetAt ( Context & context, const LineInfo & at, const TypeDeclPtr &,
-                                         ExpressionPtr rv, ExpressionPtr idx, uint32_t ofs ) const override {
+                                         SimNode * rv, SimNode * idx, uint32_t ofs ) const override {
             return context.code->makeNode<SimNode_DebugInfoAtField<ST>>(at,
-                                                                        simulateExpression(context, rv),
-                                                                        simulateExpression(context, idx),
+                                                                        rv,
+                                                                        idx,
                                                                         ofs);
         }
         virtual bool isIterable ( ) const override {
@@ -741,8 +740,7 @@ namespace das {
         virtual TypeDeclPtr makeIteratorType ( ExpressionPtr ) const override {
             return new TypeDecl(*fieldType);
         }
-        virtual SimNode * simulateGetIterator ( Context & context, const LineInfo & at, ExpressionPtr src ) const override {
-            auto rv = simulateExpression(context, src);
+        virtual SimNode * simulateGetIterator ( Context & context, const LineInfo & at, SimNode * rv ) const override {
             return context.code->makeNode<SimNode_AnyIterator<ST,DebugInfoIterator<VT,ST>>>(at, rv);
         }
         virtual void * jitGetEach () const override {
@@ -1089,6 +1087,7 @@ namespace das {
             addField<DAS_BIND_MANAGED_FIELD(jit_path_to_linker)>("jit_path_to_linker");
             addField<DAS_BIND_MANAGED_FIELD(module_cache)>("module_cache");
             addField<DAS_BIND_MANAGED_FIELD(max_fast_call_depth)>("max_fast_call_depth");
+            addField<DAS_BIND_MANAGED_FIELD(max_framed_call_depth)>("max_framed_call_depth");
             addField<DAS_BIND_MANAGED_FIELD(keep_symbol_tables)>("keep_symbol_tables");
         }
         virtual bool isLocal() const override { return true; }
@@ -1098,8 +1097,8 @@ namespace das {
         vector<pair<string,Type>> options;
         Module dummyMod;
         ModuleLibrary dummy(&dummyMod);
-        auto cop = new CodeOfPoliciesAnnotation(dummy);
-        for ( auto & f : cop->fields ) {
+        CodeOfPoliciesAnnotation cop(dummy);
+        for ( auto & f : cop.fields ) {
             if ( f.second.decl->isWorkhorseType() ) {
                 auto bT = f.second.decl->baseType;
                 switch ( bT ) {
@@ -1219,13 +1218,12 @@ namespace das {
 
     vec4f rtti_contextFunctionInfo ( Context & context, SimNode_CallBase * call, vec4f * args ) {
         Context * ctx = cast<Context *>::to(args[0]);
-        int32_t tf = ctx->getTotalFunctions();
         int32_t index = cast<int32_t>::to(args[1]);
-        if ( index<0 || index>=tf ) {
-            context.throw_error_at(call->debugInfo, "function index out of range, %i of %i", index, tf);
+        SimFunction * fn = ctx->getFunction(index);
+        if ( !fn ) {
+            context.throw_error_at(call->debugInfo, "function index out of range, %i of %i", index, ctx->getTotalFunctions());
         }
-        FuncInfo * fi = ctx->getFunction(index)->debugInfo;
-        return cast<FuncInfo *>::from(fi);
+        return cast<FuncInfo *>::from(fn->debugInfo);
     }
 
     vec4f rtti_contextVariableInfo ( Context & context, SimNode_CallBase * call, vec4f * args ) {
@@ -1236,24 +1234,6 @@ namespace das {
             context.throw_error_at(call->debugInfo, "variable index out of range, %i of %i", index, tf);
         }
         return cast<VarInfo *>::from(ctx->getVariableInfo(index));
-    }
-
-    void rtti_builtin_simulate ( const smart_ptr<Program> & program,
-            const TBlock<void,bool,smart_ptr_raw<Context>,string> & block, Context * context, LineInfoArg * lineinfo ) {
-        TextWriter issues;
-        auto ctx = get_context(program->getContextStackSize());
-        ctx->addRef();
-        bool failed = !program->simulate(*ctx, issues);
-        if ( failed ) {
-            for ( auto & err : program->errors ) {
-                issues << reportError(err.at, err.what, err.extra, err.fixme, err.cerr );
-            }
-            string istr = issues.str();
-            das_invoke<void>::invoke<bool,smart_ptr_raw<Context>,const string &>(context,lineinfo,block,false,nullptr,istr);
-        } else {
-            das_invoke<void>::invoke<bool,smart_ptr_raw<Context>,const string &>(context,lineinfo,block,true,ctx,"");
-        }
-        ctx->delRef();
     }
 
     Module * rtti_get_this_module ( smart_ptr_raw<Program> program ) {
@@ -1387,7 +1367,6 @@ namespace das {
             case Type::tUShort2:    case Type::tUShort3:    case Type::tUShort4:    case Type::tUShort8:
             case Type::tByte2:      case Type::tByte3:      case Type::tByte4:      case Type::tByte8:      case Type::tByte16:
             case Type::tUByte2:     case Type::tUByte3:     case Type::tUByte4:     case Type::tUByte8:     case Type::tUByte16:
-                def.index = RttiAny;
                 break;
             default:
                 DAS_VERIFYF(false,"unsupported type %i in rtti_builtin_variable_value for %s. i guess new Type::type has been added",
@@ -1565,23 +1544,6 @@ namespace das {
         access->addExtraModule(modName, modFile);
     }
 
-
-#if !DAS_NO_FILEIO
-
-    bool introduceFile ( smart_ptr_raw<FileAccess> access, char * fname, char * str, Context * context, LineInfoArg * at ) {
-        if ( !fname ) context->throw_error_at(at, "expecting file name");
-        const char * safeStr = str ? str : "";
-        uint32_t str_len = stringLength(*context, safeStr);
-        auto fileInfo = make_unique<TextFileInfo>(safeStr, str_len, false);
-        return access->setFileInfo(fname, das::move(fileInfo)) != nullptr;
-    }
-
-#else
-    bool introduceFile ( smart_ptr_raw<FileAccess>, char *, char *, Context * context, LineInfoArg * at ) {
-        context->throw_error_at(at, "not supported with DAS_NO_FILEIO");
-        return false;
-    }
-#endif
 
     struct SimNode_RttiGetTypeDecl : SimNode_CallBase {
         DAS_PTR_NODE;
@@ -1769,21 +1731,21 @@ namespace das {
         Table * tab = (Table *) _table;
         switch ( baseType ) {
             case Type::tBool:           return tableFindValue<bool>        (tab,key,valueTypeSize,context);
-            case Type::tInt8:           return tableFindValue<int8_t>      (tab,key,valueTypeSize,context);
-            case Type::tUInt8:          return tableFindValue<uint8_t>     (tab,key,valueTypeSize,context);
-            case Type::tInt16:          return tableFindValue<int16_t>     (tab,key,valueTypeSize,context);
-            case Type::tUInt16:         return tableFindValue<uint16_t>    (tab,key,valueTypeSize,context);
-            case Type::tInt64:          return tableFindValue<int64_t>     (tab,key,valueTypeSize,context);
-            case Type::tUInt64:         return tableFindValue<uint64_t>    (tab,key,valueTypeSize,context);
-            case Type::tEnumeration:    return tableFindValue<int32_t>     (tab,key,valueTypeSize,context);
+            case Type::tInt8:
             case Type::tEnumeration8:   return tableFindValue<int8_t>      (tab,key,valueTypeSize,context);
-            case Type::tEnumeration16:  return tableFindValue<int16_t>     (tab,key,valueTypeSize,context);
-            case Type::tEnumeration64:  return tableFindValue<int64_t>     (tab,key,valueTypeSize,context);
-            case Type::tBitfield:       return tableFindValue<Bitfield>    (tab,key,valueTypeSize,context);
+            case Type::tUInt8:
             case Type::tBitfield8:      return tableFindValue<uint8_t>     (tab,key,valueTypeSize,context);
+            case Type::tInt16:
+            case Type::tEnumeration16:  return tableFindValue<int16_t>     (tab,key,valueTypeSize,context);
+            case Type::tUInt16:
             case Type::tBitfield16:     return tableFindValue<uint16_t>    (tab,key,valueTypeSize,context);
+            case Type::tInt64:
+            case Type::tEnumeration64:  return tableFindValue<int64_t>     (tab,key,valueTypeSize,context);
+            case Type::tUInt64:
             case Type::tBitfield64:     return tableFindValue<uint64_t>    (tab,key,valueTypeSize,context);
-            case Type::tInt:            return tableFindValue<int32_t>     (tab,key,valueTypeSize,context);
+            case Type::tBitfield:       return tableFindValue<Bitfield>    (tab,key,valueTypeSize,context);
+            case Type::tInt:
+            case Type::tEnumeration:    return tableFindValue<int32_t>     (tab,key,valueTypeSize,context);
             case Type::tInt2:           return tableFindValue<int2>        (tab,key,valueTypeSize,context);
             case Type::tInt3:           return tableFindValue<int3>        (tab,key,valueTypeSize,context);
             case Type::tInt4:           return tableFindValue<int4>        (tab,key,valueTypeSize,context);
@@ -2036,38 +1998,6 @@ namespace das {
             addExtern<DAS_BIND_FUN(builtin_list_require)>(*this, lib, "for_each_require_declaration",
                 SideEffects::modifyExternal, "builtin_list_require")
                     ->args({"program","block","context","line"});
-            addExtern<DAS_BIND_FUN(rtti_builtin_simulate)>(*this, lib, "simulate",
-                SideEffects::modifyExternal, "rtti_builtin_simulate")
-                    ->args({"program","block","context","line"});
-            addExtern<DAS_BIND_FUN(rtti_create_ast_serializer)>(*this, lib, "create_ast_serializer",
-                SideEffects::modifyExternal, "rtti_create_ast_serializer");
-            addExtern<DAS_BIND_FUN(rtti_create_ast_deserializer)>(*this, lib, "create_ast_deserializer",
-                SideEffects::modifyExternal, "rtti_create_ast_deserializer")
-                    ->args({"data"});
-            addExtern<DAS_BIND_FUN(rtti_delete_ast_serializer)>(*this, lib, "delete_ast_serializer",
-                SideEffects::modifyExternal, "rtti_delete_ast_serializer")
-                    ->args({"serializer"});
-            addExtern<DAS_BIND_FUN(rtti_ast_serializer_serialize_program)>(*this, lib, "serialize_program",
-                SideEffects::modifyExternal, "rtti_ast_serializer_serialize_program")
-                    ->args({"serializer","program"});
-            addExtern<DAS_BIND_FUN(rtti_ast_serializer_deserialize_program)>(*this, lib, "deserialize_program",
-                SideEffects::modifyExternal, "rtti_ast_serializer_deserialize_program")
-                    ->args({"serializer","libGroup","block","context","line"});
-            addExtern<DAS_BIND_FUN(rtti_ast_serializer_deserialize_program_ex)>(*this, lib, "deserialize_program",
-                SideEffects::modifyExternal, "rtti_ast_serializer_deserialize_program_ex")
-                    ->args({"serializer","access","libGroup","block","context","line"});
-            addExtern<DAS_BIND_FUN(rtti_ast_serializer_get_data)>(*this, lib, "ast_serializer_get_data",
-                SideEffects::modifyExternal, "rtti_ast_serializer_get_data")
-                    ->args({"serializer","block","context","line"});
-            addExtern<DAS_BIND_FUN(rtti_ast_serializer_finalize_usec)>(*this, lib, "ast_serializer_finalize_usec",
-                SideEffects::none, "rtti_ast_serializer_finalize_usec")
-                    ->args({"serializer"});
-            addExtern<DAS_BIND_FUN(rtti_ast_serializer_setup_usec)>(*this, lib, "ast_serializer_setup_usec",
-                SideEffects::none, "rtti_ast_serializer_setup_usec")
-                    ->args({"serializer"});
-            addExtern<DAS_BIND_FUN(introduceFile)>(*this, lib, "set_file_source",
-                SideEffects::modifyExternal, "introduceFile")
-                    ->args({"access","fileName","text","context","line"});
             addExtern<DAS_BIND_FUN(rtti_add_file_access_root)>(*this, lib, "add_file_access_root",
                 SideEffects::modifyExternal, "rtti_add_file_access_root")
                     ->args({"access","mod","path"});

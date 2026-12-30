@@ -21,6 +21,7 @@ require daslib/ast_boost
 require daslib/templates_boost
 require daslib/rtti
 require daslib/flatten_opt
+require daslib/try_exits
 
 // Phase token carried as the "phase" argument of the [flatten] annotation on
 // the ORIGINAL function (which we own and may mutate in place). Cycle 1 lowers
@@ -461,52 +462,6 @@ def private collect_let_names(body : ExpressionPtr) : array<string> {
     return <- result
 }
 
-class private BreakContinueScan : AstVisitor {
-    depth       : int
-    hasBreak    : bool
-    hasContinue : bool
-    def override preVisitExprFor(expr : ExprFor?) : void {
-        depth ++
-    }
-    def override visitExprFor(var expr : ExprFor?) : ExpressionPtr {
-        depth --
-        return expr
-    }
-    def override preVisitExprWhile(expr : ExprWhile?) : void {
-        depth ++
-    }
-    def override visitExprWhile(var expr : ExprWhile?) : ExpressionPtr {
-        depth --
-        return expr
-    }
-    def override preVisitExprBreak(expr : ExprBreak?) : void {
-        if (depth == 0) {
-            hasBreak = true
-        }
-    }
-    def override preVisitExprContinue(expr : ExprContinue?) : void {
-        if (depth == 0) {
-            hasContinue = true
-        }
-    }
-}
-
-def private scan_break_continue(body : ExpressionPtr; var hasBreak : bool&; var hasContinue : bool&) {
-    var v = new BreakContinueScan()
-    make_visitor(*v) $(adapter) {
-        visit(body, adapter)
-    }
-    if (v.hasBreak) {
-        hasBreak = true
-    }
-    if (v.hasContinue) {
-        hasContinue = true
-    }
-    unsafe {
-        delete v
-    }
-}
-
 def private for_source_substs(var ctx : FlatCtx?; src : Expression?; at : LineInfo) : array<ExpressionPtr> {
     var substs : array<ExpressionPtr>
     if (src is ExprConstRange) {
@@ -569,9 +524,9 @@ def private lower_for(var ctx : FlatCtx?; efor : ExprFor?; structPred : Expressi
     let savedFactor = ctx.unrollFactor
     ctx.unrollFactor = int(projected)
     let localNames <- collect_let_names(efor.body)
-    var hasBreak = false
-    var hasContinue = false
-    scan_break_continue(efor.body, hasBreak, hasContinue)
+    let exits = scan_exits(efor.body)
+    let hasBreak = exits.hasBreak
+    let hasContinue = exits.hasContinue
     var pushed = false
     if (hasBreak || hasContinue) {
         var loopName = ""
@@ -710,6 +665,20 @@ def public flatten_pack(var func : FunctionPtr; no_fast_math : bool = false) : b
 [macro_function]
 def public flatten_fuse(var func : FunctionPtr; no_fast_math : bool = false; hadd_min_width : int = 3) : bool {
     //! PHASE_FUSED finishing pass (delegates to `fuse_body`): collapse same-vector lane sums into `dot(v, mask)`, independent scalar sums into `hadd` (groups of width [hadd_min_width..4]), re-pack ctor lane patterns, `a*b ± c` into mad, and the expanded lerp shape back into lerp.
+    //! A round opens with `preshade_after_fuse` over call-free
+    //! subtrees, and returns true when that hoists.
+    let call_free <- { BARRIER_EVERY_CALL }
+    return true if (preshade_after_fuse(func, call_free, no_fast_math))
+    return fuse_body(func, no_fast_math, hadd_min_width)
+}
+
+[macro_function]
+def public flatten_fuse(var func : FunctionPtr; barriers : table<string>; no_fast_math : bool;
+                        hadd_min_width : int) : bool {
+    //! `flatten_fuse` for a caller that holds the barrier set it gave
+    //! `flatten_optimize`: the opening preshader round then takes
+    //! every uniform subtree, calls included.
+    return true if (preshade_after_fuse(func, barriers, no_fast_math))
     return fuse_body(func, no_fast_math, hadd_min_width)
 }
 
@@ -719,7 +688,8 @@ def public flatten_opt_residuals(var func : FunctionPtr; no_fast_math : bool = f
     //! `hadd_min_width` MUST be the floor the `flatten_fuse` run used (`flatten_hadd_pack_pairs() ? 2 : 3`) — a floor-3 oracle over a floor-2 pass calls a unit with surviving width-2 misses complete.
     var res : array<string>
     ast_gc_guard() {
-        res <- opt_residuals(func, FLATTEN_BARRIERS, no_fast_math, hadd_min_width)
+        res <- opt_residuals( // nolint:PERF030 - empty; guard fills once
+            func, FLATTEN_BARRIERS, no_fast_math, hadd_min_width)
     }
     return <- res
 }
@@ -812,7 +782,7 @@ def public flatten_fold_residuals(var func : FunctionPtr; no_fast_math : bool = 
         make_visitor(*v) $(adapter) {
             visit(func.body, adapter)
         }
-        res <- v.found
+        res <- v.found // nolint:PERF030 - empty local filled once by this guard
         unsafe {
             delete v
         }
@@ -877,7 +847,8 @@ class FlattenAnnotation : AstFunctionAnnotation {
         let phNow = args |> find_arg("phase") ?as tInt ?? -1
         if (phNow == PHASE_OPTIMIZED || phNow == PHASE_FUSED) {
             set_flatten_phase(args, PHASE_FUSED)
-            if (flatten_fuse(twin, flatten_no_fast_math(), flatten_hadd_pack_pairs() ? 2 : 3)) {
+            let width = flatten_hadd_pack_pairs() ? 2 : 3
+            if (flatten_fuse(twin, FLATTEN_BARRIERS, flatten_no_fast_math(), width)) {
                 astChanged = true
                 return true
             }

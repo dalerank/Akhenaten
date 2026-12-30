@@ -13,15 +13,17 @@ namespace das {
         typedef int socket_t;
     #endif
 
-    class DAS_API Server {
+    class DAS_CC_API Server {
     public:
         Server ();
         virtual ~Server();
-        bool init( int port = 9000 );
+        // listens on this machine only; host is another IPv4 address of it, "0.0.0.0" is every one: the network gets in
+        bool init( int port = 9000, const char * host = nullptr );
         bool is_open() const;
         bool is_connected() const;
         void tick();
         bool send_msg ( char * data, int size );
+        void close_sockets();
     public:
         static bool startup();      // platform specific startup sockets (WSAStartup etc)
         static void shutdown();     // platform specific shutdown sockets
@@ -36,7 +38,7 @@ namespace das {
         socket_t client_fd = 0;
     };
 
-    class DAS_API Client {
+    class DAS_CC_API Client {
     public:
         Client ();
         virtual ~Client();
@@ -56,5 +58,5 @@ namespace das {
         bool connected = false;
     };
 
-    DAS_API int probe_local_port ( const char * host, int port );
+    DAS_CC_API int probe_local_port ( const char * host, int port );
 }

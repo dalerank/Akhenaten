@@ -33,7 +33,7 @@ extern "C" char __heap_base;
 
 // arm64 CPU-feature detection headers — MUST be at file scope, not inside `namespace das`.
 // Guarded to arm64, so no other target's translation unit is affected by anything here.
-#if defined(__aarch64__) || defined(_M_ARM64)
+#if defined(DAS_ARCH_ARM64)
     #if defined(_WIN32)
         // IsProcessorFeaturePresent + the PF_ARM_* constants; nothing else in this TU's include
         // graph pulls windows.h in, so without this the arm64 Windows build does not compile.
@@ -82,7 +82,7 @@ extern "C" char __heap_base;
     #endif
 #endif
 
-#if defined(__x86_64__) || defined(_M_X64) || defined(__i386) || defined(_M_IX86)
+#if defined(DAS_ARCH_X64) || defined(DAS_ARCH_X86)
 #if defined(_MSC_VER)
 #include <intrin.h>     // __cpuidex, _xgetbv
 #else
@@ -242,7 +242,7 @@ namespace das
 
     // [inline] - a contract, not a hint: every direct call site gets the body spliced in
     // (Program::patchInline, ast_inline.cpp), and a shape the inliner can't handle is a
-    // compilation error reported here at lint (post-infer, so generics check per-instantiation)
+    // compilation error reported by the lint pass (post-infer, so generics check per-instantiation)
     struct InlineFunctionAnnotation : MarkFunctionAnnotation {
         InlineFunctionAnnotation() : MarkFunctionAnnotation("inline") { }
         virtual bool apply(const FunctionPtr & func, ModuleGroup &, AnnotationArgumentList &, string & err) override {
@@ -253,10 +253,6 @@ namespace das
             func->mustInline = true;
             return true;
         };
-        virtual bool lint(const FunctionPtr & func, ModuleGroup &, AnnotationArgumentList &,
-                const AnnotationArgumentList &, string & err) override {
-            return canFunctionInline(func, err) && isInlineRecursionFree(func, err);
-        }
     };
 
     // [never_inline] - keep this function, or this block literal, out of best-effort (auto) inlining
@@ -778,143 +774,6 @@ namespace das
         }
     };
 
-
-    struct LogicOpAnnotation : FunctionAnnotation {
-        LogicOpAnnotation(const string & name) : FunctionAnnotation(name) { }
-        virtual bool apply ( const FunctionPtr &, ModuleGroup &, AnnotationArgumentList &, string & ) override { return true; }
-        virtual bool apply(ExprBlock *, ModuleGroup &, AnnotationArgumentList &, string &) override { return true; }
-        virtual bool finalize(ExprBlock *, ModuleGroup &, AnnotationArgumentList &, const AnnotationArgumentList &, string &) override { return true; }
-        virtual bool finalize(const FunctionPtr &, ModuleGroup &, AnnotationArgumentList &, const AnnotationArgumentList &, string &) override { return true; }
-        virtual bool isSpecialized() const override { return true; }
-    };
-
-    struct LogicOpNotAnnotation : LogicOpAnnotation {
-        LogicOpNotAnnotation() : LogicOpAnnotation("!") { }
-        LogicOpNotAnnotation(const AnnotationDeclarationPtr & decl) : LogicOpAnnotation("!"), subexpr(decl) { }
-        virtual bool isCompatible ( const FunctionPtr & fun, const vector<TypeDeclPtr> & types, const AnnotationDeclaration &, string & errors  ) const override  {
-            if ( !subexpr ) return false;
-            return !((FunctionAnnotation *)(subexpr->annotation))->isCompatible(fun, types, *subexpr, errors);
-        }
-        virtual void appendToMangledName( const FunctionPtr & fun, const AnnotationDeclaration &, string & mangledName ) const override {
-            if ( !subexpr ) return;
-            string mna ;
-            ((FunctionAnnotation *)(subexpr->annotation))->appendToMangledName(fun, *subexpr, mna);
-            mangledName = "!(" + mna + ")";
-        }
-        virtual void log ( TextWriter & ss, const AnnotationDeclaration & ) const override {
-            if ( !subexpr ) return;
-            ss << "!(";
-            subexpr->annotation->log(ss, *subexpr);
-            ss << ")";
-        }
-        virtual void serialize ( AstSerializer & ser ) override {
-            ser << subexpr;
-        }
-        virtual void gc_collect ( gc_root * target, gc_root * from ) override {
-            Annotation::gc_collect(target, from);
-            if ( subexpr ) subexpr->gc_collect(target, from);
-        }
-        AnnotationDeclarationPtr subexpr = nullptr;
-    };
-
-    struct LogicOp2Annotation : LogicOpAnnotation {
-        LogicOp2Annotation ( const string & name ) : LogicOpAnnotation(name) { }
-        LogicOp2Annotation ( const string & name, const AnnotationDeclarationPtr & arg0, const AnnotationDeclarationPtr & arg1 )
-            : LogicOpAnnotation(name), left(arg0), right(arg1) { }
-        virtual void appendToMangledName( const FunctionPtr & fun, const AnnotationDeclaration &, string & mangledName ) const override {
-            if ( !left || !right ) return;
-            string mna1, mna2;
-            if ( left->annotation ) {
-                ((FunctionAnnotation *)(left->annotation))->appendToMangledName(fun, *left, mna1);
-            } else {
-                mna1 = "NULL";
-            }
-            if ( right->annotation ) {
-                ((FunctionAnnotation *)(right->annotation))->appendToMangledName(fun, *right, mna2);
-            } else {
-                mna2 = "NULL";
-            }
-            mangledName = "(" + mna1 + name + mna2 + ")";
-        }
-        virtual void log ( TextWriter & ss, const AnnotationDeclaration & ) const override  {
-            if ( !left || !right ) return;
-            ss << "(";
-            if ( left->annotation ) {
-                left->annotation->log(ss, *left);
-            } else {
-                ss << "NULL";
-            }
-            ss << " " << name << " ";
-            if ( right->annotation ) {
-                right->annotation->log(ss, *right);
-            } else {
-                ss << "NULL";
-            }
-            ss << ")";
-        }
-        virtual void serialize ( AstSerializer & ser ) override {
-            ser << left << right;
-        }
-        virtual void gc_collect ( gc_root * target, gc_root * from ) override {
-            Annotation::gc_collect(target, from);
-            if ( left ) left->gc_collect(target, from);
-            if ( right ) right->gc_collect(target, from);
-        }
-        AnnotationDeclarationPtr left = nullptr, right = nullptr;
-    };
-
-    struct LogicOpAndAnnotation : LogicOp2Annotation {
-        LogicOpAndAnnotation ( ) : LogicOp2Annotation("&&") { }
-        LogicOpAndAnnotation ( const AnnotationDeclarationPtr & arg0, const AnnotationDeclarationPtr & arg1 )
-            : LogicOp2Annotation("&&",arg0,arg1) { }
-        virtual bool isCompatible ( const FunctionPtr & fun, const vector<TypeDeclPtr> & types, const AnnotationDeclaration &, string & errors  ) const override  {
-            if ( !left || !right ) return false;
-            return ((FunctionAnnotation *)(left->annotation))->isCompatible(fun, types, *left, errors) &&
-                ((FunctionAnnotation *)(right->annotation))->isCompatible(fun, types, *right, errors);
-        }
-    };
-
-    struct LogicOpOrAnnotation : LogicOp2Annotation {
-        LogicOpOrAnnotation ( ) : LogicOp2Annotation("||") { }
-        LogicOpOrAnnotation ( const AnnotationDeclarationPtr & arg0, const AnnotationDeclarationPtr & arg1 )
-            : LogicOp2Annotation("||",arg0,arg1) { }
-        virtual bool isCompatible ( const FunctionPtr & fun, const vector<TypeDeclPtr> & types, const AnnotationDeclaration &, string & errors  ) const override  {
-            if ( !left || !right ) return false;
-            return ((FunctionAnnotation *)(left->annotation))->isCompatible(fun, types, *left, errors) ||
-                ((FunctionAnnotation *)(right->annotation))->isCompatible(fun, types, *right, errors);
-        }
-    };
-
-    struct LogicOpXOrAnnotation : LogicOp2Annotation {
-        LogicOpXOrAnnotation ( ) : LogicOp2Annotation("^^") { }
-        LogicOpXOrAnnotation ( const AnnotationDeclarationPtr & arg0, const AnnotationDeclarationPtr & arg1 )
-            : LogicOp2Annotation("^^",arg0,arg1) { }
-        virtual bool isCompatible ( const FunctionPtr & fun, const vector<TypeDeclPtr> & types, const AnnotationDeclaration &, string & errors  ) const override {
-            if ( !left || !right ) return false;
-            return ((FunctionAnnotation *)(left->annotation))->isCompatible(fun, types, *left, errors) !=
-                ((FunctionAnnotation *)(right->annotation))->isCompatible(fun, types, *right, errors);
-        }
-    };
-
-    AnnotationPtr newLogicAnnotation ( LogicAnnotationOp op, const AnnotationDeclarationPtr & arg0, const AnnotationDeclarationPtr & arg1 ) {
-        switch ( op ) {
-        case LogicAnnotationOp::Not:    return new LogicOpNotAnnotation(arg0);
-        case LogicAnnotationOp::And:    return new LogicOpAndAnnotation(arg0,arg1);
-        case LogicAnnotationOp::Or:     return new LogicOpOrAnnotation(arg0,arg1);
-        case LogicAnnotationOp::Xor:    return new LogicOpXOrAnnotation(arg0,arg1);
-        }
-        return nullptr;
-    }
-
-    AnnotationPtr newLogicAnnotation ( LogicAnnotationOp op ) {
-        switch ( op ) {
-        case LogicAnnotationOp::Not:    return new LogicOpNotAnnotation();
-        case LogicAnnotationOp::And:    return new LogicOpAndAnnotation();
-        case LogicAnnotationOp::Or:     return new LogicOpOrAnnotation();
-        case LogicAnnotationOp::Xor:    return new LogicOpXOrAnnotation();
-        }
-        return nullptr;
-    }
 
 #if defined(__clang__)
 #pragma clang diagnostic pop
@@ -1785,20 +1644,31 @@ namespace das
         return cast<bool>::from(ok);
     }
 
-    Array  g_CommandLineArguments;
+    static Array  g_CommandLineArguments;
+    static mutex  g_CommandLineArgumentsMutex;
+    static thread_local const Array * g_CommandLineArgumentsOverride = nullptr;
+
+    // src/builtin/ARCHITECTURE.md#command-line-arguments
+    static Array commandLineArguments () {
+        if ( g_CommandLineArgumentsOverride ) return *g_CommandLineArgumentsOverride;
+        lock_guard<mutex> guard(g_CommandLineArgumentsMutex);
+        return g_CommandLineArguments;
+    }
 
     void setCommandLineArguments ( int argc, char * argv[] ) {
+        lock_guard<mutex> guard(g_CommandLineArgumentsMutex);
         array_mark_locked(g_CommandLineArguments, (char *)argv, uint32_t(argc));
     }
 
     void getCommandLineArguments( Array & arr ) {
-        arr = g_CommandLineArguments;
+        arr = commandLineArguments();
     }
 
     string commandLineArgumentOccurrences ( const string & flag ) {
         string out;
-        auto argv = (char **) g_CommandLineArguments.data;
-        uint32_t argc = g_CommandLineArguments.size;
+        const Array args = commandLineArguments();
+        auto argv = (char **) args.data;
+        uint32_t argc = args.size;
         string eq = flag + "=";
         for ( uint32_t i=0; i<argc; ++i ) {
             const char * a = argv[i] ? argv[i] : "";
@@ -1817,10 +1687,12 @@ namespace das
     }
 
     void withCommandLineArguments( const Array & arr, const TBlock<void> & body, Context * context, LineInfoArg * at ) {
-        auto prev = g_CommandLineArguments;
-        g_CommandLineArguments = arr;
+        struct OverrideScope {
+            const Array * outer = g_CommandLineArgumentsOverride;
+            ~OverrideScope() { g_CommandLineArgumentsOverride = outer; }
+        } scope;
+        g_CommandLineArgumentsOverride = &arr;
         context->invoke(body, nullptr, nullptr, at);
-        g_CommandLineArguments = prev;
     }
 
     char * builtin_das_root ( Context * context, LineInfoArg * at ) {
@@ -2182,8 +2054,9 @@ namespace das
     // target (dasOpenGL registers its wasm GLES3 module for emscripten; a desktop run keeps the
     // pure-das opengl.das).
     const char * das_get_target_triple() {
-        char ** argv = (char **) g_CommandLineArguments.data;
-        uint64_t n = g_CommandLineArguments.size;
+        const Array args = commandLineArguments();
+        char ** argv = (char **) args.data;
+        uint64_t n = args.size;
         const char * found = "";   // the LAST occurrence wins, as every other argv reader here takes it
         for ( uint64_t i=0; i<n; ++i ) {
             const char * a = argv[i];
@@ -2206,7 +2079,9 @@ namespace das
 
     // x86, arm, etc
     const char * das_get_architecture_name() {
-        #if defined(__x86_64__) || defined(_M_X64)
+        #if defined(_M_ARM64EC)
+            return "arm64ec";
+        #elif defined(__x86_64__) || defined(_M_X64)
             return "x86_64";
         #elif defined(__i386) || defined(_M_IX86)
             return "x86";
@@ -2238,7 +2113,7 @@ namespace das
         return "unknown";
     }
 
-#if defined(__aarch64__) || defined(_M_ARM64)
+#if defined(DAS_ARCH_ARM64)
     #if defined(__APPLE__)
         static bool das_sysctl_flag ( const char * name ) {
             int val = 0; size_t sz = sizeof(val);
@@ -2288,7 +2163,7 @@ namespace das
     }
 #endif
 
-#if defined(__x86_64__) || defined(_M_X64) || defined(__i386) || defined(_M_IX86)
+#if defined(DAS_ARCH_X64) || defined(DAS_ARCH_X86)
     static void das_cpuidex ( int leaf, int subleaf, int * regs ) {
         #if defined(_MSC_VER)
             __cpuidex(regs, leaf, subleaf);
@@ -2317,7 +2192,7 @@ namespace das
     // on cpu_supports can never register where its instructions can't execute.
     bool das_cpu_supports ( const char * feature ) {
         if ( !feature ) return false;
-#if defined(__aarch64__) || defined(_M_ARM64)
+#if defined(DAS_ARCH_ARM64)
         // arm64 has no cpuid: macOS answers via sysctl, Linux via the AT_HWCAP auxv words, Windows
         // via IsProcessorFeaturePresent. Names are the LLVM target-feature spellings, so they match
         // what DAS_JIT_ARM64_FORCE_FEATURES and `llc -mattr` take verbatim (same rule as AMX above).
@@ -2457,7 +2332,7 @@ namespace das
         addExternInline<DAS_BIND_FUN(is_safe_hash)>(*this, lib, "is_safe_hash",
             SideEffects::none, "is_safe_hash");
         addExternInline<DAS_BIND_FUN(withCommandLineArguments)>(*this, lib,  "with_argv",
-            SideEffects::invoke, "withArgv")
+            SideEffects::invoke, "withCommandLineArguments")
                 ->args({"new_arguments", "block","context","line"});
         // compile-time functions
         addExternInline<DAS_BIND_FUN(is_compiling)>(*this, lib, "is_compiling",

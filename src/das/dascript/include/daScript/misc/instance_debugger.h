@@ -1,6 +1,6 @@
 #pragma once
 
-#include "debug_break.h"
+#include "daScript/misc/platform.h"
 
 namespace das {
     template <typename T, int64_t ref_id = -1>

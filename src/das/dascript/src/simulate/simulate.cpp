@@ -6,94 +6,12 @@
 #include "daScript/simulate/debug_print.h"
 #include "daScript/misc/fpe.h"
 #include "daScript/misc/string_writer.h"
-#include "daScript/misc/debug_break.h"
-#include "daScript/ast/ast.h"
 #include "misc/include_fmt.h"
 
 #include <atomic>
 
 namespace das
 {
-
-    GcRootLambda::GcRootLambda( const Lambda & that, Context * _context ) : Lambda(that.capture) {
-        context = _context;
-        context->addGcRoot( (void *)capture, nullptr );
-    }
-
-    GcRootLambda::~GcRootLambda() {
-        if ( capture && context && (context->category.value & uint32_t(das::ContextCategory::dead)) == 0u ) {
-            context->removeGcRoot( (void *)capture );
-        }
-    }
-
-    // this is here to occasionally investigate untyped evaluation paths
-    #define WARN_SLOW_CAST(TYPE)
-    // #define WARN_SLOW_CAST(TYPE)    DAS_ASSERTF(0, "internal perofrmance issue, casting eval to eval##TYPE" );
-
-    SimNode * SimNode::copyNode ( Context &, NodeAllocator * code ) {
-        auto prefix = ((NodePrefix *)this) - 1;
-#ifndef DAS_NO_ASSERTIONS
-        DAS_ASSERTF(prefix->magic==0xdeadc0de,"node was allocated on the heap without prefix");
-#endif
-        char * newNode;
-        if ( code->prefixWithHeader ) {
-            newNode = code->allocate(prefix->size + sizeof(NodePrefix));
-            memcpy ( newNode, ((char *)this) - sizeof(NodePrefix), sizeof(NodePrefix));
-            newNode += sizeof(NodePrefix);
-        } else {
-            newNode = code->allocate(prefix->size);
-        }
-        memcpy ( newNode, (char *)this, prefix->size );
-        return (SimNode *) newNode;
-    }
-
-    bool SimNode::evalBool ( Context & context ) {
-        WARN_SLOW_CAST(Bool);
-        return cast<bool>::to(eval(context));
-    }
-
-    float SimNode::evalFloat ( Context & context ) {
-        WARN_SLOW_CAST(Float);
-        return cast<float>::to(eval(context));
-    }
-
-    double SimNode::evalDouble(Context & context) {
-        WARN_SLOW_CAST(Double);
-        return cast<double>::to(eval(context));
-    }
-
-    int32_t SimNode::evalInt ( Context & context ) {
-        WARN_SLOW_CAST(Int);
-        return cast<int32_t>::to(eval(context));
-    }
-
-    uint32_t SimNode::evalUInt ( Context & context ) {
-        WARN_SLOW_CAST(UInt);
-        return cast<uint32_t>::to(eval(context));
-    }
-
-    int64_t SimNode::evalInt64 ( Context & context ) {
-        WARN_SLOW_CAST(Int64);
-        return cast<int64_t>::to(eval(context));
-    }
-
-    uint64_t SimNode::evalUInt64 ( Context & context ) {
-        WARN_SLOW_CAST(UInt64);
-        return cast<uint64_t>::to(eval(context));
-    }
-
-    char * SimNode::evalPtr ( Context & context ) {
-        WARN_SLOW_CAST(Ptr);
-        return cast<char *>::to(eval(context));
-    }
-
-    SimNode * SimNode_WithErrorMessage::copyNode ( Context & context, NodeAllocator * code ) {
-        SimNode_WithErrorMessage * that = (SimNode_WithErrorMessage *) SimNode::copyNode(context, code);
-        if ( errorMessage ) {
-            that->errorMessage = errorMessage[0]==0 ? "" : code->allocateName(errorMessage);
-        }
-        return that;
-    }
 
     vec4f SimNode_NOP::eval ( Context & ) {
         return v_zero();
@@ -223,7 +141,7 @@ namespace das
     vec4f SimNode_Assert::eval ( Context & context ) {
         DAS_PROFILE_NODE
         if ( !subexpr->evalBool(context) ) {
-            {
+            if ( (context.category.value & uint32_t(ContextCategory::folding_context)) == 0u ) {
                 string error_message = "assert failed";
                 if ( message )
                     error_message = error_message + ", " + message;
@@ -465,66 +383,7 @@ namespace das
 
 #endif
 
-    // SimNode_CallBase
-
-    SimNode * SimNode_CallBase::copyNode ( Context & context, NodeAllocator * code ) {
-        SimNode_CallBase * that = (SimNode_CallBase *) SimNode_WithErrorMessage::copyNode(context, code);
-        if ( nArguments ) {
-            SimNode ** newArguments = (SimNode **) code->allocate(nArguments * sizeof(SimNode *));
-            memcpy ( newArguments, that->arguments, nArguments * sizeof(SimNode *));
-            that->arguments = newArguments;
-            if ( that->types ) {
-                TypeInfo ** newTypes = (TypeInfo **) code->allocate(nArguments * sizeof(TypeInfo **));
-                memcpy ( newTypes, that->types, nArguments * sizeof(TypeInfo **));
-                that->types = newTypes;
-            }
-        }
-        if ( fnPtr ) {
-            that->fnPtr = context.fnByMangledName(fnPtr->mangledNameHash);
-            // printf("CALL %p -> %p\n", fnPtr, fnPtr );
-        }
-        return that;
-    }
-
-    // SimNode_Final
-
-    SimNode * SimNode_Final::copyNode ( Context & context, NodeAllocator * code ) {
-        SimNode_Final * that = (SimNode_Final *) SimNode::copyNode(context, code);
-        if ( totalFinal ) {
-            SimNode ** newList = (SimNode **) code->allocate(totalFinal * sizeof(SimNode *));
-            memcpy ( newList, that->finalList, totalFinal*sizeof(SimNode *));
-            that->finalList = newList;
-        }
-        return that;
-    }
-
     // SimNode_Block
-
-    SimNode * SimNode_Block::copyNode ( Context & context, NodeAllocator * code ) {
-        SimNode_Block * that = (SimNode_Block *) SimNode_Final::copyNode(context, code);
-        if ( total ) {
-            SimNode ** newList = (SimNode **) code->allocate(total * sizeof(SimNode *));
-            memcpy ( newList, that->list, total*sizeof(SimNode *));
-            that->list = newList;
-        }
-        if ( totalLabels ) {
-            uint32_t * newLabels = (uint32_t *) code->allocate(totalLabels * sizeof(uint32_t));
-            memcpy ( newLabels, that->labels, totalLabels*sizeof(uint32_t));
-            that->labels = newLabels;
-        }
-        return that;
-    }
-
-    vec4f SimNode_Block::eval ( Context & context ) {
-        DAS_PROFILE_NODE
-        SimNode ** __restrict tail = list + total;
-        for (SimNode ** __restrict body = list; body!=tail; ++body) {
-            (*body)->eval(context);
-            if ( context.stopFlags ) break;
-        }
-        evalFinal(context);
-        return v_zero();
-    }
 
 #if DAS_DEBUGGER
 
@@ -567,23 +426,6 @@ namespace das
 
 #endif
 
-    vec4f SimNode_ClosureBlock::eval ( Context & context ) {
-        DAS_PROFILE_NODE
-        SimNode ** __restrict tail = list + total;
-        for (SimNode ** __restrict body = list; body!=tail; ++body) {
-            (*body)->eval(context);
-            if ( context.stopFlags ) break;
-        }
-        evalFinal(context);
-        if ( context.stopFlags & EvalFlags::stopForReturn ) {
-            context.stopFlags &= ~EvalFlags::stopForReturn;
-            return context.abiResult();
-        } else {
-            if ( needResult ) context.throw_error_at(debugInfo,"end of block without return");
-            return v_zero();
-        }
-    }
-
 #if DAS_DEBUGGER
 
     vec4f SimNodeDebug_ClosureBlock::eval ( Context & context ) {
@@ -606,6 +448,73 @@ namespace das
 
 #endif
 
+// SimNode_ClosureBlockWithLabels
+
+    vec4f SimNode_ClosureBlockWithLabels::eval ( Context & context ) {
+        DAS_PROFILE_NODE
+        SimNode ** __restrict tail = list + total;
+        SimNode ** __restrict body = list;
+    loopbegin:;
+        for (; body!=tail; ++body) {
+            (*body)->eval(context);
+            { if ( context.stopFlags ) {
+                if ( context.stopFlags&EvalFlags::jumpToLabel ) {
+                    uint32_t labelOfs = ownedLabel(context.gotoLabel);
+                    if ( labelOfs!=-1U ) {
+                        context.stopFlags &= ~EvalFlags::jumpToLabel;
+                        body = list + labelOfs;
+                        goto loopbegin;
+                    }
+                }
+                goto loopend;
+            } }
+        }
+    loopend:;
+        evalFinal(context);
+        if ( context.stopFlags & EvalFlags::stopForReturn ) {
+            context.stopFlags &= ~EvalFlags::stopForReturn;
+            return context.abiResult();
+        } else {
+            if ( needResult ) context.throw_error_at(debugInfo,"end of block without return");
+            return v_zero();
+        }
+    }
+
+#if DAS_DEBUGGER
+
+    vec4f SimNodeDebug_ClosureBlockWithLabels::eval ( Context & context ) {
+        DAS_PROFILE_NODE
+        SimNode ** __restrict tail = list + total;
+        SimNode ** __restrict body = list;
+    loopbegin:;
+        for (; body!=tail; ++body) {
+            DAS_SINGLE_STEP(context,(*body)->debugInfo,false);
+            (*body)->eval(context);
+            { if ( context.stopFlags ) {
+                if ( context.stopFlags&EvalFlags::jumpToLabel ) {
+                    uint32_t labelOfs = ownedLabel(context.gotoLabel);
+                    if ( labelOfs!=-1U ) {
+                        context.stopFlags &= ~EvalFlags::jumpToLabel;
+                        body = list + labelOfs;
+                        goto loopbegin;
+                    }
+                }
+                goto loopend;
+            } }
+        }
+    loopend:;
+        evalFinalSingleStep(context);
+        if ( context.stopFlags & EvalFlags::stopForReturn ) {
+            context.stopFlags &= ~EvalFlags::stopForReturn;
+            return context.abiResult();
+        } else {
+            if ( needResult ) context.throw_error_at(debugInfo,"end of block without return");
+            return v_zero();
+        }
+    }
+
+#endif
+
 // SimNode_BlockWithLabels
 
     vec4f SimNode_BlockWithLabels::eval ( Context & context ) {
@@ -616,16 +525,12 @@ namespace das
         for (; body!=tail; ++body) {
             (*body)->eval(context);
             { if ( context.stopFlags ) {
-                if (context.stopFlags&EvalFlags::jumpToLabel) {
-                    if (  context.gotoLabel>=totalLabels ) {
-                        context.throw_error_at(debugInfo, "invalid label index %u", context.gotoLabel);
-                    }
-                    body=list+labels[context.gotoLabel];
-                    if ( body>=list && body<tail ) {
+                if ( context.stopFlags&EvalFlags::jumpToLabel ) {
+                    uint32_t labelOfs = ownedLabel(context.gotoLabel);
+                    if ( labelOfs!=-1U ) {
                         context.stopFlags &= ~EvalFlags::jumpToLabel;
+                        body = list + labelOfs;
                         goto loopbegin;
-                    } else {
-                        context.throw_error_at(debugInfo, "jump to label %u failed", context.gotoLabel);
                     }
                 }
                 goto loopend;
@@ -647,16 +552,12 @@ namespace das
             DAS_SINGLE_STEP(context,(*body)->debugInfo,false);
             (*body)->eval(context);
             { if ( context.stopFlags ) {
-                if (context.stopFlags&EvalFlags::jumpToLabel) {
-                    if (  context.gotoLabel>=totalLabels ) {
-                        context.throw_error_at(debugInfo, "invalid label index %u", context.gotoLabel);
-                    }
-                    body=list+labels[context.gotoLabel];
-                    if ( body>=list && body<tail ) {
+                if ( context.stopFlags&EvalFlags::jumpToLabel ) {
+                    uint32_t labelOfs = ownedLabel(context.gotoLabel);
+                    if ( labelOfs!=-1U ) {
                         context.stopFlags &= ~EvalFlags::jumpToLabel;
+                        body = list + labelOfs;
                         goto loopbegin;
-                    } else {
-                        context.throw_error_at(debugInfo, "jump to label %u failed", context.gotoLabel);
                     }
                 }
                 goto loopend;
@@ -927,5 +828,4 @@ namespace das
         return v_zero();
     }
 
-    const LineInfo * SimFunction::getLineInfo() const { return &code->debugInfo; }
 }

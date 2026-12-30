@@ -720,7 +720,7 @@ extern int yylex \
 #undef yyTABLES_NAME
 #endif
 
-#line 959 "ds2_lexer.lpp"
+#line 943 "ds2_lexer.lpp"
 
 
 #line 727 "lex2.yy.h"

@@ -1,7 +1,9 @@
 #include "daScript/misc/platform.h"
+#include "daScript/misc/sysos.h"
 
 #include "daScript/misc/job_que.h"
 #include "job_que_spin.h"
+#include "job_que_cpu_budget.h"
 #include "daScript/misc/performance_time.h"
 #include "daScript/simulate/debug_info.h"
 #include "daScript/simulate/aot_builtin_jobque.h"
@@ -11,13 +13,16 @@
 #if defined(__APPLE__)
 #include <sys/sysctl.h>
 #endif
+#if defined(__linux__) && !defined(__EMSCRIPTEN__)
+#include <sched.h>
+#endif
 #if defined(__EMSCRIPTEN__)
 #include <emscripten/threading.h>   // emscripten_num_logical_cores
 #endif
 
-#if defined(_MSC_VER) && (defined(_M_X64) || defined(_M_IX86))
+#if defined(_MSC_VER) && (defined(DAS_ARCH_X64) || defined(DAS_ARCH_X86))
 #include <emmintrin.h>  // _mm_pause
-#elif defined(_MSC_VER) && defined(_M_ARM64)
+#elif defined(_MSC_VER) && defined(DAS_ARCH_ARM64)
 #include <intrin.h>     // __yield
 #endif
 
@@ -25,9 +30,9 @@ namespace das {
     // A single CPU spin-wait hint — the poll-loop relax (one PAUSE/YIELD, the ggml
     // ggml_thread_cpu_relax shape; the loop itself is a counted number of these).
     static inline void jobque_spin_relax() {
-#if defined(_MSC_VER) && (defined(_M_X64) || defined(_M_IX86))
+#if defined(_MSC_VER) && (defined(DAS_ARCH_X64) || defined(DAS_ARCH_X86))
         _mm_pause();
-#elif defined(_MSC_VER) && defined(_M_ARM64)
+#elif defined(_MSC_VER) && defined(DAS_ARCH_ARM64)
         __yield();
 #elif defined(__x86_64__) || defined(__i386__)
         __builtin_ia32_pause();
@@ -41,9 +46,9 @@ namespace das {
     // One short burst of the CPU's spin-wait hint (worker spin-before-park, see JobQue::job).
     // src/misc/ARCHITECTURE.md#spin-window-clock-stride
     static inline void jobque_spin_pause() {
-#if defined(_MSC_VER) && (defined(_M_X64) || defined(_M_IX86))
+#if defined(_MSC_VER) && (defined(DAS_ARCH_X64) || defined(DAS_ARCH_X86))
         for ( int i = 0; i != 64; ++i ) _mm_pause();
-#elif defined(_MSC_VER) && defined(_M_ARM64)
+#elif defined(_MSC_VER) && defined(DAS_ARCH_ARM64)
         for ( int i = 0; i != 64; ++i ) __yield();
 #elif defined(__x86_64__) || defined(__i386__)
         for ( int i = 0; i != 64; ++i ) __builtin_ia32_pause();
@@ -181,6 +186,22 @@ namespace das {
     int GetPhysicalCoreCountInWindows();   // defined in sysos.cpp under the same _WIN32 gate (incl. mingw)
 #endif
 
+    // src/misc/ARCHITECTURE.md#cpu-budget
+    static int logical_cpu_budget() {
+#if defined(__linux__) && !defined(__EMSCRIPTEN__)
+        static int budget = []{
+            cpu_set_t set;
+            CPU_ZERO(&set);
+            int affinity = sched_getaffinity(0, sizeof(set), &set) == 0 ? CPU_COUNT(&set) : 0;
+            return detail::cpu_budget(int(thread::hardware_concurrency()), affinity,
+                detail::cgroup_cpu_lanes("/sys/fs/cgroup", "/proc/self/cgroup"));
+        }();
+        return budget;
+#else
+        return max(1, (int)thread::hardware_concurrency());
+#endif
+    }
+
     int JobQue::get_num_physical_cores() {
 #if defined(__APPLE__)
         int ncores = 0; size_t len = sizeof(ncores);
@@ -194,10 +215,10 @@ namespace das {
             int got = fscanf(f, "%d", &active);
             fclose(f);
             int logical = max(1, (int)thread::hardware_concurrency());
-            if ( got == 1 ) return active ? max(1, logical / 2) : logical;
+            if ( got == 1 ) return min(active ? max(1, logical / 2) : logical, logical_cpu_budget());
         }
 #endif
-        return max(1, (int)thread::hardware_concurrency());
+        return logical_cpu_budget();
     }
 
 #if defined(_MSC_VER) && !defined(_GAMING_XBOX) && !defined(_DURANGO) && !defined(_M_ARM64)
@@ -221,7 +242,7 @@ namespace das {
         // correct on both wasm32/64.
         int hw = emscripten_num_logical_cores();
 #else
-        int hw = static_cast<int>(thread::hardware_concurrency());
+        int hw = logical_cpu_budget();
 #endif
         return jobque_thread_count(das::max<int>(1, hw));
     }
@@ -368,7 +389,7 @@ namespace das {
             for ( uint32_t i = 0; i != L.n; ++i ) tmin = das::min(tmin, L.ev[i].t0);
         }
         if ( tmin == ~0ull ) return false;
-        FILE * f = fopen(path, "wb");
+        FILE * f = das_fopen_utf8(path, "wb");
         if ( !f ) return false;
         vector<TraceCategory> cats;
         vector<string> markerNames;

@@ -1247,21 +1247,21 @@ static const yytype_int16 yyrline[] =
     3705,  3708,  3711,  3717,  3720,  3734,  3735,  3739,  3740,  3741,
     3742,  3743,  3743,  3743,  3747,  3752,  3759,  3766,  3766,  3766,
     3773,  3773,  3773,  3780,  3784,  3788,  3793,  3798,  3803,  3808,
-    3812,  3816,  3821,  3825,  3829,  3834,  3834,  3834,  3840,  3847,
-    3847,  3847,  3852,  3852,  3852,  3858,  3858,  3858,  3863,  3869,
-    3869,  3869,  3874,  3874,  3874,  3883,  3889,  3889,  3889,  3894,
-    3894,  3894,  3903,  3909,  3909,  3909,  3914,  3914,  3914,  3923,
-    3923,  3923,  3929,  3929,  3929,  3938,  3941,  3952,  3968,  3970,
-    3975,  3980,  3968,  4006,  4008,  4013,  4019,  4006,  4045,  4047,
-    4052,  4057,  4045,  4098,  4099,  4100,  4101,  4102,  4103,  4104,
-    4108,  4109,  4110,  4111,  4112,  4116,  4123,  4130,  4136,  4142,
-    4149,  4156,  4162,  4171,  4174,  4180,  4188,  4193,  4200,  4205,
-    4211,  4212,  4216,  4217,  4221,  4221,  4221,  4229,  4229,  4229,
-    4236,  4236,  4236,  4246,  4246,  4246,  4253,  4253,  4253,  4263,
-    4269,  4269,  4269,  4282,  4300,  4300,  4300,  4310,  4310,  4310,
-    4323,  4323,  4323,  4336,  4345,  4345,  4345,  4363,  4370,  4370,
-    4370,  4380,  4383,  4394,  4400,  4422,  4430,  4448,  4471,  4472,
-    4476,  4477,  4482,  4485,  4495
+    3812,  3816,  3821,  3825,  3829,  3835,  3835,  3835,  3841,  3849,
+    3849,  3849,  3854,  3854,  3854,  3860,  3860,  3860,  3865,  3871,
+    3871,  3871,  3876,  3876,  3876,  3885,  3891,  3891,  3891,  3896,
+    3896,  3896,  3905,  3911,  3911,  3911,  3916,  3916,  3916,  3925,
+    3925,  3925,  3931,  3931,  3931,  3940,  3943,  3954,  3970,  3972,
+    3977,  3982,  3970,  4008,  4010,  4015,  4021,  4008,  4047,  4049,
+    4054,  4059,  4047,  4100,  4101,  4102,  4103,  4104,  4105,  4106,
+    4110,  4111,  4112,  4113,  4114,  4118,  4125,  4132,  4138,  4144,
+    4151,  4158,  4164,  4173,  4176,  4182,  4190,  4195,  4202,  4207,
+    4213,  4214,  4218,  4219,  4223,  4223,  4223,  4231,  4231,  4231,
+    4238,  4238,  4238,  4248,  4248,  4248,  4255,  4255,  4255,  4265,
+    4271,  4271,  4271,  4284,  4302,  4302,  4302,  4312,  4312,  4312,
+    4325,  4325,  4325,  4338,  4347,  4347,  4347,  4365,  4372,  4372,
+    4372,  4382,  4385,  4396,  4402,  4424,  4432,  4450,  4473,  4474,
+    4478,  4479,  4484,  4487,  4497
 };
 #endif
 
@@ -8669,15 +8669,15 @@ yyreduce:
     break;
 
   case 405: /* $@26: %empty  */
-           { yyextra->das_arrow_depth ++; }
+           { if ( !das_type_arrow_enter(scanner,tokAt(scanner,(yyloc))) ) YYABORT; }
     break;
 
   case 406: /* $@27: %empty  */
-                                                                           { yyextra->das_arrow_depth --; }
+                                                                                                               { yyextra->das_arrow_depth --; }
     break;
 
   case 407: /* new_type_declaration: '<' $@26 type_declaration '>' $@27  */
-                                                                                                            {
+                                                                                                                                                {
         (yyval.pTypeDecl) = (yyvsp[-2].pTypeDecl);
     }
     break;
@@ -8868,29 +8868,29 @@ yyreduce:
     break;
 
   case 437: /* $@28: %empty  */
-                          { yyextra->das_arrow_depth ++; }
+                          { if ( !das_type_arrow_enter(scanner,tokAt(scanner,(yyloc))) ) YYABORT; }
     break;
 
   case 438: /* $@29: %empty  */
-                                                                                                 { yyextra->das_arrow_depth --; }
+                                                                                                                                     { yyextra->das_arrow_depth --; }
     break;
 
   case 439: /* expr_cast: "cast" '<' $@28 type_declaration_no_options '>' $@29 '(' expr ')'  */
-                                                                                                                                                        {
+                                                                                                                                                                                            {
         (yyval.pExpression) = new ExprCast(tokAt(scanner,(yyloc)),(yyvsp[-1].pExpression),(yyvsp[-5].pTypeDecl));
     }
     break;
 
   case 440: /* $@30: %empty  */
-                            { yyextra->das_arrow_depth ++; }
+                            { if ( !das_type_arrow_enter(scanner,tokAt(scanner,(yyloc))) ) YYABORT; }
     break;
 
   case 441: /* $@31: %empty  */
-                                                                                                   { yyextra->das_arrow_depth --; }
+                                                                                                                                       { yyextra->das_arrow_depth --; }
     break;
 
   case 442: /* expr_cast: "upcast" '<' $@30 type_declaration_no_options '>' $@31 '(' expr ')'  */
-                                                                                                                                                          {
+                                                                                                                                                                                              {
         auto pCast = new ExprCast(tokAt(scanner,(yyloc)),(yyvsp[-1].pExpression),(yyvsp[-5].pTypeDecl));
         pCast->upcast = true;
         (yyval.pExpression) = pCast;
@@ -8898,15 +8898,15 @@ yyreduce:
     break;
 
   case 443: /* $@32: %empty  */
-                                 { yyextra->das_arrow_depth ++; }
+                                 { if ( !das_type_arrow_enter(scanner,tokAt(scanner,(yyloc))) ) YYABORT; }
     break;
 
   case 444: /* $@33: %empty  */
-                                                                                                        { yyextra->das_arrow_depth --; }
+                                                                                                                                            { yyextra->das_arrow_depth --; }
     break;
 
   case 445: /* expr_cast: "reinterpret" '<' $@32 type_declaration_no_options '>' $@33 '(' expr ')'  */
-                                                                                                                                                               {
+                                                                                                                                                                                                   {
         auto pCast = new ExprCast(tokAt(scanner,(yyloc)),(yyvsp[-1].pExpression),(yyvsp[-5].pTypeDecl));
         pCast->reinterpret = true;
         (yyval.pExpression) = pCast;
@@ -8914,15 +8914,15 @@ yyreduce:
     break;
 
   case 446: /* $@34: %empty  */
-                         { yyextra->das_arrow_depth ++; }
+                         { if ( !das_type_arrow_enter(scanner,tokAt(scanner,(yyloc))) ) YYABORT; }
     break;
 
   case 447: /* $@35: %empty  */
-                                                                                     { yyextra->das_arrow_depth --; }
+                                                                                                                         { yyextra->das_arrow_depth --; }
     break;
 
   case 448: /* expr_type_decl: "type" '<' $@34 type_declaration '>' $@35  */
-                                                                                                                      {
+                                                                                                                                                          {
         (yyval.pExpression) = new ExprTypeDecl(tokAt(scanner,(yylsp[-5])),(yyvsp[-2].pTypeDecl));
     }
     break;
@@ -9343,15 +9343,15 @@ yyreduce:
     break;
 
   case 520: /* $@36: %empty  */
-                      { yyextra->das_arrow_depth ++; }
+                      { if ( !das_type_arrow_enter(scanner,tokAt(scanner,(yyloc))) ) YYABORT; }
     break;
 
   case 521: /* $@37: %empty  */
-                                                                                                  { yyextra->das_arrow_depth --; }
+                                                                                                                                      { yyextra->das_arrow_depth --; }
     break;
 
   case 522: /* func_addr_expr: "@@" '<' $@36 type_declaration_no_options '>' $@37 func_addr_name  */
-                                                                                                                                                         {
+                                                                                                                                                                                             {
         auto expr = (ExprAddr *) ((yyvsp[0].pExpression)->rtti_isAddr() ? (yyvsp[0].pExpression) : (((ExprTag *) (yyvsp[0].pExpression))->value));
         expr->funcType = (yyvsp[-3].pTypeDecl);
         (yyval.pExpression) = (yyvsp[0].pExpression);
@@ -9359,15 +9359,15 @@ yyreduce:
     break;
 
   case 523: /* $@38: %empty  */
-                      { yyextra->das_arrow_depth ++; }
+                      { if ( !das_type_arrow_enter(scanner,tokAt(scanner,(yyloc))) ) YYABORT; }
     break;
 
   case 524: /* $@39: %empty  */
-                                                                                                                                { yyextra->das_arrow_depth --; }
+                                                                                                                                                                    { yyextra->das_arrow_depth --; }
     break;
 
   case 525: /* func_addr_expr: "@@" '<' $@38 optional_function_argument_list optional_function_type '>' $@39 func_addr_name  */
-                                                                                                                                                                                       {
+                                                                                                                                                                                                                           {
         auto expr = (ExprAddr *) ((yyvsp[0].pExpression)->rtti_isAddr() ? (yyvsp[0].pExpression) : (((ExprTag *) (yyvsp[0].pExpression))->value));
         expr->funcType = new TypeDecl(Type::tFunction, expr->at);
         expr->funcType->firstType = (yyvsp[-3].pTypeDecl);
@@ -9835,15 +9835,15 @@ yyreduce:
     break;
 
   case 607: /* $@42: %empty  */
-                          { yyextra->das_arrow_depth ++; }
+                          { if ( !das_type_arrow_enter(scanner,tokAt(scanner,(yyloc))) ) YYABORT; }
     break;
 
   case 608: /* $@43: %empty  */
-                                                                                                 { yyextra->das_arrow_depth --; }
+                                                                                                                                     { yyextra->das_arrow_depth --; }
     break;
 
   case 609: /* expr_no_bracket: "addr" '<' $@42 type_declaration_no_options '>' $@43 '(' expr ')'  */
-                                                                                                                                                        {
+                                                                                                                                                                                            {
         auto pRef2Ptr = new ExprRef2Ptr(tokAt(scanner,(yyloc)),(yyvsp[-1].pExpression));
         pRef2Ptr->generated = true;
         auto pCast = new ExprCast(tokAt(scanner,(yyloc)),pRef2Ptr,(yyvsp[-5].pTypeDecl));
@@ -9876,15 +9876,15 @@ yyreduce:
     break;
 
   case 614: /* $@44: %empty  */
-                                                          { yyextra->das_arrow_depth ++; }
+                                                          { if ( !das_type_arrow_enter(scanner,tokAt(scanner,(yyloc))) ) YYABORT; }
     break;
 
   case 615: /* $@45: %empty  */
-                                                                                                                                 { yyextra->das_arrow_depth --; }
+                                                                                                                                                                     { yyextra->das_arrow_depth --; }
     break;
 
   case 616: /* expr_no_bracket: expr_no_bracket "is" "type" '<' $@44 type_declaration_no_options '>' $@45  */
-                                                                                                                                                                  {
+                                                                                                                                                                                                      {
         (yyval.pExpression) = new ExprIs(tokAt(scanner,(yyloc)),(yyvsp[-7].pExpression),(yyvsp[-2].pTypeDecl));
     }
     break;
@@ -9905,15 +9905,15 @@ yyreduce:
     break;
 
   case 619: /* $@46: %empty  */
-                                                         { yyextra->das_arrow_depth ++; }
+                                                         { if ( !das_type_arrow_enter(scanner,tokAt(scanner,(yyloc))) ) YYABORT; }
     break;
 
   case 620: /* $@47: %empty  */
-                                                                                                                                { yyextra->das_arrow_depth --; }
+                                                                                                                                                                    { yyextra->das_arrow_depth --; }
     break;
 
   case 621: /* expr_no_bracket: expr_no_bracket "!is" "type" '<' $@46 type_declaration_no_options '>' $@47  */
-                                                                                                                                                                 {
+                                                                                                                                                                                                     {
         auto isx = new ExprIs(tokAt(scanner,(yyloc)),(yyvsp[-7].pExpression),(yyvsp[-2].pTypeDecl));
         isx->no_promotion = true;
         (yyval.pExpression) = isx;
@@ -9947,15 +9947,15 @@ yyreduce:
     break;
 
   case 625: /* $@48: %empty  */
-                                                          { yyextra->das_arrow_depth ++; }
+                                                          { if ( !das_type_arrow_enter(scanner,tokAt(scanner,(yyloc))) ) YYABORT; }
     break;
 
   case 626: /* $@49: %empty  */
-                                                                                                                      { yyextra->das_arrow_depth --; }
+                                                                                                                                                          { yyextra->das_arrow_depth --; }
     break;
 
   case 627: /* expr_no_bracket: expr_no_bracket "as" "type" '<' $@48 type_declaration '>' $@49  */
-                                                                                                                                                       {
+                                                                                                                                                                                           {
         auto vname = (yyvsp[-2].pTypeDecl)->describe();
         (yyval.pExpression) = new ExprAsVariant(tokAt(scanner,(yyloc)),(yyvsp[-7].pExpression),vname);
         delete (yyvsp[-2].pTypeDecl);
@@ -9978,15 +9978,15 @@ yyreduce:
     break;
 
   case 630: /* $@50: %empty  */
-                                                         { yyextra->das_arrow_depth ++; }
+                                                         { if ( !das_type_arrow_enter(scanner,tokAt(scanner,(yyloc))) ) YYABORT; }
     break;
 
   case 631: /* $@51: %empty  */
-                                                                                                                     { yyextra->das_arrow_depth --; }
+                                                                                                                                                         { yyextra->das_arrow_depth --; }
     break;
 
   case 632: /* expr_no_bracket: expr_no_bracket "!as" "type" '<' $@50 type_declaration '>' $@51  */
-                                                                                                                                                      {
+                                                                                                                                                                                          {
         auto vname = (yyvsp[-2].pTypeDecl)->describe();
         auto asv = new ExprAsVariant(tokAt(scanner,(yyloc)),(yyvsp[-7].pExpression),vname);
         asv->no_promotion = true;
@@ -10011,15 +10011,15 @@ yyreduce:
     break;
 
   case 635: /* $@52: %empty  */
-                                                              { yyextra->das_arrow_depth ++; }
+                                                              { if ( !das_type_arrow_enter(scanner,tokAt(scanner,(yyloc))) ) YYABORT; }
     break;
 
   case 636: /* $@53: %empty  */
-                                                                                                                          { yyextra->das_arrow_depth --; }
+                                                                                                                                                              { yyextra->das_arrow_depth --; }
     break;
 
   case 637: /* expr_no_bracket: expr_no_bracket '?' "as" "type" '<' $@52 type_declaration '>' $@53  */
-                                                                                                                                                           {
+                                                                                                                                                                                               {
         auto vname = (yyvsp[-2].pTypeDecl)->describe();
         (yyval.pExpression) = new ExprSafeAsVariant(tokAt(scanner,(yyloc)),(yyvsp[-8].pExpression),vname);
         delete (yyvsp[-2].pTypeDecl);
@@ -10042,15 +10042,15 @@ yyreduce:
     break;
 
   case 640: /* $@54: %empty  */
-                                                          { yyextra->das_arrow_depth ++; }
+                                                          { if ( !das_type_arrow_enter(scanner,tokAt(scanner,(yyloc))) ) YYABORT; }
     break;
 
   case 641: /* $@55: %empty  */
-                                                                                                                      { yyextra->das_arrow_depth --; }
+                                                                                                                                                          { yyextra->das_arrow_depth --; }
     break;
 
   case 642: /* expr_no_bracket: expr_no_bracket "!?as" "type" '<' $@54 type_declaration '>' $@55  */
-                                                                                                                                                       {
+                                                                                                                                                                                           {
         auto vname = (yyvsp[-2].pTypeDecl)->describe();
         auto asv = new ExprSafeAsVariant(tokAt(scanner,(yyloc)),(yyvsp[-7].pExpression),vname);
         asv->no_promotion = true;
@@ -11641,15 +11641,15 @@ yyreduce:
     break;
 
   case 902: /* $@69: %empty  */
-                                                                     { yyextra->das_arrow_depth ++; }
+                                                                     { if ( !das_type_arrow_enter(scanner,tokAt(scanner,(yyloc))) ) YYABORT; }
     break;
 
   case 903: /* $@70: %empty  */
-                                                                                                                            { yyextra->das_arrow_depth --; }
+                                                                                                                                                                { yyextra->das_arrow_depth --; }
     break;
 
   case 904: /* bitfield_type_declaration: "bitfield" bitfield_basic_type_declaration '<' $@69 bitfield_bits '>' $@70  */
-                                                                                                                                                             {
+                                                                                                                                                                                                 {
             (yyval.pTypeDecl) = new TypeDecl((yyvsp[-5].type), tokAt(scanner,(yyloc)));
             (yyval.pTypeDecl)->argNames = *(yyvsp[-2].pNameList);
             auto maxBits = (yyval.pTypeDecl)->maxBitfieldBits();
@@ -11745,15 +11745,15 @@ yyreduce:
     break;
 
   case 921: /* $@71: %empty  */
-                     { yyextra->das_arrow_depth ++; }
+                     { if ( !das_type_arrow_enter(scanner,tokAt(scanner,(yyloc))) ) YYABORT; }
     break;
 
   case 922: /* $@72: %empty  */
-                                                                                     { yyextra->das_arrow_depth --; }
+                                                                                                                         { yyextra->das_arrow_depth --; }
     break;
 
   case 923: /* type_declaration_no_options_no_dim: "type" '<' $@71 type_declaration '>' $@72  */
-                                                                                                                      {
+                                                                                                                                                          {
         (yyvsp[-2].pTypeDecl)->autoToAlias = true;
         (yyval.pTypeDecl) = (yyvsp[-2].pTypeDecl);
     }
@@ -11788,15 +11788,15 @@ yyreduce:
     break;
 
   case 927: /* $@73: %empty  */
-                                    { yyextra->das_arrow_depth ++; }
+                                    { if ( !das_type_arrow_enter(scanner,tokAt(scanner,(yyloc))) ) YYABORT; }
     break;
 
   case 928: /* $@74: %empty  */
-                                                                                                                 { yyextra->das_arrow_depth --; }
+                                                                                                                                                     { yyextra->das_arrow_depth --; }
     break;
 
   case 929: /* type_declaration_no_options_no_dim: name_in_namespace '<' $@73 type_declaration_no_options_list '>' $@74 optional_expr_list_in_braces  */
-                                                                                                                                                                                          {
+                                                                                                                                                                                                                              {
         (yyval.pTypeDecl) = new TypeDecl(Type::typeMacro, tokAt(scanner,(yyloc)));
         (yyval.pTypeDecl)->at = tokRangeAt(scanner,(yylsp[-6]), (yylsp[0]));
         (yyval.pTypeDecl)->typeMacroExpr = typesAndSequenceToList((yyvsp[-3].pTypeDeclList),(yyvsp[0].pExpression));
@@ -11806,15 +11806,15 @@ yyreduce:
     break;
 
   case 930: /* $@75: %empty  */
-                                        { yyextra->das_arrow_depth ++; }
+                                        { if ( !das_type_arrow_enter(scanner,tokAt(scanner,(yyloc))) ) YYABORT; }
     break;
 
   case 931: /* $@76: %empty  */
-                                                                                                                     { yyextra->das_arrow_depth --; }
+                                                                                                                                                         { yyextra->das_arrow_depth --; }
     break;
 
   case 932: /* type_declaration_no_options_no_dim: '$' name_in_namespace '<' $@75 type_declaration_no_options_list '>' $@76 optional_expr_list_in_braces  */
-                                                                                                                                                                                              {
+                                                                                                                                                                                                                                  {
         (yyval.pTypeDecl) = new TypeDecl(Type::typeMacro, tokAt(scanner,(yyloc)));
         (yyval.pTypeDecl)->at = tokRangeAt(scanner,(yylsp[-6]), (yylsp[0]));
         (yyval.pTypeDecl)->typeMacroExpr = typesAndSequenceToList((yyvsp[-3].pTypeDeclList),(yyvsp[0].pExpression));
@@ -11907,6 +11907,7 @@ yyreduce:
 
   case 944: /* type_declaration_no_options_no_dim: type_declaration_no_options '?'  */
                                                   {
+        if ( !das_check_pointer_nesting(scanner,(yyvsp[-1].pTypeDecl),1,tokAt(scanner,(yyloc))) ) YYABORT;
         (yyval.pTypeDecl) = new TypeDecl(Type::tPointer, tokAt(scanner,(yyloc)));
         (yyval.pTypeDecl)->at = tokAt(scanner,(yylsp[-1]));
         (yyval.pTypeDecl)->firstType = (yyvsp[-1].pTypeDecl);
@@ -11914,15 +11915,15 @@ yyreduce:
     break;
 
   case 945: /* $@77: %empty  */
-                               { yyextra->das_arrow_depth ++; }
+                               { if ( !das_type_arrow_enter(scanner,tokAt(scanner,(yyloc))) ) YYABORT; }
     break;
 
   case 946: /* $@78: %empty  */
-                                                                                               { yyextra->das_arrow_depth --; }
+                                                                                                                                   { yyextra->das_arrow_depth --; }
     break;
 
   case 947: /* type_declaration_no_options_no_dim: "smart_ptr" '<' $@77 type_declaration '>' $@78  */
-                                                                                                                                {
+                                                                                                                                                                    {
         (yyval.pTypeDecl) = new TypeDecl(Type::tPointer, tokAt(scanner,(yyloc)));
         (yyval.pTypeDecl)->at = tokAt(scanner,(yylsp[-5]));
         (yyval.pTypeDecl)->smartPtr = true;
@@ -11932,6 +11933,7 @@ yyreduce:
 
   case 948: /* type_declaration_no_options_no_dim: type_declaration_no_options "??"  */
                                                  {
+        if ( !das_check_pointer_nesting(scanner,(yyvsp[-1].pTypeDecl),2,tokAt(scanner,(yyloc))) ) YYABORT;
         (yyval.pTypeDecl) = new TypeDecl(Type::tPointer, tokAt(scanner,(yyloc)));
         (yyval.pTypeDecl)->at = tokAt(scanner,(yylsp[-1]));
         (yyval.pTypeDecl)->firstType = new TypeDecl(Type::tPointer, tokAt(scanner,(yyloc)));
@@ -11941,15 +11943,15 @@ yyreduce:
     break;
 
   case 949: /* $@79: %empty  */
-                           { yyextra->das_arrow_depth ++; }
+                           { if ( !das_type_arrow_enter(scanner,tokAt(scanner,(yyloc))) ) YYABORT; }
     break;
 
   case 950: /* $@80: %empty  */
-                                                                                           { yyextra->das_arrow_depth --; }
+                                                                                                                               { yyextra->das_arrow_depth --; }
     break;
 
   case 951: /* type_declaration_no_options_no_dim: "array" '<' $@79 type_declaration '>' $@80  */
-                                                                                                                            {
+                                                                                                                                                                {
         (yyval.pTypeDecl) = new TypeDecl(Type::tArray, tokAt(scanner,(yyloc)));
         (yyval.pTypeDecl)->at = tokAt(scanner,(yylsp[-5]));
         (yyval.pTypeDecl)->firstType = (yyvsp[-2].pTypeDecl);
@@ -11957,15 +11959,15 @@ yyreduce:
     break;
 
   case 952: /* $@81: %empty  */
-                           { yyextra->das_arrow_depth ++; }
+                           { if ( !das_type_arrow_enter(scanner,tokAt(scanner,(yyloc))) ) YYABORT; }
     break;
 
   case 953: /* $@82: %empty  */
-                                                                                     { yyextra->das_arrow_depth --; }
+                                                                                                                         { yyextra->das_arrow_depth --; }
     break;
 
   case 954: /* type_declaration_no_options_no_dim: "table" '<' $@81 table_type_pair '>' $@82  */
-                                                                                                                      {
+                                                                                                                                                          {
         (yyval.pTypeDecl) = new TypeDecl(Type::tTable, tokAt(scanner,(yyloc)));
         (yyval.pTypeDecl)->at = tokAt(scanner,(yylsp[-5]));
         (yyval.pTypeDecl)->firstType = (yyvsp[-2].aTypePair).firstType;
@@ -11974,15 +11976,15 @@ yyreduce:
     break;
 
   case 955: /* $@83: %empty  */
-                               { yyextra->das_arrow_depth ++; }
+                               { if ( !das_type_arrow_enter(scanner,tokAt(scanner,(yyloc))) ) YYABORT; }
     break;
 
   case 956: /* $@84: %empty  */
-                                                                                                 { yyextra->das_arrow_depth --; }
+                                                                                                                                     { yyextra->das_arrow_depth --; }
     break;
 
   case 957: /* type_declaration_no_options_no_dim: "iterator" '<' $@83 type_declaration '>' $@84  */
-                                                                                                                                  {
+                                                                                                                                                                      {
         (yyval.pTypeDecl) = new TypeDecl(Type::tIterator, tokAt(scanner,(yyloc)));
         (yyval.pTypeDecl)->at = tokAt(scanner,(yylsp[-5]));
         (yyval.pTypeDecl)->firstType = (yyvsp[-2].pTypeDecl);
@@ -11999,15 +12001,15 @@ yyreduce:
     break;
 
   case 959: /* $@85: %empty  */
-                             { yyextra->das_arrow_depth ++; }
+                             { if ( !das_type_arrow_enter(scanner,tokAt(scanner,(yyloc))) ) YYABORT; }
     break;
 
   case 960: /* $@86: %empty  */
-                                                                                              { yyextra->das_arrow_depth --; }
+                                                                                                                                  { yyextra->das_arrow_depth --; }
     break;
 
   case 961: /* type_declaration_no_options_no_dim: "block" '<' $@85 type_declaration '>' $@86  */
-                                                                                                                               {
+                                                                                                                                                                   {
         (yyval.pTypeDecl) = new TypeDecl(Type::tBlock, tokAt(scanner,(yyloc)));
         (yyval.pTypeDecl)->at = tokAt(scanner,(yylsp[-5]));
         (yyval.pTypeDecl)->firstType = (yyvsp[-2].pTypeDecl);
@@ -12015,15 +12017,15 @@ yyreduce:
     break;
 
   case 962: /* $@87: %empty  */
-                             { yyextra->das_arrow_depth ++; }
+                             { if ( !das_type_arrow_enter(scanner,tokAt(scanner,(yyloc))) ) YYABORT; }
     break;
 
   case 963: /* $@88: %empty  */
-                                                                                                                                       { yyextra->das_arrow_depth --; }
+                                                                                                                                                                           { yyextra->das_arrow_depth --; }
     break;
 
   case 964: /* type_declaration_no_options_no_dim: "block" '<' $@87 optional_function_argument_list optional_function_type '>' $@88  */
-                                                                                                                                                                        {
+                                                                                                                                                                                                            {
         (yyval.pTypeDecl) = new TypeDecl(Type::tBlock, tokAt(scanner,(yyloc)));
         (yyval.pTypeDecl)->at = tokAt(scanner,(yylsp[-6]));
         (yyval.pTypeDecl)->firstType = (yyvsp[-2].pTypeDecl);
@@ -12044,15 +12046,15 @@ yyreduce:
     break;
 
   case 966: /* $@89: %empty  */
-                               { yyextra->das_arrow_depth ++; }
+                               { if ( !das_type_arrow_enter(scanner,tokAt(scanner,(yyloc))) ) YYABORT; }
     break;
 
   case 967: /* $@90: %empty  */
-                                                                                                { yyextra->das_arrow_depth --; }
+                                                                                                                                    { yyextra->das_arrow_depth --; }
     break;
 
   case 968: /* type_declaration_no_options_no_dim: "function" '<' $@89 type_declaration '>' $@90  */
-                                                                                                                                 {
+                                                                                                                                                                     {
         (yyval.pTypeDecl) = new TypeDecl(Type::tFunction, tokAt(scanner,(yyloc)));
         (yyval.pTypeDecl)->at = tokAt(scanner,(yylsp[-5]));
         (yyval.pTypeDecl)->firstType = (yyvsp[-2].pTypeDecl);
@@ -12060,15 +12062,15 @@ yyreduce:
     break;
 
   case 969: /* $@91: %empty  */
-                               { yyextra->das_arrow_depth ++; }
+                               { if ( !das_type_arrow_enter(scanner,tokAt(scanner,(yyloc))) ) YYABORT; }
     break;
 
   case 970: /* $@92: %empty  */
-                                                                                                                                         { yyextra->das_arrow_depth --; }
+                                                                                                                                                                             { yyextra->das_arrow_depth --; }
     break;
 
   case 971: /* type_declaration_no_options_no_dim: "function" '<' $@91 optional_function_argument_list optional_function_type '>' $@92  */
-                                                                                                                                                                          {
+                                                                                                                                                                                                              {
         (yyval.pTypeDecl) = new TypeDecl(Type::tFunction, tokAt(scanner,(yyloc)));
         (yyval.pTypeDecl)->at = tokAt(scanner,(yylsp[-6]));
         (yyval.pTypeDecl)->firstType = (yyvsp[-2].pTypeDecl);
@@ -12089,15 +12091,15 @@ yyreduce:
     break;
 
   case 973: /* $@93: %empty  */
-                             { yyextra->das_arrow_depth ++; }
+                             { if ( !das_type_arrow_enter(scanner,tokAt(scanner,(yyloc))) ) YYABORT; }
     break;
 
   case 974: /* $@94: %empty  */
-                                                                                              { yyextra->das_arrow_depth --; }
+                                                                                                                                  { yyextra->das_arrow_depth --; }
     break;
 
   case 975: /* type_declaration_no_options_no_dim: "lambda" '<' $@93 type_declaration '>' $@94  */
-                                                                                                                               {
+                                                                                                                                                                   {
         (yyval.pTypeDecl) = new TypeDecl(Type::tLambda, tokAt(scanner,(yyloc)));
         (yyval.pTypeDecl)->at = tokAt(scanner,(yylsp[-5]));
         (yyval.pTypeDecl)->firstType = (yyvsp[-2].pTypeDecl);
@@ -12105,15 +12107,15 @@ yyreduce:
     break;
 
   case 976: /* $@95: %empty  */
-                             { yyextra->das_arrow_depth ++; }
+                             { if ( !das_type_arrow_enter(scanner,tokAt(scanner,(yyloc))) ) YYABORT; }
     break;
 
   case 977: /* $@96: %empty  */
-                                                                                                                                       { yyextra->das_arrow_depth --; }
+                                                                                                                                                                           { yyextra->das_arrow_depth --; }
     break;
 
   case 978: /* type_declaration_no_options_no_dim: "lambda" '<' $@95 optional_function_argument_list optional_function_type '>' $@96  */
-                                                                                                                                                                        {
+                                                                                                                                                                                                            {
         (yyval.pTypeDecl) = new TypeDecl(Type::tLambda, tokAt(scanner,(yyloc)));
         (yyval.pTypeDecl)->at = tokAt(scanner,(yylsp[-6]));
         (yyval.pTypeDecl)->firstType = (yyvsp[-2].pTypeDecl);
@@ -12125,15 +12127,15 @@ yyreduce:
     break;
 
   case 979: /* $@97: %empty  */
-                            { yyextra->das_arrow_depth ++; }
+                            { if ( !das_type_arrow_enter(scanner,tokAt(scanner,(yyloc))) ) YYABORT; }
     break;
 
   case 980: /* $@98: %empty  */
-                                                                                       { yyextra->das_arrow_depth --; }
+                                                                                                                           { yyextra->das_arrow_depth --; }
     break;
 
   case 981: /* type_declaration_no_options_no_dim: "tuple" '<' $@97 tuple_type_list '>' $@98  */
-                                                                                                                        {
+                                                                                                                                                            {
         (yyval.pTypeDecl) = new TypeDecl(Type::tTuple, tokAt(scanner,(yyloc)));
         (yyval.pTypeDecl)->at = tokAt(scanner,(yylsp[-5]));
         varDeclToTypeDecl(scanner, (yyval.pTypeDecl), (yyvsp[-2].pVarDeclList), true);
@@ -12142,15 +12144,15 @@ yyreduce:
     break;
 
   case 982: /* $@99: %empty  */
-                              { yyextra->das_arrow_depth ++; }
+                              { if ( !das_type_arrow_enter(scanner,tokAt(scanner,(yyloc))) ) YYABORT; }
     break;
 
   case 983: /* $@100: %empty  */
-                                                                                           { yyextra->das_arrow_depth --; }
+                                                                                                                               { yyextra->das_arrow_depth --; }
     break;
 
   case 984: /* type_declaration_no_options_no_dim: "variant" '<' $@99 variant_type_list '>' $@100  */
-                                                                                                                            {
+                                                                                                                                                                {
         (yyval.pTypeDecl) = new TypeDecl(Type::tVariant, tokAt(scanner,(yyloc)));
         (yyval.pTypeDecl)->at = tokAt(scanner,(yylsp[-5]));
         varDeclToTypeDecl(scanner, (yyval.pTypeDecl), (yyvsp[-2].pVarDeclList), true);
@@ -12561,15 +12563,15 @@ yyreduce:
     break;
 
   case 1034: /* $@113: %empty  */
-                             { yyextra->das_arrow_depth ++; }
+                             { if ( !das_type_arrow_enter(scanner,tokAt(scanner,(yyloc))) ) YYABORT; }
     break;
 
   case 1035: /* $@114: %empty  */
-                                                                                                   { yyextra->das_arrow_depth --; }
+                                                                                                                                       { yyextra->das_arrow_depth --; }
     break;
 
   case 1036: /* make_struct_decl: "struct" '<' $@113 type_declaration_no_options '>' $@114 '(' use_initializer optional_make_struct_dim_decl ')'  */
-                                                                                                                                                                                                      {
+                                                                                                                                                                                                                                          {
         (yyvsp[-1].pExpression)->at = tokAt(scanner,(yyloc));
         ((ExprMakeStruct *)(yyvsp[-1].pExpression))->makeType = (yyvsp[-6].pTypeDecl);
         ((ExprMakeStruct *)(yyvsp[-1].pExpression))->useInitializer = (yyvsp[-2].b);
@@ -12580,15 +12582,15 @@ yyreduce:
     break;
 
   case 1037: /* $@115: %empty  */
-                            { yyextra->das_arrow_depth ++; }
+                            { if ( !das_type_arrow_enter(scanner,tokAt(scanner,(yyloc))) ) YYABORT; }
     break;
 
   case 1038: /* $@116: %empty  */
-                                                                                                  { yyextra->das_arrow_depth --; }
+                                                                                                                                      { yyextra->das_arrow_depth --; }
     break;
 
   case 1039: /* make_struct_decl: "class" '<' $@115 type_declaration_no_options '>' $@116 '(' use_initializer optional_make_struct_dim_decl ')'  */
-                                                                                                                                                                                                     {
+                                                                                                                                                                                                                                         {
         (yyvsp[-1].pExpression)->at = tokAt(scanner,(yyloc));
         ((ExprMakeStruct *)(yyvsp[-1].pExpression))->makeType = (yyvsp[-6].pTypeDecl);
         ((ExprMakeStruct *)(yyvsp[-1].pExpression))->useInitializer = (yyvsp[-2].b);
@@ -12598,15 +12600,15 @@ yyreduce:
     break;
 
   case 1040: /* $@117: %empty  */
-                               { yyextra->das_arrow_depth ++; }
+                               { if ( !das_type_arrow_enter(scanner,tokAt(scanner,(yyloc))) ) YYABORT; }
     break;
 
   case 1041: /* $@118: %empty  */
-                                                                                            { yyextra->das_arrow_depth --; }
+                                                                                                                                { yyextra->das_arrow_depth --; }
     break;
 
   case 1042: /* make_struct_decl: "variant" '<' $@117 variant_type_list '>' $@118 '(' use_initializer make_variant_dim ')'  */
-                                                                                                                                                                                  {
+                                                                                                                                                                                                                      {
         auto mkt = new TypeDecl(Type::tVariant, tokAt(scanner,(yylsp[-9])));
         varDeclToTypeDecl(scanner, mkt, (yyvsp[-6].pVarDeclList), true);
         deleteVariableDeclarationList((yyvsp[-6].pVarDeclList));
@@ -12619,15 +12621,15 @@ yyreduce:
     break;
 
   case 1043: /* $@119: %empty  */
-                                        { yyextra->das_arrow_depth ++; }
+                                        { if ( !das_type_arrow_enter(scanner,tokAt(scanner,(yyloc))) ) YYABORT; }
     break;
 
   case 1044: /* $@120: %empty  */
-                                                                                                              { yyextra->das_arrow_depth --; }
+                                                                                                                                                  { yyextra->das_arrow_depth --; }
     break;
 
   case 1045: /* make_struct_decl: "variant" "type" '<' $@119 type_declaration_no_options '>' $@120 '(' use_initializer make_variant_dim ')'  */
-                                                                                                                                                                                                    {
+                                                                                                                                                                                                                                        {
         (yyvsp[-1].pExpression)->at = tokAt(scanner,(yyloc));
         ((ExprMakeStruct *)(yyvsp[-1].pExpression))->makeType = (yyvsp[-6].pTypeDecl);
         ((ExprMakeStruct *)(yyvsp[-1].pExpression))->useInitializer = (yyvsp[-2].b);
@@ -12637,15 +12639,15 @@ yyreduce:
     break;
 
   case 1046: /* $@121: %empty  */
-                              { yyextra->das_arrow_depth ++; }
+                              { if ( !das_type_arrow_enter(scanner,tokAt(scanner,(yyloc))) ) YYABORT; }
     break;
 
   case 1047: /* $@122: %empty  */
-                                                                                                    { yyextra->das_arrow_depth --; }
+                                                                                                                                        { yyextra->das_arrow_depth --; }
     break;
 
   case 1048: /* make_struct_decl: "default" '<' $@121 type_declaration_no_options '>' $@122 use_initializer  */
-                                                                                                                                                           {
+                                                                                                                                                                                               {
         auto msd = new ExprMakeStruct(tokAt(scanner,(yyloc)));
         msd->makeType = (yyvsp[-3].pTypeDecl);
         msd->useInitializer = (yyvsp[0].b);
@@ -12664,15 +12666,15 @@ yyreduce:
     break;
 
   case 1050: /* $@123: %empty  */
-                             { yyextra->das_force_oxford_comma=true; yyextra->das_arrow_depth ++; }
+                             { yyextra->das_force_oxford_comma=true; if ( !das_type_arrow_enter(scanner,tokAt(scanner,(yyloc))) ) YYABORT; }
     break;
 
   case 1051: /* $@124: %empty  */
-                                                                                                                              { yyextra->das_arrow_depth --; }
+                                                                                                                                                                  { yyextra->das_arrow_depth --; }
     break;
 
   case 1052: /* make_tuple_call: "tuple" '<' $@123 tuple_type_list '>' $@124 '(' use_initializer optional_make_struct_dim_decl ')'  */
-                                                                                                                                                                                                                                 {
+                                                                                                                                                                                                                                                                     {
         auto mkt = new TypeDecl(Type::tTuple, tokAt(scanner,(yylsp[-9])));
         varDeclToTypeDecl(scanner, mkt, (yyvsp[-6].pVarDeclList), true);
         deleteVariableDeclarationList((yyvsp[-6].pVarDeclList));
@@ -12706,15 +12708,15 @@ yyreduce:
     break;
 
   case 1054: /* $@125: %empty  */
-                                       { yyextra->das_arrow_depth ++; }
+                                       { if ( !das_type_arrow_enter(scanner,tokAt(scanner,(yyloc))) ) YYABORT; }
     break;
 
   case 1055: /* $@126: %empty  */
-                                                                                                             { yyextra->das_arrow_depth --; }
+                                                                                                                                                 { yyextra->das_arrow_depth --; }
     break;
 
   case 1056: /* make_dim_decl: "array" "struct" '<' $@125 type_declaration_no_options '>' $@126 '(' use_initializer optional_make_struct_dim_decl ')'  */
-                                                                                                                                                                                                                {
+                                                                                                                                                                                                                                                    {
         (yyvsp[-1].pExpression)->at = tokAt(scanner,(yyloc));
         ((ExprMakeStruct *)(yyvsp[-1].pExpression))->makeType = (yyvsp[-6].pTypeDecl);
         ((ExprMakeStruct *)(yyvsp[-1].pExpression))->useInitializer = (yyvsp[-2].b);
@@ -12727,15 +12729,15 @@ yyreduce:
     break;
 
   case 1057: /* $@127: %empty  */
-                                       { yyextra->das_arrow_depth ++; }
+                                       { if ( !das_type_arrow_enter(scanner,tokAt(scanner,(yyloc))) ) YYABORT; }
     break;
 
   case 1058: /* $@128: %empty  */
-                                                                                                  { yyextra->das_arrow_depth --; }
+                                                                                                                                      { yyextra->das_arrow_depth --; }
     break;
 
   case 1059: /* make_dim_decl: "array" "tuple" '<' $@127 tuple_type_list '>' $@128 '(' use_initializer optional_make_struct_dim_decl ')'  */
-                                                                                                                                                                                                     {
+                                                                                                                                                                                                                                         {
         auto mkt = new TypeDecl(Type::tTuple, tokAt(scanner,(yylsp[-10])));
         varDeclToTypeDecl(scanner, mkt, (yyvsp[-6].pVarDeclList), true);
         deleteVariableDeclarationList((yyvsp[-6].pVarDeclList));
@@ -12751,15 +12753,15 @@ yyreduce:
     break;
 
   case 1060: /* $@129: %empty  */
-                                         { yyextra->das_arrow_depth ++; }
+                                         { if ( !das_type_arrow_enter(scanner,tokAt(scanner,(yyloc))) ) YYABORT; }
     break;
 
   case 1061: /* $@130: %empty  */
-                                                                                                      { yyextra->das_arrow_depth --; }
+                                                                                                                                          { yyextra->das_arrow_depth --; }
     break;
 
   case 1062: /* make_dim_decl: "array" "variant" '<' $@129 variant_type_list '>' $@130 '(' make_variant_dim ')'  */
-                                                                                                                                                                      {
+                                                                                                                                                                                                          {
         auto mkt = new TypeDecl(Type::tVariant, tokAt(scanner,(yylsp[-9])));
         varDeclToTypeDecl(scanner, mkt, (yyvsp[-5].pVarDeclList), true);
         deleteVariableDeclarationList((yyvsp[-5].pVarDeclList));
@@ -12787,15 +12789,15 @@ yyreduce:
     break;
 
   case 1064: /* $@131: %empty  */
-                           { yyextra->das_arrow_depth ++; }
+                           { if ( !das_type_arrow_enter(scanner,tokAt(scanner,(yyloc))) ) YYABORT; }
     break;
 
   case 1065: /* $@132: %empty  */
-                                                                                                 { yyextra->das_arrow_depth --; }
+                                                                                                                                     { yyextra->das_arrow_depth --; }
     break;
 
   case 1066: /* make_dim_decl: "array" '<' $@131 type_declaration_no_options '>' $@132 '(' optional_expr_list ')'  */
-                                                                                                                                                                        {
+                                                                                                                                                                                                            {
         if ( (yyvsp[-1].pExpression) ) {
             auto mka = new ExprMakeArray(tokAt(scanner,(yyloc)));
             mka->values = sequenceToList((yyvsp[-1].pExpression));
@@ -12826,15 +12828,15 @@ yyreduce:
     break;
 
   case 1068: /* $@133: %empty  */
-                                 { yyextra->das_arrow_depth ++; }
+                                 { if ( !das_type_arrow_enter(scanner,tokAt(scanner,(yyloc))) ) YYABORT; }
     break;
 
   case 1069: /* $@134: %empty  */
-                                                                                                       { yyextra->das_arrow_depth --; }
+                                                                                                                                           { yyextra->das_arrow_depth --; }
     break;
 
   case 1070: /* make_dim_decl: "fixed_array" '<' $@133 type_declaration_no_options '>' $@134 '(' expr_list optional_comma ')'  */
-                                                                                                                                                                                    {
+                                                                                                                                                                                                                        {
         auto mka = new ExprMakeArray(tokAt(scanner,(yyloc)));
         mka->values = sequenceToList((yyvsp[-2].pExpression));
         mka->makeType = (yyvsp[-6].pTypeDecl);

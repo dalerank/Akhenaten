@@ -4,14 +4,13 @@
 #pragma warning(disable:4505)
 #endif
 
-#include "daScript/simulate/simulate_fusion.h"
+#include "simulate_fusion.h"
 
 #if DAS_FUSION>=2
 
 #include "daScript/simulate/sim_policy.h"
-#include "daScript/ast/ast.h"
-#include "daScript/simulate/simulate_fusion_op2.h"
-#include "daScript/simulate/simulate_fusion_op2_vec_settings.h"
+#include "simulate_fusion_op2.h"
+#include "simulate_fusion_op2_vec_settings.h"
 
 // fake DAS_NODE to support regular eval
 #undef DAS_NODE
@@ -29,21 +28,15 @@ namespace das {
     IMPLEMENT_OP2_INTEGER_VEC(BinShl);
     IMPLEMENT_OP2_INTEGER_VEC(BinShr);
 
-    void createFusionEngine_op2_bin_vec()
-    {
-        REGISTER_OP2_INTEGER_VEC(BinAnd);
-        REGISTER_OP2_INTEGER_VEC(BinOr);
-        REGISTER_OP2_INTEGER_VEC(BinXor);
-        REGISTER_OP2_INTEGER_VEC(BinShl);
-        REGISTER_OP2_INTEGER_VEC(BinShr);
-    }
-}
+    static constexpr FusionEntry fusionEntries_op2_bin_vec[] = {
+        REGISTER_OP2_INTEGER_VEC(BinAnd)
+        REGISTER_OP2_INTEGER_VEC(BinOr)
+        REGISTER_OP2_INTEGER_VEC(BinXor)
+        REGISTER_OP2_INTEGER_VEC(BinShl)
+        REGISTER_OP2_INTEGER_VEC(BinShr)
+    };
 
-#else
-
-namespace das {
-    void createFusionEngine_op2_bin_vec() {
-    }
+    FUSION_TABLE(fusionTable_op2_bin_vec, fusionEntries_op2_bin_vec)
 }
 
 #endif

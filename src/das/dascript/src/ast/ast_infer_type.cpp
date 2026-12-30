@@ -2,8 +2,9 @@
 
 #include "daScript/ast/ast.h"
 #include "daScript/ast/ast_generate.h"
-#include "daScript/ast/ast_infer_type.h"
-#include "daScript/ast/ast_pass_macros.h"
+#include "ast_generate_typed.h"
+#include "ast_infer_type.h"
+#include "ast_pass_macros.h"
 #include "daScript/ast/ast_visitor.h"
 
 #define DAS_XSTR(s) #s
@@ -591,21 +592,11 @@ namespace das {
         if (!var->init->type)
             return Visitor::visitGlobalLetInit(var, init);
         if (var->type->isAuto()) {
-            auto varT = TypeDecl::inferGenericInitType(var->type, var->init->type);
-            if (!varT || varT->isAlias()) {
+            auto varT = inferLetInitType(var->type, var->init->type, var->init_via_clone, relaxedPointerConst);
+            if (!varT) {
                 error("global variable '" + var->name + "' initialization type can't be inferred, " + describeType(var->type) + " = " + describeType(var->init->type), "", "",
                       var->at, CompilationError::invalid_global_init_type);
             } else {
-                varT->ref = false;
-                if (var->init_via_clone && varT->isString()) {
-                    varT->temporary = false;
-                }
-                TypeDecl::applyAutoContracts(varT, var->type);
-                if (!relaxedPointerConst) { // var a = Foo? const -> var a : Foo const? = Foo? const
-                    if (varT->isPointer() && !varT->constant && var->init->type->constant && varT->firstType) {
-                        varT->firstType->constant = true;
-                    }
-                }
                 var->type = varT;
                 if ( !var->type->at.fileInfo ) var->type->at = var->at;
                 var->type->sanitize();
@@ -769,7 +760,7 @@ namespace das {
         oneReturn = nullptr;
         returnCount = 0;
         canFoldResult = true;
-        unsafeDepth = 0;
+        unsafeDepth = f->unsafeGenerator ? 1 : 0;
         consumeDepth = 0;
         func = f;
         func->hasReturn = false;
@@ -1072,8 +1063,19 @@ namespace das {
         if (func)
             func->hasUnsafe = true;
     }
+    // src/ast/ARCHITECTURE_INFER.md#generator-unsafe-block
     ExpressionPtr InferTypes::visit(ExprUnsafe *expr) {
         unsafeDepth--;
+        if (func && func->generator && blocks.empty() && expr->body->rtti_isBlock()) {
+            auto body = static_cast<ExprBlock *>(expr->body);
+            if (!body->isClosure && body->finalList.empty() && scopes.size()) {
+                func->unsafeGenerator = true;
+                body->isCollapseable = true;
+                scopes.back()->needCollapse = true;
+                reportAstChanged();
+                return body;
+            }
+        }
         // an expression-position wrapper (macro-made) carries its body's type; the
         // parser's statement-position `unsafe { }` wraps a statement block and stays untyped
         if (expr->body->type)
@@ -1161,23 +1163,11 @@ namespace das {
         // infer r2v(type<Foo...>)
         if (expr->subexpr->rtti_isTypeDecl()) {
             reportAstChanged();
-            if (expr->subexpr->type->isEnum()) {
-                auto ewsType = new TypeDecl(*(expr->subexpr->type));
-                ewsType->ref = false;
-                auto anyEnumValue = expr->subexpr->type->enumType->list.size() ? expr->subexpr->type->enumType->list[0].name : "";
-                auto ews = new ExprConstEnumeration(expr->at, anyEnumValue, ewsType);
-                ews->type = ewsType;
+            if (auto ews = makeTypeWitnessZero(expr->at, expr->subexpr->type)) {
                 return ews;
             } else if (expr->subexpr->type->isWorkhorseType()) {
-                auto ewsType = new TypeDecl(*(expr->subexpr->type));
-                ewsType->ref = false;
-                auto ews = Program::makeConst(expr->at, ewsType, v_zero());
-                if (!ews) {
-                    // 16/8-bit lattice vectors have no const nodes — lower to the zero ctor call
-                    return new ExprCall(expr->at, das_to_string(ewsType->baseType));
-                }
-                ews->type = ewsType;
-                return ews;
+                // 16/8-bit lattice vectors have no const nodes — lower to the zero ctor call
+                return new ExprCall(expr->at, das_to_string(expr->subexpr->type->baseType));
             } else {
                 auto mks = new ExprMakeStruct(expr->at);
                 mks->makeType = expr->subexpr->type;
@@ -1434,8 +1424,10 @@ namespace das {
         if (!expr->defaultValue->type || expr->defaultValue->type->isAliasOrExpr())
             return Visitor::visit(expr); // failed to infer
         if (!expr->no_promotion) {
+            const auto pendingMark = pendingCandidateCount;
             if (auto opE = inferGenericOperator("??", expr->at, expr->subexpr, expr->defaultValue))
                 return opE;
+            if (pendingSince(pendingMark)) return Visitor::visit(expr);
         }
         // infer
         expr->subexpr = Expression::autoDereference(expr->subexpr);
@@ -1536,17 +1528,13 @@ namespace das {
                         extra += func->getLocationExtra();
                         atC = func->getConceptLocation(atC);
                     }
-                    if (verbose) {
-                        program->error(message, extra, "", atC, CompilationError::concept_failed);
-                    }
+                    program->error(message, extra, "", atC, CompilationError::concept_failed);
                 } else {
                     string extra;
                     if (func) {
                         extra = func->getLocationExtra();
                     }
-                    if (verbose) {
-                        program->error(message, extra, "", expr->at, CompilationError::static_assert_failed);
-                    }
+                    program->error(message, extra, "", expr->at, CompilationError::static_assert_failed);
                 }
             }
         }
@@ -1826,7 +1814,12 @@ namespace das {
                             }
                             while (baseClass) {
                                 auto callName = "_::" + baseClass->name + "`" + eField->name;
+                                const auto pendingMark = pendingCandidateCount;
                                 auto fnCandidates = findMatchingFunctions(callName, argTypes, false);
+                                if (pendingSince(pendingMark)) {
+                                    reportPendingSignature("super." + eField->name, expr->at);
+                                    return Visitor::visit(expr);
+                                }
                                 if (fnCandidates.size() == 1) {
                                     reportAstChanged();
                                     auto newCall = new ExprCall(expr->at, callName);
@@ -2149,13 +2142,14 @@ namespace das {
         }
         for (size_t i = 0, is = blockT->argTypes.size(); i != is; ++i) {
             auto &passType = expr->arguments[i + 1]->type;
+            auto &argType = blockT->argTypes[i];
+            seedAutoLiteralFromTarget(expr->arguments[i + 1], argType);
             if (!passType) {
                 error("invoke argument " + to_string(i + 1) + " type can't be inferred", "", "",
                       expr->at, CompilationError::not_resolved_yet_invoke_argument_type);
                 return Visitor::visit(expr);
             }
-            auto &argType = blockT->argTypes[i];
-            if (!isMatchingArgument(nullptr, argType, passType, false, false)) {
+            if (!isMatchingArgument(nullptr, argType, passType, false, true)) {
                 auto extras = verbose ? ("\n" + describeMismatchingArgument(to_string(i + 1), passType, argType, (int)i)) : "";
                 error("incompatible argument " + to_string(i + 1),
                       "\t" + describeType(passType) + " vs " + describeType(argType) + extras, "",
@@ -2172,17 +2166,8 @@ namespace das {
             expr->type = new TypeDecl();
         }
         // we replace invoke/*method*/(cptr.method, cptr, ...) with invoke/*method*/(typedecl(cptr.type).method, cptr, ...)
-        if (expr->isInvokeMethod && expr->arguments.size()) {
-            ExprField *eField = nullptr;
-            if (expr->arguments[0]->rtti_isField()) {
-                eField = (ExprField *)expr->arguments[0];
-            } else if (expr->arguments[0]->rtti_isR2V()) {
-                auto eR2V = (ExprRef2Value *)expr->arguments[0];
-                if (eR2V->subexpr->rtti_isField()) {
-                    eField = (ExprField *)eR2V->subexpr;
-                }
-            }
-            if (eField && !eField->value->rtti_isTypeDecl() && !eField->value->type->isAutoOrAlias()) {
+        if (auto eField = expr->methodField()) {
+            if (!eField->value->rtti_isTypeDecl() && !eField->value->type->isAutoOrAlias()) {
                 auto fType = eField->value->type->isPointer() ? eField->value->type->firstType : eField->value->type;
                 auto cType = new TypeDecl(*fType);
                 auto mkType = new ExprTypeDecl(eField->at, cType);
@@ -2340,9 +2325,7 @@ namespace das {
         if ( !expr->typeexpr->isAutoOrAlias() ) {
             if (!expr->no_promotion) {
                 auto tname = das_to_string(expr->typeexpr->baseType);
-                if (auto opE = inferGenericOperator("`is`" + tname, expr->at, expr->subexpr, nullptr))
-                    return opE;
-                if (auto opE = inferGenericOperatorWithName("`is", expr->at, expr->subexpr, tname))
+                if (auto opE = inferNamedThenByNameOperator("`is`" + tname, "`is", expr->at, expr->subexpr, tname))
                     return opE;
             }
         } else {
@@ -2407,6 +2390,13 @@ namespace das {
         return Visitor::visit(expr);
     }
     ExpressionPtr InferTypes::visit(ExprTypeInfo *expr) {
+        auto res = foldTypeInfo(expr);
+        if (res && res != expr && res->rtti_isConstant() && !res->type) {
+            return res->visit(*this);
+        }
+        return res;
+    }
+    ExpressionPtr InferTypes::foldTypeInfo(ExprTypeInfo *expr) {
         expr->macro = nullptr;
         if (expr->typeexpr && expr->typeexpr->isExprType()) {
             return Visitor::visit(expr);
@@ -3139,7 +3129,12 @@ namespace das {
             return Visitor::visit(expr);
         // lets see if there is clone operator already (a user operator can ignore all the rules bellow)
         if (!expr->native) {
+            const auto pendingMark = pendingCandidateCount;
             auto fnList = getFinalizeFunc(expr->subexpr->type);
+            if (pendingSince(pendingMark)) {
+                reportPendingSignature("delete", expr->at);
+                return Visitor::visit(expr);
+            }
             if (fnList.size()) {
                 if (verifyFinalizeFunc(fnList, expr->at)) {
                     reportAstChanged();
@@ -3430,7 +3425,7 @@ namespace das {
         }
         // infer
         if (expr->typeexpr->isAlias()) {
-            if (auto aT = findAlias(expr->typeexpr->alias)) {
+            if (auto aT = inferAlias(expr->typeexpr)) {
                 auto nameAt = expr->typeexpr->at;
                 TypeDecl::clone(expr->typeexpr, aT);
                 expr->typeexpr->at = nameAt.fileInfo ? nameAt : expr->at;
@@ -3558,10 +3553,12 @@ namespace das {
         if (!expr->index->type || expr->index->type->isAliasOrExpr())
             return Visitor::visit(expr); // failed to infer
         if (!expr->no_promotion && !expr->underClone) {
+            const auto pendingMark = pendingCandidateCount;
             if (auto opE = inferGenericOperator("[]", expr->at, expr->subexpr, expr->index)) {
                 opE->alwaysSafe = expr->alwaysSafe;
                 return opE;
             }
+            if (pendingSince(pendingMark)) return Visitor::visit(expr);
         }
         expr->index = Expression::autoDereference(expr->index);
         auto seT = expr->subexpr->type;
@@ -3872,9 +3869,7 @@ namespace das {
                 ++it;
             }
         }
-        block->hasEarlyOut = false;
-        block->hasReturn = false;
-        block->forLoop = false;
+        resetBlockFlow(block);
         if (block->isClosure) {
             if (block->returnType) {
                 blocks.push_back(block);
@@ -3908,7 +3903,7 @@ namespace das {
             var->type = new TypeDecl(Type::autoinfer, var->at);  // repair in place; the sticky error still fails the compile
             var->type->at = var->at;
         }
-        if (!var->can_shadow && !program->policies.allow_block_variable_shadowing) {
+        if (!var->can_shadow && !block->isLambdaBlock && !program->policies.allow_block_variable_shadowing) {
             if (func) {
                 for (auto &fna : func->arguments) {
                     if (fna->name == var->name) {
@@ -4115,9 +4110,7 @@ namespace das {
                 return substitute;
             }
             // generic operator
-            if (auto opE = inferGenericOperator("`as`" + expr->name, expr->at, expr->value, nullptr))
-                return opE;
-            if (auto opE = inferGenericOperatorWithName("`as", expr->at, expr->value, expr->name))
+            if (auto opE = inferNamedThenByNameOperator("`as`" + expr->name, "`as", expr->at, expr->value, expr->name))
                 return opE;
         }
         // regular infer
@@ -4151,11 +4144,7 @@ namespace das {
                 return substitute;
             }
             // generic operator
-            if (auto opE = inferGenericOperator("?as`" + expr->name, expr->at, expr->value, nullptr)) {
-                reportAstChanged();
-                return opE;
-            }
-            if (auto opE = inferGenericOperatorWithName("?as", expr->at, expr->value, expr->name)) {
+            if (auto opE = inferNamedThenByNameOperator("?as`" + expr->name, "?as", expr->at, expr->value, expr->name)) {
                 reportAstChanged();
                 return opE;
             }
@@ -4203,9 +4192,7 @@ namespace das {
                 return substitute;
             }
             // generic operator
-            if (auto opE = inferGenericOperator("`is`" + expr->name, expr->at, expr->value, nullptr))
-                return opE;
-            if (auto opE = inferGenericOperatorWithName("`is", expr->at, expr->value, expr->name))
+            if (auto opE = inferNamedThenByNameOperator("`is`" + expr->name, "`is", expr->at, expr->value, expr->name))
                 return opE;
         }
         // regular infer
@@ -4333,10 +4320,8 @@ namespace das {
                         error("'" + var->name + "' is ambiguous", tw.str(), "",
                               expr->at, CompilationError::ambiguous_field);
                     } else {
-                        if (verbose) {
-                            error("Don't know what '" + var->name + "' is", "", "",
-                              expr->at, CompilationError::lookup_field);
-                        }
+                        error("Don't know what '" + var->name + "' is", "", "",
+                          expr->at, CompilationError::lookup_field);
                     }
                 }
             }
@@ -4349,10 +4334,12 @@ namespace das {
             return Visitor::visit(expr);
         }
         if (!expr->underClone) {
+            const auto pendingMark = pendingCandidateCount;
             if (auto getProp = promoteToProperty(expr, nullptr)) {
                 reportAstChanged();
                 return getProp;
             }
+            if (pendingSince(pendingMark)) return Visitor::visit(expr);
         }
         auto valT = expr->value->type;
         if (valT->isPointer()) {
@@ -4530,9 +4517,7 @@ namespace das {
         if (!expr->value->type || expr->value->type->isAliasOrExpr())
             return Visitor::visit(expr); // failed to infer
         if (!expr->no_promotion) {
-            if (auto opE = inferGenericOperator("?.`" + expr->name, expr->at, expr->value, nullptr))
-                return opE;
-            if (auto opE = inferGenericOperatorWithName("?.", expr->at, expr->value, expr->name))
+            if (auto opE = inferNamedThenByNameOperator("?.`" + expr->name, "?.", expr->at, expr->value, expr->name))
                 return opE;
         }
         auto valT = expr->value->type;
@@ -4801,13 +4786,7 @@ namespace das {
         return Visitor::visit(expr);
     }
     void InferTypes::markEarlyOut() {
-        auto i = scopes.size();
-        while (i > 0) {
-            i--;
-            scopes[i]->hasEarlyOut = true;
-            if (scopes[i]->isClosure)
-                break;
-        }
+        markScopesEarlyOut(scopes);
     }
     void InferTypes::preVisit(ExprReturn *expr) {
         Visitor::preVisit(expr);
@@ -4836,6 +4815,9 @@ namespace das {
             expr->block = block;
             block->hasReturn = true;
             if (expr->subexpr) {
+                if (seedAutoLiteralFromTarget(expr->subexpr, block->returnType) == SeedLiteral::seeded) {
+                    return Visitor::visit(expr);
+                }
                 if (!expr->subexpr->type) {
                     reportUnresolvedReturnValue(expr);
                     return Visitor::visit(expr);
@@ -4880,6 +4862,9 @@ namespace das {
             // infer
             func->hasReturn = true;
             if (expr->subexpr) {
+                if (seedAutoLiteralFromTarget(expr->subexpr, func->result) == SeedLiteral::seeded) {
+                    return Visitor::visit(expr);
+                }
                 if (!expr->subexpr->type) {
                     reportUnresolvedReturnValue(expr);
                     return Visitor::visit(expr);
@@ -4982,6 +4967,7 @@ namespace das {
     struct MarkNamedVariablesUsed : Visitor {
         Function * func = nullptr;
         vector<VariablePtr> * local = nullptr;
+        vector<ExprBlock *> * scopes = nullptr;
         virtual void preVisit(ExprVar * expr) override {
             Visitor::preVisit(expr);
             for (auto & arg : func->arguments) {
@@ -4989,6 +4975,14 @@ namespace das {
             }
             for (auto & var : *local) {
                 if (var->name == expr->name) var->marked_used = true;
+            }
+            for (auto block : *scopes) {
+                for (auto stmt : block->list) {
+                    if (!stmt->rtti_isLet()) continue;
+                    for (auto & var : static_cast<ExprLet *>(stmt)->variables) {
+                        if (var->name == expr->name) var->marked_used = true;
+                    }
+                }
             }
         }
     };
@@ -5055,14 +5049,15 @@ namespace das {
                         MarkNamedVariablesUsed mark;
                         mark.func = func;
                         mark.local = &local;
+                        mark.scopes = &scopes;
                         dropped->visit(mark);
                     }
                 }
-                if (condR) {
-                    return expr->if_true;
-                } else {
-                    return expr->if_false;
+                ExpressionPtr survivor = condR ? expr->if_true : expr->if_false;
+                if (expr->isStatic && survivor) {
+                    return survivor->visit(*this);
                 }
+                return survivor;
             } else if (expr->isStatic) {
                 error("static_if must resolve to constant", "", "",
                       expr->at, CompilationError::invalid_static_if_condition);
@@ -5333,8 +5328,42 @@ namespace das {
         with.pop_back();
         return Visitor::visit(expr);
     }
+    void InferTypes::resolveLoopHintCounts(AnnotationArgumentList &args, const LineInfo &at) {
+        for (auto &arg : args) {
+            if (arg.name != "unroll_count" && arg.name != "vectorize_width" && arg.name != "interleave_count") continue;
+            bool known = false;
+            int64_t count = 0;
+            if (arg.type == Type::tInt) {
+                known = true;
+                count = arg.iValue;
+            } else if (arg.type == Type::tInt64) {
+                known = true;
+                count = arg.lValue;
+            } else if (arg.type == Type::tUInt64) {
+                known = arg.ulValue <= uint64_t(INT32_MAX);
+                count = int64_t(arg.ulValue);
+            } else if (arg.type == Type::tString) {
+                auto vars = findMatchingVar(arg.sValue, false);
+                if (vars.size() == 1 && vars[0]->init) {
+                    if (!vars[0]->init->type) continue;
+                    Expression * value = vars[0]->type && vars[0]->type->constant ? getConstExpr(vars[0]->init) : nullptr;
+                    known = value && value->type && value->type->isInteger();
+                    if (known) count = getConstExprIntOrUInt(value);
+                }
+            }
+            if (known && count >= 0 && count <= INT32_MAX) {
+                arg.type = Type::tInt;
+                arg.iValue = int32_t(count);
+            } else {
+                error("loop hint " + arg.name + " takes an integer or the name of a constant integer global",
+                      arg.type == Type::tString ? "'" + arg.sValue + "' is neither" : "", "",
+                      arg.at.line ? arg.at : at, CompilationError::invalid_annotation);
+            }
+        }
+    }
     void InferTypes::preVisit(ExprWhile *expr) {
         Visitor::preVisit(expr);
+        resolveLoopHintCounts(expr->annotations, expr->at);
         loop.push_back(expr);
         markNoDiscard(expr->cond);
     }
@@ -5370,6 +5399,7 @@ namespace das {
     }
     void InferTypes::preVisit(ExprFor *expr) {
         Visitor::preVisit(expr);
+        resolveLoopHintCounts(expr->annotations, expr->at);
         // macro generated invisible variables
         // DAS_ASSERT(expr->visibility.line);
         if (!expr->body && expr != comprehensionFor) {  // a comprehension's embedded for legally has no body until lowering
@@ -5614,12 +5644,7 @@ namespace das {
             }
         }
         DAS_ASSERT(!scopes.empty());
-        auto scope = scopes.back();
-        expr->visibility.fileInfo = expr->at.fileInfo;
-        expr->visibility.column = expr->atInit.last_column;
-        expr->visibility.line = expr->atInit.last_line;
-        expr->visibility.last_column = scope->at.last_column;
-        expr->visibility.last_line = scope->at.last_line;
+        setLetVisibility(expr, scopes.back());
         // macro generated invisible variable
         // DAS_ASSERTF(expr->visibility.line,"visiblity failed at %s",expr->at.describe().c_str());
     }
@@ -5825,19 +5850,7 @@ namespace das {
             }
         }
         if (unsafeTableLookup && var->init && var->type && !var->type->ref) { // we are looking for tab[at] to make it safe
-            auto pInit = var->init;
-            if (pInit->rtti_isR2V()) {
-                pInit = static_cast<ExprRef2Value *>(pInit)->subexpr;
-            }
-            if (pInit->rtti_isAt()) {
-                auto pAt = static_cast<ExprAt *>(pInit);
-                if (pAt->subexpr->type && pAt->subexpr->type->isGoodTableType()) {
-                    if (!pAt->alwaysSafe) {
-                        pAt->alwaysSafe = true;
-                        reportAstChanged();
-                    }
-                }
-            }
+            if (markSafeTableLookupInit(var->init)) reportAstChanged();
         }
         // we are looking into initialization with empty table or array to replace with nada
         if (isEmptyInit(var)) {
@@ -5855,24 +5868,14 @@ namespace das {
         }
         markNoDiscard(var->init);
         if (var->type->isAuto()) {
-            auto varT = TypeDecl::inferGenericInitType(var->type, var->init->type);
-            if (!varT || varT->isAlias()) {
+            auto varT = inferLetInitType(var->type, var->init->type, var->init_via_clone, relaxedPointerConst);
+            if (!varT) {
                 error("local variable " + var->name + " initialization type can't be inferred, " + describeType(var->type) + " = " + describeType(var->init->type), "", "",
                       var->at, CompilationError::invalid_local_init_type);
             } else if (varT->isVoid()) {
                 error("local variable " + var->name + " initialization can't be void, " + describeType(var->type), "", "",
                       var->at, CompilationError::invalid_local_init_type);
             } else {
-                varT->ref = false;
-                if (var->init_via_clone && varT->isString()) {
-                    varT->temporary = false;
-                }
-                TypeDecl::applyAutoContracts(varT, var->type);
-                if (!relaxedPointerConst) { // var a = Foo? const -> var a : Foo const? = Foo? const
-                    if (varT->isPointer() && varT->firstType && !varT->constant && var->init->type->constant) {
-                        varT->firstType->constant = true;
-                    }
-                }
                 var->type = varT;
                 if ( !var->type->at.fileInfo ) var->type->at = var->at;
                 var->type->sanitize();
@@ -5988,11 +5991,7 @@ namespace das {
             return blk;
         }
         if (scopes.size()) {
-            auto hasEarlyOut = scopes.back()->hasEarlyOut;
-            expr->hasEarlyOut = hasEarlyOut;
-            for (auto &var : expr->variables) {
-                var->early_out = hasEarlyOut;
-            }
+            setLetEarlyOut(expr, scopes.back()->hasEarlyOut);
         }
         if (expr->isTupleExpansion) {
             for (auto &var : expr->variables) {
@@ -6028,6 +6027,7 @@ namespace das {
         if ( callDepth >= program->policies.max_call_depth ) {
             error("call expression depth exceeded maximum allowed (" + to_string(program->policies.max_call_depth) + ")", "", "",
                   call->at, CompilationError::exceeds_call_depth);
+            call->argumentsFailedToInfer = true;
             return false;
         }
         return true;
@@ -6470,7 +6470,8 @@ namespace das {
                     return mks;
                 } else if (aliasT->isStructure() && aliasT->structType) {
                     // this is Blah(args...) where Blah is a typedef for a struct — promote to StructName(args...)
-                    auto structName = aliasT->structType->name;
+                    auto structName = thisModule->isVisibleDirectly(aliasT->structType->module)
+                        ? aliasT->structType->getMangledName() : aliasT->structType->name;
                     if (structName != expr->name) {
                         reportAstChanged();
                         auto newCall = expr->clone();
@@ -6661,6 +6662,14 @@ namespace das {
         return evalAndFoldStringBuilder(expr);
     }
 
+    // src/ast/ARCHITECTURE_INFER.md#instance-type-size
+    static void keepOnlyInstanceTypeErrors(Program * program) {
+        auto isInstanceTypeError = [](const Error &e) { return e.cerr == CompilationError::exceeds_instance_type; };
+        auto & errors = program->errors;
+        if (!any_of(errors.begin(), errors.end(), isInstanceTypeError)) return;
+        errors.erase(remove_if(errors.begin(), errors.end(), [&](const Error &e) { return !isInstanceTypeError(e); }), errors.end());
+    }
+
     void inferTypes(Program * program, TextWriter &logs, ModuleGroup &libGroup) {
         program->newLambdaIndex = 1;
         // inferPassesUsed is NOT reset here — parseDaScript resets it once per module
@@ -6742,6 +6751,33 @@ namespace das {
                   "", "",
                   LineInfo(), CompilationError::exceeds_infer_passes);
         }
+        keepOnlyInstanceTypeErrors(program);
+    }
+
+    // src/ast/ARCHITECTURE_INFER.md#mangled-key-refresh
+    template <typename Box>
+    static bool refreshMangledKeys(Program * program, Box &box, vector<Error> &report) {
+        vector<tuple<Function *, uint64_t, uint64_t>> stale;
+        box.foreach_with_hash([&](auto fn, uint64_t hash) {
+            auto mnh = fn->getMangledNameHash();
+            if ( hash != mnh ) {
+                stale.emplace_back(make_tuple(fn, hash, mnh));
+                program->functionLookups.erase(fn);
+                fn->notInferred();
+            } });
+        bool failed = false;
+        for (auto &[fn, oldHash, newHash] : stale) {
+            if (box.refresh_key(oldHash, newHash)) continue;
+            if (auto other = box.find(newHash)) {
+                report.emplace_back("function is already defined " + fn->getMangledName(),
+                    "\t" + other->describe() + " at " + other->at.describe(), "",
+                    fn->at, CompilationError::already_declared_function);
+            } else {
+                report.emplace_back("internal compiler error: failed to refresh '" + fn->getMangledName() + "'", "", "", fn->at, CompilationError::internal_function_refresh);
+            }
+            failed = true;
+        }
+        return failed;
     }
 
     void inferTypesDirty(Program * program, TextWriter &logs, bool verbose) {
@@ -6772,6 +6808,7 @@ namespace das {
             gc_root * live = fresh.get();
             gc_root::gc_get_active_root() = live;
             program->thisModule->module_gc_root = das::move(fresh);   // deletes cur -> sweeps the garbage
+            program->functionLookups.clear();
             return live->gc_count;
         };
         for (pass = 0; pass < maxInferPasses; ++pass) {
@@ -6800,19 +6837,12 @@ namespace das {
             for (auto efn : context.extraFunctions) {
                 program->addFunction(efn);
             }
-            vector<tuple<Function *, uint64_t, uint64_t>> refreshFunctions;
-            program->thisModule->functions.foreach_with_hash([&](auto fn, uint64_t hash) {
-                auto mnh = fn->getMangledNameHash();
-                if ( hash != mnh ) {
-                    refreshFunctions.emplace_back(make_tuple(fn, hash, mnh));
-                    fn->lookup.clear();
-                    fn->notInferred();
-                } });
-            for (auto rfn : refreshFunctions) {
-                if (!program->thisModule->functions.refresh_key(get<1>(rfn), get<2>(rfn))) {
-                    program->error("internal compiler error: failed to refresh '" + get<0>(rfn)->getMangledName() + "'", "", "", get<0>(rfn)->at, CompilationError::internal_function_refresh);
-                    goto failedIt;
-                }
+            bool refreshFailed = refreshMangledKeys(program, program->thisModule->functions, program->errors);
+            if (context.genericArgumentsFolded)
+                refreshFailed |= refreshMangledKeys(program, program->thisModule->generics, program->stickyErrors);
+            if (refreshFailed) {
+                program->failToCompile = true;
+                goto failedIt;
             }
             bool anyMacrosDidWork = false;
             auto modMacro = [&](Module *mod) -> bool {

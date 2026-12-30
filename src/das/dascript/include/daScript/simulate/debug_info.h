@@ -4,6 +4,7 @@
 
 #include "daScript/misc/gc_node.h"
 #include "daScript/misc/platform.h"
+#include "daScript/misc/basic_type.h"
 
 namespace das
 {
@@ -15,96 +16,6 @@ namespace das
 #ifndef DAS_ENABLE_KEEPALIVE
 #define DAS_ENABLE_KEEPALIVE 1
 #endif
-
-    enum Type : int32_t {
-        none,
-        autoinfer,
-        alias,
-        option,
-        typeDecl,
-        typeMacro,
-        fakeContext,
-        fakeLineInfo,
-        anyArgument,
-        tVoid,
-        tBool,
-        tInt8,
-        tUInt8,
-        tInt16,
-        tUInt16,
-        tInt64,
-        tUInt64,
-        tInt,
-        tInt2,
-        tInt3,
-        tInt4,
-        tUInt,
-        tUInt2,
-        tUInt3,
-        tUInt4,
-        tFloat,
-        tFloat2,
-        tFloat3,
-        tFloat4,
-        tDouble,
-        tRange,
-        tURange,
-        tRange64,
-        tURange64,
-        tString,
-        tStructure,
-        tHandle,
-        tEnumeration,
-        tEnumeration8,
-        tEnumeration16,
-        tEnumeration64,
-        tBitfield,
-        tBitfield8,
-        tBitfield16,
-        tBitfield64,
-        tPointer,
-        tFunction,
-        tLambda,
-        tIterator,
-        tArray,
-        tTable,
-        tBlock,
-        tTuple,
-        tVariant,
-        tFixedArray,    // AST-only (FIXED_ARRAY_REWORK.md): structural fixed-array TypeDecl node.
-                        //  Runtime TypeInfo never carries it — fixed arrays stay flattened to dim[]
-                        //  at the single AST->TypeInfo conversion point (ast_debug_info_helper.cpp).
-        tDistinct,      // AST-only: nominal `distinct Foo = int` type. ABI-identical to firstType
-                        //  (the underlying workhorse type); annotation points at DistinctTypeAnnotation.
-                        //  Erased to the underlying type at the same AST->TypeInfo conversion point.
-        // ===== 16/8-bit type lattice — appended (NEVER insert above: das_base_type in
-        // daScriptC.h pins the numeric values of everything before this point). Vectors are
-        // byte-packed in the low bytes of the vec4f slot; scalars ride widened in lane 0.
-        tFloat16,       // IEEE-754 binary16 scalar (das name "float16"; "half" is a builtin alias)
-        tHalf2,         // 16-bit fp vectors: {2,3,4,8} lanes, 8-lane form fills the 128-bit slot
-        tHalf3,
-        tHalf4,
-        tHalf8,
-        tShort2,        // int16 vectors (storage + convert only, no closed arithmetic)
-        tShort3,
-        tShort4,
-        tShort8,
-        tUShort2,       // uint16 vectors
-        tUShort3,
-        tUShort4,
-        tUShort8,
-        tByte2,         // int8 vectors — byte = SIGNED int8 (house naming: bare=signed)
-        tByte3,
-        tByte4,
-        tByte8,
-        tByte16,
-        tUByte2,        // uint8 vectors
-        tUByte3,
-        tUByte4,
-        tUByte8,
-        tUByte16
-        // (reserved next: bfloat16 family — bfloat, bfloat2/3/4/8 — decided OUT for now)
-    };
 
     enum class RefMatters {
         no
@@ -176,7 +87,7 @@ namespace das
         uint32_t                    count;
         mutable Annotation *        resolved;       // lazy environment-lookup cache. WARNING: use Module::resolveAnnotation
         AnnotationInfo() = default;
-        AnnotationInfo ( const char * _name, const char * _module_name,
+        constexpr AnnotationInfo ( const char * _name, const char * _module_name,
                 AnnotationArgumentInfo * _arguments, uint32_t _count )
             : name(_name), module_name(_module_name)
             , arguments(_arguments), count(_count), resolved(nullptr) {}
@@ -195,7 +106,6 @@ namespace das
         virtual ~FileInfo() { freeSourceData(); }
         void reserveProfileData();
         virtual void getSourceAndLength ( const char * & src, uint32_t & len ) { src=nullptr; len=0; }
-        virtual void serialize ( AstSerializer & ser );
         // Lazy byte-offset index of line starts. lineOffsets[i] = start of line i+1.
         // Built on first getLine call via getSourceAndLength. O(N) one-time, O(1) per query.
         void buildLineIndex();
@@ -211,21 +121,6 @@ namespace das
         bool                  lineIndexBuilt = false;
     };
     typedef unique_ptr<FileInfo> FileInfoPtr;
-
-    class DAS_API TextFileInfo : public FileInfo {
-    public:
-        TextFileInfo ( ) = default;
-        TextFileInfo ( const char * src, uint32_t len, bool own )
-            : source(src), sourceLength(len), owner(own) {}
-        virtual ~TextFileInfo() { if ( owner ) freeSourceData(); }
-        virtual void freeSourceData() override;
-        virtual void getSourceAndLength ( const char * & src, uint32_t & len ) override;
-        virtual void serialize ( AstSerializer & ser ) override;
-    protected:
-        const char *          source = nullptr;
-        uint32_t              sourceLength = 0;
-        bool                  owner = true;
-    };
 
     struct ModuleInfo {
         string  moduleName;
@@ -303,7 +198,6 @@ namespace das
         virtual bool isWithModuleUnsafe ( const string & /*targetModule*/, const string & /*fileName*/ ) const { return false; };
         virtual bool canBeRequired ( const string &, const string &, bool ) const { return true; };
         virtual bool addFsRoot ( const string & , const string & ) { return false; }
-        virtual void serialize ( AstSerializer & ser );
         virtual bool isSameFileName ( const string & f1, const string & f2 ) const;
         virtual bool isOptionAllowed ( const string & /*opt*/, const string & /*from*/ ) const { return true; }
         virtual bool isOptionBlocked ( const string & /*opt*/, const string & /*from*/ ) const { return false; }
@@ -340,42 +234,6 @@ namespace das
     struct SimFunction;
     class Context;
     class Program;
-
-    class DAS_API ModuleFileAccess : public FileAccess {
-    public:
-        ModuleFileAccess();
-        ModuleFileAccess ( const string & pak, const smart_ptr<Program> & program );
-        virtual ~ModuleFileAccess();
-        bool failed() const { return !context || !modGet; }
-        virtual ModuleInfo getModuleInfo ( const string & req, const string & from ) const override;
-        virtual string getDynModulesFolder () const override;
-        virtual string getIncludeFileName ( const string & fileName, const string & incFileName ) const override;
-        virtual bool isModuleAllowed ( const string &, const string & ) const override;
-        virtual bool canModuleBeUnsafe ( const string &, const string & ) const override;
-        virtual bool isWithModuleUnsafe ( const string &, const string & ) const override;
-        virtual bool canBeRequired ( const string &, const string &, bool ) const override;
-        virtual void serialize ( AstSerializer & ser ) override;
-        virtual bool isSameFileName ( const string & f1, const string & f2 ) const override;
-        virtual bool isOptionAllowed ( const string & opt, const string & from ) const override;
-        virtual bool isOptionBlocked ( const string & opt, const string & from ) const override;
-        virtual bool isAnnotationAllowed ( const string & /*ann*/, const string & /*from*/ ) const override;
-        virtual bool isPodInScopeAllowed ( const string & /*moduleName*/, const string & /*fileName*/ ) const override;
-    protected:
-        Context *           context = nullptr;
-        SimFunction *       modGet = nullptr;
-        SimFunction *       includeGet = nullptr;
-        SimFunction *       moduleAllowed = nullptr;
-        SimFunction *       moduleUnsafe = nullptr;
-        SimFunction *       withModuleUnsafe = nullptr;
-        SimFunction *       canModuleBeRequired = nullptr;
-        SimFunction *       sameFileName = nullptr;
-        SimFunction *       optionAllowed = nullptr;
-        SimFunction *       optionBlocked = nullptr;
-        SimFunction *       annotationAllowed = nullptr;
-        SimFunction *       podInScopeAllowed = nullptr;
-        SimFunction *       dynModulesFolderGet = nullptr;
-    };
-    template <> struct isCloneable<ModuleFileAccess> : false_type {};
 
     struct DAS_API LineInfo {
         LineInfo() = default;
@@ -466,6 +324,26 @@ namespace das
             size               = _size;
             hash               = _hash;
         }
+        constexpr TypeInfo ( Type _type, StructInfo * _structType, std::nullptr_t, std::nullptr_t,
+                    TypeInfo * _firstType, TypeInfo * _secondType, TypeInfo ** _argTypes, const char ** _argNames, uint32_t _argCount,
+                    uint32_t _dimSize, uint32_t * _dim, uint32_t _flags, uint32_t _size, uint64_t _hash )
+            : structType(_structType), firstType(_firstType), secondType(_secondType), argTypes(_argTypes), argNames(_argNames), dim(_dim),
+              hash(_hash), type(_type), flags(_flags), size(_size), argCount(_argCount), dimSize(_dimSize) {}
+        constexpr TypeInfo ( Type _type, std::nullptr_t, EnumInfo * _enumType, std::nullptr_t,
+                    TypeInfo * _firstType, TypeInfo * _secondType, TypeInfo ** _argTypes, const char ** _argNames, uint32_t _argCount,
+                    uint32_t _dimSize, uint32_t * _dim, uint32_t _flags, uint32_t _size, uint64_t _hash )
+            : enumType(_enumType), firstType(_firstType), secondType(_secondType), argTypes(_argTypes), argNames(_argNames), dim(_dim),
+              hash(_hash), type(_type), flags(_flags), size(_size), argCount(_argCount), dimSize(_dimSize) {}
+        constexpr TypeInfo ( Type _type, std::nullptr_t, std::nullptr_t, AnnotationInfo * _annotation_info,
+                    TypeInfo * _firstType, TypeInfo * _secondType, TypeInfo ** _argTypes, const char ** _argNames, uint32_t _argCount,
+                    uint32_t _dimSize, uint32_t * _dim, uint32_t _flags, uint32_t _size, uint64_t _hash )
+            : annotation_info(_annotation_info), firstType(_firstType), secondType(_secondType), argTypes(_argTypes), argNames(_argNames), dim(_dim),
+              hash(_hash), type(_type), flags(_flags), size(_size), argCount(_argCount), dimSize(_dimSize) {}
+        constexpr TypeInfo ( Type _type, std::nullptr_t, std::nullptr_t, std::nullptr_t,
+                    TypeInfo * _firstType, TypeInfo * _secondType, TypeInfo ** _argTypes, const char ** _argNames, uint32_t _argCount,
+                    uint32_t _dimSize, uint32_t * _dim, uint32_t _flags, uint32_t _size, uint64_t _hash )
+            : TypeInfo(_type, (StructInfo *)nullptr, nullptr, nullptr, _firstType, _secondType, _argTypes, _argNames, _argCount,
+                    _dimSize, _dim, _flags, _size, _hash) {}
         __forceinline bool isRef() const { return flags & flag_ref; }
         __forceinline bool isRefType() const { return flags & flag_refType; }
         __forceinline bool isRefValue() const { return flags & flag_refValue; }
@@ -537,21 +415,17 @@ namespace das
         uint32_t                    offset;
         uint32_t                    nextGcField;
         VarInfo() = default;
-        VarInfo(Type _type, StructInfo * _structType, EnumInfo * _enumType, AnnotationInfo * _annotation_info,
+        template <typename StructT, typename EnumT, typename AnnotationT>
+        constexpr VarInfo(Type _type, StructT _structType, EnumT _enumType, AnnotationT _annotation_info,
                 TypeInfo * _firstType, TypeInfo * _secondType, TypeInfo ** _argTypes, const char ** _argNames, uint32_t _argCount,
                 uint32_t _dimSize, uint32_t * _dim, uint32_t _flags, uint32_t _size,
                 uint64_t _hash, const char * _name, uint32_t _offset, uint32_t _nextGcField,
                 AnnotationArgumentInfo * _annotation_arguments = nullptr, uint32_t _annotation_argument_count = 0 ) :
             TypeInfo(_type,_structType,_enumType,_annotation_info,
                     _firstType,_secondType,_argTypes,_argNames,_argCount,
-                     _dimSize,_dim,_flags,_size,_hash) {
-                name               = _name;
-                offset             = _offset;
-                nextGcField        = _nextGcField;
-                annotation_arguments       = _annotation_arguments;
-                annotation_argument_count  = _annotation_argument_count;
-                value = v_zero();
-        }
+                     _dimSize,_dim,_flags,_size,_hash),
+            value{}, name(_name), annotation_arguments(_annotation_arguments),
+            annotation_argument_count(_annotation_argument_count), offset(_offset), nextGcField(_nextGcField) {}
     };
 
     struct StructInfo {
@@ -573,22 +447,13 @@ namespace das
         uint32_t    firstGcField;
         uint32_t    annotation_count;
         StructInfo() = default;
-        StructInfo(
+        constexpr StructInfo(
             const char * _name, const char * _module_name, uint32_t _flags, VarInfo ** _fields, uint32_t _count,
             uint32_t _size, uint64_t _init_mnh, AnnotationInfo * _annotations, uint32_t _annotation_count,
-            uint64_t _hash, uint32_t _firstGcField ) {
-                name =            _name;
-                module_name =     _module_name;
-                flags =           _flags;
-                fields =          _fields;
-                count =           _count;
-                size =            _size;
-                init_mnh =        _init_mnh;
-                annotations =     _annotations;
-                annotation_count = _annotation_count;
-                hash =            _hash;
-                firstGcField =    _firstGcField;
-        }
+            uint64_t _hash, uint32_t _firstGcField )
+            : name(_name), module_name(_module_name), fields(_fields), annotations(_annotations), hash(_hash),
+              init_mnh(_init_mnh), flags(_flags), count(_count), size(_size), firstGcField(_firstGcField),
+              annotation_count(_annotation_count) {}
     };
 
     struct EnumValueInfo {
@@ -683,25 +548,12 @@ namespace das
         // host's; 0 = none (builtins, AOT/JIT frames) - every gate check refuses
         uint32_t                spaceId;
         FuncInfo() = default;
-        FuncInfo( const char * _name, const char * _cppName, VarInfo ** _fields, uint32_t _count, uint32_t _stackSize,
+        constexpr FuncInfo( const char * _name, const char * _cppName, VarInfo ** _fields, uint32_t _count, uint32_t _stackSize,
                 TypeInfo * _result, LocalVariableInfo ** _locals, uint32_t _localCount, uint64_t _hash, uint32_t _flags,
-                AnnotationInfo * _annotations = nullptr, uint32_t _annotation_count = 0 ) {
-            name =       _name;
-            cppName =    _cppName;
-            fields =     _fields;
-            count =      _count;
-            stackSize =  _stackSize;
-            result =     _result;
-            locals =     _locals;
-            localCount = _localCount;
-            hash =       _hash;
-            flags =      _flags;
-            globals =    nullptr;
-            globalCount = 0;
-            annotations = _annotations;
-            annotation_count = _annotation_count;
-            spaceId = 0;
-        }
+                AnnotationInfo * _annotations = nullptr, uint32_t _annotation_count = 0 )
+            : name(_name), cppName(_cppName), fields(_fields), result(_result), locals(_locals), globals(nullptr),
+              annotations(_annotations), hash(_hash), flags(_flags), count(_count), stackSize(_stackSize),
+              localCount(_localCount), globalCount(0), annotation_count(_annotation_count), spaceId(0) {}
     };
 
     DAS_API string das_to_string ( Type t );

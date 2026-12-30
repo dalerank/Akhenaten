@@ -11,6 +11,7 @@ set(DAS_FORK_FILES
     LICENSE FORK.md
     include
     src/ast src/builtin src/hal src/misc src/parser src/runtime src/simulate
+    3rdparty/fast_float
     3rdparty/fmt/LICENSE 3rdparty/fmt/include
     3rdparty/uriparser/COPYING 3rdparty/uriparser/include 3rdparty/uriparser/src
     daslib

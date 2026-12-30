@@ -318,55 +318,63 @@ namespace das {
         return false;
     }
 
+    struct StructureWalkGuard {
+        const Structure * guarded = nullptr;
+        bool entered = true;
+        explicit StructureWalkGuard ( const Structure * st ) {
+            if ( st->module && st->module->frozen ) return;
+            entered = !st->circularGuard;
+            if ( entered ) {
+                st->circularGuard = true;
+                guarded = st;
+            }
+        }
+        ~StructureWalkGuard () {
+            if ( guarded ) guarded->circularGuard = false;
+        }
+    };
+
     bool Structure::canCopy(bool tempMatters) const {
-        if ( circularGuard ) return true;
-        circularGuard = true;
+        StructureWalkGuard guard(this);
+        if ( !guard.entered ) return true;
         for ( const auto & fd : fields ) {
             if ( !fd.type->canCopy(tempMatters) ) {
-                circularGuard = false;
                 return false;
             }
         }
-        circularGuard = false;
         return true;
     }
 
     bool Structure::canMove() const {
-        if ( circularGuard ) return true;
-        circularGuard = true;
+        StructureWalkGuard guard(this);
+        if ( !guard.entered ) return true;
         for ( const auto & fd : fields ) {
             if ( !fd.type->canMove() ) {
-                circularGuard = false;
                 return false;
             }
         }
-        circularGuard = false;
         return true;
     }
 
     bool Structure::canCloneFromConst() const {
-        if ( circularGuard ) return true;
-        circularGuard = true;
+        StructureWalkGuard guard(this);
+        if ( !guard.entered ) return true;
         for ( const auto & fd : fields ) {
             if ( !fd.type->canCloneFromConst() ) {
-                circularGuard = false;
                 return false;
             }
         }
-        circularGuard = false;
         return true;
     }
 
     bool Structure::canClone() const {
-        if ( circularGuard ) return true;
-        circularGuard = true;
+        StructureWalkGuard guard(this);
+        if ( !guard.entered ) return true;
         for ( const auto & fd : fields ) {
             if ( !fd.type->canClone() ) {
-                circularGuard = false;
                 return false;
             }
         }
-        circularGuard = false;
         return true;
     }
 
@@ -414,8 +422,9 @@ namespace das {
     }
 
     uint64_t Structure::getSizeOf64() const {
-        if ( circularGuard ) return 1;
-        circularGuard = true;
+        int structAl = getAlignOf() - 1;
+        StructureWalkGuard guard(this);
+        if ( !guard.entered ) return 1;
         uint64_t size = 0;
         const Structure * cppLayoutParent = nullptr;
         for ( const auto & fd : fields ) {
@@ -434,15 +443,14 @@ namespace das {
             // an empty struct field is 0 bytes in daScript but occupies >=1 byte in C++.
             size += das::max(uint64_t(1), fd.type->getSizeOf64());
         }
-        circularGuard = false;
-        int al = getAlignOf() - 1;
-        size = (size + al) & ~al;
+        size = (size + structAl) & ~structAl;
         return size;
     }
 
     uint64_t Structure::getSizeOf64(bool & failed) const {
-        if ( circularGuard ) return 1;
-        circularGuard = true;
+        int structAl = getAlignOfFailed(failed) - 1;
+        StructureWalkGuard guard(this);
+        if ( !guard.entered ) return 1;
         uint64_t size = 0;
         const Structure * cppLayoutParent = nullptr;
         for ( const auto & fd : fields ) {
@@ -460,31 +468,27 @@ namespace das {
             size = (size + al) & ~al;
             size += das::max(uint64_t(1), fd.type->getSizeOf64(failed));
         }
-        circularGuard = false;
-        int al = getAlignOfFailed(failed) - 1;
-        size = (size + al) & ~al;
+        size = (size + structAl) & ~structAl;
         return size;
     }
 
     int Structure::getAlignOf() const {
-        if ( circularGuard ) return 1;
-        circularGuard = true;
+        StructureWalkGuard guard(this);
+        if ( !guard.entered ) return 1;
         int align = 1;
         for ( const auto & fd : fields ) {
             align = das::max ( fd.type->getAlignOf(), align );
         }
-        circularGuard = false;
         return align;
     }
 
     int Structure::getAlignOfFailed(bool & failed) const {
-        if ( circularGuard ) return 1;
-        circularGuard = true;
+        StructureWalkGuard guard(this);
+        if ( !guard.entered ) return 1;
         int align = 1;
         for ( const auto & fd : fields ) {
             align = das::max ( fd.type->getAlignOfFailed(failed), align );
         }
-        circularGuard = false;
         return align;
     }
 
@@ -522,6 +526,11 @@ namespace das {
         if ( addr->rtti_isCast() ) addr = static_cast<ExprCast*>(addr)->subexpr;
         if ( !addr->rtti_isAddr() ) return nullptr;
         return static_cast<ExprAddr*>(addr)->func;
+    }
+
+    bool Structure::isSealedMethod ( const string & name ) const {
+        auto field = findField(name);
+        return field && field->classMethod && (field->sealed || sealed);
     }
 
     const Structure * Structure::findFieldParent ( const string & na ) const {
@@ -762,14 +771,56 @@ namespace das {
         return inferStack.size() ? inferStack[0].at : atL;
     }
 
+    static void describeTypeAbbreviated ( TextWriter & ss, const TypeDeclPtr & type, uint32_t typeNodeLimit ) {
+        uint32_t budget = typeNodeLimit;
+        if ( type->fitsNodeBudget(budget) ) {
+            ss << *type;
+        } else {
+            ss << das_to_string(type->baseType) << "<...>";
+        }
+    }
+
+    static void describeSignature ( TextWriter & ss, const Function * fn, Function::DescribeModule moduleName, Function::DescribeExtra extra, uint32_t typeNodeLimit ) {
+        if ( moduleName==Function::DescribeModule::yes && fn->module && !fn->module->name.empty() ) {
+            ss << fn->module->name << "::";
+        }
+        if ( !isalpha(fn->name[0]) && fn->name[0]!='_' && fn->name[0]!='`' ) {
+            ss << "operator ";
+        }
+        ss << fn->name;
+        if ( fn->arguments.size() ) {
+            ss << "(";
+            for ( auto & arg : fn->arguments ) {
+                ss << arg->name << ": ";
+                describeTypeAbbreviated(ss, arg->type, typeNodeLimit);
+                if ( extra==Function::DescribeExtra::yes && arg->init ) {
+                    ss << " = " << *arg->init;
+                }
+                if ( arg != fn->arguments.back() ) ss << "; ";
+            }
+            ss << ")";
+        }
+        if ( fn->result ) {
+            ss << ": ";
+            describeTypeAbbreviated(ss, fn->result, typeNodeLimit);
+        }
+    }
+
+    static constexpr uint32_t errorTypeNodeLimit = 64;
+
+    // src/ast/ARCHITECTURE_INFER.md#instance-type-size
     string Function::getLocationExtra() const {
         if ( !inferStack.size() ) {
             return "";
         }
         TextWriter ss;
-        ss << "\nwhile compiling " << describe() << "\n";
+        ss << "\nwhile compiling ";
+        describeSignature(ss, this, DescribeModule::no, DescribeExtra::no, errorTypeNodeLimit);
+        ss << "\n";
         for ( const auto & ih : inferStack ) {
-            ss << "instanced from " << ih.func->describe() << " at " << ih.at.describe() << "\n";
+            ss << "instanced from ";
+            describeSignature(ss, ih.func, DescribeModule::no, DescribeExtra::no, errorTypeNodeLimit);
+            ss << " at " << ih.at.describe() << "\n";
         }
         return ss.str();
     }
@@ -788,27 +839,7 @@ namespace das {
 
     string Function::describe(DescribeModule moduleName, DescribeExtra extra) const {
         TextWriter ss;
-        if ( moduleName==DescribeModule::yes && module && !module->name.empty() ) {
-            ss << module->name << "::";
-        }
-        if ( !isalpha(name[0]) && name[0]!='_' && name[0]!='`' ) {
-            ss << "operator ";
-        }
-        ss << name;
-        if ( arguments.size() ) {
-            ss << "(";
-            for ( auto & arg : arguments ) {
-                ss << arg->name << ": " << *arg->type;
-                if ( extra==DescribeExtra::yes && arg->init ) {
-                    ss << " = " << *arg->init;
-                }
-                if ( arg != arguments.back() ) ss << "; ";
-            }
-            ss << ")";
-        }
-        if ( result ) {
-            ss << ": " << result->describe();
-        }
+        describeSignature(ss, this, moduleName, extra, UINT32_MAX);
         return ss.str();
     }
 
@@ -1179,6 +1210,7 @@ namespace das {
 
     ExpressionPtr Expression::autoDereference ( ExpressionPtr expr ) {
         if ( expr->type && !expr->type->isAutoOrAlias() && expr->type->isRef() && !expr->type->isRefType() ) {
+            if ( expr->rtti_isAt() ) static_cast<ExprAt *>(expr)->underDeref = true;
             auto ar2l = new ExprRef2Value();
             ar2l->subexpr = expr;
             ar2l->at = expr->at;
@@ -1545,6 +1577,18 @@ namespace das {
         cexpr->isInvokeMethod = isInvokeMethod;
         cexpr->isDataElement = isDataElement;
         return cexpr;
+    }
+
+    ExprField * ExprInvoke::methodField() const {
+        if ( !isInvokeMethod || arguments.empty() ) return nullptr;
+        auto callee = arguments[0];
+        if ( callee->rtti_isR2V() ) callee = static_cast<ExprRef2Value *>(callee)->subexpr;
+        return callee->rtti_isField() ? static_cast<ExprField *>(callee) : nullptr;
+    }
+
+    bool ExprInvoke::isCopyOrMove() const {
+        auto blockT = arguments[0]->type;
+        return blockT->firstType && blockT->firstType->isRefType() && !blockT->firstType->ref;
     }
 
     // ExprErase

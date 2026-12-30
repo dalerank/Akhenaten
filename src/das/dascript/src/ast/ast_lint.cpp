@@ -2,6 +2,7 @@
 
 #include "daScript/ast/ast.h"
 #include "daScript/ast/ast_generate.h"
+#include "ast_bound_check_elision.h"
 #include "daScript/ast/ast_expressions.h"
 #include "daScript/ast/ast_visitor.h"
 #include "daScript/simulate/aot_builtin_ast.h"
@@ -45,6 +46,48 @@ namespace das {
         return false;
     }
 
+    bool exprReturns ( ExpressionPtr expr );
+
+    static bool bodyLeavesPass ( Expression * expr, bool orContinues ) {
+        if ( expr->rtti_isBreak() || (orContinues && expr->rtti_isContinue()) ) {
+            return true;
+        } else if ( expr->rtti_isBlock() ) {
+            auto block = static_cast<ExprBlock*>(expr);
+            for ( auto & be : block->list ) {
+                if ( bodyLeavesPass(be,orContinues) ) return true;
+                if ( be->rtti_isContinue() || be->rtti_isGoto() || exprReturns(be) ) break;
+            }
+        } else if ( expr->rtti_isIfThenElse() ) {
+            auto ite = static_cast<ExprIfThenElse*>(expr);
+            return bodyLeavesPass(ite->if_true,orContinues) || (ite->if_false && bodyLeavesPass(ite->if_false,orContinues));
+        } else if ( expr->rtti_isWith() ) {
+            return bodyLeavesPass(static_cast<ExprWith*>(expr)->body,orContinues);
+        } else if ( expr->rtti_isUnsafe() ) {
+            return bodyLeavesPass(static_cast<ExprUnsafe*>(expr)->body,orContinues);
+        } else if ( strcmp(expr->__rtti,"ExprTryCatch")==0 ) {
+            auto tc = static_cast<ExprTryCatch*>(expr);
+            return bodyLeavesPass(tc->try_block,orContinues) || bodyLeavesPass(tc->catch_block,orContinues);
+        }
+        return false;
+    }
+
+    static bool bodyBreaks ( Expression * body ) { return bodyLeavesPass(body, false); }
+    static bool bodyBreaksOrContinues ( Expression * body ) { return bodyLeavesPass(body, true); }
+
+    static bool loopNeverFallsThrough ( ExprWhile * wh ) {
+        if ( !wh->cond->rtti_isConstant() || !wh->cond->type || wh->cond->type->baseType!=Type::tBool ) return false;
+        if ( !static_cast<ExprConstBool*>(wh->cond)->getValue() ) return false;
+        return !bodyBreaks(wh->body);
+    }
+
+    static bool loopNeverFallsThrough ( ExprFor * fr ) {
+        for ( auto & src : fr->sources ) {
+            auto r = constRange(src);
+            if ( !r || r->first>=r->second ) return false;
+        }
+        return exprReturns(fr->body) && !bodyBreaksOrContinues(fr->body);
+    }
+
     bool exprReturns ( ExpressionPtr expr ) {
         if ( expr->rtti_isReturn() ) {
             return true;
@@ -72,53 +115,12 @@ namespace das {
             auto wth = static_cast<ExprWith*>(expr);
             return exprReturns(wth->body);
         } else if ( expr->rtti_isWhile() ) {
-            auto wh = static_cast<ExprWhile*>(expr);
-            return exprReturns(wh->body);
+            return loopNeverFallsThrough(static_cast<ExprWhile*>(expr));
         } else if ( expr->rtti_isFor() ) {
-            auto fr = static_cast<ExprFor*>(expr);
-            return exprReturns(fr->body);
+            return loopNeverFallsThrough(static_cast<ExprFor*>(expr));
         } else if ( expr->rtti_isUnsafe() ) {
             auto us = static_cast<ExprUnsafe*>(expr);
             return exprReturns(us->body);
-        }
-        return false;
-    }
-
-   bool exprReturnsOrBreaks ( ExpressionPtr expr ) {
-        if ( expr->rtti_isReturn() ) {
-            return true;
-        } else if ( expr->rtti_isBlock() ) {
-            auto block = static_cast<ExprBlock*>(expr);
-            if ( hasLabels(block) ) {
-                // NOTE: block with labels assumed to always return for now. real world analysis is hard
-                return true;
-            } else {
-                for ( auto & be : block->list ) {
-                    if ( be->rtti_isBreak() || be->rtti_isContinue() || be->rtti_isGoto() ) {
-                        return true;
-                    }
-                    if ( exprReturnsOrBreaks(be) ) {
-                        return true;
-                    }
-                }
-            }
-        } else if ( expr->rtti_isIfThenElse() ) {
-            auto ite = static_cast<ExprIfThenElse*>(expr);
-            if ( ite->if_false ) {
-                return exprReturnsOrBreaks(ite->if_true) && exprReturnsOrBreaks(ite->if_false);
-            }
-        } else if ( expr->rtti_isWith() ) {
-            auto wth = static_cast<ExprWith*>(expr);
-            return exprReturnsOrBreaks(wth->body);
-        } else if ( expr->rtti_isWhile() ) {
-            auto wh = static_cast<ExprWhile*>(expr);
-            return exprReturns(wh->body);   // note has its own break
-        } else if ( expr->rtti_isFor() ) {
-            auto fr = static_cast<ExprFor*>(expr);
-            return exprReturns(fr->body);   // note has its own break
-        } else if ( expr->rtti_isUnsafe() ) {
-            auto us = static_cast<ExprUnsafe*>(expr);
-            return exprReturnsOrBreaks(us->body);
         }
         return false;
     }
@@ -496,7 +498,8 @@ namespace das {
         virtual void preVisitAlias ( TypeDecl * td, const string & name ) override {
             Visitor::preVisitAlias(td,name);
             if ( !td->isAuto() ) {
-                if ( td->getSizeOf64()>0x7fffffff ) {
+                bool failed = false;
+                if ( td->getSizeOf64(failed)>0x7fffffff && !failed ) {
                     program->error("alias '" + name + "' is too big", "", "",
                         td->at, CompilationError::exceeds_type_alias );
                 }
@@ -853,16 +856,9 @@ namespace das {
         }
         virtual ExpressionPtr visit ( ExprInvoke * expr ) override {
             Visitor::visit(expr);
-            if ( expr->isInvokeMethod ) {
-                auto arg0 = expr->arguments[0];
-                if ( arg0->rtti_isR2V() ) {
-                    arg0 = static_cast<ExprRef2Value*>(arg0)->subexpr;
-                }
-                if ( arg0->rtti_isField() ) {
-                    auto field = static_cast<ExprField*>(arg0);
-                    if ( field->value->rtti_isTypeDecl() ) {
-                        usedTypeExprs.erase(field->value);
-                    }
+            if ( auto field = expr->methodField() ) {
+                if ( field->value->rtti_isTypeDecl() ) {
+                    usedTypeExprs.erase(field->value);
                 }
             }
             return expr;
@@ -902,6 +898,8 @@ namespace das {
         virtual void preVisit ( ExprOp3 * expr ) override {
             Visitor::preVisit(expr);
             verifyOnlyFastAot(expr->func, expr->at);
+            ternaryLookups.emplace_back();
+            ternaryLookups.back().before = tableLookupCollision.back();
             if ( checkAotSideEffects ) {
                 if ( !expr->subexpr->noNativeSideEffects || !expr->left->noNativeSideEffects || !expr->right->noNativeSideEffects ) {
                     program->error("side effects may affect evaluation order", "", "", expr->at,
@@ -1078,6 +1076,12 @@ namespace das {
                     }
                 }
             }
+            if ( fn->mustInline ) {
+                string err;
+                if ( !canFunctionInline(fn, err) || !isInlineRecursionFree(fn, err) ) {
+                    program->error("function annotation lint failed\n", err, "", fn->at, CompilationError::runtime_function_annotation );
+                }
+            }
             if ( (fn->init | fn->shutdown) && disableInit ) { // we double-check here. we check in the infer first, but this here is for the case where macro does it later
                 program->error("[init] is disabled in the options or CodeOfPolicies",  "", "",
                     fn->at, CompilationError::cant_function);
@@ -1197,7 +1201,7 @@ namespace das {
         virtual void preVisitBlockExpression ( ExprBlock * block, Expression * expr ) override {
             Visitor::preVisitBlockExpression(block, expr);
             tableLookupCollision.push_back(das_hash_set<uint64_t>());
-            if ( expr->rtti_isOp2() ) {
+            if ( expr->rtti_isOp2() && !expr->generated ) {
                 auto op2 = static_cast<ExprOp2 *>(expr);
                 if ( op2->func && op2->func->builtIn && !op2->func->hasObservableEffects() ) {
                     program->error("top level no side effect operation " + op2->op, "", "",
@@ -1213,7 +1217,7 @@ namespace das {
         virtual void preVisitBlockFinalExpression ( ExprBlock * block, Expression * expr ) override {
             Visitor::preVisitBlockFinalExpression(block, expr);
             tableLookupCollision.push_back(das_hash_set<uint64_t>());
-            if ( expr->rtti_isOp2() ) {
+            if ( expr->rtti_isOp2() && !expr->generated ) {
                 auto op2 = static_cast<ExprOp2 *>(expr);
                 if ( op2->func && op2->func->builtIn && !op2->func->hasObservableEffects() ) {
                     program->error("top level no side effect operation " + op2->op, "", "",
@@ -1224,6 +1228,25 @@ namespace das {
         virtual ExpressionPtr visitBlockFinalExpression (  ExprBlock * block, Expression * expr ) override {
             tableLookupCollision.pop_back();
             return Visitor::visitBlockFinalExpression(block,expr);
+        }
+        // src/ast/ARCHITECTURE.md#table-lookup-collision
+        virtual void preVisitLeft ( ExprOp3 * expr, Expression * left ) override {
+            Visitor::preVisitLeft(expr, left);
+            auto & frame = ternaryLookups.back();
+            frame.seen = tableLookupCollision.back();
+            tableLookupCollision.back() = frame.before;
+        }
+        virtual void preVisitRight ( ExprOp3 * expr, Expression * right ) override {
+            Visitor::preVisitRight(expr, right);
+            auto & frame = ternaryLookups.back();
+            for ( auto h : tableLookupCollision.back() ) frame.seen.insert(h);
+            tableLookupCollision.back() = frame.before;
+        }
+        virtual ExpressionPtr visit ( ExprOp3 * expr ) override {
+            auto & frame = ternaryLookups.back();
+            for ( auto h : frame.seen ) tableLookupCollision.back().insert(h);
+            ternaryLookups.pop_back();
+            return Visitor::visit(expr);
         }
         virtual void preVisit ( ExprAt * expr ) override {
             Visitor::preVisit(expr);
@@ -1253,6 +1276,11 @@ namespace das {
         bool anyUnsafe = false;
         das_hash_set<Expression *> usedTypeExprs;
         vector<das_hash_set<uint64_t>> tableLookupCollision;
+        struct TernaryLookups {
+            das_hash_set<uint64_t> before;
+            das_hash_set<uint64_t> seen;
+        };
+        vector<TernaryLookups> ternaryLookups;
     };
 
     struct Option {
@@ -1311,6 +1339,7 @@ namespace das {
         "never_inline",                 Type::tBool,    // module-wide inline opt-out (ast_inline.cpp)
         // fusion registered via its CodeOfPolicies field
         "remove_unused_symbols",        Type::tBool,
+        "strict_aliasing",              Type::tBool,
     // language
         "always_export_initializer",    Type::tBool,
         "infer_time_folding",           Type::tBool,

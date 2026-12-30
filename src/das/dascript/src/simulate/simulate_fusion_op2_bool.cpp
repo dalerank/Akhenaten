@@ -4,13 +4,12 @@
 #pragma warning(disable:4505)
 #endif
 
-#include "daScript/simulate/simulate_fusion.h"
+#include "simulate_fusion.h"
 
 #if DAS_FUSION
 
 #include "daScript/simulate/sim_policy.h"
-#include "daScript/ast/ast.h"
-#include "daScript/simulate/simulate_fusion_op2.h"
+#include "simulate_fusion_op2.h"
 
 // fake DAS_NODE to support boolean eval
 #undef DAS_NODE
@@ -32,16 +31,17 @@ namespace das {
     IMPLEMENT_OP2_NUMERIC(Gt);
     IMPLEMENT_OP2_NUMERIC(Less);
 
-    void createFusionEngine_op2_bool()
-    {
-        REGISTER_OP2_WORKHORSE(Equ);
-        REGISTER_OP2_WORKHORSE(NotEqu);
+    static constexpr FusionEntry fusionEntries_op2_bool[] = {
+        REGISTER_OP2_WORKHORSE(Equ)
+        REGISTER_OP2_WORKHORSE(NotEqu)
 
-        REGISTER_OP2_NUMERIC(LessEqu);
-        REGISTER_OP2_NUMERIC(GtEqu);
-        REGISTER_OP2_NUMERIC(Gt);
-        REGISTER_OP2_NUMERIC(Less);
-    }
+        REGISTER_OP2_NUMERIC(LessEqu)
+        REGISTER_OP2_NUMERIC(GtEqu)
+        REGISTER_OP2_NUMERIC(Gt)
+        REGISTER_OP2_NUMERIC(Less)
+    };
+
+    FUSION_TABLE(fusionTable_op2_bool, fusionEntries_op2_bool)
 }
 
 #endif

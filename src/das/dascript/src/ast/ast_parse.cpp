@@ -2,13 +2,14 @@
 
 #include "daScript/ast/ast.h"
 #include "daScript/ast/dyn_modules.h"
-#include "daScript/ast/ast_infer_type.h"
+#include "daScript/misc/sysos.h"
+#include "ast_infer_type.h"
 #include "daScript/ast/ast_serializer.h"
 #include "daScript/ast/ast_expressions.h"
-#include "daScript/ast/ast_gc_report.h"
-#include "daScript/ast/ast_escape_analysis.h"
+#include "ast_gc_report.h"
+#include "ast_escape_analysis.h"
 #include "daScript/ast/ast_cfg.h"
-#include "daScript/ast/ast_bound_check_elision.h"
+#include "ast_bound_check_elision.h"
 #include "daScript/misc/das_common.h"
 #include "daScript/simulate/simulate.h"
 #include "daScript/simulate/aot_builtin.h"
@@ -27,6 +28,7 @@ union YYSTYPE;
 
 #define YY_NO_UNISTD_H
 #include "../parser/lex2.yy.h"
+#include "devirtualize.h"
 
 void das2_yybegin(const char * str, uint32_t len, yyscan_t yyscanner);
 int das2_yyparse(yyscan_t yyscanner);
@@ -42,7 +44,8 @@ DAS_CC_API das::smart_ptr<das::FileAccess> get_file_access( char * pak ) {
     if ( pak && *pak ) {
         das::ModuleGroup dummyLibGroup;
         das::TextWriter tout;
-        auto program = das::compileDaScript(pak, das::make_smart<das::FsFileAccess>(), tout, dummyLibGroup);
+        auto access = das::make_smart<das::FsFileAccess>();
+        auto program = das::compileDaScript(pak, access, tout, dummyLibGroup);
         return das::make_smart<das::FsFileAccess>(pak, program);
     } else {
         return das::make_smart<das::FsFileAccess>();
@@ -87,19 +90,6 @@ namespace das {
         auto fileInfo = make_unique<TextFileInfo>((char *) str, uint32_t(str_len), false);
         access->setFileInfo(modName, das::move(fileInfo));
         ModuleGroup dummyLibGroup;
-        // the stream stays hidden here - src/ast/ARCHITECTURE.md#module-cache-read
-        struct HiddenStream {
-            daScriptEnvironment * env;
-            AstSerializer * read, * write;
-            HiddenStream ( daScriptEnvironment * e ) : env(e), read(e->serializer_read), write(e->serializer_write) {
-                env->serializer_read = nullptr;
-                env->serializer_write = nullptr;
-            }
-            ~HiddenStream () {
-                env->serializer_read = read;
-                env->serializer_write = write;
-            }
-        } hidden(daScriptEnvironment::getBound());
         auto program = parseDaScript(modName, "", access, issues, dummyLibGroup, true);
         module->ownFileInfo = access->letGoOfFileInfo(modName);
         DAS_ASSERTF(module->ownFileInfo,"something went wrong and FileInfo for builtin module can not be obtained");
@@ -417,8 +407,16 @@ namespace das {
 
     string getDasRoot ( void );
 
-    static string get_builtin_path() {
-        return getDasRoot() + "/daslib/builtin.das";
+    static string get_builtin_path ( const FileAccessPtr & access ) {
+        string rootPath = getDasRoot() + "/daslib/builtin.das";
+        if ( !access ) return rootPath;
+        string fileName = access->getModuleInfo("daslib/builtin", "").fileName;
+        return fileName.empty() || !access->getFileInfo(fileName) ? rootPath : fileName;
+    }
+
+    static bool isSameFileAnySpelling ( const FileAccessPtr & access, const string & a, const string & b ) {
+        if ( access->isSameFileName(a, b) ) return true;
+        return normalizeFileName(a.c_str()) == normalizeFileName(b.c_str());
     }
 
     bool getPrerequisits ( const string & fileName,
@@ -547,7 +545,7 @@ namespace das {
                             info.requireName = modRec.name;
                             req.push_back(info);
                         } else {
-                            if ( !access->isSameFileName(it_r->fileName, info.fileName) ) {
+                            if ( !isSameFileAnySpelling(access, it_r->fileName, info.fileName) ) {
                                 if ( access->getFileInfo(info.fileName) ) {
                                     // same module name, different file name, both files exist
                                     if ( builtin_string_stricmp(it_r->fileName.c_str(), info.fileName.c_str()) == 0 ) {
@@ -644,8 +642,8 @@ namespace das {
     // reader reject a cache written by a different protocol/version cleanly, instead of
     // desyncing on a layout difference mid-record.
     static constexpr uint32_t SER_MODULE_STREAM_MAGIC = 0x4D534144u;    // 'DASM'
-    // sanity bound on a record's macro-dependency count: a real program registers a handful
-    // (one per consumed sidecar/config); anything past this reads as stream corruption
+    // sanity bound on a record's dependency count: real programs register
+    // far fewer inputs; anything past this reads as stream corruption
     static constexpr uint32_t SER_MAX_MACRO_DEPS = 4096u;
     static constexpr uint64_t FNV64A_SEED = 14695981039346656037ull;   // any nonzero constant serves: size (-1 absent vs 0 empty) already separates the states
 
@@ -660,13 +658,13 @@ namespace das {
         uint64_t hash = 0;
         statAndHashFileDependency(path, size, hash);
         for ( auto & dep : program->moduleCacheDependencies ) {
-            if ( get<0>(dep) == path ) {
+            if ( get<0>(dep) == path && !get<3>(dep) ) {
                 get<1>(dep) = size;
                 get<2>(dep) = hash;
                 return;
             }
         }
-        program->moduleCacheDependencies.emplace_back(path, size, hash);
+        program->moduleCacheDependencies.emplace_back(path, size, hash, false);
     }
 
     void statAndHashFileDependency ( const string & path, int64_t & size, uint64_t & hash ) {
@@ -695,7 +693,7 @@ namespace das {
             return;
         }
 #if !defined(DAS_NO_FILEIO)
-        FILE * f = fopen(path.c_str(), "rb");
+        FILE * f = das_fopen_utf8(path.c_str(), "rb");
         if ( !f ) return;
         fseek(f, 0, SEEK_END);
         long fsize = ftell(f);
@@ -742,9 +740,9 @@ namespace das {
             const FileAccessPtr & access,
             const string        & fileName,
             ModuleGroup         & libGroup,
-            TextWriter & logs ) {
-        auto & serializer_read = daScriptEnvironment::getBound()->serializer_read;
-        auto & serializer_write = daScriptEnvironment::getBound()->serializer_write;
+            TextWriter & logs,
+            const ModuleCacheStream & stream ) {
+        auto [serializer_read, serializer_write] = stream;
 
         if ( serializer_read == nullptr || serializer_read->seenNewModule ) {
             return false;
@@ -783,7 +781,7 @@ namespace das {
         uint8_t saved_flags = 0;
         uint64_t payload_size = 0;
         uint32_t depCount = 0;
-        vector<tuple<string,int64_t,uint64_t>> savedDeps;
+        decltype(program->moduleCacheDependencies) savedDeps;
         uint32_t reqCount = 0;
         vector<string> savedReq;
         if ( !serializer_read->trySerialize([&](AstSerializer & serializer) {
@@ -791,8 +789,9 @@ namespace das {
             serializer << saved_size;
             serializer.serializeTemp(saved_filename);
             serializer << saved_flags;
-            // macro file dependencies (Program::moduleCacheDependencies) ride the record
-            // header, not the payload: they must be validated BEFORE the payload is trusted
+            // dependencies (Program::moduleCacheDependencies) ride the
+            // record header, not the payload: they must be validated BEFORE
+            // the payload is trusted
             serializer << depCount;
             if ( depCount <= SER_MAX_MACRO_DEPS ) {
                 savedDeps.resize(depCount);
@@ -800,6 +799,7 @@ namespace das {
                     serializer.serializeTemp(get<0>(dep));
                     serializer << get<1>(dep);
                     serializer << get<2>(dep);
+                    serializer << get<3>(dep);
                 }
             }
             serializer << reqCount;
@@ -817,19 +817,30 @@ namespace das {
             return false;
         }
 
-        // a compile-time input a macro consumed (a tune sidecar) changed since this record was
-        // written, so its cached stamps are stale. Compared by CONTENT (size + hash), not mtime:
-        // apps rewrite their sidecar byte-identically on exit, and that must not churn the cache.
+        // Compare compile-time inputs by CONTENT (size + hash), not mtime:
+        // apps rewrite their sidecar byte-identically on exit, and that
+        // must not churn the cache.
         for ( auto & dep : savedDeps ) {
             int64_t depSize = -1;
             uint64_t depHash = 0;
-            statAndHashFileDependency(get<0>(dep), depSize, depHash);
+            bool isSource = get<3>(dep);
+            if ( isSource ) {
+                stampModuleSource(access, get<0>(dep), depSize, depHash);
+            } else {
+                statAndHashFileDependency(get<0>(dep), depSize, depHash);
+            }
             if ( depSize != get<1>(dep) || depHash != get<2>(dep) ) {
                 serializer_read->seenNewModule = true;
                 serializer_read->failed = true;
                 serializer_read->cutoffFile = fileName;
-                serializer_read->cutoffReason = "macro dependency '" + get<0>(dep) + "' changed";
-                if ( !serializer_read->quietCache ) logs << "ser: macro dependency changed '" << get<0>(dep) << "' (e.g. a re-minted tune sidecar)\n";
+                serializer_read->cutoffReason = isSource
+                    ? "included source '" + get<0>(dep) + "' changed"
+                    : "macro dependency '" + get<0>(dep) + "' changed";
+                if ( !serializer_read->quietCache ) {
+                    logs << "ser: " << (isSource ? "included source"
+                        : "macro dependency") << " changed '"
+                         << get<0>(dep) << "'\n";
+                }
                 return false;
             }
         }
@@ -1018,34 +1029,19 @@ namespace das {
         return false;
     }
 
-    // `Function::lookup` keys cache entries by `intptr_t(structType)` via
-    // `getLookupHash(types)`. After gc sweep, freed Structure addresses can be
-    // reused by later allocations — a stale cached `false` then poisons the
-    // lookup for the new Structure at the same address, surfacing as a flaky
-    // "no matching functions or generics" on legitimate calls. Clear every
-    // function/generic cache before gc_guard sweeps.
-    static void clearAllFunctionLookups() {
-        Module::foreach([](Module * m) -> bool {
-            m->functions.foreach([](auto & fn) { fn->lookup.clear(); });
-            m->generics.foreach([](auto & fn) { fn->lookup.clear(); });
-            return true;
-        });
-    }
-
     // compileDaScript runs its top-level post-parse steps (deriveAliases/allocateStack/...)
     // on a transient gc_guard root; on exit this merges that scratch into the program's
-    // module root, then clears the function/generic lookup caches before the gc_guard
-    // sweeps the rest (see clearAllFunctionLookups above for why). Only the top program
-    // sets prog; per-module parse uses ModuleGcFinalize instead.
+    // module root, and drops the program's overload cache before the gc_guard sweeps the
+    // rest. Only the top program sets prog; per-module parse uses ModuleGcFinalize instead.
     struct GcCollectOnExit {
         gc_guard & scope;
         Program * prog = nullptr;
         explicit GcCollectOnExit ( gc_guard & s ) : scope(s) {}
         ~GcCollectOnExit() {
-            if ( prog && prog->thisModule ) {
-                prog->thisModule->gc_collect(&scope.guard_root);
+            if ( prog ) {
+                prog->functionLookups.clear();
+                if ( prog->thisModule ) prog->thisModule->gc_collect(&scope.guard_root);
             }
-            clearAllFunctionLookups();
         }
         GcCollectOnExit ( const GcCollectOnExit & ) = delete;
         GcCollectOnExit & operator = ( const GcCollectOnExit & ) = delete;
@@ -1082,7 +1078,7 @@ namespace das {
                 gc_root::gc_get_active_root() = liveRoot;   // repoint active before the move frees oldRoot
                 m->module_gc_root = das::move(fresh);        // deletes oldRoot -> sweeps garbage
             }
-            clearAllFunctionLookups();
+            if ( prog ) prog->functionLookups.clear();
         }
         ModuleGcFinalize ( const ModuleGcFinalize & ) = delete;
         ModuleGcFinalize & operator = ( const ModuleGcFinalize & ) = delete;
@@ -1136,35 +1132,20 @@ namespace das {
         }
     };
 
-    // src/ast/ARCHITECTURE.md#require-after-walk - what a nested compile rebinds on the environment, put back on every exit;
-    // a walk nested in a parse or a record read also hides the stream for its duration
+    // src/ast/ARCHITECTURE.md#require-after-walk - what a nested compile rebinds on the environment, put back on every exit
     struct CompileEnvScope {
         daScriptEnvironment *   env;
         ProgramPtr              program;
         TextWriter *            log;
         const char *            fileName;
         const char *            moduleName;
-        AstSerializer *         read = nullptr;
-        AstSerializer *         write = nullptr;
-        bool                    streamHidden = false;
         CompileEnvScope ( daScriptEnvironment * e ) : env(e), program(e->g_Program), log(e->g_compilerLog),
             fileName(e->g_compilingFileName), moduleName(e->g_compilingModuleName) {}
-        void hideStream () {
-            read = env->serializer_read;
-            write = env->serializer_write;
-            env->serializer_read = nullptr;
-            env->serializer_write = nullptr;
-            streamHidden = true;
-        }
         ~CompileEnvScope () {
             env->g_Program = program;
             env->g_compilerLog = log;
             env->g_compilingFileName = fileName;
             env->g_compilingModuleName = moduleName;
-            if ( streamHidden ) {
-                env->serializer_read = read;
-                env->serializer_write = write;
-            }
         }
     };
 
@@ -1215,17 +1196,18 @@ namespace das {
                               bool exportAll,
                               bool isDep,
                               CodeOfPolicies policies,
-                              bool inferAfterParse ) {
+                              bool inferAfterParse,
+                              const ModuleCacheStream & stream = ModuleCacheStream() ) {
         verifyCodeOfPoliciesStamp(policies);
         ModuleCompileScope scope(moduleName, fileName, logs, policies, isDep);
         auto & program = scope.program;
         auto & times = scope.times;
 
         // src/ast/ARCHITECTURE.md#module-cache-read
-        auto & serializer_read = daScriptEnvironment::getBound()->serializer_read;
+        auto serializer_read = stream.read;
         uint64_t macroSim0 = serializer_read ? serializer_read->totMacroTime : 0;
         uint64_t finalize0 = serializer_read ? serializer_read->totFinalizeTime : 0;
-        if ( trySerializeProgramModule(program, access, fileName, libGroup, logs) ) {
+        if ( trySerializeProgramModule(program, access, fileName, libGroup, logs, stream) ) {
             program->access = access;   // the read replaced the program object
             auto readT = get_time_usec(times.startTicks);
             auto macroSimT = int64_t(serializer_read->totMacroTime - macroSim0);
@@ -1293,6 +1275,13 @@ namespace das {
             unbindCompilingProgram();
             return program;
         }
+        for ( const auto & inc : parserState.das_already_include ) {
+            int64_t size = -1;
+            uint64_t hash = 0;
+            stampModuleSource(access, inc, size, hash);
+            program->moduleCacheDependencies.emplace_back(inc, size, hash,
+                true);
+        }
         parserState = DasParserState();
         times.parseUsec = get_time_usec(times.startTicks);
         *totParse += times.parseUsec;
@@ -1312,13 +1301,24 @@ namespace das {
             return program;
         } else {
             inferAndFinalizeModule(program, fileName, moduleName, access, logs, libGroup, exportAll, isDep, policies, times);
-            auto & serializer_write = daScriptEnvironment::getBound()->serializer_write;
+            auto serializer_write = stream.write;
             if ( serializer_write != nullptr && !program->failed() ) {    // a failed module is no record (a persistent stream's later writeback would carry it)
                 serializer_write->parsedModules.push_back({fileName, file_hash, file_size, program, program->thisModule.get(),
                     collectRequireNames(access->getFileInfo(fileName), access)});
             }
             return program;
         }
+    }
+
+    static int32_t countUsedFunctions ( const Program * program ) {
+        int32_t count = 0;
+        program->library.foreach([&](Module * pm) -> bool {
+            for ( auto & func : pm->functions.each() ) {
+                if ( program->isUsed(func) && !func->builtIn && !func->isTemplate ) count ++;
+            }
+            return true;
+        }, "*");
+        return count;
     }
 
     static void inferAndFinalizeModule ( const ProgramPtr & program, const string & fileName, const string & moduleName,
@@ -1364,12 +1364,21 @@ namespace das {
                 }
             }
         }
-        // escape analysis after buildAccessFlags so callee sideEffectFlags (rws) are final, but
-        // before lint/foldUnsafe so the re-infer of the inserted scope_free matches the original
-        // (in-infer-loop) ordering and does not re-trip the already-folded unsafe checks.
-        // the inserted scope_free is a generated terminal call creating no new candidate and
-        // changing no rws, so a single dirty re-type is the fixpoint - goto restartInfer would
-        // re-run the whole macro/pod/relocate infer leg for nothing
+        // src/ast/ARCHITECTURE.md#lint-before-rewrites
+        if ( !program->failed() ) {
+            program->lint(logs, libGroup);
+        }
+        if ( !program->failed() && program->getOptimize() && devirtualize(program->thisModule.get()) ) {
+            program->buildAccessFlags(logs);
+        }
+        if ( !program->failed() && program->options.getBoolOption("no_aliasing", program->policies.no_aliasing) ) {
+            program->checkAliases(logs);
+        }
+        if ( !program->failed() ) {
+            while ( !program->failed() && program->patchInline() ) {
+                program->buildAccessFlags(logs);
+            }
+        }
         if ( !program->failed() ) {
             escapeAnalysis(program.get(), logs);
             // build the CFG once at this stable point and share it: the unsafe-index (bound-check
@@ -1387,14 +1396,6 @@ namespace das {
             }
         }
         gcStageReportDelta(moduleName.c_str(), fileName.c_str(), "infer", logs);
-        // fixupAnnotations runs HERE — after infer converges (types are final) but BEFORE
-        // lint / foldUnsafe / optimize, so anything a fixup() generates (the shader-blob
-        // captures: dasGlsl / dasSpirv / dasMetal filling their `{name}` globals) flows
-        // through the whole back half of the pipeline like ordinary code. A call-shaped
-        // init (e.g. the array<uint> literal's to_array_move lowering) is uninferred when
-        // fixup sets it — the gated dirty re-infer resolves it, and sitting before
-        // foldUnsafe keeps the re-infer from re-tripping already-folded unsafe (the same
-        // ordering constraint escape-analysis' scope_free insertion documents above).
         if ( !program->failed() ) {
             program->fixupAnnotations();
             if ( !program->failed() ) {
@@ -1409,8 +1410,6 @@ namespace das {
         }
         if ( !program->failed() ) {
             program->normalizeOptionTypes();
-            if (!program->failed())
-                program->lint(logs, libGroup);
             if ( policies.macro_context_collect ) libGroup.collectMacroContexts();
             if (!program->failed() && !policies.no_fold_unsafe)
                 program->foldUnsafe();
@@ -1492,7 +1491,7 @@ namespace das {
         if ( logModule && isDep ) {
             auto dt = get_time_usec(times.startTicks) / 1000000.;
             auto macroDelta = ref_time_delta_to_usec(daScriptEnvironment::getBound()->macroTimeTicks - times.macroStartTicks);
-            logs << "compiler took " << dt << ", " << program->thisModule->name << " (" << fileName << ") -- " << program->totalFunctions << " functions\n"
+            logs << "compiler took " << dt << ", " << program->thisModule->name << " (" << fileName << ") -- " << countUsedFunctions(program.get()) << " functions\n"
                  << "\tparse    " << (times.parseUsec    / 1000000.) << "\n"
                  << "\tinfer    " << (times.inferUsec    / 1000000.) << " (" << program->inferPassesUsed << " passes)\n"
                  << "\toptimize " << (times.optUsec      / 1000000.) << "\n"
@@ -1642,7 +1641,7 @@ namespace das {
             // same nameHash ends up in the library and causes
             // a hash-collision crash in addModule.
             auto promotedMod = Module::requireEx(modName, true);
-            if ( promotedMod && promotedMod->promoted ) {
+            if ( promotedMod && promotedMod->promoted && !policies.ignore_shared_modules ) {
                 promotedMod->fromExtraDependency = true;
                 libGroup.addModule(promotedMod);
                 return true;
@@ -1670,6 +1669,7 @@ namespace das {
     }
 
     void addNewModules ( ModuleGroup & libGroup, ProgramPtr program ) {
+        program->thisModule->freeze();
         libGroup.addModule(program->thisModule.release());
         program->library.foreach([&](Module * pm) -> bool {
             if ( !pm->name.empty() && pm->name!="$" ) {
@@ -1695,8 +1695,7 @@ namespace das {
         return !regFromShar;
     }
 
-    void writebackModules ( ModuleGroup & libGroup ) {
-        auto & serializer_write = daScriptEnvironment::getBound()->serializer_write;
+    void writebackModules ( ModuleGroup & libGroup, AstSerializer * serializer_write ) {
         // stream header once, at the head of the storage (a persistent serializer appends
         // several compiles into one stream - only the first one carries the header)
         if ( serializer_write->buffer->writingSize() == 0 ) {
@@ -1720,6 +1719,7 @@ namespace das {
                 *serializer_write << get<0>(dep);
                 *serializer_write << get<1>(dep);
                 *serializer_write << get<2>(dep);
+                *serializer_write << get<3>(dep);
             }
             // src/ast/ARCHITECTURE.md#module-cache-read
             uint32_t reqCount = uint32_t(requireNames.size());
@@ -1739,7 +1739,12 @@ namespace das {
             profRecord.file = fileName;
             auto profT0 = ref_time_ticks();
 #endif
-            if ( program->thisModule )  {
+            if ( thisModule->registersAtCompile ) {
+                uint8_t unreadPayload = 0;
+                *serializer_write << unreadPayload;
+                serializer_write->writingReadyModules.insert(thisModule);
+                serializer_write->clearNodeIds();
+            } else if ( program->thisModule )  {
                 // the program owns its module (entry script) - write as is, never mutate it
                 serializer_write->serializeProgram(program, libGroup);
             } else {
@@ -1881,9 +1886,8 @@ namespace das {
         return program;
     }
 
-    void disableSerializationOnDebugger ( vector<ModuleInfo> & req ) {
-        auto & serializer_read = daScriptEnvironment::getBound()->serializer_read;
-        auto & serializer_write = daScriptEnvironment::getBound()->serializer_write;
+    void disableSerializationOnDebugger ( vector<ModuleInfo> & req, ModuleCacheStream & stream ) {
+        auto & [serializer_read, serializer_write] = stream;
         if ( serializer_read == nullptr && serializer_write == nullptr )
             return;
         // the debugger installs into the environment: once daslib/debug is promoted
@@ -1962,7 +1966,7 @@ namespace das {
             TextWriter & logs, ModuleGroup & libGroup, const CodeOfPolicies & policies, bool withExtraModules ) {
         [[maybe_unused]] auto builtinModule = Module::require("$");
         DAS_ASSERTF(builtinModule, "Somehow `builtin` module is missing.");
-        bool allGood = addExtraDependency("builtin", get_builtin_path(), walk.missing, walk.circular, walk.notAllowed, walk.req,
+        bool allGood = addExtraDependency("builtin", get_builtin_path(access), walk.missing, walk.circular, walk.notAllowed, walk.req,
             walk.dependencies, walk.namelessReq, walk.namelessMismatches, access, libGroup, policies, &logs);
         if ( !allGood ) {
             auto res = make_smart<Program>();
@@ -1990,14 +1994,14 @@ namespace das {
     }
 
     static ProgramPtr parseRequiredModules ( const vector<ModuleInfo> & req, const FileAccessPtr & access, TextWriter & logs,
-            ModuleGroup & libGroup, CodeOfPolicies & policies, bool promoteShared ) {
+            ModuleGroup & libGroup, CodeOfPolicies & policies, bool promoteShared, const ModuleCacheStream & stream = ModuleCacheStream() ) {
         for ( auto & mod : req ) {
             auto maybeMod = libGroup.findModule(mod.moduleName);
             if ( maybeMod ) {
                 maybeMod->fromExtraDependency &= mod.extraDepModule;
                 continue;
             }
-            auto program = parseDaScript(mod.fileName, mod.moduleName, access, logs, libGroup, true, true, policies);
+            auto program = parseDaScriptEx(mod.fileName, mod.moduleName, access, logs, libGroup, true, true, policies, true, stream);
             policies.threadlock_context |= program->options.getBoolOption("threadlock_context",false);
             if ( program->failed() ) {
                 return program;
@@ -2062,6 +2066,7 @@ namespace das {
     Module * requireModuleNow ( const string & requireName, const FileAccessPtr & access, TextWriter & logs, CodeOfPolicies policies ) {
         lock_guard<recursive_mutex> guard(g_requireModuleNowMutex);
         verifyCodeOfPoliciesStamp(policies);
+        policies.ignore_shared_modules = false;     // src/ast/ARCHITECTURE.md#require-after-walk
         auto env = daScriptEnvironment::getBound();
         // a relative target resolves against the file issuing the require, as a written require would
         auto info = access->getModuleInfo(requireName, env->g_compilingFileName ? env->g_compilingFileName : "");
@@ -2075,10 +2080,12 @@ namespace das {
             return nullptr;
         }
         CompileEnvScope envScope(env);
-        // src/ast/ARCHITECTURE.md#require-after-walk - a walk nested in a parse or a record read leaves the stream alone
-        bool nested = (env->g_Program && env->g_Program->isCompiling)
-            || (env->serializer_read && env->serializer_read->readingRecord > 0);
-        if ( nested ) envScope.hideStream();
+        ModuleFileCache lateCache;
+        if ( policies.module_cache ) {
+            auto path = ModuleFileCache::embeddedPath(info.fileName, policies);
+            lateCache.install(path, path, true);
+        }
+        ModuleCacheStream stream = lateCache.stream();
         Module * result = nullptr;
         {
             gc_guard compile_gc_scope;
@@ -2104,14 +2111,14 @@ namespace das {
                 ok = false;
             }
             if ( ok ) {
-                disableSerializationOnDebugger(walk.req);
-                if ( auto failed = parseRequiredModules(walk.req, access, logs, libGroup, policies, true) ) {
+                disableSerializationOnDebugger(walk.req, stream);
+                if ( auto failed = parseRequiredModules(walk.req, access, logs, libGroup, policies, true, stream) ) {
                     logProgramErrors(failed, logs);
                     ok = false;
                 }
             }
             if ( ok ) {
-                auto program = parseDaScript(info.fileName, modName, access, logs, libGroup, true, true, policies);
+                auto program = parseDaScriptEx(info.fileName, modName, access, logs, libGroup, true, true, policies, true, stream);
                 if ( program->failed() ) {
                     logProgramErrors(program, logs);
                 } else if ( !program->promoteToBuiltin ) {
@@ -2127,12 +2134,13 @@ namespace das {
                     program->thisModule->promoteToBuiltin(access, requireName);
                     result = program->thisModule.get();
                     addNewModules(libGroup, program);
-                    if ( env->serializer_write != nullptr
-                        && (!env->serializer_read || env->serializer_read->failed || env->serializer_read->resumedCorrupt != 0) ) {
-                        writebackModules(libGroup);
+                    if ( stream.write != nullptr
+                        && (!stream.read || stream.read->failed || stream.read->resumedCorrupt != 0) ) {
+                        writebackModules(libGroup, stream.write);
                     }
                 }
             }
+            lateCache.finish();
         }
         return result;
     }
@@ -2186,7 +2194,6 @@ namespace das {
         if ( auto failed = addDefaultDependencies("", walk, access, logs, libGroup, policies, true) ) {
             return failed;
         }
-        disableSerializationOnDebugger(walk.req);
         if ( auto failed = checkModuleNamesUnique(walk.req, logs) ) {
             return failed;
         }
@@ -2233,11 +2240,16 @@ namespace das {
         return res;
     }
 
+    bool simulateProgram ( const ProgramPtr & program, Context & context, TextWriter & logs, StackAllocator * sharedStack ) {
+        return program->simulate(context, logs, sharedStack);
+    }
+
     ProgramPtr compileDaScript ( const string & fileName,
                                 const FileAccessPtr & access,
                                 TextWriter & logs,
                                 ModuleGroup & libGroup,
-                                CodeOfPolicies policies ) {
+                                CodeOfPolicies policies,
+                                ModuleCacheStream stream ) {
         verifyCodeOfPoliciesStamp(policies);
         DAS_ASSERTF(policies.no_init_check || (daScriptEnvironment::getBound() && daScriptEnvironment::getBound()->g_modulesInitialized),
             "compileDaScript on an environment that never called Module::Initialize(); "
@@ -2267,7 +2279,7 @@ namespace das {
         if ( getPrerequisits(fileName, access, modName, walk.req, walk.missing, walk.circular, walk.notAllowed, chain,
                 walk.dependencies, walk.namelessReq, walk.namelessMismatches, libGroup, nullptr, 1, !policies.ignore_shared_modules) ) {
             preqT = get_time_usec(time0);
-            disableSerializationOnDebugger(walk.req);
+            disableSerializationOnDebugger(walk.req, stream);
             if ( auto failed = checkModuleNamesUnique(walk.req, logs) ) {
                 return failed;
             }
@@ -2282,23 +2294,20 @@ namespace das {
                 }
             }
             // src/ast/ARCHITECTURE_SHARED.md#shared-promotion
-            if ( auto failed = parseRequiredModules(walk.req, access, logs, libGroup, policies, !policies.no_optimizations || policies.promote_shared_unoptimized) ) {
+            if ( auto failed = parseRequiredModules(walk.req, access, logs, libGroup, policies, !policies.no_optimizations || policies.promote_shared_unoptimized, stream) ) {
                 return failed;
             }
-            auto & serializer_read = daScriptEnvironment::getBound()->serializer_read;
-            if ( serializer_read && !policies.serialize_main_module ) serializer_read->seenNewModule = true;
-            auto res = parseDaScript(fileName, modName, access, logs, libGroup, exportAll, false, policies);
+            if ( stream.read && !policies.serialize_main_module ) stream.read->seenNewModule = true;
+            auto res = parseDaScriptEx(fileName, modName, access, logs, libGroup, exportAll, false, policies, true, stream);
             compile_gc_collect.prog = res.get();
             // writeback all parsed modules from serializer_write - but never from a FAILED
             // compile: a syntax error must not overwrite a good cache with a broken graph.
             // Fires when the stream went stale (failed), or when a resumed record failed
             // the THROWING way (resumedCorrupt) - that stream is damaged and self-heals
             // here; drift-flavored resumes (dasbind) deliberately do not rewrite
-            if ( daScriptEnvironment::getBound()->serializer_write != nullptr && !res->failed()
-                && (!daScriptEnvironment::getBound()->serializer_read
-                    || daScriptEnvironment::getBound()->serializer_read->failed
-                    || daScriptEnvironment::getBound()->serializer_read->resumedCorrupt != 0) ) {
-                writebackModules(libGroup);
+            if ( stream.write != nullptr && !res->failed()
+                && (!stream.read || stream.read->failed || stream.read->resumedCorrupt != 0) ) {
+                writebackModules(libGroup, stream.write);
             }
             finalizeCompiledProgram(res, fileName, access, logs, policies);
             if ( res->options.getBoolOption("log_require",false) ) {
@@ -2310,7 +2319,7 @@ namespace das {
             if ( res->options.getBoolOption("log_total_compile_time",policies.log_total_compile_time)
                  || res->options.getBoolOption("log_module_compile_time",policies.log_module_compile_time) ) {
                 auto totT = get_time_usec(time0);
-                logs << "total compile took " << (totT  / 1000000.) << ", " << fileName << " -- " << res->totalFunctions << " functions\n"
+                logs << "total compile took " << (totT  / 1000000.) << ", " << fileName << " -- " << countUsedFunctions(res.get()) << " functions\n"
                      << "\trequire  " << (preqT    / 1000000.) << "\n"
                      << "\tcache read " << (*totCacheRead / 1000000.) << " (" << *cntCacheRead << " modules, decode " << ((*totCacheRead - *totCacheFinalize) / 1000000.) << ", finalize " << (*totCacheFinalize / 1000000.) << " of which macro simulate " << (*totCacheMacroSim / 1000000.) << ")\n"
                      << "\tparse    " << (*totParse / 1000000.) << "\n"

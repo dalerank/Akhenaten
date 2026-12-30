@@ -1,10 +1,20 @@
 #include "daScript/misc/platform.h"
 #include "daScript/ast/ast.h"
 #include "daScript/ast/ast_generate.h"
-#include "daScript/ast/ast_infer_type.h"
+#include "ast_generate_typed.h"
+#include "ast_infer_type.h"
 #include "daScript/ast/ast_visitor.h"
 
 namespace das {
+
+    static const Structure * sealedMethodOwner ( Expression * left ) {
+        if ( !left || !left->rtti_isField() ) return nullptr;
+        auto eField = static_cast<ExprField *>(left);
+        auto vt = eField->value ? eField->value->type : nullptr;
+        if ( vt && vt->isPointer() ) vt = vt->firstType;
+        if ( !vt || vt->baseType!=Type::tStructure || !vt->structType ) return nullptr;
+        return vt->structType->isSealedMethod(eField->name) ? vt->structType : nullptr;
+    }
 
     bool InferTypes::isBitfieldOp(const Function *fnc) const {
         if (fnc->module->name == "$" && fnc->arguments[0]->type->isBitfield()) {
@@ -294,16 +304,7 @@ namespace das {
     void InferTypes::preVisit(ExprOp2 *expr) {
         Visitor::preVisit(expr);
         if (!strictProperties && isAssignmentOperator(expr->op)) {
-            if (expr->left->rtti_isField()) {
-                auto field = static_cast<ExprField*>(expr->left);
-                field->underClone = true;
-            } else if (expr->left->rtti_isVar()) {
-                auto var = static_cast<ExprVar*>(expr->left);
-                var->underClone = true;
-            } else if (expr->left->rtti_isAt()) {
-                auto at = static_cast<ExprAt*>(expr->left);
-                at->underClone = true;
-            }
+            markUnderClone(expr->left);
         }
     }
     void InferTypes::removeR2v(ExpressionPtr &expr) {
@@ -344,6 +345,7 @@ namespace das {
                 } else if (auto propGet = promoteToProperty(efield, nullptr)) { // we need both get and set
                     auto opRight = new ExprOp2(expr->at, opName, propGet, expr->right);
                     opRight->type = new TypeDecl(*expr->right->type);
+                    efield->value = efield->value->clone();
                     if (auto cloneSet = promoteToProperty(efield, opRight)) {
                         removeR2v(cloneSet);
                         return cloneSet;
@@ -683,6 +685,13 @@ namespace das {
                 }
             }
         }
+        if (auto owner = sealedMethodOwner(expr->left)) {
+            error("can't assign to sealed method " + owner->name + "." + static_cast<ExprField *>(expr->left)->name, "", "",
+                  expr->at, CompilationError::cant_write);
+            return Visitor::visit(expr);
+        }
+        if (expr->left->type && seedAutoLiteralFromTarget(expr->right, expr->left->type) == SeedLiteral::seeded)
+            return Visitor::visit(expr);
         if (!expr->left->type || !expr->right->type)
             return Visitor::visit(expr);
         if (!expr->no_promotion && !expr->right->type->isAutoOrAlias()) {
@@ -802,16 +811,7 @@ namespace das {
         Visitor::preVisit(expr);
         markTableStoreTarget(expr->left);
         if (!strictProperties) {
-            if (expr->left->rtti_isField()) {
-                auto field = static_cast<ExprField*>(expr->left);
-                field->underClone = true;
-            } else if (expr->left->rtti_isVar()) {
-                auto var = static_cast<ExprVar*>(expr->left);
-                var->underClone = true;
-            } else if (expr->left->rtti_isAt()) {
-                auto at = static_cast<ExprAt*>(expr->left);
-                at->underClone = true;
-            }
+            markUnderClone(expr->left);
         }
         markNoDiscard(expr->right);
     }
@@ -858,6 +858,13 @@ namespace das {
             reportAstChanged();
             return nExpr;
         }
+        if (auto owner = sealedMethodOwner(expr->left)) {
+            error("can't assign to sealed method " + owner->name + "." + static_cast<ExprField *>(expr->left)->name, "", "",
+                  expr->at, CompilationError::cant_write);
+            return Visitor::visit(expr);
+        }
+        if (expr->left->type && seedAutoLiteralFromTarget(expr->right, expr->left->type) == SeedLiteral::seeded)
+            return Visitor::visit(expr);
         if (!expr->left->type || !expr->right->type)
             return Visitor::visit(expr);
         // try promoting RHS int literal to LHS type
@@ -908,16 +915,7 @@ namespace das {
     void InferTypes::preVisit(ExprClone *expr) {
         Visitor::preVisit(expr);
         markTableStoreTarget(expr->left);
-        if (expr->left->rtti_isField()) {
-            auto field = static_cast<ExprField*>(expr->left);
-            field->underClone = true;
-        } else if (expr->left->rtti_isVar()) {
-            auto var = static_cast<ExprVar*>(expr->left);
-            var->underClone = true;
-        } else if (expr->left->rtti_isAt()) {
-            auto at = static_cast<ExprAt*>(expr->left);
-            at->underClone = true;
-        }
+        markUnderClone(expr->left);
         markNoDiscard(expr->right);
     }
     ExpressionPtr InferTypes::promoteAssignmentToProperty(ExprOp2 *expr) {
@@ -985,6 +983,11 @@ namespace das {
             reportAstChanged();
             return nExpr;
         }
+        if (auto owner = sealedMethodOwner(expr->left)) {
+            error("can't assign to sealed method " + owner->name + "." + static_cast<ExprField *>(expr->left)->name, "", "",
+                  expr->at, CompilationError::cant_write);
+            return Visitor::visit(expr);
+        }
         if (!expr->left->type || !expr->right->type) {
             return Visitor::visit(expr);
         }
@@ -1015,9 +1018,11 @@ namespace das {
             }
         }
         if (!rawCloneOfCopyable) {
+            const auto pendingMark = pendingCandidateCount;
             if (auto opClone = inferAssignOperator("clone", expr)) {
                 return opClone;
             }
+            if (pendingSince(pendingMark)) return Visitor::visit(expr);
         }
         // infer
         if (!isSameSmartPtrType(expr->left->type, expr->right->type, true)) {

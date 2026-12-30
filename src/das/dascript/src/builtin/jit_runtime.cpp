@@ -12,6 +12,7 @@
 
 #include "daScript/simulate/aot.h"
 #include "daScript/simulate/aot_builtin_jit.h"
+#include "daScript/simulate/aot_builtin_jobque.h"
 #include "daScript/simulate/aot_builtin.h"
 #include "daScript/simulate/aot_builtin_rtti.h"
 #include "daScript/simulate/aot_library.h"
@@ -67,12 +68,12 @@ namespace das {
         return ctx.code->makeNode<SimNode_Jit>(LineInfo(), (JitFunction)publ);
     }
 
-    extern "C" void * das_aot_get_func_by_mnh ( uint64_t mnh, Context * ctx ) {
+    extern "C" DAS_API void * das_aot_get_func_by_mnh ( uint64_t mnh, Context * ctx ) {
         return builtin_getFunctionByMnh(mnh, ctx).PTR;
     }
 
-    static vector<pair<uint64_t,void*>> & llvmAotEntries() {
-        static vector<pair<uint64_t,void*>> entries;
+    static vector<pair<uint64_t,AotFactory>> & llvmAotEntries() {
+        static vector<pair<uint64_t,AotFactory>> entries;
         return entries;
     }
 
@@ -95,7 +96,10 @@ namespace das {
     }
 
     // Runs an object's glob-init once: the slot is cleared as it is consumed.
+    // src/builtin/ARCHITECTURE.md#llvm-aot-glob-init
     static void runLlvmAotGlobInitOf ( Context & ctx, void * publ ) {
+        static recursive_mutex globInitMutex;
+        lock_guard<recursive_mutex> guard(globInitMutex);
         auto it = llvmAotGlobInitOfPubl().find(publ);
         if ( it==llvmAotGlobInitOfPubl().end() ) return;
         auto & fn = llvmAotGlobInits()[it->second];
@@ -105,18 +109,25 @@ namespace das {
         todo(&ctx);
     }
     static void registerLlvmAotFunctions ( AotLibrary & lib ) {
-        for ( auto & e : llvmAotEntries() ) {
-            lib.emplace(e.first, AotFactory(e.second));
+        for ( auto & [hash, factory] : llvmAotEntries() ) {
+            auto [it, inserted] = lib.emplace(hash, factory);
+            if ( !inserted && it->second.declineReason && !factory.declineReason ) {
+                it->second = factory;
+            }
         }
     }
     static AotListBase g_llvmAotList(registerLlvmAotFunctions);
 
-    extern "C" void das_aot_register ( uint64_t aotHash, void * publ ) {
-        llvmAotEntries().emplace_back(aotHash, publ);
+    extern "C" DAS_API void das_aot_register ( uint64_t aotHash, void * publ ) {
+        llvmAotEntries().emplace_back(aotHash, AotFactory(publ));
         llvmAotPendingPubl().push_back(publ);
     }
 
-    extern "C" void das_aot_register_globinit ( void (*fn)(Context*) ) {
+    extern "C" DAS_API void das_aot_register_declined ( uint64_t aotHash, const char * reason ) {
+        llvmAotEntries().emplace_back(aotHash, AotFactory::declined(reason));
+    }
+
+    extern "C" DAS_API void das_aot_register_globinit ( void (*fn)(Context*) ) {
         uint32_t index = uint32_t(llvmAotGlobInits().size());
         llvmAotGlobInits().push_back(fn);
         for ( auto publ : llvmAotPendingPubl() ) {
@@ -476,6 +487,7 @@ extern "C" {
     DAS_API void jit_init_extern_function ( const char * moduleName,
                                             const char * funcMangledName,
                                             void ** dllGlobal ) {
+        if ( !moduleName ) moduleName = "";
         bool found = false;
         Module::foreach([&](Module * module) -> bool {
             if ( module->name != moduleName ) return true;
@@ -487,7 +499,7 @@ extern "C" {
             }
             return true;
         });
-        if ( !found && strcmp(moduleName, "dasbind") == 0 && strncmp(funcMangledName, "@dasbind::__dasbind__", 21) == 0 ) {
+        if ( !found && strstr(funcMangledName, "__dasbind__") ) {
             Module::foreach([&](Module * module) -> bool {
                 if ( module->name != "dasbind" ) return true;
                 auto resolverFn = module->findUniqueFunction("__dasbind_resolve");
@@ -703,7 +715,7 @@ extern "C" {
 
     DAS_API void WIN_EH_NO_ASAN jit_try_recover ( Block * try_block, Block * catch_block, void * lineInfo, Context * context ) {
         auto at = (LineInfoArg *) lineInfo;
-        auto aa = context->abiArg; auto acm = context->abiCMRES; auto fcd = context->fastCallDepth;
+        auto aa = context->abiArg; auto acm = context->abiCMRES; auto fcd = context->fastCallDepth; auto fcd2 = context->framedCallDepth;
         char * EP, * SP;
         context->stack.watermark(EP,SP);
         #if DAS_ENABLE_EXCEPTIONS
@@ -712,7 +724,7 @@ extern "C" {
             } catch ( const dasException & ) {
                 context->abiArg = aa;
                 context->abiCMRES = acm;
-                context->fastCallDepth = fcd;
+                context->fastCallDepth = fcd; context->framedCallDepth = fcd2;
                 context->stack.pop(EP,SP);
                 context->stopFlags = 0;
                 context->last_exception = context->exception;
@@ -729,7 +741,7 @@ extern "C" {
                 context->throwBuf = JB;
                 context->abiArg = aa;
                 context->abiCMRES = acm;
-                context->fastCallDepth = fcd;
+                context->fastCallDepth = fcd; context->framedCallDepth = fcd2; //-V1048
                 context->stack.pop(EP,SP);
                 context->stopFlags = 0;
                 context->last_exception = context->exception;
@@ -1189,7 +1201,8 @@ DAS_API int32_t jit_run_main_guarded ( das::Context * ctx, void * mainFn, int32_
         das::TextPrinter tp;
         tp << "EXCEPTION: " << (ctx->getException() ? ctx->getException() : "unknown") << "\n";
         tp.output();    // TextWriter's dtor only frees its buffer — output() is what prints
-        return 1;
+        das::jobque_teardown_or_exit_after_panic(3000);   // src/builtin/ARCHITECTURE_JOBQUE.md#jobque-panic-teardown
+        return das::DAS_PANIC_EXIT_CODE;
     }
     return rc;
 }

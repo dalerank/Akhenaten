@@ -11,7 +11,7 @@
 
 class das_program_cache {
 public:
-    void open(pcstr script);
+    das::ModuleCacheStream open(pcstr script);
     void close();
     static void release_files() { file_infos.clear(); }
 

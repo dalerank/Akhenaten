@@ -28,6 +28,7 @@ target_include_directories(dascript
         ${DAS_GENERATED_INCLUDE_DIR}
     PRIVATE
         ${DAS_ROOT}/3rdparty/fmt/include
+        ${DAS_ROOT}/3rdparty/fast_float/include
         ${DAS_ROOT}/3rdparty/uriparser/include
 )
 target_compile_definitions(dascript
