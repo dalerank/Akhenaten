@@ -60,9 +60,9 @@ Every line has `kind`, `day` (absolute day since the start) and `date` (`[year, 
 `ratings` (`culture`, `prosperity`, `monument`, `kingdom`), `houses`
 (count per house level), `buildings` (count per other type), `labour_short` (missing workers per labour category),
 `unstaffed` (count per building type that has jobs but no worker at all), `services` (`[count, distance between the two
-closest ones, people not reached]` per service building), `money` (income and expenses of the year so
-far in deben; the January line has the whole last year as `last_year`), `goods` (`[in the yards, sold this year, yearly
-quota of the open cities]` per resource).
+closest ones, people not reached]` per service building), `gods` (`[mood, wrath bolts]` per known god), `money`
+(income and expenses of the year so far in deben; the January line has the whole last year as `last_year`), `goods`
+(`[in the yards, sold this year, yearly quota of the open cities]` per resource).
 
 ## Hooks
 

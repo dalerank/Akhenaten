@@ -27,6 +27,7 @@ struct governor_care_rules_t {
     int god_low;
     int god_festival_months;
     int god_coverage;
+    int god_wrath;
     int temple_funds;
     int health_risk;
     int health_radius;
@@ -57,11 +58,11 @@ struct governor_care_rules_t {
     int service_gap;
 };
 ANK_CONFIG_STRUCT(governor_care_rules_t, mood_low, mood_high, mood_spare, tax_floor, tax_step, wages_over,
-  square_radius, square_funds, festival_funds, god_low, god_festival_months, god_coverage, temple_funds, health_risk,
-  health_radius, health_days, malaria_months, malaria_months_near, malaria_people, malaria_reach, malaria_grace_days,
-  malaria_healers, cover_houses, cover_radius, request_funds, request_margin, request_radius, request_shortage,
-  gift_margin, gift_savings, gift_size, gift_salary, gift_salary_funds, retry_days, crime_risk, crime_people,
-  crime_radius, crime_days, crime_credit, service_gap)
+  square_radius, square_funds, festival_funds, god_low, god_festival_months, god_coverage, god_wrath, temple_funds,
+  health_risk, health_radius, health_days, malaria_months, malaria_months_near, malaria_people, malaria_reach,
+  malaria_grace_days, malaria_healers, cover_houses, cover_radius, request_funds, request_margin, request_radius,
+  request_shortage, gift_margin, gift_savings, gift_size, gift_salary, gift_salary_funds, retry_days, crime_risk,
+  crime_people, crime_radius, crime_days, crime_credit, service_gap)
 
 class governor_care_t {
 public:
@@ -114,6 +115,7 @@ private:
     sick_house_t unreached_sick() const;
     static sick_house_t densest(e_building_type type, const std::vector<home_t>& homes, int radius);
     const god_state* worst_god() const;
+    bool wrathful(const god_state& god) const;
     static bool square_road(int dx, int dy);
     static void place(tile2i tile);
     static bool build_mode(e_building_type type);

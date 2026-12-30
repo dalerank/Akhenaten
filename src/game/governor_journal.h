@@ -185,6 +185,7 @@ private:
     void put_search(const journal_search_t& search);
     void put_unstaffed();
     void put_services();
+    void put_gods();
     void put_money(pcstr key, const finance_overview& year);
     void put_goods();
     void put_values(std::string& out, journal_values_t values) const;

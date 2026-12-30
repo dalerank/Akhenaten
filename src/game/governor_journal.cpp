@@ -7,6 +7,7 @@
 #include "city/city_kingdome_relations.h"
 #include "city/city_labor.h"
 #include "city/city_population.h"
+#include "city/city_religion.h"
 #include "city/city_resource.h"
 #include "city/city_sentiment.h"
 #include "city/city_taxes.h"
@@ -424,6 +425,7 @@ void governor_journal_t::month() {
     _first_field = false;
     put_unstaffed();
     put_services();
+    put_gods();
     put_money("money", city_finance().this_year_view());
     if (simtime().month == 0) {
         put_money("last_year", city_finance().last_year_view());
@@ -448,6 +450,20 @@ void governor_journal_t::put_unstaffed() {
             append_token(key, name, "BUILDING_");
             put_int(key.c_str(), idle[type]);
         }
+    }
+    _line += '}';
+    _first_field = false;
+}
+
+void governor_journal_t::put_gods() {
+    put_key("gods");
+    _line += '{';
+    _first_field = true;
+    for (const god_state* god : city_gods().known_gods()) {
+        std::string key;
+        append_token(key, e_god_tokens.name(god->type), "GOD_");
+        put_key(key.c_str());
+        _line += '[' + std::to_string(god->mood) + ',' + std::to_string(god->wrath_bolts) + ']';
     }
     _line += '}';
     _first_field = false;

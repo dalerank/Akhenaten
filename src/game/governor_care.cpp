@@ -115,12 +115,16 @@ const god_state* governor_care_t::worst_god() const {
     return worst;
 }
 
+bool governor_care_t::wrathful(const god_state& god) const {
+    return _rules.god_wrath && god.wrath_bolts >= _rules.god_wrath;
+}
+
 bool governor_care_t::wants_square() const {
     const god_state* god = worst_god();
     const bool needed = city_sentiment().value < _rules.mood_high || (god && god->mood < _rules.god_low);
     return needed && _rules.square_radius > 0 && scenario().building_allowed(BUILDING_FESTIVAL_SQUARE)
            && !city_building_stats().count_total(BUILDING_FESTIVAL_SQUARE)
-           && city_finance().treasury() >= _rules.square_funds;
+           && (city_finance().treasury() >= _rules.square_funds || (god && wrathful(*god)));
 }
 
 bool governor_care_t::find_square(const std::function<bool(tile2i)>& reserved, tile2i& corner) const {
@@ -197,12 +201,11 @@ bool governor_care_t::build_square(tile2i corner) const {
 e_god governor_care_t::festival_god() const {
     const auto& festival = city_festival();
     if (!_rules.festival_funds || festival.planned_size != FESTIVAL_NONE
-        || !city_building_stats().count_total(BUILDING_FESTIVAL_SQUARE)
-        || city_finance().treasury() < _rules.festival_funds) {
+        || !city_building_stats().count_total(BUILDING_FESTIVAL_SQUARE)) {
         return GOD_UNKNOWN;
     }
     const god_state* worst = worst_god();
-    if (!worst) {
+    if (!worst || (city_finance().treasury() < _rules.festival_funds && !wrathful(*worst))) {
         return GOD_UNKNOWN;
     }
     const bool angry = worst->mood < _rules.god_low && worst->months_since_festival >= _rules.god_festival_months;
@@ -236,12 +239,14 @@ int governor_care_t::salary_rank() const {
 }
 
 e_god governor_care_t::neglected_god() const {
-    if (!_rules.temple_funds || city_finance().treasury() < _rules.temple_funds || !housing_center().valid()) {
+    if (!_rules.temple_funds || !housing_center().valid()) {
         return GOD_UNKNOWN;
     }
+    const bool rich = city_finance().treasury() >= _rules.temple_funds;
     const god_state* worst = nullptr;
     for (const god_state* god : city_gods().known_gods()) {
-        if (god->mood < _rules.god_low && city_gods().coverage_avg(god->type) < _rules.god_coverage
+        if ((rich || wrathful(*god)) && god->mood < _rules.god_low
+            && city_gods().coverage_avg(god->type) < _rules.god_coverage
             && scenario().building_allowed(god->static_params().temple_type) && (!worst || god->mood < worst->mood)) {
             worst = god;
         }
