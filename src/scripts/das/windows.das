@@ -104,3 +104,4 @@ require windows/window_features
 require windows/work_camp_window
 require windows/workshop_window
 require windows/zoo_info_window
+require mod_windows

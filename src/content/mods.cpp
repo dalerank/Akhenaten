@@ -117,6 +117,9 @@ namespace {
     // so a later `import` of that path does not run it a second time.
     void mods_queue_scripts(const mod_info& mod) {
         for (const auto& s : mod.scripts) {
+            if (vfs::file_has_extension(s.c_str(), "das")) {
+                continue;
+            }
             bstring256 builtin(":", s.c_str());
             if (vfs::internal_file_open(builtin.c_str()).first) {
                 js_vm_reload_file(builtin.c_str());
@@ -181,6 +184,11 @@ const xstring* mod_info::find_script(pcstr name) const {
 
 const xstring* mod_info::find_sound(pcstr name) const {
     return find_entry_nocase(sounds, name);
+}
+
+bool mod_info::has_das() const {
+    return std::any_of(scripts.begin(), scripts.end(),
+      [](const xstring& script) { return vfs::file_has_extension(script.c_str(), "das"); });
 }
 
 namespace {
@@ -329,6 +337,9 @@ bool mods_manager_t::mark_broken(xstring id, pcstr reason) {
     logs::error("[mods] %s is broken (%s); its scripts stay unloaded until it is switched off and on", id.c_str(),
       reason ? reason : "script error");
     js_vm_request_reset();
+    if (mod->has_das()) {
+        das_vm().request_reload();
+    }
     return true;
 }
 
@@ -591,6 +602,7 @@ void mods_manager_t::toggle(xstring name) {
 
 void mods_manager_t::remount() {
     bool reset_vm = false;
+    bool reload_das = false;
     for (auto& it : _list) {
         if (!it->downloaded) {
             continue;
@@ -609,6 +621,7 @@ void mods_manager_t::remount() {
                 mod.broken = false;
                 mod.fill_entries();
                 mods_queue_scripts(mod);
+                reload_das |= mod.has_das();
             }
         } else {
             if (!mod.folder) {
@@ -621,12 +634,16 @@ void mods_manager_t::remount() {
                 mod.mounted = false;
                 // Scripts cannot be unloaded one by one: rebuild the VM without this mod.
                 reset_vm |= !mod.scripts.empty();
+                reload_das |= mod.has_das();
             }
         }
     }
 
     if (reset_vm) {
         js_vm_request_reset();
+    }
+    if (reload_das) {
+        das_vm().request_reload();
     }
 
     log_conflicts();
@@ -771,30 +788,48 @@ mod_reader mods_manager_t::find_audio(pcstr wav_path) const {
     return {};
 }
 
+const mod_info* mods_manager_t::script_mod(pcstr script_path) const {
+    const auto it = std::find_if(_list.rbegin(), _list.rend(), [script_path](const std::unique_ptr<mod_info>& mod) {
+        return mod->enabled && mod->mounted && !mod->broken && mod->find_script(script_path);
+    });
+    return it != _list.rend() ? it->get() : nullptr;
+}
+
 mod_reader mods_manager_t::find_script(pcstr script_path, bool find_in_enabled) const {
-    if (!script_path || !*script_path) {
+    const mod_info* mod = script_path && *script_path ? script_mod(script_path) : nullptr;
+    if (!mod) {
         return {};
     }
+    const vfs::path path(mod->path.c_str(), "/", mod->find_script(script_path)->c_str());
+    return {path.c_str(), vfs::file_open(path, "rt"), mod->name};
+}
 
-    for (auto rit = _list.rbegin(); rit != _list.rend(); ++rit) {
-        const auto& it = *rit;
-        if (!it->enabled || it->broken) {
+xstring mods_manager_t::script_owner(pcstr script_path) const {
+    const mod_info* mod = script_mod(script_path);
+    return mod ? mod->name : xstring();
+}
+
+int mods_manager_t::script_rank(pcstr script_path) const {
+    const mod_info* mod = script_mod(script_path);
+    const auto it = std::find_if(_list.begin(), _list.end(),
+      [mod](const std::unique_ptr<mod_info>& entry) { return entry.get() == mod; });
+    return it != _list.end() ? (int)(it - _list.begin()) : -1;
+}
+
+std::vector<xstring> mods_manager_t::scripts_in(pcstr folder) const {
+    std::vector<xstring> found;
+    for (const auto& mod : _list) {
+        if (!mod->enabled || !mod->mounted || mod->broken) {
             continue;
         }
-
-        const xstring* entry = it->find_script(script_path);
-        if (!entry) {
-            continue;
-        }
-
-        vfs::path mod_script_path(it->path.c_str(), "/", entry->c_str());
-        vfs::reader reader = vfs::file_open(mod_script_path, "rt");
-        if (reader) {
-            return {mod_script_path.c_str(), reader, it->name};
+        for (const xstring& script : mod->scripts) {
+            if (!strncmp(script.c_str(), folder, strlen(folder))
+                && std::find(found.begin(), found.end(), script) == found.end()) {
+                found.push_back(script);
+            }
         }
     }
-
-    return {};
+    return found;
 }
 
 void mods_manager_t::save() {
@@ -855,7 +890,8 @@ static bool is_sound_file(pcstr name) {
 }
 
 static bool is_script_or_text(pcstr name) {
-    return vfs::file_has_extension(name, "js") || vfs::file_has_extension(name, localization_t::text_extension);
+    return vfs::file_has_extension(name, "js") || vfs::file_has_extension(name, "das")
+           || vfs::file_has_extension(name, localization_t::text_extension);
 }
 
 void mod_info::fill_entries() {

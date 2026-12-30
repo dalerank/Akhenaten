@@ -9,6 +9,7 @@
 #include "das/das_windows.h"
 
 #include "building/building.h"
+#include "content/mods.h"
 #include "core/log.h"
 #include "core/console_io.h"
 #include "figure/figure.h"
@@ -28,7 +29,7 @@ DECLARE_MODULE(Module_AkhenatenTest);
 DECLARE_MODULE(Module_AkhenatenGameCalls);
 
 static constexpr const char* embedded_das_root = "das_embedded";
-static constexpr const char* game_scripts_root = "das_scripts/";
+static constexpr const char* game_scripts_root = das_mod_files::scripts_root;
 static constexpr const char* game_main_file = "das_scripts/main.das";
 
 struct das_game_t {
@@ -85,7 +86,6 @@ struct das_game_t {
         }
         das_missions().load(scripts_folder);
         bind_hooks();
-        das_tests().bind_game_calls(*script);
         return true;
     }
 
@@ -163,9 +163,12 @@ struct das_game_t {
             logs::error("[das] %s is not in the context", fn.name.c_str());
             return;
         }
-        if (!config_tables.emplace(fn.name.c_str(), hook_t{function}).second) {
+        hook_t& table = config_tables[fn.name.c_str()];
+        if (table.function && !das_script::from_mod(fn)) {
             logs::error("[das] config table %s is defined twice", fn.name.c_str());
+            return;
         }
+        table.function = function;
     }
 
     void bind_event_hook(const das::Function& fn) {
@@ -234,12 +237,12 @@ struct das_game_t {
         depth--;
 
         if (const char* exception = ctx.getException()) {
-            das_script::runtime_errors++;
             if (!hook.failed) {
                 logs::error("[das] %s at %s, %s %d: %s", hook.function->name, ctx.exceptionAt.describe().c_str(), what,
                   id, exception);
                 hook.failed = true;
             }
+            das_script::runtime_error(ctx);
             ctx.clearException();
         }
         return result;
@@ -296,22 +299,51 @@ e_das_load das_vm_t::init(pcstr scripts_folder) {
     das::setDasRoot(embedded_das_root);
     logs::info("[das] daScript runtime initialized in %.1f ms", das_script::ms_since(t0));
 
-    game = new das_game_t();
-    if (game->load(scripts_folder)) {
-        return DAS_LOAD_OK;
-    }
-    error = game->error;
-    if (!scripts_folder || !*scripts_folder) {
+    game = load_game(scripts_folder).release();
+    if (!game) {
         return DAS_LOAD_FAILED;
     }
+    das_tests().bind_game_calls(*game->script);
+    const bool built_in = game->folder.empty() && scripts_folder && *scripts_folder;
+    return built_in ? DAS_LOAD_BUILTIN : DAS_LOAD_OK;
+}
 
-    logs::error("[das] scripts in %s are not used because of the error above, loading the built-in ones",
-      scripts_folder);
-    if (!game->load(nullptr)) {
-        error = game->error;
-        return DAS_LOAD_FAILED;
+std::unique_ptr<das_game_t> das_vm_t::load_game(pcstr scripts_folder) {
+    while (true) {
+        const size_t mod_scripts = mods_manager().scripts_in(das_mod_files::folder).size();
+        auto loaded = std::make_unique<das_game_t>();
+        if (loaded->load(scripts_folder)) {
+            return loaded;
+        }
+        error = loaded->error;
+        if (mods_manager().scripts_in(das_mod_files::folder).size() != mod_scripts) {
+            continue;
+        }
+        if (!scripts_folder || !*scripts_folder) {
+            return nullptr;
+        }
+        logs::error("[das] scripts in %s are not used because of the error above, loading the built-in ones",
+          scripts_folder);
+        scripts_folder = nullptr;
     }
-    return DAS_LOAD_BUILTIN;
+}
+
+bool das_vm_t::reload() {
+    if (!reload_pending || !game || game->depth > 0 || das_windows().is_running()) {
+        return false;
+    }
+    const auto t0 = das_clock::now();
+    std::unique_ptr<das_game_t> loaded = load_game(game->folder.c_str());
+    reload_pending = false;
+    if (!loaded) {
+        logs::error("[das] the scripts are not reloaded because of the error above");
+        return false;
+    }
+    das_missions().reload();
+    delete game;
+    game = loaded.release();
+    logs::info("[das] scripts reloaded in %.1f ms", das_script::ms_since(t0));
+    return true;
 }
 
 void das_vm_t::shutdown() {
@@ -323,6 +355,7 @@ void das_vm_t::shutdown() {
     delete game;
     game = nullptr;
     das::Module::Shutdown();
+    das_program_cache::release_files();
 }
 
 bool das_vm_t::figure_call(e_das_figure_hook hook, figure& f, int32_t arg) {
@@ -483,6 +516,9 @@ std::unique_ptr<das_script> das_vm_t::open_file(pcstr file, bool persistent_heap
     auto script = std::make_unique<das_script>();
     if (script->load(path.c_str(), game->folder.c_str(), load_flags)) {
         return script;
+    }
+    if (reload_pending) {
+        return nullptr;
     }
     if (game->folder.empty()) {
         return nullptr;

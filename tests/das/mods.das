@@ -4,7 +4,6 @@ require tests/integral_test public
 
 let MOD = "akh_test_mod"
 let MOD_B = "akh_test_mod_b"
-let MOD_SCRIPT = "akh_test_mod_script"
 let MOD_MISSION = 900
 
 function toggle_mods(names) {
@@ -15,12 +14,22 @@ function toggle_mods(names) {
     test_pump_frames(3)
 }
 
-function check_mod_content(script : string) {
-    check_equal(test_js_global_string(MOD_SCRIPT), script, "the script of the mod")
+function well_title() : string {
+    var title : string
+    with_info_window(create_building(BuildingType.well)) {
+        title = test_info_ui_text("title")
+    }
+    return title
+}
+
+function check_mod_content(window_title : string) {
+    check_equal(well_title(), window_title, "the window of the mod")
     check_equal(mission_title(MOD_MISSION), "mod title", "the mission of the mod")
 }
 
 function check_no_mod_content() {
-    check_equal(test_js_global_string(MOD_SCRIPT), "", "the script of the mod that is off")
+    check_not_equal(well_title(), "", "the window of the game")
+    check_not_equal(well_title(), "mod", "the window of the mod that is off")
+    check_not_equal(well_title(), "mod_b", "the window of the second mod that is off")
     check_not_equal(mission_title(MOD_MISSION), "mod title", "the mission of the mod that is off")
 }

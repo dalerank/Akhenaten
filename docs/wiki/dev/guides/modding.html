@@ -57,15 +57,43 @@
 
       <h2 id="contents">What a mod can change</h2>
       <ul class="wiki-list">
-        <li><strong>Scripts.</strong> Every <code>*.js</code> in the archive runs when the mod is mounted. A file with the same path as a built-in script (for example <code>city.js</code>) is loaded instead of the built-in one on every later <code>import</code>. The tables of the game (buildings, figures, rules, windows) are daScript files in <code>das/</code> and cannot be changed by a mod.</li>
-        <li><strong>Missions.</strong> A mod can bring a new mission as a JS object <code>mission&lt;id&gt; { … }</code> with an id the game does not use. The missions of the game are daScript files in <code>src/scripts/das/missions/</code> and are read only from there: a JS object with the id of one of them is not used and the log says so. Handlers of a mod with <code>mission=mission19</code> run for das missions too, and can read and write the variables of the mission.</li>
+        <li><strong>Scripts.</strong> The scripts of a mod are daScript files (<code>*.das</code>) in the folder <code>das/</code> of the mod, with the same layout as <code>src/scripts/das/</code>. A new file is compiled together with the game's scripts: files in <code>das/windows/</code> with the windows, all others with the simulation. A file with the same path as a file of the game replaces it whole. The file name must be the module name (<code>das/windows/my_well.das</code> starts with <code>module my_well</code>). JavaScript files of older mods are not read any more.</li>
+        <li><strong>Windows.</strong> A window with the <code>name</code> of a game window is shown instead of it. Inherit from the struct of the game's window, call <code>super.config(ui)</code> and declare only what differs: an element with the same name replaces the game's one, a new name adds an element. See the example below.</li>
+        <li><strong>Buildings, figures, rules.</strong> The tables of the game are das functions with <code>[on_load]</code> and structs with <code>config</code>; the tables of a mod are loaded after the game's, so its rows win.</li>
+        <li><strong>Missions.</strong> A mission is a file <code>das/missions/m_NNN_name.das</code> with a struct <code>[mission(id = NNN)]</code> that inherits <code>MissionBase</code>. Take an id the game does not use; a file with the path of one of the game's missions replaces that mission.</li>
         <li><strong>Texts.</strong> <code>localization_*.loc</code>, <code>eventmsg_&lt;lang&gt;.loc</code> and <code>game_messages_*.loc</code> in the folder <code>localization/</code> are tables of texts, not scripts: the game reads them without running them. A mod's file with the same path (<code>localization/localization_ru.loc</code>) replaces the built-in one whole, a text file outside this folder or with another extension (<code>.js</code>, as the texts were named before) is not read and the log says so; texts a translation leaves out are shown in English, so a mod that replaces an English file has to keep every row. A broken row is skipped and logged with its file and line as <code>[texts]</code>. <code>--check-texts ru</code> lists the errors of a language and the texts left to translate.</li>
         <li><strong>Sounds.</strong> <code>*.wav</code>, <code>*.mp3</code>, <code>*.ogg</code> with the same path as a speech file replace it.</li>
         <li><strong>Images.</strong> An image pack named after the mod (<code>&lt;id&gt;.js</code> inside the archive describes its groups).</li>
       </ul>
+
+      <p>A mod that puts its own title on the window of the well, <code>das/windows/my_well.das</code>:</p>
+      <pre class="wiki-code">
+module my_well
+
+require building_info_window
+require well_info_window
+
+[window(kind=building_info_window, name="well_info_window")]
+struct MyWell : WellInfoWindow {
+    function config(var ui : WindowParams) {
+        super.config(ui)
+        ui {
+            Text title {
+                pos = (0, 12)
+                font = Font.large_black_on_light
+                text = "My well"
+            }
+        }
+    }
+}</pre>
+      <p>A file has to <code>require</code> the module of every struct it inherits from, also of the ones above it (here <code>building_info_window</code>).</p>
+
+      <h3>What a script of a mod may not do</h3>
+      <p>Mods come from other people, so their files are compiled with limits: only the modules of the game, <code>math</code>, <code>strings</code> and the library files <code>algorithm</code>, <code>array_boost</code>, <code>strings_boost</code> can be required (no files, processes or threads), and <code>unsafe</code> and <code>options</code> are errors. A mod can do to the game what the game's own scripts can do.</p>
+
       <h2 id="order">Order and conflicts</h2>
-      <p>Mods are sorted by id (case-insensitive) and applied in that order. When two enabled mods ship the same file, the mod whose id sorts later wins, whichever was enabled first; the log shows <code>[mods] conflict &lt;path&gt;: &lt;winner&gt; overrides &lt;loser&gt;</code>. To make a mod win, give it an id that sorts later. Switching a mod off rebuilds the script VM without it.</p>
-      <p>If a mod's script fails to parse or throws (while loading or later, from one of its handlers), the mod is marked broken: the Mods window shows <code>[ERR]</code>, the log has <code>[mods] &lt;id&gt; is broken</code>, and the script VM is rebuilt without it. The rest of the game's scripts keep running. Switch the mod off and on again to retry it.</p>
+      <p>Mods are sorted by id (case-insensitive) and applied in that order. When two enabled mods ship the same file, the mod whose id sorts later wins, whichever was enabled first; the log shows <code>[mods] conflict &lt;path&gt;: &lt;winner&gt; overrides &lt;loser&gt;</code>. To make a mod win, give it an id that sorts later. Switching a mod on or off compiles the scripts again, which takes about a second.</p>
+      <p>If a script of a mod does not compile or stops with an error while the game runs, the mod is marked broken: the Mods window shows <code>[ERR]</code>, the log has <code>[mods] &lt;id&gt; is broken</code> and the das error with its file and line, and the scripts are loaded again without the mod. The game and the other mods go on. Switch the mod off and on again to retry it.</p>
 
       <h2 id="saves">Mods and saves</h2>
       <p>A save (save version 198 and later) records the ids and catalog versions of the mods that were active. Loading it with a different set logs <code>[mods] the save was made with mods: …; enabled now: …</code> and asks whether to switch to the save's mods: <em>Yes</em> enables exactly the save's installed mods (and disables the others) and loads the save again; <em>No</em> keeps the current mods and the game as loaded. Mods the save used but that are not installed are listed and cannot be enabled; the save still loads.</p>

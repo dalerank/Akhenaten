@@ -148,6 +148,8 @@ struct das_vm_t {
     e_das_load init(pcstr scripts_folder);
     const std::string& load_error() const { return error; }
     void shutdown();
+    void request_reload() { reload_pending = true; }
+    bool reload();
     bool figure_call(e_das_figure_hook hook, figure& f, int32_t arg = 0);
     bool herd_call(e_das_figure_hook hook, formation& herd);
     bool figure_call_int(e_das_figure_hook hook, figure& f, int32_t& result);
@@ -185,6 +187,9 @@ struct das_vm_t {
 private:
     das_game_t* game = nullptr;
     std::string error;
+    bool reload_pending = false;
+
+    std::unique_ptr<das_game_t> load_game(pcstr scripts_folder);
 };
 
 das_vm_t& das_vm();

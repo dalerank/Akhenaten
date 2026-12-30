@@ -56,6 +56,7 @@ struct mod_info : public mod_entry {
 
     const xstring* find_script(pcstr name) const;
     const xstring* find_sound(pcstr name) const;
+    bool has_das() const;
 
     void fill_entries();
 };
@@ -116,6 +117,9 @@ public:
     bool apply_saved_mods();
 
     mod_reader find_script(pcstr script_path, bool find_in_enabled) const;
+    xstring script_owner(pcstr script_path) const;
+    int script_rank(pcstr script_path) const;
+    std::vector<xstring> scripts_in(pcstr folder) const;
     mod_reader find_audio(pcstr wav_path) const;
     vfs::path exist_audio(pcstr wav_path) const;
 
@@ -123,6 +127,7 @@ private:
     mod_info& add(xstring id);
     mod_info* add_remote_file(xstring name, xstring uri);
     void log_conflicts() const;
+    const mod_info* script_mod(pcstr script_path) const;
 
     // unique_ptr keeps mod_info addresses stable while the list grows.
     std::vector<std::unique_ptr<mod_info>> _list;

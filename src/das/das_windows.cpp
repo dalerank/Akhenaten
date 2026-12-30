@@ -56,6 +56,13 @@ struct das_windows_program {
                 }
             }
         });
+        for (auto& [name, window] : windows) {
+            for (const auto& [method, target] : window->methods) {
+                if (!strncmp(method.c_str(), "on_event_", strlen("on_event_"))) {
+                    listeners[xstring(method.c_str() + strlen("on_"))].push_back(window.get());
+                }
+            }
+        }
         logs::info("[das] %d windows bound", (int)windows.size());
     }
 
@@ -77,10 +84,12 @@ struct das_windows_program {
                 bind_method(*window, field.name.c_str(), *method);
             }
         }
-        const xstring name = window->name;
-        if (!windows.emplace(name, std::move(window)).second) {
-            logs::error("[das] window %s is defined twice", name.c_str());
+        std::unique_ptr<das_window>& bound = windows[window->name];
+        if (bound && !das_script::from_mod(fn)) {
+            logs::error("[das] window %s is defined twice", bound->name.c_str());
+            return;
         }
+        bound = std::move(window);
     }
 
     void bind_method(das_window& window, pcstr name, const das::Function& fn) {
@@ -100,9 +109,6 @@ struct das_windows_program {
               {das_field_name::from_das(fn.arguments[i]->name.c_str()), das_value_type::of(fn.arguments[i]->type)});
         }
         window.methods.emplace(name, std::move(method));
-        if (!strncmp(name, "on_event_", strlen("on_event_"))) {
-            listeners[xstring(name + strlen("on_"))].push_back(&window);
-        }
     }
 
     static xstring event_method(const xstring& event) {
@@ -135,8 +141,8 @@ struct das_windows_program {
         if (!exception) {
             return false;
         }
-        das_script::runtime_errors++;
         logs::error("[das] %s.%s at %s: %s", window, function, ctx.exceptionAt.describe().c_str(), exception);
+        das_script::runtime_error(ctx);
         ctx.clearException();
         return true;
     }
@@ -207,16 +213,20 @@ das_windows_t& das_windows() {
 }
 
 bool das_windows_t::load(pcstr scripts_folder) {
-    program = new das_windows_program();
-    if (!program->script.load(windows_main_file, scripts_folder,
+    auto loaded = std::make_unique<das_windows_program>();
+    if (!loaded->script.load(windows_main_file, scripts_folder,
           das_script::LOAD_PERSISTENT_HEAP | das_script::LOAD_CACHED)) {
-        error = program->script.load_error();
-        delete program;
-        program = nullptr;
+        error = loaded->script.load_error();
         return false;
     }
-    program->bind();
+    loaded->bind();
+    delete program;
+    program = loaded.release();
     return true;
+}
+
+bool das_windows_t::is_running() const {
+    return program && program->depth > 0;
 }
 
 void das_windows_t::game_event(const xstring& name, const bvariant_map& payload) {

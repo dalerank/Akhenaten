@@ -18,6 +18,7 @@ struct das_windows_t {
     bool load(pcstr scripts_folder);
     const std::string& load_error() const { return error; }
     void shutdown();
+    bool is_running() const;
     void reset();
 
     das_window* find(const xstring& section) const;

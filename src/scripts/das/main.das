@@ -279,3 +279,4 @@ require app/languages
 require app/mods_catalog
 require app/feature_groups
 require app/speech_folders
+require mod_game

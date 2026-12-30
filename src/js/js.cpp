@@ -19,6 +19,7 @@
 #include "core/bstring.h"
 #include "core/system_time.h"
 #include "content/mods.h"
+#include "das/das_vm.h"
 #include "scenario/scenario.h"
 #include "game/mission.h"
 #include "game/session.h"
@@ -648,7 +649,8 @@ namespace {
 bool js_vm_sync(const xstring &mission_id) {
     // A requested rebuild waits for an idle VM: freeing js_State under a running JS call crashes.
     const bool reset_now = vm.reset_requested && js_vm_stack_depth_if_idle() >= 0;
-    if (vm.files2load.empty() && !reset_now) {
+    const bool das_reloaded = das_vm().reload();
+    if (vm.files2load.empty() && !reset_now && !das_reloaded) {
         return false;
     }
 
@@ -656,7 +658,7 @@ bool js_vm_sync(const xstring &mission_id) {
         js_reset_vm_state();
     }
 
-    const bool windows_only = vm.ui_relayout_only && !vm.have_error && !reset_now && !vm.requeue_mods;
+    const bool windows_only = vm.ui_relayout_only && !vm.have_error && !reset_now && !vm.requeue_mods && !das_reloaded;
     vm.ui_relayout_only = false;
 
     const int nfiles = (int)vm.files2load.size();

@@ -186,9 +186,9 @@ See **IT1** in `REMAKE_TODO.md` / `REMAKE_NOTES.md` §4.
 | `084_iunet_request_outcomes.das` | B13a: Iunet meat/pottery late→rating only, no raid; ok leaf; limestone refuse→egypt×24 ≠ favour |
 | `097_request_saveload.das` | Pharaoh request `.svx` round-trip: tag/state/months/faction; fulfill after load keeps `event_request_cleared.tag_id` |
 | `091_north_dahshur_henna_raid.das` | B12/B13d: North Dahshur troops refuse/late→Libyan×10-15; on-time fulfill no raid |
-| `310_mods_fixture.das` | Folder mod `fixtures/mods/akh_test_mod`: a mission of the mod + script override applied on enable, gone after disable (VM rebuild) |
-| `311_mods_order.das` | Two mods with the same `migration.js`: the later id (`akh_test_mod_b`) wins regardless of enable order; clash logged |
-| `312_mods_broken.das` | Mod whose script throws is reported broken; the next mod queued in the same sync still runs |
+| `310_mods_fixture.das` | Folder mod `fixtures/mods/akh_test_mod`: a das mission and a das window of the mod appear on enable, gone after disable |
+| `311_mods_order.das` | Two mods with the same window file: the later id (`akh_test_mod_b`) wins regardless of enable order; clash logged |
+| `312_mods_broken.das` | Mod whose das does not compile is reported broken; the other mod and the game's scripts still load |
 | `313_mods_saveload.das` | `.svx` chunk `mods`: loading a save made with another mod set logs the mismatch and leaves mods as they are; `test_mods_apply_saved` (the popup's Yes) enables the saved mods and reloads |
 | `331_artisans_guild_og.das` | Artisans guild (OG): needs-clay-and-paint placement warning (gone with clay+paint in a yard), info state line 312.2/8/9/3, 15/20 workers by difficulty |
 | `363_zoom_wheel_returns_to_default.das` | Zoom: wheel steps stay on the 100% + k*step grid after hitting zoom_min, so scrolling back returns to exactly 100% (stepped and smooth modes) |

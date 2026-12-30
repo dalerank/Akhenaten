@@ -13,6 +13,7 @@ class das_program_cache {
 public:
     void open(pcstr script);
     void close();
+    static void release_files() { file_infos.clear(); }
 
     const std::string& summary() const { return state; }
 
@@ -32,6 +33,6 @@ private:
     das::SerializationStorageVector fresh;
     std::unique_ptr<das::AstSerializer> reader;
     std::unique_ptr<das::AstSerializer> writer;
-    das::vector<das::FileInfoPtr> file_infos;
+    static inline das::vector<das::FileInfoPtr> file_infos;
     std::string state = "not used";
 };

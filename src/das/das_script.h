@@ -13,6 +13,18 @@
 
 using das_clock = std::chrono::steady_clock;
 
+struct das_mod_files {
+    static constexpr const char* scripts_root = "das_scripts/";
+    static constexpr const char* folder = "das/";
+    static constexpr const char* game_modules = "mod_game";
+    static constexpr const char* window_modules = "mod_windows";
+
+    static std::string path_in_mod(const das::string& file);
+    static std::vector<std::string> modules(bool windows);
+    static xstring owner(const das::string& file);
+    static bool blame(const das::string& file, pcstr reason);
+};
+
 class das_script {
 public:
     das_script();
@@ -25,6 +37,7 @@ public:
     };
 
     static inline int runtime_errors = 0;
+    static void runtime_error(const das::Context& ctx);
 
     bool load(pcstr path, pcstr scripts_folder, uint32_t load_flags = 0);
     const std::string& load_error() const { return error; }
@@ -33,18 +46,13 @@ public:
 
     template <typename T>
     void foreach_function(T&& visit) {
-        std::set<das::Module*> seen;
-        auto visit_module = [&](das::Module* module) {
-            if (module && seen.insert(module).second) {
-                for (const das::FunctionPtr& fn : module->functions.each()) {
-                    visit(*fn);
-                }
+        for (das::Module* module : modules()) {
+            for (const das::FunctionPtr& fn : module->functions.each()) {
+                visit(*fn);
             }
-            return true;
-        };
-        group.foreach (visit_module, "*");
-        visit_module(program->thisModule.get());
+        }
     }
+    static bool from_mod(const das::Function& fn);
 
     static std::vector<std::string> files_in(const std::string& folder, pcstr scripts_folder);
 
@@ -53,7 +61,9 @@ public:
     }
 
 private:
+    std::vector<das::Module*> modules();
     void log_compile_output(das::TextWriter& tout);
+    void blame_mods() const;
 
     das::ModuleGroup group;
     das::smart_ptr<das::FileAccess> files;

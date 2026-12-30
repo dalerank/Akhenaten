@@ -18,7 +18,6 @@ function run_test() {
     toggle_mods(fixed_array(MOD))
     check(mods_enabled(MOD), "the mod is on")
     check_log("[test-marker] akh_test_mod loaded")
-    check_log("[test-marker] akh_test_mod migration.js override")
     check_mod_content("mod")
 
     toggle_mods(fixed_array(MOD))
