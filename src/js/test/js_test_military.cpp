@@ -442,90 +442,15 @@ static void __test_kingdome_set_kills_to_size() {
 }
 ANK_FUNCTION(__test_kingdome_set_kills_to_size);
 
-static void __test_transport_wharf_spawn_figure(int bid) {
-    building* b = building_get(bid);
-    auto* wharf = b && b->is_valid() ? building_wharf::of_type(b, BUILDING_TRANSPORT_WHARF) : nullptr;
-    if (!wharf) {
-        return;
-    }
-    b->has_road_access = true;
-    if (!b->road_access.valid()) {
-        b->road_access = b->tile;
-    }
-    if (b->road_network_id <= 0) {
-        b->road_network_id = 1;
-    }
-    if (b->distance_from_entry <= 0) {
-        b->distance_from_entry = 1;
-    }
-    wharf->spawn_figure();
-}
-ANK_FUNCTION_1(__test_transport_wharf_spawn_figure);
-
-static void __test_transport_wharf_update_count(int bid) {
-    building* b = building_get(bid);
-    auto* wharf = b && b->is_valid() ? building_wharf::of_type(b, BUILDING_TRANSPORT_WHARF) : nullptr;
-    if (!wharf) {
-        return;
-    }
-    wharf->update_count();
-}
-ANK_FUNCTION_1(__test_transport_wharf_update_count);
-
 static int __test_transport_ships_requested() {
     return city_building_stats().transport_ships_requested;
 }
 ANK_FUNCTION(__test_transport_ships_requested);
 
-static void __test_transport_ships_requested_set(int value) {
-    city_building_stats().transport_ships_requested = (int8_t)value;
-}
-ANK_FUNCTION_1(__test_transport_ships_requested_set);
-
-static void __test_warship_wharf_spawn_figure(int bid) {
-    building* b = building_get(bid);
-    auto* wharf = b && b->is_valid() ? building_wharf::of_type(b, BUILDING_WARSHIP_WHARF) : nullptr;
-    if (!wharf) {
-        return;
-    }
-    b->has_road_access = true;
-    if (!b->road_access.valid()) {
-        b->road_access = b->tile;
-    }
-    if (b->road_network_id <= 0) {
-        b->road_network_id = 1;
-    }
-    if (b->distance_from_entry <= 0) {
-        b->distance_from_entry = 1;
-    }
-    wharf->spawn_figure();
-}
-ANK_FUNCTION_1(__test_warship_wharf_spawn_figure);
-
-static void __test_warship_wharf_update_count(int bid) {
-    building* b = building_get(bid);
-    auto* wharf = b && b->is_valid() ? building_wharf::of_type(b, BUILDING_WARSHIP_WHARF) : nullptr;
-    if (!wharf) {
-        return;
-    }
-    wharf->update_count();
-}
-ANK_FUNCTION_1(__test_warship_wharf_update_count);
-
 static int __test_warships_requested() {
     return city_building_stats().warships_requested;
 }
 ANK_FUNCTION(__test_warships_requested);
-
-static void __test_warships_requested_set(int value) {
-    city_building_stats().warships_requested = (int8_t)value;
-}
-ANK_FUNCTION_1(__test_warships_requested_set);
-
-static int __test_recruiter_create_soldier(int bid) {
-    return das_vm().script_call("recruit_soldier", {bvariant(bid)}).as_bool() ? 1 : 0;
-}
-ANK_FUNCTION_1(__test_recruiter_create_soldier);
 
 static void __test_fort_update_recruit_status(int bid) {
     building* b = building_get(bid);
@@ -534,15 +459,6 @@ static void __test_fort_update_recruit_status(int bid) {
     }
 }
 ANK_FUNCTION_1(__test_fort_update_recruit_status);
-
-static void __test_formation_set_in_distant_battle(int formation_id, int value) {
-    formation* m = formations().get(formation_id);
-    if (!m || !m->in_use) {
-        return;
-    }
-    m->in_distant_battle = value ? 1 : 0;
-}
-ANK_FUNCTION_2(__test_formation_set_in_distant_battle);
 
 bool __test_enemy_figure_registered(e_figure_type type) {
     tile2i tile(scenario().map.width / 2, scenario().map.height / 2);
@@ -670,19 +586,6 @@ static int __test_enemy_transport_invasion_seq(int fid) {
     return t ? t->invasion_sequence() : -1;
 }
 ANK_FUNCTION_1(__test_enemy_transport_invasion_seq);
-
-// Ids of all living enemy transports, comma separated, in figure id order.
-static pcstr __test_enemy_transports() {
-    static std::string out;
-    out.clear();
-    for (figure* f : map_figures()) {
-        if (f && f->is_alive() && smart_cast<figure_enemy_transport>(f)) {
-            out += (out.empty() ? "" : ",") + std::to_string(f->id);
-        }
-    }
-    return out.c_str();
-}
-ANK_FUNCTION(__test_enemy_transports);
 
 // Open water over [x0, x0+w) x [y0, y0+h) with a clear land row above it.
 static void __test_make_lake(int x0, int y0, int w, int h) {
@@ -895,15 +798,6 @@ void __test_transport_ship_snap_to_destination(int fid) {
 }
 ANK_FUNCTION_1(__test_transport_ship_snap_to_destination);
 
-void __test_formation_set_empire_service(int formation_id, int value) {
-    formation* m = formations().get(formation_id);
-    if (!m || !m->in_use) {
-        return;
-    }
-    m->empire_service = value ? 1 : 0;
-}
-ANK_FUNCTION_2(__test_formation_set_empire_service);
-
 int __test_formation_request_event_id(int formation_id) {
     formation* m = formations().get(formation_id);
     if (!m || !m->in_use) {
@@ -959,17 +853,6 @@ void __transport_ship_move_to(int ship_id, int x, int y) {
     }
 }
 ANK_FUNCTION_3(__transport_ship_move_to)
-
-void __transport_ship_set_repair(int ship_id) {
-    figure* f = figure_get(ship_id);
-    if (!f) {
-        return;
-    }
-    if (auto* ship = smart_cast<figure_transport_ship>(f)) {
-        ship->set_repair_order();
-    }
-}
-ANK_FUNCTION_1(__transport_ship_set_repair)
 
 int __test_formation_alive_count(int formation_id) {
     formation* m = formations().get(formation_id);
@@ -1179,36 +1062,6 @@ static int __test_formation_wait_ticks(int formation_id) {
     return m ? m->wait_ticks : -1;
 }
 ANK_FUNCTION_1(__test_formation_wait_ticks);
-
-// "invasion_id,battalion_index,destination_building_id,dest_x,dest_y,wait_ticks,ticks_without_target,orientation"
-// or "".
-static pcstr __test_enemy_formation_state(int formation_id) {
-    static char out[128];
-    out[0] = 0;
-    formation* m = formations().get(formation_id);
-    if (!m || !m->in_use || m->is_herd || m->own_batalion) {
-        return out;
-    }
-    snprintf(out, sizeof(out), "%d,%d,%d,%d,%d,%d,%d,%d", m->invasion_id, m->enemy_batalion_index,
-      m->destination_building_id, m->destination.x(), m->destination.y(), m->wait_ticks, m->ticks_without_target,
-      m->orientation);
-    return out;
-}
-ANK_FUNCTION_1(__test_enemy_formation_state);
-
-// Ids of all enemy formations in use, comma separated.
-static pcstr __test_enemy_formations() {
-    static std::string out;
-    out.clear();
-    for (int i = 1; i < MAX_FORMATIONS; i++) {
-        formation* m = formations().get(i);
-        if (m && m->in_use && !m->is_herd && !m->own_batalion) {
-            out += (out.empty() ? "" : ",") + std::to_string(i);
-        }
-    }
-    return out.c_str();
-}
-ANK_FUNCTION(__test_enemy_formations);
 
 // Runs the enemy part of the formation update once (OG formation_enemy_update).
 static void __test_enemy_formations_update() {

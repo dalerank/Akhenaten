@@ -13,20 +13,6 @@ enum SentryAction {
     going_to_tower = 174
 }
 
-function is_alive(id : int) : bool {
-    return test_figure_is_alive(id) == 1
-}
-
-function figures_of(kind : FigureType) : array<int> {
-    var ids : array<int>
-    for (id in range(1, MAX_FIGURES)) {
-        if (figure_get_type(id) == int(kind) && is_alive(id)) {
-            ids.push(id)
-        }
-    }
-    return <- ids
-}
-
 function check_enemy_class(kind : FigureType) {
     check(test_enemy_figure_registered(kind), "{kind} has an enemy class")
 }

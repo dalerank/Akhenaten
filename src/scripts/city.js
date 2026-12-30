@@ -2,8 +2,6 @@ log_info("akhenaten: city.js started")
 
 city {
     @health_rating { get: __city_health_rating }
-    @rating_kingdom { get: __city_rating_kingdom }
-    @num_enemy_formations { get: __enemy_army_total_enemy_formations }
     @current_overlay { get: __city_get_current_overlay, set: __city_set_current_overlay }
 
     figures {
@@ -20,7 +18,6 @@ city {
     }
 
     remove_animals : __city_remove_animals
-    count_total_buildings : __city_count_total_buildings
     set_advisor_available : __city_set_advisor_available
     start_foreign_army_invasion : function(obj) { return __city_start_foreign_army_invasion(obj) }
     invasion_history_count : __city_invasion_history_count
@@ -167,10 +164,6 @@ city.get_figure_trade = function(figure_id) {
 
 city.get_transport_ship = function(figure_id) {
     return new FigureTransportShip(figure_id)
-}
-
-city.get_warship = function(figure_id) {
-    return new FigureWarship(figure_id)
 }
 
 city.get_building_at = function(x, y) {

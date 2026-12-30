@@ -84,8 +84,8 @@ See **IT1** in `REMAKE_TODO.md` / `REMAKE_NOTES.md` §4.
 | `062_hotkey_config_window.js` | Hotkey config window (`window_show_by_id`) |
 | `073_victory_dialog_window.js` | `show_victory_dialog` console command → victory dialog |
 | `093_fishing_wharf_placement.js` | Fishing wharf on synthetic shoreline via `test_building_place` |
-| `215_warship_wharf_og.js` | OG warship wharf spawn: clear stale boat, labor seeker, request ship |
-| `229_warship_wharf_max_og.js` | OG max 6 warship wharves + inland open-water refusal |
+| `215_warship_wharf_og.das` | OG warship wharf spawn: clear stale boat, labor seeker, request ship |
+| `229_warship_wharf_max_og.das` | OG max 6 warship wharves + inland open-water refusal |
 | `138_dock_placement.das` | Dock on synthetic shoreline |
 | `189_brewery_placement.das` | Brewery via `test_building_place`; also reads `stored_resource(Resource.water)` pseudo-resource |
 | `120_clay_pit_overlay.js` | Clay pit `overlay_anims.clay` seeded on place; `update_graphic` removes it when `destroy_reason` is set |
@@ -96,12 +96,12 @@ See **IT1** in `REMAKE_TODO.md` / `REMAKE_NOTES.md` §4.
 | `327_enemy_chariot_registered.das` | Every `FIGURE_ENEMY_*_CHARIOT` resolves to a registered enemy class (`test_enemy_figure_registered`) instead of asserting; Assyrian/Hyksos chariots (missions 32/33) covered (F2) |
 | `391_enemy_warship_registered.das` | Every `FIGURE_ENEMY_*_WAR_SHIP` (+ galera / generic 93) resolves to a registered enemy class (`test_enemy_figure_registered`); E3a enemy fleet start |
 | `010_enemy_transport_registered.das` | Every `FIGURE_ENEMY_*_TRANSPORT_SHIP` (+ generic 92 / egyptian 51 / barbarian 115) resolves to a registered enemy class; E3b |
-| `011_enemy_transport_disembark.js` | E3b disembark smoke + E3c `via_sea` fleet spawn + E3a-smoke `sink_all_ships` on enemy warship |
+| `011_enemy_transport_disembark.das` | E3b disembark smoke + E3c `via_sea` fleet spawn + E3a-smoke `sink_all_ships` on enemy warship |
 | `522_egyptian_melee_registered.das` | ES2: egyptian melee 45/49/50/53 registered (`test_enemy_figure_registered`) |
 | `526_egyptian_mount_registered.das` | ES3: camel 46 + mounted archer 52 register + spawn smoke |
 | `012_egyptian_elephant.das` | ES4: elephant 47 register + spawn + soldier target |
-| `013_transport_embark_js_api.js` | TE1: player transport embark/disembark UI + engine smoke |
-| `051_naval_mission_sea.js` | E3d Rowarty + CC52.N Actium: mission `via_sea` fleet spawn (transport+warship) |
+| `013_transport_embark_js_api.das` | TE1: player transport embark/disembark UI + engine smoke |
+| `051_naval_mission_sea.das` | E3d Rowarty + CC52.N Actium: mission `via_sea` fleet spawn (transport+warship) |
 | `014_kingdome_army.das` | ES6: KINGDOME kind remaps to figures 55–57; pause/retreat types |
 | `328_hippo_spawn.das` | Spawn `FIGURE_HIPPO` on land and water; `update_animation` → `walk` / `swim` (#77) |
 | `483_bast_lion_curse.js` | Bast lion raid (CF5): feature ON spawn at temple; OFF / smash / no-temple fallback → no lions; raid prey skips ostrich; 1-day timer poof |
@@ -133,7 +133,7 @@ See **IT1** in `REMAKE_TODO.md` / `REMAKE_NOTES.md` §4.
 | `338_sphinx_place.das` | C6 Sphinx: planner-place, 3 parts, a second one refused, the work of a stonemason with a save in the middle, painting with the option on, info window |
 | `342_obelisk_place.das` | C7 Small Obelisk: reject without granite / second unfinished; then staffed SY + 100 granite → place 3×3 (no parts), granite consumed, scaffold by a carpenter, finished after 10 stages; display + full-city screenshots |
 | `349_mastaba_place.das` | Small mastaba placed through the planner: 10 linked parts, `image_stick` resolves (#431), every phase, bricks, info window, screenshots |
-| `379_invasion_bind_resolve.js` | Invasion bind: spawn + `on_completed_tag` deferred KR + history ring (JS calendar model; native EVENT_TYPE_INVASION cancelled) |
+| `379_invasion_bind_resolve.das` | Invasion bind: spawn + `on_completed_tag` deferred KR + history ring (JS calendar model; native EVENT_TYPE_INVASION cancelled) |
 | `490_building_road_access.js` | Building road-access marker (EE*): Preview/Commit resolve, booth assume, temple variant, config flag |
 | `519_delivery_paths.js` | Delivery paths (DP*): allowlist, pottery→SY, Empty All / understaffed reasons, clay→workshop, feature flag |
 | `520_dike_place.js` | Enhanced dikes (DK1): place strip on floodplain, clear+undo, flag OFF rejects (`gameplay_enhanced_flood_basins`) |
@@ -153,7 +153,7 @@ See **IT1** in `REMAKE_TODO.md` / `REMAKE_NOTES.md` §4.
 | `026_bridge_menu_smoke.js` | BR2: Perwadjyt Low Bridge locked→`use_building` unlock; Bridges.map day-0 ON (else Nekhen hermetic fallback). Editor-flag table: [`docs/bridge_editor_allow_triage.md`](../docs/bridge_editor_allow_triage.md) |
 | `027_canal_shore_refresh.js` | IR3a: adding WATER next to existing canal restamps neighbor canal image |
 | `489_brick_wall_placement.js` | Brick wall L-drag; material; clear+undo; mud↔brick overwrite no-op |
-| `486_invasion_auto_resolve.js` | Enhanced auto-resolve invasions (AC*): freeze/pending, lose/win KR, queue timer, flag OFF, natives out, Pharaoh, queue full, save/load, chain spawn |
+| `486_invasion_auto_resolve.das` | Enhanced auto-resolve invasions (AC*): freeze/pending, lose/win KR, queue timer, flag OFF, natives out, Pharaoh, queue full, save/load, chain spawn |
 | `488_bazaar_multi_buyer.js` | Multi-buyer bazaar (BB*): complementary/fallback/demand freeze/OFF slot1; slots; -3 |
 | `399_medium_stepped_first_stone.das` | Medium stepped first brick tier screenshots (companion/regress for large) |
 | `041_stepped_sm_midphase_saveload.das` | MS1: small+medium stepped mid-phase save/load (phase 10 / 18) |
@@ -254,7 +254,7 @@ The file loads from disk, so a changed test or a changed `tests/das/integral_tes
 | `tests/das/monuments.das` | the same and placing, building and finishing a monument, its save, screenshots and causeway: `require tests/monuments` |
 | `tests/das/tombs.das` | the same and royal tombs, burial provisions, tomb robbers, funerals and tomb artisans: `require tests/tombs` |
 | `tests/das/pyramid_crews.das` | the same and the bricklayers, stonemasons, laborers and sled trains of the pyramids: `require tests/pyramid_crews` |
-| `tests/das/military.das`, `tests/das/invasions.das` | the same and the helpers of forts, towers and missiles; armies of enemies and of Pharaoh |
+| `tests/das/military.das`, `tests/das/invasions.das`, `tests/das/ships.das` | the same and the helpers of forts, towers and missiles; armies of enemies and of Pharaoh; ships, wharves and shipwrights |
 | `tests/das/events.das` | the same and the events of a mission that a test creates and fires |
 | test natives | every `ANK_FUNCTION*` of `src/js/test/`, without the leading underscores: `__test_set_treasury` is `test_set_treasury` |
 | engine natives | the natives of the game's scripts, named the same way: `__building_type` is `building_type` |

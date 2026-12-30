@@ -218,11 +218,6 @@ static void __test_ferry_boat_sink(int boat_fid) {
 }
 ANK_FUNCTION_1(__test_ferry_boat_sink);
 
-int __test_shipyard_find_best_dock(int fid) {
-    return shipyard_repair_queues().find_best_dock((figure_id)fid);
-}
-ANK_FUNCTION_1(__test_shipyard_find_best_dock)
-
 // Returns 1 if ferry_water_path_exists between two ferries (same check as partner search).
 static int __test_ferry_water_path(int a, int b) {
     building* ba = building_get(a);

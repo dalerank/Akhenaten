@@ -45,6 +45,12 @@ function wait_until(max_frames : int; ready : block<() : bool>) : bool {
     return invoke(ready)
 }
 
+function save_and_load(name : string) {
+    check(test_save_memory(name), "the city is saved")
+    check(test_load_memory(name), "the city is loaded")
+    test_drop_memory_save(name)
+}
+
 function set_feature(name : string; value : bool) {
     game_feature_set(name, value)
     if (game_feature_get_bool(name) != value) {
@@ -197,6 +203,20 @@ function create_figure(kind : FigureType; tile : int2 = int2(-1)) : int {
     let id = test_figure_create(kind, tile.x, tile.y)
     check(id != 0, "{kind} is created")
     return id
+}
+
+function is_alive(id : int) : bool {
+    return test_figure_is_alive(id) == 1
+}
+
+function figures_of(kind : FigureType) : array<int> {
+    var ids : array<int>
+    for (id in range(1, MAX_FIGURES)) {
+        if (figure_get_type(id) == int(kind) && is_alive(id)) {
+            ids.push(id)
+        }
+    }
+    return <- ids
 }
 
 function test_planner_enter_build_mode(kind : BuildingType) : bool {
