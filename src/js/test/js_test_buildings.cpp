@@ -286,15 +286,6 @@ static void __test_building_set_road_access(int bid, int x, int y) {
 }
 ANK_FUNCTION_3(__test_building_set_road_access);
 
-static int __test_building_curse_days(int bid) {
-    building* b = building_get(bid);
-    if (!b || !b->is_valid()) {
-        return -1;
-    }
-    return b->curse_days_left;
-}
-ANK_FUNCTION_1(__test_building_curse_days);
-
 static bvariant __test_building_property(int bid, xstring property) {
     building* b = building_get(bid);
     return b && b->is_valid() ? b->dcast()->get_property(tags().building, property) : bvariant();

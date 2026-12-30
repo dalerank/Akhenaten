@@ -101,6 +101,12 @@ static bool __test_image_exists(int id) {
 }
 ANK_FUNCTION_1(__test_image_exists);
 
+static vec2i __test_image_animation_offset(int id) {
+    const image_t* img = image_get(id);
+    return img ? img->animation.sprite_offset : vec2i{0, 0};
+}
+ANK_FUNCTION_1(__test_image_animation_offset);
+
 static bool __test_image_cached(int id) {
     return images().image_cached(id);
 }

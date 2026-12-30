@@ -209,12 +209,6 @@ void js_game_get_image(js_State *J) {
 
     js_pushnumber(J, img->animation.speed_id);
     js_setproperty(J, -2, js_intern("animation_speed_id"));
-
-    js_pushnumber(J, img->animation.sprite_offset.x);
-    js_setproperty(J, -2, js_intern("animation_offset_x"));
-
-    js_pushnumber(J, img->animation.sprite_offset.y);
-    js_setproperty(J, -2, js_intern("animation_offset_y"));
 }
 
 bool js_has_event_handlers(const xstring &event_name) {

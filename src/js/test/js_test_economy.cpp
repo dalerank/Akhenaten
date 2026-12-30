@@ -1142,11 +1142,6 @@ void __test_farm_harvest_and_clear_osiris(int bid) {
 }
 ANK_FUNCTION_1(__test_farm_harvest_and_clear_osiris)
 
-int __test_farm_food_warning() {
-    return das_vm().script_call("farm_food_warning").as_int32();
-}
-ANK_FUNCTION(__test_farm_food_warning)
-
 int __test_farm_image(e_building_type type, tile2i tile) {
     return building_farm::get_farm_image((e_building_type)type, tile);
 }

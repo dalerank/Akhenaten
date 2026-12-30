@@ -1,8 +1,6 @@
 log_info("akhenaten: city floods started")
 
-city.floods = extend(__city_floods, {
-    expected_month: __city_floods_expected_month
-})
+city.floods = __city_floods
 
 // Shared nilometer / flood UI formatters (NU0). Quality tiers match Chief Advisor
 // (`>` thresholds), not the yearly popup (`>=`).
@@ -39,26 +37,6 @@ function floods_ui_quality_text_id(q) {
 
 function floods_ui_quality_font(q) {
     return (q > 0) ? FONT_NORMAL_BLACK_ON_DARK : FONT_NORMAL_YELLOW
-}
-
-// Nilometer expected_month is early/late Jun–Sep half-index (0–7).
-function floods_expected_half_month(month_half) {
-    var m = (month_half !== undefined && month_half !== null) ? month_half : city.floods.expected_month()
-    if (m < 0) {
-        return 0
-    }
-    if (m > 7) {
-        return 7
-    }
-    return m | 0
-}
-
-// Farm flood_info uses plain calendar months (group 160), same as OG / #572.
-// Half 0–1→June … 6–7→September.
-function floods_ui_format_farm_flood_month(month_half) {
-    var half = floods_expected_half_month(month_half)
-    var month = 5 + Math.floor(half / 2)
-    return __loc(160, month)
 }
 
 function floods_ui_phase_key(state) {

@@ -2,7 +2,6 @@
 #include "city/city_maintenance.h"
 #include "grid/desirability_chunks.h"
 
-#include "building/building_road.h"
 #include "city/city.h"
 #include "city/map.h"
 #include "city/city_figures.h"
@@ -96,12 +95,6 @@ static void __test_update_road_network() {
     city_map().update_road_network();
 }
 ANK_FUNCTION(__test_update_road_network);
-
-// OG: floodplain roads are never paved (0x0047B8E0), even at high desirability.
-static int __test_road_is_paved(int x, int y) {
-    return building_road::is_paved(tile2i(x, y)) ? 1 : 0;
-}
-ANK_FUNCTION_2(__test_road_is_paved);
 
 static void __test_set_desirability(int x, int y, int value) {
     grids().get(e_grid_id::desirability).set(tile2i(x, y).grid_offset(), value);

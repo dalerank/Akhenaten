@@ -2,8 +2,6 @@
 
 #include "building/building.h"
 #include "building/construction/build_planner.h"
-#include "building/construction/routed.h"
-#include "core/calc.h"
 #include "core/profiler.h"
 #include "graphics/painter.h"
 #include "graphics/image.h"
@@ -107,16 +105,6 @@ void __city_planner_draw_flat_tile(vec2i pixel, color color_mask) {
 }
 ANK_FUNCTION_2(__city_planner_draw_flat_tile);
 
-int __city_planner_tile_grid_offset(int orientation, int index) {
-    return build_planner::tile_grid_offset(orientation, index);
-}
-ANK_FUNCTION_2(__city_planner_tile_grid_offset);
-
-tile2i __map_tile_shift_offset(tile2i tile, int offset) {
-    return tile.shifted(offset);
-}
-ANK_FUNCTION_2(__map_tile_shift_offset);
-
 bool __map_has_figure_at(tile2i tile) {
     return map_has_figure_at(tile);
 }
@@ -132,21 +120,10 @@ int __map_citizen_grid(tile2i tile) {
 }
 ANK_FUNCTION_1(__map_citizen_grid);
 
-int __calc_general_direction(tile2i from, tile2i to) {
-    return calc_general_direction(from, to);
-}
-ANK_FUNCTION_2(__calc_general_direction);
-
 bool __map_routing_calculate_distances_for_building(int mode, tile2i tile) {
     return routing().calculate_distances_for_building((e_routed_mode)mode, tile);
 }
 ANK_FUNCTION_2(__map_routing_calculate_distances_for_building);
-
-int __place_routed_building(tile2i start, tile2i end, int mode) {
-    const routed_building_result result = place_routed_building(start, end, (e_routed_mode)mode);
-    return result.ok ? result.items : 0;
-}
-ANK_FUNCTION_3(__place_routed_building);
 
 int __map_image_at(tile2i tile) {
     return map_image_at(tile);

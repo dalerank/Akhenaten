@@ -208,20 +208,6 @@ function test_prepare_terrain_patch(cx, cy, size, terrain_mask) {
     }
 }
 
-// Place a farm on a synthetic meadow/floodplain patch near map center.
-function test_farm_place(type, terrain_mask) {
-    var cx = (__scenario_map.width / 2) | 0
-    var cy = (__scenario_map.height / 2) | 0
-    var footprint = __building_static_building_size(type)
-    if (footprint <= 0) {
-        footprint = 3
-    }
-    test_prepare_terrain_patch(cx, cy, footprint + 2, terrain_mask)
-    var place_x = cx - ((footprint / 2) | 0)
-    var place_y = cy - ((footprint / 2) | 0)
-    return test_building_place(type, place_x, place_y)
-}
-
 function test_log_figure_created(fid) {
     if (!fid) {
         return

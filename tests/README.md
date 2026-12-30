@@ -78,9 +78,9 @@ See **IT1** in `REMAKE_TODO.md` / `REMAKE_NOTES.md` §4.
 | `008_granary_info_window.das` | Granary info window |
 | `009_ui_button_nonbool_flags.js` | UI button non-boolean flags regression |
 | `021_work_camp_info_window.das` | Work camp info window |
-| `040_road_segment_placement.js` | Road via `build_planner` on a valid segment near map center; all routed tiles have `TERRAIN_ROAD` |
-| `122_irrigation_ditch_place.js` | Irrigation ditch JS `can_place` / `can_construction_start` reject inland; `construction_update` preview-places canals; `construction_place` sets `TERRAIN_CANAL` next to water |
-| `095_floodplain_road_click.js` | #648: single-tile road start on dry floodplain (`map_can_place_initial` allows CITIZEN_2 floodplain) |
+| `040_road_segment_placement.das` | Road via `build_planner` on a valid segment near map center; all routed tiles have `TERRAIN_ROAD` |
+| `122_irrigation_ditch_place.das` | Irrigation ditch JS `can_place` / `can_construction_start` reject inland; `construction_update` preview-places canals; `construction_place` sets `TERRAIN_CANAL` next to water |
+| `095_floodplain_road_click.das` | #648: single-tile road start on dry floodplain (`map_can_place_initial` allows CITIZEN_2 floodplain) |
 | `062_hotkey_config_window.js` | Hotkey config window (`window_show_by_id`) |
 | `073_victory_dialog_window.js` | `show_victory_dialog` console command → victory dialog |
 | `093_fishing_wharf_placement.js` | Fishing wharf on synthetic shoreline via `test_building_place` |
@@ -89,7 +89,7 @@ See **IT1** in `REMAKE_TODO.md` / `REMAKE_NOTES.md` §4.
 | `138_dock_placement.das` | Dock on synthetic shoreline |
 | `189_brewery_placement.das` | Brewery via `test_building_place`; also reads `stored_resource(Resource.water)` pseudo-resource |
 | `120_clay_pit_overlay.js` | Clay pit `overlay_anims.clay` seeded on place; `update_graphic` removes it when `destroy_reason` is set |
-| `302_meadow_farm_placement.js` | Grain meadow farm on synthetic meadow; rejected on clear land |
+| `302_meadow_farm_placement.das` | Grain meadow farm on synthetic meadow; rejected on clear land |
 | `309_house_evolve_text_property.das` | House runtime `{}` property bindings: `evolve_text` xstring roundtrip, `worst_desirability_building_id` int (uint16) roundtrip, and the info-window fill path (`house_determine_*` helpers) without TypeError (H1) |
 | `314_farm_preview_images.das` | Farm preview smoke: crops ≠ 0, get_image meadow/floodplain routing, `draw_from_below` |
 | `319_color_mask_passing.js` | Full `COLOR_MASK_*` (> INT_MAX) survive MuJS→C++ as `color` (uint32): `__test_color_roundtrip` for GREEN/RED/BLUE + `draw_flat_tile` with a full mask without TypeError (J1) |
@@ -126,8 +126,8 @@ See **IT1** in `REMAKE_TODO.md` / `REMAKE_NOTES.md` §4.
 | `457_fixed_workers.das` | Fixed worker ratio: `gameplay_fixed_worker_percent` (default 38% plebs), advisor % of total, age-skew ON/OFF (WR1/WR4) |
 | `467_workers_staffing_ui.das` | Staffing UI smoke: open pottery/firehouse/dock/granary/temple info → `workers_text` contains needed count (WR2/WR4) |
 | `329_city_smoke_run.js` | Broad crash smoke (TS1): place ~12 building types via the real planner path, open each info window (`[es=(info_window_*, init)]`), advance the sim; driver's whole-log `!!! TypeError:` scan catches on_place/update/init crashes broadly. Per-type `smoke_ok:*` markers isolate the culprit; `smoke_skip:*` logged loudly |
-| `353_bridge_placement.js` | Low Bridge on synthetic 3-wide channel: place (`WATER\|ROAD` + `bridge_part`/`bridge_type` + sprite dual-write), floodplain reject, max_length reject, citizen `CITIZEN_0_ROAD` |
-| `047_ship_bridge_placement.js` | SB3: Ship Bridge via `__map_bridge_add(_, true)` (no menu): min_length reject vs low, place len≥5 (parts 7–15), long span 10 OK for ship / reject for low |
+| `353_bridge_placement.das` | Low Bridge on synthetic 3-wide channel: place (`WATER\|ROAD` + `bridge_part`/`bridge_type` + sprite dual-write), floodplain reject, max_length reject, citizen `CITIZEN_0_ROAD` |
+| `047_ship_bridge_placement.das` | SB3: Ship Bridge via `__map_bridge_add(_, true)` (no menu): min_length reject vs low, place len≥5 (parts 7–15), long span 10 OK for ship / reject for low |
 | `359_js_hotreload_stack.js` | Hot-reload MuJS stack stability: 20× `js_register_game_handlers` + 20× reload `:console_commands.js` via `js_vm_sync` must not grow the value stack (former `[console_command=…]` getglobal leak → stackoverflow after ~10 mixed saves) |
 | `332_enemy_config_valid.das` | Static validator (V1) for all 13 `enemy_*` army configs in `das/enemies/*_army.das`: `percentage_type1+2+3 == 100`, a nonzero share has a non-NONE `figure_types[i]` (F1), and every declared figure type resolves to a registered enemy class via `test_enemy_figure_registered` (F2) |
 | `338_sphinx_place.das` | C6 Sphinx: planner-place, 3 parts, a second one refused, the work of a stonemason with a save in the middle, painting with the option on, info window |
@@ -136,13 +136,13 @@ See **IT1** in `REMAKE_TODO.md` / `REMAKE_NOTES.md` §4.
 | `379_invasion_bind_resolve.das` | Invasion bind: spawn + `on_completed_tag` deferred KR + history ring (JS calendar model; native EVENT_TYPE_INVASION cancelled) |
 | `490_building_road_access.js` | Building road-access marker (EE*): Preview/Commit resolve, booth assume, temple variant, config flag |
 | `519_delivery_paths.js` | Delivery paths (DP*): allowlist, pottery→SY, Empty All / understaffed reasons, clay→workshop, feature flag |
-| `520_dike_place.js` | Enhanced dikes (DK1): place strip on floodplain, clear+undo, flag OFF rejects (`gameplay_enhanced_flood_basins`) |
+| `520_dike_place.das` | Enhanced dikes (DK1): place strip on floodplain, clear+undo, flag OFF rejects (`gameplay_enhanced_flood_basins`) |
 | `100_music_random_track.js` | #634: forced `music_update(1)` re-rolls a different random city track from the population tier; regular updates keep the track until the tier changes |
 | `101_music_track_advance.js` | #634: city tracks play once; `music_next_track` picks a different track, follows music.txt main/alternate order per mission, keeps the track across population changes, stops when music is disabled |
-| `523_flood_basin_seal.js` | Flood basins (FB1): sealed detect, spur/thick crest, breach hole, flag OFF |
-| `528_flood_basin_bonus.js` | Flood basins (FB2): fertility bump + farm progress in sealed basin |
-| `017_flood_basin_irrigation_hold.js` | Flood basins (DK3): half-rate canal decay, IRRIGATION_RANGE restamp/clip, reseal, flag OFF |
-| `023_flood_basin_breach.js` | Flood basins (DK4): perimeter dike breach unseals; flag OFF no-op; overlay id |
+| `523_flood_basin_seal.das` | Flood basins (FB1): sealed detect, spur/thick crest, breach hole, flag OFF |
+| `528_flood_basin_bonus.das` | Flood basins (FB2): fertility bump + farm progress in sealed basin |
+| `017_flood_basin_irrigation_hold.das` | Flood basins (DK3): half-rate canal decay, IRRIGATION_RANGE restamp/clip, reseal, flag OFF |
+| `023_flood_basin_breach.das` | Flood basins (DK4): perimeter dike breach unseals; flag OFF no-op; overlay id |
 | `019_true_pyramid_small_place.das` | C3a/C3.4 small true pyramid: place + parts, polish schedule (no limestone), natural finish/terminal keep-progress/congrats |
 | `020_true_pyramid_medium_place.das` | C3a2 medium true pyramid (12×12): height→polish 32–34→terminal 35, no-lime polish, saveload, natural finish |
 | `022_true_pyramid_large_place.das` | C3b large true pyramid (64 parts): height→polish 36–40→terminal 41, no-lime polish, saveload, natural finish |
@@ -151,8 +151,8 @@ See **IT1** in `REMAKE_TODO.md` / `REMAKE_NOTES.md` §4.
 | `045_grand_stepped_place.das` | C1c grand stepped 252: south reject, east place+claim, type/parts/schedule |
 | `025_frog_plague.js` | CF1 Frog: register/anim walk (OG one group, no idle); Ptah/EVENT/cheat start the OG countdown; happiness; house infest + lockout; saveload |
 | `026_bridge_menu_smoke.js` | BR2: Perwadjyt Low Bridge locked→`use_building` unlock; Bridges.map day-0 ON (else Nekhen hermetic fallback). Editor-flag table: [`docs/bridge_editor_allow_triage.md`](../docs/bridge_editor_allow_triage.md) |
-| `027_canal_shore_refresh.js` | IR3a: adding WATER next to existing canal restamps neighbor canal image |
-| `489_brick_wall_placement.js` | Brick wall L-drag; material; clear+undo; mud↔brick overwrite no-op |
+| `027_canal_shore_refresh.das` | IR3a: adding WATER next to existing canal restamps neighbor canal image |
+| `489_brick_wall_placement.das` | Brick wall L-drag; material; clear+undo; mud↔brick overwrite no-op |
 | `486_invasion_auto_resolve.das` | Enhanced auto-resolve invasions (AC*): freeze/pending, lose/win KR, queue timer, flag OFF, natives out, Pharaoh, queue full, save/load, chain spawn |
 | `488_bazaar_multi_buyer.js` | Multi-buyer bazaar (BB*): complementary/fallback/demand freeze/OFF slot1; slots; -3 |
 | `399_medium_stepped_first_stone.das` | Medium stepped first brick tier screenshots (companion/regress for large) |
@@ -257,6 +257,7 @@ The file loads from disk, so a changed test or a changed `tests/das/integral_tes
 | `tests/das/military.das`, `tests/das/invasions.das`, `tests/das/ships.das` | the same and the helpers of forts, towers and missiles; armies of enemies and of Pharaoh; ships, wharves and shipwrights |
 | `tests/das/events.das`, `tests/das/requests.das` | the same and the events of a mission that a test creates and fires, their messages; requests and gifts with their answers |
 | `tests/das/law.das` | the same and a police station or courthouse with its walker |
+| `tests/das/land.das`, `tests/das/warnings.das` | the same and terrain, roads, dikes, walls, canals, farms, bridges and fishing spots; the hints after a building is placed |
 | test natives | every `ANK_FUNCTION*` of `src/js/test/`, without the leading underscores: `__test_set_treasury` is `test_set_treasury` |
 | engine natives | the natives of the game's scripts, named the same way: `__building_type` is `building_type` |
 | `[script_call]` functions | the functions of the game's das that C++ calls, for example `mission_goal_lines()`; they run in the context of the game |

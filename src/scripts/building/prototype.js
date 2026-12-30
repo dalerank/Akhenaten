@@ -19,7 +19,6 @@ Building.property.stored_straw = { get: function() { return this.stored_resource
 Building.property.first_material_stored = { get: function() { return __building_first_material_stored(this.id) } }
 Building.property.second_material = { }
 
-Building.property.curse_days_left = { }
 Building.property.common_health = { }
 Building.property.disease_days = { }
 Building.property.name = { }
@@ -34,7 +33,6 @@ Building.property.destroy_reason = { }
 Building.property.num_workers = { }
 Building.property.max_workers = { }
 Building.property.type = { }
-Building.property.orientation = { }
 Building.property.variant = { }
 Building.property.size = { }
 Building.property.prev_part_building_id = { }

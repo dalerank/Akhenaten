@@ -11,5 +11,4 @@ city_planner = extend(__city_planner, {
     validate_last_created: __city_planner_validate_last_created
 
     draw_flat_tile: __city_planner_draw_flat_tile
-    tile_grid_offset: __city_planner_tile_grid_offset
 })

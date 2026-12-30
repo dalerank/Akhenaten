@@ -127,4 +127,6 @@ void das_bind_farms(das::Module& module, das::ModuleLibrary& lib) {
       "B::osiris_blessing_used");
     addExtern<DAS_BIND_FUN(B::count_industry)>(module, lib, "count_industry", write, "B::count_industry")
       ->args({"resource", "active"});
+
+    addConstant(module, "TERRAIN_IRRIGATION_RANGE", (int32_t)TERRAIN_IRRIGATION_RANGE);
 }

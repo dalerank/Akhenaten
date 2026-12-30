@@ -76,16 +76,6 @@ int __terrain_canal_image_begin() {
 }
 ANK_FUNCTION(__terrain_canal_image_begin)
 
-int __map_grid_offset(tile2i tile) {
-    return MAP_OFFSET(tile.x(), tile.y());
-}
-ANK_FUNCTION_1(__map_grid_offset);
-
-int __map_grid_direction_delta(int direction) {
-    return map_grid_direction_delta(direction);
-}
-ANK_FUNCTION_1(__map_grid_direction_delta);
-
 int __map_grid_tiledir_offset(tile2i tile, int direction) {
     return MAP_OFFSET(tile.x(), tile.y()) + map_grid_direction_delta(direction);
 }
@@ -95,11 +85,6 @@ tile2i __map_tile_at_grid_offset(int grid_offset) {
     return tile2i(grid_offset);
 }
 ANK_FUNCTION_1(__map_tile_at_grid_offset);
-
-int __map_routing_distance_at_grid_offset(int grid_offset) {
-    return routing().distance(grid_offset);
-}
-ANK_FUNCTION_1(__map_routing_distance_at_grid_offset);
 
 void __map_sprite_animation_set(tile2i tile, int value) {
     map_sprite_animation_set(tile, value);
@@ -120,14 +105,6 @@ int __map_bridge_type_at(tile2i tile) {
     return map_bridge_type_at(tile);
 }
 ANK_FUNCTION_1(__map_bridge_type_at);
-
-int __map_bridge_calculate_length(tile2i tile, bool is_ship_bridge) {
-    int length = 0;
-    int direction = 0;
-    map_bridge_calculate_length_direction(tile.x(), tile.y(), &length, &direction, is_ship_bridge);
-    return length;
-}
-ANK_FUNCTION_2(__map_bridge_calculate_length);
 
 bool __map_bridge_calculate_valid(tile2i tile, bool is_ship_bridge) {
     int length = 0;
@@ -204,11 +181,6 @@ int __map_basin_breach_perimeter(int max_tiles) {
     return flood_basins().breach_perimeter(max_tiles);
 }
 ANK_FUNCTION_1(__map_basin_breach_perimeter);
-
-int __map_get_fertility_at(tile2i tile, int tally_type) {
-    return map_get_fertility(tile.grid_offset(), tally_type);
-}
-ANK_FUNCTION_2(__map_get_fertility_at);
 
 void __map_soil_set_depletion(tile2i tile, int malus) {
     map_soil_set_depletion(tile.grid_offset(), malus);

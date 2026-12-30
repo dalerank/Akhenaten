@@ -28,14 +28,11 @@ function city_resource_view(resource_id) {
         @can_produce { get: function() { return __city_resource_can_produce(resource_id) } }
         @can_import { get: function() { return __city_resource_can_import(resource_id, true) } }
         @can_export { get: function() { return __city_resource_can_export(resource_id, true) } }
-        @could_import { get: function() { return __city_resource_can_import(resource_id, false) } }
         @could_export { get: function() { return __city_resource_can_export(resource_id, false) } }
         @trading_amount { get: function() { return __city_resource_trading_amount(resource_id) } }
-        @trade_status { get: function() { return __city_resource_trade_status(resource_id) } }
         @yards_stored { get: function() { return __city_yards_stored(resource_id) } }
         @city_stored { get: function() { return __city_resource_stored(resource_id) } }
         @count_active_industry { get: function() { return __city_count_industry_active(resource_id) } }
-        @count_total_industry { get: function() { return __city_count_industry_total(resource_id) } }
         @mothballed { get: function() { return __city_resource_is_mothballed(resource_id) } }
         @is_stockpiled { get: function() { return __city_resource_is_stockpiled(resource_id) } }
         @ready_for_using { get: function() { return __city_resource_ready_for_using(resource_id) } }
@@ -49,7 +46,6 @@ city.resources.grain = city_resource_view(RESOURCE_GRAIN)
 city.resources.clay = city_resource_view(RESOURCE_CLAY)
 city.resources.pottery = city_resource_view(RESOURCE_POTTERY)
 city.resources.oil = city_resource_view(RESOURCE_OIL)
-city.resources.henna = city_resource_view(RESOURCE_HENNA)
 
 city.get_house_model = function(level) {
     return {

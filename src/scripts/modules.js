@@ -10,7 +10,6 @@ import math
 import city
 import city_modules
 import terrain
-import routed_building
 import buildings
 import figures
 import ui
