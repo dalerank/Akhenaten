@@ -15,6 +15,7 @@
 #include "core/vfs/script_files.h"
 #include "core/vfs/vfs.h"
 #include "io/gamefiles/lang.h"
+#include "core/calc.h"
 #include "game/game_config.h"
 #include "game/localization.h"
 #include "platform/app_updater.h"
@@ -175,6 +176,7 @@ private:
     bool extract_installer(bool skip_data_bootstrap);
     void prefer_complete_data_directory(bool skip_data_bootstrap);
     bool validate_data_directory(bool support_window_options, bool& options_window_shown);
+    static bool load_settings(bool options_window_shown);
     bool create_window(bool options_window_shown);
     void add_scripts_folders();
     static bool startup_dialog_allowed();
@@ -428,18 +430,23 @@ bool akhenaten_launcher_t::validate_data_directory(bool support_window_options, 
     return !aborted;
 }
 
+bool akhenaten_launcher_t::load_settings(bool options_window_shown) {
+    const bool loaded = !options_window_shown && try_load_game_features(g_args.get_data_directory().c_str());
+    game_features::apply_cli(g_args.features_profile(), g_args.get_game_config_cli_overrides());
+
+    const int game_speed = game_features::gameopt_game_speed.to_int();
+    game_features::gameopt_game_speed.set((int)calc_bound(game_speed, 10, 1000));
+    return loaded;
+}
+
 bool akhenaten_launcher_t::create_window(bool options_window_shown) {
     vec2i conf_size = {0, 0};
-    if (!options_window_shown) {
-        if (try_load_game_features(g_args.get_data_directory().c_str())) {
-            conf_size = game_features::gameopt_display_size.to_vec2i();
-            if (conf_size.x > 0 && conf_size.y > 0 && !g_args.window_size_from_cli()) {
-                g_args.set_window_size(conf_size);
-            }
-        } else if (g_args.config_file_exists()) {
-            game_features::gameopt_display_size.set(g_args.get_window_size());
+    if (load_settings(options_window_shown)) {
+        conf_size = game_features::gameopt_display_size.to_vec2i();
+        if (conf_size.x > 0 && conf_size.y > 0 && !g_args.window_size_from_cli()) {
+            g_args.set_window_size(conf_size);
         }
-    } else {
+    } else if (options_window_shown || g_args.config_file_exists()) {
         game_features::gameopt_display_size.set(g_args.get_window_size());
     }
 

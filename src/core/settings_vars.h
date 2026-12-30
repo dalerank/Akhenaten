@@ -2,6 +2,7 @@
 
 #include <string>
 #include <chrono>
+#include <unordered_map>
 #include <variant>
 
 #include "core/vec2i.h"
@@ -67,10 +68,18 @@ public:
 };
 
 class globals_settings_t final : public settings_vars_t {
+    struct run_value_t {
+        setting_variant value;
+        setting_variant file_value;
+    };
+
+    std::unordered_map<xstring, run_value_t> _run_values;
     bool _dirty = false;
     bool _file_backed = true;
 
-    static std::string file_value(const setting_variant& value);
+    static std::string file_text(const setting_variant& value);
+    const setting_variant& value_to_save(const xstring& name, const setting_variant& value) const;
+    void drop_run_values();
 
 public:
     globals_settings_t();
@@ -78,5 +87,6 @@ public:
     bool load_file(pcstr path);
     bool save_file(pcstr path);
     void save_changes(pcstr path);
+    void set_for_this_run(const xstring& name, const setting_variant& value);
     void set_file_backed(bool file_backed) { _file_backed = file_backed; }
 };

@@ -324,6 +324,7 @@ bool globals_settings_t::load_file(pcstr path) {
         return false;
     }
 
+    drop_run_values();
     for (size_t i = 0; i < table.keys.size(); ++i) {
         const xstring name = table.keys[i].c_str();
         const text_value& value = table.items[i];
@@ -352,7 +353,7 @@ bool globals_settings_t::load_file(pcstr path) {
     return true;
 }
 
-std::string globals_settings_t::file_value(const setting_variant& value) {
+std::string globals_settings_t::file_text(const setting_variant& value) {
     bstring128 number;
     switch (value.index()) {
     case setting_bool:
@@ -393,7 +394,9 @@ bool globals_settings_t::save_file(pcstr path) {
     }
 
     std::map<std::string, std::string> lines;
-    foreach_vars([&lines](xstring name, const setting_variant& value) { lines[name.c_str()] = file_value(value); });
+    foreach_vars([this, &lines](xstring name, const setting_variant& value) {
+        lines[name.c_str()] = file_text(value_to_save(name, value));
+    });
 
     const vfs::path fs_file = vfs::path(path).resolve();
     FILE* fp = vfs::file_open_os(fs_file, "wt");
@@ -415,6 +418,29 @@ void globals_settings_t::save_changes(pcstr path) {
     if (_dirty) {
         save_file(path);
     }
+}
+
+void globals_settings_t::set_for_this_run(const xstring& name, const setting_variant& value) {
+    const bool dirty = _dirty;
+    const setting_variant current = get(name);
+    const setting_variant file_value = value_to_save(name, current);
+    _run_values[name] = {value, file_value};
+    set(name, value);
+    _dirty = dirty;
+}
+
+const setting_variant& globals_settings_t::value_to_save(const xstring& name, const setting_variant& value) const {
+    const auto run = _run_values.find(name);
+    return run != _run_values.end() && run->second.value == value ? run->second.file_value : value;
+}
+
+void globals_settings_t::drop_run_values() {
+    for (const auto& [name, run] : _run_values) {
+        if (get(name) == run.value) {
+            set(name, run.file_value);
+        }
+    }
+    _run_values.clear();
 }
 
 const e_setting_variant_type_tokens_t ANK_CONFIG_ENUM(e_setting_variant_type_tokens);

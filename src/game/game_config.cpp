@@ -337,7 +337,7 @@ namespace game_features {
                 continue;
             }
             if (std::holds_alternative<bool>(feature->ogv)) {
-                feature->set(std::get<bool>(feature->ogv));
+                _settings.set_for_this_run(feature->name, feature->ogv);
             }
         }
         logs::info("Applied OG game-features profile (original Pharaoh behavior)");
@@ -356,7 +356,7 @@ namespace game_features {
             if (!feature->in_enhanced_profile) {
                 continue;
             }
-            feature->set(true);
+            _settings.set_for_this_run(feature->name, true);
         }
         logs::info("Applied Enhanced game-features profile (all toggleable features on)");
     }
@@ -510,23 +510,23 @@ void game_features::apply_cli_overrides(const cli_overrides_t &overrides) {
         pcstr value = override_entry.second.c_str();
         switch (feature->type()) {
         case setting_bool:
-            feature->set(parse_bool_setting_value(value));
+            _settings.set_for_this_run(feature->name, parse_bool_setting_value(value));
             logs::info("CLI game feature override: %s = %s", override_entry.first.c_str(), value);
             break;
 
         case setting_float:
-            feature->set((float)SDL_atof(value));
+            _settings.set_for_this_run(feature->name, (float)SDL_atof(value));
             logs::info("CLI game feature override: %s = %s", override_entry.first.c_str(), value);
             break;
 
         case setting_string:
-            feature->set(value);
+            _settings.set_for_this_run(feature->name, xstring(value));
             logs::info("CLI game feature override: %s = %s", override_entry.first.c_str(), value);
             break;
 
         case setting_vec2i: {
             const vec2i parsed = parse_vec2i_setting_value(value);
-            feature->set(parsed);
+            _settings.set_for_this_run(feature->name, parsed);
             logs::info("CLI game feature override: %s = %dx%d", override_entry.first.c_str(), parsed.x, parsed.y);
             break;
         }
