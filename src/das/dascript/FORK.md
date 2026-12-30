@@ -97,6 +97,9 @@ Type inference:
   `(*f).set_tile(t)`, with the usual script error on null.
 - `x.f(...)` never turns `f` into a property (`makeInvokeMethod`): on a type with a generic `operator .` the call
   `w.element("x")` finds the function `element`, not the element named so.
+- `if (x == 0)` and `if (x != 0)` call an operator that was written for the two types, in das or in C++
+  (`matchEquNequZero`). Upstream takes its short form for numbers there: for a distinct type, a string, an enumeration or a
+  vector it has no node, and the whole `if` was left out without an error.
 
 Host interface:
 

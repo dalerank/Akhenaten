@@ -6,10 +6,13 @@
 namespace das {
 
     // recognize a==0, a!=0, 0==a, 0!=a
+    // only the language's own == and !=, which compare the bits. an operator written for other types (in das or in C++,
+    // for a distinct type or for float==int) decides for itself, and has to be called
     bool matchEquNequZero ( ExpressionPtr expr, ExpressionPtr & zeroCond, bool & condIfZero ) {
         if ( expr->rtti_isOp2() ) {
             auto op2 = static_cast<ExprOp2*>(expr);
-            if ( op2->op=="==" || op2->op=="!=" ) {
+            bool ownOperator = op2->func && op2->func->builtIn && op2->func->module->name=="$";
+            if ( ownOperator && ( op2->op=="==" || op2->op=="!=" ) ) {
                 condIfZero = op2->op == "==";
                 if ( isZeroConst(op2->left) ) {
                     zeroCond = op2->right;
