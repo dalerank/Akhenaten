@@ -451,7 +451,6 @@ void figure_worker::finish_block_delivery() {
     mastaba_engine_laborer_deliver_block(rd.mason_fid);
     rd.delivering_block = 0;
     rd.mason_fid = 0;
-    rd.walk_mode = PYRAMID_WALK_NONE;
     rd.yard_bid = 0;
     base.leading_figure_id = 0;
     base.resource_amount_full = 0;
