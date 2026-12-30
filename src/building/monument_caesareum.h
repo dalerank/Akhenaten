@@ -44,8 +44,6 @@ public:
     static constexpr int MATERIAL_PER_LOAD = 400;
 
     struct runtime_data_t : building_monument::runtime_data_t {
-        std::array<uint16_t, SPOTS_PER_PART> spot_work;
-        std::array<uint16_t, SPOTS_PER_PART> spot_figure;
         uint8_t sleds;
     } BUILDING_RUNTIME_DATA_T;
 

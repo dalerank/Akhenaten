@@ -28,7 +28,6 @@
 #include <algorithm>
 
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(building_sphinx);
-BUILDING_RUNTIME_DATA_IMPL(building_sphinx)
 
 namespace {
     enum {
@@ -277,12 +276,12 @@ int building_sphinx::stage() const {
 
 int building_sphinx::spot_attached(int spot) const {
     const building_sphinx* p = part(spot / SPOTS_PER_PART);
-    return p ? p->runtime_data().spot_figure[spot % SPOTS_PER_PART] : 0;
+    return p ? p->runtime_data().spots[spot % SPOTS_PER_PART].figure : 0;
 }
 
 int building_sphinx::spot_work_left(int spot) const {
     const building_sphinx* p = part(spot / SPOTS_PER_PART);
-    return p ? p->runtime_data().spot_work[spot % SPOTS_PER_PART] : 0;
+    return p ? p->runtime_data().spots[spot % SPOTS_PER_PART].work : 0;
 }
 
 void building_sphinx::set_spot(int spot, uint16_t work, uint16_t fid) {
@@ -290,8 +289,8 @@ void building_sphinx::set_spot(int spot, uint16_t work, uint16_t fid) {
     if (!p) {
         return;
     }
-    p->runtime_data().spot_work[spot % SPOTS_PER_PART] = work;
-    p->runtime_data().spot_figure[spot % SPOTS_PER_PART] = fid;
+    p->runtime_data().spots[spot % SPOTS_PER_PART].work = work;
+    p->runtime_data().spots[spot % SPOTS_PER_PART].figure = fid;
 }
 
 void building_sphinx::reset_spots() {
@@ -762,8 +761,8 @@ void building_sphinx::bind_dynamic(io_buffer* iob) {
     auto& d = runtime_data();
 
     for (int i = 0; i < SPOTS_PER_PART; i++) {
-        iob->bind(BIND_SIGNATURE_UINT16, &d.spot_work[i]);
-        iob->bind(BIND_SIGNATURE_UINT16, &d.spot_figure[i]);
+        iob->bind(BIND_SIGNATURE_UINT16, &d.spots[i].work);
+        iob->bind(BIND_SIGNATURE_UINT16, &d.spots[i].figure);
     }
     iob->bind____skip(6);
     iob->bind____skip(1);

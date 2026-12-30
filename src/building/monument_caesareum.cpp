@@ -158,12 +158,12 @@ int building_caesareum::stage() const {
 
 int building_caesareum::spot_attached(int spot) const {
     const building_caesareum *p = part(spot / SPOTS_PER_PART);
-    return p ? p->runtime_data().spot_figure[spot % SPOTS_PER_PART] : 0;
+    return p ? p->runtime_data().spots[spot % SPOTS_PER_PART].figure : 0;
 }
 
 int building_caesareum::spot_work_left(int spot) const {
     const building_caesareum *p = part(spot / SPOTS_PER_PART);
-    return p ? p->runtime_data().spot_work[spot % SPOTS_PER_PART] : 0;
+    return p ? p->runtime_data().spots[spot % SPOTS_PER_PART].work : 0;
 }
 
 void building_caesareum::set_spot(int spot, uint16_t work, uint16_t fid) {
@@ -171,8 +171,8 @@ void building_caesareum::set_spot(int spot, uint16_t work, uint16_t fid) {
     if (!p) {
         return;
     }
-    p->runtime_data().spot_work[spot % SPOTS_PER_PART] = work;
-    p->runtime_data().spot_figure[spot % SPOTS_PER_PART] = fid;
+    p->runtime_data().spots[spot % SPOTS_PER_PART].work = work;
+    p->runtime_data().spots[spot % SPOTS_PER_PART].figure = fid;
 }
 
 void building_caesareum::reset_spots() {
@@ -598,8 +598,8 @@ void building_caesareum::bind_dynamic(io_buffer* iob) {
     auto &d = runtime_data();
 
     for (int i = 0; i < SPOTS_PER_PART; i++) {
-        iob->bind(BIND_SIGNATURE_UINT16, &d.spot_work[i]);
-        iob->bind(BIND_SIGNATURE_UINT16, &d.spot_figure[i]);
+        iob->bind(BIND_SIGNATURE_UINT16, &d.spots[i].work);
+        iob->bind(BIND_SIGNATURE_UINT16, &d.spots[i].figure);
     }
     iob->bind(BIND_SIGNATURE_UINT8, &d.sleds);
     iob->bind____skip(25);

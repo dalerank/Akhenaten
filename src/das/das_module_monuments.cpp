@@ -22,6 +22,7 @@ DAS_BASE_BIND_ENUM_CAST(e_pack, "Pack")
 
 MAKE_TYPE_FACTORY(monument, monument);
 MAKE_TYPE_FACTORY(mastaba_parts, mastaba_parts_t);
+MAKE_TYPE_FACTORY(MonumentSpot, monument_spot);
 MAKE_TYPE_FACTORY(MonumentData, monument_data);
 
 namespace {
@@ -79,9 +80,9 @@ namespace {
         }
 
         static void add_monument_phase(e_building_type type, int32_t architects, int32_t blocks, int32_t bricks,
-          int32_t clay, int32_t timber) {
+          int32_t clay) {
             monument& construction = monument::of_das_type(type);
-            construction.add_phase((int)construction.phases.size(), architects, blocks, bricks, clay, timber);
+            construction.add_phase((int)construction.phases.size(), architects, blocks, bricks, clay);
         }
 
         static building_monument* monument_of(const building& b) { return const_cast<building&>(b).dcast_monument(); }
@@ -91,30 +92,12 @@ namespace {
             return monument ? &monument->runtime_data() : nullptr;
         }
 
-        static void drop_dead_workers(building& b) {
-            if (building_monument* monument = monument_of(b)) {
-                monument->drop_dead_workers();
+        static void set_phase(building& b, int32_t phase) {
+            for (building* part = b.main(); part; part = part->has_next() ? part->next() : nullptr) {
+                if (building_monument* monument = monument_of(*part)) {
+                    monument->set_phase(phase);
+                }
             }
-        }
-
-        static bool has_live_worker(const building& b, e_figure_type type) {
-            const building_monument* monument = monument_of(b);
-            return monument && monument->has_live_worker(type);
-        }
-
-        static bool has_free_worker_slot(const building& b) {
-            const building_monument* monument = monument_of(b);
-            return monument && monument->has_free_worker_slot();
-        }
-
-        static bool deliver_resource(building& b, e_resource resource, int32_t amount) {
-            building_monument* monument = monument_of(b);
-            return monument && monument->deliver_resource(resource, amount);
-        }
-
-        static bool advance_phase(building& b) {
-            building_monument* monument = monument_of(b);
-            return monument && monument->progress();
         }
 
         static void draw_ornament_tile(const building&, int32_t image, das::int2 offset) {
@@ -130,13 +113,19 @@ namespace {
 
 namespace das {
 
+    struct MonumentSpotAnnotation : ManagedStructureAnnotation<monument_spot, false, false> {
+        MonumentSpotAnnotation(ModuleLibrary& ml) : ManagedStructureAnnotation("MonumentSpot", ml) {
+            addField<DAS_BIND_MANAGED_FIELD(work)>("work", "work");
+            addField<DAS_BIND_MANAGED_FIELD(figure)>("worker", "figure");
+        }
+    };
+
     struct MonumentDataAnnotation : ManagedStructureAnnotation<monument_data, false, false> {
         MonumentDataAnnotation(ModuleLibrary& ml) : ManagedStructureAnnotation("MonumentData", ml) {
             addField<DAS_BIND_MANAGED_FIELD(phase)>("phase", "phase");
             addField<DAS_BIND_MANAGED_FIELD(variant)>("current_variant", "variant");
             addField<DAS_BIND_MANAGED_FIELD(resources_pct)>("resources_pct", "resources_pct");
-            addField<DAS_BIND_MANAGED_FIELD(carpenter_works)>("carpenter_works", "carpenter_works");
-            addField<DAS_BIND_MANAGED_FIELD(stonemason_works)>("stonemason_works", "stonemason_works");
+            addField<DAS_BIND_MANAGED_FIELD(spots)>("spots", "spots");
         }
     };
 
@@ -174,25 +163,16 @@ void das_bind_monuments(das::Module& module, das::ModuleLibrary& lib) {
     addExtern<DAS_BIND_FUN(B::add_base_part)>(module, lib, "add_base", params, "B::add_base_part")
       ->args({"parts", "part_type", "offset"});
     addExtern<DAS_BIND_FUN(B::add_monument_phase)>(module, lib, "add_monument_phase", write, "B::add_monument_phase")
-      ->args({"type", "architects", "blocks", "bricks", "clay", "timber"})
+      ->args({"type", "architects", "blocks", "bricks", "clay"})
       ->arg_init(2, new ExprConstInt(0))
       ->arg_init(3, new ExprConstInt(0))
-      ->arg_init(4, new ExprConstInt(0))
-      ->arg_init(5, new ExprConstInt(0));
+      ->arg_init(4, new ExprConstInt(0));
 
     addConstant(module, "MONUMENT_FINISHED", (int32_t)MONUMENT_FINISHED);
+    module.addAnnotation(new MonumentSpotAnnotation(lib));
     module.addAnnotation(new MonumentDataAnnotation(lib));
     addExtern<DAS_BIND_FUN(B::data_of)>(module, lib, "monument_data", read, "B::data_of")->args({"b"});
-    addExtern<DAS_BIND_FUN(B::drop_dead_workers)>(module, lib, "drop_dead_workers", params, "B::drop_dead_workers")
-      ->args({"b"});
-    addExtern<DAS_BIND_FUN(B::has_live_worker)>(module, lib, "has_live_worker", read, "B::has_live_worker")
-      ->args({"b", "type"});
-    addExtern<DAS_BIND_FUN(B::has_free_worker_slot)>(module, lib, "has_free_worker_slot", read,
-      "B::has_free_worker_slot")
-      ->args({"b"});
-    addExtern<DAS_BIND_FUN(B::deliver_resource)>(module, lib, "deliver_resource", params, "B::deliver_resource")
-      ->args({"b", "resource", "amount"});
-    addExtern<DAS_BIND_FUN(B::advance_phase)>(module, lib, "advance_phase", params, "B::advance_phase")->args({"b"});
+    addExtern<DAS_BIND_FUN(B::set_phase)>(module, lib, "set_phase", params, "B::set_phase")->args({"b", "phase"});
     addExtern<DAS_BIND_FUN(B::draw_ornament_tile)>(module, lib, "draw_ornament_tile", write, "B::draw_ornament_tile")
       ->args({"b", "image", "offset"});
     addExtern<DAS_BIND_FUN(B::draw_ornament_sprite)>(module, lib, "draw_ornament_sprite", write,

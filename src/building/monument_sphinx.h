@@ -62,11 +62,6 @@ public:
     // Enhanced: artisans paint the carved sphinx before it counts as finished.
     static constexpr int STAGE_PAINTING = 16;
 
-    struct runtime_data_t : building_monument::runtime_data_t {
-        std::array<uint16_t, SPOTS_PER_PART> spot_work;
-        std::array<uint16_t, SPOTS_PER_PART> spot_figure;
-    } BUILDING_RUNTIME_DATA_T;
-
     struct base_params {
         svector<sphinx_spot_def, 24> spots;
         std::unordered_map<xstring, sphinx_worker_image> worker_images;
@@ -141,4 +136,3 @@ private:
     void animate_spots();
 };
 ANK_CONFIG_STRUCT(building_sphinx::static_params, spots, worker_images, anim_offset, anim_scripts)
-ANK_CONFIG_PROPERTY(building_sphinx::runtime_data_t, variant)

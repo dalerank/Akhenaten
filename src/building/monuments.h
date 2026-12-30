@@ -38,7 +38,7 @@ struct monument {
     e_building_type btype = BUILDING_NONE;
     hvector<monument_phase, 16> phases;
 
-    void add_phase(int id, int architects, int blocks, int bricks, int clay, int timber = 0);
+    void add_phase(int id, int architects, int blocks, int bricks, int clay);
 
     static monument& of_das_type(e_building_type type);
 };
@@ -76,6 +76,11 @@ struct pyramid_part_state {
     int16_t ramp_image_y1 = 0;
     int16_t ramp_image_x2 = 0;
     int16_t ramp_image_y2 = 0;
+};
+
+struct monument_spot {
+    uint16_t work = 0;
+    uint16_t figure = 0;
 };
 
 struct pyramid_main_state {
@@ -125,9 +130,7 @@ public:
         uint16_t lamp_stock;     // royal tomb lamp stock (main part); unused elsewhere
         // Burial goods loads at this tomb (BP1 ledger). Fits former bind____skip(36).
         uint8_t burial_stock[RESOURCES_MAX];
-        // Ephemeral (not saved): working figure id set each tick; cleared daily.
-        uint16_t carpenter_works;
-        uint16_t stonemason_works;
+        monument_spot spots[8];
         // OG block engine (mastaba); zero for remake tile-progress monuments.
         pyramid_main_state og_main;
         pyramid_part_state og_part;
@@ -146,7 +149,6 @@ public:
     // Material still to deliver until the monument is finished (OG monuments_unplaced_resource_need, placed slot).
     virtual int remaining_resource_need(e_resource resource) const;
     virtual bool needs_resources() const;
-    virtual int progress();
     virtual void set_phase(int phase);
     virtual void on_phase_changed(int old, int current);
     virtual void on_map_start(const scenario_map_building_t& row) override;
@@ -172,11 +174,9 @@ public:
     virtual const monument& config() const;
     virtual void add_workers(figure_id fid) override;
     virtual void remove_worker(figure_id fid) override;
-    void drop_dead_workers();
-    bool has_live_worker(e_figure_type type) const;
     virtual bool need_stonemason();
     // The current stage has a work spot for this figure type that nobody holds.
-    virtual bool has_free_spot(e_figure_type /*type*/) const { return false; }
+    virtual bool has_free_spot(e_figure_type type) const;
     virtual bool need_carpenter();
     virtual bool need_bricklayers();
     // OG block engines: claim a frontier part for this figure (0 = none).
@@ -207,6 +207,7 @@ public:
     void bind_block_engine_state(io_buffer* iob, int alt_image_base);
 
 private:
+    void drop_dead_workers();
     std::optional<bool> das_needs_worker(e_figure_type type) const;
 };
 

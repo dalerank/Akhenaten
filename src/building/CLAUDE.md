@@ -94,12 +94,18 @@ else is das. Reference: `obelisks.das`.
 |---|---|---|
 | `needs_worker(kind)` | a guild looks for work | `true`: send a figure of this type |
 | `work_tick(worker)` | every tick of a carpenter or stonemason at the site | `true`: the work is done, he goes home |
-| `on_phase_changed(before, now)` | `b.advance_phase()`, `set_phase` | sets the picture (`b.place_tiles`) |
+| `on_phase_changed(before, now)` | `b.set_phase(phase)` | sets the picture (`b.place_tiles`) |
 | `draw_ornaments()` | once a frame, before the city is drawn | `b.draw_ornament_tile`, `b.draw_ornament_sprite` |
 
 The phases are added in an `[on_load]` function with `add_monument_phase(type, architects, ...)`;
 `b.monument_data()` gives the saved state. `draw_ornaments` replaces every ornament and animation of the building. It
 only records: the city is drawn by several threads and das runs in the main one.
+
+A monument whose stages are built at work spots derives from `SpotMonument` (`monument.das`), which already has
+`needs_worker` and `work_tick`: the first worker on the site takes a free spot of his trade, a spot frees itself as soon as
+its worker is dead or elsewhere, and the work left stays in `b.monument_data().spots` (8 per part, saved). The monument
+overrides `stage_spots()`, `stage_spot(i)` (`WorkSpot`: worker, work in ticks, drawing point) of the current stage and
+`finish_stage()`, called when no work is left; `draw_workers()` belongs into its `draw_ornaments`.
 
 For per-building quantities that behave like an inventory count but aren't a real
 traded resource (e.g. brewery water), prefer a **pseudo-resource**: add an id past

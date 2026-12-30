@@ -55,7 +55,7 @@ monument& monument::of_das_type(e_building_type type) {
     return config;
 }
 
-void monument::add_phase(int id, int architects, int blocks, int bricks, int clay, int timber) {
+void monument::add_phase(int id, int architects, int blocks, int bricks, int clay) {
     monument_phase& phase = phases.emplace_back();
     phase.id = (uint8_t)id;
     phase.blocks = (uint16_t)blocks;
@@ -66,9 +66,6 @@ void monument::add_phase(int id, int architects, int blocks, int bricks, int cla
     }
     if (bricks > 0) {
         phase.resources[slot++] = {RESOURCE_BRICKS, (uint16_t)bricks};
-    }
-    if (timber > 0) {
-        phase.resources[slot++] = {RESOURCE_TIMBER, (uint16_t)timber};
     }
     if (blocks > 0) {
         phase.workers[0] = {FIGURE_BRICKLAYER, 1};
@@ -380,34 +377,6 @@ bool building_monument::needs_resources() const {
     return is_unfinished() && material_pct_min() < 100;
 }
 
-int building_monument::progress() {
-    if (needs_resources()) {
-        return 0;
-    }
-
-    auto &d = runtime_data();
-    if (d.phase == MONUMENT_FINISHED) {
-        return 0;
-    }
-
-    auto bmain = main()->dcast_monument();
-
-    bmain->set_phase(d.phase + 1);
-
-    // Use has_next() — building_impl::next() returns building_get(0)->dcast() when
-    // next_part_building_id is 0 (always non-null), which then fails dcast_monument().
-    for (building_impl *part = bmain->has_next() ? bmain->next() : nullptr; part;
-         part = part->has_next() ? part->next() : nullptr) {
-        auto *nextd = part->dcast_monument();
-        if (!nextd) {
-            break;
-        }
-        nextd->set_phase(nextd->phase() + 1);
-    }
-
-    return 1;
-}
-
 void building_monument::drop_dead_workers() {
     for (uint16_t& worker : runtime_data().workers) {
         const figure* f = worker ? figure_get(worker) : nullptr;
@@ -415,16 +384,6 @@ void building_monument::drop_dead_workers() {
             worker = 0;
         }
     }
-}
-
-bool building_monument::has_live_worker(e_figure_type type) const {
-    for (const uint16_t worker : runtime_data().workers) {
-        const figure* f = worker ? figure_get(worker) : nullptr;
-        if (f && f->is_alive() && f->type == type) {
-            return true;
-        }
-    }
-    return false;
 }
 
 void building_monument::add_workers(figure_id fid) {
@@ -524,6 +483,10 @@ bool building_monument::has_free_worker_slot() const {
     }
 
     return false;
+}
+
+bool building_monument::has_free_spot(e_figure_type type) const {
+    return das_needs_worker(type).value_or(false);
 }
 
 bool building_monument::need_stonemason() {
@@ -836,7 +799,11 @@ void building_monument::bind_block_engine_state(io_buffer* iob, int alt_image_ba
 void building_monument::bind_dynamic(io_buffer* iob) {
     auto& d = runtime_data();
 
-    iob->bind____skip(39);
+    for (monument_spot& spot : d.spots) {
+        iob->bind_u16(spot.work);
+        iob->bind_u16(spot.figure);
+    }
+    iob->bind____skip(7);
     for (uint16_t& worker : d.workers) {
         iob->bind_u16(worker);
     }

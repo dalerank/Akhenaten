@@ -254,8 +254,8 @@
 
       <div class="note-box">
         <strong>Akhenaten status:</strong> place, granite pre-stock / consume, only-one unfinished rule, art stages, info window, menu, and Buhen buildings list are in.
-        Small construction matches OG: <strong>4 carpenter + 6 stonemason</strong> stages with
-        <code>work_ticks</code> from Pharaoh <code>obelisk_small_work_spots</code>
+        Construction matches OG: one work spot per stage with the ticks of Pharaoh (small <strong>4 carpenter + 6
+        stonemason</strong> stages, large <strong>8 + 9</strong>), the art and the ladders follow the progress
         (<span class="file-ref">src/scripts/buildings/obelisks.das</span>).
         Large granite (200 vs some charts’ 300) is the setting <code>large_granite</code> of the same file.
         Integral test <code>342_obelisk_place</code> covers staffed-SY place + granite consume +
@@ -266,8 +266,8 @@
       <ol>
         <li>Accumulate granite in staffed Storage Yards (≥ amount from the building config).</li>
         <li>Place when the ghost footprint is all green. Granite is deducted immediately; the monument appears at stage <strong>a</strong>.</li>
-        <li>Carpenters’ Guild: each visit takes one timber load from staffed yards and adds one ladder overlay.</li>
-        <li>Stonemasons’ Guild carve hieroglyphs through remaining art stages.</li>
+        <li>Carpenters’ Guild: each carpenter takes one load of timber (100) of his guild and builds one stage of the scaffold.</li>
+        <li>Stonemasons’ Guild: each stonemason carves one stage; the scaffold comes down as the work goes on.</li>
         <li>Finished — contributes its monument weight to the city rating.</li>
       </ol>
 
@@ -280,9 +280,13 @@
           </tbody>
         </table>
       </div>
-      <p>Each carpenter brings the timber of one stage (<code>bay_timber</code>) from his guild; a stage shows one more copy of
-        <code>obelisk_extra</code> image id <strong>1</strong> (only that sprite is valid; later extra ids are empty).
-        Pixel offsets live in <code>SMALL_BAYS</code> and <code>LARGE_BAYS</code>. Work Camp laborers are not used.</p>
+      <p>One worker builds one stage. The first who arrives takes the place; whoever arrives later goes home, and the guilds
+        send nobody while the place is taken. When the worker dies or leaves, the finished part of his work stays and the next
+        one goes on from there. More guilds only shorten the wait for the next worker. Work Camp laborers are not used.</p>
+      <p>The progress goes from 33 to 100 in steps of 7 (small) or 4 (large): the scaffold grows up to 66 and comes down after
+        it, the carvings appear from 66 on. The large obelisk therefore passes over the twelfth of its 18 stages. The ladders
+        are copies of <code>obelisk_extra</code> image id <strong>1</strong> (only that sprite is valid; later extra ids are
+        empty) at the offsets <code>SMALL_BAYS</code> and <code>LARGE_BAYS</code>.</p>
 
       <h2 id="placement">Placement</h2>
       <p>Clear land with an all-green footprint — <strong>3×3</strong> (small) or <strong>5×5</strong> (large). Each stage pack has a single isometric sprite (no alternate camera diagonals, unlike the Sphinx). Warnings fire if granite in staffed yards is insufficient, or if another unfinished obelisk already exists (text group <strong>19</strong> ids 83 / 84 / 86). Road access is not required on the monument tiles themselves, but guilds and storage need roads so carpenters and stonemasons can reach the site.</p>
@@ -312,14 +316,13 @@
             <pre><code><span class="kw">struct</span> Config {
     small_granite : int = <span class="num">100</span>
     large_granite : int = <span class="num">200</span>
-    bay_timber : int = <span class="num">200</span>
 }
 
 <span class="com">// SmallObelisk — 10 stages: 4 carpenter (320/320/600/600) + 6 stonemason (580/580/520/520/340/340)</span>
 building_size = <span class="num">3</span>
 cost = (<span class="num">1500</span>, <span class="num">2000</span>, <span class="num">2500</span>, <span class="num">3500</span>, <span class="num">5000</span>)
 
-<span class="com">// LargeObelisk — 18 stages: 8 carpenter (320/320/610/610/680/680/750/750) + 10 stonemason (740..340)</span>
+<span class="com">// LargeObelisk — 18 stages: 8 carpenter (320/320/610/610/680/680/750/750) + 10 stonemason (740..340, the second 670 is skipped)</span>
 building_size = <span class="num">5</span>
 cost = (<span class="num">3000</span>, <span class="num">4000</span>, <span class="num">5000</span>, <span class="num">7000</span>, <span class="num">10000</span>)</code></pre>
             <p>Imagepaks <code>PACK_OBELISK_*</code> at dense indices <code>51000..51025</code> in
@@ -331,13 +334,15 @@ cost = (<span class="num">3000</span>, <span class="num">4000</span>, <span clas
           <summary>Behaviour — <code>struct Obelisk</code> in <code>src/scripts/buildings/obelisks.das</code></summary>
           <div class="details-body">
             <p><code>BUILDING_SMALL_OBELISK</code> (=207), <code>BUILDING_LARGE_OBELISK</code> (=208).
-            There is no C++ class: <code>Obelisk</code> is a <code>Monument</code>, its record is
+            There is no C++ class: <code>Obelisk</code> is a <code>SpotMonument</code>
+            (<span class="file-ref">src/scripts/buildings/monument.das</span>), its record is
             <code>building_monument</code> (<span class="file-ref">src/building/monuments.h</span>).
-            <code>SMALL_STAGES</code> / <code>LARGE_STAGES</code> hold the worker, the art, the ladders and the ticks of
-            each stage. <code>can_place</code> checks the granite of the staffed yards and that no other obelisk is
-            unfinished, <code>on_place_checks</code> takes the granite, <code>needs_worker</code> answers the guilds,
-            <code>work_tick</code> counts the work of a carpenter or a stonemason and finishes the stage,
-            <code>draw_ornaments</code> draws the ladders and the worker.
+            <code>SMALL_STAGES</code> / <code>LARGE_STAGES</code> hold the work spot of each stage: the worker, his ticks and
+            the point where he is drawn. <code>can_place</code> checks the granite of the staffed yards and that no other
+            obelisk is unfinished, <code>on_place_checks</code> takes the granite, <code>finish_stage</code> moves the
+            progress on, <code>picture</code> and <code>ladders</code> read the art and the scaffold from it.
+            <code>SpotMonument</code> keeps the spots: <code>needs_worker</code> answers the guilds and
+            <code>work_tick</code> takes the spot and counts down its work, which is saved with the building.
             Info UI: <span class="file-ref">src/scripts/windows/monument_site_windows.das</span>.</p>
           </div>
         </details>
