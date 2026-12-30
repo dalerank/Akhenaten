@@ -157,7 +157,7 @@ See **IT1** in `REMAKE_TODO.md` / `REMAKE_NOTES.md` §4.
 | `488_bazaar_multi_buyer.js` | Multi-buyer bazaar (BB*): complementary/fallback/demand freeze/OFF slot1; slots; -3 |
 | `399_medium_stepped_first_stone.das` | Medium stepped first brick tier screenshots (companion/regress for large) |
 | `041_stepped_sm_midphase_saveload.das` | MS1: small+medium stepped mid-phase save/load (phase 10 / 18) |
-| `410_request_cleared.js` | B13 `event_request_cleared`: ok fulfill, overdue fulfill → late, grace expire → refuse |
+| `410_request_cleared.das` | B13 `event_request_cleared`: ok fulfill, overdue fulfill → late, grace expire → refuse |
 | `413_large_stepped_first_tier.das` | C1a first brick tier: place large stepped, part layout (64 parts / 3 corners / 24 walls), stage 13, screenshot |
 | `425_thinis_protect_nonrebuild.js` | Thinis (23): Osiris temple complex + mansions are map-only (not rebuildable); altar/oracle upgrades stay allowed |
 | `421_autosave_slots.js` | Autosave slot filename format + pick missing/oldest (`__test_autosave_*`; AS4) |
@@ -182,10 +182,10 @@ See **IT1** in `REMAKE_TODO.md` / `REMAKE_NOTES.md` §4.
 | `512_flat_buildings.js` | Flat buildings view: On → flatten palace; raise excludes; overlay blocks; Off clears raise |
 | `042_birds_herd_scare.das` | Birds companion gets `e_figure_flag_scared` after kill in range (BH0b) |
 | `043_nilometer_ui.js` | Enhanced nilometer helpers: flag OFF default, hide/floodplain gates, quality tiers, phase keys, water bar |
-| `083_invasion_warnings_saveload.js` | B3/B4: invasion_warnings saveload + MESSAGE phrase from reasons / fallback |
-| `084_iunet_request_outcomes.js` | B13a: Iunet meat/pottery late→kushite×10 once; ok leaf; limestone refuse→egypt×24 ≠ favour |
-| `097_request_saveload.js` | Pharaoh request `.svx` round-trip: tag/state/months/faction; fulfill after load keeps `event_request_cleared.tag_id` |
-| `091_north_dahshur_henna_raid.js` | B12/B13d: North Dahshur henna refuse/late→Libyan×12; on-time fulfill no raid |
+| `083_invasion_warnings_saveload.das` | B3/B4: invasion_warnings saveload + MESSAGE phrase from reasons / fallback |
+| `084_iunet_request_outcomes.das` | B13a: Iunet meat/pottery late→rating only, no raid; ok leaf; limestone refuse→egypt×24 ≠ favour |
+| `097_request_saveload.das` | Pharaoh request `.svx` round-trip: tag/state/months/faction; fulfill after load keeps `event_request_cleared.tag_id` |
+| `091_north_dahshur_henna_raid.das` | B12/B13d: North Dahshur troops refuse/late→Libyan×10-15; on-time fulfill no raid |
 | `310_mods_fixture.js` | Folder mod `fixtures/mods/akh_test_mod`: a mission of the mod + script override applied on enable, gone after disable (VM rebuild) |
 | `311_mods_order.js` | Two mods with the same `migration.js`: the later id (`akh_test_mod_b`) wins regardless of enable order; clash logged |
 | `312_mods_broken.js` | Mod whose script throws is reported broken; the next mod queued in the same sync still runs |
@@ -255,7 +255,8 @@ The file loads from disk, so a changed test or a changed `tests/das/integral_tes
 | `tests/das/tombs.das` | the same and royal tombs, burial provisions, tomb robbers, funerals and tomb artisans: `require tests/tombs` |
 | `tests/das/pyramid_crews.das` | the same and the bricklayers, stonemasons, laborers and sled trains of the pyramids: `require tests/pyramid_crews` |
 | `tests/das/military.das`, `tests/das/invasions.das`, `tests/das/ships.das` | the same and the helpers of forts, towers and missiles; armies of enemies and of Pharaoh; ships, wharves and shipwrights |
-| `tests/das/events.das` | the same and the events of a mission that a test creates and fires |
+| `tests/das/events.das`, `tests/das/requests.das` | the same and the events of a mission that a test creates and fires, their messages; requests and gifts with their answers |
+| `tests/das/law.das` | the same and a police station or courthouse with its walker |
 | test natives | every `ANK_FUNCTION*` of `src/js/test/`, without the leading underscores: `__test_set_treasury` is `test_set_treasury` |
 | engine natives | the natives of the game's scripts, named the same way: `__building_type` is `building_type` |
 | `[script_call]` functions | the functions of the game's das that C++ calls, for example `mission_goal_lines()`; they run in the context of the game |

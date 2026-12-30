@@ -798,15 +798,6 @@ void __test_transport_ship_snap_to_destination(int fid) {
 }
 ANK_FUNCTION_1(__test_transport_ship_snap_to_destination);
 
-int __test_formation_request_event_id(int formation_id) {
-    formation* m = formations().get(formation_id);
-    if (!m || !m->in_use) {
-        return -1;
-    }
-    return m->request_event_id;
-}
-ANK_FUNCTION_1(__test_formation_request_event_id);
-
 int __test_transport_ship_request_event_id(int ship_id) {
     figure* f = figure_get(ship_id);
     auto* ship = f ? smart_cast<figure_transport_ship>(f) : nullptr;

@@ -114,11 +114,6 @@ static event_ph_t* __test_find_request_by_tag(int tag) {
     return nullptr;
 }
 
-int __test_request_exists(int tag) {
-    return __test_find_request_by_tag(tag) ? 1 : 0;
-}
-ANK_FUNCTION_1(__test_request_exists);
-
 int __test_request_is_active(int tag) {
     event_ph_t* e = __test_find_request_by_tag(tag);
     return (e && e->is_active) ? 1 : 0;
@@ -510,22 +505,12 @@ static int __test_earthquake_duration(int event_id) {
 }
 ANK_FUNCTION_1(__test_earthquake_duration);
 
-static int __test_earthquake_tile_free(int x, int y) {
-    return map_terrain_is(MAP_OFFSET(x, y), TERRAIN_ELEVATION | TERRAIN_ROCK | TERRAIN_WATER) ? 0 : 1;
-}
-ANK_FUNCTION_2(__test_earthquake_tile_free);
-
 // Makes a tile meadow with a stale image id, to see whether a refresh redraws it.
 static void __test_map_set_meadow(int x, int y, int image_id) {
     map_terrain_add(MAP_OFFSET(x, y), TERRAIN_MEADOW);
     map_image_set(MAP_OFFSET(x, y), image_id);
 }
 ANK_FUNCTION_3(__test_map_set_meadow);
-
-static int __test_map_image(int x, int y) {
-    return map_image_at(MAP_OFFSET(x, y));
-}
-ANK_FUNCTION_2(__test_map_image);
 
 static int __test_gift_reply(int event_id, int button) {
     return scenario().events.gift_reply(event_id, (e_gift_button)button) ? 1 : 0;
