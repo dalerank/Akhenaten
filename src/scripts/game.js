@@ -32,8 +32,6 @@ game = extend({}, {
         get_id : __game_language_id
     }
 
-    load_savegame: __game_load_savegame
-    write_savegame: __game_write_savegame
     get_last_loaded_file: __game_get_last_loaded_file
     @last_advisor { get: __game_last_advisor }
 })

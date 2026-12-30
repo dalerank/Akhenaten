@@ -58,6 +58,16 @@ function set_feature(name : string; value : bool) {
     }
 }
 
+function test_features_default() {
+    for (index in range(game_features_count())) {
+        let name = game_feature_name(index)
+        let is_switch = game_feature_type_name(game_feature_type(name)) == "setting_bool" && !empty(game_feature_text(name))
+        if (is_switch && game_feature_get_bool(name) != game_feature_default_bool(name)) {
+            game_feature_set(name, game_feature_default_bool(name))
+        }
+    }
+}
+
 function set_building_property(id : int; name : string; value) {
     if (!test_building_set_property(id, name, value)) {
         panic("the building {id} has no property {name}")
