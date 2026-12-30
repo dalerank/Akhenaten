@@ -13,6 +13,7 @@
 #include "core/calc.h"
 #include "empire/empire.h"
 #include "empire/empire_city.h"
+#include "empire/trade_prices.h"
 #include "game/governor_journal.h"
 #include "game/reference_playthrough.h"
 #include "grid/grid.h"
@@ -107,6 +108,17 @@ bool reference_governor_t::open_seller(reference_playthrough_t& ref) {
     return false;
 }
 
+int reference_governor_t::monument_order(e_resource resource) const {
+    const governor_supply_rules_t& rules = _rules.supply;
+    const int funds = city_finance().treasury();
+    if (!rules.monument_reserve) {
+        return funds < rules.monument_pause_below ? 0 : rules.monument_stock;
+    }
+    const int loads = (funds - rules.monument_reserve - _hold) / std::max(1, trade_prices().buy(resource));
+    return loads <= 0 ? 0
+                      : std::min(rules.monument_stock, city_resource().yards_stored(resource) + loads * UNITS_PER_LOAD);
+}
+
 void reference_governor_t::supply_monument(reference_playthrough_t& ref) {
     if (!_rules.supply.monument_stock) {
         return;
@@ -121,16 +133,20 @@ void reference_governor_t::supply_monument(reference_playthrough_t& ref) {
             continue;
         }
         city_resource_handle handle{resource};
-        if (city_finance().treasury() < _rules.supply.monument_pause_below) {
+        const int order = monument_order(resource);
+        if (!order) {
             stop_import(resource);
             continue;
         }
-        if (handle.trade_status() != TRADE_STATUS_IMPORT || handle.trading_amount() < _rules.supply.monument_stock) {
-            trade_in(ref, "import", resource, _rules.supply.monument_stock);
-            report(ref, "supply", "monument %s stock=%d missing=%d", resource_name(resource).c_str(),
-              _rules.supply.monument_stock, monument_missing(resource));
+        const bool starts = handle.trade_status() != TRADE_STATUS_IMPORT;
+        if (starts || handle.trading_amount() != order) {
+            trade_in(ref, "import", resource, order);
+        }
+        if (starts) {
+            report(ref, "supply", "monument %s stock=%d missing=%d", resource_name(resource).c_str(), order,
+              monument_missing(resource));
             governor_journal().act(e_journal_rule_supply, "monument_import",
-              {{"resource", resource_name(resource).c_str()}, {"stock", _rules.supply.monument_stock},
+              {{"resource", resource_name(resource).c_str()}, {"stock", order},
                 {"missing", monument_missing(resource)}});
         }
         build_yard(ref, resource, site->tile);

@@ -295,6 +295,7 @@ private:
     bool start_monument(reference_playthrough_t& ref);
     bool open_material_seller(reference_playthrough_t& ref, building& site);
     static bool sold_to_us(e_resource resource);
+    int monument_order(e_resource resource) const;
     static void stop_import(e_resource resource);
     static int request_stock(e_resource resource);
     int place_works(reference_playthrough_t& ref, e_building_type type, tile2i center);
