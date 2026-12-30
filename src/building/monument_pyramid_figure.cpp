@@ -105,6 +105,12 @@ const pyramid_entry_point *monument_pyramid_figure::entry_points_for(building *h
     return nullptr;
 }
 
+building_id monument_pyramid_figure::entry_part_id(building* head) const {
+    int count = 0;
+    const pyramid_entry_point* entries = entry_points_for(head, count);
+    return count > 0 ? part_id_by_subtype(head, entries[0].part) : 0;
+}
+
 int monument_pyramid_figure::rotated_tile_kind(building *part) const {
     if (!part) {
         return PYRAMID_PART_INNER;
@@ -723,6 +729,9 @@ void monument_pyramid_figure::start_climb(figure_id fid) {
     }
     if (!part_id) {
         part_id = work_part_bid(f);
+    }
+    if (const building_id entry_id = entry_part_id(chain_head_for(building_get(part_id)))) {
+        part_id = entry_id;
     }
     work->previous_part = part_id;
     work->previous_height = 0;

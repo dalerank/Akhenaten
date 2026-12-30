@@ -81,6 +81,7 @@ private:
     building *chain_head_for(building *any) const;
     int part_height_of(building_id part_id) const;
     building_id part_id_by_subtype(building *head, int subtype) const;
+    building_id entry_part_id(building* head) const;
     const pyramid_entry_point *entry_points_for(building *head, int &count) const;
     int rotated_tile_kind(building *part) const;
     tile2i part_anchor_tile(building* part) const;
