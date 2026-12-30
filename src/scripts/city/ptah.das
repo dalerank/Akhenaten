@@ -7,7 +7,6 @@ require game/figures/beast_raids
 struct PtahRules {
     frog_plague_amount : int = 6
     refilled_input : int = 200
-    more_than_fits : int = 999999
 }
 
 let ptah_rules = PtahRules()
@@ -86,6 +85,14 @@ function blessed_goods_in(var yard : Building) : int {
     return total
 }
 
+function room_for(var yard : Building; goods : Resource) : int {
+    let accepted = yard.storage_max_accept(int(goods))
+    let limit = (yard.storage_state(int(goods)) == StorageState.accept
+        ? accepted
+        : min(accepted, yard.storage_max_get(int(goods))))
+    return max(0, limit - yard.stock(goods))
+}
+
 function refill_yard() : bool {
     var chosen = 0
     var least = 0
@@ -108,16 +115,17 @@ function refill_yard() : bool {
             scarce = goods
         }
     }
-    let before = yard.stock(scarce)
-    yard.put_stock(scarce, ptah_rules.more_than_fits, true)
-    return yard.stock(scarce) != before
+    if (yard.num_workers > 0) {
+        yard.put_stock(scarce, yard.room_for(scarce), true)
+    }
+    return true
 }
 
 function destroy_fullest_yard() : bool {
     var fullest = 0
     var most = 0
     each_building(BuildingType.storage_yard, $(var yard : Building) {
-        if (yard.store_total > most) {
+        if (yard.store_total >= most) {
             fullest = int(yard.id)
             most = yard.store_total
         }
@@ -168,6 +176,5 @@ function ptah_major_curse() {
 
 [script_call]
 function ptah_minor_curse() {
-    let destroyed = is_known() && destroy_fullest_yard()
-    show_god_text(int(God.god_ptah), destroyed ? "message_ptah_is_upset" : "message_curse_ptah_noeffect")
+    show_god_text(int(God.god_ptah), destroy_fullest_yard() ? "message_ptah_is_upset" : "message_wrath_of_ptah")
 }
