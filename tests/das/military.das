@@ -66,6 +66,18 @@ function post_to_tower(kind : FigureType; tower : int; slot : BuildingSlot; tile
     return id
 }
 
+function check_gatehouse(kind : BuildingType; staff : int) {
+    let center = map_center()
+    check_equal(test_gatehouse_place_2x2(kind, center.x, center.y), 4, "the gate tiles of {kind}")
+    test_tower_sentry_request_clear()
+    let gate = create_building(kind, center + int2(8, 0))
+    check_equal(building_type(gate), int(kind), "the type of the gatehouse")
+    test_building_set_workers(gate, staff)
+    test_building_force_road_access(gate)
+    test_buildings_generate_figures()
+    check_equal(test_tower_sentry_request_get(), 0, "sentries asked for by {kind}")
+}
+
 struct ShootingRange {
     missile : FigureType
     shooter : int

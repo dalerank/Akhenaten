@@ -88,7 +88,7 @@ See **IT1** in `REMAKE_TODO.md` / `REMAKE_NOTES.md` §4.
 | `229_warship_wharf_max_og.das` | OG max 6 warship wharves + inland open-water refusal |
 | `138_dock_placement.das` | Dock on synthetic shoreline |
 | `189_brewery_placement.das` | Brewery via `test_building_place`; also reads `stored_resource(Resource.water)` pseudo-resource |
-| `120_clay_pit_overlay.js` | Clay pit `overlay_anims.clay` seeded on place; `update_graphic` removes it when `destroy_reason` is set |
+| `120_clay_pit_overlay.das` | Clay pit `overlay_anims.clay` seeded on place; `update_graphic` removes it when `destroy_reason` is set |
 | `302_meadow_farm_placement.das` | Grain meadow farm on synthetic meadow; rejected on clear land |
 | `309_house_evolve_text_property.das` | House runtime `{}` property bindings: `evolve_text` xstring roundtrip, `worst_desirability_building_id` int (uint16) roundtrip, and the info-window fill path (`house_determine_*` helpers) without TypeError (H1) |
 | `314_farm_preview_images.das` | Farm preview smoke: crops ≠ 0, get_image meadow/floodplain routing, `draw_from_below` |
@@ -134,7 +134,7 @@ See **IT1** in `REMAKE_TODO.md` / `REMAKE_NOTES.md` §4.
 | `342_obelisk_place.das` | C7 Small Obelisk: reject without granite / second unfinished; then staffed SY + 100 granite → place 3×3 (no parts), granite consumed, scaffold by a carpenter, finished after 10 stages; display + full-city screenshots |
 | `349_mastaba_place.das` | Small mastaba placed through the planner: 10 linked parts, `image_stick` resolves (#431), every phase, bricks, info window, screenshots |
 | `379_invasion_bind_resolve.das` | Invasion bind: spawn + `on_completed_tag` deferred KR + history ring (JS calendar model; native EVENT_TYPE_INVASION cancelled) |
-| `490_building_road_access.js` | Building road-access marker (EE*): Preview/Commit resolve, booth assume, temple variant, config flag |
+| `490_building_road_access.das` | Building road-access marker (EE*): Preview/Commit resolve, booth assume, temple variant, config flag |
 | `519_delivery_paths.js` | Delivery paths (DP*): allowlist, pottery→SY, Empty All / understaffed reasons, clay→workshop, feature flag |
 | `520_dike_place.das` | Enhanced dikes (DK1): place strip on floodplain, clear+undo, flag OFF rejects (`gameplay_enhanced_flood_basins`) |
 | `100_music_random_track.js` | #634: forced `music_update(1)` re-rolls a different random city track from the population tier; regular updates keep the track until the tier changes |
@@ -254,10 +254,11 @@ The file loads from disk, so a changed test or a changed `tests/das/integral_tes
 | `tests/das/monuments.das` | the same and placing, building and finishing a monument, its save, screenshots and causeway: `require tests/monuments` |
 | `tests/das/tombs.das` | the same and royal tombs, burial provisions, tomb robbers, funerals and tomb artisans: `require tests/tombs` |
 | `tests/das/pyramid_crews.das` | the same and the bricklayers, stonemasons, laborers and sled trains of the pyramids: `require tests/pyramid_crews` |
-| `tests/das/military.das`, `tests/das/invasions.das`, `tests/das/ships.das` | the same and the helpers of forts, towers and missiles; armies of enemies and of Pharaoh; ships, wharves and shipwrights |
+| `tests/das/military.das`, `tests/das/invasions.das`, `tests/das/ships.das` | the same and the helpers of forts, towers, gatehouses and missiles; armies of enemies and of Pharaoh; ships, wharves and shipwrights |
 | `tests/das/events.das`, `tests/das/requests.das` | the same and the events of a mission that a test creates and fires, their messages; requests and gifts with their answers |
 | `tests/das/law.das` | the same and a police station or courthouse with its walker |
 | `tests/das/land.das`, `tests/das/warnings.das` | the same and terrain, roads, dikes, walls, canals, farms, bridges and fishing spots; the hints after a building is placed |
+| `tests/das/industry.das` | the same and workshops with their cycle, cart and animation, quarries, lumberjacks, a store on a road, costs by difficulty |
 | test natives | every `ANK_FUNCTION*` of `src/js/test/`, without the leading underscores: `__test_set_treasury` is `test_set_treasury` |
 | engine natives | the natives of the game's scripts, named the same way: `__building_type` is `building_type` |
 | `[script_call]` functions | the functions of the game's das that C++ calls, for example `mission_goal_lines()`; they run in the context of the game |

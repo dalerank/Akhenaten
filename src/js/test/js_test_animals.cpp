@@ -228,11 +228,6 @@ static int __test_missile_image_frame(e_figure_type type, int src_x, int src_y, 
 }
 ANK_FUNCTION_5(__test_missile_image_frame);
 
-static int __test_get_scenario_climate() {
-    return (int)scenario().climate;
-}
-ANK_FUNCTION(__test_get_scenario_climate);
-
 static void __test_set_scenario_climate(int climate) {
     if (climate < CLIMATE_CENTRAL || climate > CLIMATE_DESERT) {
         return;

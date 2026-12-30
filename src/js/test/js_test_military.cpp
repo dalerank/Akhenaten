@@ -220,11 +220,6 @@ static int __test_gatehouse_place_2x2(e_building_type type, int x, int y) {
 }
 ANK_FUNCTION_3(__test_gatehouse_place_2x2);
 
-static int __test_mud_gatehouse_place_2x2(int x, int y) {
-    return __test_gatehouse_place_2x2(BUILDING_MUD_GATEHOUSE, x, y);
-}
-ANK_FUNCTION_2(__test_mud_gatehouse_place_2x2);
-
 static void __test_tower_sentry_request_clear() {
     city_military().tower_sentry_request = 0;
 }

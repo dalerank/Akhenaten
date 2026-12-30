@@ -25,8 +25,6 @@ function city_resource_view(resource_id) {
     return {
         type: resource_id
         name: __city_resource_name(resource_id)
-        @can_produce { get: function() { return __city_resource_can_produce(resource_id) } }
-        @can_import { get: function() { return __city_resource_can_import(resource_id, true) } }
         @can_export { get: function() { return __city_resource_can_export(resource_id, true) } }
         @could_export { get: function() { return __city_resource_can_export(resource_id, false) } }
         @trading_amount { get: function() { return __city_resource_trading_amount(resource_id) } }
@@ -42,10 +40,7 @@ function city_resource_view(resource_id) {
     }
 }
 
-city.resources.grain = city_resource_view(RESOURCE_GRAIN)
-city.resources.clay = city_resource_view(RESOURCE_CLAY)
 city.resources.pottery = city_resource_view(RESOURCE_POTTERY)
-city.resources.oil = city_resource_view(RESOURCE_OIL)
 
 city.get_house_model = function(level) {
     return {
@@ -73,10 +68,6 @@ city.get_house_model = function(level) {
 
 city.get_house = function(building_id) {
     return new House(building_id)
-}
-
-city.get_storage_yard = function(building_id) {
-    return new StorageYard(building_id)
 }
 
 city.get_temple_complex = function(type) {

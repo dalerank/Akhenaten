@@ -400,6 +400,12 @@ static void __test_building_set_figure_slot(int bid, int slot, int fid) {
 }
 ANK_FUNCTION_3(__test_building_set_figure_slot);
 
+static bool __test_building_has_overlay(int bid, xstring name) {
+    building* b = building_get(bid);
+    return b && b->is_valid() && b->dcast()->has_overlay(name);
+}
+ANK_FUNCTION_2(__test_building_has_overlay);
+
 static xstring __test_building_slot_anim_key(int bid, int slot) {
     building* b = building_get(bid);
     if (!b || !b->is_valid() || slot < 0 || slot >= (int)b->anims.size()) {

@@ -13,7 +13,6 @@
 #include "city/city_buildings.h"
 #include "grid/building.h"
 #include "grid/road_access.h"
-#include "grid/routing/routing.h"
 #include "grid/water.h"
 #include "core/bstring.h"
 #include "core/log.h"
@@ -165,12 +164,6 @@ void __building_has_figure(js_State *J) {
     J->push(building_get(bid)->has_figure(index));
 }
 
-void __building_get_figures_number(js_State *J) {
-    const int bid = building_this_id(J);
-    const e_figure_type ftype = (e_figure_type)J->to<int>(1);
-    J->push(building_get(bid)->dcast()->get_figures_number(ftype));
-}
-
 int __building_get_figure_id(int bid, int index) {
     return building_get(bid)->get_figure(index)->id;
 }
@@ -224,19 +217,6 @@ void __building_remove_overlay(js_State *J) {
     js_helpers::js_push_void(J);
 }
 
-void __building_has_overlay(js_State *J) {
-    const int bid = building_this_id(J);
-    const xstring name = J->to<xstring>(1);
-    building *b = building_get(bid);
-    J->push(b && b->is_valid() ? b->dcast()->has_overlay(name) : false);
-}
-
-void __building_is_fancy(js_State *J) {
-    const int bid = building_this_id(J);
-    building *b = building_get(bid);
-    J->push(b ? b->get_flag(e_building_fancy) : false);
-}
-
 void __building_common_spawn_figure_trigger(js_State *J) {
     const int bid = building_this_id(J);
     const int min_houses = J->to<int>(1);
@@ -277,29 +257,6 @@ void __building_is_enemies_nearby(js_State *J) {
         return;
     }
     J->push(b->dcast()->is_enemies_nearby());
-}
-
-void __building_citizen_found_terrain(js_State *J) {
-    const int bid = building_this_id(J);
-    const int terrain = J->to<int>(1);
-    building *b = building_get(bid);
-    if (!b || !b->is_valid() || !b->road_access.valid()) {
-        J->push(false);
-        return;
-    }
-    J->push(routing().citizen_found_terrain(b->road_access, nullptr, terrain));
-}
-
-// OG vegetation_wood_cutter_reach: reachable fully grown tree (growth==255), not mere TERRAIN_TREE.
-void __building_citizen_found_timber(js_State *J) {
-    const int bid = building_this_id(J);
-    building *b = building_get(bid);
-    if (!b || !b->is_valid() || !b->road_access.valid()) {
-        J->push(false);
-        return;
-    }
-    const resource_tile tile = routing().citizen_found_timber(b->road_access);
-    J->push(tile.res == RESOURCE_TIMBER);
 }
 
 void __building_common_spawn_labor_seeker(js_State *J) {
@@ -410,11 +367,6 @@ static void building_proto___property_setter(js_State *J) {
                     "(add the field to ANK_CONFIG_PROPERTY(building, ...) or provide a get/set binding)",
           prop.c_str(), (int)b->type);
     }
-}
-
-void __building_meta_text_id(js_State *J) {
-    const int bid = building_this_id(J);
-    J->push<int>(building_get(bid)->params().meta.text_id);
 }
 
 void __building_add_fire_damage(js_State *J) {
@@ -578,7 +530,6 @@ void js_register_building(js_State *J) {
     js_pushobject(J, g_building_proto);
 
     jsB_propf(J, js_intern("Building.prototype.__tile"), __building_tile_j, 0);
-    jsB_propf(J, js_intern("Building.prototype.__meta_text_id"), __building_meta_text_id, 0);
     jsB_propf(J, js_intern("Building.prototype.__state"), __building_get_state, 0);
     jsB_propf(J, js_intern("Building.prototype.__valid"), __building_get_valid, 0);
     jsB_propf(J, js_intern("Building.prototype.__worker_percentage"), __building_get_worker_percentage, 0);
@@ -590,7 +541,6 @@ void js_register_building(js_State *J) {
     jsB_propf(J, js_intern("Building.prototype.__property_getter"), building_proto___property_getter, 1);
     jsB_propf(J, js_intern("Building.prototype.__property_setter"), building_proto___property_setter, 2);
     jsB_propf(J, js_intern("Building.prototype.has_figure"), __building_has_figure, 1);
-    jsB_propf(J, js_intern("Building.prototype.get_figures_number"), __building_get_figures_number, 1);
     jsB_propf(J, js_intern("Building.prototype.mothball_toggle"), __building_mothball_toggle, 0);
     jsB_propf(J, js_intern("Building.prototype.add_structure_damage"), __building_add_structure_damage, 1);
     jsB_propf(J, js_intern("Building.prototype.add_fire_damage"), __building_add_fire_damage, 1);
@@ -604,14 +554,10 @@ void js_register_building(js_State *J) {
     jsB_propf(J, js_intern("Building.prototype.set_slot_animation"), __building_set_slot_animation, 2);
     jsB_propf(J, js_intern("Building.prototype.add_overlay"), __building_add_overlay, 1);
     jsB_propf(J, js_intern("Building.prototype.remove_overlay"), __building_remove_overlay, 1);
-    jsB_propf(J, js_intern("Building.prototype.has_overlay"), __building_has_overlay, 1);
-    jsB_propf(J, js_intern("Building.prototype.__is_fancy"), __building_is_fancy, 0);
     jsB_propf(J, js_intern("Building.prototype.common_spawn_figure_trigger"), __building_common_spawn_figure_trigger, 2);
     jsB_propf(J, js_intern("Building.prototype.check_labor_problem"), __building_check_labor_problem, 0);
     jsB_propf(J, js_intern("Building.prototype.figure_spawn_timer"), __building_figure_spawn_timer, 0);
     jsB_propf(J, js_intern("Building.prototype.is_enemies_nearby"), __building_is_enemies_nearby, 0);
-    jsB_propf(J, js_intern("Building.prototype.citizen_found_terrain"), __building_citizen_found_terrain, 1);
-    jsB_propf(J, js_intern("Building.prototype.citizen_found_timber"), __building_citizen_found_timber, 0);
     jsB_propf(J, js_intern("Building.prototype.common_spawn_labor_seeker"), __building_common_spawn_labor_seeker, 1);
     jsB_propf(J, js_intern("Building.prototype.create_figure_generic"), __building_create_figure_generic, 3);
     jsB_propf(J, js_intern("Building.prototype.common_spawn_goods_output_cartpusher"), __building_common_spawn_goods_output_cartpusher, 0);
