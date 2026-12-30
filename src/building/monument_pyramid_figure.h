@@ -29,6 +29,15 @@ struct pyramid_figure_draw_point {
     vec2i offset;
 };
 
+struct pyramid_figure_draw_t {
+    pyramid_figure_draw_point from;
+    pyramid_figure_draw_point to;
+    int progress = 0;
+    int total = 0;
+    tile2i order_anchor;
+    bool behind_part = false;
+};
+
 struct pyramid_figure_work_t {
     building_id previous_part = 0;
     building_id part = 0;
@@ -66,8 +75,7 @@ public:
     pyramid_figure_work_t *work_data(figure *f) const;
     uint8_t &walk_mode(figure *f) const;
     building_id work_part_bid(figure *f) const;
-    bool mastaba_draw_points(figure* f, pyramid_figure_draw_point& from, pyramid_figure_draw_point& to, int& progress,
-      int& total);
+    bool mastaba_draw(figure* f, pyramid_figure_draw_t& draw) const;
     void set_work_part_bid(figure *f, building_id part_id) const;
 
 private:

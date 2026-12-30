@@ -578,19 +578,19 @@ vec2i figure::main_sprite_pixel(const viewport_t& view) const {
 }
 
 vec2i figure::draw_pixel(const viewport_t& view, vec2i tile_pixel, vec2i& sort_pos) {
-    pyramid_figure_draw_point from, to;
-    int progress = 0;
-    int total = 0;
-    if (!pyramid_figure_engine().mastaba_draw_points(this, from, to, progress, total)) {
+    pyramid_figure_draw_t draw;
+    if (!pyramid_figure_engine().mastaba_draw(this, draw)) {
         sort_pos = adjust_pixel_offset(tile_pixel);
         return sort_pos;
     }
-    sort_pos = view.lookup_tile_to_pixel(to.anchor) + crowd_pixel_offset() + vec2i(29, 15 + 8 + 1);
-    const vec2i start = view.lookup_tile_to_pixel(from.anchor) + from.offset;
-    const vec2i end = view.lookup_tile_to_pixel(to.anchor) + to.offset;
+    sort_pos = view.lookup_tile_to_pixel(draw.order_anchor) + crowd_pixel_offset()
+               + vec2i(29, 15 + 8 + (draw.behind_part ? -1 : 1));
+    const vec2i start = view.lookup_tile_to_pixel(draw.from.anchor) + draw.from.offset;
+    const vec2i end = view.lookup_tile_to_pixel(draw.to.anchor) + draw.to.offset;
     vec2i pixel = end;
-    if (progress < total) {
-        pixel = vec2i((end.x - start.x) * progress / total + start.x, (end.y - start.y) * progress / total + start.y);
+    if (draw.progress < draw.total) {
+        pixel = vec2i((end.x - start.x) * draw.progress / draw.total + start.x,
+          (end.y - start.y) * draw.progress / draw.total + start.y);
     }
     return pixel + vec2i(29, 15 + 8);
 }

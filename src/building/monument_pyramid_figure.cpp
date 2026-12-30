@@ -166,7 +166,7 @@ vec2i monument_pyramid_figure::part_pixel_offset(building* part, int height) con
     }
     const int per_layer = pyramid_engine_config.blocks_per_layer;
     const int layer = (height - 1) / per_layer;
-    vec2i offset(HALF_TILE_WIDTH_PIXELS + 1, -(HALF_TILE_HEIGHT_PIXELS + layer * TILE_HEIGHT_PIXELS * 3));
+    vec2i offset(HALF_TILE_WIDTH_PIXELS, -(HALF_TILE_HEIGHT_PIXELS + layer * TILE_HEIGHT_PIXELS * 3));
     auto* ps = pyramid_part_state_get(part->id);
     if (ps && ps->subtype != 0) {
         const int kind = ps->layer < ps->target_layers ? (int)PYRAMID_PART_INNER : rotated_tile_kind(part);
@@ -175,8 +175,7 @@ vec2i monument_pyramid_figure::part_pixel_offset(building* part, int height) con
     return offset + vec2i(PYRAMID_FIGURE_X, PYRAMID_FIGURE_Y);
 }
 
-bool monument_pyramid_figure::mastaba_draw_points(figure* f, pyramid_figure_draw_point& from,
-  pyramid_figure_draw_point& to, int& progress, int& total) {
+bool monument_pyramid_figure::mastaba_draw(figure* f, pyramid_figure_draw_t& draw) const {
     auto* work = work_data(f);
     if (!work || walk_mode(f) == PYRAMID_WALK_NONE) {
         return false;
@@ -188,16 +187,20 @@ bool monument_pyramid_figure::mastaba_draw_points(figure* f, pyramid_figure_draw
     }
     building* prev = work->previous_part ? building_get(work->previous_part) : nullptr;
     if (!prev || !prev->id || prev == part) {
-        from.anchor = head->road_access.valid() ? head->road_access : head->tile;
-        from.offset = {0, 0};
+        draw.from.anchor = pyramid_entry_tiles().entry_tile(head);
+        draw.from.offset = {0, 0};
     } else {
-        from.anchor = part_anchor_tile(prev);
-        from.offset = part_pixel_offset(prev, work->previous_height);
+        draw.from.anchor = part_anchor_tile(prev);
+        draw.from.offset = part_pixel_offset(prev, work->previous_height);
     }
-    to.anchor = part_anchor_tile(part);
-    to.offset = part_pixel_offset(part, work->height);
-    progress = work->progress;
-    total = work->total;
+    draw.to.anchor = part_anchor_tile(part);
+    draw.to.offset = part_pixel_offset(part, work->height);
+    draw.progress = work->progress;
+    draw.total = work->total;
+    building* under = building_get(map_building_at(f->tile));
+    const bool on_part = under && under->id && mastaba_engine_is(under) && chain_head_for(under) == head;
+    draw.order_anchor = on_part ? part_anchor_tile(under) : draw.to.anchor;
+    draw.behind_part = walk_mode(f) == PYRAMID_WALK_ALONG_Y;
     return true;
 }
 
