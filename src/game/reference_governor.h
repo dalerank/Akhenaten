@@ -13,6 +13,7 @@
 #include "game/governor_income.h"
 #include "game/governor_crossing.h"
 #include "game/governor_district.h"
+#include "game/governor_export.h"
 #include "game/governor_ground.h"
 #include "game/governor_site.h"
 #include "game/governor_repair.h"
@@ -200,8 +201,8 @@ private:
     void check_square(reference_playthrough_t& ref);
     void check_gods(reference_playthrough_t& ref);
     void check_health(reference_playthrough_t& ref);
-    void check_requests(reference_playthrough_t& ref);
     void check_crime(reference_playthrough_t& ref);
+    void check_requests(reference_playthrough_t& ref);
     void check_damage(reference_playthrough_t& ref);
     void check_housing(reference_playthrough_t& ref);
     void check_food(reference_playthrough_t& ref);
@@ -236,9 +237,9 @@ private:
     tile2i city_center() const;
     governor_ground_t& ground_near(tile2i tile);
     bool wants_lots() const;
+    int expected_unemployment() const;
     static bool only_people_missing();
     int lot_reserve() const;
-    int expected_unemployment() const;
     void build_streets(reference_playthrough_t& ref, const governor_district_t& district);
     void build_services(reference_playthrough_t& ref, const governor_district_t& district);
     void clear_ruin(reference_playthrough_t& ref, tile2i tile, int size);
@@ -260,6 +261,9 @@ private:
     void choose_works(reference_playthrough_t& ref);
     bool sell_surplus(reference_playthrough_t& ref);
     bool build_exports(reference_playthrough_t& ref);
+    bool widen_exports(reference_playthrough_t& ref);
+    bool can_invest(int cost, int income) const;
+    int goods_income(e_resource resource, int city) const;
     bool chase_goal(reference_playthrough_t& ref);
     bool build_chain(reference_playthrough_t& ref, e_resource resource, bool feeds = false);
     void bar_works(reference_playthrough_t& ref, pcstr why);
@@ -291,12 +295,12 @@ private:
     bool supply(reference_playthrough_t& ref, e_resource resource, int stock);
     bool open_seller(reference_playthrough_t& ref);
     void supply_monument(reference_playthrough_t& ref);
+    int monument_order(e_resource resource) const;
     static building* unfinished_monument();
     void check_monument(reference_playthrough_t& ref);
     bool start_monument(reference_playthrough_t& ref);
     bool open_material_seller(reference_playthrough_t& ref, building& site);
     static bool sold_to_us(e_resource resource);
-    int monument_order(e_resource resource) const;
     static void stop_import(e_resource resource);
     static int request_stock(e_resource resource);
     int place_works(reference_playthrough_t& ref, e_building_type type, tile2i center);
@@ -356,11 +360,11 @@ private:
     int _next_square_day = 0;
     int _next_temple_day = 0;
     int _next_health_day = 0;
+    int _next_crime_day = 0;
     std::vector<governor_care_t::healer_site_t> _fresh_healers;
     int _next_request_day = 0;
     governor_requests_t _requests;
     tile2i _center = tile2i::invalid;
-    int _next_crime_day = 0;
     int _next_housing_day = 0;
     int _next_granary_day = 0;
     int _next_food_day = 0;
@@ -427,6 +431,9 @@ private:
     governor_chain_t _works;
     tile2i _works_site = tile2i::invalid;
     svector<e_building_type, 16> _works_barred;
+    governor_exports_t _exports;
+    e_resource _export_good = RESOURCE_NONE;
+    e_export_narrow _export_narrow = e_export_narrow_count;
     int _next_works_day = 0;
     int _next_keep_day = 0;
     int _next_guard_day = 0;

@@ -54,6 +54,7 @@ enum e_journal_rule {
     e_journal_rule_gifts,
     e_journal_rule_monument,
     e_journal_rule_goal,
+    e_journal_rule_exports,
     e_journal_rule_count
 };
 using e_journal_rule_tokens_t = token_holder<e_journal_rule, e_journal_rule_other, e_journal_rule_count>;

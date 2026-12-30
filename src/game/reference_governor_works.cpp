@@ -15,10 +15,12 @@
 #include "city/map.h"
 #include "core/calc.h"
 #include "empire/empire.h"
+#include "empire/trade_prices.h"
 #include "figure/figure.h"
 #include "figuretype/figure_trader_ship.h"
 #include "game/governor_journal.h"
 #include "game/reference_playthrough.h"
+#include "game/simulation_time.h"
 #include "grid/building.h"
 #include "grid/grid.h"
 #include "grid/terrain.h"
@@ -451,7 +453,68 @@ bool reference_governor_t::chase_goal(reference_playthrough_t& ref) {
     return ref.built_today();
 }
 
+bool reference_governor_t::can_invest(int cost, int income) const {
+    const int left = city_finance().treasury() - cost;
+    const governor_export_rules_t& rules = _rules.works.exports;
+    return left >= _rules.works.funds
+           || (rules.credit && left >= -rules.credit
+               && income * rules.payback >= cost * simulation_time_t::months_in_year);
+}
+
+int reference_governor_t::goods_income(e_resource resource, int city) const {
+    const int made = governor_trade_t::producers(resource)
+                     * governor_trade_t::yearly_output(governor_trade_t::producer_of(resource));
+    const int sales
+      = std::min(empire().city(city)->get_route().limit(resource), city_resource().yards_stored(resource) + made);
+    return sales * trade_prices().sell(resource) / UNITS_PER_LOAD;
+}
+
+bool reference_governor_t::widen_exports(reference_playthrough_t& ref) {
+    const governor_trade_t trade(_rules.works);
+    for (const governor_export_t& plan : _exports.plans(_rules.works.exports, trade)) {
+        const pcstr narrow = e_export_narrow_tokens.name(plan.narrow);
+        if (plan.good != _export_good || plan.narrow != _export_narrow) {
+            _export_good = plan.good;
+            _export_narrow = plan.narrow;
+            report(ref, "exports", "%s quota=%d sold=%d stock=%d forecast=%d income=%d narrow=%s",
+              resource_name(plan.good).c_str(), plan.quota, plan.sold, plan.stock, plan.forecast, plan.income, narrow);
+            governor_journal().act(e_journal_rule_exports, "judge",
+              {{"good", resource_name(plan.good).c_str()}, {"quota", plan.quota}, {"sold", plan.sold},
+                {"stock", plan.stock}, {"forecast", plan.forecast}, {"income", plan.income},
+                {"investment", plan.investment}, {"narrow", narrow, "e_export_narrow_"}});
+        }
+        if (plan.narrow == e_export_narrow_sales || plan.narrow == e_export_narrow_staff) {
+            continue;
+        }
+        const e_building_type type = plan.link.producer;
+        const bool barred = std::find(_works_barred.begin(), _works_barred.end(), type) != _works_barred.end();
+        const int cost = plan.city ? plan.investment : building_static_params::get(type).get_cost();
+        if (!plan.city && (barred || refuses_hire(type))) {
+            continue;
+        }
+        if (!can_invest(cost, plan.income)) {
+            _hold = std::max(_hold, cost + _rules.works.funds);
+            return false;
+        }
+        if (plan.city) {
+            return open_partner(ref, plan.city);
+        }
+        _works = plan.link;
+        _exports.widened(plan.good, _rules.works.exports.settle_months);
+        report(ref, "works", "export capacity %s for %s", e_building_type_tokens.name(type),
+          resource_name(plan.good).c_str());
+        governor_journal().act(e_journal_rule_exports, "widen",
+          {{"producer", e_building_type_tokens.name(type), "BUILDING_"}, {"good", resource_name(plan.good).c_str()},
+            {"narrow", narrow, "e_export_narrow_"}, {"funds", city_finance().treasury()}});
+        return true;
+    }
+    return false;
+}
+
 bool reference_governor_t::build_exports(reference_playthrough_t& ref) {
+    if (_rules.works.exports.horizon) {
+        return widen_exports(ref);
+    }
     if (!_rules.works.export_capacity) {
         return false;
     }
@@ -509,7 +572,7 @@ bool reference_governor_t::sell_surplus(reference_playthrough_t& ref) {
         }
         const empire_city* city = empire().city(id);
         if (!city->is_open) {
-            if (city_finance().treasury() < city->cost_to_open + _rules.works.funds) {
+            if (!can_invest(city->cost_to_open, goods_income(resource, id))) {
                 _hold = std::max(_hold, city->cost_to_open + _rules.works.funds);
                 continue;
             }

@@ -115,6 +115,9 @@ void reference_governor_t::start(const reference_governor_rules_t& rules) {
     _works_site = tile2i::invalid;
     _works_barred.clear();
     _next_works_day = 0;
+    _exports.reset();
+    _export_good = RESOURCE_NONE;
+    _export_narrow = e_export_narrow_count;
     _next_keep_day = 0;
     _next_guard_day = 0;
     _next_supply_day = 0;
@@ -929,9 +932,6 @@ void reference_governor_t::check_health(reference_playthrough_t& ref) {
       e_building_type_tokens.name(sick.healer), sick.tile.x(), sick.tile.y(), sick.risk);
 }
 
-void reference_governor_t::check_monument_export(reference_playthrough_t& ref) {
-    if (!_rules.monument_funds_high) {
-        return;
 void reference_governor_t::check_crime(reference_playthrough_t& ref) {
     if (_day < _next_crime_day || city_finance().treasury() + _rules.care.crime_credit <= 0) {
         return;
@@ -947,6 +947,9 @@ void reference_governor_t::check_crime(reference_playthrough_t& ref) {
       e_building_type_tokens.name(lawless.healer), lawless.risk, lawless.tile.x(), lawless.tile.y());
 }
 
+void reference_governor_t::check_monument_export(reference_playthrough_t& ref) {
+    if (!_rules.monument_funds_high) {
+        return;
     }
     const int funds = city_finance().treasury();
     const bool supplied = funds >= (_monument_supplied ? _rules.monument_funds_low : _rules.monument_funds_high);
@@ -1089,6 +1092,7 @@ void reference_governor_t::monthly(reference_playthrough_t& ref) {
     if (!_active) {
         return;
     }
+    _exports.note_month();
     if (!_rules.mood.days && !relieve_people(ref)) {
         check_tax(ref);
     }
@@ -1115,6 +1119,7 @@ void reference_governor_t::daily(reference_playthrough_t& ref) {
     }
     check_mood(ref);
     update_reserve();
+    _exports.note_day();
     watch_storage();
     const auto& goals = _rules.works.goals;
     while (_goal < (int)goals.size() && city_resource().yards_stored(goals[_goal].resource) >= goals[_goal].amount) {
@@ -1133,12 +1138,12 @@ void reference_governor_t::daily(reference_playthrough_t& ref) {
       {&reference_governor_t::check_square, e_journal_rule_square},
       {&reference_governor_t::check_gods, e_journal_rule_gods},
       {&reference_governor_t::check_health, e_journal_rule_health},
+      {&reference_governor_t::check_crime, e_journal_rule_crime},
       {&reference_governor_t::check_requests, e_journal_rule_requests},
       {&reference_governor_t::check_damage, e_journal_rule_damage},
       {&reference_governor_t::check_losses, e_journal_rule_repair},
       {&reference_governor_t::check_supply, e_journal_rule_supply},
       {&reference_governor_t::check_monument, e_journal_rule_monument},
-      {&reference_governor_t::check_crime, e_journal_rule_crime},
       {&reference_governor_t::check_districts, e_journal_rule_districts},
       {&reference_governor_t::check_farming, e_journal_rule_farming},
       {&reference_governor_t::check_town, e_journal_rule_town},
