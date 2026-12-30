@@ -52,7 +52,7 @@ figure::action_perform()
    A subclass may add **no data members** — `static_assert(sizeof(T) == sizeof(figure_impl))`
    enforces this; all mutable state lives in `runtime_data` (`FIGURE_RUNTIME_DATA_T`).
 5. Static params come from the `config` method of the `[figure(type=...)]` struct in
-   `src/scripts/das/figures/*.das` (enemies: `src/scripts/das/enemies/*.das`). Animations, sounds, and
+   `src/scripts/figures/*.das` (enemies: `src/scripts/enemies/*.das`). Animations, sounds, and
    combat live in the `figure_static_params` base; `ANK_CONFIG_STRUCT` lists only the **extra** fields.
    New `.cpp` files need a CMake reconfigure (see root `CLAUDE.md`). Reference:
    `figure_enemy_chariot.{h,cpp}` (12 leaves, shared base, one config per class); regression pattern: `tests/327_enemy_chariot_registered.das`.

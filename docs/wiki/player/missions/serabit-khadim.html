@@ -411,11 +411,11 @@
         <p style="color:var(--text-muted);font-size:0.85rem">Collapsed sections below show exactly where each part of this mission lives in the source tree. All paths are relative to the repository root.</p>
 
         <details>
-          <summary>Mission script — <code>src/scripts/das/missions/m_011_serabit_khadim.das</code></summary>
+          <summary>Mission script — <code>src/scripts/missions/m_011_serabit_khadim.das</code></summary>
           <div class="details-body">
             <p>The entire mission — level data, variables and event handlers — lives in one daScript file:</p>
-            <p><span class="file-ref">src/scripts/das/missions/m_011_serabit_khadim.das</span></p>
-            <p>The game finds the file by its name; what all missions share (start message, empire access) is in <span class="file-ref">src/scripts/das/missions/mission_base.das</span>. <code>config</code>, <code>empire</code> and <code>timeline</code> fill the level data:</p>
+            <p><span class="file-ref">src/scripts/missions/m_011_serabit_khadim.das</span></p>
+            <p>The game finds the file by its name; what all missions share (start message, empire access) is in <span class="file-ref">src/scripts/missions/mission_base.das</span>. <code>config</code>, <code>empire</code> and <code>timeline</code> fill the level data:</p>
             <pre><code><span class="cmt">// lines 14 – 33  (m_011_serabit_khadim.das)</span>
 <span class="kw">struct</span> SerabitKhadim : MissionBase {
     <span class="kw">function</span> config(var m : mission_config_t) {
@@ -510,7 +510,7 @@
           <summary>Save file and map data</summary>
           <div class="details-body">
             <p>The map layout, terrain, ore deposits, and the kingdom road entry point come from the shipped campaign map:</p>
-            <p><span class="file-ref">data/maps/m_011_serabit_khadim.map</span> (<code>map_file</code> in <span class="file-ref">src/scripts/das/missions/m_011_serabit_khadim.das</span>)</p>
+            <p><span class="file-ref">data/maps/m_011_serabit_khadim.map</span> (<code>map_file</code> in <span class="file-ref">src/scripts/missions/m_011_serabit_khadim.das</span>)</p>
             <p>The binary map is loaded by the engine before the mission script runs. The mission script is found by the number in its file name, <code>m_011_</code>; the rest of the name is free.</p>
           </div>
         </details>

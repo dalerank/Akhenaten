@@ -166,16 +166,16 @@
           <div class="details-body">
             <p>The Vacant Lot is not a separate building type — it is an alias for the lowest housing tier. In <span class="file-ref">src/building/building_type.h</span>:</p>
             <pre><code><span class="kw">constexpr</span> e_building_type <span class="ty">BUILDING_HOUSE_VACANT_LOT</span> = <span class="ty">BUILDING_HOUSE_CRUDE_HUT</span>;</code></pre>
-            <p>It is exposed through the Housing build menu in <span class="file-ref">src/scripts/das/city/build_menu.das</span>:</p>
+            <p>It is exposed through the Housing build menu in <span class="file-ref">src/scripts/city/build_menu.das</span>:</p>
             <pre><code>build_menu_of(BuildingType.<span class="ty">menu_vacant_house</span>, <span class="num">1</span>, fixed_array(BuildingType.<span class="ty">house_vacant_lot</span>))</code></pre>
-            <p>The sidebar's Housing button (<span class="file-ref">src/scripts/das/windows/sidebar.das</span>) opens this menu through <code>open_build_menu(BuildingType.menu_vacant_house)</code>.</p>
+            <p>The sidebar's Housing button (<span class="file-ref">src/scripts/windows/sidebar.das</span>) opens this menu through <code>open_build_menu(BuildingType.menu_vacant_house)</code>.</p>
           </div>
         </details>
 
         <details>
           <summary>House behaviour — <code>src/building/building_house.*</code></summary>
           <div class="details-body">
-            <p>Occupancy and evolution are handled by <span class="file-ref">src/building/building_house.cpp</span> / <span class="file-ref">building_house.h</span>. Scripts ask for the "vacant" state with a property of the building, see <span class="file-ref">src/scripts/das/console_commands.das</span>:</p>
+            <p>Occupancy and evolution are handled by <span class="file-ref">src/building/building_house.cpp</span> / <span class="file-ref">building_house.h</span>. Scripts ask for the "vacant" state with a property of the building, see <span class="file-ref">src/scripts/console_commands.das</span>:</p>
             <pre><code><span class="kw">if</span> (house.is_house &amp;&amp; !house.is_vacant_lot)</code></pre>
             <p>A lot is "vacant" while it is the Crude Hut tier with zero population; immigration sets population &gt; 0, after which the standard housing evolution checks (food, water, goods, services, desirability) drive upgrades and downgrades. See the <a href="housing.html#dev">Housing developer reference</a> for the full tier model.</p>
           </div>

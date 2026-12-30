@@ -127,7 +127,7 @@ See **IT1** in `REMAKE_TODO.md` / `REMAKE_NOTES.md` §4.
 | `329_city_smoke_run.das` | Broad crash smoke (TS1): 12 building types placed with the planner, each opens its info window, then 480 frames; an error in a das script fails the test |
 | `353_bridge_placement.das` | Low Bridge on synthetic 3-wide channel: place (`WATER\|ROAD` + `bridge_part`/`bridge_type` + sprite dual-write), floodplain reject, max_length reject, citizen `CITIZEN_0_ROAD` |
 | `047_ship_bridge_placement.das` | SB3: Ship Bridge via `__map_bridge_add(_, true)` (no menu): min_length reject vs low, place len≥5 (parts 7–15), long span 10 OK for ship / reject for low |
-| `332_enemy_config_valid.das` | Static validator (V1) for all 13 `enemy_*` army configs in `das/enemies/*_army.das`: `percentage_type1+2+3 == 100`, a nonzero share has a non-NONE `figure_types[i]` (F1), and every declared figure type resolves to a registered enemy class via `test_enemy_figure_registered` (F2) |
+| `332_enemy_config_valid.das` | Static validator (V1) for all 13 `enemy_*` army configs in `src/scripts/enemies/*_army.das`: `percentage_type1+2+3 == 100`, a nonzero share has a non-NONE `figure_types[i]` (F1), and every declared figure type resolves to a registered enemy class via `test_enemy_figure_registered` (F2) |
 | `338_sphinx_place.das` | C6 Sphinx: planner-place, 3 parts, a second one refused, the work of a stonemason with a save in the middle, painting with the option on, info window |
 | `342_obelisk_place.das` | C7 Small Obelisk: reject without granite / second unfinished; then staffed SY + 100 granite → place 3×3 (no parts), granite consumed, scaffold by a carpenter, finished after 10 stages; display + full-city screenshots |
 | `349_mastaba_place.das` | Small mastaba placed through the planner: 10 linked parts, `image_stick` resolves (#431), every phase, bricks, info window, screenshots |
@@ -368,7 +368,7 @@ A new test binding goes into the matching domain file; a new domain file needs a
 
 ## Window markers
 
-There is no global window-init hook. Each observable window logs `window_show:<name>` when it opens: a das window (`src/scripts/das/windows/*.das`) with `log_marker("window_show:<name>")` in its `init`.
+There is no global window-init hook. Each observable window logs `window_show:<name>` when it opens: a das window (`src/scripts/windows/*.das`) with `log_marker("window_show:<name>")` in its `init`.
 
 When adding a test that asserts a window transition, add the matching marker to that window's `init` so a broken script fails the test if `init` never runs.
 

@@ -147,7 +147,7 @@
         <p style="color:var(--text-muted);font-size:0.85rem">All paths relative to the repository root.</p>
 
         <details>
-          <summary>Workshop config — <span class="file-ref">src/scripts/das/buildings/pottery_workshop.das</span></summary>
+          <summary>Workshop config — <span class="file-ref">src/scripts/buildings/pottery_workshop.das</span></summary>
           <div class="details-body">
             <p>The Potter workshop declares its clay&#8594;pottery conversion and production rate:</p>
 <pre>    function config(var p : building_static_params) {
@@ -190,12 +190,12 @@
             }
         }
     }</pre>
-            <p>The table in <span class="file-ref">src/scripts/das/buildings/construction_warnings.das</span> raises the <code>#building_needs_clay</code> warning when no clay industry is active and no clay is stored, plus the trade-route reminders when clay must be imported.</p>
+            <p>The table in <span class="file-ref">src/scripts/buildings/construction_warnings.das</span> raises the <code>#building_needs_clay</code> warning when no clay industry is active and no clay is stored, plus the trade-route reminders when clay must be imported.</p>
           </div>
         </details>
 
         <details>
-          <summary>Housing requirement — <span class="file-ref">src/scripts/das/buildings/house_cottage.das</span></summary>
+          <summary>Housing requirement — <span class="file-ref">src/scripts/buildings/house_cottage.das</span></summary>
           <div class="details-body">
             <p>Each house tier sets a <code>pottery</code> requirement, one value per difficulty. The flag flips from <code>0</code> to <code>1</code> exactly at the Modest Homestead tier:</p>
 <pre>HouseOrdinaryCottage { pottery.every(<span class="num">0</span>) }

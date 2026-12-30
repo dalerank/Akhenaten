@@ -397,11 +397,11 @@
         <p style="color:var(--text-muted);font-size:0.85rem">Collapsed sections below show exactly where each part of this mission lives in the source tree. All paths are relative to the repository root.</p>
 
         <details>
-          <summary>Mission script — <code>src/scripts/das/missions/m_001_thinis.das</code></summary>
+          <summary>Mission script — <code>src/scripts/missions/m_001_thinis.das</code></summary>
           <div class="details-body">
             <p>The entire mission — level data, variables and event handlers — lives in one daScript file:</p>
-            <p><span class="file-ref">src/scripts/das/missions/m_001_thinis.das</span></p>
-            <p>The game finds the file by its name; what all missions share (start message, empire access, calendar, raids) is in <span class="file-ref">src/scripts/das/missions/mission_base.das</span>. The fields at the top are the mission variables kept in the save, <code>config</code> and <code>timeline</code> fill the level data:</p>
+            <p><span class="file-ref">src/scripts/missions/m_001_thinis.das</span></p>
+            <p>The game finds the file by its name; what all missions share (start message, empire access, calendar, raids) is in <span class="file-ref">src/scripts/missions/mission_base.das</span>. The fields at the top are the mission variables kept in the save, <code>config</code> and <code>timeline</code> fill the level data:</p>
             <pre><code><span class="cmt">// lines 9 – 48  (m_001_thinis.das)</span>
 <span class="kw">struct</span> Thinis : MissionBase {
     gold_mined : int = <span class="num">500</span>

@@ -84,7 +84,7 @@ namespace {
             if (file_name.compare(0, prefix.size(), prefix.c_str()) != 0) {
                 return nullptr;
             }
-            const std::string path = folder + "/das/" + (file_name.c_str() + prefix.size());
+            const std::string path = folder + "/" + (file_name.c_str() + prefix.size());
             return das::FsFileSystem::tryOpenFile(path.c_str());
         }
 
@@ -357,7 +357,7 @@ std::vector<std::string> das_script::files_in(const std::string& folder, pcstr s
     }
     if (scripts_folder && *scripts_folder) {
         std::error_code error;
-        const std::filesystem::path path = std::filesystem::path(scripts_folder) / "das" / folder;
+        const std::filesystem::path path = std::filesystem::path(scripts_folder) / folder;
         for (const auto& entry : std::filesystem::directory_iterator(path, error)) {
             names.insert(entry.path().filename().string());
         }

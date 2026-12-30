@@ -100,8 +100,8 @@
         <details open>
           <summary>Mission script</summary>
           <div class="details-body">
-            <p><span class="file-ref">src/scripts/das/missions/m_046_migdol.das</span>, shared parts in <span class="file-ref">src/scripts/das/missions/mission_base.das</span></p>
-            <p>Raids: the <code>t.raids</code> rows hold pak i=6..9 with their OG fields and run through <code>raids_month</code> (<span class="file-ref">src/scripts/das/missions/mission_base.das</span>): it rolls each point from <code>point_range</code> (OG <code>scenario_value_randomize</code>), posts the warnings and starts the attacks. Those events are not in <code>t.scenario_events</code>, which keeps i=0..5. i=7 fires pak i=2 (lost trade route, <code>tag = 1002</code>) as it attacks, as OG <code>invasion_attack</code> chains <code>on_completed</code>.</p>
+            <p><span class="file-ref">src/scripts/missions/m_046_migdol.das</span>, shared parts in <span class="file-ref">src/scripts/missions/mission_base.das</span></p>
+            <p>Raids: the <code>t.raids</code> rows hold pak i=6..9 with their OG fields and run through <code>raids_month</code> (<span class="file-ref">src/scripts/missions/mission_base.das</span>): it rolls each point from <code>point_range</code> (OG <code>scenario_value_randomize</code>), posts the warnings and starts the attacks. Those events are not in <code>t.scenario_events</code>, which keeps i=0..5. i=7 fires pak i=2 (lost trade route, <code>tag = 1002</code>) as it attacks, as OG <code>invasion_attack</code> chains <code>on_completed</code>.</p>
             <p><code>map_file</code>: <span class="file-ref">data/maps/m_046_migdol.map</span>. Empire id 1. Dump 2026-07-31 Cleop. SKIP empty map_obj idx=12. Rank 5. The events, cities, routes and ornaments of the script replace the ones of the map. Config-only fish/herd; no inv points.</p>
           </div>
         </details>

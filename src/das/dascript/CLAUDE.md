@@ -35,7 +35,7 @@ file, so they need no `require` for them; `daslib/` files do not get them.
 `[console_command]` on a top-level function of a `das_scripts/` file (host annotation, `src/das/das_module_console.cpp`)
 makes it an in-game console command named after the function: `function add_grain(var args : ConsoleArgs)` or no
 parameters; `args.int(default)`, `args.text(default)`, `args.rest()` read the console tokens. The commands live in
-`src/scripts/das/console_commands.das`.
+`src/scripts/console_commands.das`.
 The hook wrapper of `[figure]` / `[building]` / `[overlay]` copies a generated constant record (`Lion`pattern`) instead
 of running the struct initializers on every call.
 The host sets `no_global_variables` / `no_global_heap` for every compile; only `daslib/ast`, `quote` and `rtti` opt out,

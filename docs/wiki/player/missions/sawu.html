@@ -145,7 +145,7 @@
         <details open>
           <summary>Mission script</summary>
           <div class="details-body">
-            <p><span class="file-ref">src/scripts/das/missions/m_029_sawu.das</span>, shared parts in <span class="file-ref">src/scripts/das/missions/mission_base.das</span></p>
+            <p><span class="file-ref">src/scripts/missions/m_029_sawu.das</span>, shared parts in <span class="file-ref">src/scripts/missions/mission_base.das</span></p>
             <p>Sea raids carry the OG warship count (pak <code>phrase_var</code>) as <code>warships</code>: Canaanite i=24 ×5, i=26 ×8&ndash;11, recurring i=28 ×8&ndash;11 &mdash; 2 warships each (loc 9 &rarr; sea[0]).</p>
             <p>Favour army: <code>t.scenario_events</code> pak i=32→33→34 (<code>EVENT_TRIGGER_BY_FAVOUR</code> master, <code>ONLY_VIA_EVENT</code> chain), sent by <code>event_manager_t::update_kingdom_favour</code> (OG <code>city/kingdom.c</code> <code>city_emperor_update</code>); nothing in the methods of the mission.</p>
             <p>Empire id <strong>1</strong> (pak). Map <span class="file-ref">data/maps/m_029_sawu.map</span>. Rank 10. Scenario enemy <code>ENEMY_7_CANAANITE</code>; favour <code>ENEMY_12_EGYPTIAN</code>. Dump 2026-07-27.</p>

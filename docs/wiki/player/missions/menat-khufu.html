@@ -94,7 +94,7 @@
       <div class="deviation-note">
         <strong>Monuments 21:</strong> 2×Small Obelisk (1+1) + Small mudbrick (4) + burial beer 32/16, linen 32/16, granite 32/32 (5) →
         <code>trunc(6.32·√11+0.5)=21</code> = pak goal
-        (<span class="file-ref">src/scripts/das/city/monument_rating.das</span>).
+        (<span class="file-ref">src/scripts/city/monument_rating.das</span>).
       </div>
 
       <h2 id="events">Scripted events</h2>
@@ -155,7 +155,7 @@
         <details open>
           <summary>Mission script</summary>
           <div class="details-body">
-            <p><span class="file-ref">src/scripts/das/missions/m_026_menat_khufu.das</span>, shared parts in <span class="file-ref">src/scripts/das/missions/mission_base.das</span></p>
+            <p><span class="file-ref">src/scripts/missions/m_026_menat_khufu.das</span>, shared parts in <span class="file-ref">src/scripts/missions/mission_base.das</span></p>
             <p>Events: the rows of <code>timeline</code> are the event table of the original, the row number is the event number there. <code>event_manager_t</code> (<span class="file-ref">src/scenario/scenario_event_manager.cpp</span>) runs them, the invasions in <code>process_invasions</code>. The columns of a row are explained in the <a href="../../dev/guides/config-format.html#missions">config guide</a>.</p>
             <p>Favour army: <code>t.scenario_events</code> pak i=38→39 (<code>EVENT_TRIGGER_BY_FAVOUR</code> master, <code>ONLY_VIA_EVENT</code> chain), sent by <code>event_manager_t::update_kingdom_favour</code> (OG <code>city/kingdom.c</code> <code>city_emperor_update</code>); nothing in the methods of the mission.</p>
             <p>Empire id <strong>1</strong> (pak). Map <span class="file-ref">data/maps/m_026_menat_khufu.map</span>. Rank 9. Scenario enemy <code>ENEMY_6_NUBIAN</code>; favour waves via <code>ENEMY_12_EGYPTIAN</code>. Dump 2026-07-26.</p>

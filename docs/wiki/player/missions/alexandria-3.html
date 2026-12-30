@@ -108,8 +108,8 @@
         <details open>
           <summary>Mission script</summary>
           <div class="details-body">
-            <p><span class="file-ref">src/scripts/das/missions/m_051_alexandria_3.das</span>, shared parts in <span class="file-ref">src/scripts/das/missions/mission_base.das</span></p>
-            <p>Raids: <code>on_request_cleared</code> schedules pak i=39 (×2 warships, pak <code>phrase_var</code>) on each refusal of pak i=5 (<code>tag = 1005</code>), 6 months on (its <code>time.year</code>); <code>raids_month</code> (<span class="file-ref">src/scripts/das/missions/mission_base.das</span>) runs it: the OG warnings, then the attack 12 months later. Its row in <code>t.scenario_events</code> is empty so the other indexes keep.</p>
+            <p><span class="file-ref">src/scripts/missions/m_051_alexandria_3.das</span>, shared parts in <span class="file-ref">src/scripts/missions/mission_base.das</span></p>
+            <p>Raids: <code>on_request_cleared</code> schedules pak i=39 (×2 warships, pak <code>phrase_var</code>) on each refusal of pak i=5 (<code>tag = 1005</code>), 6 months on (its <code>time.year</code>); <code>raids_month</code> (<span class="file-ref">src/scripts/missions/mission_base.das</span>) runs it: the OG warnings, then the attack 12 months later. Its row in <code>t.scenario_events</code> is empty so the other indexes keep.</p>
             <p><code>map_file</code>: <span class="file-ref">data/maps/m_051_alexandria_3.map</span>. Empire id <strong>0</strong>. The lists of the script replace the ones of the map: cities ×19, routes ×13 (1–13), ornaments ×8, texts ×16. SKIP empty map_obj idx=8. Dump 2026-08-01 Cleop. Rank 10. <code>m.next_mission = 52</code>. Enemy <code>ENEMY_9_ROMAN</code>.</p>
           </div>
         </details>

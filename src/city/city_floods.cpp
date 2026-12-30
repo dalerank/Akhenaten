@@ -247,7 +247,7 @@ void floods_t::add_quality_step(int weight, int delta) {
     flood_quality_steps.push_back({weight, delta});
 }
 
-// OG floods.c floodplain_settings_randomize_next_quality; the steps table lives in das/city/flood_rules.das.
+// OG floods.c floodplain_settings_randomize_next_quality; the steps table lives in scripts/city/flood_rules.das.
 static int flood_randomized_quality(int quality) {
     random_generate_next();
     const int roll = random_short() % 99 + 1;

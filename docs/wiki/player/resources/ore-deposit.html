@@ -152,7 +152,7 @@
         <p style="color:var(--text-muted);font-size:0.85rem">All paths relative to the repository root.</p>
 
         <details>
-          <summary>Placement requirement — <span class="file-ref">src/scripts/das/buildings/</span></summary>
+          <summary>Placement requirement — <span class="file-ref">src/scripts/buildings/</span></summary>
           <div class="details-body">
             <p>Ore-based extraction buildings declare terrain requirements in <code>needs</code>. Every mine and quarry needs rock (<span class="file-ref">raw_site.das</span>), each mine adds ore (<span class="file-ref">gold_mine.das</span>):</p>
 <pre>needs.rock = true
@@ -167,7 +167,7 @@ needs.ore = true</pre>
             <p>Per-tile ore values are stored in the map grid and accessed via two functions:</p>
             <ul>
               <li><code>map_get_golden(tile)</code> — returns the remaining ore value for a tile (0 = exhausted).</li>
-              <li><code>map_golden_deplete(tile, amount)</code> — reduces the ore value by <code>amount</code>; called from <code>RawSite.update_production</code> (<span class="file-ref">src/scripts/das/buildings/raw_site.das</span>) as <code>tile.deplete</code>.</li>
+              <li><code>map_golden_deplete(tile, amount)</code> — reduces the ore value by <code>amount</code>; called from <code>RawSite.update_production</code> (<span class="file-ref">src/scripts/buildings/raw_site.das</span>) as <code>tile.deplete</code>.</li>
             </ul>
             <p>Initial ore values are baked into the map file by the scenario editor. They cannot be modified by scripts at runtime.</p>
           </div>

@@ -60,22 +60,22 @@
         <table class="wiki-table">
           <thead><tr><th>Path</th><th>Contents</th></tr></thead>
           <tbody>
-            <tr><td><code>src/scripts/das/buildings/*.das</code></td><td>One file per building or building family: static params, ghost preview, spawn logic.</td></tr>
-            <tr><td><code>src/scripts/das/figures/*.das</code></td><td>Figures: animations, sounds, phrases, behaviour.</td></tr>
-            <tr><td><code>src/scripts/das/enemies/*.das</code></td><td>Enemy armies by nation with their units and ships, ship rules, attack targets, invader messages.</td></tr>
-            <tr><td><code>src/scripts/das/city/*.das</code>, <code>das/empire/*.das</code></td><td>City and empire rules: health, population, migration, gods, difficulty, desirability, routing, prices, trade, city names.</td></tr>
-            <tr><td><code>src/scripts/das/overlays/*.das</code></td><td>City overlays: title, shown walkers and buildings, columns, tooltips.</td></tr>
-            <tr><td><code>src/scripts/das/reference/*.das</code></td><td>Reference playthroughs of the campaign missions, one file each: build plan and governor rules. <code>plans.das</code> lists them; a file is compiled only when its playthrough starts (console <code>reference_run N</code>).</td></tr>
-            <tr><td><code>src/scripts/das/look/*.das</code></td><td>Image packs, cart images, terrain image contexts, minimap colours, cursors, bitmap fonts, clouds.</td></tr>
-            <tr><td><code>src/scripts/das/app/*.das</code></td><td>Default hotkeys, scrolling and touch, zoom, music, languages, the mod catalog, handlers of the application.</td></tr>
-            <tr><td><code>src/scripts/das/windows/*.das</code></td><td>Window layouts (<code>ui { … }</code> trees) and their handlers.</td></tr>
-            <tr><td><code>src/scripts/das/missions/m_*.das</code></td><td>Missions in daScript, one file each; <code>mission_base.das</code> holds what they share.</td></tr>
+            <tr><td><code>src/scripts/buildings/*.das</code></td><td>One file per building or building family: static params, ghost preview, spawn logic.</td></tr>
+            <tr><td><code>src/scripts/figures/*.das</code></td><td>Figures: animations, sounds, phrases, behaviour.</td></tr>
+            <tr><td><code>src/scripts/enemies/*.das</code></td><td>Enemy armies by nation with their units and ships, ship rules, attack targets, invader messages.</td></tr>
+            <tr><td><code>src/scripts/city/*.das</code>, <code>das/empire/*.das</code></td><td>City and empire rules: health, population, migration, gods, difficulty, desirability, routing, prices, trade, city names.</td></tr>
+            <tr><td><code>src/scripts/overlays/*.das</code></td><td>City overlays: title, shown walkers and buildings, columns, tooltips.</td></tr>
+            <tr><td><code>src/scripts/reference/*.das</code></td><td>Reference playthroughs of the campaign missions, one file each: build plan and governor rules. <code>plans.das</code> lists them; a file is compiled only when its playthrough starts (console <code>reference_run N</code>).</td></tr>
+            <tr><td><code>src/scripts/look/*.das</code></td><td>Image packs, cart images, terrain image contexts, minimap colours, cursors, bitmap fonts, clouds.</td></tr>
+            <tr><td><code>src/scripts/app/*.das</code></td><td>Default hotkeys, scrolling and touch, zoom, music, languages, the mod catalog, handlers of the application.</td></tr>
+            <tr><td><code>src/scripts/windows/*.das</code></td><td>Window layouts (<code>ui { … }</code> trees) and their handlers.</td></tr>
+            <tr><td><code>src/scripts/missions/m_*.das</code></td><td>Missions in daScript, one file each; <code>mission_base.das</code> holds what they share.</td></tr>
           </tbody>
         </table>
       </div>
       <p>The scripts are embedded into the executable at build time so <strong>an edit needs a rebuild</strong>. Two command-line options help during development:</p>
       <ul class="wiki-list">
-        <li><code>--mixed PATH</code> loads the scripts from <code>PATH/das</code> on disk and reloads them when they change, usually <code>--mixed src/scripts</code>.</li>
+        <li><code>--mixed PATH</code> loads the scripts from <code>PATH</code> on disk and reloads them when they change, usually <code>--mixed src/scripts</code>.</li>
         <li>The console command <code>reload_scripts</code> reloads them at once.</li>
       </ul>
 
@@ -92,7 +92,7 @@ public:
 // src/building/building_granary.cpp
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(building_granary);
 </pre>
-      <p>At startup the game calls the <code>config</code> method of <code>[building(type=granary)]</code> (<code>src/scripts/das/buildings/granary.das</code>). It fills <code>building_static_params</code> (cost, size, labor, animations, flags…). When the class has a <code>static_params</code> struct of its own, the parameter of <code>config</code> has that type (<code>var p : figure_priest_static_params</code>) and holds both. <code>REPLICATE_STATIC_PARAMS_FROM_CONFIG</code> creates that part for the class.</p>
+      <p>At startup the game calls the <code>config</code> method of <code>[building(type=granary)]</code> (<code>src/scripts/buildings/granary.das</code>). It fills <code>building_static_params</code> (cost, size, labor, animations, flags…). When the class has a <code>static_params</code> struct of its own, the parameter of <code>config</code> has that type (<code>var p : figure_priest_static_params</code>) and holds both. <code>REPLICATE_STATIC_PARAMS_FROM_CONFIG</code> creates that part for the class.</p>
       <p>Figures work the same way through <code>FIGURE_METAINFO</code>, <code>figures::model_t</code> (<code>figure_impl.h</code>) and <code>[figure(type=…)]</code>. A figure class without a das struct stops the game with <code>Figure … has no config</code>.</p>
       <p><code>ANK_CONFIG_STRUCT(type, field1, field2, …)</code> lists the fields of a C++ struct that a script may write; das sees the struct with exactly these fields and their types, so a wrong name or value does not compile. <code>ANK_CONFIG_PROPERTY</code> lets C++ read and write fields by name. Both macros must be used at global scope.</p>
       <p>A rules table is a das function with <code>[config_table]</code> that fills the C++ variable of the same name, declared with <code>DAS_CONFIG_TABLE</code>. A list inside such a table takes one row per <code>add(field = value, …)</code>. A table keyed by an enum or an id (a C++ <code>stable_array</code>, for example <code>default_prices</code>) takes the same rows in any order; an entry without a row keeps its default.</p>
@@ -115,7 +115,7 @@ REPLICATE_STATIC_PARAMS_FROM_CONFIG(building_granary);
       </div>
 
       <h2 id="example">Annotated Building</h2>
-      <p>The conservatory (<code>src/scripts/das/buildings/conservatory.das</code>), shortened:</p>
+      <p>The conservatory (<code>src/scripts/buildings/conservatory.das</code>), shortened:</p>
       <pre class="wiki-code">
 [building(type=conservatory)]
 struct Conservatory : Entertainment {
@@ -232,7 +232,7 @@ ANK_CONFIG_STRUCT(building_granary::static_params, min_workers_percent_for_accep
       <p>Values that only script logic needs stay in the script, as a struct of the module: <code>let settings = Config()</code> in the example above.</p>
 
       <h2 id="figures">Figure Configs</h2>
-      <p>All figures and enemies are in das (<code>src/scripts/das/figures</code>, <code>src/scripts/das/enemies</code>), where the <code>config</code> method writes the same C++ fields. The embalmer (<code>src/scripts/das/figures/embalmer_walker.das</code>), shortened:</p>
+      <p>All figures and enemies are in das (<code>src/scripts/figures</code>, <code>src/scripts/enemies</code>), where the <code>config</code> method writes the same C++ fields. The embalmer (<code>src/scripts/figures/embalmer_walker.das</code>), shortened:</p>
       <pre class="wiki-code">
 [figure(type=embalmer)]
 struct EmbalmerWalker : HomeWalker {
@@ -263,7 +263,7 @@ struct EmbalmerWalker : HomeWalker {
       <p>Each <code>sounds</code> entry is a phrase key. Script code picks a key in the figure's <code>setup_phrase</code> handler (a <code>ServiceWalker</code> in das returns it from <code>phrase_key</code>); the key gives both the speech file and the text shown in the info window.</p>
 
       <h2 id="overlays">Overlay Configs</h2>
-      <p>Each city overlay is a das struct with the <code>[overlay(type=…)]</code> annotation; the type is the <code>e_overlay</code> name without <code>OVERLAY_</code>. The apothecary overlay (<code>src/scripts/das/overlays/health_overlays.das</code>), shortened:</p>
+      <p>Each city overlay is a das struct with the <code>[overlay(type=…)]</code> annotation; the type is the <code>e_overlay</code> name without <code>OVERLAY_</code>. The apothecary overlay (<code>src/scripts/overlays/health_overlays.das</code>), shortened:</p>
       <pre class="wiki-code">
 [overlay(type=apothecary)]
 struct ApothecaryOverlay : HouseAccessOverlay {
@@ -284,7 +284,7 @@ struct ApothecaryOverlay : HouseAccessOverlay {
       <p>Optional hooks read the drawn object from <code>o</code> (<code>o.building</code>, <code>o.house</code>, <code>o.figure</code>, <code>o.tile</code>): <code>building_tooltip</code> and <code>tile_tooltip</code> set <code>o.tooltip</code>; <code>column_height</code> and <code>column_color</code> return an int; <code>show_building</code> and <code>show_figure</code> override the two lists; <code>building_mask</code> returns a colour; <code>draw_custom_top</code> draws over the building. The common bases are <code>overlay_base.das</code> and <code>house_access.das</code>.</p>
 
       <h2 id="missions">Missions</h2>
-      <p>A mission is one file, <code>src/scripts/das/missions/m_NNN_name.das</code>, with a struct derived from <code>MissionBase</code> (<code>mission_base.das</code>). The game finds it by the number in the file name and compiles it when the mission is first needed, so a mission costs nothing at the start of the game; the integral tests compile all of them. Shortened from <code>m_019_bahariya.das</code>:</p>
+      <p>A mission is one file, <code>src/scripts/missions/m_NNN_name.das</code>, with a struct derived from <code>MissionBase</code> (<code>mission_base.das</code>). The game finds it by the number in the file name and compiles it when the mission is first needed, so a mission costs nothing at the start of the game; the integral tests compile all of them. Shortened from <code>m_019_bahariya.das</code>:</p>
       <pre class="wiki-code">
 [mission(id = 19)]
 struct Bahariya : MissionBase {
@@ -318,7 +318,7 @@ struct Bahariya : MissionBase {
       <p>What rows cannot say is written as methods: <code>on_start()</code>, <code>on_month(year, month)</code>, <code>on_request_cleared(tag, outcome)</code>, <code>update_victory()</code>, <code>goal_tooltip()</code>, or <code>on_</code> + the name of any game event, whose arguments are the fields of the event. The data fields of the struct are the variables of the mission; they are kept in the save under their names. <code>m_002_perwadjyt.das</code> shows them.</p>
 
       <h2 id="reuse">Shared Objects and Globals</h2>
-      <p>A config may point at another script object instead of repeating it. In das a common base struct fills the shared fields. The three forts (<code>src/scripts/das/buildings/forts.das</code>), shortened:</p>
+      <p>A config may point at another script object instead of repeating it. In das a common base struct fills the shared fields. The three forts (<code>src/scripts/buildings/forts.das</code>), shortened:</p>
       <pre class="wiki-code">
 struct Fort : MilitarySite {
     function fort_config(var p : building_static_params; picture : int) {
@@ -347,7 +347,7 @@ struct FortArchers : Fort {
     }
 }
 </pre>
-      <p>Plain C++ globals can be configured too. <code>cart_offsets_t DAS_CONFIG_TABLE(cart_offsets);</code> fills the C++ variable from the das function of the same name with the <code>[config_table]</code> annotation (<code>function cart_offsets(var offsets : cart_offsets_t)</code> in <code>src/scripts/das/look/cart_images.das</code>). Lists get a row with <code>rows.add(field = value, …)</code>, value lists with <code>list.set([…])</code>.</p>
+      <p>Plain C++ globals can be configured too. <code>cart_offsets_t DAS_CONFIG_TABLE(cart_offsets);</code> fills the C++ variable from the das function of the same name with the <code>[config_table]</code> annotation (<code>function cart_offsets(var offsets : cart_offsets_t)</code> in <code>src/scripts/look/cart_images.das</code>). Lists get a row with <code>rows.add(field = value, …)</code>, value lists with <code>list.set([…])</code>.</p>
 
       <h2 id="events">Event Handlers</h2>
       <p>Behaviour lives next to the data. C++ calls the methods of the struct by name; a hook that the struct does not have keeps the C++ behaviour. Common building hooks:</p>
@@ -377,7 +377,7 @@ extern game_feature gameplay_change_fort_rotation;
 // src/game/game_config.cpp
 game_feature gameplay_change_fort_rotation{ "gameplay_change_fort_rotation", "#TR_CONFIG_FORT_ROTATION", false, false };
 </pre>
-      <p>The <code>#TR_CONFIG_…</code> key is the settings label; add it to <code>src/localization/localization_en.loc</code> and the other localization files you maintain. C++ checks the flag with <code>game_features::gameplay_change_fort_rotation.to_bool()</code>, scripts with <code>game_feature("gameplay_change_fort_rotation")</code>. <code>src/scripts/das/app/feature_groups.das</code> puts it on a page of the options window.</p>
+      <p>The <code>#TR_CONFIG_…</code> key is the settings label; add it to <code>src/localization/localization_en.loc</code> and the other localization files you maintain. C++ checks the flag with <code>game_features::gameplay_change_fort_rotation.to_bool()</code>, scripts with <code>game_feature("gameplay_change_fort_rotation")</code>. <code>src/scripts/app/feature_groups.das</code> puts it on a page of the options window.</p>
 
       <h2 id="pitfalls">Pitfalls</h2>
       <ul class="wiki-list">

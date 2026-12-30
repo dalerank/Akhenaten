@@ -44,7 +44,7 @@ Build output: `./build/`
 Sources are collected via `file(GLOB ...)` with **no `CONFIGURE_DEPENDS`**, so a brand-new
 `.cpp`/`.h` is **not** picked up by a plain `cmake --build`. Re-run the configure step first
 (`cmake --preset <preset>`), then build. Editing existing files needs no reconfigure.
-(`src/scripts/das/**/*.das` and `src/localization/*.loc` are embedded at build time — a rebuild re-embeds them;
+(`src/scripts/**/*.das` and `src/localization/*.loc` are embedded at build time — a rebuild re-embeds them;
 `tests/*.das` load from disk and need no rebuild.)
 
 ## Run & Debug
@@ -73,7 +73,7 @@ Sources are collected via `file(GLOB ...)` with **no `CONFIGURE_DEPENDS`**, so a
 --og                  force original Pharaoh behavior (disable all Enhanced / gameplay-change features)
 --enhanced            enable all Enhanced / gameplay-change features (overrides --og if both are set)
 --mods PATH           set mods directory
---mixed PATH          hot-reload the scripts in PATH/das (dev mode), and the texts in PATH/../localization
+--mixed PATH          hot-reload the scripts in PATH (dev mode), and the texts in PATH/../localization
 --unpack_scripts      extract the embedded texts to the user directory
 --integraltests       run the built-in integral test suite and exit (see "Testing" below)
 --integraltest-only NAME  with --integraltests, run only tests whose filename contains NAME
@@ -184,7 +184,7 @@ Do not add `Co-Authored-By` (Cursor, Codex, Claude, or any other AI/tool) or sim
 
 The wiki lives in `docs/wiki/`. When editing mission scripts or their data, update the corresponding wiki page:
 
-- **Mission scripts** (`src/scripts/das/missions/m_NNN_*.das`) — if you change win criteria, starting funds, tutorial thresholds, event logic, or available buildings, update `docs/wiki/player/missions/<cityname>.html`.  
+- **Mission scripts** (`src/scripts/missions/m_NNN_*.das`) — if you change win criteria, starting funds, tutorial thresholds, event logic, or available buildings, update `docs/wiki/player/missions/<cityname>.html`.  
   The Developer Reference section on each mission page lists exact file paths, line numbers, and message IDs — keep those in sync.
 - **Mission index** (`docs/wiki/player/missions/index.html`) — if missions are added, reordered, or their objectives change, update the corresponding table row.
 - **Game messages** (`src/localization/game_messages_en.loc`) — message IDs referenced in mission pages are listed in the Developer Reference spoiler on each mission page; update them if IDs or line numbers shift.
@@ -227,7 +227,7 @@ src/
 ├── debug/        tile overlay / ImGui debug registration
 ├── dev/          dev tooling (console commands, event history)
 ├── das/          daScript runtime: the game VM (das_vm.h), bindings, --das-run
-├── scripts/      embedded game das (das/: figures, buildings, missions, overlays, windows)
+├── scripts/      embedded game das (figures, buildings, missions, overlays, windows)
 ├── localization/ texts of every language (*.loc: tables read as data, never run)
 └── platform/     platform-specific code (Android, Vita, Switch)
 ```

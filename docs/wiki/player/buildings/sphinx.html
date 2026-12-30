@@ -271,7 +271,7 @@
         <p style="color:var(--text-muted);font-size:0.85rem">All paths relative to the repository root. </p>
 
         <details open>
-          <summary>Building config — <code>src/scripts/das/buildings/sphinx.das</code></summary>
+          <summary>Building config — <code>src/scripts/buildings/sphinx.das</code></summary>
           <div class="details-body">
             <pre><code>self.monument_config(p, <span class="str">"message_building_sphinx"</span>)
 p {
@@ -282,7 +282,7 @@ p {
     planner_update_rule { unique_building = <span class="kw">true</span> }
     ...
 }</code></pre>
-            <p>Animations <code>s1a1</code>…<code>s6c2</code> map packs <code>PACK_SPHINX_{stage}_{part}</code> (dense indices <code>53000..53036</code> in <span class="file-ref">src/scripts/das/look/image_packs.das</span>).</p>
+            <p>Animations <code>s1a1</code>…<code>s6c2</code> map packs <code>PACK_SPHINX_{stage}_{part}</code> (dense indices <code>53000..53036</code> in <span class="file-ref">src/scripts/look/image_packs.das</span>).</p>
           </div>
         </details>
 
@@ -292,7 +292,7 @@ p {
             <p><code>BUILDING_SPHINX</code> (=210). Three instances linked with <code>prev/next_part_building_id</code>;
             part id in <code>runtime_data.variant</code> (0=a, 1=b, 2=c). Placement hook:
             <code>on_place_update_tiles</code>. Camera refresh: <code>update_map_orientation</code>.
-            Info UI: <span class="file-ref">src/scripts/das/windows/monument_site_windows.das</span>.</p>
+            Info UI: <span class="file-ref">src/scripts/windows/monument_site_windows.das</span>.</p>
           </div>
         </details>
 
@@ -305,7 +305,7 @@ p {
               <li>Foreman: group <strong>199</strong> (39, 41, 42)</li>
               <li>Help dialog: <code>message_building_sphinx</code> id <strong>362</strong></li>
               <li>Monument weight: <code>MONUMENTS: sphinx weight 10</code> in
-                <span class="file-ref">src/scripts/das/city/monument_rating.das</span></li>
+                <span class="file-ref">src/scripts/city/monument_rating.das</span></li>
             </ul>
           </div>
         </details>

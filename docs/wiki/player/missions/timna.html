@@ -383,9 +383,9 @@
         <p style="color:var(--text-muted);font-size:0.85rem">Paths relative to the repository root. The empire map of this mission is redefined in full by its script (see <span class="file-ref">docs/MISSION_TO_JS.md</span>).</p>
 
         <details>
-          <summary>Mission script — <code>src/scripts/das/missions/m_005_timna.das</code></summary>
+          <summary>Mission script — <code>src/scripts/missions/m_005_timna.das</code></summary>
           <div class="details-body">
-            <p><span class="file-ref">src/scripts/das/missions/m_005_timna.das</span>, shared parts in <span class="file-ref">src/scripts/das/missions/mission_base.das</span>.</p>
+            <p><span class="file-ref">src/scripts/missions/m_005_timna.das</span>, shared parts in <span class="file-ref">src/scripts/missions/mission_base.das</span>.</p>
             <pre><code><span class="cmt">// lines 9 – 28  (m_005_timna.das)</span>
 <span class="kw">struct</span> Timna : ChainMission {
     <span class="kw">function</span> config(var m : mission_config_t) {
@@ -408,7 +408,7 @@
         m.goals.kingdom = <span class="num">70</span>
         m.goals.housing_level = <span class="num">10</span></code></pre>
             <p>Trade partners (pak): Nekhen route 4 cost 1020; Nubt route 1 cost 850; Thinis route 2 cost 800 — all closed land. Men-nefer: locked Pharaoh city (route 5, cost 460) — <code>CITY_STATUS_CHANGE</code> / <code>NEW_TRADE_ROUTE</code> after gems or weapons success enables trading type and opens the route. Perwadjyt display-only. Ornament: mastaba <code>pharaoh_general/empire_bits_00120</code> at [522, 492].</p>
-            <p>Raids: the <code>t.raids</code> rows run through <code>raids_month</code> (<span class="file-ref">src/scripts/das/missions/mission_base.das</span>) on the OG invasion cycle: the OG warnings with the invader&rsquo;s phrases from the event&rsquo;s month, the attack <code>months</code> months later, the point rolled from <code>point_range</code>, its <code>fires</code> chain as it attacks; a recurring raid comes back its year plus the years since start later. i=4 ×9 announced y2m7 &rarr; attacks y3m7 · i=8 ×16 announced y3m9 &rarr; attacks y4m6, recurring · i=9 ×24 announced y5m0 &rarr; attacks y5m7, recurring.</p>
+            <p>Raids: the <code>t.raids</code> rows run through <code>raids_month</code> (<span class="file-ref">src/scripts/missions/mission_base.das</span>) on the OG invasion cycle: the OG warnings with the invader&rsquo;s phrases from the event&rsquo;s month, the attack <code>months</code> months later, the point rolled from <code>point_range</code>, its <code>fires</code> chain as it attacks; a recurring raid comes back its year plus the years since start later. i=4 ×9 announced y2m7 &rarr; attacks y3m7 · i=8 ×16 announced y3m9 &rarr; attacks y4m6, recurring · i=9 ×24 announced y5m0 &rarr; attacks y5m7, recurring.</p>
           </div>
         </details>
 

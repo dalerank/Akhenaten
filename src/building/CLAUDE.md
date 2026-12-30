@@ -80,7 +80,7 @@ The preview logic (offsets, image ids, blocked tiles) is das code that draws wit
    existing draw command type fits (`ert_from_below`, `ert_drawtile_full`, …).
 2. **Draw order.** First the parent command (`draw_ghost`), then its overlays (`draw_from_below` / `draw_ghost_overlay`
    use `push_sub`); the wrong order breaks their attachment to the ghost tile. Reference: `ghost_preview` in
-   `src/scripts/das/buildings/farm.das`.
+   `src/scripts/buildings/farm.das`.
 3. **Color masks.** Full masks like `COLOR_MASK_GREEN` (`0xff18ff18`) exceed `INT_MAX`: a native takes a color as
    `color` (== `uint32_t`), never as `int`.
 
@@ -96,7 +96,7 @@ don't leak into trade/overlays/warehouses (those iterate `< RESOURCES_MAX`), and
 Buildings expose a runtime `bool play_animation` flag (not a virtual predicate).
 Override `virtual void update_animation()` to set `base.play_animation`, call the
 parent's `update_animation()` first. Scripts override the decision after it: a das
-`update_animation` hook (e.g. brewery rules live in `scripts/das/buildings/brewery.das`).
+`update_animation` hook (e.g. brewery rules live in `scripts/buildings/brewery.das`).
 `update_animation()` is invoked before `update_graphic()` in `on_place`,
 `on_post_load`, and `update_day`. Rendering (`animation_offset`,
 `update_graphic_work_anim`) reads `base.play_animation` directly.

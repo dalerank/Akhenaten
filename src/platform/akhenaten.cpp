@@ -565,7 +565,7 @@ bool akhenaten_launcher_t::init_game() {
     script_refresh().sync();
 #if !defined(GAME_PLATFORM_ANDROID)
     const xstring& folder = g_args.get_scripts_directory();
-    if (vfs::file_exists(vfs::path(folder.c_str(), "/das/main.das"))) {
+    if (vfs::file_exists(vfs::path(folder.c_str(), "/main.das"))) {
         script_watcher_start(folder.c_str());
     }
 #endif

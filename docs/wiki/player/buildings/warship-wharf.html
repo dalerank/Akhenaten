@@ -222,9 +222,9 @@
         <p style="color:var(--text-muted);font-size:0.85rem">All paths relative to the repository root. Logic mirrors original Pharaoh <code>spawn_wharf</code> / shipwright request counters / max-wharf placement rule.</p>
 
         <details>
-          <summary>Building config — <code>src/scripts/das/buildings/wharves.das</code></summary>
+          <summary>Building config — <code>src/scripts/buildings/wharves.das</code></summary>
           <div class="details-body">
-            <p><code>WarshipWharf</code> in <span class="file-ref">src/scripts/das/buildings/wharves.das</span>; <code>MilitaryWharf</code> holds what it shares with the transport wharf.</p>
+            <p><code>WarshipWharf</code> in <span class="file-ref">src/scripts/buildings/wharves.das</span>; <code>MilitaryWharf</code> holds what it shares with the transport wharf.</p>
             <pre><code><span class="kw">function</span> <span class="fn">config</span>(<span class="kw">var</span> p : building_static_params) {
     self.military_wharf_config(p)
     p {
@@ -247,7 +247,7 @@
         </details>
 
         <details>
-          <summary>Behavior — <code>src/scripts/das/buildings/wharves.das</code></summary>
+          <summary>Behavior — <code>src/scripts/buildings/wharves.das</code></summary>
           <div class="details-body">
             <ul style="font-size:0.82rem;line-height:1.9;padding-left:1.2rem">
               <li><code>drop_lost_ship</code> — drops <code>BUILDING_SLOT_BOAT</code> if the figure is dead or not <code>FIGURE_WARSHIP</code></li>
@@ -261,7 +261,7 @@
         </details>
 
         <details>
-          <summary>Info window — <code>src/scripts/das/windows/wharf_info_windows.das</code></summary>
+          <summary>Info window — <code>src/scripts/windows/wharf_info_windows.das</code></summary>
           <div class="details-body">
             <p>OG <code>draw_wharf</code>: lang group 175 entry 1, or <code>#building_no_road_access</code>. First advisor <code>ADVISOR_MILITARY</code>.</p>
           </div>

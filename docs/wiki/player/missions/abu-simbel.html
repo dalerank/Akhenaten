@@ -105,7 +105,7 @@
           <summary>Files &amp; dump</summary>
           <div class="details-body">
             <p><code>map_file</code>: <span class="file-ref">data/maps/m_043_abu_simbel.map</span>.
-              Script: <span class="file-ref">src/scripts/das/missions/m_043_abu_simbel.das</span>, shared parts in <span class="file-ref">src/scripts/das/missions/mission_base.das</span>.
+              Script: <span class="file-ref">src/scripts/missions/m_043_abu_simbel.das</span>, shared parts in <span class="file-ref">src/scripts/missions/mission_base.das</span>.
               Dump: <span class="file-ref">tmp/mission43_pak.txt</span> (2026-07-31).
               Empire id 23, <code>map_background</code> pack empire id 21. Climate desert.
               Messages: <code>message_mission_abu_simbel</code> (452) / <code>_2</code> (467).
@@ -114,7 +114,7 @@
               Jericho / Enkomi / Timna / Kharga (route 6) / Abu / Piramesse.
               Sea routes 1–4,7 · land 5–6; ornament <code>img=13863</code>.</p>
             <p>Sea invasion events carry the OG warship count as <code>warships</code> (pak <code>phrase_var</code>): i=26 ×2.</p>
-            <p>Raids: the <code>t.raids</code> rows run through <code>raids_month</code> / <code>schedule_raid</code> (<span class="file-ref">src/scripts/das/missions/mission_base.das</span>) on the OG invasion cycle: the OG warnings with the invader&rsquo;s phrases from the event&rsquo;s month, the attack <code>months</code> months later, the point rolled from <code>point_range</code>, its <code>fires</code> chain as it attacks; a chained raid is due <code>next_delay</code> months after its parent attacks, or the delay of <code>schedule_raid</code> after its request clears. i=12 ×25 chained (e.g. announced y5m10 &rarr; attacks y6m4) · i=20 ×27 announced y8m1 &rarr; attacks y8m10.</p>
+            <p>Raids: the <code>t.raids</code> rows run through <code>raids_month</code> / <code>schedule_raid</code> (<span class="file-ref">src/scripts/missions/mission_base.das</span>) on the OG invasion cycle: the OG warnings with the invader&rsquo;s phrases from the event&rsquo;s month, the attack <code>months</code> months later, the point rolled from <code>point_range</code>, its <code>fires</code> chain as it attacks; a chained raid is due <code>next_delay</code> months after its parent attacks, or the delay of <code>schedule_raid</code> after its request clears. i=12 ×25 chained (e.g. announced y5m10 &rarr; attacks y6m4) · i=20 ×27 announced y8m1 &rarr; attacks y8m10.</p>
           </div>
         </details>
       </div>

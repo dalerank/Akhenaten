@@ -18,7 +18,7 @@
 |------|---------|
 | `widget_city.h` | Main gameplay screen: isometric rendering, tile input, overlay tooltips |
 | `widget_sidebar.h` | Collapsible sidebar with expanded/collapsed states |
-| `top_menu.h` | Top menu entry points; the menu itself is `src/scripts/das/windows/top_menu.das`, the sidebar's buttons `sidebar.das` |
+| `top_menu.h` | Top menu entry points; the menu itself is `src/scripts/windows/top_menu.das`, the sidebar's buttons `sidebar.das` |
 | `widget_minimap.h` | Small map overlay |
 | `city/` | City rendering helpers (tile drawing, building ghosts, ornaments) |
 
@@ -37,7 +37,7 @@ Windows are modal (one active), but underlying windows draw for dialogs over gam
 
 ## Windows in das
 
-The windows are das structs in `src/scripts/das/windows/*.das` (listed in `src/scripts/das/windows.das`), run by
+The windows are das structs in `src/scripts/windows/*.das` (listed in `src/scripts/windows.das`), run by
 `das_windows()` (`src/das/das_windows.cpp`).
 
 ```
@@ -85,7 +85,7 @@ struct DifficultyOptionsWindow : ModalWindow {
 
 ## Adding a New Window
 
-1. Add the struct to a file in `src/scripts/das/windows/` and, for a new file, a `require` line to `windows.das`
+1. Add the struct to a file in `src/scripts/windows/` and, for a new file, a `require` line to `windows.das`
 2. Show it with `emit(event_show_window(id = "my_window"))` from das, `autoconfig_window::show(section)` from C++
 3. Only a window with its own C++ drawing needs a class: inherit from `autoconfig_window`, implement `draw_background()`,
    `draw_foreground()`, `handle_input()`, `get_section()`, take extra config fields in `setup(const ui::window_params&)`,

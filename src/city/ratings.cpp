@@ -30,7 +30,7 @@ struct culture_rating_record {
 };
 ANK_CONFIG_STRUCT(culture_rating_record, coverage, points, limits)
 
-// OG culture_records (city_data.c) and city_ratings_culture_bonus, in scripts/das/city/rating_rules.das.
+// OG culture_records (city_data.c) and city_ratings_culture_bonus, in scripts/city/rating_rules.das.
 struct culture_rating_params_t {
     svector<culture_rating_record, 16> records;
     svector<int, 8> bonus_limits;

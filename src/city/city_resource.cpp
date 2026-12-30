@@ -463,7 +463,7 @@ void city_resources_t::note_consumed(e_resource resource, int amount) {
     }
 }
 
-// Remake model (scripts/das/buildings/house.das): the model's percentage, twice a month.
+// Remake model (scripts/buildings/house.das): the model's percentage, twice a month.
 void city_resources_t::consume_food_weekly(const simulation_time_t& t) {
     if (!game_features::gameplay_change_food_consumption_remake.to_bool()) {
         return;

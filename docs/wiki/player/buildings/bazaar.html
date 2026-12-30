@@ -422,9 +422,9 @@
         <p style="color:var(--text-muted);font-size:0.85rem">All paths relative to the repository root.</p>
 
         <details>
-          <summary>Building config — <code>src/scripts/das/buildings/bazaar.das</code></summary>
+          <summary>Building config — <code>src/scripts/buildings/bazaar.das</code></summary>
           <div class="details-body">
-            <p>The config of the Bazaar is the <code>config</code> function in <span class="file-ref">src/scripts/das/buildings/bazaar.das</span>. Its windows are <span class="file-ref">src/scripts/das/windows/bazaar_window.das</span> and <code>BazaarOrdersWindow</code> in <span class="file-ref">src/scripts/das/windows/orders_windows.das</span>.</p>
+            <p>The config of the Bazaar is the <code>config</code> function in <span class="file-ref">src/scripts/buildings/bazaar.das</span>. Its windows are <span class="file-ref">src/scripts/windows/bazaar_window.das</span> and <code>BazaarOrdersWindow</code> in <span class="file-ref">src/scripts/windows/orders_windows.das</span>.</p>
             <pre><code>p {
     building_size = <span class="num">2</span>
     cost = (<span class="num">8</span>, <span class="num">15</span>, <span class="num">30</span>, <span class="num">50</span>, <span class="num">100</span>)                   <span class="cmt">// VE … VH</span>
@@ -472,12 +472,12 @@
               <li><code>max_food_stock() / max_goods_stock()</code> — maximum inventory per category</li>
             </ul>
             <p>The scripts read the bazaar through <code>b.bazaar_stock(resource)</code>, <code>b.bazaar_slot_stock(slot)</code>, <code>b.bazaar_accepts(resource)</code>, <code>b.bazaar_desired_variety</code> and the like (<span class="file-ref">src/das/das_module_building_info.cpp</span>) and change its orders through <code>b.bazaar_toggle_good(resource)</code> and <code>b.bazaar_accept_none()</code> (<span class="file-ref">src/das/das_module_orders.cpp</span>).</p>
-            <p>Who goes out and when is decided in <span class="file-ref">src/scripts/das/buildings/bazaar.das</span>: <code>spawn_figure()</code> sends the trader, <code>keep_second_trader()</code> the second one of a fancy bazaar, <code>send_buyers()</code> the food and the goods buyer. <code>note_house_demands()</code> asks the houses around which goods they need. The numbers are in <code>settings</code>: the desirability of a fancy bazaar, the days between two shopping trips, the radius in which houses are asked and for how many days their answer holds.</p>
+            <p>Who goes out and when is decided in <span class="file-ref">src/scripts/buildings/bazaar.das</span>: <code>spawn_figure()</code> sends the trader, <code>keep_second_trader()</code> the second one of a fancy bazaar, <code>send_buyers()</code> the food and the goods buyer. <code>note_house_demands()</code> asks the houses around which goods they need. The numbers are in <code>settings</code>: the desirability of a fancy bazaar, the days between two shopping trips, the radius in which houses are asked and for how many days their answer holds.</p>
           </div>
         </details>
 
         <details>
-          <summary>What the buyers buy and where — <code>src/scripts/das/buildings/bazaar_shopping.das</code></summary>
+          <summary>What the buyers buy and where — <code>src/scripts/buildings/bazaar_shopping.das</code></summary>
           <div class="details-body">
             <ul style="font-size:0.82rem;line-height:1.9;padding-left:1.2rem">
               <li><code>can_shop_at(bazaar, store)</code> — which store fits: road access, the same road network, permission for bazaars, distance below <code>search_distance</code>, a mill with workers</li>
@@ -490,7 +490,7 @@
         </details>
 
         <details>
-          <summary>The buyer and the trader — <code>src/scripts/das/figures/market_buyer_walker.das</code>, <code>market_trader_walker.das</code>, <code>market_hand_out.das</code></summary>
+          <summary>The buyer and the trader — <code>src/scripts/figures/market_buyer_walker.das</code>, <code>market_trader_walker.das</code>, <code>market_hand_out.das</code></summary>
           <div class="details-body">
             <ul style="font-size:0.82rem;line-height:1.9;padding-left:1.2rem">
               <li><code>shop_by_list(buyer, store)</code> — the original buyer: buys what is on the list, goes on to the next store, returns when something was bought and disappears when nothing was</li>
@@ -503,9 +503,9 @@
         </details>
 
         <details>
-          <summary>Info window — <code>src/scripts/das/windows/bazaar_window.das</code></summary>
+          <summary>Info window — <code>src/scripts/windows/bazaar_window.das</code></summary>
           <div class="details-body">
-            <p>The right-click panel is defined in <span class="file-ref">src/scripts/das/windows/bazaar_window.das</span> as <code>BazaarInfoWindow</code> bound to both <code>BUILDING_BAZAAR</code> and <code>BUILDING_BAZAAR_UP</code> (the upgraded variant). Window size: <strong>29×17 tiles</strong>.</p>
+            <p>The right-click panel is defined in <span class="file-ref">src/scripts/windows/bazaar_window.das</span> as <code>BazaarInfoWindow</code> bound to both <code>BUILDING_BAZAAR</code> and <code>BUILDING_BAZAAR_UP</code> (the upgraded variant). Window size: <strong>29×17 tiles</strong>.</p>
             <pre><code>[<span class="kw">window</span>(kind=building_info_window)]
 <span class="kw">struct</span> BazaarInfoWindow : BuildingInfoWindow {
     <span class="kw">function</span> config(<span class="kw">var</span> ui : WindowParams) {

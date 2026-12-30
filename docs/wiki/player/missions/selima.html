@@ -356,9 +356,9 @@
         <p style="color:var(--text-muted);font-size:0.85rem">Paths relative to repository root.</p>
 
         <details>
-          <summary>Mission script — <code>src/scripts/das/missions/m_008_selima.das</code></summary>
+          <summary>Mission script — <code>src/scripts/missions/m_008_selima.das</code></summary>
           <div class="details-body">
-            <p>Shared parts in <span class="file-ref">src/scripts/das/missions/mission_base.das</span>. The method <code>empire</code> gives the whole empire map (its cities replace those of the original file): cities, land routes, region texts, ornaments; empire id <strong>0</strong> (<code>t.empire_map</code>).</p>
+            <p>Shared parts in <span class="file-ref">src/scripts/missions/mission_base.das</span>. The method <code>empire</code> gives the whole empire map (its cities replace those of the original file): cities, land routes, region texts, ornaments; empire id <strong>0</strong> (<code>t.empire_map</code>).</p>
             <pre><code>m.goals.population = <span class="num">3000</span>
 m.goals.culture = <span class="num">20</span>
 m.goals.prosperity = <span class="num">20</span>
@@ -367,7 +367,7 @@ m.goals.housing_level = <span class="num">10</span>
 <span class="cmt">// Trade: Men-nefer r1 1100 · Timna r2 1650 · Behdet r3 400</span>
 <span class="cmt">//         Abedju r4 500 · Kerma r9 450 · approach r6</span>
 <span class="cmt">// Display routes: Nekhen 6 (pak pts); Nubt 7 / Kyrene 8 / Byblos 10 — 2-pt stubs</span></code></pre>
-            <p>Raids: the <code>t.raids</code> rows run through <code>raids_month</code> (<span class="file-ref">src/scripts/das/missions/mission_base.das</span>) on the OG invasion cycle: the OG warnings with the invader&rsquo;s phrases from the event&rsquo;s month, the attack <code>months</code> months later, the point rolled from <code>point_range</code>, its <code>fires</code> chain as it attacks; a recurring raid comes back its year plus the years since start later. i=5 ×9 announced y2m4 &rarr; attacks y3m4, recurring · i=25 ×22 announced y7m0 &rarr; attacks y7m4.</p>
+            <p>Raids: the <code>t.raids</code> rows run through <code>raids_month</code> (<span class="file-ref">src/scripts/missions/mission_base.das</span>) on the OG invasion cycle: the OG warnings with the invader&rsquo;s phrases from the event&rsquo;s month, the attack <code>months</code> months later, the point rolled from <code>point_range</code>, its <code>fires</code> chain as it attacks; a recurring raid comes back its year plus the years since start later. i=5 ×9 announced y2m4 &rarr; attacks y3m4, recurring · i=25 ×22 announced y7m0 &rarr; attacks y7m4.</p>
           </div>
         </details>
 

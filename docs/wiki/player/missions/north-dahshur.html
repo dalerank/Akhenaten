@@ -261,9 +261,9 @@
         <p style="color:var(--text-muted);font-size:0.85rem">All paths are relative to the repository root.</p>
 
         <details>
-          <summary>Mission script — <code>src/scripts/das/missions/m_015_north_dahshur.das</code></summary>
+          <summary>Mission script — <code>src/scripts/missions/m_015_north_dahshur.das</code></summary>
           <div class="details-body">
-            <p>The game finds the file by the number in its name; what all missions share (start message, empire access) is in <span class="file-ref">src/scripts/das/missions/mission_base.das</span>. Key parts of <code>config</code>:</p>
+            <p>The game finds the file by the number in its name; what all missions share (start message, empire access) is in <span class="file-ref">src/scripts/missions/mission_base.das</span>. Key parts of <code>config</code>:</p>
             <pre><code><span class="kw">struct</span> NorthDahshur : MissionBase {
     <span class="kw">function</span> config(<span class="kw">var</span> m : mission_config_t) {
         m.choice.add(id = <span class="num">16</span>, name = <span class="str">"Iunet"</span>, tooltip = int2(<span class="num">144</span>, <span class="num">38</span>), pos = int2(<span class="num">620</span>, <span class="num">420</span>))

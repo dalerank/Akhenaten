@@ -399,9 +399,9 @@
         <p style="color:var(--text-muted);font-size:0.85rem">All paths relative to the repository root.</p>
 
         <details>
-          <summary>Building config — <code>src/scripts/das/buildings/farms.das</code></summary>
+          <summary>Building config — <code>src/scripts/buildings/farms.das</code></summary>
           <div class="details-body">
-            <p>All 16 farm variants are defined in <span class="file-ref">src/scripts/das/buildings/farms.das</span>. A <code>Crop</code> (<span class="file-ref">src/scripts/das/buildings/crops.das</span>) holds what both variants of a crop share, its harvest months included; <span class="file-ref">src/scripts/das/buildings/farm.das</span> holds what all farms share (<code>Farm</code>: price, desirability, workers, risks, preview, harvest, soil) and the two variants (<code>FloodplainFarm</code>, <code>MeadowFarm</code>). Grain as an example:</p>
+            <p>All 16 farm variants are defined in <span class="file-ref">src/scripts/buildings/farms.das</span>. A <code>Crop</code> (<span class="file-ref">src/scripts/buildings/crops.das</span>) holds what both variants of a crop share, its harvest months included; <span class="file-ref">src/scripts/buildings/farm.das</span> holds what all farms share (<code>Farm</code>: price, desirability, workers, risks, preview, harvest, soil) and the two variants (<code>FloodplainFarm</code>, <code>MeadowFarm</code>). Grain as an example:</p>
             <pre><code><span class="kw">let</span> grain = Crop(
     resource = Resource.grain,
     second_resource = Resource.straw,  <span class="cmt">// harvest also spawns a fixed 100-load straw cart (OG)</span>
@@ -441,9 +441,9 @@
         </details>
 
         <details>
-          <summary>Harvest and soil — <code>src/scripts/das/buildings/farm.das</code></summary>
+          <summary>Harvest and soil — <code>src/scripts/buildings/farm.das</code></summary>
           <div class="details-body">
-            <p>The rules of all farms are in <span class="file-ref">src/scripts/das/buildings/farm.das</span>, their numbers in its <code>FarmConfig</code> and <code>FoodWarning</code>. The C++ class <code>building_farm</code> (<span class="file-ref">src/building/building_farm.cpp</span>) keeps the record, the tiles during a flood and the drawing. Key functions:</p>
+            <p>The rules of all farms are in <span class="file-ref">src/scripts/buildings/farm.das</span>, their numbers in its <code>FarmConfig</code> and <code>FoodWarning</code>. The C++ class <code>building_farm</code> (<span class="file-ref">src/building/building_farm.cpp</span>) keeps the record, the tiles during a flood and the drawing. Key functions:</p>
             <pre><code><span class="cmt">// When the harvest goes out: ripe(farm)</span>
 <span class="cmt">// floodplain: the flood is imminent (28 cycles before it starts)</span>
 <span class="cmt">// meadow: day 0 of a harvest month (days 0 and 1 with gameplay_change_farm_meadow_harvest_retry)</span>
@@ -483,7 +483,7 @@
     FLOOD_STATE_RESTING     = <span class="num">5</span>,
     FLOOD_STATE_FARMABLE    = <span class="num">6</span>,  <span class="cmt">// Work Camp laborers dispatched; progress grows</span>
 };</code></pre>
-            <p><code>g_floods.state_is(FLOOD_STATE_FARMABLE)</code> is checked in <code>figure_worker::find_farm_task</code> (<span class="file-ref">src/figuretype/figure_worker.cpp</span>) before dispatching a laborer. <code>FLOOD_STATE_IMMINENT</code> is checked in <code>ripe()</code> (<span class="file-ref">src/scripts/das/buildings/farm.das</span>) to trigger the cartpusher.</p>
+            <p><code>g_floods.state_is(FLOOD_STATE_FARMABLE)</code> is checked in <code>figure_worker::find_farm_task</code> (<span class="file-ref">src/figuretype/figure_worker.cpp</span>) before dispatching a laborer. <code>FLOOD_STATE_IMMINENT</code> is checked in <code>ripe()</code> (<span class="file-ref">src/scripts/buildings/farm.das</span>) to trigger the cartpusher.</p>
           </div>
         </details>
 

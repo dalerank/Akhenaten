@@ -326,9 +326,9 @@
         <p style="color:var(--text-muted);font-size:0.85rem">All paths relative to the repository root.</p>
 
         <details>
-          <summary>Building config — <code>src/scripts/das/buildings/work_camp.das</code></summary>
+          <summary>Building config — <code>src/scripts/buildings/work_camp.das</code></summary>
           <div class="details-body">
-            <p>The building config and its behaviour live in one file: <span class="file-ref">src/scripts/das/buildings/work_camp.das</span></p>
+            <p>The building config and its behaviour live in one file: <span class="file-ref">src/scripts/buildings/work_camp.das</span></p>
             <pre><code>[building(type=work_camp)]
 struct WorkCamp : BuildingBase {
     function config(var p : building_static_params) {
@@ -367,9 +367,9 @@ struct WorkCamp : BuildingBase {
         </details>
 
         <details>
-          <summary>Spawn logic — <code>src/scripts/das/buildings/work_camp.das</code></summary>
+          <summary>Spawn logic — <code>src/scripts/buildings/work_camp.das</code></summary>
           <div class="details-body">
-            <p>The Work Camp's core behavior lives in <span class="file-ref">src/scripts/das/buildings/work_camp.das</span>.</p>
+            <p>The Work Camp's core behavior lives in <span class="file-ref">src/scripts/buildings/work_camp.das</span>.</p>
             <p>With <code>gameplay_change_work_camp_destination_at_spawn</code> the farm comes from <code>work_camp_nearest_farm</code>, the same C++ search a laborer runs in <code>figure_worker::find_work</code> (<code>figure_worker::find_farm_task</code>, measured from the camp's road access). <code>nearest_monument</code> picks the nearest monument by squared distance:</p>
             <pre><code><span class="cmt">// Floodplain farm eligible when:</span>
 <span class="cmt">//   - Nile is in FLOOD_STATE_FARMABLE</span>
@@ -428,9 +428,9 @@ d.labor_state    = LABOR_STATE_JUST_ENTERED;
         </details>
 
         <details>
-          <summary>UI window — <code>src/scripts/das/windows/work_camp_window.das</code></summary>
+          <summary>UI window — <code>src/scripts/windows/work_camp_window.das</code></summary>
           <div class="details-body">
-            <p>The right-click info panel is defined in <span class="file-ref">src/scripts/das/windows/work_camp_window.das</span>. It displays a status message based on the current state of the Work Camp's laborer:</p>
+            <p>The right-click info panel is defined in <span class="file-ref">src/scripts/windows/work_camp_window.das</span>. It displays a status message based on the current state of the Work Camp's laborer:</p>
             <pre><code>no road access            <span class="cmt">→ "no road access"</span>
 no workers                <span class="cmt">→ "needs workers"  (text_id 2)</span>
 worker sent to a farm     <span class="cmt">→ "working on floodplains" (id 5)</span>

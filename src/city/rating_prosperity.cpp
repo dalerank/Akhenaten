@@ -15,7 +15,7 @@
 #include "building/building_temple_complex.h"
 #include "building/monuments.h"
 
-// OG city_ratings_update_prosperity / city_ratings_prosperity_explanation terms, in scripts/das/city/rating_rules.das.
+// OG city_ratings_update_prosperity / city_ratings_prosperity_explanation terms, in scripts/city/rating_rules.das.
 struct prosperity_rating_params_t {
     svector<int, 12> months;
     int finance_profit;

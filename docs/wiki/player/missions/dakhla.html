@@ -165,7 +165,7 @@
         <details open>
           <summary>Mission script</summary>
           <div class="details-body">
-            <p><span class="file-ref">src/scripts/das/missions/m_022_dakhla.das</span>, shared parts in <span class="file-ref">src/scripts/das/missions/mission_base.das</span></p>
+            <p><span class="file-ref">src/scripts/missions/m_022_dakhla.das</span>, shared parts in <span class="file-ref">src/scripts/missions/mission_base.das</span></p>
             <p>Events: the rows of <code>timeline</code> are the event table of the original, the row number is the event number there. <code>event_manager_t</code> (<span class="file-ref">src/scenario/scenario_event_manager.cpp</span>) runs them, the invasions in <code>process_invasions</code>. The columns of a row are explained in the <a href="../../dev/guides/config-format.html#missions">config guide</a>.</p>
             <p>Kingdom army: at Kingdom rating 0 the engine sends the <code>EVENT_TRIGGER_BY_FAVOUR</code> invasion from <code>t.scenario_events</code> (<code>update_kingdom_favour</code>, <code>src/scenario/scenario_event_manager.cpp</code>): warnings for its <code>months</code>, then the attack; its <code>ok</code> chain joins at the attack. Called off if the rating reaches 15 before it attacks; it can come again 12 months later. pak i=56: Pharaoh ×90, no chain.</p>
             <p>Empire id <strong>1</strong>. Map <span class="file-ref">data/maps/m_022_dakhla.map</span>. Rank 8. Enemy <code>ENEMY_6_NUBIAN</code>.</p>

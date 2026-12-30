@@ -227,7 +227,7 @@
         <h2 id="dev">Developer reference</h2>
         <p style="color:var(--text-muted);font-size:0.85rem">Paths relative to repository root.</p>
         <details>
-          <summary>Mission script — <code>src/scripts/das/missions/m_016_iunet.das</code></summary>
+          <summary>Mission script — <code>src/scripts/missions/m_016_iunet.das</code></summary>
           <div class="details-body">
             <pre><code><span class="kw">struct</span> Iunet : MissionBase {
     <span class="kw">function</span> config(<span class="kw">var</span> m : mission_config_t) {
@@ -245,7 +245,7 @@
         m.goals.kingdom = <span class="num">65</span>
         m.goals.housing_level = <span class="num">16</span>
     }</code></pre>
-            <p>The game finds the file by the number in its name; what all missions share (start message, empire access) is in <span class="file-ref">src/scripts/das/missions/mission_base.das</span>. Empire id <strong>1</strong> by <code>t.empire_map</code>. Enemy Kushite.</p>
+            <p>The game finds the file by the number in its name; what all missions share (start message, empire access) is in <span class="file-ref">src/scripts/missions/mission_base.das</span>. Empire id <strong>1</strong> by <code>t.empire_map</code>. Enemy Kushite.</p>
             <p>Events: the rows of <code>timeline</code> are the event table of the original, the row number is the event number there. <code>event_manager_t</code> (<span class="file-ref">src/scenario/scenario_event_manager.cpp</span>) runs them, the invasions in <code>process_invasions</code>. The columns of a row are explained in the <a href="../../dev/guides/config-format.html#missions">config guide</a>.</p>
           </div>
         </details>

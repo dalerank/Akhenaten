@@ -256,7 +256,7 @@
         <strong>Akhenaten status:</strong> place, granite pre-stock / consume, only-one unfinished rule, art stages, info window, menu, and Buhen buildings list are in.
         Small construction matches OG: <strong>4 carpenter + 6 stonemason</strong> stages with
         <code>work_ticks</code> from Pharaoh <code>obelisk_small_work_spots</code>
-        (<span class="file-ref">src/scripts/das/buildings/obelisks.das</span>).
+        (<span class="file-ref">src/scripts/buildings/obelisks.das</span>).
         Large granite (200 vs some charts’ 300) is config-only via <code>placement_resources</code>.
         Integral test <code>44_obelisk_place</code> covers staffed-SY place + granite consume +
         carpenter worker slots + one scaffold / timber consume.
@@ -307,7 +307,7 @@
         <p style="color:var(--text-muted);font-size:0.85rem">All paths relative to the repository root. </p>
 
         <details open>
-          <summary>Building config — <code>src/scripts/das/buildings/obelisks.das</code></summary>
+          <summary>Building config — <code>src/scripts/buildings/obelisks.das</code></summary>
           <div class="details-body">
             <pre><code><span class="kw">struct</span> Config {
     small_granite : int = <span class="num">100</span>
@@ -325,7 +325,7 @@ building_size = <span class="num">5</span>
 cost = (<span class="num">3000</span>, <span class="num">4000</span>, <span class="num">5000</span>, <span class="num">7000</span>, <span class="num">10000</span>)
 placement_resources.add(resource = Resource.granite, count = settings.large_granite)</code></pre>
             <p>Imagepaks <code>PACK_OBELISK_*</code> at dense indices <code>51000..51025</code> in
-              <span class="file-ref">src/scripts/das/look/image_packs.das</span>.</p>
+              <span class="file-ref">src/scripts/look/image_packs.das</span>.</p>
           </div>
         </details>
 
@@ -351,7 +351,7 @@ placement_resources.add(resource = Resource.granite, count = settings.large_gran
               <li>Placement warnings: group <strong>19</strong> ids 83 / 84 / 86</li>
               <li>Help dialog: <code>message_building_obelisk</code> id <strong>372</strong></li>
               <li>Monument weights in
-                <span class="file-ref">src/scripts/das/city/monument_rating.das</span>:
+                <span class="file-ref">src/scripts/city/monument_rating.das</span>:
                 small = <strong>1</strong>, large = <strong>3</strong> (original values)</li>
             </ul>
           </div>
@@ -360,7 +360,7 @@ placement_resources.add(resource = Resource.granite, count = settings.large_gran
         <details>
           <summary>Mission &amp; tests</summary>
           <div class="details-body">
-            <p>Mission 13: <span class="file-ref">src/scripts/das/missions/m_013_buhen.das</span>
+            <p>Mission 13: <span class="file-ref">src/scripts/missions/m_013_buhen.das</span>
               — <code>BUILDING_SMALL_OBELISK</code> + packs <code>PACK_OBELISK_EXTRA</code> / <code>X3_A..D</code>.</p>
             <p>Integral tests: <span class="file-ref">tests/342_obelisk_place.das</span> (small),
               <span class="file-ref">tests/348_large_obelisk_place.das</span> (large) —

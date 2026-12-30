@@ -6,7 +6,7 @@
 
 // OG figure/enemy_ships.c figure_enemy_transport_action (FIG_ENEMY_TRANSPORT). The ship carries a soldier
 // count, not figures: the soldiers are created as formations when it reaches its landing point.
-// Configs live in src/scripts/das/enemies (<nation>_army.das, enemy_ships.das).
+// Configs live in src/scripts/enemies (<nation>_army.das, enemy_ships.das).
 
 enum e_action_enemy_transport : uint16_t {
     ACTION_8_ENEMY_TRANSPORT_WAITING = 8,

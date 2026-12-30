@@ -54,10 +54,10 @@
     <div class="wiki-content">
       <div class="wiki-breadcrumb"><a href="../../../index.html">Wiki</a> / <a href="../index.html">Developer Docs</a> / <a href="index.html">Housing System</a> / Config Format</div>
       <h1>Config Format — <code>house_*.das</code></h1>
-      <p class="section-intro">Complete annotated reference for the housing configs in <code>src/scripts/das/buildings/house_*.das</code>.</p>
+      <p class="section-intro">Complete annotated reference for the housing configs in <code>src/scripts/buildings/house_*.das</code>.</p>
 
       <h2 id="file-structure">File Structure</h2>
-      <p>The housing configs are daScript structs. <code>src/scripts/das/buildings/house.das</code> has the base struct <code>House</code>: the values shared by all 20 tiers, the art helpers and the weekly food consumption. Each family file has a base struct with the values its tiers share, and one struct per tier with only what differs:</p>
+      <p>The housing configs are daScript structs. <code>src/scripts/buildings/house.das</code> has the base struct <code>House</code>: the values shared by all 20 tiers, the art helpers and the weekly food consumption. Each family file has a base struct with the values its tiers share, and one struct per tier with only what differs:</p>
       <ul>
         <li><code>house_shanty.das</code> — Crude Hut, Sturdy Hut, Meager Shanty, Common Shanty</li>
         <li><code>house_cottage.das</code> — Rough and Ordinary Cottage, Modest and Spacious Homestead</li>
@@ -70,7 +70,7 @@
       <h2 id="annotated">Annotated Example</h2>
       <p>The cottage family and Ordinary Cottage (tier 6). <code>every(n)</code> writes the same value for all five difficulties, <code>= (a, b, c, d, e)</code> gives them one by one. <code>plot_art(p, id, first)</code> fills the house sprite, its two 1×1 variants and the merged 2×2 variant.</p>
       <pre class="wiki-code">
-// src/scripts/das/buildings/house_cottage.das
+// src/scripts/buildings/house_cottage.das
 
 struct HouseCottage : House {
     function cottage_config(var p : building_static_params) {
@@ -180,7 +180,7 @@ struct HouseOrdinaryCottage : HouseCottage {
             <tr><td><code>pottery</code></td><td><code>int[5]</code></td><td>Pottery required in inventory. Amounts are for houses bigger than 1×1; a 1×1 house needs (value+2)/4, at least 1.</td></tr>
             <tr><td><code>beer</code></td><td><code>int[5]</code></td><td>1 = beer required.</td></tr>
             <tr><td><code>linen</code></td><td><code>int[5]</code></td><td>1 = linen required.</td></tr>
-            <tr><td><code>jewelry</code></td><td><code>int[5]</code></td><td>Jewelry required (luxury good). When the size-scaled need is 2 or more the city must also have two luxury kinds (<code>luxury</code> in <code>empire_city_names</code>, <code>scripts/das/empire/city_names.das</code>).</td></tr>
+            <tr><td><code>jewelry</code></td><td><code>int[5]</code></td><td>Jewelry required (luxury good). When the size-scaled need is 2 or more the city must also have two luxury kinds (<code>luxury</code> in <code>empire_city_names</code>, <code>scripts/empire/city_names.das</code>).</td></tr>
             <tr><td><code>fire_risk</code></td><td><code>int[5]</code></td><td>Monthly probability of a fire starting (0–100). Peaks at tier 6, then falls.</td></tr>
             <tr><td><code>damage_risk</code></td><td><code>int[5]</code></td><td>Monthly probability of structural damage.</td></tr>
             <tr><td><code>disease_risk</code></td><td><code>int[5]</code></td><td>Monthly probability of a disease outbreak.</td></tr>

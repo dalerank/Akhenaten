@@ -237,9 +237,9 @@
         <p style="color:var(--text-muted);font-size:0.85rem">All paths relative to the repository root.</p>
 
         <details>
-          <summary>das config — <span class="file-ref">src/scripts/das/buildings/gold_mine.das</span></summary>
+          <summary>das config — <span class="file-ref">src/scripts/buildings/gold_mine.das</span></summary>
           <div class="details-body">
-            <p>Static parameters for the Gold Mine are set in <code>GoldMine.config</code>. The values shared by every mine and quarry come from <span class="file-ref">src/scripts/das/buildings/mine.das</span> and <span class="file-ref">src/scripts/das/buildings/raw_site.das</span>:</p>
+            <p>Static parameters for the Gold Mine are set in <code>GoldMine.config</code>. The values shared by every mine and quarry come from <span class="file-ref">src/scripts/buildings/mine.das</span> and <span class="file-ref">src/scripts/buildings/raw_site.das</span>:</p>
 <pre>[building(type=gold_mine)]
 struct GoldMine : Mine {
     function config(var p : building_static_params) {
@@ -279,7 +279,7 @@ struct GoldMine : Mine {
         </details>
 
         <details>
-          <summary>Collapse handler — <span class="file-ref">src/scripts/das/buildings/mine.das</span></summary>
+          <summary>Collapse handler — <span class="file-ref">src/scripts/buildings/mine.das</span></summary>
           <div class="details-body">
             <p>The handler is shared by the gold, copper and gemstone mines and fires before a collapse:</p>
 <pre>    function on_before_collapse() {
@@ -292,7 +292,7 @@ struct GoldMine : Mine {
         </details>
 
         <details>
-          <summary>Production and depletion — <span class="file-ref">src/scripts/das/buildings/raw_site.das</span></summary>
+          <summary>Production and depletion — <span class="file-ref">src/scripts/buildings/raw_site.das</span></summary>
           <div class="details-body">
             <p>Production rate and ore depletion are das hooks on top of the C++ class <code>building_industry</code>:</p>
             <ul>
@@ -317,7 +317,7 @@ struct GoldMine : Mine {
               This message is shared between the Gold Mine and the Copper Mine. It explains that both mines must be placed on rocky outcroppings with metallic patches, require road access and labor, and are among the most undesirable neighbours in the city. The gold section specifically notes that gold goes directly to the Palace rather than to Storage Yards.
             </p>
             <p style="margin-top:0.5rem;font-size:0.82rem;color:var(--text-muted)">
-              The message is shown when the player clicks the help icon on a Gold Mine's info window (<code>meta.help_link</code> in <span class="file-ref">src/scripts/das/buildings/gold_mine.das</span>).
+              The message is shown when the player clicks the help icon on a Gold Mine's info window (<code>meta.help_link</code> in <span class="file-ref">src/scripts/buildings/gold_mine.das</span>).
             </p>
           </div>
         </details>

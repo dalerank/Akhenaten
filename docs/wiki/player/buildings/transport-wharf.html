@@ -227,9 +227,9 @@
         <p style="color:var(--text-muted);font-size:0.85rem">All paths relative to the repository root. Logic mirrors original Pharaoh <code>spawn_wharf</code> / shipwright request counters.</p>
 
         <details>
-          <summary>Building config — <code>src/scripts/das/buildings/wharves.das</code></summary>
+          <summary>Building config — <code>src/scripts/buildings/wharves.das</code></summary>
           <div class="details-body">
-            <p><code>TransportWharf</code> in <span class="file-ref">src/scripts/das/buildings/wharves.das</span>; <code>MilitaryWharf</code> holds what it shares with the warship wharf, <span class="file-ref">src/scripts/das/buildings/waterside.das</span> what every shoreline building shares.</p>
+            <p><code>TransportWharf</code> in <span class="file-ref">src/scripts/buildings/wharves.das</span>; <code>MilitaryWharf</code> holds what it shares with the warship wharf, <span class="file-ref">src/scripts/buildings/waterside.das</span> what every shoreline building shares.</p>
             <pre><code><span class="kw">function</span> <span class="fn">config</span>(<span class="kw">var</span> p : building_static_params) {
     self.military_wharf_config(p)  <span class="cmt">// labor, coverage, risks</span>
     p {
@@ -251,7 +251,7 @@
         </details>
 
         <details>
-          <summary>Behavior — <code>src/scripts/das/buildings/wharves.das</code></summary>
+          <summary>Behavior — <code>src/scripts/buildings/wharves.das</code></summary>
           <div class="details-body">
             <p>das struct <code>MilitaryWharf</code>, shared with the warship wharf, over the C++ class <code>building_wharf</code>:</p>
             <ul style="font-size:0.82rem;line-height:1.9;padding-left:1.2rem">
@@ -269,7 +269,7 @@
         <details>
           <summary>Transport ship — <code>src/figuretype/figure_transport_ship.*</code></summary>
           <div class="details-body">
-            <p>Figure implementation: <span class="file-ref">src/figuretype/figure_transport_ship.cpp</span> (~1242 lines), <span class="file-ref">src/figuretype/figure_transport_ship.h</span>, config and phrases <span class="file-ref">src/scripts/das/figures/transport_ship.das</span>.</p>
+            <p>Figure implementation: <span class="file-ref">src/figuretype/figure_transport_ship.cpp</span> (~1242 lines), <span class="file-ref">src/figuretype/figure_transport_ship.h</span>, config and phrases <span class="file-ref">src/scripts/figures/transport_ship.das</span>.</p>
             <p>Action constants (<span class="file-ref">src/figuretype/figure_transport_ship.h</span>):</p>
             <pre><code>ACTION_211_TRANSPORT_SHIP_WAITING
 ACTION_212_TRANSPORT_SHIP_GOING_TO_WHARF
@@ -280,7 +280,7 @@ ACTION_214_TRANSPORT_SHIP_SAILING</code></pre>
         </details>
 
         <details>
-          <summary>Info window — <code>src/scripts/das/windows/wharf_info_windows.das</code></summary>
+          <summary>Info window — <code>src/scripts/windows/wharf_info_windows.das</code></summary>
           <div class="details-body">
             <p>Layout inherits <code>BuildingInfoWindow</code> through <code>MilitaryWharfInfoWindow</code>, shared with the warship wharf; first advisor is <code>ADVISOR_MILITARY</code>.</p>
             <pre><code><span class="kw">struct</span> MilitaryWharfInfoWindow : BuildingInfoWindow {

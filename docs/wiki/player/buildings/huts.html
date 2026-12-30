@@ -230,9 +230,9 @@
         <p style="color:var(--text-muted);font-size:0.85rem">All paths relative to the repository root. Model arrays are indexed by difficulty: Very Easy · Easy · <strong>Normal</strong> · Hard · Very Hard. Player-facing values above use the Normal (index 2) column.</p>
 
         <details>
-          <summary>House config — <code>src/scripts/das/buildings/house_shanty.das</code></summary>
+          <summary>House config — <code>src/scripts/buildings/house_shanty.das</code></summary>
           <div class="details-body">
-            <p><span class="file-ref">src/scripts/das/buildings/house_shanty.das</span> defines both hut tiers. <code>HouseCrudeHut</code> sets <code>cost</code> (the cost of placing the starting plot); <code>HouseSturdyHut</code> has none because it only arises by evolution. The <code>model</code> block holds the per-tier evolution thresholds, capacity, and risk curves; values shared by the family are in <code>HouseShanty</code>, values shared by all houses in <span class="file-ref">house.das</span>.</p>
+            <p><span class="file-ref">src/scripts/buildings/house_shanty.das</span> defines both hut tiers. <code>HouseCrudeHut</code> sets <code>cost</code> (the cost of placing the starting plot); <code>HouseSturdyHut</code> has none because it only arises by evolution. The <code>model</code> block holds the per-tier evolution thresholds, capacity, and risk curves; values shared by the family are in <code>HouseShanty</code>, values shared by all houses in <span class="file-ref">house.das</span>.</p>
             <pre><code>[building(type=house_crude_hut)]
 struct HouseCrudeHut : HouseShanty {
     function config(var p : building_static_params) {

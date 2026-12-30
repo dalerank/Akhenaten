@@ -173,7 +173,7 @@
         <details open>
           <summary>Mission script</summary>
           <div class="details-body">
-            <p><span class="file-ref">src/scripts/das/missions/m_023_thinis.das</span>, shared parts in <span class="file-ref">src/scripts/das/missions/mission_base.das</span></p>
+            <p><span class="file-ref">src/scripts/missions/m_023_thinis.das</span>, shared parts in <span class="file-ref">src/scripts/missions/mission_base.das</span></p>
             <p>OG sends a pak invasion with loc 9+ by sea from sea point loc&nbsp;&minus;&nbsp;9, with the event&rsquo;s <code>phrase_var</code> warships; the <code>t.invasion</code> rows have them as <code>point</code> / <code>warships</code>: Nubian i=20 ×24&ndash;31 / 1 warship, i=38 ×16&ndash;31 / 2, i=48 ×48 / 3 (loc 10 &rarr; sea[1]), i=52 ×48 / 3 (loc 13, empty slot &rarr; next sea point); Egypt i=40 ×72 / 4 (loc 10), i=43 ×32&ndash;47 / 4, i=51 ×72 / 5 (loc 9 &rarr; sea[0]).</p>
             <p>Favour army: <code>t.scenario_events</code> pak i=62→63 (<code>EVENT_TRIGGER_BY_FAVOUR</code> master, <code>ONLY_VIA_EVENT</code> chain), sent by <code>event_manager_t::update_kingdom_favour</code> (OG <code>city/kingdom.c</code> <code>city_emperor_update</code>); nothing in the methods of the mission.</p>
             <p>Empire id <strong>23</strong> (pak). Map <span class="file-ref">data/maps/m_023_thinis.map</span>. Rank 9. Scenario enemy <code>ENEMY_6_NUBIAN</code>; Egyptian armies via <code>ENEMY_12_EGYPTIAN</code>. Dump 2026-07-26.</p>

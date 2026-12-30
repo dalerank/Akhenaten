@@ -358,9 +358,9 @@
         <p style="color:var(--text-muted);font-size:0.85rem">Paths relative to repository root. Script file keeps historical name <code>m_007_abydos.das</code>.</p>
 
         <details>
-          <summary>Mission script — <code>src/scripts/das/missions/m_007_abydos.das</code></summary>
+          <summary>Mission script — <code>src/scripts/missions/m_007_abydos.das</code></summary>
           <div class="details-body">
-            <p>Shared parts in <span class="file-ref">src/scripts/das/missions/mission_base.das</span>. The method <code>empire</code> gives the whole empire map (its cities replace those of the original file): cities, sea and land routes, region texts, mastaba ornament; empire id <strong>0</strong> (<code>t.empire_map</code>).</p>
+            <p>Shared parts in <span class="file-ref">src/scripts/missions/mission_base.das</span>. The method <code>empire</code> gives the whole empire map (its cities replace those of the original file): cities, sea and land routes, region texts, mastaba ornament; empire id <strong>0</strong> (<code>t.empire_map</code>).</p>
             <p>OG sends a pak invasion with loc 9+ by sea from sea point loc&nbsp;&minus;&nbsp;9, with the event&rsquo;s <code>phrase_var</code> warships; the raid row has them as <code>point = 9</code> and <code>warships</code>: Nubian i=13 ×3 with 1 warship (loc 9 &rarr; <code>[127,59]</code>). Row <code>t.raids</code>.</p>
             <pre><code>m.goals.population = <span class="num">2500</span>
 m.goals.culture = <span class="num">25</span>
@@ -371,7 +371,7 @@ m.goals.housing_level = <span class="num">10</span>
 <span class="cmt">// Trade: Perwadjyt r1 sea 900 · Behdet r2 sea 400 · Men-nefer r3 land 700</span>
 <span class="cmt">//         Timna r4 land 900 · Byblos r5 sea 1000 · Nubt r6 sea 270</span>
 <span class="cmt">// Display: Nekhen, Thinis, Selima Oasis · approach route 7</span></code></pre>
-            <p>Raids: the <code>t.raids</code> rows run through <code>raids_month</code> (<span class="file-ref">src/scripts/das/missions/mission_base.das</span>) on the OG invasion cycle: the OG warnings with the invader&rsquo;s phrases from the event&rsquo;s month, the attack <code>months</code> months later, the point rolled from <code>point_range</code>, its <code>fires</code> chain as it attacks; a recurring raid comes back its year plus the years since start later. i=13 ×3 with 1 warships announced y14m9 &rarr; attacks y16m1.</p>
+            <p>Raids: the <code>t.raids</code> rows run through <code>raids_month</code> (<span class="file-ref">src/scripts/missions/mission_base.das</span>) on the OG invasion cycle: the OG warnings with the invader&rsquo;s phrases from the event&rsquo;s month, the attack <code>months</code> months later, the point rolled from <code>point_range</code>, its <code>fires</code> chain as it attacks; a recurring raid comes back its year plus the years since start later. i=13 ×3 with 1 warships announced y14m9 &rarr; attacks y16m1.</p>
           </div>
         </details>
 

@@ -90,7 +90,7 @@
       <div class="deviation-note">
         <strong>Monuments 33:</strong> Sphinx (10) + Medium mudbrick (12) + Small mudbrick (4) + burial pottery 25/16 (1) →
         <code>trunc(6.32·√27+0.5)=33</code> under the original formula in
-        <span class="file-ref">src/scripts/das/city/monument_rating.das</span>.
+        <span class="file-ref">src/scripts/city/monument_rating.das</span>.
       </div>
 
       <h2 id="events">Scripted events</h2>
@@ -229,7 +229,7 @@
         <details open>
           <summary>Mission script</summary>
           <div class="details-body">
-            <p><span class="file-ref">src/scripts/das/missions/m_027_itjtawy.das</span>, shared parts in <span class="file-ref">src/scripts/das/missions/mission_base.das</span></p>
+            <p><span class="file-ref">src/scripts/missions/m_027_itjtawy.das</span>, shared parts in <span class="file-ref">src/scripts/missions/mission_base.das</span></p>
             <p>Favour army: <code>t.scenario_events</code> pak i=118→119 (<code>EVENT_TRIGGER_BY_FAVOUR</code> master, <code>ONLY_VIA_EVENT</code> chain), sent by <code>event_manager_t::update_kingdom_favour</code> (OG <code>city/kingdom.c</code> <code>city_emperor_update</code>); nothing in the methods of the mission.</p>
             <p>Empire id <strong>1</strong> (pak). Map <span class="file-ref">data/maps/m_027_itjtawy.map</span>. Rank 10. Scenario enemy <code>ENEMY_7_CANAANITE</code>; favour / refuse waves via <code>ENEMY_12_EGYPTIAN</code>. Dump 2026-07-26.</p>
             <p><code>choice_title [144, 58]</code> → Iken (28) / Sawu (29). No <code>next_mission</code>. SKIP: empty map_obj idx=8; clay flood i=81 (y31073 junk); orphan KR/MSG leaves.</p>

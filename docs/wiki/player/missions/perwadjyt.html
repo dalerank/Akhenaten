@@ -401,12 +401,12 @@
         <p style="color:var(--text-muted);font-size:0.85rem">Collapsed sections below show exactly where each part of this mission lives in the source tree. All paths are relative to the repository root.</p>
 
         <details>
-          <summary>Mission script — <code>src/scripts/das/missions/m_002_perwadjyt.das</code></summary>
+          <summary>Mission script — <code>src/scripts/missions/m_002_perwadjyt.das</code></summary>
           <div class="details-body">
             <p>The entire mission — level data, variables and event handlers — lives in one daScript file:</p>
-            <p><span class="file-ref">src/scripts/das/missions/m_002_perwadjyt.das</span></p>
+            <p><span class="file-ref">src/scripts/missions/m_002_perwadjyt.das</span></p>
             <p><strong>REMAP (editor Bridge):</strong> campaign map slot 28 Bridge is OFF for this mission, but the pottery step-2 tutorial still unlocks <code>BUILDING_LOW_BRIDGE</code> (and Ferry) via <code>use_building</code>. Menu truth is the mission script; map editor flags are audit. See <span class="file-ref">docs/bridge_editor_allow_triage.md</span>.</p>
-            <p>The game finds the file by its name; what all missions share (start message, empire access, calendar, raids) is in <span class="file-ref">src/scripts/das/missions/mission_base.das</span>. The fields at the top are the mission variables kept in the save, <code>config</code> and <code>timeline</code> fill the level data:</p>
+            <p>The game finds the file by its name; what all missions share (start message, empire access, calendar, raids) is in <span class="file-ref">src/scripts/missions/mission_base.das</span>. The fields at the top are the mission variables kept in the save, <code>config</code> and <code>timeline</code> fill the level data:</p>
             <pre><code><span class="cmt">// lines 10 – 49  (m_002_perwadjyt.das)</span>
 <span class="kw">struct</span> Perwadjyt : MissionBase {
     figs_stored : int = <span class="num">800</span>

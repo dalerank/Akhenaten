@@ -88,7 +88,7 @@ cmrc_add_resource_library(
     ${DAS_EMBEDDED_DASLIB}
 )
 
-set(DAS_GAME_SCRIPTS_FOLDER ${DAS_SOURCE_ROOT}/src/scripts/das)
+set(DAS_GAME_SCRIPTS_FOLDER ${DAS_SOURCE_ROOT}/src/scripts)
 file(GLOB_RECURSE DAS_GAME_SCRIPTS CONFIGURE_DEPENDS "${DAS_GAME_SCRIPTS_FOLDER}/*.das")
 cmrc_add_resource_library(
     das_game_scripts

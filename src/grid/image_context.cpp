@@ -32,7 +32,7 @@ struct terrain_image_context {
 };
 
 // 0 = no match, 1 = match, 2 = don't care (in tiles[])
-// All image_context rows live in src/scripts/das/look/image_context.das
+// All image_context rows live in src/scripts/look/image_context.das
 //
 // Neighbor order:
 // [5][6][7]

@@ -337,9 +337,9 @@
         <p style="color:var(--text-muted);font-size:0.85rem">All paths relative to the repository root.</p>
 
         <details>
-          <summary>Building config — <code>src/scripts/das/buildings/road.das</code>, <code>plaza.das</code></summary>
+          <summary>Building config — <code>src/scripts/buildings/road.das</code>, <code>plaza.das</code></summary>
           <div class="details-body">
-            <p><span class="file-ref">src/scripts/das/buildings/road.das</span> holds the config and the drag construction of the road; the part shared with the irrigation ditch is in <code>routed.das</code>. <span class="file-ref">src/scripts/das/buildings/plaza.das</span> holds the config of the plaza. The Roadblock config is documented on the <a href="roadblock.html">Roadblock page</a>.</p>
+            <p><span class="file-ref">src/scripts/buildings/road.das</span> holds the config and the drag construction of the road; the part shared with the irrigation ditch is in <code>routed.das</code>. <span class="file-ref">src/scripts/buildings/plaza.das</span> holds the config of the plaza. The Roadblock config is documented on the <a href="roadblock.html">Roadblock page</a>.</p>
             <pre><code><span class="kw">function</span> <span class="fn">routed_config</span>(<span class="kw">var</span> p : building_static_params) {
     p {
         building_size = <span class="num">1</span>
@@ -390,7 +390,7 @@ p.cost = (<span class="num">1</span>, <span class="num">2</span>, <span class="n
               <li><code>is_paved(tile2i)</code> — returns <code>true</code> if desirability &gt; 4, or (desirability &gt; 0 &amp;&amp; within fountain range). This drives the visual switch between dirt and stone road images.</li>
               <li><code>set_image(tile2i)</code> — selects the correct image variant for a road tile based on adjacent terrain (auto-connects to neighbours, handles canal-over-road, floodplain, plaza).</li>
             </ul>
-            <p>The drag-to-place planner is in <span class="file-ref">src/scripts/das/buildings/road.das</span>:</p>
+            <p>The drag-to-place planner is in <span class="file-ref">src/scripts/buildings/road.das</span>:</p>
             <ul style="font-size:0.82rem;line-height:1.9;padding-left:1.2rem">
               <li><code>can_construction_start()</code> — asks <code>routing().calculate_distances_for_building(ROUTED_BUILDING_ROAD, start)</code> whether a road may start on the tile.</li>
               <li><code>construction_update()</code> / <code>construction_place()</code> — use <code>place_routed_building()</code> to lay tiles along the auto-routed path.</li>

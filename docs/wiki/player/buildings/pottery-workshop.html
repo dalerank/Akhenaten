@@ -207,9 +207,9 @@
         <p style="color:var(--text-muted);font-size:0.85rem">All paths relative to the repository root.</p>
 
         <details>
-          <summary>Building config — <code>src/scripts/das/buildings/pottery_workshop.das</code></summary>
+          <summary>Building config — <code>src/scripts/buildings/pottery_workshop.das</code></summary>
           <div class="details-body">
-            <p><span class="file-ref">src/scripts/das/buildings/pottery_workshop.das</span> defines the clay→pottery input/output and production rate. The <code>#building_needs_clay</code> placement warning comes from the table in <span class="file-ref">src/scripts/das/buildings/construction_warnings.das</span>. The flags and the animation rule shared by all workshops come from <span class="file-ref">src/scripts/das/buildings/workshop.das</span>. The <code>cost</code> values are indexed by difficulty (VE · Easy · Normal · Hard · VH).</p>
+            <p><span class="file-ref">src/scripts/buildings/pottery_workshop.das</span> defines the clay→pottery input/output and production rate. The <code>#building_needs_clay</code> placement warning comes from the table in <span class="file-ref">src/scripts/buildings/construction_warnings.das</span>. The flags and the animation rule shared by all workshops come from <span class="file-ref">src/scripts/buildings/workshop.das</span>. The <code>cost</code> values are indexed by difficulty (VE · Easy · Normal · Hard · VH).</p>
             <pre><code>[building(type=pottery_workshop)]
 struct PotteryWorkshop : Workshop {
     function config(var p : building_static_params) {
@@ -259,7 +259,7 @@ struct PotteryWorkshop : Workshop {
         <details>
           <summary>C++ implementation — <code>src/building/building_industry.h / .cpp</code></summary>
           <div class="details-body">
-            <p>The shared consume-input / produce-output / dispatch-cartpusher logic lives in the C++ class <code>building_industry</code>. The <code>update_animation</code> hook in <span class="file-ref">src/scripts/das/buildings/workshop.das</span> stops the potter animation while the workshop has neither progress nor input.</p>
+            <p>The shared consume-input / produce-output / dispatch-cartpusher logic lives in the C++ class <code>building_industry</code>. The <code>update_animation</code> hook in <span class="file-ref">src/scripts/buildings/workshop.das</span> stops the potter animation while the workshop has neither progress nor input.</p>
           </div>
         </details>
 

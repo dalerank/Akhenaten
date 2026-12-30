@@ -149,7 +149,7 @@
         <details open>
           <summary>Mission script</summary>
           <div class="details-body">
-            <p><span class="file-ref">src/scripts/das/missions/m_028_iken.das</span>, shared parts in <span class="file-ref">src/scripts/das/missions/mission_base.das</span></p>
+            <p><span class="file-ref">src/scripts/missions/m_028_iken.das</span>, shared parts in <span class="file-ref">src/scripts/missions/mission_base.das</span></p>
             <p>OG sends a pak invasion with loc 9+ by sea from sea point loc&nbsp;&minus;&nbsp;9, with the event&rsquo;s <code>phrase_var</code> warships; the <code>t.invasion</code> rows have them as <code>point</code> / <code>warships</code>: Kushite i=7 ×12 / 2 warships, i=18 ×32 / 5, i=22 ×24 / 6 (loc 9 &rarr; sea[0]).</p>
             <p>Favour army: <code>t.scenario_events</code> pak i=27→28→29 (<code>EVENT_TRIGGER_BY_FAVOUR</code> master, <code>ONLY_VIA_EVENT</code> chain), sent by <code>event_manager_t::update_kingdom_favour</code> (OG <code>city/kingdom.c</code> <code>city_emperor_update</code>); nothing in the methods of the mission.</p>
             <p>Empire id <strong>13</strong> (pak). Map <span class="file-ref">data/maps/m_028_iken.map</span>. Rank 10. Scenario enemy <code>ENEMY_4_KUSHITE</code>; beduin <code>ENEMY_13_BEDOUIN</code>; favour/deben <code>ENEMY_12_EGYPTIAN</code>. Dump 2026-07-26.</p>

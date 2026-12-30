@@ -244,21 +244,21 @@
         <p style="color:var(--text-muted);font-size:0.85rem">All paths relative to the repository root. The Control Panel is defined declaratively in JS and rendered by C++ widgets.</p>
 
         <details>
-          <summary>Side panel config — <code>src/scripts/das/windows/sidebar.das</code></summary>
+          <summary>Side panel config — <code>src/scripts/windows/sidebar.das</code></summary>
           <div class="details-body">
-            <p><span class="file-ref">src/scripts/das/windows/sidebar.das</span> declares two layouts, <code>sidebar_window_expanded</code> (186&nbsp;px wide) and <code>sidebar_window_collapsed</code> (66&nbsp;px). Each defines its buttons as <code>image_button</code> / <code>link</code> elements with a <code>tooltip</code> (group&nbsp;68) and an <code>onclick</code> handler:</p>
+            <p><span class="file-ref">src/scripts/windows/sidebar.das</span> declares two layouts, <code>sidebar_window_expanded</code> (186&nbsp;px wide) and <code>sidebar_window_collapsed</code> (66&nbsp;px). Each defines its buttons as <code>image_button</code> / <code>link</code> elements with a <code>tooltip</code> (group&nbsp;68) and an <code>onclick</code> handler:</p>
             <pre><code><span class="kw">show_overlays</span> : link({ onclick: <span class="fn">show_window_by_id</span>(<span class="str">"overlay_menu_widget"</span>), onrclick: <span class="fn">window_city_overlays_right_click</span> })
 <span class="kw">show_advisors</span> : advisor_button({ ... onclick: <span class="fn">window_advisors_show_checked</span> })
 <span class="kw">show_empire</span> : image_button({ ... onclick: <span class="fn">window_empire_show_checked</span> })
 <span class="kw">undo_btn</span> : image_button({ ... onclick: <span class="fn">__ui_game_undo_perform</span> })</code></pre>
-            <p>The twelve category buttons call <code>open_build_menu(BuildingType.menu_*)</code> from <span class="file-ref">src/scripts/das/city/build_menu.das</span>, which holds the menu table and its rules. The sidebar sets each button's <code>readonly</code> flag when <code>build_menu_has_items()</code> finds nothing to build in that category, and its <code>selected</code> flag from the currently open menu. The expanded layout's bottom block holds the speed control and the Unemployment / Population / Culture / Prosperity / Monument / Kingdom read-outs.</p>
+            <p>The twelve category buttons call <code>open_build_menu(BuildingType.menu_*)</code> from <span class="file-ref">src/scripts/city/build_menu.das</span>, which holds the menu table and its rules. The sidebar sets each button's <code>readonly</code> flag when <code>build_menu_has_items()</code> finds nothing to build in that category, and its <code>selected</code> flag from the currently open menu. The expanded layout's bottom block holds the speed control and the Unemployment / Population / Culture / Prosperity / Monument / Kingdom read-outs.</p>
           </div>
         </details>
 
         <details>
-          <summary>Top menu config — <code>src/scripts/das/windows/top_menu.das</code></summary>
+          <summary>Top menu config — <code>src/scripts/windows/top_menu.das</code></summary>
           <div class="details-body">
-            <p><span class="file-ref">src/scripts/das/windows/top_menu.das</span> defines <code>top_menu_widget</code>: the <code>headers</code> block (file, options, help, advisors, plus debug/render headers) and one items block per menu. The right-aligned <code>ui</code> block defines the <code>date</code>, <code>population</code>, and <code>funds</code> links and the <code>rotate_left / rotate_reset / rotate_right</code> controls.</p>
+            <p><span class="file-ref">src/scripts/windows/top_menu.das</span> defines <code>top_menu_widget</code>: the <code>headers</code> block (file, options, help, advisors, plus debug/render headers) and one items block per menu. The right-aligned <code>ui</code> block defines the <code>date</code>, <code>population</code>, and <code>funds</code> links and the <code>rotate_left / rotate_reset / rotate_right</code> controls.</p>
             <ul style="font-size:0.82rem;line-height:1.9;padding-left:1.2rem">
               <li><code>top_menu_widget_draw</code> (on <code>top_menu_widget_draw</code> event) writes the funds text — <code>__loc(6,0) + treasury</code>, red font when treasury &lt; 0 — and the cached date / population strings.</li>
               <li><code>top_menu_update_population_text</code> / <code>top_menu_update_date_text</code> rebuild those strings on <code>event_population_changed</code> and <code>event_advance_day</code>.</li>

@@ -4,7 +4,7 @@
 #include "figuretype/figure_enemy.h"
 
 // OG figure/enemy_ships.c figure_enemy_warship_action (FIG_ENEMY_WARSHIP) and figure_egyptian_warship_action.
-// One leaf per nation; configs live in src/scripts/das/enemies (<nation>_army.das, enemy_ships.das).
+// One leaf per nation; configs live in src/scripts/enemies (<nation>_army.das, enemy_ships.das).
 
 enum e_action_enemy_warship : uint16_t {
     ACTION_8_ENEMY_WARSHIP_WAITING = 8,

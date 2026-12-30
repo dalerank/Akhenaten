@@ -82,9 +82,9 @@
 </pre>
 
       <h2 id="walker-registration">Walker Registration</h2>
-      <p>Service figures are das structs over <code>ServiceWalker</code> (<code>src/scripts/das/figures/service_walker.das</code>). During their movement tick the engine calls their <code>provide_service()</code> hook, which scans the tiles within range and stamps the relevant flag on each house found:</p>
+      <p>Service figures are das structs over <code>ServiceWalker</code> (<code>src/scripts/figures/service_walker.das</code>). During their movement tick the engine calls their <code>provide_service()</code> hook, which scans the tiles within range and stamps the relevant flag on each house found:</p>
       <pre class="wiki-code">
-// Example: scribal school teacher (src/scripts/das/figures/teacher_walker.das)
+// Example: scribal school teacher (src/scripts/figures/teacher_walker.das)
 function provide_service() : int {
     // stamps MAX_COVERAGE on every inhabited house in the 5x5 tiles around the walker
     return f.cover_inhabited_houses(HouseCoverage.school)
