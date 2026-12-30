@@ -19,7 +19,7 @@
 #include "window/window_city.h"
 #include "widget/input_box.h"
 
-#include "js/js_game.h"
+#include "core/script_native.h"
 
 struct window_console : window_base {
     window_console() { id = "window_file_dialog"; }
@@ -102,4 +102,4 @@ void window_show_cheat_console(bool) {
     window_city_show();
     window_console_show();
 }
-ANK_FUNCTION_1(window_show_cheat_console)
+ANK_FUNCTION(window_show_cheat_console)

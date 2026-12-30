@@ -18,7 +18,7 @@
 #include "game/game_config.h"
 #include "game/game_events.h"
 #include "grid/figure.h"
-#include "js/js_game.h"
+#include "core/script_native.h"
 #include "scenario/scenario.h"
 #include "city/city_warnings.h"
 
@@ -649,12 +649,12 @@ int __invasion_auto_resolve_is_frozen(int invasion_id) {
     }
     return 0;
 }
-ANK_FUNCTION_1(__invasion_auto_resolve_is_frozen)
+ANK_FUNCTION(__invasion_auto_resolve_is_frozen)
 
 int __invasion_auto_resolve_is_seq_frozen(int seq) {
     return invasion_auto_resolve().is_seq_frozen((uint16_t)seq) ? 1 : 0;
 }
-ANK_FUNCTION_1(__invasion_auto_resolve_is_seq_frozen)
+ANK_FUNCTION(__invasion_auto_resolve_is_seq_frozen)
 
 void __invasion_auto_resolve_show_window() {
     if (invasion_auto_resolve().has_pending()) {

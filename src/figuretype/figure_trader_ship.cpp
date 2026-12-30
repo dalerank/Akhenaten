@@ -13,7 +13,7 @@
 #include "core/console_command.h"
 #include "core/object_property.h"
 #include "scenario/scenario.h"
-#include "js/js_register.h"
+#include "core/archive.h"
 
 
 const e_trade_ship_action_tokens_t ANK_CONFIG_ENUM(e_trade_ship_action_tokens)

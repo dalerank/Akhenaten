@@ -850,8 +850,7 @@ static bool is_sound_file(pcstr name) {
 }
 
 static bool is_script_or_text(pcstr name) {
-    return vfs::file_has_extension(name, "js") || vfs::file_has_extension(name, "das")
-           || vfs::file_has_extension(name, localization_t::text_extension);
+    return vfs::file_has_extension(name, "das") || vfs::file_has_extension(name, localization_t::text_extension);
 }
 
 void mod_info::fill_entries() {

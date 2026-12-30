@@ -3,7 +3,7 @@
 #include "daScript/daScript.h"
 
 #include "core/variant.h"
-#include "js/script_native.h"
+#include "core/script_native.h"
 
 #include <cstring>
 

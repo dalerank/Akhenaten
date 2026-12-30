@@ -18,7 +18,7 @@
 #include "game/simulation.h"
 #include "game/simulation_time.h"
 #include "io/chunk_serializer.h"
-#include "js/js_register.h"
+#include "core/archive.h"
 #include "scenario/scenario.h"
 
 #include <algorithm>

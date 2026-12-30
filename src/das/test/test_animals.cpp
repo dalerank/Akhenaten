@@ -1,0 +1,401 @@
+#include "das/test/test_natives.h"
+#include "game/simulation.h"
+
+#include "building/building.h"
+#include "building/building_house.h"
+#include "building/building_temple_complex.h"
+#include "city/city.h"
+#include "city/city_plagues.h"
+#include "city/city_animals.h"
+#include "city/city_buildings.h"
+#include "city/city_figures.h"
+#include "city/city_floods.h"
+#include "city/object_info.h"
+#include "core/bstring.h"
+#include "core/random.h"
+#include "core/xstring.h"
+#include "das/das_vm.h"
+#include "empire/trader_handler.h"
+#include "figure/figure.h"
+#include "figure/figure_impl.h"
+#include "figure/figure_names.h"
+#include "figure/formation.h"
+#include "figure/formation_layout.h"
+#include "figuretype/figure_animal.h"
+#include "figuretype/figure_missile.h"
+#include "figuretype/figure_plagued_citizen.h"
+#include "grid/grid.h"
+#include "grid/road_access.h"
+#include "grid/routing/routing.h"
+#include "overlays/city_overlay.h"
+#include "scenario/scenario.h"
+
+#include <algorithm>
+#include <cstring>
+
+static int __test_locust_farm(int fid) {
+    figure* f = figure_get(fid);
+    if (!f || !f->is_alive() || f->type != FIGURE_LOCUST) {
+        return 0;
+    }
+    return *(const building_id*)f->runtime_data;
+}
+ANK_FUNCTION(__test_locust_farm);
+
+static int __test_overlay_show_figure(int overlay_id, int fid) {
+    const city_overlay* overlay = city_overlay::get((e_overlay)overlay_id);
+    figure* f = figure_get(fid);
+    if (!overlay || !f || !f->is_alive()) {
+        return -1;
+    }
+    return overlay->show_figure(f) ? 1 : 0;
+}
+ANK_FUNCTION(__test_overlay_show_figure);
+
+static int __test_overlay_column_height(int overlay_id, int bid) {
+    const city_overlay* overlay = city_overlay::get((e_overlay)overlay_id);
+    return overlay ? overlay->get_column_height(building_get(bid)) : COLUMN_TYPE_NONE;
+}
+ANK_FUNCTION(__test_overlay_column_height);
+
+static xstring __test_overlay_tooltip(int overlay_id, int bid) {
+    city_overlay* overlay = city_overlay::get((e_overlay)overlay_id);
+    tooltip_context c;
+    xstring tooltip;
+    if (overlay) {
+        overlay->get_tooltip_for_building(&c, building_get(bid), tooltip);
+    }
+    return tooltip;
+}
+ANK_FUNCTION(__test_overlay_tooltip);
+
+static int __test_frog_house(int fid) {
+    figure* f = figure_get(fid);
+    if (!f || !f->is_alive() || f->type != FIGURE_FROG) {
+        return 0;
+    }
+    return *(const building_id*)f->runtime_data;
+}
+ANK_FUNCTION(__test_frog_house);
+
+static int __test_frog_create_at(int bid, int x, int y) {
+    building* b = building_get(bid);
+    if (!b || !b->is_valid()) {
+        return 0;
+    }
+    return das_vm().script_call("create_frog", {bvariant(bid), bvariant(tile2i(x, y))}).as_int32();
+}
+ANK_FUNCTION(__test_frog_create_at);
+
+static int __test_plagues_locusts_countdown() {
+    return city_plagues().locusts_countdown;
+}
+ANK_FUNCTION(__test_plagues_locusts_countdown);
+
+static void __test_plagues_set_locusts_countdown(int v) {
+    city_plagues().locusts_countdown = v;
+}
+ANK_FUNCTION(__test_plagues_set_locusts_countdown);
+
+static int __test_plagues_frogs_countdown() {
+    return city_plagues().frogs_countdown;
+}
+ANK_FUNCTION(__test_plagues_frogs_countdown);
+
+static int __test_plagues_mummies_max() {
+    return city_plagues().mummies_max;
+}
+ANK_FUNCTION(__test_plagues_mummies_max);
+
+static void __test_plagues_tick(int n) {
+    for (int i = 0; i < n; i++) {
+        g_simulation.schedule.run(SIM_PHASE_TICK, 0);
+        g_simulation.schedule.run(SIM_PHASE_TICK_CITY_END, 0);
+    }
+}
+ANK_FUNCTION(__test_plagues_tick);
+
+static int __test_floods_season_month() {
+    return floods().season_month;
+}
+ANK_FUNCTION(__test_floods_season_month);
+
+static bool __test_animal_start_raid(int fid, int days) {
+    figure* f = figure_get(fid);
+    figure_animal* animal = f && f->is_alive() ? f->dcast_animal() : nullptr;
+    if (!animal) {
+        return false;
+    }
+    animal->start_raid(days);
+    return true;
+}
+ANK_FUNCTION(__test_animal_start_raid);
+
+// Bypass hunt-animation callback: spawn the hunter's missile at its target.
+static int __test_hunter_force_shot(int hunter_fid) {
+    figure* hunter = figure_get(hunter_fid);
+    if (!hunter || !hunter->is_alive() || !hunter->target_figure_id) {
+        return 0;
+    }
+
+    figure* prey = figure_get(hunter->target_figure_id);
+    if (!prey || !prey->is_alive()) {
+        return 0;
+    }
+
+    auto missile = figure_missile::create(hunter->id, hunter->tile, prey->tile, FIGURE_HUNTER_SPEAR);
+    return missile ? missile->id() : 0;
+}
+ANK_FUNCTION(__test_hunter_force_shot);
+
+// Frame index (from the walk animation's first image) a fresh missile of `type` shows flying src -> dst.
+static int __test_missile_image_frame(e_figure_type type, int src_x, int src_y, int dst_x, int dst_y) {
+    auto missile = figure_missile::create(0, tile2i(src_x, src_y), tile2i(dst_x, dst_y), (e_figure_type)type);
+    if (!missile) {
+        return -1;
+    }
+    missile->main_image_update();
+    const int frame = (uint16_t)(missile->base.main_image_id - missile->anim(animkeys().walk).first_img());
+    missile->poof();
+    return frame;
+}
+ANK_FUNCTION(__test_missile_image_frame);
+
+static void __test_set_scenario_climate(int climate) {
+    if (climate < CLIMATE_CENTRAL || climate > CLIMATE_DESERT) {
+        return;
+    }
+    scenario().climate = (e_climate)climate;
+}
+ANK_FUNCTION(__test_set_scenario_climate);
+
+static void __test_clear_scenario_prey_points() {
+    scenario().herd_points_prey.clear();
+}
+ANK_FUNCTION(__test_clear_scenario_prey_points);
+
+static void __test_set_scenario_prey_point(int index, int x, int y) {
+    if (index < 0) {
+        return;
+    }
+    if ((int)scenario().herd_points_prey.size() <= index) {
+        scenario().herd_points_prey.resize(index + 1);
+    }
+    scenario().herd_points_prey[index].tile = tile2i(x, y);
+}
+ANK_FUNCTION(__test_set_scenario_prey_point);
+
+static void __test_clear_scenario_herd_points() {
+    scenario().herd_points_predator.clear();
+}
+ANK_FUNCTION(__test_clear_scenario_herd_points);
+
+static void __test_set_scenario_herd_point(int index, int x, int y) {
+    if (index < 0 || index >= MAX_PREDATOR_HERD_POINTS) {
+        return;
+    }
+    if ((int)scenario().herd_points_predator.size() <= index) {
+        scenario().herd_points_predator.resize(index + 1);
+    }
+    scenario().herd_points_predator[index].tile = tile2i(x, y);
+}
+ANK_FUNCTION(__test_set_scenario_herd_point);
+
+static int __test_count_scenario_map_points(pcstr kind) {
+    auto count_valid_herd = [](const auto& points) {
+        int n = 0;
+        for (const herd_point_t& hp : points) {
+            n += hp.valid() ? 1 : 0;
+        }
+        return n;
+    };
+    auto count_valid_tiles = [](const auto& points) {
+        int n = 0;
+        for (const tile2i& t : points) {
+            n += t.valid() ? 1 : 0;
+        }
+        return n;
+    };
+
+    if (!kind) {
+        return 0;
+    }
+    if (!strcmp(kind, "prey")) {
+        return count_valid_herd(scenario().herd_points_prey);
+    }
+    if (!strcmp(kind, "predator")) {
+        return count_valid_herd(scenario().herd_points_predator);
+    }
+    if (!strcmp(kind, "fishing")) {
+        return count_valid_tiles(scenario().fishing_points);
+    }
+    return 0;
+}
+ANK_FUNCTION(__test_count_scenario_map_points);
+
+static int __test_climate_predator_type() {
+    return (int)climate_predator_type();
+}
+ANK_FUNCTION(__test_climate_predator_type);
+
+static void __test_create_herds() {
+    city_animals().create_herds();
+}
+ANK_FUNCTION(__test_create_herds);
+
+// Pack (x << 16) | y for a land tile where is_herd_spawn_accessible(ftype) holds; -1 if none.
+static int __test_find_accessible_herd_tile(e_figure_type ftype) {
+    if (ftype <= FIGURE_NONE || ftype >= FIGURE_MAX) {
+        return -1;
+    }
+    routing().update_land();
+    const e_figure_type herd_type = (e_figure_type)ftype;
+    const int w = scenario().map.width;
+    const int h = scenario().map.height;
+    for (int y = 8; y < h - 8; y += 2) {
+        for (int x = 8; x < w - 8; x += 2) {
+            tile2i tile(x, y);
+            if (!tile.valid()) {
+                continue;
+            }
+            if (city_animals().is_herd_spawn_accessible(tile, herd_type)) {
+                return (x << 16) | (y & 0xffff);
+            }
+        }
+    }
+    return -1;
+}
+ANK_FUNCTION(__test_find_accessible_herd_tile);
+
+static int __test_hunting_lodge_active_hunters(building* b) {
+    if (!b) {
+        return -1;
+    }
+    building_impl* impl = b->dcast();
+    return impl->get_figures_number(FIGURE_OSTRICH_HUNTER) + impl->get_figures_number(FIGURE_ANTELOPE_HUNTER)
+           + impl->get_figures_number(FIGURE_BIRDS_HUNTER);
+}
+
+static int __test_hunting_lodge_spawn_figure(int bid) {
+    building* b = building_get(bid);
+    if (!b || b->type != BUILDING_HUNTING_LODGE) {
+        return -1;
+    }
+    building_impl* impl = b->dcast();
+    if (!impl) {
+        return -1;
+    }
+    b->has_road_access = true;
+    if (b->road_network_id <= 0) {
+        b->road_network_id = 1;
+    }
+    if (b->distance_from_entry <= 0) {
+        b->distance_from_entry = 1;
+    }
+    const int before = __test_hunting_lodge_active_hunters(b);
+    impl->spawn_figure();
+    return __test_hunting_lodge_active_hunters(b) - before;
+}
+ANK_FUNCTION(__test_hunting_lodge_spawn_figure);
+
+static void __test_crt_reseed_from_clock(int millis) {
+    anti_scum_reseed_from_clock((uint32_t)millis);
+}
+ANK_FUNCTION(__test_crt_reseed_from_clock);
+
+static void __test_figure_name_init() {
+    figure_name_init();
+}
+ANK_FUNCTION(__test_figure_name_init);
+
+static int __test_figure_name_counter(int slot) {
+    return figure_name_counter(slot);
+}
+ANK_FUNCTION(__test_figure_name_counter);
+
+static int __test_fishing_spot_create(int x, int y) {
+    return das_vm().script_call("spawn_fishing_point", {bvariant(tile2i(x, y))}).as_int32();
+}
+ANK_FUNCTION(__test_fishing_spot_create);
+
+static figure* test_fishing_spot(int fid) {
+    figure* f = figure_get(fid);
+    return (f && f->id > 0 && f->is_alive() && f->type == FIGURE_FISHING_POINT) ? f : nullptr;
+}
+
+// frame | pause << 8 | pause_ticks << 16, or -1 for a figure that is not a live fishing spot.
+static int __test_fishing_spot_state(int fid) {
+    const figure* f = test_fishing_spot(fid);
+    if (!f) {
+        return -1;
+    }
+    const uint8_t* counters = (const uint8_t*)f->runtime_data + 3 * sizeof(int16_t);
+    return counters[0] | (counters[1] << 8) | (counters[2] << 16);
+}
+ANK_FUNCTION(__test_fishing_spot_state);
+
+static int __test_fishing_spot_og_tick(int fid) {
+    figure* f = test_fishing_spot(fid);
+    if (!f) {
+        return 0;
+    }
+    f->dcast()->figure_action();
+    return 1;
+}
+ANK_FUNCTION(__test_fishing_spot_og_tick);
+
+static int __test_create_herd(int x, int y, e_figure_type ftype, int count) {
+    formation* m = city_animals().create_herd(tile2i(x, y), (e_figure_type)ftype, count);
+    return (m && m->id > 0) ? m->id : 0;
+}
+ANK_FUNCTION(__test_create_herd);
+
+// One herd step of formation_update_all: figure counts first, then the herd.
+static void __test_herd_update(int formation_id) {
+    formation* m = formations().get(formation_id);
+    if (!m || !m->in_use || !m->is_herd) {
+        return;
+    }
+    formations().calculate_figures();
+    city_animals().update_herd_formation(m);
+}
+ANK_FUNCTION(__test_herd_update);
+
+// Pack (x << 16) | y; -1 when the formation is not in use.
+static int __test_formation_destination(int formation_id) {
+    formation* m = formations().get(formation_id);
+    if (!m || !m->in_use) {
+        return -1;
+    }
+    return (m->destination.x() << 16) | (m->destination.y() & 0xffff);
+}
+ANK_FUNCTION(__test_formation_destination);
+
+static int __test_formation_figure(int formation_id, int index) {
+    formation* m = formations().get(formation_id);
+    if (!m || !m->in_use || index < 0 || index >= formation::max_figures_count) {
+        return 0;
+    }
+    formations().calculate_figures();
+    return m->figures[index];
+}
+ANK_FUNCTION(__test_formation_figure);
+
+// Pack (x << 16) | (y & 0xffff).
+static int __test_formation_layout_position(int layout, int index) {
+    const tile2i p = formation_layout_position(layout, index);
+    return (p.x() << 16) | (p.y() & 0xffff);
+}
+ANK_FUNCTION(__test_formation_layout_position);
+
+static int __test_formation_figure_position(e_figure_type type, int layout, int index) {
+    const tile2i p = formation_layout_position_for_figure((e_figure_type)type, layout, index);
+    return (p.x() << 16) | (p.y() & 0xffff);
+}
+ANK_FUNCTION(__test_formation_figure_position);
+
+static int __test_figure_max_damage(int fid) {
+    figure* f = figure_get(fid);
+    return (f && f->id > 0) ? f->max_damage() : -1;
+}
+ANK_FUNCTION(__test_figure_max_damage);

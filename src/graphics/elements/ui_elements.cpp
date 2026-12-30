@@ -22,7 +22,7 @@
 #include "graphics/image.h"
 #include "resource/icons.h"
 #include "game/localization.h"
-#include "js/js_game.h"
+#include "core/script_native.h"
 #include "ui_scope_property.h"
 #include "graphics/elements/scroll_list_panel.h"
 #include "core/profiler.h"

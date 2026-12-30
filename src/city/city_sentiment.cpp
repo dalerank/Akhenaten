@@ -1,7 +1,7 @@
 #include "city_sentiment.h"
 #include "city/city_religion.h"
 #include "city/city_finance.h"
-#include "js/js_register.h"
+#include "core/archive.h"
 #include "core/svector.h"
 #include "io/chunk_serializer.h"
 #include "core/xvalue.h"

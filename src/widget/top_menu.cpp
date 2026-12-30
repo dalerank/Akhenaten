@@ -1,6 +1,6 @@
 #include "widget/top_menu.h"
 
-#include "js/js_game.h"
+#include "core/script_native.h"
 #include "window/autoconfig_window.h"
 
 static bvariant top_menu_call(pcstr method) {

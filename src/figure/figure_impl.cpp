@@ -27,8 +27,8 @@
 #include "core/profiler.h"
 #include "das/das_vm.h"
 #include "scenario/invasion_auto_resolve.h"
-#include "js/js_register.h"
-#include "js/js_struct.h"
+#include "core/archive.h"
+#include "core/script_struct.h"
 
 
 void figure_impl::setup_phrase() {

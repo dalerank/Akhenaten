@@ -20,7 +20,7 @@
 #include "graphics/image.h"
 #include "graphics/text.h"
 #include "graphics/window.h"
-#include "js/js_register.h"
+#include "core/archive.h"
 #include "graphics/view/lookup.h"
 #include "grid/grid.h"
 #include "scenario/scenario.h"

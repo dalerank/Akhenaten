@@ -15,7 +15,7 @@
 #include "game/game_config.h"
 #include "game/game_events.h"
 #include "grid/figure.h"
-#include "js/js_game.h"
+#include "core/script_native.h"
 #include "scenario/invasion_auto_resolve.h"
 #include "scenario/scenario_invasion.h"
 
@@ -309,14 +309,14 @@ ANK_FUNCTION(__invasion_bribe_feature_on)
 int __invasion_bribe_allowed(int seq) {
     return invasion_bribe_allowed((uint16_t)seq) ? 1 : 0;
 }
-ANK_FUNCTION_1(__invasion_bribe_allowed)
+ANK_FUNCTION(__invasion_bribe_allowed)
 
 int __invasion_bribe_cost(int seq) {
     return invasion_bribe_cost((uint16_t)seq);
 }
-ANK_FUNCTION_1(__invasion_bribe_cost)
+ANK_FUNCTION(__invasion_bribe_cost)
 
 int __invasion_bribe_try(int seq) {
     return invasion_bribe_try((uint16_t)seq);
 }
-ANK_FUNCTION_1(__invasion_bribe_try)
+ANK_FUNCTION(__invasion_bribe_try)

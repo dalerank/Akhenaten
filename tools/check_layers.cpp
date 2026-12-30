@@ -34,7 +34,7 @@ static const std::vector<layer_def> LAYERS = {
   {"grid", {"grid"}},
   {"sim", {"building", "figure", "figuretype", "city", "scenario", "empire", "game", "io", "resource", "config"}},
   {"presentation", {"graphics", "overlays", "widget", "window", "sound", "input", "content"}},
-  {"app", {"app", "platform", "js", "dev", "debug", "editor", "net", "das"}},
+  {"app", {"app", "platform", "dev", "debug", "editor", "net", "das"}},
 };
 
 // Enum-only "vocabulary" headers: usable from any layer as long as they include nothing above themselves.
@@ -48,11 +48,6 @@ static const std::set<std::string> VOCABULARY = {
 // Low-level infrastructure that sits in a higher directory: treated as core when included.
 // Moving these files where they belong is part of the plan; until then they are not violations.
 static const std::set<std::string> INFRASTRUCTURE = {
-  "js/js_events.h",
-  "js/js_game.h",
-  "js/js_register.h",
-  "js/js_struct.h",
-  "js/script_native.h",
   "das/das_vm.h",
   "das/das_windows.h",
   "io/io_buffer.h",
@@ -74,9 +69,9 @@ static bool ends_with(const std::string& s, const std::string& suffix) {
     return s.size() >= suffix.size() && s.compare(s.size() - suffix.size(), suffix.size(), suffix) == 0;
 }
 
-// JS binding glue lives next to the code it binds; it is checked by its own rule later.
+// Script binding glue lives next to the code it binds; it is checked by its own rule later.
 static bool is_exempt_source(const std::string& rel) {
-    return ends_with(rel, "_js.cpp") || ends_with(rel, "_js.h");
+    return ends_with(rel, "_natives.cpp");
 }
 
 static std::string resolve(const std::string& src_rel, const std::string& inc) {

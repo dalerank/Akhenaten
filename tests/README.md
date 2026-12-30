@@ -252,7 +252,7 @@ The file loads from disk, so a changed test or a changed `tests/das/integral_tes
 | `tests/das/mission_start.das` | `events.das` and the start of a mission: its events, cities, routes, allowed buildings and monuments |
 | `tests/das/display.das`, `tests/das/city_view.das` | the same and the size and full screen of the window; a hut under the cursor, a draw that changes no state |
 | `tests/das/reference.das` | the same and `play_reference(mission)`: the AI builds the city of a mission by its reference plan until the mission is won |
-| test natives | every `ANK_FUNCTION*` of `src/js/test/`, without the leading underscores: `__test_set_treasury` is `test_set_treasury` |
+| test natives | every `ANK_FUNCTION` of `src/das/test/`, without the leading underscores: `__test_set_treasury` is `test_set_treasury` |
 | engine natives | the natives of the game's scripts, named the same way: `__building_type` is `building_type` |
 | `[script_call]` functions | the functions of the game's das that C++ calls, for example `mission_goal_lines()`; they run in the context of the game |
 | events | `emit(event_city_building_mode(value = 3))` |
@@ -296,10 +296,10 @@ The `.result` file has the reason, and the suite goes on with the next test:
 - Basenames starting with `_` are skipped by the driver (e.g. old shared snippets under `tests/`). Prefer adding helpers to `tests/das/integral_test.das` instead.
 - The name in log lines is the **full path** returned by the VFS iterator, e.g. `tests/000_main_menu.das` → `[test:tests/000_main_menu.das] PASS`.
 
-## C++ test bindings (`src/js/test/`)
+## C++ test bindings (`src/das/test/`)
 
-Test-only natives live in `src/js/test/js_test_<domain>.cpp` (runner, city, map, buildings, figures,
-economy, monuments, military, water, animals, editor). Each file includes `js/test/js_test_common.h`
+Test-only natives live in `src/das/test/test_<domain>.cpp` (runner, city, map, buildings, figures,
+economy, monuments, military, water, animals, editor). Each file includes `das/test/test_natives.h`
 **first**: its natives are then registered for the tests only.
 A das test calls the same function without the leading underscores; use enum types (`e_building_type`, not `int`)
 in the declaration, so the das compiler checks the arguments.

@@ -5,7 +5,7 @@
 #include "core/log.h"
 #include "core/profiler.h"
 #include "app/app.h"
-#include "js/js_game.h"
+#include "core/script_native.h"
 #include "platform/arguments.h"
 
 #define DISCORD_LOG(...) do { if (g_args.is_discord_log()) { logs::info(__VA_ARGS__); } } while (0)
@@ -546,7 +546,7 @@ void __discord_rpc_set_activity(xstring details, xstring state) {
     g_discord_rpc.set_activity(details, state);
     g_discord_rpc.tick();
 }
-ANK_FUNCTION_2(__discord_rpc_set_activity)
+ANK_FUNCTION(__discord_rpc_set_activity)
 
 void __discord_rpc_clear_activity() {
     g_discord_rpc.clear_activity();
@@ -557,9 +557,10 @@ ANK_FUNCTION(__discord_rpc_clear_activity)
 #else // defined(GAME_PLATFORM_ANDROID) || defined(GAME_PLATFORM_BROWSER)
 
 #include "core/profiler.h"
-#include "js/js_game.h"
 
-void __discord_rpc_set_activity(xstring details, xstring state) {} ANK_FUNCTION_2(__discord_rpc_set_activity)
+void __discord_rpc_set_activity(xstring details, xstring state) {
+}
+ANK_FUNCTION(__discord_rpc_set_activity)
 void __discord_rpc_clear_activity() {} ANK_FUNCTION(__discord_rpc_clear_activity)
 
 #endif // !GAME_PLATFORM_ANDROID && !GAME_PLATFORM_BROWSER

@@ -2,7 +2,7 @@
 
 #include "grid/water.h"
 #include "io/io_buffer.h"
-#include "js/js_register.h"
+#include "core/archive.h"
 
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(building_fishing_wharf);
 

@@ -12,8 +12,8 @@
 #include "core/color.h"
 #include "graphics/screen.h"
 #include "io/movie_writer.h"
-#include "js/js_events.h"
-#include "js/js_game.h"
+#include "game/script_event.h"
+#include "core/script_native.h"
 #include "platform/renderer.h"
 
 #include <algorithm>

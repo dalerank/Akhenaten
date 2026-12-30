@@ -25,7 +25,7 @@
 #include "widget/widget_city.h"
 #include "graphics/painter.h"
 
-#include "js/js_game.h"
+#include "core/script_native.h"
 
 #include <png.h>
 
@@ -458,14 +458,14 @@ void graphics_save_screenshot_as(screenshot_type type, const char *basename) {
 void __game_save_screenshot(int type) {
     graphics_save_screenshot((screenshot_type)type);
 }
-ANK_FUNCTION_1(__game_save_screenshot)
+ANK_FUNCTION(__game_save_screenshot)
 
 void __game_save_screenshot_as(int type, pcstr basename) {
     graphics_save_screenshot_as((screenshot_type)type, basename);
 }
-ANK_FUNCTION_2(__game_save_screenshot_as)
+ANK_FUNCTION(__game_save_screenshot_as)
 
 void __game_set_screenshot_dir(pcstr dir) {
     graphics_set_screenshot_dir(dir);
 }
-ANK_FUNCTION_1(__game_set_screenshot_dir)
+ANK_FUNCTION(__game_set_screenshot_dir)

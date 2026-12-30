@@ -25,7 +25,7 @@
 #include "grid/random.h"
 #include "grid/terrain.h"
 #include "io/io_buffer.h"
-#include "js/js_register.h"
+#include "core/archive.h"
 #include "scenario/scenario.h"
 
 #include <algorithm>

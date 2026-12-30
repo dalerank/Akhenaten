@@ -2,6 +2,7 @@
 #include "city/city_resource.h"
 #include "city/city_labor.h"
 #include "io/chunk_serializer.h"
+#include "core/archive.h"
 #include "core/xvalue.h"
 #include "city/city_labor_chunks.h"
 #include "game/simulation.h"
@@ -23,6 +24,8 @@
 #include "grid/terrain.h"
 
 #include <algorithm>
+
+e_labor_category_tokens_t ANK_CONFIG_ENUM(e_labor_category_tokens);
 
 const labor_category* city_labor_t::category(int category) const {
     return &categories[category];

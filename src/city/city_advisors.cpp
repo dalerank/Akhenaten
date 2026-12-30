@@ -1,12 +1,15 @@
 #include "city/city_advisors.h"
 
 #include "core/app_module.h"
+#include "core/archive.h"
 #include "core/xvalue.h"
 #include "game/sim_system.h"
 #include "game/simulation.h"
 
 #include <algorithm>
 #include <iterator>
+
+e_advisor_tokens_t ANK_CONFIG_ENUM(e_advisor_tokens);
 
 city_advisors_t& city_advisors() {
     return xvalue<city_advisors_t>::ref();

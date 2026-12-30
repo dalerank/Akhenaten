@@ -6,8 +6,8 @@
 #include "core/log.h"
 #include "figure/figure.h"
 #include "game/game_events.h"
-#include "js/js_events.h"
-#include "js/js_struct.h"
+#include "game/script_event.h"
+#include "core/script_struct.h"
 #include "city/city_figures.h"
 #include "platform/platform.h"
 

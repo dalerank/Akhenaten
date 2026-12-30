@@ -1,6 +1,6 @@
 #include "figure_standart_bearer.h"
 
-#include "js/js_register.h"
+#include "core/archive.h"
 #include "graphics/image.h"
 #include "graphics/painter.h"
 

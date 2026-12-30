@@ -8,7 +8,7 @@
 #include "io/io_buffer.h"
 #include "scenario/scenario.h"
 #include "game/simulation.h"
-#include "js/js_register.h"
+#include "core/archive.h"
 
 e_month_tokens_t ANK_CONFIG_ENUM(e_month_tokens);
 

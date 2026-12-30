@@ -8,7 +8,7 @@
 #include "game/game_events.h"
 #include "core/animkeys.h"
 #include "core/animation.h"
-#include "js/js_game.h"
+#include "core/script_native.h"
 #include "widget/widget_city.h"
 
 #include <unordered_set>
@@ -223,7 +223,7 @@ static void __city_flat_buildings_set(int on) {
     city_flat_view_set(!!on);
     city_flat_prepare_draw();
 }
-ANK_FUNCTION_1(__city_flat_buildings_set)
+ANK_FUNCTION(__city_flat_buildings_set)
 
 static int __city_flat_should_flatten(int bid) {
     building *b = building_get(bid);
@@ -232,7 +232,7 @@ static int __city_flat_should_flatten(int bid) {
     }
     return city_flat_should_flatten_building(*b) ? 1 : 0;
 }
-ANK_FUNCTION_1(__city_flat_should_flatten)
+ANK_FUNCTION(__city_flat_should_flatten)
 
 static void __city_flat_toggle_raised(int bid) {
     building *b = building_get(bid);
@@ -246,7 +246,7 @@ static void __city_flat_toggle_raised(int bid) {
     city_flat_toggle_raised(main_b->id);
     city_flat_prepare_draw();
 }
-ANK_FUNCTION_1(__city_flat_toggle_raised)
+ANK_FUNCTION(__city_flat_toggle_raised)
 
 static int __city_flat_is_raised(int bid) {
     building *b = building_get(bid);
@@ -256,4 +256,4 @@ static int __city_flat_is_raised(int bid) {
     const int fid = city_flat_flatten_id(*b);
     return (fid > 0 && city_flat_is_raised(fid)) ? 1 : 0;
 }
-ANK_FUNCTION_1(__city_flat_is_raised)
+ANK_FUNCTION(__city_flat_is_raised)

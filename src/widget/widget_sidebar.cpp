@@ -18,10 +18,10 @@
 #include "game/session.h"
 
 #include "das/das_vm.h"
-#include "js/js_register.h"
+#include "core/archive.h"
 
 #include <cmath>
-#include "js/js_struct.h"
+#include "core/script_struct.h"
 #include "graphics/elements/ui_event.h"
 
 struct sidebar_window_draw {

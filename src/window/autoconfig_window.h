@@ -5,7 +5,7 @@
 #include "core/typename.h"
 #include "core/hvector.h"
 #include "graphics/elements/ui.h"
-#include "js/js_struct.h"
+#include "core/script_struct.h"
 #include "graphics/window.h"
 
 struct event_show_window {

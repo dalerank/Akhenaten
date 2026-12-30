@@ -72,7 +72,7 @@ else()
     endif()
 endif()
 
-file(GLOB DAS_GLUE_FILES ${DAS_SOURCE_ROOT}/src/das/*.cpp)
+file(GLOB DAS_GLUE_FILES ${DAS_SOURCE_ROOT}/src/das/*.cpp ${DAS_SOURCE_ROOT}/src/das/test/*.cpp)
 
 set(DAS_EMBEDDED_DASLIB
     algorithm apply archive array_boost ast ast_boost builtin contracts jobque_boost macro_boost quote rtti

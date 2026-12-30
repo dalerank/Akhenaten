@@ -1,6 +1,7 @@
 #include "scenario/mission_script.h"
 
 #include "core/log.h"
+#include "core/script_native.h"
 #include "das/das_vm.h"
 #include "empire/empire.h"
 
@@ -9,6 +10,11 @@
 bool mission_script_t::exists(int id) {
     return das_vm().has_mission(id);
 }
+
+bool __mission_exists(int id) {
+    return mission_script_t::exists(id);
+}
+ANK_FUNCTION(__mission_exists)
 
 mission_script_t::ptr mission_script_t::find(int id) {
     return das_vm().has_mission(id) ? das_vm().mission_script(id) : nullptr;

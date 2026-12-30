@@ -67,8 +67,6 @@ file(GLOB IO_GAMEFILES_FILES ${SRC_ROOT}/io/gamefiles/*.cpp)
 file(GLOB IO_GAMESTATE_FILES ${SRC_ROOT}/io/gamestate/*.cpp)
 file(GLOB IO_OG_SAVE_FILES ${SRC_ROOT}/io/og_save/*.cpp)
 file(GLOB RESOURCE_FILES ${SRC_ROOT}/resource/*.cpp)
-file(GLOB JS_FILES ${SRC_ROOT}/js/*.cpp)
-file(GLOB JS_TEST_FILES ${SRC_ROOT}/js/test/*.cpp)
 file(GLOB NET_FILES ${SRC_ROOT}/net/*.cpp)
 file(GLOB LZMA_FILES ${SRC_ROOT}/lzma/*.c)
 file(GLOB BZIP_FILES ${SRC_ROOT}/bzip/*.c)
@@ -136,8 +134,6 @@ set(SOURCE_FILES
     ${IO_GAMESTATE_FILES}
     ${IO_OG_SAVE_FILES}
     ${RESOURCE_FILES}
-    ${JS_FILES}
-    ${JS_TEST_FILES}
     ${NET_FILES}
     ${LZMA_FILES}
     ${BZIP_FILES}

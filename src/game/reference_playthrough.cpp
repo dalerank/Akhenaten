@@ -41,7 +41,7 @@
 #include "grid/routing/routing.h"
 #include "grid/terrain.h"
 #include "io/gamestate/boilerplate.h"
-#include "js/js_game.h"
+#include "core/script_native.h"
 #include "scenario/request.h"
 #include "scenario/scenario.h"
 
@@ -1114,7 +1114,7 @@ void reference_playthrough_t::after_tick() {
 bool __reference_playthrough_start(int mission) {
     return reference_playthrough().load_and_start(mission);
 }
-ANK_FUNCTION_1(__reference_playthrough_start)
+ANK_FUNCTION(__reference_playthrough_start)
 
 bool __reference_playthrough_running() {
     const reference_playthrough_t& ref = reference_playthrough();

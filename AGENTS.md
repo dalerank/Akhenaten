@@ -226,7 +226,7 @@ src/
 ├── core/         utilities (CRC32, ZIP, threading, math, logging)
 ├── debug/        tile overlay / ImGui debug registration
 ├── dev/          dev tooling (console commands, event history)
-├── js/           natives, objects and events the C++ side offers to das; test natives (test/)
+├── das/          daScript runtime: the game VM (das_vm.h), bindings, --das-run
 ├── scripts/      embedded game das (das/: figures, buildings, missions, overlays, windows)
 ├── localization/ texts of every language (*.loc: tables read as data, never run)
 └── platform/     platform-specific code (Android, Vita, Switch)

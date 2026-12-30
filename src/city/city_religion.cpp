@@ -40,7 +40,7 @@
 #include "game/difficulty.h"
 #include "core/stable_array.h"
 #include "das/das_vm.h"
-#include "js/js_register.h"
+#include "core/archive.h"
 
 #include <algorithm>
 #include <array>

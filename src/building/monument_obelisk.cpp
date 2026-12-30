@@ -21,7 +21,6 @@
 #include "grid/terrain.h"
 #include "game/localization.h"
 #include "io/io_buffer.h"
-#include "js/js_register.h"
 
 #include <algorithm>
 

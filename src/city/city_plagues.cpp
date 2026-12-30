@@ -9,7 +9,7 @@
 #include "das/das_vm.h"
 #include "game/simulation.h"
 #include "game/simulation_time.h"
-#include "js/js_game.h"
+#include "core/script_native.h"
 
 city_plagues_t& city_plagues() {
     return xvalue<city_plagues_t>::ref();

@@ -5,7 +5,7 @@
 #include "building_fwd.h"
 #include "building/construction/ghost_painter.h"
 #include "building/construction/placement_rules.h"
-#include "js/js_register.h"
+#include "core/archive.h"
 
 class build_planner;
 struct painter;

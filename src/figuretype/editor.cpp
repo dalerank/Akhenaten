@@ -4,7 +4,7 @@
 #include "core/image_groups.h"
 #include "grid/figure.h"
 #include "grid/grid.h"
-#include "js/js_register.h"
+#include "core/archive.h"
 #include "scenario/editor.h"
 #include "scenario/scenario.h"
 

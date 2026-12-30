@@ -5,7 +5,7 @@
 #include "city/city_buildings.h"
 #include "city/city_figures.h"
 #include "figuretype/figure_bricklayer.h"
-#include "js/js_register.h"
+#include "core/archive.h"
 
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(building_bricklayers_guild);
 

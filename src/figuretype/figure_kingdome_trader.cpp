@@ -32,7 +32,7 @@
 #include "building/building_ferry.h"
 #include "figuretype/figure_cartpusher.h"
 #include "core/object_property.h"
-#include "js/js_register.h"
+#include "core/archive.h"
 
 const e_trade_caravan_action_tokens_t ANK_CONFIG_ENUM(e_trade_caravan_action_tokens)
 

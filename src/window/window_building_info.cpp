@@ -12,12 +12,12 @@
 #include "sound/sound.h"
 #include "dev/debug.h"
 #include "core/variant.h"
-#include "js/js_struct.h"
+#include "core/script_struct.h"
 #include "core/profiler.h"
 #include "graphics/elements/ui_event.h"
 #include "graphics/elements/ui_params.h"
 #include "window/autoconfig_window.h"
-#include "js/js_register.h"
+#include "core/archive.h"
 
 struct building_info_window_draw { vec2i pos; building_id bid; };
 struct building_info_window_init { vec2i pos; building_id bid; };

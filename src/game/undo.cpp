@@ -23,7 +23,7 @@
 #include "grid/bridge_grid.h"
 #include "grid/terrain.h"
 #include "city/city.h"
-#include "js/js_game.h"
+#include "core/script_native.h"
 #include "scenario/earthquake.h"
 #include "grid/wall_material.h"
 #include "city/city_flood_basins.h"

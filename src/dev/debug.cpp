@@ -48,7 +48,7 @@
 #include "widget/widget_city.h"
 
 #include "core/xvalue.h"
-#include "js/js_game.h"
+#include "core/script_native.h"
 
 game_debug_t& game_debug() {
     return xvalue<game_debug_t>::ref();

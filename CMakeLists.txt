@@ -835,8 +835,6 @@ file(GLOB IO_GAMEFILES_FILES ${PROJECT_SOURCE_DIR}/src/io/gamefiles/*.cpp)
 file(GLOB IO_GAMESTATE_FILES ${PROJECT_SOURCE_DIR}/src/io/gamestate/*.cpp)
 file(GLOB IO_OG_SAVE_FILES ${PROJECT_SOURCE_DIR}/src/io/og_save/*.cpp)
 file(GLOB RESOURCE_FILES ${PROJECT_SOURCE_DIR}/src/resource/*.cpp)
-file(GLOB JS_FILES ${PROJECT_SOURCE_DIR}/src/js/*.cpp)
-file(GLOB JS_TEST_FILES ${PROJECT_SOURCE_DIR}/src/js/test/*.cpp)
 file(GLOB LZMA_FILES ${PROJECT_SOURCE_DIR}/src/lzma/*.c)
 file(GLOB BZIP_FILES ${PROJECT_SOURCE_DIR}/src/bzip/*.c)
 file(GLOB LAME_FILES ${PROJECT_SOURCE_DIR}/src/lame/libmp3lame/*.c)
@@ -977,8 +975,6 @@ if(MSVC)
     source_group("resource" FILES ${RESOURCE_FILES})
     source_group("graphics" FILES ${GRAPHICS_FILES})
     source_group("fontgen" FILES ${GRAPHICS_FONTGEN_FILES})
-    source_group("js" FILES ${JS_FILES})
-    source_group("js/test" FILES ${JS_TEST_FILES})
     source_group("lzma" FILES ${LZMA_FILES})
     source_group("bzip" FILES ${BZIP_FILES})
     source_group("lame" FILES ${LAME_FILES})
@@ -1038,8 +1034,6 @@ set(SOURCE_FILES
     ${RC_FILES}
     ${TRACY_FILES}
     ${RESOURCE_FILES}
-    ${JS_FILES}
-    ${JS_TEST_FILES}
     ${LZMA_FILES}
     ${BZIP_FILES}
     ${LAME_FILES}

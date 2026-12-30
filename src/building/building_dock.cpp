@@ -6,7 +6,7 @@
 #include "grid/routing/routing.h"
 #include "grid/terrain.h"
 #include "io/io_buffer.h"
-#include "js/js_register.h"
+#include "core/archive.h"
 #include "scenario/scenario.h"
 
 BUILDING_RUNTIME_DATA_IMPL(building_dock)

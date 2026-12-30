@@ -17,7 +17,7 @@
 #include "scenario/empire.h"
 #include "scenario/mission_config.h"
 #include "game/animation_timers.h"
-#include "js/js_register.h"
+#include "core/archive.h"
 
 #include <vector>
 #include <algorithm>

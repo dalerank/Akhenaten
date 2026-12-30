@@ -4,6 +4,7 @@
 #include "game/simulation_time.h"
 #include "game/sim_schedule.h"
 #include "city/city_resource_chunks.h"
+#include "core/archive.h"
 #include "core/xvalue.h"
 #include "io/chunk_serializer.h"
 
@@ -26,6 +27,8 @@
 #include "scenario/scenario.h"
 #include "game/game_config.h"
 #include "game/game_events.h"
+
+e_trade_status_tokens_t ANK_CONFIG_ENUM(e_trade_status_tokens);
 
 struct available_data_t {
     resource_list resources;

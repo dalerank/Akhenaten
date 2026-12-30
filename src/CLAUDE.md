@@ -26,7 +26,7 @@
 | `net/` | Networking / remote services |
 | `debug/` | Tile overlay / ImGui debug registration modules |
 | `dev/` | Dev tooling: console commands, event history ringbuffer |
-| `js/` | Natives, objects and events the C++ side offers to das (`js_game.h`); test natives (`js/test/`) |
+| `das/` | daScript runtime: the game VM (`das_vm.h`), modules bound to das, script reload; natives of the tests (`das/test/`) |
 | `scripts/` | Embedded game das (`das/`: figures, buildings, missions, overlays, windows) |
 | `localization/` | Texts of every language (`*.loc`): tables read as data, never run |
 | `platform/` | Platform-specific init code (Android, PS Vita, Nintendo Switch) |

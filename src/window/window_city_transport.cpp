@@ -1,7 +1,7 @@
 #include "window_city_transport.h"
 
 #include "window_city.h"
-#include "js/js_game.h"
+#include "core/script_native.h"
 #include "core/point.h"
 #include "city/city_figures.h"
 #include "city/object_info.h"
@@ -192,7 +192,7 @@ void window_city_transport_order(e_hotkey_action action, bool from_info) {
 void __window_city_transport_show(int transport_figure_id, int mode) {
     window_city_mode_show({CITY_MODE_TRANSPORT, transport_figure_id, (e_transport_pick_mode)mode});
 }
-ANK_FUNCTION_2(__window_city_transport_show)
+ANK_FUNCTION(__window_city_transport_show)
 
 int window_city_transport_at(tile2i tile) {
     int figure_id = map_figure_id_get(tile);

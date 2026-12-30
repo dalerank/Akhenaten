@@ -12,7 +12,7 @@
 #include "widget/city/ornaments.h"
 #include "widget/city/flat_draw.h"
 #include "grid/routing/routing_grids.h"
-#include "js/js_register.h"
+#include "core/archive.h"
 #include "core/profiler.h"
 
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(building_booth);

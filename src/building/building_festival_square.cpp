@@ -1,7 +1,7 @@
 #include "building_festival_square.h"
 
 #include "io/io_buffer.h"
-#include "js/js_register.h"
+#include "core/archive.h"
 
 BUILDING_RUNTIME_DATA_IMPL(building_festival_square)
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(building_festival_square);

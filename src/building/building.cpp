@@ -52,7 +52,7 @@
 #include <cmath>
 
 #include "core/console_command.h"
-#include "js/js_register.h"
+#include "core/archive.h"
 
 declare_console_command_p(destroytype) {
     int type = args.next_int(0);

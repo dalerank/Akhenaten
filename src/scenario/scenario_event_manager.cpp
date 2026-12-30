@@ -36,7 +36,7 @@
 #include "game/game_events.h"
 #include "request.h"
 #include "scenario/editor.h"
-#include "js/js_register.h"
+#include "core/archive.h"
 #include "city/city.h"
 #include "city/city_figures.h"
 #include "city/city_resource.h"

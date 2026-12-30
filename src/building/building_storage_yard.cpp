@@ -17,7 +17,7 @@
 #include "grid/road_access.h"
 #include "game/game_config.h"
 #include "widget/city/ornaments.h"
-#include "js/js_register.h"
+#include "core/archive.h"
 #include <cmath>
 
 BUILDING_RUNTIME_DATA_IMPL(building_storage_yard)

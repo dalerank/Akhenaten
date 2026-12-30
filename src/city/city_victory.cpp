@@ -6,7 +6,7 @@
 #include "das/das_vm.h"
 #include "game/sim_schedule.h"
 #include "game/simulation.h"
-#include "js/js_events.h"
+#include "game/script_event.h"
 #include "scenario/scenario.h"
 
 #include <algorithm>

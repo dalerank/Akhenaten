@@ -15,7 +15,7 @@
 #include "grid/tile_pixels.h"
 #include "grid/building.h"
 #include "grid/grid.h"
-#include "js/js_game.h"
+#include "core/script_native.h"
 
 #include <algorithm>
 #include <cstring>
@@ -281,7 +281,7 @@ static void __pyramid_force_show_ramps(int bid, int enable) {
     }
     pyramid_engine_set_force_show_ramps(head, enable != 0);
 }
-ANK_FUNCTION_2(__pyramid_force_show_ramps);
+ANK_FUNCTION(__pyramid_force_show_ramps);
 
 void pyramid_engine_build_ramp(building_id part_id) {
     building *part = building_get(part_id);

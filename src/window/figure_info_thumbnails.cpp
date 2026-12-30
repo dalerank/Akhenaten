@@ -3,7 +3,7 @@
 
 #include "core/console_command.h"
 #include "graphics/painter.h"
-#include "js/js_game.h"
+#include "core/script_native.h"
 #include "widget/widget_city.h"
 
 declare_console_var_int(figure_small_image_x, -32) declare_console_var_int(figure_small_image_y, -48)
@@ -42,4 +42,4 @@ int figure_info_thumbnails::texture(int index) const {
 int __figure_info_tab_texture(int index) {
     return figure_thumbnails().texture(index);
 }
-ANK_FUNCTION_1(__figure_info_tab_texture)
+ANK_FUNCTION(__figure_info_tab_texture)

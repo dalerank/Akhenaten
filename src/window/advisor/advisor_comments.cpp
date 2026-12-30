@@ -16,7 +16,7 @@
 #include "core/variant.h"
 #include "das/das_vm.h"
 #include "game/resource.h"
-#include "js/js_game.h"
+#include "core/script_native.h"
 #include "scenario/scenario.h"
 #include "scenario/scenario_event_manager.h"
 #include "scenario/scenario_invasion.h"
@@ -902,4 +902,4 @@ bool chief_advisor_row_opens_comment(int topic, const advisor_city_state& s, con
 bool __chief_advisor_row_opens_comment(int topic) {
     return chief_advisor_row_opens_comment(topic, advisor_city_state_current(), advisor_comment_rules);
 }
-ANK_FUNCTION_1(__chief_advisor_row_opens_comment)
+ANK_FUNCTION(__chief_advisor_row_opens_comment)

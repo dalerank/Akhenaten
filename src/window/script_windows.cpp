@@ -4,7 +4,7 @@
 #include "core/xvalue.h"
 #include "das/das_windows.h"
 #include "graphics/elements/ui_scope_property.h"
-#include "js/js_game.h"
+#include "core/script_native.h"
 #include "window/autoconfig_window.h"
 #include "window/window_advisors.h"
 #include "window/window_building_info.h"
@@ -115,4 +115,4 @@ ANK_FUNCTION(__game_last_advisor)
 void __game_set_last_advisor(e_advisor advisor) {
     advisors().last_shown = advisor;
 }
-ANK_FUNCTION_1(__game_set_last_advisor)
+ANK_FUNCTION(__game_set_last_advisor)

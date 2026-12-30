@@ -11,7 +11,7 @@
 #include "core/vfs/vfs.h"
 #include "core/log.h"
 #include "core/text_file.h"
-#include "js/js_register.h"
+#include "core/archive.h"
 
 class settings_vars_impl_t {
 	friend class settings_vars_t;

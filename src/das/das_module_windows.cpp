@@ -10,7 +10,7 @@
 #include "graphics/elements/ui.h"
 #include "graphics/elements/ui_params.h"
 #include "graphics/image.h"
-#include "js/js_game.h"
+#include "core/script_native.h"
 #include "window/window_info.h"
 
 #include <cctype>

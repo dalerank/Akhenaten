@@ -32,7 +32,7 @@
 #include "game/game_config.h"
 #include "io/gamefiles/lang.h"
 #include "game/simulation_time.h"
-#include "js/js_register.h"
+#include "core/archive.h"
 #include "widget/widget_city.h"
 #include "core/console_command.h"
 #include "das/das_vm.h"

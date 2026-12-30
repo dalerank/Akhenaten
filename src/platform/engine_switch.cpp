@@ -5,7 +5,7 @@
 #include "core/log.h"
 #include "game/game_events.h"
 #include "game/localization.h"
-#include "js/js_game.h"
+#include "core/script_native.h"
 #include "platform/arguments.h"
 #include "platform/child_process.h"
 #include "platform/platform.h"

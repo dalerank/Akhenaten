@@ -1,14 +1,14 @@
 #include "autoconfig_window.h"
 
 #include "core/log.h"
-#include "js/js_register.h"
+#include "core/archive.h"
 #include "game/game_events.h"
 #include "window/message_dialog.h"
 #include "core/profiler.h"
 #include "graphics/elements/ui_event.h"
 #include "graphics/elements/ui_params.h"
 #include "graphics/window.h"
-#include "js/js_events.h"
+#include "game/script_event.h"
 #include "input/input.h"
 #include <algorithm>
 #include <unordered_map>

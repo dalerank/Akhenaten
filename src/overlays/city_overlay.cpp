@@ -23,7 +23,7 @@
 #include "game/localization.h"
 #include "graphics/elements/ui.h"
 #include "graphics/screen.h"
-#include "js/js_game.h"
+#include "core/script_native.h"
 
 #include <algorithm>
 
@@ -482,7 +482,7 @@ ANK_FUNCTION(__city_get_current_overlay)
 void __city_set_current_overlay(e_overlay overlay) {
     view_overlay().set(overlay);
 }
-ANK_FUNCTION_1(__city_set_current_overlay)
+ANK_FUNCTION(__city_set_current_overlay)
 
 pcstr __city_get_overlay_title(int overlay) {
     static xstring storage;
@@ -490,4 +490,4 @@ pcstr __city_get_overlay_title(int overlay) {
     storage = o ? o->title() : xstring("unknown");
     return storage.c_str();
 }
-ANK_FUNCTION_1(__city_get_overlay_title)
+ANK_FUNCTION(__city_get_overlay_title)

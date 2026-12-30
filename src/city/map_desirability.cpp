@@ -12,7 +12,7 @@
 #include "grid/ring.h"
 #include "grid/terrain.h"
 #include "io/io_buffer.h"
-#include "js/js_game.h"
+#include "core/script_native.h"
 
 desirability_t& desirability() {
     return xvalue<desirability_t>::ref();
@@ -166,9 +166,9 @@ int desirability_t::get_avg(tile2i tile, int size) {
 int __desirability_get_avg(tile2i tile, int size) {
     return desirability().get_avg(tile, size);
 }
-ANK_FUNCTION_2(__desirability_get_avg)
+ANK_FUNCTION(__desirability_get_avg)
 
 int __desirability_at_tile(int x, int y) {
     return desirability().get(tile2i(x, y));
 }
-ANK_FUNCTION_2(__desirability_at_tile)
+ANK_FUNCTION(__desirability_at_tile)

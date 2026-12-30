@@ -19,7 +19,7 @@
 #include "empire/empire.h"
 #include "empire/empire_city.h"
 #include "grid/floodplain.h"
-#include "js/js_game.h"
+#include "core/script_native.h"
 
 #include <algorithm>
 

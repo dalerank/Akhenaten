@@ -4,7 +4,7 @@
 #include "graphics/elements/ui.h"
 #include "graphics/screen.h"
 #include "graphics/window.h"
-#include "js/js_register.h"
+#include "core/archive.h"
 #include "widget/top_menu.h"
 #include "widget/widget_city.h"
 #include "widget/widget_figure_follow.h"

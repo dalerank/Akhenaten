@@ -408,9 +408,12 @@ namespace config_reflect {
 
 #define ANK_REFLECT_FIELD(v1) result.fields.push_back(::config_reflect::field<reflected_t>(#v1, &reflected_t::v1));
 
-template<typename Type> inline void call_init_if_exists_impl(Type &js_t, std::true_type) { js_t.archive_init(); }
-template<typename Type> inline void call_init_if_exists_impl(Type &js_t, std::false_type) { /*nothing to do, class has no load function*/ }
-template<typename Type> inline void call_init_if_exists(Type &js_t) { call_init_if_exists_impl(js_t, std::bool_constant<class_has_init_function_v<Type>>{}); }
+template <typename Type>
+inline void call_init_if_exists(Type& value) {
+    if constexpr (class_has_init_function_v<Type>) {
+        value.archive_init();
+    }
+}
 
 #define ANK_CONFIG_STRUCT(Type, ...)                                                                   \
     namespace config_reflect {                                                                         \
@@ -493,3 +496,22 @@ namespace config {
     using EnumIterator = FuncLinkedList<config_iterator_enum_function_cb*, ConfigTag>;
 
 } // end namespace config
+
+#define ANK_CONFIG_ENUM(enumt)                                                                   \
+    enumt;                                                                                       \
+    void register_enum_##enumt(config::type_enum);                                               \
+    namespace config {                                                                           \
+        int ANK_CONFIG_PULL_VAR_NAME(register_enum_##enumt) = 1;                                 \
+    }                                                                                            \
+    static config::EnumIterator ANK_CONFIG_CC1(config_handler, __LINE__)(register_enum_##enumt); \
+    void register_enum_##enumt(config::type_enum e) {                                            \
+        e.add(enumt);                                                                            \
+    }
+
+#define REPLICATE_STATIC_PARAMS_FROM_CONFIG(class_name)         \
+    class_name::model_type model_##class_name;                  \
+    ANK_DECLARE_CONFIG_ITERATOR(config_load_model##class_name); \
+    void config_load_model##class_name() {                      \
+        class_name::model_type::static_params_load();           \
+        call_init_if_exists(model_##class_name);                \
+    }

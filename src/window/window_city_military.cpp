@@ -1,7 +1,7 @@
 #include "window_city.h"
 #include "window_city_military.h"
 #include "window_city_mode.h"
-#include "js/js_register.h"
+#include "core/archive.h"
 #include "core/point.h"
 #include "figure/formation.h"
 #include "figure/figure.h"

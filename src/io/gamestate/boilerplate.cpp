@@ -83,7 +83,7 @@
 #include "scenario/request.h"
 #include "scenario/scenario.h"
 #include "scenario/mission_script.h"
-#include "js/js_register.h"
+#include "core/archive.h"
 #include "window/window_city.h"
 #include "io/file_types.h"
 #include "game/game_events.h"
@@ -99,7 +99,6 @@
 #include "core/profiler.h"
 #include "io/io.h"
 #include "io/chunk_serializer.h"
-#include "js/js_register.h"
 #include "core/console_command.h"
 #include "window/popup_dialog.h"
 

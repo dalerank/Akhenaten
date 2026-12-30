@@ -4,7 +4,7 @@
 #include "game/localization.h"
 #include "graphics/text.h"
 #include "graphics/view/view.h"
-#include "js/js_register.h"
+#include "core/archive.h"
 
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(building_industry_office);
 

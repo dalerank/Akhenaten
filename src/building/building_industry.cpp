@@ -11,7 +11,7 @@
 #include "game/game_events.h"
 #include "city/city_resource.h"
 #include "das/das_vm.h"
-#include "js/js_game.h"
+#include "core/script_native.h"
 
 enum e_industry_cycle {
     INDUSTRY_PROGRESS_RAW = 200,
@@ -292,7 +292,7 @@ int __building_industry_progress_pct(int bid) {
 
     return calc_percentage<int>(b->progress, b->progress_max);
 }
-ANK_FUNCTION_1(__building_industry_progress_pct)
+ANK_FUNCTION(__building_industry_progress_pct)
 
 int __building_industry_progress(int bid) {
     building *b = building_get(bid);
@@ -302,5 +302,4 @@ int __building_industry_progress(int bid) {
 
     return b->progress;
 }
-ANK_FUNCTION_1(__building_industry_progress)
-
+ANK_FUNCTION(__building_industry_progress)

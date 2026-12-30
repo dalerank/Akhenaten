@@ -10,7 +10,7 @@
 #include "input/touch.h"
 #include "das/das_vm.h"
 #include "game/game_config.h"
-#include "js/js_game.h"
+#include "core/script_native.h"
 
 #include <cmath>
 #include <cstdlib>
@@ -438,7 +438,7 @@ ANK_FUNCTION(__scroll_get_delta_empire)
 void __scroll_drag_start(int source) {
     scroll_state().drag_start(static_cast<scroll_t::drag_source>(source));
 }
-ANK_FUNCTION_1(__scroll_drag_start)
+ANK_FUNCTION(__scroll_drag_start)
 
 void __scroll_drag_end() {
     scroll_state().drag_end();

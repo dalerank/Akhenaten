@@ -8,7 +8,7 @@
 #include "das/das_vm.h"
 #include "game/game_config.h"
 #include "game/game_events.h"
-#include "js/js_register.h"
+#include "core/archive.h"
 
 #include <algorithm>
 #include <string_view>

@@ -15,7 +15,7 @@
 #include "city/city_figures.h"
 #include "grid/grid.h"
 #include "grid/terrain.h"
-#include "js/js_register.h"
+#include "core/archive.h"
 
 const e_action_enemy_fast_sword_tokens_t ANK_CONFIG_ENUM(e_action_enemy_fast_sword_tokens);
 

@@ -8,7 +8,7 @@
 #include "grid/building.h"
 #include "grid/wall_material.h"
 #include "game/game_events.h"
-#include "js/js_register.h"
+#include "core/archive.h"
 
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(building_mud_wall);
 

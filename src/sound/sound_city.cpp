@@ -19,7 +19,7 @@
 #include "scenario/scenario.h"
 #include "building/building_static_params.h"
 #include "sound/sound.h"
-#include "js/js_register.h"
+#include "core/archive.h"
 
 #include <assert.h>
 #include <string.h>

@@ -2,7 +2,7 @@
 #include "io/io_buffer.h"
 #include "core/draw_phase.h"
 #include "grid/building_chunks.h"
-#include "js/js_register.h"
+#include "core/archive.h"
 
 #include "building/building.h"
 #include "building/building_wall.h"

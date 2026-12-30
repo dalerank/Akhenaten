@@ -35,7 +35,7 @@
 #include "grid/routing/routing.h"
 #include "grid/terrain.h"
 #include "io/chunk_serializer.h"
-#include "js/js_game.h"
+#include "core/script_native.h"
 #include "scenario/invasion_auto_resolve.h"
 #include "scenario/request.h"
 #include "scenario/scenario.h"

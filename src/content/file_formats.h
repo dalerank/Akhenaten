@@ -18,7 +18,6 @@ enum e_file_format {
     //
     FILE_FORMAT_SAVE_FILE_EXT,
     //
-    FILE_FORMAT_JS,
     FILE_FORMAT_MP3,
     FILE_FORMAT_WAV,
 };

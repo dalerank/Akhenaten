@@ -36,7 +36,7 @@
 #include "input/input.h"
 #include "graphics/elements/ui.h"
 #include "graphics/elements/ui_event.h"
-#include "js/js_game.h"
+#include "core/script_native.h"
 #include "io/gamefiles/lang.h"
 #include "scenario/scenario.h"
 #include "scenario/scenario_event_manager.h"
@@ -44,7 +44,7 @@
 #include "window/window_advisors.h"
 #include "window/window_city.h"
 #include "scenario/scenario_invasion.h"
-#include "js/js_register.h"
+#include "core/archive.h"
 #include "message_dialog.h"
 #include "core/log.h"
 #include "core/string.h"
@@ -836,7 +836,7 @@ void window_city_message_process_queue() {
 void __city_message_show_from_archive(int message_index) {
     window_city_message_show(message_index);
 }
-ANK_FUNCTION_1(__city_message_show_from_archive)
+ANK_FUNCTION(__city_message_show_from_archive)
 
 static void city_message_popup_subscribe() {
     events::subscribe([](event_city_message_popup ev) {

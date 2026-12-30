@@ -5,7 +5,6 @@
 #include "core/log.h"
 #include "core/text_file.h"
 #include "game/game_events.h"
-#include "js/js_register.h"
 #include "core/svector.h"
 #include "core/archive.h"
 #include "core/core.h"

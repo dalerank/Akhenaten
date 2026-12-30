@@ -236,7 +236,7 @@ Pin the OG value; never change the expected numbers to the Enhanced ones.
 ### Writing a test
 A test is `tests/NNN_name.das`, discovered automatically, with
 `require tests/integral_test` and `[export] function run_test()`; the end of the function ends the test:
-- it calls the test natives (`src/js/test/*.cpp`) and engine natives without the leading underscores, typed by the compiler:
+- it calls the test natives (`src/das/test/*.cpp`) and engine natives without the leading underscores, typed by the compiler:
   `__test_set_treasury` is `test_set_treasury`; also the game's `[script_call]` functions and `emit(event_x(...))`
 - it checks with `check(ok, "what")`, `check_equal(got, want, "what")`, `check_near`, and `check_log("[test-marker] …")`
   only for lines the game itself writes; a failed check does not stop the test
@@ -306,7 +306,6 @@ src/
 ├── core/         utilities (CRC32, ZIP, threading, math, logging)
 ├── debug/        tile overlay / ImGui debug registration
 ├── dev/          dev tooling (console commands, event history)
-├── js/           natives, objects and events the C++ side offers to das; test natives (test/)
 ├── das/          daScript runtime: the game VM (das_vm.h), bindings, --das-run
 ├── scripts/      embedded game das (das/: figures, buildings, missions, overlays, windows) 
 ├── localization/ texts of every language (*.loc: tables read as data, never run)

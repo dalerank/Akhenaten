@@ -1,6 +1,6 @@
 #include "widget/debug_console.h"
 #include "imgui.h"
-#include "js/js_game.h"
+#include "core/script_native.h"
 #include "graphics/painter.h"
 #include "graphics/imagepak_holder.h"
 #include "graphics/font.h"

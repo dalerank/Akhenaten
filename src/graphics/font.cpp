@@ -3,7 +3,7 @@
 #include "core/log.h"
 #include "core/memory_manager.h"
 #include "image.h"
-#include "js/js_register.h"
+#include "core/archive.h"
 #include "core/color.h"
 #include "das/das_vm.h"
 #include "graphics/font_raster.h"

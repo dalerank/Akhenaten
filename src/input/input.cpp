@@ -2,7 +2,7 @@
 
 #include "graphics/elements/ui_imgui.h"
 #include "input/hotkey.h"
-#include "js/js_game.h"
+#include "core/script_native.h"
 
 bool input_go_back_requested() {
     using input::mouse_button;

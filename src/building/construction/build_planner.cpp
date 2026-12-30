@@ -54,10 +54,12 @@
 #include "city/city_animals.h"
 #include "city/city_fog_of_war.h"
 #include "city/city_health.h"
-#include "js/js_register.h"
+#include "core/archive.h"
 #include "core/profiler.h"
 #include "das/das_vm.h"
 #include "scenario/scenario.h"
+
+e_planner_rules_t ANK_CONFIG_ENUM(e_planner_rules);
 
 class build_planner_clear_land : public building_impl {
 public:

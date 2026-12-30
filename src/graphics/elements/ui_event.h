@@ -3,7 +3,7 @@
 #include "core/core.h"
 #include "core/profiler.h"
 #include "graphics/elements/ui.h"
-#include "js/js_struct.h"
+#include "core/script_struct.h"
 
 namespace ui {
     template <typename T>
@@ -11,7 +11,7 @@ namespace ui {
         OZZY_PROFILER_SECTION(_, name.c_str());
 
         bvariant_map::scoped payload;
-        js_helper::writer(*payload, ev);
+        script_struct::write(*payload, ev);
         event(name, *payload);
     }
 } // namespace ui

@@ -11,7 +11,7 @@
 #include "grid/road_access.h"
 #include "grid/terrain.h"
 #include "grid/water.h"
-#include "js/js_game.h"
+#include "core/script_native.h"
 
 #include <cstring>
 
@@ -35,7 +35,7 @@ static int __ferry_partner_id(int bid) {
     building* partner = ferry ? ferry->partner() : nullptr;
     return partner ? partner->id : 0;
 }
-ANK_FUNCTION_1(__ferry_partner_id);
+ANK_FUNCTION(__ferry_partner_id);
 
 bool building_ferry::target_route_tile_blocked(int grid_offset) const {
     return false;

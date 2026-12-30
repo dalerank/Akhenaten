@@ -46,7 +46,7 @@
 #include "core/log.h"
 #include "core/xvalue.h"
 #include "core/console_command.h"
-#include "js/js_register.h"
+#include "core/archive.h"
 #include "graphics/elements/tooltip.h"
 
 #include <algorithm>

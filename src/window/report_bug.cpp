@@ -8,8 +8,8 @@
 #include "core/thread_pools.h"
 #include "graphics/elements/lang_text.h"
 #include "graphics/screenshot.h"
-#include "js/js_events.h"
-#include "js/js_game.h"
+#include "game/script_event.h"
+#include "core/script_native.h"
 #include "platform/platform.h"
 #include "platform/version.hpp"
 
@@ -293,4 +293,4 @@ static void report_bug_post_now() {
 void __game_report_bug(pcstr title, pcstr body) {
     report_bug_http_post(title, body);
 }
-ANK_FUNCTION_2(__game_report_bug)
+ANK_FUNCTION(__game_report_bug)

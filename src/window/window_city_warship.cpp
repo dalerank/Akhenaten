@@ -2,7 +2,7 @@
 
 #include "window_city.h"
 #include "window_city_mode.h"
-#include "js/js_register.h"
+#include "core/archive.h"
 #include "core/point.h"
 #include "city/city_figures.h"
 #include "city/object_info.h"

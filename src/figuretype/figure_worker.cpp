@@ -38,8 +38,8 @@
 #include "core/svector.h"
 #include "game/game_config.h"
 #include "grid/routing/routing.h"
-#include "js/js_game.h"
-#include "js/js_register.h"
+#include "core/script_native.h"
+#include "core/archive.h"
 
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(figure_worker);
 
@@ -1743,7 +1743,7 @@ static int __worker_force_farm_arrival(int fid, int farm_bid) {
     worker->poof();
     return farm->num_workers;
 }
-ANK_FUNCTION_2(__worker_force_farm_arrival)
+ANK_FUNCTION(__worker_force_farm_arrival)
 
 // Test helper: run OG find_work; return destination building id (0 if poofed / none).
 static int __worker_find_work(int fid) {
@@ -1759,7 +1759,7 @@ static int __worker_find_work(int fid) {
     building *dest = f->destination();
     return dest ? dest->id : 0;
 }
-ANK_FUNCTION_1(__worker_find_work)
+ANK_FUNCTION(__worker_find_work)
 
 static int __worker_block_material_for(int monument_bid, int mason_fid) {
     building *mon = building_get(monument_bid);
@@ -1778,7 +1778,7 @@ static int __worker_block_material_for(int monument_bid, int mason_fid) {
     worker->poof();
     return resource;
 }
-ANK_FUNCTION_2(__worker_block_material_for)
+ANK_FUNCTION(__worker_block_material_for)
 
 // OG laborer.c update_image / laborer_image_group.
 void figure_worker::update_animation() {

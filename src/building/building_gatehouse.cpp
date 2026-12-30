@@ -18,7 +18,7 @@
 #include "grid/orientation.h"
 #include "building/building_wall.h"
 
-#include "js/js_register.h"
+#include "core/archive.h"
 
 #include <algorithm>
 

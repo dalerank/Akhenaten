@@ -1,6 +1,6 @@
 #include "criteria.h"
 
-#include "js/js_game.h"
+#include "core/script_native.h"
 #include "scenario/scenario.h"
 
 static void script_add_field(std::vector<script_field>& fields, const std::string& name, win_criteria_t* goal) {

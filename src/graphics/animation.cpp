@@ -1,6 +1,6 @@
 #include "core/animation.h"
 
-#include "js/js_register.h"
+#include "core/archive.h"
 
 #include "core/image_desc.h"
 #include "graphics/image.h"

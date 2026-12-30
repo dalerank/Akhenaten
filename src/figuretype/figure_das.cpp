@@ -1,7 +1,7 @@
 #include "figure_das.h"
 
 #include "core/log.h"
-#include "js/js_register.h"
+#include "core/archive.h"
 
 #include <map>
 

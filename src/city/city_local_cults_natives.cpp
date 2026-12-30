@@ -1,0 +1,68 @@
+#include "city/city_local_cults.h"
+
+#include "core/profiler.h"
+#include "game/local_cults.h"
+#include "core/script_native.h"
+
+ANK_GLOBAL_OBJECT(city_local_cults(), __city_local_cults, farm_bonus_months, war_bonus_months, craft_bonus_months,
+  planned_theme, planned_cult, mission_restricts, last_rite_month, last_rite_year, last_rite_index);
+
+void __city_local_cults_refresh() {
+    city_local_cults().refresh_active();
+}
+ANK_FUNCTION(__city_local_cults_refresh)
+
+void __city_local_cults_unlock_all() {
+    city_local_cults().unlock_all();
+}
+ANK_FUNCTION(__city_local_cults_unlock_all)
+
+void __city_local_cults_set_unlocked(int cult_id, bool unlocked) {
+    city_local_cults().set_unlocked((e_local_cult)cult_id, unlocked);
+}
+ANK_FUNCTION(__city_local_cults_set_unlocked)
+
+bool __city_local_cults_is_unlocked(int cult_id) {
+    return city_local_cults().is_unlocked((e_local_cult)cult_id);
+}
+ANK_FUNCTION(__city_local_cults_is_unlocked)
+
+bool __city_local_cults_is_active(int cult_id) {
+    return city_local_cults().is_active((e_local_cult)cult_id);
+}
+ANK_FUNCTION(__city_local_cults_is_active)
+
+int __city_local_cults_appeased_months(int cult_id) {
+    return city_local_cults().appeased_months((e_local_cult)cult_id);
+}
+ANK_FUNCTION(__city_local_cults_appeased_months)
+
+xstring __city_local_cults_name(int cult_id) {
+    return local_cult_name((e_local_cult)cult_id);
+}
+ANK_FUNCTION(__city_local_cults_name)
+
+int __city_local_cults_count() {
+    return LOCAL_CULT_REGISTRY_COUNT;
+}
+ANK_FUNCTION(__city_local_cults_count)
+
+void __city_local_cults_apply_theme(int theme, int months) {
+    city_local_cults().apply_theme((e_festival_theme)theme, months);
+}
+ANK_FUNCTION(__city_local_cults_apply_theme)
+
+void __city_local_cults_apply_cult_festival(int cult_id, int theme) {
+    city_local_cults().apply_cult_festival((e_local_cult)cult_id, (e_festival_theme)theme);
+}
+ANK_FUNCTION(__city_local_cults_apply_cult_festival)
+
+void __city_local_cults_advance_month() {
+    city_local_cults().advance_month();
+}
+ANK_FUNCTION(__city_local_cults_advance_month)
+
+xstring __city_local_cults_next_rite_id(int month) {
+    return city_local_cults().next_calendar_rite_id(month);
+}
+ANK_FUNCTION(__city_local_cults_next_rite_id)

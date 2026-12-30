@@ -2,7 +2,7 @@
 #include "figure/figure_common.h"
 #include "figure/figure_type.h"
 
-#include "js/js_register.h"
+#include "core/archive.h"
 
 const e_pack_tokens_t ANK_CONFIG_ENUM(e_pack_type_tokens);
 const e_figure_type_tokens_t ANK_CONFIG_ENUM(e_figure_type_tokens);

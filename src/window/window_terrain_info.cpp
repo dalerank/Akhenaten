@@ -9,7 +9,7 @@
 #include "sound/sound.h"
 #include "window/building/common.h"
 #include "window/message_dialog.h"
-#include "js/js_struct.h"
+#include "core/script_struct.h"
 #include "graphics/elements/ui_event.h"
 #include "graphics/elements/ui_params.h"
 

@@ -412,7 +412,7 @@ bool bvariant::to_bool() const {
     case etype_float:
         return std::fabs(as_float()) > 0.f;
     default:
-        verify_no_crash("js_call_result_to_bool: string value");
+        verify_no_crash("bvariant::to_bool: string value");
     }
     return false;
 }

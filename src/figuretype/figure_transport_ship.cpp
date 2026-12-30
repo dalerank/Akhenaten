@@ -19,7 +19,7 @@
 #include "grid/routing/routing.h"
 #include "grid/terrain.h"
 #include "grid/water.h"
-#include "js/js_game.h"
+#include "core/script_native.h"
 #include "scenario/scenario.h"
 #include "window/window_city_transport.h"
 
@@ -1214,7 +1214,7 @@ void __transport_ship_embark(int ship_id, int formation_id) {
         ship->embark_formation(formation_id);
     }
 }
-ANK_FUNCTION_2(__transport_ship_embark)
+ANK_FUNCTION(__transport_ship_embark)
 
 void __transport_ship_sail_to(int ship_id, int x, int y) {
     figure *f = figure_get(ship_id);
@@ -1225,7 +1225,7 @@ void __transport_ship_sail_to(int ship_id, int x, int y) {
         ship->sail_to_landing(tile2i(x, y));
     }
 }
-ANK_FUNCTION_3(__transport_ship_sail_to)
+ANK_FUNCTION(__transport_ship_sail_to)
 
 int __transport_ship_has_troops(int ship_id) {
     figure *f = figure_get(ship_id);
@@ -1235,7 +1235,7 @@ int __transport_ship_has_troops(int ship_id) {
     auto *ship = smart_cast<figure_transport_ship>(f);
     return ship && ship->has_troops() ? 1 : 0;
 }
-ANK_FUNCTION_1(__transport_ship_has_troops)
+ANK_FUNCTION(__transport_ship_has_troops)
 
 static void figure_transport_ship_subscribe_events() {
     events::subscribe([](event_player_transport_embark ev) {

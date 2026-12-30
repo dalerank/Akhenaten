@@ -2,8 +2,8 @@
 #include "core/profiler.h"
 #include "core/xvalue.h"
 #include "game/game_events.h"
-#include "js/js_events.h"
-#include "js/js_game.h"
+#include "game/script_event.h"
+#include "core/script_native.h"
 #include "net/http_client.h"
 #include "core/log.h"
 #include "core/frame_hooks.h"
@@ -272,8 +272,8 @@ void ANK_REGISTER_APPLICATION_MODULE(register_github_module) {
 }
 
 ANK_FUNCTION(github_is_active)
-ANK_FUNCTION_2(github_get_recent_commits_async)
-ANK_FUNCTION_2(github_get_total_commits_async)
+ANK_FUNCTION(github_get_recent_commits_async)
+ANK_FUNCTION(github_get_total_commits_async)
 
 ANK_SCRIPT_EVENT(event_github_recent_commits_loaded, commits)
 ANK_SCRIPT_EVENT(event_github_totals_commits_loaded, current_commit)

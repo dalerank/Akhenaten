@@ -3,7 +3,7 @@
 #include "core/log.h"
 #include "das/das_vm.h"
 #include "game/player_profile.h"
-#include "js/js_register.h"
+#include "core/archive.h"
 
 #include <algorithm>
 

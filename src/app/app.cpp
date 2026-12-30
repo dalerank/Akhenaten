@@ -18,8 +18,7 @@
 #include "graphics/elements/ui.h"
 #include "graphics/elements/ui_imgui.h"
 #include "core/log.h"
-#include "js/js_events.h"
-#include "js/js_register.h"
+#include "game/script_event.h"
 #include "scenario/scenario.h"
 #include "window/popup_dialog.h"
 

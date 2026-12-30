@@ -9,7 +9,7 @@
 #include "core/xvalue.h"
 #include "das/das_vm.h"
 #include "figuretype/figure_animal.h"
-#include "js/js_game.h"
+#include "core/script_native.h"
 #include "grid/terrain.h"
 #include "city/map_soldier_strength.h"
 #include "city/map_hyena_strength.h"

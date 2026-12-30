@@ -31,7 +31,7 @@ struct request_slot_snap {
 request_slot_snap g_preserve[event_manager_t::editor_request_slots];
 bool g_preserve_active = false;
 
-bstring64 resource_js_token(e_resource r) {
+bstring64 resource_token(e_resource r) {
     bstring64 token("RESOURCE_");
     const xstring name = resource_name(r);
     for (pcstr p = name.c_str(); p && *p; ++p) {
@@ -345,7 +345,7 @@ bool editor_map_meta_write(pcstr map_path) {
             continue;
         }
         const editor_request &r = slots[i].req;
-        bstring64 res_tok = resource_js_token(r.resource);
+        bstring64 res_tok = resource_token(r.resource);
         std::fprintf(fp,
                      "\t\t{ slot: %d, year: %d, resource: %s, amount: %d, deadline_years: %d, kingdom: %d }\n",
                      i,
@@ -380,7 +380,7 @@ bool editor_map_meta_write(pcstr map_path) {
         if (pc.resource == RESOURCE_NONE || !pc.year) {
             continue;
         }
-        bstring64 res_tok = resource_js_token(pc.resource);
+        bstring64 res_tok = resource_token(pc.resource);
         std::fprintf(fp,
                      "\t\t{ slot: %d, year: %d, resource: %s, amount: %d, is_rise: %d }\n",
                      i,
@@ -397,7 +397,7 @@ bool editor_map_meta_write(pcstr map_path) {
         if (dc.resource == RESOURCE_NONE || !dc.year) {
             continue;
         }
-        bstring64 res_tok = resource_js_token(dc.resource);
+        bstring64 res_tok = resource_token(dc.resource);
         std::fprintf(fp,
                      "\t\t{ slot: %d, year: %d, resource: %s, route_id: %d, is_rise: %d }\n",
                      i,

@@ -103,9 +103,7 @@ struct DifficultyOptionsWindow : ModalWindow {
 1. Create in `graphics/elements/` inheriting from `ui::element`
 2. Override `draw()`, `load()`, property setters
 3. Add `dcast_*` helper for type-safe access if needed
-4. Script bindings if needed: an `ANK_REGISTER_UI_ELEMENT_PROTO` function builds the type prototype with
-   `ui_js_proto` (`ui_js.h`), which inherits `pos` / `screen_pos` / `size` / `enabled` from the shared element base
-   prototype; register only the type's own accessors and functions
+4. Script access if needed: natives on the element in `src/das/das_module_controls.cpp`
 
 ## Input Handling
 
@@ -128,4 +126,4 @@ struct DifficultyOptionsWindow : ModalWindow {
 - Windows must go through `window_manager()`, not drawn directly
 - Widgets called from main game loop — not modal, not pushed to window stack
 - Game UI goes through `ui::` (the game UI ImGui context); stock ImGui widgets only in debug overlays
-  (`overlay_menu_js.cpp`), not in regular windows/widgets
+  (`src/debug/`), not in regular windows/widgets
