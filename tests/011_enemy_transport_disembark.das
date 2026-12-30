@@ -19,6 +19,6 @@ function run_test() {
     test_reload_city_session()
     check(test_spawn_enemy_warship_on_water(ENEMY) != 0, "an enemy warship on the water")
     check(test_count_enemy_warships() >= 1, "enemy warships before Seth")
-    test_seth_sink_all_ships()
+    seth_sinks_ships()
     check_equal(test_count_enemy_warships(), 0, "enemy warships after Seth")
 }

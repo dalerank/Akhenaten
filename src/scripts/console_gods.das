@@ -35,7 +35,8 @@ function god_major_curse(var args : ConsoleArgs) {
 [console_command]
 function ra_no_trade(var args : ConsoleArgs) {
     let months = args.int(0)
-    ra_stop_trade(months)
+    religion().ra_no_traders_months_left = months
+    religion().ra_harshly_reduced_trading_months_left = months
     show_console_text("Ra no month trade {months}")
 }
 

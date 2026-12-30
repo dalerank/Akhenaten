@@ -18,10 +18,10 @@ function can_walk(tile : Tile) : bool {
     return tile.valid && (tile.raw_terrain & TERRAIN_IMPASSABLE_OSTRICH) == 0
 }
 
-function start_beast_raid(beast : FigureType; temple, complex : BuildingType) : bool {
+function start_beast_raid(beast : FigureType; homes) : bool {
     var starts : array<Tile>
     each_building($(var b : Building) {
-        if (b.building_type == temple || b.building_type == complex) {
+        if (find_index(homes, b.building_type) >= 0) {
             let road = b.road_access_tile()
             let start = road.can_walk() ? road : b.adjacent_land_tile()
             if (start.can_walk()) {

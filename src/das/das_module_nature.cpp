@@ -46,6 +46,7 @@ namespace {
 
         static city_plagues_t& plagues() { return city_plagues(); }
         static int32_t flood_season_month() { return floods().season_month; }
+        static void change_next_flood(int32_t quality) { floods().adjust_next_quality(quality); }
         static void play_soundtrack(const char* key) { events::emit(event_sound_track{key ? key : ""}); }
         static void log_info(const char* text) { logs::info("%s", text ? text : ""); }
 
@@ -161,6 +162,9 @@ void das_bind_nature(das::Module& module, das::ModuleLibrary& lib) {
 
     addExtern<DAS_BIND_FUN(B::plagues), SimNode_ExtFuncCallRef>(module, lib, "plagues", change_external, "B::plagues");
     addExtern<DAS_BIND_FUN(B::flood_season_month)>(module, lib, "flood_season_month", read, "B::flood_season_month");
+    addExtern<DAS_BIND_FUN(B::change_next_flood)>(module, lib, "change_next_flood", change_external,
+      "B::change_next_flood")
+      ->args({"quality"});
     addExtern<DAS_BIND_FUN(B::play_soundtrack)>(module, lib, "play_soundtrack", change_external, "B::play_soundtrack")
       ->args({"key"});
     addExtern<DAS_BIND_FUN(B::log_info)>(module, lib, "log_info", change_external, "B::log_info")->args({"text"});

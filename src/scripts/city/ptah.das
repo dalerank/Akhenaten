@@ -144,7 +144,7 @@ function start_ptah_frogs() {
 
 function start_scorpion_raid() : bool {
     return (game_feature("gameplay_ptah_scorpion_raid")
-        && start_beast_raid(FigureType.scorpion, BuildingType.temple_ptah, BuildingType.temple_complex_ptah))
+        && start_beast_raid(FigureType.scorpion, fixed_array(BuildingType.temple_ptah, BuildingType.temple_complex_ptah)))
 }
 
 [script_call]

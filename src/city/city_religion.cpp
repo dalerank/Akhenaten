@@ -1,6 +1,5 @@
 #include "city_religion.h"
 #include "city/buildings.h"
-#include "city/city_kingdome_relations.h"
 #include "city/city_population.h"
 #include "game/simulation.h"
 #include "game/simulation_time.h"
@@ -11,28 +10,16 @@
 #include "io/chunk_serializer.h"
 
 #include "building/construction_blessing.h"
-#include "building/building_granary.h"
-#include "building/building_house.h"
 #include "city/coverage.h"
 #include "city/city.h"
 #include "game/game_events.h"
-#include "city/city_health.h"
 #include "city/city_message.h"
 #include "core/profiler.h"
 #include "core/calc.h"
 #include "core/log.h"
 #include "core/random.h"
-#include "figure/formation.h"
-#include "city_floods.h"
 #include "game/game_config.h"
-#include "grid/routing/routing.h"
-#include "ratings.h"
-#include "scenario/scenario_invasion.h"
 #include "scenario/scenario.h"
-#include "city_religion_seth.h"
-#include "city_religion_osiris.h"
-#include "city_religion_ra.h"
-#include "city_religion_bast.h"
 #include "game/difficulty.h"
 #include "core/stable_array.h"
 #include "das/das_vm.h"
@@ -68,17 +55,6 @@ void city_gods_t::add_mood_bolts(int min_mood, const std::vector<int>& happy_ank
 
 city_gods_t& city_gods() {
     return xvalue<city_gods_t>::ref();
-}
-
-city_god* city_gods_t::get(e_god god) {
-    switch (god) {
-    case GOD_OSIRIS: return &god_osiris;
-    case GOD_RA: return &god_ra;
-    case GOD_SETH: return &god_seth;
-    case GOD_BAST: return &god_bast;
-    }
-
-    return nullptr;
 }
 
 void city_gods_t::reset() {
@@ -181,287 +157,31 @@ void city_gods_t::set_god_known(e_god god, e_god_status v) {
     gods[god].is_known = v;
 }
 
-static bool SETH_ships_destruction() {
-    // TODO
-    //                figure_sink_all_ships();
-    //                city_data.religion.neptune_sank_ships = 1;
-    return 0;
-}
-
-
-static bool BAST_refill_houses_and_bazaar() {
-    // TODO
-    //            city_sentiment_change_happiness(25);
-    // TODO
-    //            city_sentiment_set_max_happiness(40);
-    //            city_sentiment_change_happiness(-10);
-    //            if (city_city_health().value >= 80)
-    //                city_health_change(-50);
-    //            else if (city_city_health().value >= 60)
-    //                city_health_change(-40);
-    //            else
-    //                city_health_change(-20);
-    //            city_data.religion.venus_curse_active = true;
-    //            city_sentiment_update();
-    return 0;
-}
-
-static int compare_house_level(int A, int B) {
-    auto housea = building_get(A)->dcast_house();
-    auto houseb = building_get(B)->dcast_house();
-
-    const e_house_level hA = housea->house_level();
-    const e_house_level hB = houseb->house_level();
-
-    if (hA < hB)
-        return -1;
-    else if (hA > hB)
-        return 1;
-
-    return 0;
-}
-
-static void rearrange_CHILD(int arr[20], int first, int last) {
-    if (first >= last)
-        return;
-
-    int A, B;
-    while (first < last) {
-        A = first;
-        B = first + 1;
-
-        while (B <= last) {
-            if (compare_house_level(arr[B], arr[A]) > 0) // A is more evolved
-                A = B;
-            B++;
-        }
-        std::swap(arr[A], arr[last]);
-        last--;
+void city_gods_t::call_god(e_god god, pcstr act) {
+    static constexpr std::array<pcstr, MAX_GODS> names = {"osiris", "ra", "ptah", "seth", "bast"};
+    if (god >= GOD_OSIRIS && god < MAX_GODS) {
+        das_vm().script_call(bstring64(names[god], "_", act).c_str());
     }
-}
-
-static void rearrange_dark_magic(int arr[20]) {
-    auto DBG = (int(*)[20])arr;
-
-    int cache_first[30];
-    int cache_last[30];
-    int j = 0;
-
-    int first = 0;
-    int last = 19;
-
-    int A, B;
-    int size;
-
-REDO:
-    size = last - first + 1; // starts with 20
-    if (size > 8) {
-        std::swap(arr[first], arr[size / 2]);
-
-        A = first;
-        B = last + 1;
-
-        while (true) {
-            // finds the first house better than than the one at the top!
-            do {
-                A++;
-                if (A > last)
-                    break;
-            } while (compare_house_level(arr[A], arr[first]) < 1);
-
-            // finds the last house worse than the one at the top!
-            do {
-                B--;
-                if (B <= first)
-                    break;
-            } while (compare_house_level(arr[B], arr[first]) > -1);
-
-            if (A > B)
-                break;
-            else // continue the loop
-                std::swap(arr[A], arr[B]);
-        }
-
-        std::swap(arr[first], arr[B]);
-        if (B - 1 - first < last - A) {
-            if (A < last) {
-                cache_first[j] = A;
-                cache_last[j] = last;
-                j++;
-            }
-            if (first + 1 < B) {
-                last = B - 1;
-                goto REDO;
-            }
-        } else {
-            if (first + 1 < B) {
-                cache_first[j] = first;
-                cache_last[j] = B - 1;
-                j++;
-            }
-
-            if (A < last) {
-                first = A;
-                goto REDO;
-            }
-        }
-    } else {
-        rearrange_CHILD(arr, first, last);
-    }
-
-    j--;
-    if (j < 0)
-        return;
-    first = cache_first[j];
-    last = cache_last[j];
-    goto REDO;
-}
-
-bool city_gods_t::BAST_houses_destruction() {
-    int houses[20] = {0};
-    int houses_found = 0;
-    // first, find the first 20 houses
-    for (int i = 1; i < MAX_BUILDINGS; ++i) {
-        building* b = building_get(i);
-        if (b->state != BUILDING_STATE_VALID || !b->is_house())
-            continue;
-        if (houses_found < 20)
-            houses[houses_found++] = i; // add to the list
-        else
-            break; // found 20 houses, job done!
-    }
-
-    if (houses_found > 19) {
-        rearrange_dark_magic(houses); // ???????????????
-                                      //        FUN_00561c09(houses_array,20,4,&LAB_004c42d0);
-        for (int i = 20; i < MAX_BUILDINGS; ++i) {
-            auto house = building_get(i)->dcast_house();
-            if (!house || house->state() != BUILDING_STATE_VALID) {
-                continue;
-            }
-
-            int this_house_level = house->house_level();
-            int last_house_level = building_get(houses[19])->dcast_house()->house_level();
-            if (this_house_level > last_house_level) { // found house more evolved than the initial 20 houses
-
-                // where to stuff this new house? find the appropriate spot index
-                for (int j = 0; j < 20; ++j) {
-                    if (building_get(houses[j])->dcast_house()->house_level() < this_house_level) {
-                        // found a spot! the next in the list is an inferior house -- shift all the
-                        // items in the list from this point onward down ONE SLOT, and insert here.
-                        for (int k = 19; k > j; --k)
-                            houses[k] = houses[k - 1]; // copy from above slot
-                        houses[j] = i;                 // assign the new building to the original slot
-                        break;
-                    }
-                }
-            }
-            // didn't find any better houses, OR we filled the 20 houses completely AGAIN
-        }
-    }
-
-    if (houses_found > 0) {
-        for (int i = 0; i < houses_found; ++i) {
-            if (houses[i] != 0) {
-                building_get(houses[i])->destroy_by_fire();
-            }
-        }
-        routing().update_land();
-        return true;
-    }
-    return false;
 }
 
 void city_gods_t::perform_major_blessing(e_god god, bool force_construction) {
-    if (construction_blessing().try_bless(god, true, force_construction)) {
-        return;
-    }
-
-    switch (god) {
-    case GOD_OSIRIS:
-        if (anti_scum_random_bool()) {
-            // OG: city flag until the next floodplain harvest wave (all floodplain farms).
-            osiris_double_farm_yield_days = 1;
-            osiris_double_farm_yield_used = false;
-            messages::god(GOD_OSIRIS, "message_blessing_from_osiris" );
-            return;
-        } else {
-            // better next flood quality
-            floods().adjust_next_quality((anti_scum_random_15bit() % 3 * 5 + 10) * 2);
-            messages::god(GOD_OSIRIS, "message_blessing_inundation_from_osiris" );
-            return;
-        }
-        break;
-
-    case GOD_RA:
-        if (anti_scum_random_bool()) {
-            // exports sell for 150% profits for the next 12 months
-            ra_150_export_profits_months_left = 12;
-            messages::god(GOD_RA, "message_blessing_trade_from_ra" );
-            return;
-        } else {
-            // increased kingdom by 15
-            city_kingdome().change(15);
-            messages::god(GOD_RA, "message_blessing_ra_kingdom" );
-            return;
-        }
-        break;
-
-    case GOD_PTAH:
-        das_vm().script_call("ptah_major_blessing");
-        return;
-
-    case GOD_SETH:
-        seth_crush_enemy_troops = 10;
-        messages::god(GOD_SETH, "message_blessing_trade_from_seth");
-        return;
-
-    case GOD_BAST:
-        // fills houses and bazaars
-        BAST_refill_houses_and_bazaar();
-        messages::god(GOD_BAST, "message_blessing_from_bast");
-        return;
+    if (!construction_blessing().try_bless(god, true, force_construction)) {
+        call_god(god, "major_blessing");
     }
 }
 
 void city_gods_t::perform_minor_blessing(e_god god, bool force_construction) {
-    if (construction_blessing().try_bless(god, false, force_construction)) {
-        return;
-    }
-
-    if (god == GOD_PTAH) {
-        das_vm().script_call("ptah_minor_blessing");
-        return;
-    }
-
-    auto god_ptr = get(god);
-    if (god_ptr) {
-        god_ptr->perform_minor_blessing();
+    if (!construction_blessing().try_bless(god, false, force_construction)) {
+        call_god(god, "minor_blessing");
     }
 }
 
 void city_gods_t::perform_major_curse(e_god god) {
-    if (god == GOD_PTAH) {
-        das_vm().script_call("ptah_major_curse");
-        return;
-    }
-
-    auto god_ptr = get(god);
-    if (god_ptr) {
-        god_ptr->perform_major_curse();
-    }
+    call_god(god, "major_curse");
 }
 
 void city_gods_t::perform_minor_curse(e_god god) {
-    if (god == GOD_PTAH) {
-        das_vm().script_call("ptah_minor_curse");
-        return;
-    }
-
-    auto god_ptr = get(god);
-    if (god_ptr) {
-        god_ptr->perform_minor_curse();
-    }
+    call_god(god, "minor_curse");
 }
 
 void city_gods_t::update_curses_and_blessings(e_god randm_god, e_god_event force) {

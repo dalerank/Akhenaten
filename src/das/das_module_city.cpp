@@ -224,6 +224,7 @@ namespace {
         static void figure_move_ticks(figure& f, int32_t ticks) { f.move_ticks(ticks); }
         static void figure_advance_action(figure& f, int32_t action) { f.advance_action((short)action); }
         static void figure_set_move_type(figure& f, int32_t type) { f.allow_move_type = (e_move_type)type; }
+        static bool figure_is_boat(figure& f) { return f.is_boat(); }
         static void figure_set_flag(figure& f, int32_t flag, bool value) { f.set_flag((e_figure_flag)flag, value); }
         static bool figure_in_attack(const figure& f) { return f.in_attack(); }
         static void figure_fight(figure& f) { f.figure_combat_handle_attack(); }
@@ -1601,6 +1602,9 @@ public:
         addExtern<DAS_BIND_FUN(das_city_bindings::figure_set_move_type)>(*this, lib, "set_move_type",
           SideEffects::modifyArgument, "das_city_bindings::figure_set_move_type")
           ->args({"f", "type"});
+        addExtern<DAS_BIND_FUN(das_city_bindings::figure_is_boat)>(*this, lib, ".`is_boat", SideEffects::none,
+          "das_city_bindings::figure_is_boat")
+          ->args({"f"});
         addExtern<DAS_BIND_FUN(das_city_bindings::figure_set_flag)>(*this, lib, "set_flag", SideEffects::modifyArgument,
           "das_city_bindings::figure_set_flag")
           ->args({"f", "flag", "value"});

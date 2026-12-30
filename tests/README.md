@@ -95,7 +95,7 @@ See **IT1** in `REMAKE_TODO.md` / `REMAKE_NOTES.md` §4.
 | `327_enemy_chariot_registered.das` | Every `FIGURE_ENEMY_*_CHARIOT` resolves to a registered enemy class (`test_enemy_figure_registered`) instead of asserting; Assyrian/Hyksos chariots (missions 32/33) covered (F2) |
 | `391_enemy_warship_registered.das` | Every `FIGURE_ENEMY_*_WAR_SHIP` (+ galera / generic 93) resolves to a registered enemy class (`test_enemy_figure_registered`); E3a enemy fleet start |
 | `010_enemy_transport_registered.das` | Every `FIGURE_ENEMY_*_TRANSPORT_SHIP` (+ generic 92 / egyptian 51 / barbarian 115) resolves to a registered enemy class; E3b |
-| `011_enemy_transport_disembark.das` | E3b disembark smoke + E3c `via_sea` fleet spawn + E3a-smoke `sink_all_ships` on enemy warship |
+| `011_enemy_transport_disembark.das` | E3b disembark smoke + E3c `via_sea` fleet spawn + E3a-smoke `seth_sinks_ships` on enemy warship |
 | `522_egyptian_melee_registered.das` | ES2: egyptian melee 45/49/50/53 registered (`test_enemy_figure_registered`) |
 | `526_egyptian_mount_registered.das` | ES3: camel 46 + mounted archer 52 register + spawn smoke |
 | `012_egyptian_elephant.das` | ES4: elephant 47 register + spawn + soldier target |

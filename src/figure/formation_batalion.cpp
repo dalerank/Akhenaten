@@ -125,35 +125,6 @@ void formation::return_home() {
     }
 }
 
-bool formations_t::curse_batalion() {
-    formation* best_legion = 0;
-    int best_legion_weight = 0;
-    for (int i = 1; i < MAX_FORMATIONS; i++) {
-        formation* m = get(i);
-        if (m->in_use && m->own_batalion) {
-            int weight = m->num_figures;
-            if (m->figure_type == FIGURE_STANDARD_BEARER)
-                weight *= 2;
-
-            if (weight > best_legion_weight) {
-                best_legion_weight = weight;
-                best_legion = m;
-            }
-        }
-    }
-    if (!best_legion)
-        return false;
-
-    for (int i = 0; i < formation::max_figures_count; i++) {
-        if (best_legion->figures[i] > 0)
-            figure_get(best_legion->figures[i])->action_state = ACTION_2_SOLDIER_RETURNING_TO_BARRACKS;
-    }
-
-    best_legion->cursed_by_seth = 96;
-    calculate_figures();
-    return true;
-}
-
 formation_id formations_t::batalion_at(tile2i tile) const {
     figure_id fid = map_figure_foreach_until(tile.grid_offset(), TEST_SEARCH_FORMATION);
     if (fid <= 0) {

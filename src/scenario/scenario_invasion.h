@@ -207,8 +207,6 @@ private:
 };
 invasions_t& invasions();
 
-extern const int LOCAL_UPRISING_NUM_ENEMIES[20];
-
 int city_own_warships();
 
 int map_invasion_point(tile2i point);

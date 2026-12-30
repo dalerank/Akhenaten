@@ -98,10 +98,6 @@ namespace {
         static void major_blessing(int32_t id) { city_gods().perform_major_blessing((e_god)id, true); }
         static void minor_curse(int32_t id) { city_gods().perform_minor_curse((e_god)id); }
         static void major_curse(int32_t id) { city_gods().perform_major_curse((e_god)id); }
-        static void ra_stop_trade(int32_t months) {
-            city_gods().ra_no_traders_months_left = (uint8_t)months;
-            city_gods().ra_harshly_reduced_trading_months_left = (uint8_t)months;
-        }
 
         static floods_t& flood_state() { return floods(); }
         static int32_t flood_end_cycle() { return floods().end_cycle(); }
@@ -156,7 +152,7 @@ namespace {
             opts.kind = opts.enemy_type == ENEMY_12_EGYPTIAN ? INVASION_KIND_PHARAOH : INVASION_KIND_FOREIGN;
             invasions().start(opts);
         }
-        static void launch_invasion(e_enemy_type enemy, int32_t size, int32_t want_destroy, const char* message) {
+        static bool launch_invasion(e_enemy_type enemy, int32_t size, int32_t want_destroy, const char* message) {
             invasion_opts_t opts;
             opts.enemy_type = enemy;
             opts.size = size;
@@ -165,10 +161,11 @@ namespace {
             opts.invasion_id = 23;
             opts.want_destroy = (uint8_t)want_destroy;
             const tile2i tile = invasions().launch(opts);
-            if (tile.valid()) {
+            if (tile.valid() && *text(message)) {
                 invasions_t::emit_local_invasion_attack_message(text(message),
                   (uint16_t)invasions().last_internal_invasion_id, tile.grid_offset());
             }
+            return tile.valid();
         }
         static void run_event(int32_t tag) { scenario().events.run_now(tag); }
 
@@ -339,7 +336,6 @@ static void das_bind_city_cheats(das::Module& module, das::ModuleLibrary& lib) {
     add_cheat<DAS_BIND_FUN(B::major_blessing)>(module, lib, "major_blessing", {"god"});
     add_cheat<DAS_BIND_FUN(B::minor_curse)>(module, lib, "minor_curse", {"god"});
     add_cheat<DAS_BIND_FUN(B::major_curse)>(module, lib, "major_curse", {"god"});
-    add_cheat<DAS_BIND_FUN(B::ra_stop_trade)>(module, lib, "ra_stop_trade", {"months"});
 
     add_cheat_ref<DAS_BIND_FUN(B::flood_state)>(module, lib, "floods");
     add_cheat<DAS_BIND_FUN(B::flood_end_cycle)>(module, lib, "flood_end_cycle");

@@ -2,12 +2,11 @@
 
 #include "city/city_religion.h"
 #include "io/io_buffer.h"
-#include "city/city_religion_osiris.h"
 
 void city_gods_chunk::bind_data(io_buffer* iob) {
     iob->bind(BIND_SIGNATURE_INT32, &city_gods().bast_curse_active);
     iob->bind(BIND_SIGNATURE_INT32, &city_gods().seth_crush_enemy_troops);
-    iob->bind(BIND_SIGNATURE_INT8, &god_osiris.sank_ships);
+    iob->bind____skip(1);
     iob->bind(BIND_SIGNATURE_UINT8, &city_gods().coverage_common);
     iob->bind(BIND_SIGNATURE_UINT8, &city_gods().coverage[GOD_OSIRIS]);
     iob->bind(BIND_SIGNATURE_UINT8, &city_gods().coverage[GOD_RA]);

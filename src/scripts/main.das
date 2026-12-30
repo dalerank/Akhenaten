@@ -121,6 +121,11 @@ require city/crime_rules
 require city/population_rules
 require city/migration_rules
 require city/god_rules
+require city/osiris
+require city/ra
+require city/ptah
+require city/seth
+require city/bast
 require city/environment_rules
 require city/difficulty_levels
 require city/routing_rules

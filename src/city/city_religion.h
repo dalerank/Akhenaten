@@ -48,13 +48,6 @@ struct god_state {
 };
 ANK_CONFIG_PROPERTY(god_state, is_known, mood, wrath_bolts, happy_ankhs, months_since_festival)
 
-class city_god {
-public:
-    virtual void perform_major_curse() {}
-    virtual void perform_minor_curse() {}
-    virtual void perform_minor_blessing() {}
-};
-
 template<>
 struct stable_array_max_elements<god_state::static_params_t> {
     enum { max_elements = MAX_GODS };
@@ -104,8 +97,6 @@ struct city_gods_t {
     uint8_t coverage[MAX_GODS];
     uint8_t coverage_common;
 
-    city_god *get(e_god god);
-
     bool is_god_available(int mask, e_god g) {
         int god_mask = (1 << g);
         return ((mask & god_mask) == god_mask);
@@ -138,12 +129,12 @@ struct city_gods_t {
     void set_god_known(e_god god, e_god_status v);
     e_god find_least_happy_god() const;
     bool calculate_least_happy_god();
-    bool BAST_houses_destruction();
     void spirit_of_seth_mark_used();
     void perform_minor_blessing(e_god god, bool force_construction = false);
     void perform_minor_curse(e_god god);
     void perform_major_blessing(e_god god, bool force_construction = false);
     void perform_major_curse(e_god god);
+    static void call_god(e_god god, const char* act);
     void update_curses_and_blessings(e_god randm_god, e_god_event force);
 };
 

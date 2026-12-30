@@ -255,7 +255,6 @@ struct formations_t {
     void move_herds_away(tile2i tile);
     void update_all(bool skip_morale);
 
-    bool curse_batalion();
     formation_id batalion_at(tile2i tile) const;
     int batalion_at_building(int grid_offset) const;
     int rioter_target_building(int* x_tile, int* y_tile) const;

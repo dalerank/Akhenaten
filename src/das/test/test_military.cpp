@@ -13,7 +13,6 @@
 #include "city/city.h"
 #include "city/city_buildings.h"
 #include "city/city_figures.h"
-#include "city/city_religion_seth.h"
 #include "city/legion_requests.h"
 #include "city/object_info.h"
 #include "core/log.h"
@@ -952,11 +951,6 @@ int __test_spawn_enemy_warship_on_water(e_enemy_type enemy_type) {
     return f && f->is_valid() ? f->id : 0;
 }
 ANK_FUNCTION(__test_spawn_enemy_warship_on_water);
-
-void __test_seth_sink_all_ships() {
-    god_seth.sink_all_ships();
-}
-ANK_FUNCTION(__test_seth_sink_all_ships);
 
 #include "core/random.h"
 

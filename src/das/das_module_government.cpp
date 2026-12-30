@@ -6,6 +6,7 @@
 #include "city/buildings.h"
 #include "city/city_buildings.h"
 #include "city/city_festival.h"
+#include "city/city_health.h"
 #include "city/city_houses.h"
 #include "city/city_kingdome_relations.h"
 #include "city/city_local_cults.h"
@@ -25,6 +26,7 @@ using kingdom_gift = city_kingdome_t::gift_t;
 MAKE_TYPE_FACTORY(Kingdom, city_kingdome_t);
 MAKE_TYPE_FACTORY(KingdomGift, kingdom_gift);
 MAKE_TYPE_FACTORY(Festival, city_festival_t);
+MAKE_TYPE_FACTORY(Religion, city_gods_t);
 MAKE_TYPE_FACTORY(CityMission, city_mission_t);
 MAKE_TYPE_FACTORY(BuildPlanner, build_planner);
 
@@ -53,6 +55,7 @@ namespace {
     struct das_government_bindings {
         static city_kingdome_t& kingdom() { return city_kingdome(); }
         static city_festival_t& festival() { return city_festival(); }
+        static city_gods_t& religion() { return city_gods(); }
         static city_mission_t& mission() { return city_mission(); }
         static build_planner& planner() { return city_planner(); }
 
@@ -75,6 +78,8 @@ namespace {
         static void god_festival_held(int32_t god) { city_gods().gods[god].months_since_festival = 0; }
         static void god_may_bless_again(int32_t god) { city_gods().gods[god].blessing_done = 0; }
         static void houses_change_happiness(int32_t amount) { city_houses().change_happiness(amount); }
+        static void houses_limit_happiness(int32_t highest) { city_houses().set_max_happiness(highest); }
+        static void change_city_health(int32_t amount) { city_health().change(amount); }
 
         static int32_t monument_goal(int32_t slot) {
             const auto& monuments = scenario().monuments;
@@ -114,6 +119,10 @@ namespace das {
 
     struct FestivalAnnotation : ManagedStructureAnnotation<city_festival_t, false, false> {
         FestivalAnnotation(ModuleLibrary& ml) : ManagedStructureAnnotation("Festival", ml) {}
+    };
+
+    struct ReligionAnnotation : ManagedStructureAnnotation<city_gods_t, false, false> {
+        ReligionAnnotation(ModuleLibrary& ml) : ManagedStructureAnnotation("Religion", ml) {}
     };
 
     struct CityMissionAnnotation : ManagedStructureAnnotation<city_mission_t, false, false> {
@@ -157,6 +166,7 @@ void das_bind_government(das::Module& module, das::ModuleLibrary& lib) {
     module.addAnnotation(new KingdomGiftAnnotation(lib));
     module.addAnnotation(new KingdomAnnotation(lib));
     module.addAnnotation(new FestivalAnnotation(lib));
+    module.addAnnotation(new ReligionAnnotation(lib));
     module.addAnnotation(new CityMissionAnnotation(lib));
     module.addAnnotation(new BuildPlannerAnnotation(lib));
 
@@ -205,6 +215,24 @@ void das_bind_government(das::Module& module, das::ModuleLibrary& lib) {
     addExtern<DAS_BIND_FUN(B::houses_change_happiness)>(module, lib, "houses_change_happiness", action,
       "B::houses_change_happiness")
       ->args({"amount"});
+    addExtern<DAS_BIND_FUN(B::houses_limit_happiness)>(module, lib, "houses_limit_happiness", action,
+      "B::houses_limit_happiness")
+      ->args({"highest"});
+    addExtern<DAS_BIND_FUN(B::change_city_health)>(module, lib, "change_city_health", action, "B::change_city_health")
+      ->args({"amount"});
+
+    add_government_state<DAS_BIND_FUN(B::religion)>(module, lib, "religion");
+    DAS_STATE_FIELD(city_gods_t, bast_curse_active);
+    DAS_STATE_FIELD(city_gods_t, ra_150_export_profits_months_left);
+    DAS_STATE_FIELD(city_gods_t, ra_harshly_reduced_trading_months_left);
+    DAS_STATE_FIELD(city_gods_t, ra_no_traders_months_left);
+    DAS_STATE_FIELD(city_gods_t, ra_slightly_reduced_trading_months_left);
+    DAS_STATE_FIELD(city_gods_t, ra_slightly_increased_trading_months_left);
+    DAS_STATE_FIELD(city_gods_t, seth_crush_enemy_troops);
+    DAS_STATE_FIELD(city_gods_t, seth_protect_player_troops_months);
+    DAS_STATE_FIELD(city_gods_t, osiris_double_farm_yield_days);
+    DAS_STATE_FIELD(city_gods_t, osiris_double_farm_yield_used);
+    DAS_STATE_FIELD(city_gods_t, osiris_flood_will_destroy_active);
 
     add_government_state<DAS_BIND_FUN(B::mission)>(module, lib, "city_mission");
     addExtern<DAS_BIND_FUN(B::monument_goal)>(module, lib, "monument_goal", read, "B::monument_goal")->args({"slot"});

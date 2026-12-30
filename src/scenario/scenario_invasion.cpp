@@ -134,7 +134,6 @@ void invasions_t::invasion_type_counts(const invasion_opts_t& opts, int size, in
     *n1 += size - (*n1 + *n2 + *n3);
 }
 
-const int LOCAL_UPRISING_NUM_ENEMIES[20] = {0, 0, 0, 0, 0, 3, 3, 3, 0, 6, 6, 6, 6, 6, 9, 9, 9, 9, 9, 9};
 
 invasions_t& invasions() {
     static invasions_t instance;
