@@ -515,3 +515,23 @@ function check_building_placed(id : int; kind : BuildingType) : bool {
     let tile = building_tile(id)
     return check_equal(building_at(tile.x, tile.y), id, "the building on the tile of {id}") && same_type
 }
+
+function add_goods(id : int; goods : Resource; amount : int) {
+    building_at(id).consume_resource(goods, -amount)
+}
+
+function check_by_difficulty(kind : BuildingType; field : string; want : int[5]) {
+    for (value, difficulty in want, count()) {
+        check_equal(test_building_dcy(kind, field, difficulty), value, "{field} of {kind} at difficulty {difficulty}")
+    }
+}
+
+function connect_store(id : int) : int {
+    let tile = building_tile(id)
+    for (x in range(-1, building_at(id).size + 1)) {
+        map_terrain_add(tile + int2(x, -1), TERRAIN_ROAD)
+    }
+    test_update_road_network()
+    building_at(id).has_road_access = true
+    return test_tile_road_network(test_grid_offset_xy(tile.x, tile.y - 1))
+}

@@ -52,33 +52,6 @@ static void __test_make_deep_water(int x, int y) {
 }
 ANK_FUNCTION_2(__test_make_deep_water);
 
-static int __test_flotsam_spawn(int kind) {
-    return das_vm().script_call("spawn_flotsam", {bvariant(kind)}).as_int32();
-}
-ANK_FUNCTION_1(__test_flotsam_spawn);
-
-static void __test_flotsam_spawn_update_day() {
-    das_vm().script_call("flotsam_day");
-}
-ANK_FUNCTION(__test_flotsam_spawn_update_day);
-
-static int __test_docker_haul_amount() {
-    return das_vm().script_call("docker_haul_amount").as_int32();
-}
-ANK_FUNCTION(__test_docker_haul_amount);
-
-static int __test_docker_import_loads(int yard_bid, e_resource resource, int max_amount) {
-    building* b = building_get(yard_bid);
-    auto* yard = b ? b->dcast_storage_yard() : nullptr;
-    if (!yard || !b->is_valid() || resource <= RESOURCE_NONE || resource >= RESOURCES_MAX) {
-        return -1;
-    }
-    return das_vm()
-      .script_call("docker_import_loads", {bvariant(yard_bid), bvariant(resource), bvariant(max_amount)})
-      .as_int32();
-}
-ANK_FUNCTION_3(__test_docker_import_loads);
-
 static int __test_shipyard_queue_ship(int bid, int fid) {
     return shipyard_repair_queues().queue_ship((figure_id)fid, (building_id)bid) ? 1 : 0;
 }

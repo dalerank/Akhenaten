@@ -104,20 +104,6 @@ static int __test_frog_create_at(int bid, int x, int y) {
 }
 ANK_FUNCTION_3(__test_frog_create_at);
 
-static int __test_frog_infest_house(int bid) {
-    building* b = building_get(bid);
-    if (!b || !b->is_valid()) {
-        return 0;
-    }
-    das_vm().script_call("infest_house", {bvariant(bid)});
-    auto* house = b->dcast_house();
-    if (!house) {
-        return 0;
-    }
-    return house->runtime_data().frog_infest_days > 0 ? 1 : 0;
-}
-ANK_FUNCTION_1(__test_frog_infest_house);
-
 static int __test_plagues_locusts_countdown() {
     return city_plagues().locusts_countdown;
 }

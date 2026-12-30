@@ -503,24 +503,6 @@ static int __test_market_buyer_og_is_food_trip(int fid) {
 }
 ANK_FUNCTION_1(__test_market_buyer_og_is_food_trip);
 
-static int __test_bazaar_og_food_destination(int bid) {
-    auto* bazaar = building_get(bid)->dcast_bazaar();
-    if (!bazaar) {
-        return -1;
-    }
-    return das_vm().script_call("bazaar_shopper_store", {bvariant((int32_t)bid), bvariant(true)}).as_int32();
-}
-ANK_FUNCTION_1(__test_bazaar_og_food_destination);
-
-static int __test_bazaar_og_goods_destination(int bid) {
-    auto* bazaar = building_get(bid)->dcast_bazaar();
-    if (!bazaar) {
-        return -1;
-    }
-    return das_vm().script_call("bazaar_shopper_store", {bvariant((int32_t)bid), bvariant(false)}).as_int32();
-}
-ANK_FUNCTION_1(__test_bazaar_og_goods_destination);
-
 static int __test_bazaar_max_buyers_param() {
     return das_vm().script_call("bazaar_max_buyers").as_int32();
 }
@@ -557,26 +539,6 @@ static int __test_bazaar_pick_next_inventory(int bid) {
 }
 ANK_FUNCTION_1(__test_bazaar_pick_next_inventory);
 
-static int __test_bazaar_get_storage_inventory(int bid) {
-    return __test_bazaar_pick_next_inventory(bid);
-}
-ANK_FUNCTION_1(__test_bazaar_get_storage_inventory);
-
-static int __test_bazaar_get_storage_destination_id(int bid) {
-    auto* bazaar = building_get(bid)->dcast_bazaar();
-    if (!bazaar) {
-        return -1;
-    }
-    return das_vm().script_call("bazaar_next_store", {bvariant((int32_t)bid)}).as_int32();
-}
-ANK_FUNCTION_1(__test_bazaar_get_storage_destination_id);
-
-static int __test_bazaar_get_storage_destination_type(int bid) {
-    const int store = __test_bazaar_get_storage_destination_id(bid);
-    return store > 0 ? building_get(store)->type : store;
-}
-ANK_FUNCTION_1(__test_bazaar_get_storage_destination_type);
-
 static int __test_bazaar_set_desired_variety(int bid, int value) {
     auto* bazaar = building_get(bid)->dcast_bazaar();
     if (!bazaar) {
@@ -608,26 +570,6 @@ static int __test_bazaar_min_variety(int bid) {
     return bazaar ? bazaar->min_variety() : -1;
 }
 ANK_FUNCTION_1(__test_bazaar_min_variety);
-
-static int __test_bazaar_waiting_for_mill(int bid) {
-    auto* bazaar = building_get(bid)->dcast_bazaar();
-    return bazaar ? das_vm().script_call("bazaar_waits_for_mill", {bvariant((int32_t)bid)}).as_bool() : -1;
-}
-ANK_FUNCTION_1(__test_bazaar_waiting_for_mill);
-
-static int __test_market_buyer_take_food(int fid, int market_id, int storage_id) {
-    figure* f = figure_get(fid);
-    if (!f || f->type != FIGURE_MARKET_BUYER) {
-        return -1;
-    }
-    if (f->home() != building_get(market_id)) {
-        return -1;
-    }
-    return das_vm()
-      .script_call("buyer_fetches_food", {bvariant((int32_t)fid), bvariant((int32_t)storage_id)})
-      .as_bool();
-}
-ANK_FUNCTION_3(__test_market_buyer_take_food);
 
 static int __test_bazaar_set_inventory(int bid, int inv, int amount) {
     auto* bazaar = building_get(bid)->dcast_bazaar();
@@ -930,14 +872,6 @@ static int __test_granary_clear_allowed_food(int bid, int food_index) {
     return 1;
 }
 ANK_FUNCTION_2(__test_granary_clear_allowed_food);
-
-static int __test_city_allowed_food(int food_index) {
-    if (food_index < 0 || food_index >= INVENTORY_MAX_FOOD) {
-        return 0;
-    }
-    return (int)city_resource().allowed_foods(food_index);
-}
-ANK_FUNCTION_1(__test_city_allowed_food);
 
 static int __test_set_allowed_food(int food_index, e_resource resource) {
     if (food_index < 0 || food_index >= INVENTORY_MAX_FOOD) {

@@ -173,10 +173,10 @@
         </details>
 
         <details>
-          <summary>House behaviour — <code>src/building/building_house.* / house.js</code></summary>
+          <summary>House behaviour — <code>src/building/building_house.*</code></summary>
           <div class="details-body">
-            <p>Occupancy and evolution are handled by <span class="file-ref">src/building/building_house.cpp</span> / <span class="file-ref">building_house.h</span>. The "vacant" state is queried in script through <span class="file-ref">src/scripts/building/house.js</span>:</p>
-            <pre><code><span class="ty">House</span>.property.is_vacant_lot = { get: <span class="kw">function</span>() { <span class="kw">return</span> <span class="kw">this</span>.<span class="fn">__is_vacant_lot</span>() } }</code></pre>
+            <p>Occupancy and evolution are handled by <span class="file-ref">src/building/building_house.cpp</span> / <span class="file-ref">building_house.h</span>. Scripts ask for the "vacant" state with a property of the building, see <span class="file-ref">src/scripts/das/console_commands.das</span>:</p>
+            <pre><code><span class="kw">if</span> (house.is_house &amp;&amp; !house.is_vacant_lot)</code></pre>
             <p>A lot is "vacant" while it is the Crude Hut tier with zero population; immigration sets population &gt; 0, after which the standard housing evolution checks (food, water, goods, services, desirability) drive upgrades and downgrades. See the <a href="housing.html#dev">Housing developer reference</a> for the full tier model.</p>
           </div>
         </details>

@@ -6,20 +6,10 @@ let STAFF = 12
 let DONE = 400
 let LOAD = 100
 
-function check_by_difficulty(kind : BuildingType; field : string; want : int[5]) {
-    for (value, difficulty in want, count()) {
-        check_equal(test_building_dcy(kind, field, difficulty), value, "{field} of {kind} at difficulty {difficulty}")
-    }
-}
-
 function place_checked(kind : BuildingType; tile : int2 = int2(-1)) : int {
     let id = tile.x < 0 ? test_building_place(kind) : test_building_place(kind, tile)
     check_building_placed(id, kind)
     return id
-}
-
-function add_goods(id : int; goods : Resource; amount : int) {
-    building_at(id).consume_resource(goods, -amount)
 }
 
 function staff_building(id, workers : int) {
@@ -109,16 +99,6 @@ struct Workshop {
 function add_rocks(site : int2; terrain : int = TERRAIN_ROCK) {
     map_terrain_add(site + int2(2, 0), terrain)
     map_terrain_add(site + int2(2, 1), terrain)
-}
-
-function connect_store(id : int) : int {
-    let tile = building_tile(id)
-    for (x in range(-1, building_at(id).size + 1)) {
-        map_terrain_add(tile + int2(x, -1), TERRAIN_ROAD)
-    }
-    test_update_road_network()
-    building_at(id).has_road_access = true
-    return test_tile_road_network(test_grid_offset_xy(tile.x, tile.y - 1))
 }
 
 function plant_tree(yard, growth : int) : int2 {

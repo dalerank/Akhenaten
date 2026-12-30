@@ -1,16 +1,10 @@
 log_info("akhenaten: city.js started")
 
 city {
-    @health_rating { get: __city_health_rating }
     @current_overlay { get: __city_get_current_overlay, set: __city_set_current_overlay }
 
     figures {
         remove_figures: __city_remove_figures
-    }
-
-    coverage {
-        __property_getter: __city_get_coverage_property
-        @apothecary {}
     }
 
     resources {
@@ -29,7 +23,6 @@ function city_resource_view(resource_id) {
         @could_export { get: function() { return __city_resource_can_export(resource_id, false) } }
         @trading_amount { get: function() { return __city_resource_trading_amount(resource_id) } }
         @yards_stored { get: function() { return __city_yards_stored(resource_id) } }
-        @city_stored { get: function() { return __city_resource_stored(resource_id) } }
         @count_active_industry { get: function() { return __city_count_industry_active(resource_id) } }
         @mothballed { get: function() { return __city_resource_is_mothballed(resource_id) } }
         @is_stockpiled { get: function() { return __city_resource_is_stockpiled(resource_id) } }
@@ -60,7 +53,6 @@ city.get_house_model = function(level) {
         @religion { }
         @education { }
         @health { }
-        @dentist { }
         @courthouse { }
         @fancy_bazaar { }
     }
@@ -120,12 +112,4 @@ city.get_figure_params_by_type = function(type) {
 
 city.get_building = function(building_id) {
     return new Building(building_id)
-}
-
-city.get_firehouse = function(building_id) {
-    var b = city.get_building(building_id)
-    if (!b.valid || b.type != BUILDING_FIREHOUSE) {
-        return null
-    }
-    return b
 }

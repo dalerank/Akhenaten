@@ -52,11 +52,6 @@ int __city_population() {
 }
 ANK_FUNCTION(__city_population)
 
-int __city_health_rating() {
-    return city_health().value;
-}
-ANK_FUNCTION(__city_health_rating)
-
 int __city_player_rank() {
     return city_kingdome().player_rank;
 }
@@ -257,14 +252,6 @@ std::optional<bvariant> __city_get_entertainment_property(pcstr property) {
 }
 ANK_FUNCTION_1(__city_get_entertainment_property)
 
-std::optional<bvariant> __city_get_labor_category_property(int index, pcstr property) {
-    if (index < 0 || index >= LABOR_CATEGORY_SIZE) {
-        return {};
-    }
-    return archive_helper::get(city_labor().categories[index], property, true);
-}
-ANK_FUNCTION_2(__city_get_labor_category_property)
-
 void __city_bookmark_set(int index, tile2i tile) {
     city_bookmarks().set(index, tile);
 }
@@ -395,11 +382,6 @@ void __popup_messages_set_banner(int cat, bool banner) {
     popup_messages_set_banner((e_popup_message_category)cat, banner);
 }
 ANK_FUNCTION_2(__popup_messages_set_banner)
-
-std::optional<bvariant> __city_get_coverage_property(pcstr property) {
-    return archive_helper::get(city_coverage(), property, true);
-}
-ANK_FUNCTION_1(__city_get_coverage_property)
 
 std::optional<bvariant> __city_get_house_demands_property(pcstr property) {
     return archive_helper::get(city_houses().culture_demands(), property, true);

@@ -87,20 +87,6 @@ static void house_proto___tax_income_deben(js_State* J) {
     J->push(house ? house->tax_income_deben() : 0);
 }
 
-static void house_proto___population_room(js_State *J) {
-    const int bid = house_this_id(J);
-    building_house* house = house_from_bid(bid);
-    const int value = (!house) ? 0 : house->population_room();
-    J->push(value);
-}
-
-static void house_proto___is_vacant_lot(js_State *J) {
-    const int bid = house_this_id(J);
-    building_house* house = house_from_bid(bid);
-    const bool value = (!house) ? false : house->is_vacant_lot();
-    J->push(value);
-}
-
 static void house_proto_get_food(js_State *J) {
     const int bid = house_this_id(J);
     const int index = J->to<int>(1);
@@ -144,10 +130,8 @@ void js_register_house(js_State *J) {
     js_pushobject(J, g_house_proto);
 
     jsB_propf(J, js_intern("House.prototype.__property_getter"), house_proto___property_getter, 1);
-    jsB_propf(J, js_intern("House.prototype.__population_room"), house_proto___population_room, 0);
     jsB_propf(J, js_intern("House.prototype.__tax_income_deben"), house_proto___tax_income_deben, 0);
     jsB_propf(J, js_intern("House.prototype.__house_level"), house_proto___house_level, 0);
-    jsB_propf(J, js_intern("House.prototype.__is_vacant_lot"), house_proto___is_vacant_lot, 0);
     jsB_propf(J, js_intern("House.prototype.get_inventory"), house_proto_get_inventory, 1);
     jsB_propf(J, js_intern("House.prototype.set_inventory"), house_proto_set_inventory, 2);
     jsB_propf(J, js_intern("House.prototype.get_food"), house_proto_get_food, 1);

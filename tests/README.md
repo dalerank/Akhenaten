@@ -83,7 +83,7 @@ See **IT1** in `REMAKE_TODO.md` / `REMAKE_NOTES.md` §4.
 | `095_floodplain_road_click.das` | #648: single-tile road start on dry floodplain (`map_can_place_initial` allows CITIZEN_2 floodplain) |
 | `062_hotkey_config_window.js` | Hotkey config window (`window_show_by_id`) |
 | `073_victory_dialog_window.js` | `show_victory_dialog` console command → victory dialog |
-| `093_fishing_wharf_placement.js` | Fishing wharf on synthetic shoreline via `test_building_place` |
+| `093_fishing_wharf_placement.das` | Fishing wharf on synthetic shoreline via `test_building_place` |
 | `215_warship_wharf_og.das` | OG warship wharf spawn: clear stale boat, labor seeker, request ship |
 | `229_warship_wharf_max_og.das` | OG max 6 warship wharves + inland open-water refusal |
 | `138_dock_placement.das` | Dock on synthetic shoreline |
@@ -114,8 +114,8 @@ See **IT1** in `REMAKE_TODO.md` / `REMAKE_NOTES.md` §4.
 | `515_popup_messages.js` | OG Popup Messages: category map + banner/click-open vs modal; unlisted stays modal |
 | `466_asp_spawn.das` | Cleopatra `FIGURE_ASP`: spawn + type + `update_animation` → `walk` (SprMain2 group 0; CF3 spawn) |
 | `050_alt_predator_herds.das` | CF3a-smoke: `climate_predator_type` 6-way map + `create_herds` humid→asp / arid→scorpion / northern→lion on killer points |
-| `077_nubt_ostrich_spawn.js` | #616/#621: mission 0 load must spawn ostriches from `herd_points_prey` (create_herds path) |
-| `094_mission_herd_points.js` | #624: every campaign mission with prey points in config must actually spawn prey |
+| `077_nubt_ostrich_spawn.das` | #616/#621: mission 0 load must spawn ostriches from `herd_points_prey` (create_herds path) |
+| `094_mission_herd_points.das` | #624: every campaign mission with prey points in config must actually spawn prey |
 | `082_editor_map_roundtrip.js` | ED1–ED3/ED6: `game.init_editor` → write/load `Maps/_editor_rt.map` → `editor_is_active` |
 | `085_editor_request_slots.js` | ED4a: editor request slots (tag 8000+N) ↔ `EVENT_TYPE_REQUEST` save/get/delete + sparse |
 | `086_editor_map_meta_roundtrip.js` | ED4b/ED5: map write strips events; `*.meta.js` requests/invasions/price/demand round-trip |
@@ -149,7 +149,7 @@ See **IT1** in `REMAKE_TODO.md` / `REMAKE_NOTES.md` §4.
 | `024_true_pyramid_complex_place.das` | C3c true pyramid complex (20×20 on-land): same large polish schedule, parts/phases |
 | `044_pyramid_complex_causeway.das` | Complex causeway: grand east-only (south reject), plain south place+claim |
 | `045_grand_stepped_place.das` | C1c grand stepped 252: south reject, east place+claim, type/parts/schedule |
-| `025_frog_plague.js` | CF1 Frog: register/anim walk (OG one group, no idle); Ptah/EVENT/cheat start the OG countdown; happiness; house infest + lockout; saveload |
+| `025_frog_plague.das` | CF1 Frog: register/anim walk (OG one group, no idle); Ptah/EVENT/cheat start the OG countdown; happiness; house infest + lockout; saveload |
 | `026_bridge_menu_smoke.js` | BR2: Perwadjyt Low Bridge locked→`use_building` unlock; Bridges.map day-0 ON (else Nekhen hermetic fallback). Editor-flag table: [`docs/bridge_editor_allow_triage.md`](../docs/bridge_editor_allow_triage.md) |
 | `027_canal_shore_refresh.das` | IR3a: adding WATER next to existing canal restamps neighbor canal image |
 | `489_brick_wall_placement.das` | Brick wall L-drag; material; clear+undo; mud↔brick overwrite no-op |
@@ -249,7 +249,7 @@ The file loads from disk, so a changed test or a changed `tests/das/integral_tes
 
 | Source | What it has |
 |--------|-------------|
-| `tests/das/integral_test.das` | checks and helpers (sessions, placement, waiting) |
+| `tests/das/integral_test.das` | checks and helpers (sessions, placement, goods, waiting) |
 | `tests/das/animals.das`, `tests/das/frogs.das` | the same and the helpers of the animal, hunter and frog tests: `require tests/animals` instead of `tests/integral_test` |
 | `tests/das/monuments.das` | the same and placing, building and finishing a monument, its save, screenshots and causeway: `require tests/monuments` |
 | `tests/das/tombs.das` | the same and royal tombs, burial provisions, tomb robbers, funerals and tomb artisans: `require tests/tombs` |
@@ -258,7 +258,8 @@ The file loads from disk, so a changed test or a changed `tests/das/integral_tes
 | `tests/das/events.das`, `tests/das/requests.das` | the same and the events of a mission that a test creates and fires, their messages; requests and gifts with their answers |
 | `tests/das/law.das` | the same and a police station or courthouse with its walker |
 | `tests/das/land.das`, `tests/das/warnings.das` | the same and terrain, roads, dikes, walls, canals, farms, bridges and fishing spots; the hints after a building is placed |
-| `tests/das/industry.das` | the same and workshops with their cycle, cart and animation, quarries, lumberjacks, a store on a road, costs by difficulty |
+| `tests/das/industry.das` | the same and workshops with their cycle, cart and animation, quarries, lumberjacks |
+| `tests/das/services.das`, `tests/das/markets.das`, `tests/das/ferries.das` | the same and the walker, the coverage and the goods of a service building; a bazaar with a granary and a storage yard; a river with a pair of ferry landings |
 | test natives | every `ANK_FUNCTION*` of `src/js/test/`, without the leading underscores: `__test_set_treasury` is `test_set_treasury` |
 | engine natives | the natives of the game's scripts, named the same way: `__building_type` is `building_type` |
 | `[script_call]` functions | the functions of the game's das that C++ calls, for example `mission_goal_lines()`; they run in the context of the game |
