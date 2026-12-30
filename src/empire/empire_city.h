@@ -6,7 +6,8 @@
 #include "empire/trade_route.h"
 #include "figure/figure_type.h"
 #include "core/tokenum.h"
-#include "core/archive.h"
+#include "core/config_reflect.h"
+#include "core/image_desc.h"
 #include "core/svector.h"
 
 // What a foreign city sells as luxury goods. OG keeps the resource-name text id (group 23, 38 + 2 * kind).

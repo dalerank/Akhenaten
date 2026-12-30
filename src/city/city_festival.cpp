@@ -8,7 +8,7 @@
 #include "game/sim_schedule.h"
 #include "game/simulation.h"
 #include "io/chunk_serializer.h"
-#include "core/archive.h"
+#include "core/config_registry.h"
 
 using e_festival_type_tokens = token_holder<e_festival_type, FESTIVAL_NONE, FESTIVAL_MAX>;
 e_festival_type_tokens ANK_CONFIG_ENUM(festival_type_tokens);

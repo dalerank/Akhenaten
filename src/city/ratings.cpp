@@ -21,7 +21,7 @@
 #include "game/game_config.h"
 #include "core/calc.h"
 #include "scenario/scenario.h"
-#include "core/archive.h"
+#include "core/config_reflect.h"
 
 struct culture_rating_record {
     xstring coverage;

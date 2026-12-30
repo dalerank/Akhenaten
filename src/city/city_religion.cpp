@@ -40,7 +40,7 @@
 #include "game/difficulty.h"
 #include "core/stable_array.h"
 #include "das/das_vm.h"
-#include "core/archive.h"
+#include "core/config_registry.h"
 
 #include <algorithm>
 #include <array>

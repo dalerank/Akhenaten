@@ -7,7 +7,7 @@
 #include "figuretype/figure_native.h"
 #include "core/animkeys.h"
 #include "grid/figure.h"
-#include "core/archive.h"
+#include "core/config_registry.h"
 
 javelin_rules_t DAS_CONFIG_TABLE(javelin_rules);
 

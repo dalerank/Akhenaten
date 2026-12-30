@@ -5,7 +5,7 @@
 #include "figure/formation.h"
 #include "figuretype/figure_javelin.h"
 #include "core/animkeys.h"
-#include "core/archive.h"
+#include "core/config_registry.h"
 
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(figure_bolt);
 

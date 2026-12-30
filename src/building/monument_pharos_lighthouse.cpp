@@ -22,7 +22,7 @@
 #include "grid/grid.h"
 #include "grid/terrain.h"
 #include "io/io_buffer.h"
-#include "core/archive.h"
+#include "core/config_registry.h"
 #include "scenario/scenario.h"
 
 #include <algorithm>

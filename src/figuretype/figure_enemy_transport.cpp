@@ -13,7 +13,7 @@
 #include "grid/figure.h"
 #include "grid/terrain.h"
 #include "grid/water.h"
-#include "core/archive.h"
+#include "core/config_registry.h"
 #include "scenario/invasion_auto_resolve.h"
 #include "scenario/scenario.h"
 #include "scenario/scenario_invasion.h"

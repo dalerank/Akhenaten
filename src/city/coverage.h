@@ -1,6 +1,6 @@
 #pragma once
 
-#include "core/archive.h"
+#include "core/property_access.h"
 #include "city/coverage.h"
 
 struct city_coverage_t {

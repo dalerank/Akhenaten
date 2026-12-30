@@ -83,7 +83,6 @@
 #include "scenario/request.h"
 #include "scenario/scenario.h"
 #include "scenario/mission_script.h"
-#include "core/archive.h"
 #include "window/window_city.h"
 #include "io/file_types.h"
 #include "game/game_events.h"

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "core/archive.h"
+#include "core/config_reflect.h"
 #include "core/svector.h"
 #include "figure/figure_type.h"
 #include "game/sound_effect.h"

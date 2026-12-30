@@ -32,7 +32,7 @@
 #include "grid/building.h"
 #include "grid/terrain.h"
 
-#include "core/archive.h"
+#include "core/config_registry.h"
 
 #include <algorithm>
 #include <cstring>

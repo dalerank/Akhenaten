@@ -5,7 +5,7 @@
 #include "core/image_ids.h"
 #include "game/localization.h"
 #include "das/das_vm.h"
-#include "core/archive.h"
+#include "core/config_registry.h"
 #include "scenario/mission_config.h"
 #include "scenario/scenario_event_manager.h"
 

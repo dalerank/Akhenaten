@@ -1,6 +1,6 @@
 #pragma once
 
-#include "core/archive.h"
+#include "core/macro_paste.h"
 #include "core/point.h"
 #include "core/variant.h"
 #include "core/vec2i.h"

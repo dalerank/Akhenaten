@@ -1,6 +1,6 @@
 #pragma once
 
-#include "core/archive.h"
+#include "core/config_reflect.h"
 #include "core/xstring.h"
 
 enum e_difficulty {

@@ -46,7 +46,8 @@
 #include "core/log.h"
 #include "core/xvalue.h"
 #include "core/console_command.h"
-#include "core/archive.h"
+#include "core/config_reflect.h"
+#include "core/config_registry.h"
 #include "graphics/elements/tooltip.h"
 
 #include <algorithm>

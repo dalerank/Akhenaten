@@ -3,7 +3,7 @@
 #include "figure/figure.h"
 #include "grid/figure.h"
 #include "core/custom_span.hpp"
-#include "core/archive.h"
+#include "core/property_access.h"
 
 struct city_figures_t {
     uint8_t fish_number;

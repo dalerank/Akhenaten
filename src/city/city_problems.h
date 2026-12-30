@@ -3,7 +3,7 @@
 #include <array>
 #include <cstdint>
 
-#include "core/archive.h"
+#include "core/config_reflect.h"
 #include "core/svector.h"
 
 // OG figure_phrase.c: the city problems a walker talks about, by weight.

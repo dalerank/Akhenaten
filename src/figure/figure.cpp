@@ -31,7 +31,7 @@
 #include "grid/routing/routing.h"
 #include "graphics/elements/tooltip.h"
 #include "building/construction/build_planner.h"
-#include "core/archive.h"
+#include "core/config_registry.h"
 #include "core/pool.h"
 #include "core/interlocked.h"
 #include "core/console_command.h"

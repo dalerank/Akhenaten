@@ -7,7 +7,7 @@
 #include "city/city_resource.h"
 #include "city/city_warnings.h"
 #include "construction/build_planner.h"
-#include "core/archive.h"
+#include "core/config_registry.h"
 #include "core/log.h"
 #include "figure/figure.h"
 #include "figure/figure_type.h"

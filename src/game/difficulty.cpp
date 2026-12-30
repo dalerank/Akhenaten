@@ -4,7 +4,7 @@
 #include "core/tokenum.h"
 #include "das/das_vm.h"
 #include "game/game_config.h"
-#include "core/archive.h"
+#include "core/config_registry.h"
 
 #include <algorithm>
 

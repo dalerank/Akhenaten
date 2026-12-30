@@ -52,7 +52,7 @@
 #include <cmath>
 
 #include "core/console_command.h"
-#include "core/archive.h"
+#include "core/config_registry.h"
 
 declare_console_command_p(destroytype) {
     int type = args.next_int(0);

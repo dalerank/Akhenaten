@@ -1,6 +1,6 @@
 #pragma once
 
-#include "core/archive.h"
+#include "core/property_access.h"
 
 struct city_entertainment_t {
     int32_t booth_shows;

@@ -13,6 +13,7 @@ struct animation_context;
 #include "overlays/city_overlay_fwd.h"
 #include "core/log.h"
 #include "core/vec2i.h"
+#include "core/config_registry.h"
 #include "sound/sound_walker.h"
 #include "figure/figure_phrase.h"
 #include "figure/figure_common.h"

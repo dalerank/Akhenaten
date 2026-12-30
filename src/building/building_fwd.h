@@ -1,6 +1,7 @@
 #pragma once
 
-#include "core/archive.h"
+#include "core/config_reflect.h"
+#include "core/property_access.h"
 #include "game/resource.h"
 #include "city/map_desirability.h"
 #include "city/map_crime.h"

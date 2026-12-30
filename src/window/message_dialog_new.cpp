@@ -44,7 +44,7 @@
 #include "window/window_advisors.h"
 #include "window/window_city.h"
 #include "scenario/scenario_invasion.h"
-#include "core/archive.h"
+#include "core/config_registry.h"
 #include "message_dialog.h"
 #include "core/log.h"
 #include "core/string.h"

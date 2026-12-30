@@ -1,7 +1,7 @@
 #pragma once
 
 #include "building/building_type.h"
-#include "core/archive.h"
+#include "core/config_reflect.h"
 #include "core/point.h"
 #include "core/svector.h"
 #include "game/gods.h"

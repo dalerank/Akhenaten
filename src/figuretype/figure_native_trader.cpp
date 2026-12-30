@@ -5,7 +5,7 @@
 #include "empire/trader_handler.h"
 #include "figure/figure.h"
 #include "city/city.h"
-#include "core/archive.h"
+#include "core/config_registry.h"
 
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(figure_native_trader);
 

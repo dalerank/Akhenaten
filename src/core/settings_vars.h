@@ -7,7 +7,6 @@
 
 #include "core/vec2i.h"
 #include "core/xstring.h"
-#include "core/archive.h"
 #include "core/tokenum.h"
 
 class settings_vars_impl_t;

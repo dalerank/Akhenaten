@@ -10,6 +10,7 @@
 #include "grid/property.h"
 #include "grid/road_canal.h"
 #include "building/building_static_params.h"
+#include "core/config_registry.h"
 
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(building_road);
 

@@ -5,7 +5,7 @@
 #include <functional>
 
 #include "core/custom_span.hpp"
-#include "core/archive.h"
+#include "core/config_reflect.h"
 #include "core/variant.h"
 #include "core/cstring.h"
 #include "core/flat_map.h"
@@ -32,6 +32,7 @@
 #include "graphics/image.h"
 #include "graphics/text.h"
 
+struct animation_t;
 struct tooltip_context;
 struct das_window;
 

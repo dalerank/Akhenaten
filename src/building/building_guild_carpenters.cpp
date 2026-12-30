@@ -6,7 +6,7 @@
 #include "city/city_buildings.h"
 #include "core/random.h"
 #include "figuretype/figure_carpenter.h"
-#include "core/archive.h"
+#include "core/config_registry.h"
 
 #include <initializer_list>
 

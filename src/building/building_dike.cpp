@@ -6,7 +6,7 @@
 #include "grid/property.h"
 #include "grid/terrain.h"
 #include "grid/tiles.h"
-#include "core/archive.h"
+#include "core/config_registry.h"
 
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(building_dike);
 

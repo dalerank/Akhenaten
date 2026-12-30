@@ -1,6 +1,6 @@
 #pragma once
 
-#include "core/archive.h"
+#include "core/config_reflect.h"
 
 struct vegetation_opt {
     int8_t random_max;

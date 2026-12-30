@@ -1,7 +1,7 @@
 #pragma once
 
 #include "input/touch.h"
-#include "core/archive.h"
+#include "core/config_reflect.h"
 
 struct zoom_config_t {
     float zoom_default = 100.f;

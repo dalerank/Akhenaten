@@ -18,7 +18,7 @@
 #include "grid/orientation.h"
 #include "building/building_wall.h"
 
-#include "core/archive.h"
+#include "core/config_registry.h"
 
 #include <algorithm>
 

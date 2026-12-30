@@ -27,7 +27,7 @@
 #include "building_impl.h"
 #include "building_cast.h"
 #include "core/xfunction.h"
-#include "core/archive.h"
+#include "core/property_access.h"
 #include "core/object_property.h"
 #include "core/svector.h"
 

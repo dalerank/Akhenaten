@@ -29,7 +29,7 @@
 #include "grid/routing/routing_grids.h"
 #include "widget/widget_city.h"
 #include "das/das_vm.h"
-#include "core/archive.h"
+#include "core/config_registry.h"
 
 #include <numeric>
 #include <string>

@@ -1,7 +1,7 @@
 #pragma once
 
 #include "building/building_type.h"
-#include "core/archive.h"
+#include "core/config_reflect.h"
 #include "core/svector.h"
 
 struct governor_army_rules_t {

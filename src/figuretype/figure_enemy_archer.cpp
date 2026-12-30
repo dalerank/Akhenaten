@@ -15,7 +15,7 @@
 #include "city/city_figures.h"
 #include "core/point.h"
 #include "grid/terrain.h"
-#include "core/archive.h"
+#include "core/config_registry.h"
 
 const e_action_enemy_archer_tokens_t ANK_CONFIG_ENUM(e_action_enemy_archer_tokens)
 

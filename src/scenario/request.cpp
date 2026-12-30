@@ -27,7 +27,7 @@
 #include "empire/empire_city.h"
 #include "empire/empire_object.h"
 #include "game/simulation_time.h"
-#include "core/archive.h"
+#include "core/config_reflect.h"
 
 #include <algorithm>
 

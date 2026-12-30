@@ -9,7 +9,7 @@
 #include "graphics/view/view.h"
 #include "grid/building_tiles.h"
 #include "grid/image.h"
-#include "core/archive.h"
+#include "core/config_registry.h"
 #include "building/building_granary.h"
 
 #include <algorithm>

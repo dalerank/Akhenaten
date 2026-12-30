@@ -5,7 +5,7 @@
 #include "figuretype/figure_soldier.h"
 #include "grid/figure.h"
 #include "grid/grid.h"
-#include "core/archive.h"
+#include "core/config_registry.h"
 
 #include <algorithm>
 

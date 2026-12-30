@@ -2,7 +2,6 @@
 
 #include "content/imagepak.h"
 #include "core/xstring.h"
-#include "core/archive.h"
 #include "core/hvector.h"
 
 #include <array>

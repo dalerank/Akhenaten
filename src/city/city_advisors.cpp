@@ -1,7 +1,7 @@
 #include "city/city_advisors.h"
 
 #include "core/app_module.h"
-#include "core/archive.h"
+#include "core/config_registry.h"
 #include "core/xvalue.h"
 #include "game/sim_system.h"
 #include "game/simulation.h"

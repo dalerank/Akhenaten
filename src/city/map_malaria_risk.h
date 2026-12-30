@@ -1,7 +1,7 @@
 #pragma once
 
 #include "core/point.h"
-#include "core/archive.h"
+#include "core/config_reflect.h"
 
 struct malaria_risk_t {
     uint8_t max_risk;

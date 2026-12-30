@@ -22,7 +22,7 @@ BUILDING_RUNTIME_DATA_IMPL(building_shipyard)
 #include "grid/road_access.h"
 #include "grid/building.h"
 #include "city/city_labor.h"
-#include "core/archive.h"
+#include "core/config_registry.h"
 
 #include <algorithm>
 #include <cmath>

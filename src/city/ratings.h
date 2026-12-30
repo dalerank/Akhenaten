@@ -2,7 +2,7 @@
 
 #include <cstdint>
 #include "building/building_type.h"
-#include "core/archive.h"
+#include "core/property_access.h"
 #include "city/city_kingdome_relations.h"
 
 enum e_prosperity_trend {

@@ -4,7 +4,7 @@
 #include "game/simulation_time.h"
 #include "game/sim_schedule.h"
 #include "city/city_resource_chunks.h"
-#include "core/archive.h"
+#include "core/config_registry.h"
 #include "core/xvalue.h"
 #include "io/chunk_serializer.h"
 

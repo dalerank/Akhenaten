@@ -12,7 +12,6 @@
 #include "city/city_message_chunks.h"
 #include "city/city_religion.h"
 #include "core/app_module.h"
-#include "core/archive.h"
 #include "core/xvalue.h"
 #include "das/das_vm.h"
 #include "io/chunk_serializer.h"

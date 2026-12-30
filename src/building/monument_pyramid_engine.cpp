@@ -15,7 +15,6 @@
 #include "figuretype/figure_carpenter.h"
 #include "figuretype/figure_stonemason.h"
 #include "grid/grid.h"
-#include "core/archive.h"
 
 #include <algorithm>
 

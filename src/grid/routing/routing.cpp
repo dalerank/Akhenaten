@@ -12,7 +12,7 @@
 #include "grid/bridge.h"
 #include "grid/water.h"
 #include "routing_grids.h"
-#include "core/archive.h"
+#include "core/config_registry.h"
 
 const e_routed_mode_tokens_t ANK_CONFIG_ENUM(e_routed_mode_tokens);
 

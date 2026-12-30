@@ -2,7 +2,7 @@
 
 #include "core/buffer.h"
 #include "game/resource.h"
-#include "core/archive.h"
+#include "core/config_reflect.h"
 
 struct trade_price {
     e_resource res;

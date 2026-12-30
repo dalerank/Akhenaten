@@ -1,6 +1,7 @@
 #pragma once
 
-#include "core/archive.h"
+#include "core/config_reflect.h"
+#include "core/vec2i.h"
 #include "core/image_desc.h"
 #include "core/animkeys.h"
 #include "core/system_time.h"

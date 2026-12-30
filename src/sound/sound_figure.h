@@ -1,7 +1,7 @@
 #pragma once
 
 #include "core/vfs/vfs.h"
-#include "core/archive.h"
+#include "core/config_reflect.h"
 #include "core/svector.h"
 #include "core/xstring.h"
 #include "figure/figure_type.h"

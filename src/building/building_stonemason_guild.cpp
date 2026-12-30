@@ -10,7 +10,7 @@
 #include "figure/figure.h"
 #include "core/random.h"
 #include "game/game_config.h"
-#include "core/archive.h"
+#include "core/config_registry.h"
 
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(building_stonemason_guild);
 

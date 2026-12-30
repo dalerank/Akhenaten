@@ -2,7 +2,7 @@
 
 #include "figure/figure.h"
 #include "game/sound_effect.h"
-#include "core/archive.h"
+#include "core/config_reflect.h"
 
 struct formation;
 

@@ -1,7 +1,7 @@
 #include "game/simulation.h"
 #include "game/simulation_time.h"
 
-#include "core/archive.h"
+#include "core/config_registry.h"
 #include "core/core.h"
 #include "core/profiler.h"
 

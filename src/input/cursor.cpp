@@ -1,7 +1,8 @@
 #include "cursor.h"
 
 #include "building/construction/build_planner.h"
-#include "core/archive.h"
+#include "core/config_reflect.h"
+#include "core/config_registry.h"
 #include "core/log.h"
 #include "core/svector.h"
 #include "core/vec2i.h"

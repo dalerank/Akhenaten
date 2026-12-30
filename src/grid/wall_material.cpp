@@ -4,7 +4,7 @@
 #include "grid/grid.h"
 #include "grid/terrain.h"
 #include "io/io_buffer.h"
-#include "core/archive.h"
+#include "core/config_registry.h"
 
 const e_wall_material_tokens_t ANK_CONFIG_ENUM(e_wall_material_tokens);
 

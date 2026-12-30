@@ -2,7 +2,8 @@
 
 #include "building_type.h"
 #include "building_fwd.h"
-#include "core/archive.h"
+#include "core/config_reflect.h"
+#include "core/property_access.h"
 #include "city/labor_category.h"
 #include "figure/figure_type.h"
 #include "core/animation.h"

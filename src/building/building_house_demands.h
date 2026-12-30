@@ -2,7 +2,7 @@
 
 #include <cstdint>
 
-#include "core/archive.h"
+#include "core/property_access.h"
 
 inline void decay_service(unsigned char& value) {
     if (value > 0) {

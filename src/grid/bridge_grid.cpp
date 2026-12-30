@@ -5,7 +5,7 @@
 #include "grid/sprite.h"
 #include "grid/terrain.h"
 #include "io/io_buffer.h"
-#include "core/archive.h"
+#include "core/config_registry.h"
 
 const e_bridge_part_tokens_t ANK_CONFIG_ENUM(e_bridge_part_tokens);
 

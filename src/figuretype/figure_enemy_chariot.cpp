@@ -1,7 +1,7 @@
 #include "figure_enemy_chariot.h"
 
 #include "figure/cart_images.h"
-#include "core/archive.h"
+#include "core/config_registry.h"
 
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(figure_assyrian_chariot)
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(figure_hyksos_chariot)

@@ -16,7 +16,7 @@
 #include "grid/routing/routing_grids.h"
 #include "core/profiler.h"
 
-#include "core/archive.h"
+#include "core/config_registry.h"
 
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(building_bandstand);
 

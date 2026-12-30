@@ -1,6 +1,7 @@
 ﻿#include "scroll.h"
 
-#include "core/archive.h"
+#include "core/config_reflect.h"
+#include "core/config_registry.h"
 #include "core/calc.h"
 #include "core/xvalue.h"
 #include "core/direction.h"

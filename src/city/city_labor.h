@@ -1,7 +1,7 @@
 #pragma once
 
 #include "labor_category.h"
-#include "core/archive.h"
+#include "core/property_access.h"
 #include "building/building_type.h"
 
 struct building;

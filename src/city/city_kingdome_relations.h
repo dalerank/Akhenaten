@@ -3,7 +3,7 @@
 #include <array>
 #include <cstdint>
 #include "city/constants.h"
-#include "core/archive.h"
+#include "core/property_access.h"
 
 enum e_player_rank {
     PLAYER_RANK_PHARAOH = 10,

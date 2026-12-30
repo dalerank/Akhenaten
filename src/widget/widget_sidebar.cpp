@@ -18,7 +18,7 @@
 #include "game/session.h"
 
 #include "das/das_vm.h"
-#include "core/archive.h"
+#include "core/config_reflect.h"
 
 #include <cmath>
 #include "core/script_struct.h"

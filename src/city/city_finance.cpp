@@ -27,7 +27,7 @@
 #include "city/city_resource.h"
 #include "empire/trade_prices.h"
 #include "game/resource.h"
-#include "core/archive.h"
+#include "core/config_registry.h"
 #include "scenario/scenario.h"
 
 #include <map>

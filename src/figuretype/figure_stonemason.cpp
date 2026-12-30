@@ -18,7 +18,7 @@
 #include "game/simulation_time.h"
 #include "grid/terrain.h"
 #include "grid/grid.h"
-#include "core/archive.h"
+#include "core/config_registry.h"
 
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(figure_stonemason);
 

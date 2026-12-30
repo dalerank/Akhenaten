@@ -39,7 +39,7 @@
 #include "game/game_config.h"
 #include "grid/routing/routing.h"
 #include "core/script_native.h"
-#include "core/archive.h"
+#include "core/config_registry.h"
 
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(figure_worker);
 

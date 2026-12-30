@@ -4,7 +4,8 @@
 #include <functional>
 
 #include "building/building_type.h"
-#include "core/archive.h"
+#include "core/config_reflect.h"
+#include "core/property_access.h"
 #include "core/point.h"
 #include "city/city_population.h"
 

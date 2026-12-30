@@ -2,7 +2,7 @@
 
 #include <cstdint>
 
-#include "core/archive.h"
+#include "core/property_access.h"
 #include "city/military.h"
 
 struct city_military_t {

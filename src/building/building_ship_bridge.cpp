@@ -1,7 +1,7 @@
 #include "building_ship_bridge.h"
 
 #include "core/image_ids.h"
-#include "core/archive.h"
+#include "core/config_registry.h"
 
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(building_ship_bridge);
 

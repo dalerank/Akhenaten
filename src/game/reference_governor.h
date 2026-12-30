@@ -2,7 +2,7 @@
 
 #include "building/building_type.h"
 #include "city/labor_category.h"
-#include "core/archive.h"
+#include "core/config_reflect.h"
 #include "core/bstring.h"
 #include "core/svector.h"
 #include "core/point.h"

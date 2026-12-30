@@ -20,7 +20,7 @@
 #include "building/building_fort.h"
 #include "scenario/distant_battle.h"
 #include "scenario/invasion_auto_resolve.h"
-#include "core/archive.h"
+#include "core/config_registry.h"
 
 #include <string.h>
 

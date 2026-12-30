@@ -6,7 +6,7 @@
 #include "empire/empire_object.h"
 #include "game/resource.h"
 #include "das/das_vm.h"
-#include "core/archive.h"
+#include "core/config_registry.h"
 #include "scenario/request.h"
 #include "scenario/scenario.h"
 

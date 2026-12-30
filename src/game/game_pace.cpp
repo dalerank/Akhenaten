@@ -1,6 +1,5 @@
 #include "game/game_pace.h"
 
-#include "core/archive.h"
 #include "game/game_events.h"
 
 game_pace_t& game_pace() {

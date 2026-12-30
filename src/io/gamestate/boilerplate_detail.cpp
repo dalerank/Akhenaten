@@ -57,7 +57,6 @@
 #include "grid/wall_material.h"
 #include "io/chunk_serializer.h"
 #include "io/io.h"
-#include "core/archive.h"
 #include "scenario/distant_battle.h"
 #include "scenario/editor_map_meta.h"
 #include "scenario/invasion_auto_resolve.h"

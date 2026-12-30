@@ -19,7 +19,7 @@
 #include "widget/city/ornaments.h"
 #include "grid/building_tiles.h"
 #include "grid/terrain.h"
-#include "core/archive.h"
+#include "core/config_registry.h"
 #include <cmath>
 
 const int ONE_LOAD = 100;

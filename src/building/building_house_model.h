@@ -1,7 +1,8 @@
 #pragma once
 
 #include "building/building_type.h"
-#include "core/archive.h"
+#include "core/config_reflect.h"
+#include "core/property_access.h"
 #include "game/difficulty.h"
 
 /**

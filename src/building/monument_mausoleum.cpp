@@ -27,7 +27,7 @@
 #include "grid/road_access.h"
 #include "grid/terrain.h"
 #include "io/io_buffer.h"
-#include "core/archive.h"
+#include "core/config_registry.h"
 
 #include <algorithm>
 #include <utility>

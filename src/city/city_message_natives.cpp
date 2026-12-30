@@ -3,6 +3,7 @@
 
 #include "core/tokenum.h"
 #include "core/script_native.h"
+#include "core/config_registry.h"
 
 using e_mesage_category_tokens_t = token_holder<e_mesage_category, MESSAGE_CAT_RIOT, MESSAGE_CAT_SIZE>;
 const e_mesage_category_tokens_t ANK_CONFIG_ENUM(e_mesage_category_tokens);

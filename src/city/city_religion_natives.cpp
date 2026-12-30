@@ -1,6 +1,6 @@
 #include "city/city_religion.h"
 
-#include "core/archive.h"
+#include "core/property_access.h"
 #include "core/profiler.h"
 #include "core/xstring.h"
 #include "game/game_events.h"

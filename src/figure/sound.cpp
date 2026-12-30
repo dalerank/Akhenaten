@@ -4,7 +4,8 @@
 #include "das/das_vm.h"
 #include "figure/figure.h"
 #include "game/game_events.h"
-#include "core/archive.h"
+#include "core/config_reflect.h"
+#include "core/config_registry.h"
 #include "scenario/scenario.h"
 
 const e_figure_sound_tokens_t ANK_CONFIG_ENUM(e_figure_sound_tokens);

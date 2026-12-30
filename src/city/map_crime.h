@@ -1,7 +1,7 @@
 #pragma once
 
 #include "core/point.h"
-#include "core/archive.h"
+#include "core/config_reflect.h"
 
 struct crime_t {
     struct influence_t {

@@ -7,7 +7,7 @@
 #include "core/point.h"
 #include "core/tokenum.h"
 #include "core/svector.h"
-#include "core/archive.h"
+#include "core/property_access.h"
 #include "core/flat_map.h"
 
 class figure;

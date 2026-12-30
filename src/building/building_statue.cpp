@@ -4,7 +4,6 @@
 #include "game/game_config.h"
 #include "game/resource.h"
 #include "io/io_buffer.h"
-#include "core/archive.h"
 
 BUILDING_RUNTIME_DATA_IMPL(building_statue)
 

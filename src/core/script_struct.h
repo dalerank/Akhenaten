@@ -1,6 +1,6 @@
 #pragma once
 
-#include "core/archive.h"
+#include "core/macro_paste.h"
 #include "core/variant.h"
 
 namespace script_struct {

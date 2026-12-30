@@ -19,7 +19,7 @@
 #include "graphics/view/zoom.h"
 #include "graphics/window.h"
 #include "io/io_buffer.h"
-#include "core/archive.h"
+#include "core/config_registry.h"
 #include "graphics/render_device.h"
 #include "widget/widget_city.h"
 

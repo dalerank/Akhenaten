@@ -1,7 +1,7 @@
 #pragma once
 
 #include "core/log.h"
-#include "core/archive.h"
+#include "core/config_reflect.h"
 #include "building_static_params.h"
 #include "building_planer_renderer.h"
 #include "building_fwd.h"

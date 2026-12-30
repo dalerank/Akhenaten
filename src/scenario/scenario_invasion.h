@@ -4,7 +4,7 @@
 #include "core/point.h"
 #include "figure/formation.h"
 #include "figure/figure_type.h"
-#include "core/archive.h"
+#include "core/config_reflect.h"
 #include "core/tokenum.h"
 
 #include <array>

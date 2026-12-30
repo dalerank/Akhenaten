@@ -1,7 +1,7 @@
 #include "figure_das.h"
 
 #include "core/log.h"
-#include "core/archive.h"
+#include "core/config_registry.h"
 
 #include <map>
 

@@ -19,7 +19,7 @@
 #include "scenario/scenario.h"
 #include "building/building_static_params.h"
 #include "sound/sound.h"
-#include "core/archive.h"
+#include "core/config_reflect.h"
 
 #include <assert.h>
 #include <string.h>

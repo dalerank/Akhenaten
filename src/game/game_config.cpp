@@ -9,7 +9,7 @@
 #include <cstring>
 #include "core/svector.h"
 #include "das/das_vm.h"
-#include "core/archive.h"
+#include "core/config_registry.h"
 #include "core/console_command.h"
 
 #include <SDL.h>

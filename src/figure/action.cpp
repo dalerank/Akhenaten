@@ -1,7 +1,7 @@
 
 #include "action.h"
 
-#include "core/archive.h"
+#include "core/config_registry.h"
 #include "grid/terrain.h"
 #include "grid/road_network.h"
 

@@ -1,7 +1,6 @@
 #pragma once
 
 #include "core/point.h"
-#include "core/archive.h"
 
 struct irrigation_value_t {
     void clear_map();

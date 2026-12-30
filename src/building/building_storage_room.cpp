@@ -8,7 +8,7 @@
 #include "empire/trade_prices.h"
 #include "city/city_finance.h"
 #include "core/log.h"
-#include "core/archive.h"
+#include "core/config_registry.h"
 
 #include <cmath>
 

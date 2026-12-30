@@ -6,7 +6,6 @@
 #include "grid/figure.h"
 #include "dev/debug.h"
 #include "window/building/figures.h"
-#include "core/archive.h"
 #include "core/script_struct.h"
 #include "graphics/elements/ui_event.h"
 #include "graphics/elements/ui_params.h"

@@ -29,7 +29,7 @@
 #include "construction/build_planner.h"
 #include "widget/widget_city.h"
 #include "grid/routing/routing_grids.h"
-#include "core/archive.h"
+#include "core/config_registry.h"
 #include "grid/canals.h"
 #include "grid/water.h"
 #include "building/monument_mastaba.h"

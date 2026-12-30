@@ -2,7 +2,8 @@
 
 #include <cstdint>
 
-#include "core/archive.h"
+#include "core/config_reflect.h"
+#include "core/point.h"
 #include "core/svector.h"
 #include "core/xstring.h"
 #include "game/simulation_time.h"

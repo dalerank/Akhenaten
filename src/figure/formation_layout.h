@@ -2,7 +2,7 @@
 
 #include "figure/figure_type.h"
 #include "figure/formation.h"
-#include "core/archive.h"
+#include "core/config_reflect.h"
 #include "core/point.h"
 #include "core/svector.h"
 #include "core/vec2i.h"

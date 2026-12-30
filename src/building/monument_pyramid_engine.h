@@ -2,7 +2,7 @@
 
 #include "building/building.h"
 #include "building/monuments.h"
-#include "core/archive.h"
+#include "core/config_reflect.h"
 #include "core/hvector.h"
 #include "core/svector.h"
 #include "core/vec2i.h"

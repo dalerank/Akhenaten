@@ -5,7 +5,7 @@
 #include "core/profiler.h"
 #include "figuretype/figure_worker.h"
 #include "game/game_config.h"
-#include "core/archive.h"
+#include "core/config_registry.h"
 
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(figure_sled);
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(figure_sled_puller);

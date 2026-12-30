@@ -1,6 +1,6 @@
 #include "game/mission_card.h"
 
-#include "core/archive.h"
+#include "core/config_registry.h"
 #include "scenario/mission_script.h"
 
 mission_cards_t& mission_cards() {

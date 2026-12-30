@@ -1,7 +1,6 @@
 #pragma once
 
 #include "city/city_religion.h"
-#include "core/archive.h"
 
 enum e_festival_type : uint8_t {
     FESTIVAL_NONE = 0,

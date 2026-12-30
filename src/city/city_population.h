@@ -2,7 +2,8 @@
 
 #include <cstdint>
 #include "building/building_type.h"
-#include "core/archive.h"
+#include "core/config_reflect.h"
+#include "core/property_access.h"
 
 class building_house;
 

@@ -18,7 +18,7 @@
 #include "platform/vita/vita.h"
 #include "core/thread_pools.h"
 #include "das/das_vm.h"
-#include "core/archive.h"
+#include "core/config_registry.h"
 
 #include "lame_helper.h"
 

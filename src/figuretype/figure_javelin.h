@@ -1,7 +1,7 @@
 #pragma once
 
 #include "figuretype/figure_missile.h"
-#include "core/archive.h"
+#include "core/config_reflect.h"
 
 // OG military.c figure_javelin_action constants (FIG_PLAYER_MISSILE).
 struct javelin_rules_t {

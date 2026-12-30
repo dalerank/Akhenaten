@@ -15,7 +15,7 @@
 #include "SDL_stdinc.h"
 #include "figuretype/figure_animal.h"
 #include "game/game_events.h"
-#include "core/archive.h"
+#include "core/config_registry.h"
 
 #include <cmath>
 #include "scenario/scenario.h"

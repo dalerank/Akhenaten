@@ -25,7 +25,7 @@
 #include "io/io_buffer.h"
 #include "scenario/scenario.h"
 
-#include "core/archive.h"
+#include "core/config_registry.h"
 
 #include <algorithm>
 

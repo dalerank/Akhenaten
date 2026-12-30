@@ -1,6 +1,5 @@
 #pragma once
 
-#include "core/archive.h"
 #include "core/svector.h"
 #include "core/xstring.h"
 

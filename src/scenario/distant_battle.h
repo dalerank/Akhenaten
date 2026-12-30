@@ -2,7 +2,8 @@
 
 #include <cstdint>
 
-#include "core/archive.h"
+#include "core/vec2i.h"
+#include "core/svector.h"
 
 struct formation;
 

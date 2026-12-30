@@ -11,7 +11,7 @@
 #include "grid/building_tiles.h"
 #include "grid/terrain.h"
 #include "widget/city/ornaments.h"
-#include "core/archive.h"
+#include "core/config_registry.h"
 #include <algorithm>
 
 BUILDING_RUNTIME_DATA_IMPL(building_bazaar)

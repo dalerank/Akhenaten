@@ -2,6 +2,7 @@
 
 #include "core/eventbus.h"
 #include "core/xstring.h"
+#include "core/config_registry.h"
 #include "game/game_events_history.h"
 
 #include <type_traits>

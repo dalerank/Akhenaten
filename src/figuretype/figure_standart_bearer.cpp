@@ -1,6 +1,6 @@
 #include "figure_standart_bearer.h"
 
-#include "core/archive.h"
+#include "core/config_registry.h"
 #include "graphics/image.h"
 #include "graphics/painter.h"
 

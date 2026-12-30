@@ -1,6 +1,6 @@
 #include "text_file.h"
 
-#include "core/archive.h"
+#include "core/config_registry.h"
 #include "core/log.h"
 
 #include <algorithm>

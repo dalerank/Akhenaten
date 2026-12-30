@@ -1,6 +1,7 @@
 #pragma once
 
-#include "core/archive.h"
+#include "core/config_reflect.h"
+#include "core/image_desc.h"
 #include "core/xstring.h"
 #include "core/tokenum.h"
 #include "core/variant.h"

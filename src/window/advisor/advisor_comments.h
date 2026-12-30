@@ -1,7 +1,8 @@
 #pragma once
 
 #include "city/constants.h"
-#include "core/archive.h"
+#include "core/config_reflect.h"
+#include "core/property_access.h"
 #include "core/tokenum.h"
 
 #include <cstdint>

@@ -2,7 +2,7 @@
 #include "city/city_resource.h"
 #include "city/city_labor.h"
 #include "io/chunk_serializer.h"
-#include "core/archive.h"
+#include "core/config_registry.h"
 #include "core/xvalue.h"
 #include "city/city_labor_chunks.h"
 #include "game/simulation.h"

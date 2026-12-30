@@ -2,7 +2,7 @@
 
 #include "core/vfs/dir.h"
 #include "core/string.h"
-#include "core/archive.h"
+#include "core/stable_array.h"
 #include "core/tokenum.h"
 
 enum e_message_arch : uint8_t {

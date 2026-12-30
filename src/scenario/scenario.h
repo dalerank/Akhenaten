@@ -13,7 +13,7 @@
 #include "scenario/types.h"
 #include "scenario/scenario_difficulty.h"
 #include "game/difficulty.h"
-#include "core/archive.h"
+#include "core/config_reflect.h"
 #include "core/settings_vars.h"
 #include "figure/formation.h"
 #include "grid/envinronment.h"

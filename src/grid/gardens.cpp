@@ -8,7 +8,6 @@
 #include "grid/tile_cache.h"
 #include "core/console_command.h"
 #include "das/das_vm.h"
-#include "core/archive.h"
 
 garden_looks_t DAS_CONFIG_TABLE(garden_looks);
 

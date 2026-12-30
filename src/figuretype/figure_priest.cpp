@@ -1,7 +1,7 @@
 #include "figure_priest.h"
 
 #include "building/building.h"
-#include "core/archive.h"
+#include "core/config_registry.h"
 
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(figure_priest);
 

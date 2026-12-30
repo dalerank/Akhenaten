@@ -14,7 +14,7 @@
 #include "grid/figure.h"
 #include "grid/grid.h"
 #include "core/point.h"
-#include "core/archive.h"
+#include "core/config_registry.h"
 #include "scenario/distant_battle.h"
 
 static const vec2i ALTERNATIVE_POINTS[] = {

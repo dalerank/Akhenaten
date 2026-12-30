@@ -1,7 +1,8 @@
 #pragma once
 
 #include "building/building_type.h"
-#include "core/archive.h"
+#include "core/config_reflect.h"
+#include "core/config_registry.h"
 #include "core/bstring.h"
 #include "core/variant.h"
 #include "figure/figure_type.h"

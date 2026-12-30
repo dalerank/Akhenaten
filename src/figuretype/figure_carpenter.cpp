@@ -18,7 +18,7 @@
 #include "building/monuments.h"
 #include "core/random.h"
 #include "grid/road_access.h"
-#include "core/archive.h"
+#include "core/config_registry.h"
 
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(figure_carpenter);
 

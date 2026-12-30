@@ -11,7 +11,8 @@
 #include "core/vfs/vfs.h"
 #include "core/log.h"
 #include "core/text_file.h"
-#include "core/archive.h"
+#include "core/config_registry.h"
+#include "core/fixed_memory_resource.h"
 
 class settings_vars_impl_t {
 	friend class settings_vars_t;

@@ -3,7 +3,7 @@
 #include "graphics/text.h"
 #include "core/bstring.h"
 #include "core/locale.h"
-#include "core/archive.h"
+#include "core/config_registry.h"
 
 #include <cstring>
 

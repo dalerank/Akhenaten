@@ -3,7 +3,6 @@
 #include "building/building_temple_complex.h"
 #include "city/city_buildings.h"
 #include "core/app_module.h"
-#include "core/archive.h"
 #include "core/log.h"
 #include "core/random.h"
 #include "core/xvalue.h"

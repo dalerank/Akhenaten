@@ -10,7 +10,6 @@
 #include "game/mission_card.h"
 #include "graphics/elements/ui.h"
 #include "io/gamestate/boilerplate.h"
-#include "core/archive.h"
 #include "scenario/event_reasons.h"
 #include "scenario/mission_script.h"
 #include "scenario/scenario.h"

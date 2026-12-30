@@ -1,6 +1,6 @@
 #pragma once
 
-#include "core/archive.h"
+#include "core/config_reflect.h"
 
 struct figure_sound_t {
     xstring key;

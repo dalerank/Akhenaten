@@ -21,7 +21,7 @@
 #include "game/game_config.h"
 #include "game/game_events.h"
 #include "das/das_vm.h"
-#include "core/archive.h"
+#include "core/config_registry.h"
 
 #include <vector>
 

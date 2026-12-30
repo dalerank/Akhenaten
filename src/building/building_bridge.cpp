@@ -5,7 +5,7 @@
 #include "grid/property.h"
 #include "grid/sprite.h"
 #include "grid/terrain.h"
-#include "core/archive.h"
+#include "core/config_registry.h"
 
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(building_low_bridge);
 

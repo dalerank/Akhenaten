@@ -19,7 +19,7 @@
 #include "core/image_ids.h"
 #include "widget/city/ornaments.h"
 #include "core/object_property.h"
-#include "core/archive.h"
+#include "core/property_access.h"
 #include "grid/floodplain.h"
 #include "figure/figure.h"
 #include "figuretype/figure_cartpusher.h"

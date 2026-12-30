@@ -10,7 +10,7 @@
 #include "core/vfs/vfs.h"
 #include "core/hvector.h"
 #include "core/svector.h"
-#include "core/archive.h"
+#include "core/config_reflect.h"
 
 struct event_mods_info_updated { uint64_t count; };
 

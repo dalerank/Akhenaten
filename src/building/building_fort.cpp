@@ -10,7 +10,7 @@
 #include "graphics/view/view.h"
 #include "grid/property.h"
 #include "io/io_buffer.h"
-#include "core/archive.h"
+#include "core/config_registry.h"
 #include "widget/city/ornaments.h"
 #include "widget/widget_city.h"
 

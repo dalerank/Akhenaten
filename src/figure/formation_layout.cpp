@@ -1,7 +1,6 @@
 #include "formation_layout.h"
 
 #include "das/das_vm.h"
-#include "core/archive.h"
 
 formation_layouts_t DAS_CONFIG_TABLE(formation_layouts);
 

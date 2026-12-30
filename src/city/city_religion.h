@@ -7,7 +7,8 @@
 #include "building/building_type.h"
 #include "core/svector.h"
 #include "core/tokenum.h"
-#include "core/archive.h"
+#include "core/config_reflect.h"
+#include "core/property_access.h"
 
 using e_god_tokens_t = const token_holder<e_god, GOD_OSIRIS, MAX_GODS>;
 using e_god_short_tokens_t = const token_holder<e_god_short, osiris, max_gods>;

@@ -1,6 +1,7 @@
 #include "building_temple_complex.h"
 
 #include "io/io_buffer.h"
+#include "core/config_registry.h"
 
 BUILDING_RUNTIME_DATA_IMPL(building_temple_complex)
 

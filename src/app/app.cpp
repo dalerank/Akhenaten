@@ -1,6 +1,5 @@
 #include "app.h"
 
-#include "core/archive.h"
 #include "editor/editor.h"
 #include "editor/tool.h"
 #include "building/construction/build_planner.h"

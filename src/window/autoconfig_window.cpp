@@ -1,7 +1,7 @@
 #include "autoconfig_window.h"
 
 #include "core/log.h"
-#include "core/archive.h"
+#include "core/config_registry.h"
 #include "game/game_events.h"
 #include "window/message_dialog.h"
 #include "core/profiler.h"

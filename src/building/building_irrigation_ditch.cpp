@@ -1,6 +1,6 @@
 #include "building_irrigation_ditch.h"
 
-#include "core/archive.h"
+#include "core/config_registry.h"
 
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(building_irrigation_ditch);
 

@@ -2,7 +2,8 @@
 
 #include <cstdint>
 
-#include "core/archive.h"
+#include "core/config_reflect.h"
+#include "core/property_access.h"
 #include "game/difficulty.h"
 
 class building_house;

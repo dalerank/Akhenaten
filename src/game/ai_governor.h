@@ -1,7 +1,8 @@
 #pragma once
 
 #include "building/building_type.h"
-#include "core/archive.h"
+#include "core/config_reflect.h"
+#include "core/property_access.h"
 #include "core/svector.h"
 #include "core/xstring.h"
 #include "game/governor_care.h"

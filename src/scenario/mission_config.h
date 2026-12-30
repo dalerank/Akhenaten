@@ -1,7 +1,7 @@
 #pragma once
 
 #include "building/building_type.h"
-#include "core/archive.h"
+#include "core/config_reflect.h"
 #include "core/image_desc.h"
 #include "core/image_groups.h"
 #include "core/settings_vars.h"

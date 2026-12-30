@@ -27,7 +27,6 @@
 #include "core/profiler.h"
 #include "das/das_vm.h"
 #include "scenario/invasion_auto_resolve.h"
-#include "core/archive.h"
 #include "core/script_struct.h"
 
 

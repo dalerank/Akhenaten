@@ -25,7 +25,7 @@
 #include "grid/water.h"
 #include "grid/canals.h"
 #include "image.h"
-#include "core/archive.h"
+#include "core/config_registry.h"
 
 using e_venue_mode_tokens_t = token_holder<e_venue_mode_orientation, e_venue_mode_booth, e_venue_mode_festival_square>;
 const e_venue_mode_tokens_t ANK_CONFIG_ENUM(e_venue_mode_tokens);

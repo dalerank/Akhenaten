@@ -1,6 +1,6 @@
 #pragma once
 
-#include "core/archive.h"
+#include "core/property_access.h"
 #include <cstdint>
 
 struct city_sentiment_t {

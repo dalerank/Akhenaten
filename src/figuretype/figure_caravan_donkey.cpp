@@ -15,7 +15,7 @@
 #include "city/city_resource.h"
 #include "city/city_finance.h"
 #include "core/profiler.h"
-#include "core/archive.h"
+#include "core/config_registry.h"
 
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(figure_caravan_donkey);
 

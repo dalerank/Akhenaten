@@ -54,7 +54,7 @@
 #include "city/city_animals.h"
 #include "city/city_fog_of_war.h"
 #include "city/city_health.h"
-#include "core/archive.h"
+#include "core/config_registry.h"
 #include "core/profiler.h"
 #include "das/das_vm.h"
 #include "scenario/scenario.h"

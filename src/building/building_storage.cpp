@@ -4,6 +4,7 @@
 
 #include "building/building.h"
 #include "core/object_property.h"
+#include "core/config_registry.h"
 #include "city/city.h"
 
 #include "io/io_buffer.h"

@@ -1,6 +1,5 @@
 #include "platform.h"
 #include "platform/screen.h"
-#include "core/archive.h"
 #include "core/bstring.h"
 #include "core/log.h"
 #include "platform/arguments.h"

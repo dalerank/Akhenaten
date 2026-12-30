@@ -8,7 +8,7 @@
 #include <numeric>
 
 #include "core/tokenum.h"
-#include "core/archive.h"
+#include "core/config_reflect.h"
 
 enum e_resource : uint8_t {
     RESOURCE_NONE = 0,

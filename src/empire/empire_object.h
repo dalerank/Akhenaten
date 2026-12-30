@@ -3,6 +3,7 @@
 #include "empire/type.h"
 #include "core/vec2i.h"
 #include "core/xstring.h"
+#include "core/property_access.h"
 #include "game/resource.h"
 
 #include <functional>

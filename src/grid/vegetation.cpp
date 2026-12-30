@@ -14,7 +14,6 @@
 #include "core/random.h"
 #include "figure/figure.h"
 #include "game/resource.h"
-#include "core/archive.h"
 #include "scenario/scenario.h"
 
 tile_cache marshland_tiles_cache;
