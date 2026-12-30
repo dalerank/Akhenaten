@@ -354,9 +354,9 @@ struct Obelisk {
 }
 
 function check_obelisk(obelisk : Obelisk) {
+    start_monument_city()
     let tile = map_center() + int2(4, -2)
     let second = tile + int2(10)
-    start_monument_city()
     check_equal(test_building_place(obelisk.kind, tile), 0, "an obelisk without granite")
     stock_yard(Resource.granite, obelisk.granite, map_center() - int2(20))
     check_equal(test_yards_stored_staffed(Resource.granite), obelisk.granite, "the granite in the yard")

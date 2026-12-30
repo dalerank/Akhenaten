@@ -18,6 +18,7 @@ function carry_library(tile : int2) : int {
 
 [export]
 function run_test() {
+    test_ensure_city_session()
     let library = carry_library(map_center())
     check_equal(building_tile(library), map_center() - CLICKED, "the tile of the carried library")
 
