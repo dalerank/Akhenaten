@@ -107,11 +107,11 @@ See **IT1** in `REMAKE_TODO.md` / `REMAKE_NOTES.md` §4.
 | `483_bast_lion_curse.das` | Bast lion raid (CF5): feature ON spawn at temple; OFF / smash / no-temple fallback → no lions; raid prey skips ostrich; 1-day timer poof |
 | `513_seth_asp_curse.das` | Seth asp raid (CF7): feature ON spawn at temple; OFF / no-temple fallback → no asps; raid prey skips ostrich; 1-day timer poof |
 | `514_plagued_citizen.das` | Plague carriers: from a house, the minor curse of Bast and `plague_start`; a herbalist on the tile ends one; `plague_no` |
-| `516_ironwill.js` | Ironwill: mid-game save/load/autosave blocked; C++ write belt; exit checkpoint exempt |
+| `516_ironwill.das` | Ironwill: the city window opens no save or load dialog, no save or autosave is written; the checkpoint of the exit is |
 | `521_ptah_scorpion_curse.das` | Ptah scorpion raid (CF6): feature ON spawn at temple when no industry; OFF / no-temple fallback → no scorpions; raid prey skips ostrich; 1-day timer poof |
 | `518_locust_swarm.das` | Locust: register, walk anim; Osiris/EVENT/pak-chain/console start the OG countdown |
 | `509_mummy_attack.das` | BF3 mummy: register; `EVENT_TYPE_MUMMY` msg 496 without a source; mummy from a temple is a soldier target + kill |
-| `515_popup_messages.js` | OG Popup Messages: category map + banner/click-open vs modal; unlisted stays modal |
+| `515_popup_messages.das` | OG Popup Messages: category map + banner/click-open vs modal; unlisted stays modal |
 | `466_asp_spawn.das` | Cleopatra `FIGURE_ASP`: spawn + type + `update_animation` → `walk` (SprMain2 group 0; CF3 spawn) |
 | `050_alt_predator_herds.das` | CF3a-smoke: `climate_predator_type` 6-way map + `create_herds` humid→asp / arid→scorpion / northern→lion on killer points |
 | `077_nubt_ostrich_spawn.das` | #616/#621: mission 0 load must spawn ostriches from `herd_points_prey` (create_herds path) |
@@ -179,7 +179,7 @@ See **IT1** in `REMAKE_TODO.md` / `REMAKE_NOTES.md` §4.
 | `049_monument_carry.das` | CL-X/CO1+CO1b: monument store set/apply + preexisting; survives troop activate(mask=0); bad tile → clear-land fallback |
 | `052_prosperity_finance_estimate.das` | FN1: finance advisor yearly uncollected grows only from uncovered houses and with tax% |
 | `510_pharaoh_figure_smoke.das` | BF4 `FIGURE_PHARAOH`: spawn + type + CREATED→ROAMING + anim `walk` (SprMain 28); neighbor ids 108–110 |
-| `512_flat_buildings.js` | Flat buildings view: On → flatten palace; raise excludes; overlay blocks; Off clears raise |
+| `512_flat_buildings.das` | Flat buildings view: On → flatten palace; raise excludes; overlay blocks; Off clears raise |
 | `042_birds_herd_scare.das` | Birds companion gets `e_figure_flag_scared` after kill in range (BH0b) |
 | `043_nilometer_ui.das` | Nilometer of the city panel and the chief advisor: hidden missions, quality tiers, phases, Enhanced lines |
 | `083_invasion_warnings_saveload.das` | B3/B4: invasion_warnings saveload + MESSAGE phrase from reasons / fallback |
@@ -262,6 +262,8 @@ The file loads from disk, so a changed test or a changed `tests/das/integral_tes
 | `tests/das/raids.das`, `tests/das/plague.das`, `tests/das/festivals.das` | the same and beasts that a curse sends into the city; huts with people and carriers of the plague (with `tests/das/frogs.das`); a festival square, its celebrants and their homes |
 | `tests/das/venues.das`, `tests/das/mods.das` | the same and the road patterns of booth, bandstand and pavilion; switching the mods of `tests/fixtures/mods` |
 | `tests/das/state_hash.das`, `tests/das/random_streams.das` | the same and comparing two states of the city by chunks; the random numbers of the original game |
+| `tests/das/mission_start.das` | `events.das` and the start of a mission: its events, cities, routes, allowed buildings and monuments |
+| `tests/das/display.das`, `tests/das/city_view.das` | the same and the size and full screen of the window; a hut under the cursor, a draw that changes no state |
 | test natives | every `ANK_FUNCTION*` of `src/js/test/`, without the leading underscores: `__test_set_treasury` is `test_set_treasury` |
 | engine natives | the natives of the game's scripts, named the same way: `__building_type` is `building_type` |
 | `[script_call]` functions | the functions of the game's das that C++ calls, for example `mission_goal_lines()`; they run in the context of the game |

@@ -1,8 +1,6 @@
 log_info("akhenaten: ui common started")
 
 ui {
-    popup_message: __ui_popup_message
-
     sidebar {
         @offset_x { get: __ui_widget_sidebar_city_offset_x }
     }
@@ -50,7 +48,6 @@ ui.panel = __ui_panel
 ui.label_colored = __ui_label_colored
 ui.set_tooltip = __ui_set_tooltip
 ui.draw_texture = __ui_draw_texture
-ui.window_is = __ui_window_is
 ui.resource_icon_flags = __ui_draw_resource_icon_flags
 ui.set_window_pos = __ui_set_window_pos
 ui.invalidate_minimap_preview = function(size) {
@@ -118,12 +115,10 @@ ui.line = function(hline, pos, size) {
     __ui_draw_line(hline, pos, size)
 }
 
-ui.window_city_show = __ui_window_city_show
 ui.window_editor_map_show = __ui_window_editor_map_show
 ui.window_message_dialog_show = __ui_window_message_dialog_show
 ui.scenario_mission_briefing_button_enabled = __ui_scenario_mission_briefing_button_enabled
 ui.sidebar_overlay_link_text = __ui_sidebar_overlay_link_text
-ui.show_ok = __ui_dialog_show_ok
 
 function px(i) { return i * 16 }
 function sw(v) { return screen.width + v}

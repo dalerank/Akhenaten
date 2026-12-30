@@ -281,16 +281,6 @@ static int __test_render_resident_draws() {
 }
 ANK_FUNCTION(__test_render_resident_draws);
 
-static int __test_render_batches() {
-    return (int)render_stats::last_frame().batches;
-}
-ANK_FUNCTION(__test_render_batches);
-
-static int __test_render_flushes() {
-    return (int)render_stats::last_frame().flushes;
-}
-ANK_FUNCTION(__test_render_flushes);
-
 static int __test_render_window_immediate_draws() {
     return (int)render_stats::last_frame().window_immediate;
 }

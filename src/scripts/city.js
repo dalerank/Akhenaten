@@ -10,8 +10,6 @@ city {
     resources {
         set_produce : __city_resource_set_produce
     }
-
-    set_advisor_available : __city_set_advisor_available
 }
 
 function city_resource_view(resource_id) {

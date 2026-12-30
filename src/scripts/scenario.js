@@ -19,12 +19,6 @@ scenario = extend(__scenario, {
 
     @has_prey_points: { get: function() { return !!__scenario_has_prey_points() } }
 
-    // Live bind (extend would snapshot a bool and desync from C++ / map load).
-    @alt_predator_type: {
-        get: function() { return __scenario_alt_predator_type }
-        set: function(v) { __scenario_alt_predator_type = !!v }
-    }
-
     @culture_goal: { get: function() { return scenario_win_criteria_goal(__win_criteria.culture); } }
     @prosperity_goal: { get: function() { return scenario_win_criteria_goal(__win_criteria.prosperity); } }
     @monuments_goal: { get: function() { return scenario_win_criteria_goal(__win_criteria.monuments); } }

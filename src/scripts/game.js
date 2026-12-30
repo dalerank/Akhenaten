@@ -18,10 +18,6 @@ game = extend({}, {
     @session_active { get: __game_session_active }
     @session_last_loaded_kind { get: __game_session_last_loaded_kind }
     @session_last_loaded_mission { get: __game_session_last_loaded_mission }
-    @dynasty_name {
-        get: function() { return game_features.gameopt_player_name },
-        set: function(name) { game_features.gameopt_player_name = name }
-    }
     @gods_enabled { get: __game_gods_enabled }
     @locale_year_before_ad { get: __game_locale_year_before_ad }
 
@@ -36,12 +32,9 @@ game = extend({}, {
         get_id : __game_language_id
     }
 
-    file_exists: __game_file_exists
     load_savegame: __game_load_savegame
     write_savegame: __game_write_savegame
-    delete_savegame: __game_delete_savegame
     get_last_loaded_file: __game_get_last_loaded_file
-    init_editor: __game_init_editor
     @last_advisor { get: __game_last_advisor }
 })
 
@@ -198,15 +191,3 @@ game_features.group_id = __game_feature_group_id
 game_features.group_title = __game_feature_group_title
 game_features.group_size = __game_feature_group_size
 game_features.group_feature = __game_feature_group_feature
-
-// Ironwill (IW*): player saves only via ironwill.svx checkpoint (Exit / Escape / Alt+F4).
-// Choice is made on mission briefing (like difficulty); locked after Start until next briefing.
-var IRONWILL_CHECKPOINT_FILENAME = "ironwill.svx"
-
-function game_allows_player_save() {
-    return !game_features.gameopt_ironwill
-}
-
-function game_allows_midgame_load() {
-    return !game_features.gameopt_ironwill
-}
