@@ -296,7 +296,9 @@ public:
 
     building_store storage;
 
-    void consume_resource(e_resource r, int16_t amount) { storage[r] -= amount; }
+    void consume_resource(e_resource r, int16_t amount) {
+        storage[r] = (uint16_t)std::max(0, (int)storage[r] - amount);
+    }
     void store_resource(e_resource r, int16_t amount) { storage[r] += amount; }
 
     // runtime data, not saves to disk
