@@ -49,7 +49,7 @@ function add_venue(var venues : array<SavedVenue>; kind : BuildingType; origin :
     venues.emplace(SavedVenue(id = id, kind = kind))
 }
 
-function save_and_load(name : string) : string {
+function check_round_trip(name : string) : string {
     let changed = string(test_save_roundtrip(name))
     check(find(changed, "error:") < 0, "{name} is saved and loaded: {changed}")
     return changed
@@ -106,7 +106,7 @@ function run_test() {
         venue.check_stands_placed()
     }
 
-    let changed = save_and_load("365_entertainment")
+    let changed = check_round_trip("365_entertainment")
     check(find(changed, "buildings") < 0, "the buildings are the same after the load: {changed}")
     for (venue in venues) {
         venue.check_all_fields()
@@ -116,7 +116,7 @@ function run_test() {
         }
     }
 
-    save_and_load("365_entertainment_zeroed")
+    check_round_trip("365_entertainment_zeroed")
     for (venue in venues) {
         venue.check_rebuilt()
     }
