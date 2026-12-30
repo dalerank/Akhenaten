@@ -266,20 +266,6 @@ static void figure_proto___overlay(js_State *J) {
     J->push(f && f->is_valid() ? (int)f->dcast()->get_overlay() : (int)OVERLAY_NONE);
 }
 
-static void figure_proto_setup_phrase(js_State *J) {
-    figure *f = figure_get(figure_this_id(J));
-    if (f && f->is_valid()) {
-        f->dcast()->setup_phrase();
-    }
-    J->pushundefined();
-}
-
-static void figure_proto_sound_path(js_State *J) {
-    figure *f = figure_get(figure_this_id(J));
-    xstring prop = js_toxstring(J, 1);
-    J->push(f && f->is_valid() ? f->dcast()->get_sound_reaction(prop).sound : xstring());
-}
-
 static void figure_proto_toString(js_State *J) {
     const int id = figure_this_id(J);
     figure *f = figure_get(id);
@@ -300,7 +286,6 @@ void js_register_figure(js_State *J) {
     JS_REGISTER_BOUND_OFFSET_MEMBER_LIT(J, figure, type);
     JS_REGISTER_BOUND_OFFSET_MEMBER_LIT(J, figure, action_state);
     JS_REGISTER_BOUND_OFFSET_MEMBER_LIT(J, figure, state);
-    JS_REGISTER_BOUND_OFFSET_MEMBER_LIT(J, figure, wait_ticks);
     JS_REGISTER_BOUND_OFFSET_MEMBER_LIT(J, figure, direction);
     JS_REGISTER_BOUND_OFFSET_MEMBER_LIT(J, figure, target_figure_id);
     JS_REGISTER_BOUND_OFFSET_MEMBER_LIT(J, figure, destination_building_id);
@@ -310,8 +295,6 @@ void js_register_figure(js_State *J) {
     JS_REGISTER_BOUND_OFFSET_MEMBER_LIT(J, figure, resource_id);
     JS_REGISTER_BOUND_OFFSET_MEMBER_LIT(J, figure, resource_amount_full);
     JS_REGISTER_BOUND_OFFSET_MEMBER_LIT(J, figure, draw_mode);
-    JS_REGISTER_BOUND_OFFSET_MEMBER_LIT(J, figure, phrase_key);
-    JS_REGISTER_BOUND_OFFSET_MEMBER_LIT(J, figure, phrase_sound);
     JS_REGISTER_BOUND_OFFSET_MEMBER_LIT(J, figure, min_max_seen);
 
     jsB_propf(J, js_intern("Figure.prototype.__property_getter"), figure_proto___property_getter, 1);
@@ -319,8 +302,6 @@ void js_register_figure(js_State *J) {
     jsB_propf(J, js_intern("Figure.prototype.__is_on_previous_tile"), figure_proto___is_on_previous_tile, 0);
     jsB_propf(J, js_intern("Figure.prototype.__anim_key"), figure_proto___anim_key, 0);
     jsB_propf(J, js_intern("Figure.prototype.__overlay"), figure_proto___overlay, 0);
-    jsB_propf(J, js_intern("Figure.prototype.setup_phrase"), figure_proto_setup_phrase, 0);
-    jsB_propf(J, js_intern("Figure.prototype.sound_path"), figure_proto_sound_path, 1);
     jsB_propf(J, js_intern("Figure.prototype.toString"), figure_proto_toString, 0);
 
     J->newcconstructor(jsB_new_Figure, jsB_new_Figure, js_intern("Figure"), 1);

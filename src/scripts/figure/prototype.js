@@ -1,8 +1,8 @@
 log_info("akhenaten: figure_prototype.js loaded")
 
-/* type, action_state, state, wait_ticks, direction, target_figure_id,
+/* type, action_state, state, direction, target_figure_id,
    destination_building_id, home_building_id, sender_building_id, movement_ticks_watchdog,
-   resource_id, resource_amount_full, draw_mode, phrase_key, phrase_sound:
+   resource_id, resource_amount_full, draw_mode:
    native CPTROFF (js_register_figure). */
 
 Figure.property.valid = { get: function() { return this.__valid() } }

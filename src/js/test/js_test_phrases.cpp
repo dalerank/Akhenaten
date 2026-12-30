@@ -136,6 +136,12 @@ static xstring __test_figure_phrase(int fid) {
 }
 ANK_FUNCTION_1(__test_figure_phrase)
 
+static xstring __test_figure_sound(int fid, pcstr key) {
+    figure* f = figure_get(fid);
+    return f && f->is_valid() ? f->dcast()->get_sound_reaction(xstring(key)).sound : xstring();
+}
+ANK_FUNCTION_2(__test_figure_sound)
+
 static void __test_figure_set_phrase(int fid, int group, int phrase) {
     figure* f = figure_get(fid);
     if (!f || !f->is_valid()) {

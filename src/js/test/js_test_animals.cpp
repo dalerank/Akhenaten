@@ -42,23 +42,6 @@ static int __test_locust_farm(int fid) {
 }
 ANK_FUNCTION_1(__test_locust_farm);
 
-static void __test_locust_update_month(int month) {
-    das_vm().script_call("locusts_month", {bvariant(month)});
-}
-ANK_FUNCTION_1(__test_locust_update_month);
-
-static int __test_figure_use_cross_country(int fid) {
-    figure* f = figure_get(fid);
-    return (f && f->is_alive() && f->use_cross_country) ? 1 : 0;
-}
-ANK_FUNCTION_1(__test_figure_use_cross_country);
-
-static int __test_figure_terrain_usage(int fid) {
-    figure* f = figure_get(fid);
-    return (f && f->is_alive()) ? f->terrain_usage : -1;
-}
-ANK_FUNCTION_1(__test_figure_terrain_usage);
-
 static int __test_overlay_show_figure(int overlay_id, int fid) {
     const city_overlay* overlay = city_overlay::get((e_overlay)overlay_id);
     figure* f = figure_get(fid);
@@ -137,52 +120,16 @@ static int __test_floods_season_month() {
 }
 ANK_FUNCTION(__test_floods_season_month);
 
-static int test_start_raid(int fid, e_figure_type type, int days) {
+static bool __test_animal_start_raid(int fid, int days) {
     figure* f = figure_get(fid);
-    if (!f || !f->is_alive() || f->type != type) {
-        return 0;
+    figure_animal* animal = f && f->is_alive() ? f->dcast_animal() : nullptr;
+    if (!animal) {
+        return false;
     }
-    f->dcast_animal()->start_raid(days);
-    return 1;
+    animal->start_raid(days);
+    return true;
 }
-
-static int test_is_raiding(int fid, e_figure_type type) {
-    constexpr int raid_look_for_prey = 25;
-    constexpr int raid_investigate = 28;
-    figure* f = figure_get(fid);
-    return (f && f->type == type && f->action_state >= raid_look_for_prey && f->action_state <= raid_investigate) ? 1
-                                                                                                                  : 0;
-}
-
-static int __test_lion_setup_curse_raid(int fid, int days) {
-    return test_start_raid(fid, FIGURE_LION, days);
-}
-ANK_FUNCTION_2(__test_lion_setup_curse_raid);
-
-static int __test_lion_is_curse_raid(int fid) {
-    return test_is_raiding(fid, FIGURE_LION);
-}
-ANK_FUNCTION_1(__test_lion_is_curse_raid);
-
-static int __test_asp_setup_curse_raid(int fid, int days) {
-    return test_start_raid(fid, FIGURE_ASP, days);
-}
-ANK_FUNCTION_2(__test_asp_setup_curse_raid);
-
-static int __test_asp_is_curse_raid(int fid) {
-    return test_is_raiding(fid, FIGURE_ASP);
-}
-ANK_FUNCTION_1(__test_asp_is_curse_raid);
-
-static int __test_scorpion_setup_curse_raid(int fid, int days) {
-    return test_start_raid(fid, FIGURE_SCORPION, days);
-}
-ANK_FUNCTION_2(__test_scorpion_setup_curse_raid);
-
-static int __test_scorpion_is_curse_raid(int fid) {
-    return test_is_raiding(fid, FIGURE_SCORPION);
-}
-ANK_FUNCTION_1(__test_scorpion_is_curse_raid);
+ANK_FUNCTION_2(__test_animal_start_raid);
 
 // Bypass hunt-animation callback: spawn the hunter's missile at its target.
 static int __test_hunter_force_shot(int hunter_fid) {

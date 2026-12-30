@@ -22,7 +22,7 @@ function run_test() {
     for (month in range(1, 13)) {
         if (first_locust() == 0) {
             test_plagues_set_locusts_countdown(-1)
-            test_locust_update_month(month)
+            locusts_month(month)
         }
     }
     let locust = first_locust()

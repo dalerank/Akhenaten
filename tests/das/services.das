@@ -117,3 +117,38 @@ function create_hut_in_marsh(tile : int2; field : string; coverage : int) : int 
 function malaria_of(house : int) : int {
     return test_building_property_int(house, "malaria_risk")
 }
+
+let ZOO = Service(kind = BuildingType.zoo, walker = FigureType.zookeeper, staff = 30)
+
+enum KeeperAction {
+    created = 0
+    going_to_zoo = 2
+    roaming = 4
+    returning = 5
+}
+
+function open_zoo() : int {
+    test_reload_city_session()
+    test_set_treasury(100000)
+    allow_building(ZOO.kind)
+    for (feed in fixed_array(Resource.straw, Resource.gamemeat)) {
+        city_resource_set_produce(int(feed), true)
+    }
+    return place_service(ZOO)
+}
+
+function send_zookeeper(zoo : int) : int {
+    city_remove_figures(int(ZOO.walker))
+    test_figures_update()
+    add_goods(zoo, Resource.straw, 200)
+    add_goods(zoo, Resource.gamemeat, 200)
+    building_at(zoo).figure_spawn_delay = 0
+    for (_ in range(300)) {
+        if (ZOO.walkers_after_day(zoo) != 0) {
+            break
+        }
+    }
+    let keeper = test_building_figure_id(zoo, int(BuildingSlot.service))
+    check_equal(figure_get_type(keeper), int(ZOO.walker), "the walker of the zoo")
+    return keeper
+}

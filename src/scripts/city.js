@@ -62,11 +62,6 @@ city.get_house = function(building_id) {
     return new House(building_id)
 }
 
-city.get_temple_complex = function(type) {
-    var id = __city_temple_complex_id(type != null ? type : 0)
-    return id > 0 ? new TempleComplex(id) : null
-}
-
 city.create_good_request = function(obj) {
     __city_create_good_request(obj)
     return {

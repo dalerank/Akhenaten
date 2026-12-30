@@ -34,8 +34,8 @@ function run_test() {
     check(test_market_buyer_og_resources(food_buyer, 0) >= 0, "the list of the first buyer")
 
     set_feature(MULTI_BUYERS, true)
-    test_bazaar_reclaim_slot(market.bazaar, BUYER_SLOT)
-    test_bazaar_reclaim_slot(market.bazaar, BUYER_2_SLOT)
+    clear_bazaar_slot(market.bazaar, BUYER_SLOT)
+    clear_bazaar_slot(market.bazaar, BUYER_2_SLOT)
     market.set_shelf(0, 0)
     market.set_shelf(POTTERY_SHELF, 0)
     test_bazaar_set_good_demands(market.bazaar, 10, 0, 0, 0)

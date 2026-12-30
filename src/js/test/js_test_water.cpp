@@ -173,16 +173,6 @@ static int __test_ferry_boat_passenger_count(int boat_fid) {
 }
 ANK_FUNCTION_1(__test_ferry_boat_passenger_count);
 
-static int __test_ferry_boat_slowness_step(int boat_fid) {
-    figure* boat = test_ferry_boat(boat_fid);
-    if (!boat || !boat->home()->is_valid()) {
-        return -1;
-    }
-    das_vm().script_call("row_ferry_boat", {bvariant(boat_fid)});
-    return boat->wait_ticks;
-}
-ANK_FUNCTION_1(__test_ferry_boat_slowness_step);
-
 static void __test_ferry_boat_sink(int boat_fid) {
     figure* f = figure_get(boat_fid);
     if (f && f->type == FIGURE_FERRY_BOAT && (f->is_alive() || f->state == FIGURE_STATE_DYING)) {
@@ -190,47 +180,6 @@ static void __test_ferry_boat_sink(int boat_fid) {
     }
 }
 ANK_FUNCTION_1(__test_ferry_boat_sink);
-
-// Returns 1 if ferry_water_path_exists between two ferries (same check as partner search).
-static int __test_ferry_water_path(int a, int b) {
-    building* ba = building_get(a);
-    building* bb = building_get(b);
-    if (!ba || !bb || ba->type != BUILDING_FERRY || bb->type != BUILDING_FERRY) {
-        return -1;
-    }
-    water_access_tiles begin = map_water_get_access_points(*ba, ba->dcast()->get_orientation(), 1);
-    water_access_tiles end = map_water_get_access_points(*bb, bb->dcast()->get_orientation(), 1);
-    const tile2i starts[] = {begin.point_a, begin.point_b};
-    const tile2i ends[] = {end.point_a, end.point_b};
-    std::array<uint8_t, 500> path_data;
-    for (tile2i start : starts) {
-        if (!start.valid()) {
-            continue;
-        }
-        routing().calculate_distances_water_boat(start);
-        for (tile2i dest : ends) {
-            if (!dest.valid()) {
-                continue;
-            }
-            const int len = map_routing_get_path_on_water(path_data.data(), dest, false);
-            if (len > 0) {
-                return len;
-            }
-        }
-    }
-    // Encode access-point water flags for diagnosis: bit0..3 = a0,a1,b0,b1 on water.
-    int flags = 0;
-    if (begin.point_a.valid() && map_terrain_is(begin.point_a, TERRAIN_WATER))
-        flags |= 1;
-    if (begin.point_b.valid() && map_terrain_is(begin.point_b, TERRAIN_WATER))
-        flags |= 2;
-    if (end.point_a.valid() && map_terrain_is(end.point_a, TERRAIN_WATER))
-        flags |= 4;
-    if (end.point_b.valid() && map_terrain_is(end.point_b, TERRAIN_WATER))
-        flags |= 8;
-    return -100 - flags;
-}
-ANK_FUNCTION_2(__test_ferry_water_path);
 
 static building_dock* dock_from_bid(int bid) {
     building* b = building_get(bid);
@@ -275,28 +224,12 @@ bool __test_dock_any_match(int bid, int r0, int r1, int r2) {
 }
 ANK_FUNCTION_4(__test_dock_any_match)
 
-int __test_dock_yard_proximity(int bid) {
-    return dock_from_bid(bid) ? das_vm().script_call("dock_yard_distance", {bvariant(bid)}).as_int32() : -1;
-}
-ANK_FUNCTION_1(__test_dock_yard_proximity)
-
 static void __test_trade_ship_set_city(int ship_id, int city_id) {
     if (auto* ship = figure_get<figure_trade_ship>(ship_id)) {
         ship->runtime_data().empire_city = empire_city_handle{(uint8_t)city_id};
     }
 }
 ANK_FUNCTION_2(__test_trade_ship_set_city);
-
-int __test_dock_match_score_for_ship(int bid, int ship_id) {
-    auto b = dock_from_bid(bid);
-    return b ? das_vm().script_call("dock_score_for_ship", {bvariant(bid), bvariant(ship_id)}).as_int32() : -1;
-}
-ANK_FUNCTION_2(__test_dock_match_score_for_ship)
-
-int __test_map_get_free_dock(int ship_id) {
-    return das_vm().script_call("ship_to_free_dock", {bvariant(ship_id)}).as_int32();
-}
-ANK_FUNCTION_1(__test_map_get_free_dock)
 
 #include "city/city_floods.h"
 #include "core/random.h"

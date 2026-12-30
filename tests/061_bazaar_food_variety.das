@@ -30,7 +30,7 @@ function run_test() {
     market.check_next_item(1, "with a food buyer out")
 
     test_figure_set_action(buyer, -1)
-    test_bazaar_reclaim_slot(market.bazaar, BUYER_SLOT)
+    clear_bazaar_slot(market.bazaar, BUYER_SLOT)
     set_feature(MULTI_BUYERS, false)
     check(test_granary_clear_allowed_food(market.granary, 1) != 0, "the second food is gone from the granary")
     market.set_foods(int4(100, 0, 0, 0))

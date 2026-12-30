@@ -134,7 +134,7 @@ ANK_FUNCTION_1(__test_figure_get_wait_ticks);
 
 static void __test_figure_set_wait_ticks(int fid, int ticks) {
     figure* f = figure_get(fid);
-    if (!f || !f->is_alive()) {
+    if (!f || !f->is_valid()) {
         return;
     }
     f->wait_ticks = (int16_t)ticks;
@@ -484,15 +484,6 @@ static void __test_figure_set_progress_on_tile(int fid, int progress) {
 }
 ANK_FUNCTION_2(__test_figure_set_progress_on_tile);
 
-static int __test_plagued_create_at_house(int bid) {
-    building* b = building_get(bid);
-    if (!b || !b->is_valid()) {
-        return 0;
-    }
-    return figure_plagued_citizen::create_at_house(*b);
-}
-ANK_FUNCTION_1(__test_plagued_create_at_house);
-
 static int __test_figure_provide_service(int fid) {
     figure* f = figure_get(fid);
     if (!f || !f->is_alive()) {
@@ -610,22 +601,8 @@ static void __test_figure_set_resource(int fid, e_resource resource) {
 }
 ANK_FUNCTION_2(__test_figure_set_resource);
 
-static void __test_festival_spawn_celebrants(int size) {
-    das_vm().script_call("spawn_festival_priests", {bvariant(size)});
-}
-ANK_FUNCTION_1(__test_festival_spawn_celebrants);
-
 static int __test_festival_priest_trips(int fid) {
     figure* f = figure_get(fid);
     return f && f->is_alive() && f->type == FIGURE_FESTIVAL_PRIEST ? *(const int8_t*)f->runtime_data : -100;
 }
 ANK_FUNCTION_1(__test_festival_priest_trips);
-
-static int __test_festival_priest_look(int fid) {
-    figure* f = figure_get(fid);
-    if (!f || !f->is_alive() || f->type != FIGURE_FESTIVAL_PRIEST) {
-        return -1;
-    }
-    return das_vm().script_call("festival_walker", {bvariant(fid)}).as_int32();
-}
-ANK_FUNCTION_1(__test_festival_priest_look);

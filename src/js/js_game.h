@@ -781,7 +781,6 @@ void js_register_building(js_State* J);
 void js_register_imperial_visible_request(js_State *J);
 void js_register_house(js_State* J);
 void js_register_temple_complex_building(js_State *J);
-void js_register_monument(js_State* J);
 js_Object *js_get_building_prototype(void);
 void js_register_ui_objects(js_State* J);
 int js_game_emit(js_State* J, pcstr event_name);

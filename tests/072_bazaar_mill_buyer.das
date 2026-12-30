@@ -33,7 +33,7 @@ function check_waits(market : Market; mill : int) {
 function check_empty_mill(market : Market; mill : int) {
     market.set_variety(1, 1)
     test_figure_set_action(market.send_buyer(mill), -1)
-    test_bazaar_reclaim_slot(market.bazaar, BUYER_SLOT)
+    clear_bazaar_slot(market.bazaar, BUYER_SLOT)
     check_equal(test_food_mill_variety(mill), 0, "kinds of food in the mill after the buyer")
     market.set_variety(2, 2)
     check(!bazaar_waits_for_mill(market.bazaar), "the bazaar does not wait for an empty mill")

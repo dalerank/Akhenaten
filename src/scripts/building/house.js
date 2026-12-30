@@ -3,15 +3,11 @@ log_info("akhenaten: building_house.js loaded")
 /* Constructor, prototype chain, __property_getter, get/set food+inv, toString: native (js_register_house). */
 
 House.property.population = { }
-House.property.tax_coverage = { }
-House.property.tax_bonus = { }
 House.property.tax_income_or_storage = { }
-House.property.tax_income = { }
 House.property.house_happiness = { }
 House.property.current_desirability = { }
 House.property.has_water_access = { }
 House.property.has_well_access = { }
-House.property.water_supply = { }
 House.property.entertainment = { }
 House.property.bazaar_access = { }
 House.property.education = { }
@@ -30,7 +26,6 @@ House.property.health = { }
 House.property.mortuary = { }
 House.property.booth_juggler = { }
 House.property.senet_player = { }
-House.property.zookeeper = { }
 House.property.bandstand_juggler = { }
 House.property.bandstand_musician = { }
 House.property.pavillion_musician = { }

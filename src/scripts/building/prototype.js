@@ -16,7 +16,6 @@ Building.property.stored_clay = { get: function() { return this.stored_resource(
 Building.property.stored_straw = { get: function() { return this.stored_resource(RESOURCE_STRAW) } }
 Building.property.first_material_stored = { get: function() { return __building_first_material_stored(this.id) } }
 
-Building.property.common_health = { }
 Building.property.disease_days = { }
 Building.property.name = { }
 Building.property.has_road_access = { }
@@ -51,7 +50,6 @@ Building.property.storage_id = { }
 Building.property.houses_covered = { }
 Building.property.show_on_problem_overlay = { }
 Building.property.deben_storage = { }
-Building.property.tax_income_or_storage = { }
 Building.property.figure_spawn_delay = { }
 Building.property.residents_served_this_month = { }
 

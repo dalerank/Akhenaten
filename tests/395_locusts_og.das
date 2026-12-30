@@ -55,14 +55,14 @@ function check_event() {
     check_waits("after the event")
     check_equal(test_house_happiness(house), 35, "the happiness after the event")
     test_plagues_tick(100)
-    test_locust_update_month(plague_month() % 12 + 1)
+    locusts_month(plague_month() % 12 + 1)
     check_waits("in another month")
 }
 
 function check_plague(farm : int) {
     test_building_set_workers(farm, 5)
     building_farm_set_progress(farm, 2000)
-    test_locust_update_month(plague_month())
+    locusts_month(plague_month())
     check_equal(test_plagues_locusts_countdown(), PLAGUE_TICKS, "the ticks of the plague")
     let locusts = test_count_figures(LOCUST)
     check(locusts >= LOCUSTS_PER_FARM && locusts % LOCUSTS_PER_FARM == 0, "{locusts} locusts")

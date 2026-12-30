@@ -487,20 +487,6 @@ static void __test_monument_part_fill(int part_id, int seed) {
 }
 ANK_FUNCTION_2(__test_monument_part_fill);
 
-// Building ids of the whole part chain, head first, comma separated.
-static pcstr __test_monument_parts(int bid) {
-    static bstring1024 out;
-    out.clear();
-    building* b = building_get(bid);
-    building* part = b ? b->main() : nullptr;
-    for (int guard = 0; part && part->id && guard < 400; ++guard) {
-        out.append_fmt(out.empty() ? "%d" : ",%d", part->id);
-        part = part->has_next() ? part->next() : nullptr;
-    }
-    return out.c_str();
-}
-ANK_FUNCTION_1(__test_monument_parts);
-
 static int __pyramid_spawn_sled_train(int laborer_fid, int monument_bid) {
     figure* laborer = figure_get(laborer_fid);
     building* mon = building_get(monument_bid);

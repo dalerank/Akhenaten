@@ -104,12 +104,12 @@ See **IT1** in `REMAKE_TODO.md` / `REMAKE_NOTES.md` §4.
 | `051_naval_mission_sea.das` | E3d Rowarty + CC52.N Actium: mission `via_sea` fleet spawn (transport+warship) |
 | `014_kingdome_army.das` | ES6: KINGDOME kind remaps to figures 55–57; pause/retreat types |
 | `328_hippo_spawn.das` | Spawn `FIGURE_HIPPO` on land and water; `update_animation` → `walk` / `swim` (#77) |
-| `483_bast_lion_curse.js` | Bast lion raid (CF5): feature ON spawn at temple; OFF / smash / no-temple fallback → no lions; raid prey skips ostrich; 1-day timer poof |
-| `513_seth_asp_curse.js` | Seth asp raid (CF7): feature ON spawn at temple; OFF / no-temple fallback → no asps; raid prey skips ostrich; 1-day timer poof |
-| `514_plagued_citizen.js` | Plague carriers: spawn from infected house, roadblock ignore, herbalist/Isis cure |
+| `483_bast_lion_curse.das` | Bast lion raid (CF5): feature ON spawn at temple; OFF / smash / no-temple fallback → no lions; raid prey skips ostrich; 1-day timer poof |
+| `513_seth_asp_curse.das` | Seth asp raid (CF7): feature ON spawn at temple; OFF / no-temple fallback → no asps; raid prey skips ostrich; 1-day timer poof |
+| `514_plagued_citizen.das` | Plague carriers: from a house, the minor curse of Bast and `plague_start`; a herbalist on the tile ends one; `plague_no` |
 | `516_ironwill.js` | Ironwill: mid-game save/load/autosave blocked; C++ write belt; exit checkpoint exempt |
-| `521_ptah_scorpion_curse.js` | Ptah scorpion raid (CF6): feature ON spawn at temple when no industry; OFF / no-temple fallback → no scorpions; raid prey skips ostrich; 1-day timer poof |
-| `518_locust_swarm.js` | Locust: register, walk anim; Osiris/EVENT/pak-chain/console start the OG countdown |
+| `521_ptah_scorpion_curse.das` | Ptah scorpion raid (CF6): feature ON spawn at temple when no industry; OFF / no-temple fallback → no scorpions; raid prey skips ostrich; 1-day timer poof |
+| `518_locust_swarm.das` | Locust: register, walk anim; Osiris/EVENT/pak-chain/console start the OG countdown |
 | `509_mummy_attack.das` | BF3 mummy: register; `EVENT_TYPE_MUMMY` msg 496 without a source; mummy from a temple is a soldier target + kill |
 | `515_popup_messages.js` | OG Popup Messages: category map + banner/click-open vs modal; unlisted stays modal |
 | `466_asp_spawn.das` | Cleopatra `FIGURE_ASP`: spawn + type + `update_animation` → `walk` (SprMain2 group 0; CF3 spawn) |
@@ -135,7 +135,7 @@ See **IT1** in `REMAKE_TODO.md` / `REMAKE_NOTES.md` §4.
 | `349_mastaba_place.das` | Small mastaba placed through the planner: 10 linked parts, `image_stick` resolves (#431), every phase, bricks, info window, screenshots |
 | `379_invasion_bind_resolve.das` | Invasion bind: spawn + `on_completed_tag` deferred KR + history ring (JS calendar model; native EVENT_TYPE_INVASION cancelled) |
 | `490_building_road_access.das` | Building road-access marker (EE*): Preview/Commit resolve, booth assume, temple variant, config flag |
-| `519_delivery_paths.js` | Delivery paths (DP*): allowlist, pottery→SY, Empty All / understaffed reasons, clay→workshop, feature flag |
+| `519_delivery_paths.das` | A building keeps the last 4 recorded paths, newest first; the oldest one is released; `gameui_show_delivery_paths` |
 | `520_dike_place.das` | Enhanced dikes (DK1): place strip on floodplain, clear+undo, flag OFF rejects (`gameplay_enhanced_flood_basins`) |
 | `100_music_random_track.js` | #634: forced `music_update(1)` re-rolls a different random city track from the population tier; regular updates keep the track until the tier changes |
 | `101_music_track_advance.js` | #634: city tracks play once; `music_next_track` picks a different track, follows music.txt main/alternate order per mission, keeps the track across population changes, stops when music is disabled |
@@ -154,12 +154,12 @@ See **IT1** in `REMAKE_TODO.md` / `REMAKE_NOTES.md` §4.
 | `027_canal_shore_refresh.das` | IR3a: adding WATER next to existing canal restamps neighbor canal image |
 | `489_brick_wall_placement.das` | Brick wall L-drag; material; clear+undo; mud↔brick overwrite no-op |
 | `486_invasion_auto_resolve.das` | Enhanced auto-resolve invasions (AC*): freeze/pending, lose/win KR, queue timer, flag OFF, natives out, Pharaoh, queue full, save/load, chain spawn |
-| `488_bazaar_multi_buyer.js` | Multi-buyer bazaar (BB*): complementary/fallback/demand freeze/OFF slot1; slots; -3 |
+| `488_bazaar_multi_buyer.das` | Multi-buyer bazaar (BB*): complementary/fallback/demand freeze/OFF slot1; slots; -3 |
 | `399_medium_stepped_first_stone.das` | Medium stepped first brick tier screenshots (companion/regress for large) |
 | `041_stepped_sm_midphase_saveload.das` | MS1: small+medium stepped mid-phase save/load (phase 10 / 18) |
 | `410_request_cleared.das` | B13 `event_request_cleared`: ok fulfill, overdue fulfill → late, grace expire → refuse |
 | `413_large_stepped_first_tier.das` | C1a first brick tier: place large stepped, part layout (64 parts / 3 corners / 24 walls), stage 13, screenshot |
-| `425_thinis_protect_nonrebuild.js` | Thinis (23): Osiris temple complex + mansions are map-only (not rebuildable); altar/oracle upgrades stay allowed |
+| `425_thinis_protect_nonrebuild.das` | Thinis (23): Osiris temple complex + mansions are map-only (not rebuildable); altar/oracle upgrades stay allowed |
 | `421_autosave_slots.js` | Autosave slot filename format + pick missing/oldest (`__test_autosave_*`; AS4) |
 | `442_trader_capacity.das` | Trade capacity: OG roll to 800 (`uint16` random), flag 1600, buy gate, `has_traded_max(cap)` (TC*) |
 | `446_zoo_place.das` | Cleopatra Zoo: place 6×6, stock straw+gamemeat, spawn `FIGURE_ZOOKEEPER`, animals-present timer, no spawn without stock (Z5) |
@@ -171,14 +171,14 @@ See **IT1** in `REMAKE_TODO.md` / `REMAKE_NOTES.md` §4.
 | `475_antelope_hunt.das` | Antelope hunter prey filter (ignore ostrich) → kill → gamemeat (AH4) |
 | `479_hunter_climate_resolve.das` | Lodge hunter by climate: with prey points Central→birds, Desert→ostrich, Northern→antelope; without them Central→antelope, Northern→ostrich (BH3) |
 | `506_birds_hunt.das` | Birds hunter prey filter (ignore ostrich/antelope) → kill → gamemeat (BH3) |
-| `507_construction_blessing.js` | Pyramid Speedup (CB*): OFF/ON; site-prep; masonry +2; delivery clear; min-id; at-cap; halted (+ chain MOTHBALLED) |
+| `507_construction_blessing.das` | `gameopt_pyramid_speedup`: blocks of a major and a minor blessing below 50%, up to 75% and above; site preparation; saveload |
 | `508_funeral_procession.das` | BF2 funeral walker: register, provisions gate, goto mastaba, abort leaves `funeral_done` clear, arrive + no re-spawn, steal/re-dispatch keeps done, no-provisions-required spawn, multi-tomb, finished small stepped pyramid + mausoleum spawn, inert action=0 revive, mid-walk save/load (`funeral_done` and the procession) |
 | `511_tomb_robber.das` | Tomb robber TR1–TR4: path, steal ledger, crime-wave, arrest, preexisting threat, prefer-steal-over-preexisting |
 | `046_carry_personal_savings.js` | CL-X/CO4: carry savings apply on mission load; `player_rank` from JS not scenario_id; menu clear |
 | `048_troop_carry.das` | CL-X/CO2: troop snapshot activate → fort fill; CO2b expire; menu clear |
 | `049_monument_carry.das` | CL-X/CO1+CO1b: monument store set/apply + preexisting; survives troop activate(mask=0); bad tile → clear-land fallback |
 | `052_prosperity_finance_estimate.das` | FN1: finance advisor yearly uncollected grows only from uncovered houses and with tax% |
-| `510_pharaoh_figure_smoke.js` | BF4 `FIGURE_PHARAOH`: spawn + type + CREATED→ROAMING + anim `walk` (SprMain 28); neighbor ids 108–110 |
+| `510_pharaoh_figure_smoke.das` | BF4 `FIGURE_PHARAOH`: spawn + type + CREATED→ROAMING + anim `walk` (SprMain 28); neighbor ids 108–110 |
 | `512_flat_buildings.js` | Flat buildings view: On → flatten palace; raise excludes; overlay blocks; Off clears raise |
 | `042_birds_herd_scare.das` | Birds companion gets `e_figure_flag_scared` after kill in range (BH0b) |
 | `043_nilometer_ui.js` | Enhanced nilometer helpers: flag OFF default, hide/floodplain gates, quality tiers, phase keys, water bar |
@@ -260,6 +260,7 @@ The file loads from disk, so a changed test or a changed `tests/das/integral_tes
 | `tests/das/land.das`, `tests/das/warnings.das` | the same and terrain, roads, dikes, walls, canals, farms, bridges and fishing spots; the hints after a building is placed |
 | `tests/das/industry.das` | the same and workshops with their cycle, cart and animation, quarries, lumberjacks |
 | `tests/das/services.das`, `tests/das/markets.das`, `tests/das/ferries.das` | the same and the walker, the coverage and the goods of a service building; a bazaar with a granary and a storage yard; a river with a pair of ferry landings |
+| `tests/das/raids.das`, `tests/das/plague.das`, `tests/das/festivals.das` | the same and beasts that a curse sends into the city; huts with people and carriers of the plague (with `tests/das/frogs.das`); a festival square, its celebrants and their homes |
 | test natives | every `ANK_FUNCTION*` of `src/js/test/`, without the leading underscores: `__test_set_treasury` is `test_set_treasury` |
 | engine natives | the natives of the game's scripts, named the same way: `__building_type` is `building_type` |
 | `[script_call]` functions | the functions of the game's das that C++ calls, for example `mission_goal_lines()`; they run in the context of the game |
@@ -372,19 +373,16 @@ A new test binding goes into the matching domain file; a new domain file needs a
 | `__test_soldier_combat_target(x,y,d)` | figure id | Soldier combat target near tile |
 | `__test_figure_kill(fid)` | undefined | Kill live figure (reset wait_ticks) |
 | `__test_locust_farm(fid)` | building id | Farm a locust flies to |
-| `__test_locust_update_month(month)` | undefined | OG `city_locusts_update` for the advanced month |
 | `__test_frog_house(fid)` | building id | House a frog walks to |
 | `__test_plagues_locusts_countdown()` / `__test_plagues_set_locusts_countdown(v)` | ticks | OG `city_locusts_countdown` (-1 = waits for the flood) |
 | `__test_plagues_frogs_countdown()` | ticks | OG `city_frogs_countdown` |
 | `__test_plagues_mummies_max()` | count | OG `mummies_max` |
 | `__test_plagues_tick(n)` | undefined | Run n city ticks of the plague countdowns |
 | `__test_floods_season_month()` | month | OG floods `season_month` (`season / 30`, 0 without floodplain) |
-| `__test_figure_use_cross_country(fid)` / `__test_figure_terrain_usage(fid)` | 0\|1 / usage | Figure movement mode |
 | `__test_overlay_show_figure(overlay, fid)` | 0\|1 | `city_overlay::show_figure` of that overlay |
 | `__test_overlay_column_height(overlay, bid)` / `__test_overlay_tooltip(overlay, bid)` | height / string | Column height (-1 = no column) and tooltip text of a building in that overlay |
 | `__test_figure_current_height(fid)` | height | Figure `current_height` (float) |
-| `__test_lion_setup_curse_raid(fid, days)` | 0\|1 | Mark `FIGURE_LION` as Bast curse raid with duration days |
-| `__test_lion_is_curse_raid(fid)` | 0\|1 | Whether lion has curse-raid flag |
+| `__test_animal_start_raid(fid, days)` | boolean | Lion, asp or scorpion on the raid of a curse for these days |
 | `__figure_get_anim_key(fid)` | string | Current `animctx.key` (e.g. `walk`, `swim`) |
 | `__test_show_tile_info(bid)` | undefined | Open building info window for `bid` |
 | `__test_info_ui_text(element_id)` | string | Text of a named element on the current building/terrain info window (e.g. `workers_text`) |
@@ -419,9 +417,7 @@ Loaded via `import integral_test` in `modules.js` (after `city_planner`).
 | `test_building_place(type, x, y)` | building id | Full placement via `city_planner`; auto-tile when `x` or `y` is negative; calls `test_log_building_placed` |
 | `test_prepare_shoreline_patch(cx, cy, w, h)` | undefined | Paint water and rebuild shores (land row at `cy - 1`) |
 | `test_prepare_bridge_channel(cx, cy, w, len)` | start tile | Paint a straight N–S water channel (width ≥ 3) for Low Bridge tests |
-| `test_shoreline_building_place(type, size)` | building id | Reload not included; shoreline patch + `test_building_place` at map center |
 | `test_assert_building_placed(bid, type, tag)` | boolean | Type, map tile, and per-bid marker checks |
-| `test_staffed_yard_with_resource(resource, amount, x, y)` | building id | Place SY, set workers, force-stock resource |
 | `test_log_building_placed(bid)` | undefined | `[test-marker] test_building_placed:…` (work camp uses `work_camp` suffix) |
 | `test_figure_create(type, x, y)` | figure id | `__test_figure_create` + marker; auto-tile when `x`/`y` omitted or negative |
 | `test_assert_figure_created(fid, type, tag)` | boolean | Type, validity, map occupancy, and marker checks |
