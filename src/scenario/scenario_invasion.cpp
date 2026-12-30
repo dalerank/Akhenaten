@@ -930,8 +930,8 @@ int invasions_t::start(invasion_opts_t opts) {
         opts.kind = INVASION_KIND_NATIVES;
         tile2i invasion_tile = launch(opts);
         if (invasion_tile.valid()) {
-            events::emit(event_message{true, "message_local_wrath_of_seth", last_internal_invasion_id,
-              invasion_tile.grid_offset(), SOURCE_LOCATION});
+            events::emit(event_message{
+              true, "message_local_uprising", last_internal_invasion_id, invasion_tile.grid_offset(), SOURCE_LOCATION});
             return last_internal_invasion_id;
         }
         break;

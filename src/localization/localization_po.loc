@@ -214,7 +214,7 @@ localization_po = [
   {key:"#TR_CONFIG_BAST_LION_RAID", text:"Wielka klątwa Bastet: najazd lwów ze świątyń/zoo (tymcz.)"}
   {key:"#TR_CONFIG_BAST_LION_RAID_DESC", text:"Oryginał: wielka klątwa Bastet pali do 20 najlepszych domów; jeśli nie ma czego spalić, nic się nie dzieje. Włączone: wtedy ze świątyń Bastet i zoo wychodzi 3-8 lwów (jeden na 400 mieszkańców) i grasuje po mieście przez 2-5 miesięcy."}
   {key:"#TR_CONFIG_SETH_ASP_RAID", text:"Wielka klątwa Setha: żmije ze świątyń, gdy brak kompanii (tymcz.)"}
-  {key:"#TR_CONFIG_SETH_ASP_RAID_DESC", text:"Oryginał: gdy wielka klątwa Setha ma spaść na twoich żołnierzy, a w mieście nie ma kompanii do przeklęcia, nic się nie dzieje. Włączone: wtedy ze świątyń Setha wypełza 3-8 żmij (jedna na 400 mieszkańców) i krąży po mieście przez 2-5 miesięcy."}
+  {key:"#TR_CONFIG_SETH_ASP_RAID_DESC", text:"Oryginał: wielka klątwa Setha zatapia wszystkie statki albo sprowadza burzę gradową. Włączone: gdy w mieście nie ma żadnej kompanii żołnierzy, zamiast gradu ze świątyń Setha wypełza 3-8 żmij (jedna na 400 mieszkańców) i krąży po mieście przez 2-5 miesięcy."}
   {key:"#TR_CONFIG_PTAH_SCORPION_RAID", text:"Wielka klątwa Ptaha: skorpiony, gdy brak przemysłu (tymcz.)"}
   {key:"#TR_CONFIG_PTAH_SCORPION_RAID_DESC", text:"Oryginał: gdy wielka klątwa Ptaha ma spaść na przemysł, a nie ma czego zniszczyć, nic się nie dzieje. Włączone: wtedy ze świątyń Ptaha wychodzi 3-8 skorpionów (jeden na 400 mieszkańców) i krąży po mieście przez 2-5 miesięcy."}
   {key:"#TR_CONFIG_AUTO_RESOLVE_INVASIONS", text:"Auto-rozstrzyganie inwazji: zamrożenie przy wejściu, szybka bitwa w 8 dni (bez murów i wież; także atak faraona; nie dotyczy buntów)"}

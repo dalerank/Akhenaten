@@ -34,6 +34,12 @@ namespace {
             }
         }
 
+        static void set_good(building& b, int32_t slot, int32_t amount) {
+            if (slot >= 0 && slot < INVENTORY_MAX_GOOD - INVENTORY_MIN_GOOD) {
+                house(b).runtime_data().inventory[INVENTORY_MIN_GOOD + slot] = (uint16_t)std::max(amount, 0);
+            }
+        }
+
         static e_resource allowed_food(int32_t slot) {
             return is_food_slot(slot) ? city_resource().allowed_foods(slot) : RESOURCE_NONE;
         }
@@ -71,6 +77,8 @@ void das_bind_houses(das::Module& module, das::ModuleLibrary& lib) {
       ->args({"b"});
     addExtern<DAS_BIND_FUN(B::food)>(module, lib, "house_food", read, "B::food")->args({"b", "slot"});
     addExtern<DAS_BIND_FUN(B::set_food)>(module, lib, "set_house_food", SideEffects::modifyArgument, "B::set_food")
+      ->args({"b", "slot", "amount"});
+    addExtern<DAS_BIND_FUN(B::set_good)>(module, lib, "set_house_good", SideEffects::modifyArgument, "B::set_good")
       ->args({"b", "slot", "amount"});
     addExtern<DAS_BIND_FUN(B::allowed_food)>(module, lib, "allowed_food", read, "B::allowed_food")->args({"slot"});
     addExtern<DAS_BIND_FUN(B::note_consumed)>(module, lib, "note_consumed", SideEffects::modifyExternal,

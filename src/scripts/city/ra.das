@@ -17,7 +17,7 @@ function ra_major_blessing() {
         show_god_text(int(God.god_ra), "message_blessing_trade_from_ra")
     } else {
         kingdom().change_rating(ra_rules.major_kingdom_change)
-        show_god_text(int(God.god_ra), "message_blessing_ra_kingdom")
+        show_god_text(int(God.god_ra), "message_blessing_reputation_from_ra")
     }
 }
 

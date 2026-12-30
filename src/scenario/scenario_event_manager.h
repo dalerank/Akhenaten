@@ -374,6 +374,7 @@ struct event_manager_t {
     void editor_request_delete(int slot);
     static event_ph_t* find_event_by_tag(int tag);
     static event_ph_t* find_outcome_by_tag(int tag);
+    static void city_hailstorm_start();
 
 private:
     enum class e_disaster_destroy_mode { collapse, flood };
@@ -391,7 +392,6 @@ private:
     static void rearm(event_ph_t& event);
     static building* destroy_disaster_buildings(e_building_type type, int amount, e_disaster_destroy_mode mode);
     static bool hailstorm_hits_as_fighter(figure* f);
-    static void city_hailstorm_start();
     static int nearest_water_distance(tile2i t, const std::vector<tile2i>& water, int limit);
     static bool map_figure_chain_has(tile2i tile, int figure_id);
     static void city_blood_river_start(event_ph_t& event);

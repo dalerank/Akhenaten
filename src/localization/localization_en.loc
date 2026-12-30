@@ -214,7 +214,7 @@ localization_en = [
   {key:"#TR_CONFIG_BAST_LION_RAID", text:"Bast major curse: lion raid from temples/zoo (TEMP Enhanced)"}
   {key:"#TR_CONFIG_BAST_LION_RAID_DESC", text:"Original: Bast's major curse burns up to 20 of the best houses; with no houses to burn it does nothing. On: in that case 3-8 lions (one per 400 residents) come out of Bast temples and zoos and prowl the city for 2-5 months."}
   {key:"#TR_CONFIG_SETH_ASP_RAID", text:"Seth major curse: asp raid from temples when no company to curse (TEMP Enhanced)"}
-  {key:"#TR_CONFIG_SETH_ASP_RAID_DESC", text:"Original: when Seth's major curse falls on your soldiers and the city has no company to curse, nothing happens. On: in that case 3-8 asps (one per 400 residents) crawl out of Seth temples and roam the city for 2-5 months."}
+  {key:"#TR_CONFIG_SETH_ASP_RAID_DESC", text:"Original: Seth's major curse sinks all ships or brings a hailstorm. On: when the city has no company of soldiers, the hailstorm is replaced by 3-8 asps (one per 400 residents) that crawl out of Seth temples and roam the city for 2-5 months."}
   {key:"#TR_CONFIG_PTAH_SCORPION_RAID", text:"Ptah major curse: scorpion raid from temples when no industry to smash (TEMP Enhanced)"}
   {key:"#TR_CONFIG_PTAH_SCORPION_RAID_DESC", text:"Original: when Ptah's major curse falls on industry and there is none to wreck, nothing happens. On: in that case 3-8 scorpions (one per 400 residents) come out of Ptah temples and roam the city for 2-5 months."}
   {key:"#TR_CONFIG_AUTO_RESOLVE_INVASIONS", text:"Auto-resolve invasions: freeze at entry, quick battle in 8 days (walls/towers ignored; Pharaoh included; not uprisings)"}
