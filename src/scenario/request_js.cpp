@@ -46,11 +46,6 @@ void __city_request_set_reasons(int tag, int r1, int r2, int r3, int r4) {
 }
 ANK_FUNCTION_5(__city_request_set_reasons)
 
-void __city_request_set_location_fields(int tag, int l1, int l2, int l3, int l4) {
-    scenario().events.set_request_location_fields(tag, l1, l2, l3, l4);
-}
-ANK_FUNCTION_5(__city_request_set_location_fields)
-
 void __city_request_set_sender_faction(int tag, int sender_faction) {
     scenario().events.set_request_sender_faction(tag, sender_faction);
 }

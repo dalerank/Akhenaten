@@ -123,10 +123,6 @@ city.get_figure_trade = function(figure_id) {
     return new FigureTrade(figure_id)
 }
 
-city.get_transport_ship = function(figure_id) {
-    return new FigureTransportShip(figure_id)
-}
-
 city.get_building_at = function(x, y) {
     return city.get_building(__building_at(x, y))
 }

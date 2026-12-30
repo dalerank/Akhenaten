@@ -663,15 +663,6 @@ void event_manager_t::execute_event(int tag) {
     process_event(it->event_id, false, -1);
 }
 
-void event_manager_t::set_request_location_fields(int tag, int16_t l1, int16_t l2, int16_t l3, int16_t l4) {
-    auto it = std::find_if(scenario_events_data().event_list.begin(), scenario_events_data().event_list.end(),
-      [tag](auto& p) { return p.tag_id == tag; });
-
-    if (it != scenario_events_data().event_list.end()) {
-        it->location_fields = { l1, l2, l3, l4 };
-    }
-}
-
 void event_manager_t::set_request_reasons(int tag, uint16_t r1, uint16_t r2, uint16_t r3, uint16_t r4) {
     auto it = std::find_if(scenario_events_data().event_list.begin(), scenario_events_data().event_list.end(),
       [tag](auto& p) { return p.tag_id == tag; });

@@ -361,7 +361,6 @@ struct event_manager_t {
     event_ph_t* create_chain_event(int tag, e_event_type type, int amount, e_resource resource = RESOURCE_NONE,
       int8_t subtype = 0, int8_t city_id = -1, e_event_trigger_type trigger = EVENT_TRIGGER_ONLY_VIA_EVENT);
 
-    void set_request_location_fields(int tag, int16_t l1, int16_t l2, int16_t l3, int16_t l4);
     void set_request_reasons(int tag, uint16_t r1, uint16_t r2, uint16_t r3, uint16_t r4);
     void set_request_image(int tag, xstring image);
     void set_request_sender_faction(int tag, int8_t sender_faction);

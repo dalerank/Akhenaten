@@ -75,16 +75,6 @@ int __enemy_army_achieved_destroy_goal(int invasion_id) {
 }
 ANK_FUNCTION_1(__enemy_army_achieved_destroy_goal)
 
-std::optional<bvariant> __city_get_battalion_property(int fid, pcstr property) {
-    const auto form = formations().get(formations().get_battalion_id_from_index(fid + 1));
-    if (!form) {
-        return {};
-    }
-
-    return archive_helper::get(*form, property, true);
-}
-ANK_FUNCTION_2(__city_get_battalion_property)
-
 std::optional<bvariant> __city_get_rating_property(pcstr property) {
     return archive_helper::get(city_ratings(), property, true);
 }
