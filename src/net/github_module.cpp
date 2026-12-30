@@ -256,24 +256,11 @@ void github_get_recent_commits_async(pcstr owner, pcstr repo) {
     });
 }
 
-void github_get_total_commits_async(pcstr owner, pcstr repo) {
-    const xstring owner_str(owner ? owner : "");
-    const xstring repo_str(repo ? repo : "");
-
-    threading::rpc_pool().detach_task([owner_str, repo_str]() {
-        const int current_commit = github_get_total_commits(owner_str.c_str(), repo_str.c_str());
-        frame_events().on_frame_end.add([current_commit]() {
-            events::emit(event_github_totals_commits_loaded{ current_commit });
-        });
-    });
-}
-
 void ANK_REGISTER_APPLICATION_MODULE(register_github_module) {
 }
 
 ANK_FUNCTION(github_is_active)
 ANK_FUNCTION(github_get_recent_commits_async)
-ANK_FUNCTION(github_get_total_commits_async)
 
 ANK_SCRIPT_EVENT(event_github_recent_commits_loaded, commits)
 ANK_SCRIPT_EVENT(event_github_totals_commits_loaded, current_commit)

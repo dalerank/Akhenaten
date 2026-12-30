@@ -3,7 +3,6 @@
 #include "grid/property.h"
 #include "core/point.h"
 #include "grid/grid.h"
-#include "grid/moisture.h"
 #include "grid/water.h"
 #include "grid/water_supply.h"
 #include "grid/sprite.h"
@@ -45,11 +44,6 @@ void __map_terrain_remove(tile2i tile, int terrain) {
 }
 ANK_FUNCTION(__map_terrain_remove)
 
-int __map_moisture_get(tile2i tile) {
-    return map_moisture_get(tile.grid_offset());
-}
-ANK_FUNCTION(__map_moisture_get)
-
 void __map_water_rebuild_shores() {
     map_water_rebuild_shores();
 }
@@ -74,11 +68,6 @@ int __terrain_canal_image_begin() {
     return building_irrigation_ditch::images().begin;
 }
 ANK_FUNCTION(__terrain_canal_image_begin)
-
-int __map_grid_tiledir_offset(tile2i tile, int direction) {
-    return MAP_OFFSET(tile.x(), tile.y()) + map_grid_direction_delta(direction);
-}
-ANK_FUNCTION(__map_grid_tiledir_offset);
 
 tile2i __map_tile_at_grid_offset(int grid_offset) {
     return tile2i(grid_offset);
@@ -250,8 +239,3 @@ void __map_trees_set_reachable(bool reachable) {
     map_trees_set_reachable(reachable);
 }
 ANK_FUNCTION(__map_trees_set_reachable)
-
-void __map_trees_update_reachable() {
-    map_trees_update_reachable();
-}
-ANK_FUNCTION(__map_trees_update_reachable)

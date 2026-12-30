@@ -90,16 +90,6 @@ int __campaign_carry_monument_type(int index) {
 }
 ANK_FUNCTION(__campaign_carry_monument_type);
 
-void __campaign_carry_post_notice() {
-    campaign_carry().post_notice_if_needed();
-}
-ANK_FUNCTION(__campaign_carry_post_notice);
-
-int __campaign_carry_try_apply_fort(int building_type, int formation_id) {
-    return campaign_carry().try_apply_to_fort((e_building_type)building_type, formation_id) ? 1 : 0;
-}
-ANK_FUNCTION(__campaign_carry_try_apply_fort);
-
 void __campaign_carry_expire_troops() {
     campaign_carry().expire_pending_troops();
 }

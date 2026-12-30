@@ -9,7 +9,6 @@
 #include "graphics/screen.h"
 #include "graphics/video.h"
 #include "graphics/window.h"
-#include "core/script_native.h"
 #include "graphics/render_device.h"
 #include "sound/sound.h"
 #include "window/autoconfig_window.h"
@@ -120,8 +119,3 @@ void window_intro_video_show(void) {
         window_manager().show(g_window_intro_video.stack_ref());
     }
 }
-
-void __window_intro_video_show() {
-    window_intro_video_show();
-}
-ANK_FUNCTION(__window_intro_video_show)

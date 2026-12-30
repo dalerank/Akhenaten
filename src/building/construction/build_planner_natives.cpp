@@ -97,12 +97,6 @@ int __map_venue_build_orientation(tile2i tile, int mode) {
 }
 ANK_FUNCTION(__map_venue_build_orientation);
 
-void __city_planner_draw_flat_tile(vec2i pixel, color color_mask) {
-    painter ctx = planner_painter();
-    ghost_draw::draw_ground_tile(ctx, pixel, color_mask);
-}
-ANK_FUNCTION(__city_planner_draw_flat_tile);
-
 bool __map_has_figure_at(tile2i tile) {
     return map_has_figure_at(tile);
 }

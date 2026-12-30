@@ -22,11 +22,6 @@ void __city_finance_pay_monthly_wages() {
 }
 ANK_FUNCTION(__city_finance_pay_monthly_wages)
 
-void __city_finance_cheat_add_money(int amount) {
-    city_finance().cheat_add_money(amount);
-}
-ANK_FUNCTION(__city_finance_cheat_add_money)
-
 int __city_finance_interest_rate() {
     return city_finance().interest_rate();
 }

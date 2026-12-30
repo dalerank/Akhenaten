@@ -31,7 +31,6 @@
 #include "das/das_vm.h"
 #include "das/das_windows.h"
 #include "app/game.h"
-#include "core/script_native.h"
 
 #include <cmath>
 #include <type_traits>
@@ -134,8 +133,3 @@ void script_game_event(const xstring& name, const bvariant_map& payload) {
     das_vm().game_event(name, payload);
     das_windows().game_event(name, payload);
 }
-
-bvariant __das_call(pcstr name, int arg, int arg2) {
-    return das_vm().script_call(name, {bvariant(arg), bvariant(arg2)});
-}
-ANK_FUNCTION(__das_call)

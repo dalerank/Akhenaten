@@ -16,11 +16,6 @@ int __city_yards_stored(int resource) {
 }
 ANK_FUNCTION(__city_yards_stored)
 
-int __city_yards_stored_staffed(int resource) {
-    return city_resource().yards_stored_staffed((e_resource)resource);
-}
-ANK_FUNCTION(__city_yards_stored_staffed)
-
 int __city_granary_stored(int resource) {
     return city_resource().granary_stored((e_resource)resource);
 }
@@ -53,14 +48,6 @@ pcstr __city_resource_name(int resource) {
     return resource_name((e_resource)resource).c_str();
 }
 ANK_FUNCTION(__city_resource_name)
-
-int __city_resource_id_by_name(pcstr name) {
-    if (!name || !*name) {
-        return (int)RESOURCE_NONE;
-    }
-    return (int)resource_type(name);
-}
-ANK_FUNCTION(__city_resource_id_by_name)
 
 bool __city_resource_is_stockpiled(int resource) {
     city_resource_handle h{(e_resource)resource};

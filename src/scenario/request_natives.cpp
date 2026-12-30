@@ -26,21 +26,6 @@ void ANK_FUNCTION_UNIFIED(__city_create_pharaoh_gift)(const bvariant_map& args) 
     scenario().events.create_pharaoh_gift(args.n("tag_id"), (e_resource)args.n("resource"), args.n("amount"));
 }
 
-void ANK_FUNCTION_UNIFIED(__city_event_create_foreign_army_attack_warning)(const bvariant_map& args) {
-    scenario().events.create_foreign_army_attack_warning(args.n("tag_id"), (int8_t)args.i32("sender_faction", 0),
-      args.i32("months", args.i32("months_initial", 0)), args.i32("invader", args.i32("item", 0)));
-}
-
-void ANK_FUNCTION_UNIFIED(__city_event_create_distant_battle)(const bvariant_map& args) {
-    const xstring pcity = args.s("city");
-    scenario().events.create_distant_battle(args.n("tag_id"), pcity.c_str(), args.vec2i_or_def("pos", {0, 0}));
-}
-
-void __city_request_set_image(int tag, xstring image) {
-    scenario().events.set_request_image(tag, image);
-}
-ANK_FUNCTION(__city_request_set_image)
-
 void __city_request_set_reasons(int tag, int r1, int r2, int r3, int r4) {
     scenario().events.set_request_reasons(tag, r1, r2, r3, r4);
 }

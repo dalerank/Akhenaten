@@ -464,8 +464,3 @@ void __game_save_screenshot_as(int type, pcstr basename) {
     graphics_save_screenshot_as((screenshot_type)type, basename);
 }
 ANK_FUNCTION(__game_save_screenshot_as)
-
-void __game_set_screenshot_dir(pcstr dir) {
-    graphics_set_screenshot_dir(dir);
-}
-ANK_FUNCTION(__game_set_screenshot_dir)

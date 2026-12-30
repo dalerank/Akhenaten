@@ -195,12 +195,6 @@ int __game_feature_groups_count() {
 }
 ANK_FUNCTION(__game_feature_groups_count)
 
-xstring __game_feature_group_id(int group) {
-    const auto& groups = game_features::groups();
-    return (group >= 0 && group < (int)groups.size()) ? groups[group].id : xstring();
-}
-ANK_FUNCTION(__game_feature_group_id)
-
 xstring __game_feature_group_title(int group) {
     const auto& groups = game_features::groups();
     return (group >= 0 && group < (int)groups.size()) ? groups[group].title : xstring();

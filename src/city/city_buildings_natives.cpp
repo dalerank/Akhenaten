@@ -9,7 +9,6 @@
 #include "empire/empire.h"
 #include "building/building_house.h"
 #include "building/building_type.h"
-#include "grid/grid.h"
 #include "core/log.h"
 #include "game/game_events.h"
 #include "building/building.h"
@@ -39,11 +38,6 @@ int __city_monuments_list_refresh() {
     return (int)g_city_monuments_advisor_cache.size();
 }
 ANK_FUNCTION(__city_monuments_list_refresh)
-
-int __city_monuments_list_count() {
-    return (int)g_city_monuments_advisor_cache.size();
-}
-ANK_FUNCTION(__city_monuments_list_count)
 
 int __city_monuments_list_id_at(int index) {
     if (index < 0 || index >= (int)g_city_monuments_advisor_cache.size()) {
@@ -161,11 +155,6 @@ int __building_type(int bid) {
     return (b && b->is_valid()) ? (int)b->type : 0;
 }
 ANK_FUNCTION(__building_type)
-
-bvariant __map_grid_get_area(tile2i tile, int size, int radius) {
-    return bvariant(map_grid_get_area(tile2i(tile), size, radius));
-}
-ANK_FUNCTION(__map_grid_get_area)
 
 bool __city_resource_is_mothballed(int resource) {
     return city_resource().is_mothballed((e_resource)resource);

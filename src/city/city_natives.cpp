@@ -3,30 +3,22 @@
 #include "city/city_figures.h"
 #include "city/city_resource.h"
 #include "city/city_houses.h"
-#include "city/coverage.h"
 #include "city/city_mission.h"
 #include "city/city_kingdome_relations.h"
 #include "city/ratings.h"
 #include "city/city_migration.h"
-#include "city/city_sentiment.h"
 #include "city/city_health.h"
 
 #include "building/building_type.h"
 #include "game/localization.h"
 #include "core/profiler.h"
 #include "city/city.h"
-#include "city/map.h"
 #include "city/city_bookmarks.h"
 #include "city/city_floods.h"
-#include "city/entertainment.h"
 #include "city/city_labor.h"
 #include "city/city_message.h"
 #include "game/localization.h"
 #include "scenario/scenario.h"
-#include "scenario/scenario_invasion.h"
-#include "scenario/distant_battle.h"
-#include "scenario/request.h"
-#include "figure/enemy_army.h"
 #include "figure/formation.h"
 
 #include "city/city_population.h"
@@ -62,16 +54,6 @@ pcstr __city_player_name() {
 }
 ANK_FUNCTION(__city_player_name)
 
-// 1 if this invasion met buildings_to_destroy and left; used for pak invasion refuse chains.
-int __enemy_army_achieved_destroy_goal(int invasion_id) {
-    enemy_army* army = enemy_armies().get_editable((uint8_t)invasion_id);
-    if (!army || army->buildings_to_destroy == 0) {
-        return 0;
-    }
-    return army->buildings_destroyed >= army->buildings_to_destroy ? 1 : 0;
-}
-ANK_FUNCTION(__enemy_army_achieved_destroy_goal)
-
 std::optional<bvariant> __city_get_rating_property(pcstr property) {
     return archive_helper::get(city_ratings(), property, true);
 }
@@ -86,26 +68,6 @@ int __city_rating_culture_explanation_now() {
     return city_ratings().culture_rating_now().explanation;
 }
 ANK_FUNCTION(__city_rating_culture_explanation_now)
-
-std::optional<bvariant> __city_get_avg_coverage_property(pcstr property) {
-    return archive_helper::get(city_avg_coverage(), property, true);
-}
-ANK_FUNCTION(__city_get_avg_coverage_property)
-
-std::optional<bvariant> __city_get_sentiment_property(pcstr property) {
-    return archive_helper::get(city_sentiment(), property, true);
-}
-ANK_FUNCTION(__city_get_sentiment_property)
-
-std::optional<bvariant> __city_get_migration_property(pcstr property) {
-    return archive_helper::get(city_migration(), property, true);
-}
-ANK_FUNCTION(__city_get_migration_property)
-
-std::optional<bvariant> __city_get_population_property(pcstr property) {
-    return archive_helper::get(city_population(), property, true);
-}
-ANK_FUNCTION(__city_get_population_property)
 
 int __city_population_monthly_count() {
     return city_population().monthly.count;
@@ -179,11 +141,6 @@ int __city_resource_food_types_available_num() {
 }
 ANK_FUNCTION(__city_resource_food_types_available_num)
 
-int __city_resource_food_types_eaten_max() {
-    return city_resource().food_types_eaten_max();
-}
-ANK_FUNCTION(__city_resource_food_types_eaten_max)
-
 int __city_resource_granary_total_stored() {
     return city_resource().granary_total_stored;
 }
@@ -198,16 +155,6 @@ int __city_resource_luxury_goods_kinds() {
     return city_resource().luxury_goods_kinds;
 }
 ANK_FUNCTION(__city_resource_luxury_goods_kinds)
-
-int __city_resource_food_produced_last_month() {
-    return city_resource().food_produced_last_month();
-}
-ANK_FUNCTION(__city_resource_food_produced_last_month)
-
-int __city_resource_food_consumed_last_month() {
-    return city_resource().food_consumed_last_month();
-}
-ANK_FUNCTION(__city_resource_food_consumed_last_month)
 
 int __city_migration_newcomers() {
     return city_migration().newcomers;
@@ -228,31 +175,6 @@ int __city_migration_problems_cause() {
     return city_migration().problems_cause();
 }
 ANK_FUNCTION(__city_migration_problems_cause)
-
-int __scenario_invasion_exists_upcoming() {
-    return invasions().exists_upcoming() ? 1 : 0;
-}
-ANK_FUNCTION(__scenario_invasion_exists_upcoming)
-
-int __distant_battle_kingdome_army_is_traveling() {
-    return distant_battles().kingdome_army_is_traveling();
-}
-ANK_FUNCTION(__distant_battle_kingdome_army_is_traveling)
-
-int __distant_battle_months_until_battle() {
-    return distant_battles().battle.months_until_battle;
-}
-ANK_FUNCTION(__distant_battle_months_until_battle)
-
-int __scenario_requests_active_count() {
-    return scenario_requests().active_count();
-}
-ANK_FUNCTION(__scenario_requests_active_count)
-
-std::optional<bvariant> __city_get_entertainment_property(pcstr property) {
-    return archive_helper::get(city_entertainment(), property, true);
-}
-ANK_FUNCTION(__city_get_entertainment_property)
 
 void __city_bookmark_set(int index, tile2i tile) {
     city_bookmarks().set(index, tile);
@@ -278,16 +200,6 @@ tile2i __city_message_next_problem_area_grid_offset() {
     return tile2i(message_manager().next_problem_area_grid_offset());
 }
 ANK_FUNCTION(__city_message_next_problem_area_grid_offset)
-
-int __city_map_entry_flag_offset() {
-    return city_map().entry_flag.grid_offset();
-}
-ANK_FUNCTION(__city_map_entry_flag_offset)
-
-int __city_map_exit_flag_offset() {
-    return city_map().exit_flag.grid_offset();
-}
-ANK_FUNCTION(__city_map_exit_flag_offset)
 
 void __city_message_sort_and_compact() {
     message_manager().sort_and_compact();
@@ -413,11 +325,6 @@ void __city_victory_reset() {
     city_victory().reset();
 }
 ANK_FUNCTION(__city_victory_reset)
-
-void __city_victory_set_goal(xstring name, bool met) {
-    city_victory().set_script_goal(name, met);
-}
-ANK_FUNCTION(__city_victory_set_goal)
 
 void __city_victory_clear_goals() {
     city_victory().script_goals.clear();

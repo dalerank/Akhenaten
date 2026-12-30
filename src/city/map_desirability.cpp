@@ -163,11 +163,6 @@ int desirability_t::get_avg(tile2i tile, int size) {
     return summ / count;
 }
 
-int __desirability_get_avg(tile2i tile, int size) {
-    return desirability().get_avg(tile, size);
-}
-ANK_FUNCTION(__desirability_get_avg)
-
 int __desirability_at_tile(int x, int y) {
     return desirability().get(tile2i(x, y));
 }

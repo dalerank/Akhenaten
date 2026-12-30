@@ -1,5 +1,4 @@
 #include "core/script_native.h"
-#include "sound/sound_speech.h"
 
 #include "core/vfs/vfs.h"
 #include "core/log.h"
@@ -39,7 +38,6 @@
 #include "io/chunk_serializer.h"
 #include "window/autoconfig_window.h"
 #include "window/intro_video.h"
-#include "window/plain_message_dialog.h"
 #include "core/profiler.h"
 #include "core/system_time.h"
 #include "graphics/window.h"
@@ -190,10 +188,6 @@ int __game_campaign_id_for_scenario(int scenario_id) {
     return missions().scenario_campaign_id(scenario_id);
 }
 ANK_FUNCTION(__game_campaign_id_for_scenario)
-void __game_speech_stop() {
-    sound_speech().stop();
-}
-ANK_FUNCTION(__game_speech_stop)
 bool __game_file_exists(pcstr path) {
     return path && *path && vfs::file_exists(path);
 }
@@ -248,8 +242,3 @@ void window_show_by_id(pcstr section) {
     autoconfig_window::show(section);
 }
 ANK_FUNCTION(window_show_by_id)
-
-void __window_plain_message_dialog_show(pcstr title, pcstr message) {
-    window_plain_message_dialog_show(title, message, "");
-}
-ANK_FUNCTION(__window_plain_message_dialog_show)

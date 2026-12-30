@@ -28,12 +28,3 @@ int __city_religion_least_happy_god() {
     return (int)city_gods().find_least_happy_god();
 }
 ANK_FUNCTION(__city_religion_least_happy_god)
-
-std::optional<bvariant> __city_get_god_property(int god_index, pcstr property) {
-    if (god_index < 0 || god_index >= MAX_GODS) {
-        return {};
-    }
-    const god_state& g = city_gods().gods[god_index];
-    return archive_helper::get(g, property, true);
-}
-ANK_FUNCTION(__city_get_god_property)

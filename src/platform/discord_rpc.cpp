@@ -549,12 +549,6 @@ void __discord_rpc_set_activity(xstring details, xstring state) {
 }
 ANK_FUNCTION(__discord_rpc_set_activity)
 
-void __discord_rpc_clear_activity() {
-    g_discord_rpc.clear_activity();
-    g_discord_rpc.tick();
-}
-ANK_FUNCTION(__discord_rpc_clear_activity)
-
 #else // defined(GAME_PLATFORM_ANDROID) || defined(GAME_PLATFORM_BROWSER)
 
 #include "core/profiler.h"
@@ -562,6 +556,5 @@ ANK_FUNCTION(__discord_rpc_clear_activity)
 void __discord_rpc_set_activity(xstring details, xstring state) {
 }
 ANK_FUNCTION(__discord_rpc_set_activity)
-void __discord_rpc_clear_activity() {} ANK_FUNCTION(__discord_rpc_clear_activity)
 
 #endif // !GAME_PLATFORM_ANDROID && !GAME_PLATFORM_BROWSER

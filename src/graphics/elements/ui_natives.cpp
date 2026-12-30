@@ -13,7 +13,6 @@
 #include "window/editor/empire.h"
 #include "window/message_dialog_new.h"
 #include "window/window_advisors.h"
-#include "window/autoconfig_window.h"
 #include "empire/trade_prices.h"
 #include "game/resource.h"
 #include "window/popup_dialog.h"
@@ -65,14 +64,6 @@ void __ui_popup_message(xstring message) {
 }
 ANK_FUNCTION(__ui_popup_message)
 
-void __ui_begin_widget(vec2i pos) {
-    ui::begin_widget(pos);
-}
-ANK_FUNCTION(__ui_begin_widget);
-void __ui_end_widget() {
-    ui::end_widget();
-}
-ANK_FUNCTION(__ui_end_widget);
 void __ui_set_clip_rectangle(vec2i pos, vec2i size) {
     const vec2i offset = ui::current_offset();
     ui::draw::clip(offset + pos, size);
@@ -291,11 +282,6 @@ void __ui_window_editor_map_draw_all() {
 }
 ANK_FUNCTION(__ui_window_editor_map_draw_all)
 
-void __ui_window_editor_map_draw_panels() {
-    window_editor_map_draw_panels();
-}
-ANK_FUNCTION(__ui_window_editor_map_draw_panels)
-
 void __ui_window_editor_empire_show() {
     window_editor_empire_show();
 }
@@ -311,20 +297,10 @@ void __ui_draw_texture(vec2i pos, int img_id) {
 }
 ANK_FUNCTION(__ui_draw_texture)
 
-void __ui_invalidate_minimap_preview() {
-    widget_minimap_invalidate_preview();
-}
-ANK_FUNCTION(__ui_invalidate_minimap_preview)
-
 void __ui_invalidate_minimap_preview_size(vec2i generate_size) {
     widget_minimap_invalidate_preview(generate_size);
 }
 ANK_FUNCTION(__ui_invalidate_minimap_preview_size)
-
-void __ui_draw_minimap_preview(vec2i pos, vec2i size) {
-    widget_minimap_queue_preview(pos, size);
-}
-ANK_FUNCTION(__ui_draw_minimap_preview)
 
 void __ui_draw_minimap_preview_sized(vec2i pos, vec2i size, vec2i generate_size) {
     widget_minimap_queue_preview(pos, size, generate_size);
@@ -393,20 +369,7 @@ void __ui_window_message_dialog_show_city_message(xstring text_id, int message_i
 }
 ANK_FUNCTION(__ui_window_message_dialog_show_city_message)
 
-void __ui_window_message_dialog_show_with_video(pcstr video_path, pcstr title) {
-    window_message_dialog_show_with_video(video_path, title ? title : "");
-}
-ANK_FUNCTION(__ui_window_message_dialog_show_with_video)
-
 int __image_id_resource_icon_int(int resource) {
     return image_id_resource_icon((e_resource)resource);
 }
 ANK_FUNCTION(__image_id_resource_icon_int)
-
-void __ui_set_window_pos(pcstr window_id, vec2i pos) {
-    auto w = autoconfig_window::find(window_id);
-    if (w) {
-        w->pos = pos;
-    }
-}
-ANK_FUNCTION(__ui_set_window_pos)

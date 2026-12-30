@@ -603,12 +603,6 @@ int __invasion_auto_resolve_head_days_left() {
 }
 ANK_FUNCTION(__invasion_auto_resolve_head_days_left)
 
-int __invasion_auto_resolve_head_seq() {
-    const auto* h = invasion_auto_resolve().head_pending();
-    return h ? (int)h->seq : 0;
-}
-ANK_FUNCTION(__invasion_auto_resolve_head_seq)
-
 int __invasion_auto_resolve_head_invasion_id() {
     const auto* h = invasion_auto_resolve().head_pending();
     return h ? (int)h->invasion_id : 0;
@@ -655,18 +649,6 @@ int __invasion_auto_resolve_is_seq_frozen(int seq) {
     return invasion_auto_resolve().is_seq_frozen((uint16_t)seq) ? 1 : 0;
 }
 ANK_FUNCTION(__invasion_auto_resolve_is_seq_frozen)
-
-void __invasion_auto_resolve_show_window() {
-    if (invasion_auto_resolve().has_pending()) {
-        show_quick_battle_window();
-    }
-}
-ANK_FUNCTION(__invasion_auto_resolve_show_window)
-
-void __invasion_auto_resolve_sweep() {
-    invasion_auto_resolve().sweep_vanished();
-}
-ANK_FUNCTION(__invasion_auto_resolve_sweep)
 
 class invasion_auto_resolve_system : public sim_system {
 public:

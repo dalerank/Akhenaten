@@ -9,7 +9,6 @@
 #include "building/building_roadblock.h"
 #include "building/building_industry.h"
 #include "building/building_storage_yard.h"
-#include "building/building_temple_complex.h"
 #include "city/city_buildings.h"
 #include "grid/building.h"
 #include "grid/road_access.h"
@@ -19,7 +18,6 @@
 #include "core/object_property.h"
 #include "core/profiler.h"
 #include "figure/figure.h"
-#include "figure/action.h"
 #include "core/direction.h"
 #include "core/script_native.h"
 
@@ -36,26 +34,6 @@ bool __building_is_valid(int bid) {
 }
 ANK_FUNCTION(__building_is_valid)
 
-void __building_create_roaming_figure(int bid, int type, int action, int slot) {
-    building* b = building_get(bid);
-    if (!b || !b->is_valid()) {
-        return;
-    }
-    b->dcast()->create_roaming_figure((e_figure_type)type, (e_figure_action)action, (e_building_slot)slot);
-}
-ANK_FUNCTION(__building_create_roaming_figure)
-
-bool __building_is_monument(int bid) {
-    building* b = building_get(bid);
-    return b && b->is_placed() && b->is_monument();
-}
-ANK_FUNCTION(__building_is_monument)
-
-bool __building_is_temple_complex(int bid) {
-    return !!building_get_ex<building_temple_complex>(bid);
-}
-ANK_FUNCTION(__building_is_temple_complex)
-
 int __building_first_material_stored(int bid) {
     building* b = building_get(bid);
     if (!b || !b->is_valid()) {
@@ -68,16 +46,6 @@ int __building_first_material_stored(int bid) {
     return b->stored_amount(resource);
 }
 ANK_FUNCTION(__building_first_material_stored)
-
-int __building_des_influence_value(int bid) {
-    return (int)building_get(bid)->params().desirability.to_influence().value;
-}
-ANK_FUNCTION(__building_des_influence_value)
-
-int __building_des_influence_step_size(int bid) {
-    return building_get(bid)->params().desirability.to_influence().step_size;
-}
-ANK_FUNCTION(__building_des_influence_step_size)
 
 int __building_get_figure_id(int bid, int index) {
     return building_get(bid)->get_figure(index)->id;

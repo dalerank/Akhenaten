@@ -21,20 +21,10 @@ void __game_set_paused(bool v) {
 }
 ANK_FUNCTION(__game_set_paused)
 
-bool __game_pause_allow() {
-    return game_pace().pause_allow;
-}
-ANK_FUNCTION(__game_pause_allow)
-
 void __game_set_pause_allow(bool v) {
     game_pace().pause_allow = v;
 }
 ANK_FUNCTION(__game_set_pause_allow)
-
-int __game_tick_timer_ms() {
-    return game_pace().tick_timer_ms;
-}
-ANK_FUNCTION(__game_tick_timer_ms)
 
 void __game_set_tick_timer_ms(int ms) {
     game_pace().tick_timer_ms = ms;
@@ -75,16 +65,6 @@ void __editor_tool_deactivate() {
     editor_tool().deactivate();
 }
 ANK_FUNCTION(__editor_tool_deactivate)
-
-int __game_debug_render_mode() {
-    return debug_render_mode();
-}
-ANK_FUNCTION(__game_debug_render_mode)
-
-void __game_set_debug_render_mode(int mode) {
-    set_debug_render_mode((e_debug_render)mode);
-}
-ANK_FUNCTION(__game_set_debug_render_mode)
 
 pcstr __game_debug_render_mode_name() {
     xstring name = debug_render_mode_name();

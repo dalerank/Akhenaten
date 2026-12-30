@@ -79,11 +79,6 @@ int __highscores_record_mission(int scenario_id, int months, int score, int monu
 }
 ANK_FUNCTION(__highscores_record_mission)
 
-int __highscores_last_result() {
-    return g_highscores.last_result;
-}
-ANK_FUNCTION(__highscores_last_result)
-
 pcstr __highscores_previous_name() {
     return g_highscores.previous_name.c_str();
 }

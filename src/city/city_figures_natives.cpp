@@ -15,11 +15,6 @@
 #include "core/object_property.h"
 #include "core/profiler.h"
 
-std::optional<bvariant> __city_get_figures_property(pcstr property) {
-    return archive_helper::get(city_figures(), property, true);
-}
-ANK_FUNCTION(__city_get_figures_property)
-
 void __city_remove_figures(int ftype) {
     city_figures().remove_figures((e_figure_type)ftype);
 }
@@ -102,15 +97,6 @@ int __figure_get_resource(int fid) {
     return f ? (int)f->get_resource() : (int)RESOURCE_NONE;
 }
 ANK_FUNCTION(__figure_get_resource)
-
-int __figure_get_resource_amount(int fid) {
-    if (!fid) {
-        return 0;
-    }
-    figure* f = figure_get(fid);
-    return f ? f->resource_amount_full : 0;
-}
-ANK_FUNCTION(__figure_get_resource_amount)
 
 int __figure_get_wait_ticks(int fid) {
     if (!fid) {
