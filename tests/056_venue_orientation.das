@@ -1,4 +1,4 @@
-require tests/integral_test
+require tests/venues
 
 // The roads under a venue give its orientation on the map and the camera only turns the view: the ghost, the placed tile
 // and the latched stands stay put. A festival square is 5x5 and a city has one.
@@ -33,23 +33,6 @@ let BANDSTAND = Venue(kind = BuildingType.bandstand, mode = VenueModeOrientation
 let PAVILION = Venue(kind = BuildingType.pavillion, mode = VenueModeOrientation.pavilion, size = 4)
 let FESTIVAL = Venue(kind = BuildingType.festival_square, mode = VenueModeOrientation.festival_square, size = 5)
 
-let CROSSING = fixed_array(
-    ".#.",
-    "###",
-    ".#.")
-let BANDSTAND_ROADS = fixed_array(
-    ".#.",
-    ".#.",
-    "###")
-let BANDSTAND_TURNED_ROADS = fixed_array(
-    "#..",
-    "###",
-    "#..")
-let PAVILION_ROADS = fixed_array(
-    "..#.",
-    "..#.",
-    "..#.",
-    "####")
 let PAVILION_MIRRORED_ROADS = fixed_array(
     ".#..",
     ".#..",
@@ -92,7 +75,7 @@ function check_booth_on_other_corners(start : int2) {
     turn_camera(0)
     for (corner, half in fixed_array(int2(0, 1), int2(0, 0), int2(1, 0)), range(1, 4)) {
         let origin = start + int2((half - 1) * 8, 0)
-        paint_roads(origin + corner - int2(1), CROSSING)
+        paint_roads(origin + corner - int2(1), BOOTH_ROADS)
         check_equal(BOOTH.orientation(origin), 2 * half, "the orientation of a booth with the crossing on {corner}")
         BOOTH.place(origin)
     }
@@ -154,7 +137,7 @@ function run_test() {
     test_reload_city_session()
     test_set_treasury(1000000)
     let center = map_center()
-    check_cameras(BOOTH, center - int2(36, 30), 8, CROSSING)
+    check_cameras(BOOTH, center - int2(36, 30), 8, BOOTH_ROADS)
     check_booth_on_other_corners(center - int2(36, 22))
     check_cameras(BANDSTAND, center - int2(36, 10), 10, BANDSTAND_ROADS)
     check_turned_bandstand(center + int2(20, -10))

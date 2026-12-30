@@ -937,23 +937,8 @@ static void js_native_debugger_stop(js_State *J) {
     js_pushboolean(J, true);
 }
 
-/** Property lookup on the global object (undefined if missing). Safe in frame zone — no eval/try. */
-static void js_native_global_get(js_State *J) {
-    if (!J->isstring(1) && !J->iscnumber(1) && !J->isnumber(1)) {
-        J->pushundefined();
-        return;
-    }
-    const char *name = js_strnode_cstr(js_tostring(J, 1));
-    if (!name || !*name) {
-        J->pushundefined();
-        return;
-    }
-    js_getglobal(J, name);
-}
-
 void js_register_vm_functions(js_State *J) {
     REGISTER_GLOBAL_FUNCTION(J, js_vm_load_module, "include", 1);
-    REGISTER_GLOBAL_FUNCTION(J, js_native_global_get, "__js_global", 1);
     REGISTER_GLOBAL_FUNCTION(J, js_native_debugger_is_running, "__js_debugger_is_running", 0);
     REGISTER_GLOBAL_FUNCTION(J, js_native_debugger_port, "__js_debugger_port", 0);
     REGISTER_GLOBAL_FUNCTION(J, js_native_debugger_start, "__js_debugger_start", 1);
@@ -1061,7 +1046,6 @@ void js_reset_vm_state() {
 
     js_register_vm_functions(vm.J);
     js_register_game_functions(vm.J);
-    js_register_sound_object(vm.J);
     js_register_mission_objects(vm.J);
     js_register_empire_objects(vm.J);
     js_register_city_objects(vm.J);

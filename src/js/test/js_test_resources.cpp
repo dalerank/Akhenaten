@@ -43,11 +43,6 @@ static bool __test_data_dir_from_cli() {
 }
 ANK_FUNCTION(__test_data_dir_from_cli);
 
-static int __test_paks_loaded() {
-    return images().loaded_count();
-}
-ANK_FUNCTION(__test_paks_loaded);
-
 static bool __test_pak_loaded(pcstr name) {
     return images().is_loaded(images().find_pak(xstring(name)));
 }

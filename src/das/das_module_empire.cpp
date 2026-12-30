@@ -148,6 +148,8 @@ namespace das {
 
     struct EmpireMarkerAnnotation : ManagedStructureAnnotation<empire_marker_t, false, false> {
         EmpireMarkerAnnotation(ModuleLibrary& ml) : ManagedStructureAnnotation("EmpireMarker", ml) {
+            addField<DAS_BIND_MANAGED_FIELD(event_id)>("event_id", "event_id");
+            addField<DAS_BIND_MANAGED_FIELD(kind)>("kind", "kind");
             addField<DAS_BIND_MANAGED_FIELD(by_sea)>("by_sea", "by_sea");
         }
     };

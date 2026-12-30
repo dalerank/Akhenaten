@@ -1,18 +1,4 @@
-require tests/integral_test
-
-let BOOTH_ROADS = fixed_array(
-    ".#.",
-    "###",
-    ".#.")
-let BANDSTAND_ROADS = fixed_array(
-    "#..",
-    "###",
-    "#..")
-let PAVILION_ROADS = fixed_array(
-    "..#.",
-    "..#.",
-    "..#.",
-    "####")
+require tests/venues
 
 let WRITTEN_FIELDS = fixed_array("num_shows", "juggler_visited", "musician_visited", "dancer_visited", "play_index",
     "spawned_entertainer_days", "conservatory_help", "consume_material_id")
@@ -43,10 +29,7 @@ function write_field(venue : SavedVenue; name : string; value : int) {
 }
 
 function add_venue(var venues : array<SavedVenue>; kind : BuildingType; origin : int2; roads) {
-    paint_roads(origin, roads)
-    let id = test_building_place(kind, origin)
-    check_building_placed(id, kind)
-    venues.emplace(SavedVenue(id = id, kind = kind))
+    venues.emplace(SavedVenue(id = place_venue(kind, origin, roads), kind = kind))
 }
 
 function check_round_trip(name : string) : string {
@@ -93,7 +76,7 @@ function run_test() {
     let center = map_center()
     var venues : array<SavedVenue>
     venues.add_venue(BuildingType.booth, center - int2(30, 20), BOOTH_ROADS)
-    venues.add_venue(BuildingType.bandstand, center - int2(20, 20), BANDSTAND_ROADS)
+    venues.add_venue(BuildingType.bandstand, center - int2(20, 20), BANDSTAND_TURNED_ROADS)
     venues.add_venue(BuildingType.pavillion, center - int2(10, 20), PAVILION_ROADS)
     test_run_ticks(200)
     test_process_events()

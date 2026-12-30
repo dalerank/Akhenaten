@@ -125,10 +125,10 @@ See **IT1** in `REMAKE_TODO.md` / `REMAKE_NOTES.md` §4.
 | `054_invasion_bribe.das` | Enhanced bribe (BO*): flag OFF refuse; ON pay+despawn+KR−2; no COMPLETED tag; kingdom army banned |
 | `457_fixed_workers.das` | Fixed worker ratio: `gameplay_fixed_worker_percent` (default 38% plebs), advisor % of total, age-skew ON/OFF (WR1/WR4) |
 | `467_workers_staffing_ui.das` | Staffing UI smoke: open pottery/firehouse/dock/granary/temple info → `workers_text` contains needed count (WR2/WR4) |
-| `329_city_smoke_run.js` | Broad crash smoke (TS1): place ~12 building types via the real planner path, open each info window (`[es=(info_window_*, init)]`), advance the sim; driver's whole-log `!!! TypeError:` scan catches on_place/update/init crashes broadly. Per-type `smoke_ok:*` markers isolate the culprit; `smoke_skip:*` logged loudly |
+| `329_city_smoke_run.das` | Broad crash smoke (TS1): 12 building types placed with the planner, each opens its info window, then 480 frames; an error in a das script fails the test |
 | `353_bridge_placement.das` | Low Bridge on synthetic 3-wide channel: place (`WATER\|ROAD` + `bridge_part`/`bridge_type` + sprite dual-write), floodplain reject, max_length reject, citizen `CITIZEN_0_ROAD` |
 | `047_ship_bridge_placement.das` | SB3: Ship Bridge via `__map_bridge_add(_, true)` (no menu): min_length reject vs low, place len≥5 (parts 7–15), long span 10 OK for ship / reject for low |
-| `359_js_hotreload_stack.js` | Hot-reload MuJS stack stability: 20× `js_register_game_handlers` + 20× reload `:console_commands.js` via `js_vm_sync` must not grow the value stack (former `[console_command=…]` getglobal leak → stackoverflow after ~10 mixed saves) |
+| `359_js_hotreload_stack.das` | The stack of the JS machine stays as it was after 20 registrations of the JS handlers and 20 reloads of `:empire.js` (HR1) |
 | `332_enemy_config_valid.das` | Static validator (V1) for all 13 `enemy_*` army configs in `das/enemies/*_army.das`: `percentage_type1+2+3 == 100`, a nonzero share has a non-NONE `figure_types[i]` (F1), and every declared figure type resolves to a registered enemy class via `test_enemy_figure_registered` (F2) |
 | `338_sphinx_place.das` | C6 Sphinx: planner-place, 3 parts, a second one refused, the work of a stonemason with a save in the middle, painting with the option on, info window |
 | `342_obelisk_place.das` | C7 Small Obelisk: reject without granite / second unfinished; then staffed SY + 100 granite → place 3×3 (no parts), granite consumed, scaffold by a carpenter, finished after 10 stages; display + full-city screenshots |
@@ -160,7 +160,7 @@ See **IT1** in `REMAKE_TODO.md` / `REMAKE_NOTES.md` §4.
 | `410_request_cleared.das` | B13 `event_request_cleared`: ok fulfill, overdue fulfill → late, grace expire → refuse |
 | `413_large_stepped_first_tier.das` | C1a first brick tier: place large stepped, part layout (64 parts / 3 corners / 24 walls), stage 13, screenshot |
 | `425_thinis_protect_nonrebuild.das` | Thinis (23): Osiris temple complex + mansions are map-only (not rebuildable); altar/oracle upgrades stay allowed |
-| `421_autosave_slots.js` | Autosave slot filename format + pick missing/oldest (`__test_autosave_*`; AS4) |
+| `421_autosave_slots.das` | Autosave slot filename format + pick missing/oldest (`test_autosave_*`; AS4) |
 | `442_trader_capacity.das` | Trade capacity: OG roll to 800 (`uint16` random), flag 1600, buy gate, `has_traded_max(cap)` (TC*) |
 | `446_zoo_place.das` | Cleopatra Zoo: place 6×6, stock straw+gamemeat, spawn `FIGURE_ZOOKEEPER`, animals-present timer, no spawn without stock (Z5) |
 | `465_artisans_guild.das` | Artisans guild (OG): clay trip before paint, one 100-load per trip, no stock no artisan, staffing caps 1-4 artisans, animation needs paint |
@@ -186,13 +186,13 @@ See **IT1** in `REMAKE_TODO.md` / `REMAKE_NOTES.md` §4.
 | `084_iunet_request_outcomes.das` | B13a: Iunet meat/pottery late→rating only, no raid; ok leaf; limestone refuse→egypt×24 ≠ favour |
 | `097_request_saveload.das` | Pharaoh request `.svx` round-trip: tag/state/months/faction; fulfill after load keeps `event_request_cleared.tag_id` |
 | `091_north_dahshur_henna_raid.das` | B12/B13d: North Dahshur troops refuse/late→Libyan×10-15; on-time fulfill no raid |
-| `310_mods_fixture.js` | Folder mod `fixtures/mods/akh_test_mod`: a mission of the mod + script override applied on enable, gone after disable (VM rebuild) |
-| `311_mods_order.js` | Two mods with the same `migration.js`: the later id (`akh_test_mod_b`) wins regardless of enable order; clash logged |
-| `312_mods_broken.js` | Mod whose script throws is reported broken; the next mod queued in the same sync still runs |
-| `313_mods_saveload.js` | `.svx` chunk `mods`: loading a save made with another mod set logs the mismatch and leaves mods as they are; `__test_mods_apply_saved` (the popup's Yes) enables the saved mods and reloads |
+| `310_mods_fixture.das` | Folder mod `fixtures/mods/akh_test_mod`: a mission of the mod + script override applied on enable, gone after disable (VM rebuild) |
+| `311_mods_order.das` | Two mods with the same `migration.js`: the later id (`akh_test_mod_b`) wins regardless of enable order; clash logged |
+| `312_mods_broken.das` | Mod whose script throws is reported broken; the next mod queued in the same sync still runs |
+| `313_mods_saveload.das` | `.svx` chunk `mods`: loading a save made with another mod set logs the mismatch and leaves mods as they are; `test_mods_apply_saved` (the popup's Yes) enables the saved mods and reloads |
 | `331_artisans_guild_og.das` | Artisans guild (OG): needs-clay-and-paint placement warning (gone with clay+paint in a yard), info state line 312.2/8/9/3, 15/20 workers by difficulty |
-| `363_zoom_wheel_returns_to_default.js` | Zoom: wheel steps stay on the 100% + k*step grid after hitting zoom_min, so scrolling back returns to exactly 100% (stepped and smooth modes) |
-| `364_building_record_size_all_types.js` | Save records: for every building type with a model, header + `bind_dynamic` of a fresh unplaced building fit the 186-byte record head; logs each type over budget |
+| `363_zoom_wheel_returns_to_default.das` | Zoom: wheel steps stay on the 100% + k*step grid after hitting zoom_min, so scrolling back returns to exactly 100% (stepped and smooth modes) |
+| `364_building_record_size_all_types.das` | Save records: for every building type with a model, header + `bind_dynamic` of a fresh unplaced building fit the 186-byte record head; logs each type over budget |
 | `365_entertainment_record_saveload.das` | Save records: booth, bandstand and pavilion keep num_shows, show days, play_index, spawned_entertainer_days, conservatory_help, consume_material_id, booth corner, latched stand offsets and orientation through save -> load |
 
 Farm **placement** tests (34/35) cover `can_place` / terrain rules; **37** covers preview image helpers.
@@ -215,7 +215,6 @@ Hot-reload sync logs (**HR7**): `JS: vm_sync done files=N (…) refresh=full ela
 |------|-----------|
 | `309_house_evolve_text_property.das` | xstring / house `{}` property binding (H1) |
 | `319_color_mask_passing.js` | `color` / `COLOR_MASK_*` > INT_MAX (J1) |
-| `359_js_hotreload_stack.js` | MuJS value-stack leak across hot-reload (HR1) |
 
 Shared helpers for city tests and placement live in [`src/scripts/integral_test.js`](../src/scripts/integral_test.js), imported from `modules.js` (always loaded with the game VM, not via `include()` from test files).
 
@@ -261,6 +260,8 @@ The file loads from disk, so a changed test or a changed `tests/das/integral_tes
 | `tests/das/industry.das` | the same and workshops with their cycle, cart and animation, quarries, lumberjacks |
 | `tests/das/services.das`, `tests/das/markets.das`, `tests/das/ferries.das` | the same and the walker, the coverage and the goods of a service building; a bazaar with a granary and a storage yard; a river with a pair of ferry landings |
 | `tests/das/raids.das`, `tests/das/plague.das`, `tests/das/festivals.das` | the same and beasts that a curse sends into the city; huts with people and carriers of the plague (with `tests/das/frogs.das`); a festival square, its celebrants and their homes |
+| `tests/das/venues.das`, `tests/das/mods.das` | the same and the road patterns of booth, bandstand and pavilion; switching the mods of `tests/fixtures/mods` |
+| `tests/das/state_hash.das`, `tests/das/random_streams.das` | the same and comparing two states of the city by chunks; the random numbers of the original game |
 | test natives | every `ANK_FUNCTION*` of `src/js/test/`, without the leading underscores: `__test_set_treasury` is `test_set_treasury` |
 | engine natives | the natives of the game's scripts, named the same way: `__building_type` is `building_type` |
 | `[script_call]` functions | the functions of the game's das that C++ calls, for example `mission_goal_lines()`; they run in the context of the game |

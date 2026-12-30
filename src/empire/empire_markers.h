@@ -19,12 +19,11 @@ extern const e_empire_marker_kind_tokens_t e_empire_marker_kind_tokens;
 
 struct empire_marker_t {
     int event_id = -1;
-    int kind = EMPIRE_MARKER_INVASION;
+    e_empire_marker_kind kind = EMPIRE_MARKER_INVASION;
     bool by_sea = false;
     vec2i pos;  // empire map pixels, the top left of the marker image
     vec2i size; // of the image as drawn (OG draw_marker records it for the pick)
 };
-ANK_CONFIG_PROPERTY(empire_marker_t, event_id, kind, by_sea, pos)
 
 struct empire_markers_rules_t {
     int anim_counter_max = 0;

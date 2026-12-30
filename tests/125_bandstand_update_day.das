@@ -1,16 +1,4 @@
-require tests/integral_test
-
-let BANDSTAND_ROADS = fixed_array(
-    ".#.",
-    ".#.",
-    "###")
-
-function place_bandstand(origin : int2) : int {
-    paint_roads(origin, BANDSTAND_ROADS)
-    let id = test_building_place(BuildingType.bandstand, origin)
-    check_building_placed(id, BuildingType.bandstand)
-    return id
-}
+require tests/venues
 
 function check_after_day(id, day, juggler, musician, shows : int) {
     test_building_update_day(id)
@@ -24,7 +12,7 @@ function check_after_day(id, day, juggler, musician, shows : int) {
 function run_test() {
     test_reload_city_session()
     test_set_treasury(10000)
-    let id = place_bandstand(map_center() - int2(14))
+    let id = place_venue(BuildingType.bandstand, map_center() - int2(14), BANDSTAND_ROADS)
 
     var venue = building_at(id).entertainment()
     venue.juggler_visited = uint8(2)

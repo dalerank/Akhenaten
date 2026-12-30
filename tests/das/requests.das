@@ -20,6 +20,7 @@ struct CityRequest {
     amount : int
     months_initial : int
     subtype : int
+    city_id : int = -1
 }
 
 struct Outcomes {

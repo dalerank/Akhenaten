@@ -1044,6 +1044,15 @@ static bool __test_popup_dialog_is_open() {
 }
 ANK_FUNCTION(__test_popup_dialog_is_open);
 
+static xstring __test_js_global_string(pcstr name) {
+    js_State* J = js_vm_state();
+    js_getglobal(J, name);
+    const xstring value = J->isstring(-1) ? js_toxstring(J, -1) : xstring();
+    js_pop(J, 1);
+    return value;
+}
+ANK_FUNCTION_1(__test_js_global_string);
+
 static pcstr __test_buffer_roundtrip_i64(pcstr decimal) {
     static bstring64 out;
     const int64_t value = std::strtoll(decimal ? decimal : "0", nullptr, 10);

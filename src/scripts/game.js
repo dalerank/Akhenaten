@@ -2,10 +2,7 @@ log_info("akhenaten: game started")
 
 game = extend({}, {
 
-    simtime: __game_simtime
-
     @absolute_day { get: __game_absolute_day }
-    simtime_year : __game_simtime.year
 
     @is_integral_tests { get: __game_is_integral_tests }
     @version { get: __game_version }
@@ -45,7 +42,6 @@ game = extend({}, {
     delete_savegame: __game_delete_savegame
     get_last_loaded_file: __game_get_last_loaded_file
     init_editor: __game_init_editor
-    editor_is_active: __editor_is_active
     @last_advisor { get: __game_last_advisor }
 })
 

@@ -61,30 +61,11 @@ city.get_house = function(building_id) {
     return new House(building_id)
 }
 
-city.create_good_request = function(obj) {
-    __city_create_good_request(obj)
-    return {
-        tag_id: obj.tag_id
-        execute: function() { __city_request_execute(this.tag_id) }
-    }
-}
-
 city.create_chain_event = function(obj) {
     __city_create_chain_event(obj)
     return {
         tag_id: obj.tag_id
         execute: function() { __city_request_execute(this.tag_id) }
-    }
-}
-
-// OG invasion event: { tag_id, invader, amount, months_initial, route, empire_route, attack_target,
-// year+month | delay, trigger }. Only a favour invasion (trigger EVENT_TRIGGER_BY_FAVOUR, sent at Kingdom rating 0)
-// and the events chained from it run the OG warnings, attack and chains; any other one stays inert.
-city.create_invasion = function(obj) {
-    var event_id = __city_create_invasion(obj)
-    return {
-        tag_id: obj.tag_id
-        event_id: event_id
     }
 }
 

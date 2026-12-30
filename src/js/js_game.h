@@ -769,7 +769,6 @@ inline void ank_register_callback_unified(js_State *J, pcstr name) {
     js_function_traits<decltype(&func)>::return_type func
 
 void js_register_game_functions(js_State *J);
-void js_register_sound_object(js_State* J);
 void js_register_empire_objects(js_State* J);
 void js_register_empire_city_proto(js_State* J);
 void js_register_mission_objects(js_State *J);

@@ -66,14 +66,6 @@ int __empire_markers_count() {
 }
 ANK_FUNCTION(__empire_markers_count)
 
-std::optional<bvariant> __empire_marker_get_property(int index, pcstr property) {
-    if (index < 0 || index >= (int)empire_markers().markers.size()) {
-        return {};
-    }
-    return archive_helper::get(empire_markers().markers[index], property, true);
-}
-ANK_FUNCTION_2(__empire_marker_get_property)
-
 void __empire_marker_set_size(int index, vec2i size) {
     empire_markers().set_size(index, size);
 }

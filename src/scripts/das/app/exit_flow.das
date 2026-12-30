@@ -52,7 +52,7 @@ function leave_ironwill_game() {
 [on_event]
 function on_exit_to_menu(ev : event_exit_to_menu_requested) {
     video_stop()
-    if (engine_natives::editor_is_active()) {
+    if (editor_is_active()) {
         ask_yesno("#popup_dialog_quit", "leave_editor")
     } else {
         confirm_exit_to_main_menu()
