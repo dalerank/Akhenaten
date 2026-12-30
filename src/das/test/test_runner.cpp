@@ -39,7 +39,6 @@
 #include "game/session.h"
 #include "game/game_events.h"
 #include "graphics/image.h"
-#include "grid/tile_pixels.h"
 #include "core/image_groups.h"
 #include "graphics/view/view.h"
 #include "graphics/view/zoom.h"
@@ -264,11 +263,6 @@ void __test_mouse_click(int x, int y) {
     do_synthetic_click(SDL_BUTTON_LEFT, x, y);
 }
 ANK_FUNCTION(__test_mouse_click);
-
-void __test_mouse_right_click(int x, int y) {
-    do_synthetic_click(SDL_BUTTON_RIGHT, x, y);
-}
-ANK_FUNCTION(__test_mouse_right_click);
 
 void __test_mouse_move(int x, int y) {
     push_mouse_motion(x, y);
@@ -569,17 +563,6 @@ static void __test_camera_center_building(int bid) {
       (int)camera().sidebar_collapsed, camera().size_pixels.x, camera().size_pixels.y);
 }
 ANK_FUNCTION(__test_camera_center_building);
-
-static void __camera_scroll(int dx, int dy) {
-    // Unclamped nudge for screenshot framing.
-    camera().camera_position.x += dx;
-    camera().camera_position.y += dy;
-    camera().tile_internal.x = camera().camera_position.x / TILE_WIDTH_PIXELS;
-    camera().tile_internal.y = camera().camera_position.y / HALF_TILE_HEIGHT_PIXELS;
-    camera().tile_internal.y &= ~1;
-    camera().update_derived_camera_state();
-}
-ANK_FUNCTION(__camera_scroll);
 
 static void __camera_sidebar_collapsed(int collapsed) {
     camera().toggle_sidebar(collapsed ? 1 : 0);
