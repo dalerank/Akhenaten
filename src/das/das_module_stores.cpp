@@ -142,9 +142,9 @@ namespace {
             return needed;
         }
 
-        static int32_t put_stock(building& b, e_resource resource, int32_t amount) {
+        static int32_t put_stock(building& b, e_resource resource, int32_t amount, bool force) {
             building_storage* store = b.dcast_storage();
-            return store ? store->add_resource(resource, amount, false) : -1;
+            return store ? store->add_resource(resource, amount, force) : -1;
         }
 
         static int32_t take_stock(building& b, e_resource resource, int32_t amount) {
@@ -331,7 +331,8 @@ void das_bind_stores(das::Module& module, das::ModuleLibrary& lib) {
     addExtern<DAS_BIND_FUN(B::workshops_need)>(module, lib, "workshops_need", read, "B::workshops_need")
       ->args({"resource", "amount"});
     addExtern<DAS_BIND_FUN(B::put_stock)>(module, lib, "put_stock", change, "B::put_stock")
-      ->args({"b", "resource", "amount"});
+      ->args({"b", "resource", "amount", "force"})
+      ->arg_init(3, new ExprConstBool(false));
     addExtern<DAS_BIND_FUN(B::take_stock)>(module, lib, "take_stock", change, "B::take_stock")
       ->args({"b", "resource", "amount"});
     addExtern<DAS_BIND_FUN(B::receive_delivery)>(module, lib, "receive_delivery", change, "B::receive_delivery")

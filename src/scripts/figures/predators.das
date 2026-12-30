@@ -93,6 +93,13 @@ function advance_action(var f : Figure; action : Action) {
     f.advance_action(int(action))
 }
 
+function start_curse_raid(var f : Figure; days : int) {
+    var d = f.data(type<PredatorData>)
+    d.curse_raid = uint8(1)
+    d.raid_days_left = uint16(max(1, days))
+    f.advance_action(Action.raid_look)
+}
+
 function animation_of(action : Action) : string {
     if (action == Action.choose) {
         return "choose"
@@ -569,9 +576,7 @@ struct Predator : Animal {
     }
 
     function start_raid(days : int) {
-        d.curse_raid = uint8(1)
-        d.raid_days_left = uint16(max(1, days))
-        f.advance_action(Action.raid_look)
+        start_curse_raid(*f, days)
     }
 
     function update_day() {

@@ -138,10 +138,6 @@ struct city_gods_t {
     void set_god_known(e_god god, e_god_status v);
     e_god find_least_happy_god() const;
     bool calculate_least_happy_god();
-    bool PTAH_industry_restock();
-    bool PTAH_warehouse_destruction();
-    bool PTAH_warehouse_restock();
-    bool PTAH_industry_destruction();
     bool BAST_houses_destruction();
     void spirit_of_seth_mark_used();
     void perform_minor_blessing(e_god god, bool force_construction = false);

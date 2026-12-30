@@ -19,7 +19,6 @@ struct Config {
     move_chance : int = 50
     ticks_per_amount : int = 816
     happiness_loss : int = 15
-    ptah_curse_amount : int = 6
     days_in_month : int = 16
     ticks_in_month : int = 50 * 16
     max_infest_days : int = 255
@@ -122,11 +121,6 @@ function start_frog_plague(amount : int) {
     play_soundtrack("plague_frogs")
     houses_change_happiness(-settings.happiness_loss)
     log_info("[disaster] frogs amount={amount} countdown={plagues().frogs_countdown} target={target}")
-}
-
-[script_call]
-function start_ptah_frogs() {
-    start_frog_plague(settings.ptah_curse_amount)
 }
 
 [figure(type=frog)]

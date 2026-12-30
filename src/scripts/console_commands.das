@@ -2,7 +2,7 @@ module console_commands
 
 require game/city/mission_flow
 require city/kingdom
-require figures/frog
+require city/ptah
 require figures/locust
 require figures/walker_actions
 

@@ -24,6 +24,15 @@ namespace {
         static void figure_take_name(figure& f, e_figure_type type) { f.name = figure_name_get(type, f.id); }
 
         static tile2i building_road_access_tile(const building& b) { return map_get_road_access_tile(b.tile, b.size); }
+        static tile2i building_adjacent_land_tile(const building& b) {
+            tile2i tile = tile2i::invalid;
+            int x = 0;
+            int y = 0;
+            if (map_terrain_get_adjacent_road_or_clear_land(b.tile.x(), b.tile.y(), b.size, &x, &y)) {
+                tile = tile2i(x, y);
+            }
+            return tile;
+        }
         static tile2i building_access_tile(building& b) { return b.access_tile(); }
 
         static bool burial_provisions_complete() { return scenario().burial_provisions_complete(); }
@@ -85,6 +94,9 @@ void das_bind_ceremonies(das::Module& module, das::ModuleLibrary& lib) {
       ->args({"f", "type"});
     addExtern<DAS_BIND_FUN(B::building_road_access_tile), SimNode_ExtFuncCallAndCopyOrMove>(module, lib,
       "road_access_tile", read, "B::building_road_access_tile")
+      ->args({"b"});
+    addExtern<DAS_BIND_FUN(B::building_adjacent_land_tile), SimNode_ExtFuncCallAndCopyOrMove>(module, lib,
+      "adjacent_land_tile", read, "B::building_adjacent_land_tile")
       ->args({"b"});
     addExtern<DAS_BIND_FUN(B::building_access_tile), SimNode_ExtFuncCallAndCopyOrMove>(module, lib, "access_tile", read,
       "B::building_access_tile")

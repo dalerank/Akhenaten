@@ -12,7 +12,6 @@
 
 #include "building/construction_blessing.h"
 #include "building/building_granary.h"
-#include "building/building_storage_yard.h"
 #include "building/building_house.h"
 #include "city/coverage.h"
 #include "city/city.h"
@@ -33,7 +32,6 @@
 #include "city_religion_seth.h"
 #include "city_religion_osiris.h"
 #include "city_religion_ra.h"
-#include "city_religion_ptah.h"
 #include "city_religion_bast.h"
 #include "game/difficulty.h"
 #include "core/stable_array.h"
@@ -76,7 +74,6 @@ city_god* city_gods_t::get(e_god god) {
     switch (god) {
     case GOD_OSIRIS: return &god_osiris;
     case GOD_RA: return &god_ra;
-    case GOD_PTAH: return &god_ptah;
     case GOD_SETH: return &god_seth;
     case GOD_BAST: return &god_bast;
     }
@@ -182,174 +179,6 @@ e_god city_gods_t::patron_or_local_god() const {
 
 void city_gods_t::set_god_known(e_god god, e_god_status v) {
     gods[god].is_known = v;
-}
-
-
-bool city_gods_t::PTAH_warehouse_restock() {
-    // fill warehouses with gems, clay, pottery, flax, linen, or jewelry
-    e_resource resources[6] = {RESOURCE_GEMS, RESOURCE_CLAY, RESOURCE_POTTERY, RESOURCE_FLAX, RESOURCE_LINEN, RESOURCE_LUXURY_GOODS};
-
-    building_storage_yard* chosen_yard = nullptr;
-    int lowest_stock_found = 10000;
-    buildings_valid_do<building_storage_yard>([&] (building_storage_yard *warehouse) {
-        int total_stored = 0;
-        for (int j = 0; j < 6; ++j) {
-            total_stored += warehouse->amount(resources[j]);
-        }
-
-        if (total_stored > 0 && total_stored < lowest_stock_found) {
-            lowest_stock_found = total_stored;
-            chosen_yard = warehouse;
-        }
-    });
-
-    e_resource chosen_resource = RESOURCE_NONE;
-    int lowest_resource_found = 10000;
-    if (lowest_stock_found > 0 && chosen_yard != nullptr) {
-        for (int i = 0; i < 6; ++i) {
-            int stored = chosen_yard->amount(resources[i]);
-            if (stored > 0 && stored < lowest_resource_found) {
-                lowest_resource_found = stored;
-                chosen_resource = resources[i];
-            }
-        }
-
-        if (chosen_resource > 0) {
-            chosen_yard->add_resource(chosen_resource, 999999, /*force*/true); // because I'm lazy.
-            bool was_added = (chosen_yard->amount(chosen_resource) == lowest_resource_found);
-            return !was_added;
-        }
-    }
-
-    return false;
-}
-
-bool city_gods_t::PTAH_industry_restock() {
-    if (!is_god_known(GOD_PTAH)) {
-        return false;
-    }
-
-    // restocks shipwrights, weavers and jewelers
-    e_building_type industries[3] = {BUILDING_SHIPWRIGHT, BUILDING_WEAVER_WORKSHOP, BUILDING_JEWELS_WORKSHOP};
-    e_resource industry_resource[3] = {RESOURCE_NONE, RESOURCE_LINEN, RESOURCE_LUXURY_GOODS};
-
-    // search for industries
-    int industries_found = 0;
-    for (int i = 0; i < 3; ++i) {
-        if (city_building_stats().count_total(industries[i]) > 0
-            || (industry_resource[i] != RESOURCE_NONE
-                && city_building_stats().count_industry_active(industry_resource[i]) > 0)) {
-            industries_found++;
-        } else {
-            industries[i] = BUILDING_NONE;
-        }
-    }
-
-    if (industries_found == 0) {
-        return false;
-    }
-
-    int randm = anti_scum_random_15bit() % industries_found;
-    int industry = 0;
-
-    for (int i = 0; i < 3; ++i) {
-        if (industries[i] > 0) {
-            if (industry++ == randm) {
-                for (int j = 1; j < MAX_BUILDINGS; j++) {
-                    building* b = building_get(j);
-                    if (b->state != BUILDING_STATE_VALID || b->type != industries[i])
-                        continue;
-
-                    b->stored_first().value = std::clamp<short>(b->stored_first().value , 200, 9999);
-                }
-                return true;
-            }
-        }
-    }
-    return false;
-}
-
-bool city_gods_t::PTAH_warehouse_destruction() {
-    if (!is_god_known(GOD_PTAH)) {
-        return false;
-    }
-
-    // destroy the "best" warehouse found (most stocked up)
-    int max_stored = 0;
-    building_storage_yard* max_building = nullptr;
-
-    for (int i = 1; i < MAX_BUILDINGS; i++) {
-        building_storage_yard *warehouse = building_get(i)->dcast_storage_yard();
-        if (!warehouse || !warehouse->is_valid())
-            continue;
-
-        int total_stored = 0;
-        for (e_resource r = RESOURCES_MIN; r < RESOURCES_MAX; ++r) {
-            total_stored += warehouse->amount(r);
-        }
-
-        if (total_stored > max_stored) {
-            max_stored = total_stored;
-            max_building = warehouse;
-        }
-    }
-
-    if (max_building == nullptr) {
-        return false;
-    }
-    //    message_manager().disable_sound_for_next_message();
-    //    city_message_post(false, MESSAGE_FIRE, max_building->type, max_building->tile.grid_offset());
-    max_building->base.destroy_by_fire();
-    routing().update_land();
-    return true;
-}
-
-bool city_gods_t::PTAH_industry_destruction() {
-    // destroys random industry, if found
-    e_building_type industries[6] = {BUILDING_GOLD_MINE, BUILDING_GEMSTONE_MINE, BUILDING_CLAY_PIT, BUILDING_SHIPWRIGHT, BUILDING_WEAVER_WORKSHOP, BUILDING_JEWELS_WORKSHOP};
-    e_resource industry_resource[6] = {RESOURCE_GOLD, RESOURCE_GEMS, RESOURCE_CLAY, RESOURCE_NONE, RESOURCE_LINEN, RESOURCE_LUXURY_GOODS};
-
-    // search for industries
-    int industries_found = 0;
-    for (int i = 0; i < 6; ++i) {
-        if (city_building_stats().count_total(industries[i]) > 0
-            || (industry_resource[i] != RESOURCE_NONE
-                && city_building_stats().count_industry_active(industry_resource[i]) > 0)) {
-            industries_found++;
-        } else {
-            industries[i] = BUILDING_NONE;
-        }
-    }
-
-    if (industries_found == 0) {
-        return false;
-    }
-
-    int randm = anti_scum_random_15bit() % industries_found;
-    int industry = 0;
-    for (int i = 0; i < 6; ++i) {
-        if (industries[i] > 0) {
-            if (industry++ == randm) {
-                for (int j = 1; j < MAX_BUILDINGS; j++) {
-                    building* b = building_get(j);
-                    if (b->state != BUILDING_STATE_VALID)
-                        continue;
-
-                    if (b->type == industries[i]) {
-                        b->destroy_by_fire();
-                        //                        FUN_0046cf10((int)building_id,0);
-                        //                        FUN_004693e0(building_id,1);
-                    }
-                }
-                //                FUN_0053adb0(0x11);
-                //                FUN_00517090();
-                //                FUN_00517380();
-                routing().update_land();
-                return true;
-            }
-        }
-    }
-    return false;
 }
 
 static bool SETH_ships_destruction() {
@@ -548,7 +377,6 @@ void city_gods_t::perform_major_blessing(e_god god, bool force_construction) {
         return;
     }
 
-    bool success = false;
     switch (god) {
     case GOD_OSIRIS:
         if (anti_scum_random_bool()) {
@@ -580,9 +408,7 @@ void city_gods_t::perform_major_blessing(e_god god, bool force_construction) {
         break;
 
     case GOD_PTAH:
-        // gems, clay, pottery, flax, linen, or jewelry in storage yards
-        success = PTAH_warehouse_restock();
-        messages::god(GOD_PTAH, success ? "message_blessing_trade_from_ptah" : "message_blessing_from_ptah");
+        das_vm().script_call("ptah_major_blessing");
         return;
 
     case GOD_SETH:
@@ -603,6 +429,11 @@ void city_gods_t::perform_minor_blessing(e_god god, bool force_construction) {
         return;
     }
 
+    if (god == GOD_PTAH) {
+        das_vm().script_call("ptah_minor_blessing");
+        return;
+    }
+
     auto god_ptr = get(god);
     if (god_ptr) {
         god_ptr->perform_minor_blessing();
@@ -610,6 +441,11 @@ void city_gods_t::perform_minor_blessing(e_god god, bool force_construction) {
 }
 
 void city_gods_t::perform_major_curse(e_god god) {
+    if (god == GOD_PTAH) {
+        das_vm().script_call("ptah_major_curse");
+        return;
+    }
+
     auto god_ptr = get(god);
     if (god_ptr) {
         god_ptr->perform_major_curse();
@@ -617,6 +453,11 @@ void city_gods_t::perform_major_curse(e_god god) {
 }
 
 void city_gods_t::perform_minor_curse(e_god god) {
+    if (god == GOD_PTAH) {
+        das_vm().script_call("ptah_minor_curse");
+        return;
+    }
+
     auto god_ptr = get(god);
     if (god_ptr) {
         god_ptr->perform_minor_curse();
