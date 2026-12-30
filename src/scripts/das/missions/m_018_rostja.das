@@ -45,11 +45,11 @@ struct Rostja : MissionBase {
             BuildingType.mud_tower, BuildingType.temple_ra, BuildingType.shrine_ra, BuildingType.temple_ptah,
             BuildingType.shrine_ptah, BuildingType.grain_farm, BuildingType.barley_farm, BuildingType.figs_farm,
             BuildingType.stone_quarry, BuildingType.limestone_quarry, BuildingType.granite_quarry,
-            BuildingType.clay_pit, BuildingType.low_bridge, BuildingType.ferry, BuildingType.small_stepped_pyramid,
-            BuildingType.medium_stepped_pyramid, BuildingType.small_mastaba, BuildingType.medium_mastaba,
-            BuildingType.pyramid_complex, BuildingType.medium_pyramid, BuildingType.sphinx,
-            BuildingType.festival_square, BuildingType.booth, BuildingType.juggler_school, BuildingType.bandstand,
-            BuildingType.pavillion, BuildingType.scribal_school
+            BuildingType.clay_pit, BuildingType.dock, BuildingType.low_bridge, BuildingType.ferry,
+            BuildingType.small_stepped_pyramid, BuildingType.medium_stepped_pyramid, BuildingType.small_mastaba,
+            BuildingType.medium_mastaba, BuildingType.pyramid_complex, BuildingType.medium_pyramid,
+            BuildingType.sphinx, BuildingType.festival_square, BuildingType.booth, BuildingType.juggler_school,
+            BuildingType.bandstand, BuildingType.pavillion, BuildingType.scribal_school
         ])
         m.init_resources.set([Resource.bricks])
         m.burial_provisions.set([

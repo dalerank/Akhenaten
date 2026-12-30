@@ -43,11 +43,12 @@ struct SouthDahshur : MissionBase {
             BuildingType.fort_charioteers, BuildingType.temple_osiris, BuildingType.shrine_osiris,
             BuildingType.temple_ptah, BuildingType.shrine_ptah, BuildingType.temple_ra, BuildingType.shrine_ra,
             BuildingType.grain_farm, BuildingType.figs_farm, BuildingType.stone_quarry,
-            BuildingType.limestone_quarry, BuildingType.clay_pit, BuildingType.low_bridge, BuildingType.ferry,
-            BuildingType.small_bent_pyramid, BuildingType.medium_bent_pyramid, BuildingType.small_mastaba,
-            BuildingType.medium_mastaba, BuildingType.library, BuildingType.festival_square, BuildingType.booth,
-            BuildingType.juggler_school, BuildingType.bandstand, BuildingType.conservatory, BuildingType.pavillion,
-            BuildingType.dance_school, BuildingType.scribal_school
+            BuildingType.limestone_quarry, BuildingType.clay_pit, BuildingType.dock, BuildingType.low_bridge,
+            BuildingType.ferry, BuildingType.small_bent_pyramid, BuildingType.medium_bent_pyramid,
+            BuildingType.small_mastaba, BuildingType.medium_mastaba, BuildingType.library,
+            BuildingType.festival_square, BuildingType.booth, BuildingType.juggler_school, BuildingType.bandstand,
+            BuildingType.conservatory, BuildingType.pavillion, BuildingType.dance_school,
+            BuildingType.scribal_school
         ])
         m.init_resources.set([Resource.bricks])
         m.burial_provisions.set([(Resource.granite, 32)])

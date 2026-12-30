@@ -55,10 +55,11 @@ struct Iunet : MissionBase {
             BuildingType.temple_bast, BuildingType.shrine_bast, BuildingType.grain_farm, BuildingType.barley_farm,
             BuildingType.figs_farm, BuildingType.fishing_wharf, BuildingType.cattle_ranch, BuildingType.stone_quarry,
             BuildingType.limestone_quarry, BuildingType.granite_quarry, BuildingType.gold_mine,
-            BuildingType.clay_pit, BuildingType.low_bridge, BuildingType.ferry, BuildingType.small_mastaba,
-            BuildingType.medium_mastaba, BuildingType.library, BuildingType.festival_square, BuildingType.booth,
-            BuildingType.juggler_school, BuildingType.bandstand, BuildingType.conservatory, BuildingType.pavillion,
-            BuildingType.dance_school, BuildingType.senet_house, BuildingType.scribal_school
+            BuildingType.clay_pit, BuildingType.dock, BuildingType.low_bridge, BuildingType.ferry,
+            BuildingType.small_mastaba, BuildingType.medium_mastaba, BuildingType.library,
+            BuildingType.festival_square, BuildingType.booth, BuildingType.juggler_school, BuildingType.bandstand,
+            BuildingType.conservatory, BuildingType.pavillion, BuildingType.dance_school, BuildingType.senet_house,
+            BuildingType.scribal_school
         ])
         m.init_resources.set([Resource.bricks])
 

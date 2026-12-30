@@ -54,7 +54,7 @@ struct NorthDahshur : MissionBase {
             BuildingType.shrine_ptah, BuildingType.temple_seth, BuildingType.shrine_seth, BuildingType.temple_ra,
             BuildingType.shrine_ra, BuildingType.grain_farm, BuildingType.barley_farm, BuildingType.figs_farm,
             BuildingType.henna_farm, BuildingType.stone_quarry, BuildingType.limestone_quarry, BuildingType.clay_pit,
-            BuildingType.wood_cutters, BuildingType.low_bridge, BuildingType.ferry,
+            BuildingType.wood_cutters, BuildingType.dock, BuildingType.low_bridge, BuildingType.ferry,
             BuildingType.small_stepped_pyramid, BuildingType.medium_stepped_pyramid, BuildingType.large_pyramid,
             BuildingType.small_mastaba, BuildingType.medium_mastaba, BuildingType.library,
             BuildingType.festival_square, BuildingType.booth, BuildingType.juggler_school, BuildingType.bandstand,

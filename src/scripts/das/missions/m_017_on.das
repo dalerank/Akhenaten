@@ -48,10 +48,11 @@ struct On : MissionBase {
             BuildingType.temple_bast, BuildingType.shrine_bast, BuildingType.grain_farm, BuildingType.barley_farm,
             BuildingType.figs_farm, BuildingType.flax_farm, BuildingType.cattle_ranch, BuildingType.reed_gatherer,
             BuildingType.stone_quarry, BuildingType.limestone_quarry, BuildingType.sandstone_quarry,
-            BuildingType.clay_pit, BuildingType.low_bridge, BuildingType.ferry, BuildingType.small_mastaba,
-            BuildingType.medium_mastaba, BuildingType.library, BuildingType.festival_square, BuildingType.booth,
-            BuildingType.juggler_school, BuildingType.bandstand, BuildingType.conservatory, BuildingType.pavillion,
-            BuildingType.dance_school, BuildingType.senet_house, BuildingType.scribal_school
+            BuildingType.clay_pit, BuildingType.dock, BuildingType.low_bridge, BuildingType.ferry,
+            BuildingType.small_mastaba, BuildingType.medium_mastaba, BuildingType.library,
+            BuildingType.festival_square, BuildingType.booth, BuildingType.juggler_school, BuildingType.bandstand,
+            BuildingType.conservatory, BuildingType.pavillion, BuildingType.dance_school, BuildingType.senet_house,
+            BuildingType.scribal_school
         ])
         m.init_resources.set([Resource.bricks])
         m.burial_provisions.set([

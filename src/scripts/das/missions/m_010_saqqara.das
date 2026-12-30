@@ -48,7 +48,7 @@ struct Saqqara : MissionBase {
             BuildingType.temple_ptah, BuildingType.shrine_ptah, BuildingType.temple_ra, BuildingType.shrine_ra,
             BuildingType.temple_bast, BuildingType.shrine_bast, BuildingType.temple_complex_seth,
             BuildingType.temple_complex_altar_anubis, BuildingType.temple_complex_oracle_sekhmet,
-            BuildingType.pomegranates_farm, BuildingType.stone_quarry, BuildingType.gold_mine,
+            BuildingType.pomegranates_farm, BuildingType.stone_quarry, BuildingType.gold_mine, BuildingType.dock,
             BuildingType.low_bridge, BuildingType.ferry, BuildingType.medium_stepped_pyramid,
             BuildingType.small_mastaba, BuildingType.festival_square, BuildingType.booth,
             BuildingType.juggler_school, BuildingType.bandstand, BuildingType.conservatory, BuildingType.pavillion,

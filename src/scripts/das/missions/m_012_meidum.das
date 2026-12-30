@@ -49,11 +49,11 @@ struct Meidum : MissionBase {
             BuildingType.transport_wharf, BuildingType.shipwright, BuildingType.temple_osiris,
             BuildingType.shrine_osiris, BuildingType.temple_ptah, BuildingType.shrine_ptah, BuildingType.temple_ra,
             BuildingType.shrine_ra, BuildingType.grain_farm, BuildingType.figs_farm, BuildingType.stone_quarry,
-            BuildingType.clay_pit, BuildingType.reed_gatherer, BuildingType.wood_cutters, BuildingType.low_bridge,
-            BuildingType.ferry, BuildingType.small_stepped_pyramid, BuildingType.stepped_pyramid_complex,
-            BuildingType.small_mastaba, BuildingType.medium_mastaba, BuildingType.library,
-            BuildingType.festival_square, BuildingType.booth, BuildingType.juggler_school, BuildingType.bandstand,
-            BuildingType.conservatory, BuildingType.pavillion, BuildingType.dance_school,
+            BuildingType.clay_pit, BuildingType.reed_gatherer, BuildingType.wood_cutters, BuildingType.dock,
+            BuildingType.low_bridge, BuildingType.ferry, BuildingType.small_stepped_pyramid,
+            BuildingType.stepped_pyramid_complex, BuildingType.small_mastaba, BuildingType.medium_mastaba,
+            BuildingType.library, BuildingType.festival_square, BuildingType.booth, BuildingType.juggler_school,
+            BuildingType.bandstand, BuildingType.conservatory, BuildingType.pavillion, BuildingType.dance_school,
             BuildingType.scribal_school
         ])
         m.init_resources.set([Resource.bricks])

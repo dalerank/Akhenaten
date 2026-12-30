@@ -47,10 +47,10 @@ struct Buhen : MissionBase {
             BuildingType.warship_wharf, BuildingType.transport_wharf, BuildingType.shipwright,
             BuildingType.temple_ptah, BuildingType.shrine_ptah, BuildingType.temple_seth, BuildingType.shrine_seth,
             BuildingType.grain_farm, BuildingType.figs_farm, BuildingType.stone_quarry,
-            BuildingType.limestone_quarry, BuildingType.clay_pit, BuildingType.low_bridge, BuildingType.ferry,
-            BuildingType.small_obelisk, BuildingType.library, BuildingType.festival_square, BuildingType.booth,
-            BuildingType.juggler_school, BuildingType.bandstand, BuildingType.conservatory, BuildingType.pavillion,
-            BuildingType.dance_school, BuildingType.scribal_school
+            BuildingType.limestone_quarry, BuildingType.clay_pit, BuildingType.dock, BuildingType.low_bridge,
+            BuildingType.ferry, BuildingType.small_obelisk, BuildingType.library, BuildingType.festival_square,
+            BuildingType.booth, BuildingType.juggler_school, BuildingType.bandstand, BuildingType.conservatory,
+            BuildingType.pavillion, BuildingType.dance_school, BuildingType.scribal_school
         ])
         m.init_resources.set([Resource.bricks])
 

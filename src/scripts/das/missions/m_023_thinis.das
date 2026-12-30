@@ -55,7 +55,7 @@ struct Thinis : MissionBase {
             BuildingType.warship_wharf, BuildingType.transport_wharf, BuildingType.shipwright, BuildingType.clay_pit,
             BuildingType.stone_quarry, BuildingType.limestone_quarry, BuildingType.granite_quarry,
             BuildingType.gold_mine, BuildingType.grain_farm, BuildingType.barley_farm, BuildingType.figs_farm,
-            BuildingType.chickpeas_farm, BuildingType.fishing_wharf, BuildingType.cattle_ranch,
+            BuildingType.chickpeas_farm, BuildingType.fishing_wharf, BuildingType.cattle_ranch, BuildingType.dock,
             BuildingType.low_bridge, BuildingType.ferry, BuildingType.festival_square, BuildingType.booth,
             BuildingType.juggler_school, BuildingType.bandstand, BuildingType.conservatory, BuildingType.pavillion,
             BuildingType.dance_school, BuildingType.senet_house, BuildingType.scribal_school, BuildingType.library,
