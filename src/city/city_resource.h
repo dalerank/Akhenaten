@@ -46,8 +46,8 @@ struct city_resources_t {
     int16_t unk_00[RESOURCES_MAX];
 
     int32_t luxury_goods_kinds;
-    svector<uint16_t, RESOURCES_FOODS_MAX> food_types_available;
-    svector<uint16_t, RESOURCES_FOODS_MAX> food_types_eaten;
+    uint16_t food_types_available[RESOURCES_FOODS_MAX];
+    uint16_t food_types_eaten[RESOURCES_FOODS_MAX];
     uint8_t food_types_eaten_max_value = 0;
     e_resource food_types_allowed[RESOURCES_FOODS_MAX];
     uint32_t granary_food_stored[RESOURCES_FOODS_MAX];
