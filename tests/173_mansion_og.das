@@ -28,7 +28,9 @@ function check_config() {
 
 function governor_comes(mansion : int) : bool {
     for (_ in range(4)) {
-        if (test_mansion_spawn_figure(mansion) != 0) {
+        test_building_spawn_figure(mansion)
+        let governor = building_at(mansion).slot_figure(BuildingSlot.governor)
+        if (governor != null && governor.figure_type == FigureType.governor) {
             return true
         }
     }
@@ -47,7 +49,7 @@ function run_test() {
     set_city_kingdome_personal_savings(SAVINGS)
     let mansion = create_building(BuildingType.personal_mansion, map_center())
     test_city_buildings_update_tick()
-    test_mansion_update_money_values()
+    share_mansion_savings()
     for (other in MANSIONS) {
         check(unique_building_built(other.kind), "{other.kind} counts as built")
     }

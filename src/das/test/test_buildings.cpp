@@ -20,7 +20,6 @@
 #include "city/object_info.h"
 #include "core/bstring.h"
 #include "core/xstring.h"
-#include "das/das_vm.h"
 #include "empire/trader_handler.h"
 #include "figure/figure.h"
 #include "figure/figure_impl.h"
@@ -201,21 +200,6 @@ static int __test_destroy_buildings_of_type(e_building_type type) {
     return (int)ids.size();
 }
 ANK_FUNCTION(__test_destroy_buildings_of_type);
-
-static void __test_mansion_update_money_values() {
-    das_vm().script_call("share_mansion_savings");
-}
-ANK_FUNCTION(__test_mansion_update_money_values);
-
-static int __test_mansion_spawn_figure(int bid) {
-    building* b = building_get(bid);
-    if (!b || !b->is_valid()) {
-        return 0;
-    }
-    b->dcast()->spawn_figure();
-    return b->has_figure_of_type(BUILDING_SLOT_GOVERNOR, FIGURE_GOVERNOR) ? 1 : 0;
-}
-ANK_FUNCTION(__test_mansion_spawn_figure);
 
 static int __test_building_map_random_7bit(int bid) {
     building* b = building_get(bid);

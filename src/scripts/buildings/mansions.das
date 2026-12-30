@@ -14,6 +14,12 @@ struct Config {
 let settings = Config()
 
 struct Mansion : BuildingBase {
+    d : MansionData?
+
+    function saved_bytes() : int {
+        return typeinfo sizeof(type<MansionData>)
+    }
+
     function mansion_config(var p : building_static_params) {
         p {
             city_sound = "mansion"
@@ -28,7 +34,7 @@ struct Mansion : BuildingBase {
     function on_place(orientation, style : int) {
         b.base_on_place(orientation, style)
         b.track_building(false)
-        b.data(type<MansionData>).personal_savings = 0
+        d.personal_savings = 0
         share_mansion_savings()
     }
 
