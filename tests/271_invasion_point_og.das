@@ -1,19 +1,11 @@
 require tests/invasions
+require tests/random_streams
 
 // OG invasion.c: a land army comes to the point that 1, 2 or 3 random bits choose by the number of points, or the next one,
 // and takes no new random number; a fleet to the next sea point; the landing point is rolled anew.
 
 let MOST_POINTS = 8
 let RANDOM = 9320
-
-function next_random(seed : int) : int {
-    var bits = seed
-    for (_ in range(31)) {
-        let feedback = ((bits & 16) >> 4) ^ (bits & 1)
-        bits = bits >> 1 | feedback << 30
-    }
-    return bits
-}
 
 function expected_land_point(points : array<int>; random : int) : int {
     let mask = length(points) <= 2 ? 1 : length(points) <= 4 ? 3 : 7
@@ -62,7 +54,7 @@ function check_landing_points() {
     for (i in range(64)) {
         let seed = 65537 + i * 7919
         test_random_set_state(seed, RANDOM)
-        let random = next_random(seed) & 32767
+        let random = lfsr_next(seed) & 32767
         check_equal(test_invasion_landing_index(), valid[random % 3], "the landing point for the seed {seed}")
         check_equal(test_rng_short(), random, "the random number after the landing")
     }

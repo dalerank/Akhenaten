@@ -11,7 +11,6 @@ city {
         set_produce : __city_resource_set_produce
     }
 
-    remove_animals : __city_remove_animals
     set_advisor_available : __city_set_advisor_available
 }
 

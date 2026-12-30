@@ -68,21 +68,21 @@ See **IT1** in `REMAKE_TODO.md` / `REMAKE_NOTES.md` §4.
 
 | File | What it checks |
 |------|----------------|
-| `000_main_menu.js` | Main menu shown marker |
+| `000_main_menu.das` | Main menu shown marker |
 | `001_main_menu_buttons.das` | Synthetic clicks on main-menu buttons |
-| `002_mission_won_window.js` | `show_mission_won` console command → mission won window |
-| `003_scenario_selection_guard.js` | Scenario selection guard |
-| `004_scenario_selection_titles.js` | Scenario selection titles |
+| `002_mission_won_window.das` | `show_mission_won` console command → mission won window |
+| `003_scenario_selection_guard.das` | Scenario selection guard |
+| `004_scenario_selection_titles.das` | Scenario selection titles |
 | `006_stonemason_guild_info_window.das` | Stonemason guild info window (`test_ensure_city_session` + `test_building_create`) |
-| `007_file_dialog_load_show.js` | Load savegame file dialog |
+| `007_file_dialog_load_show.das` | Load savegame file dialog |
 | `008_granary_info_window.das` | Granary info window |
-| `009_ui_button_nonbool_flags.js` | UI button non-boolean flags regression |
+| `009_ui_button_nonbool_flags.das` | UI button non-boolean flags regression |
 | `021_work_camp_info_window.das` | Work camp info window |
 | `040_road_segment_placement.das` | Road via `build_planner` on a valid segment near map center; all routed tiles have `TERRAIN_ROAD` |
 | `122_irrigation_ditch_place.das` | Irrigation ditch JS `can_place` / `can_construction_start` reject inland; `construction_update` preview-places canals; `construction_place` sets `TERRAIN_CANAL` next to water |
 | `095_floodplain_road_click.das` | #648: single-tile road start on dry floodplain (`map_can_place_initial` allows CITIZEN_2 floodplain) |
-| `062_hotkey_config_window.js` | Hotkey config window (`window_show_by_id`) |
-| `073_victory_dialog_window.js` | `show_victory_dialog` console command → victory dialog |
+| `062_hotkey_config_window.das` | Hotkey config window (`window_show_by_id`) |
+| `073_victory_dialog_window.das` | `show_victory_dialog` console command → victory dialog |
 | `093_fishing_wharf_placement.das` | Fishing wharf on synthetic shoreline via `test_building_place` |
 | `215_warship_wharf_og.das` | OG warship wharf spawn: clear stale boat, labor seeker, request ship |
 | `229_warship_wharf_max_og.das` | OG max 6 warship wharves + inland open-water refusal |
@@ -116,12 +116,12 @@ See **IT1** in `REMAKE_TODO.md` / `REMAKE_NOTES.md` §4.
 | `050_alt_predator_herds.das` | CF3a-smoke: `climate_predator_type` 6-way map + `create_herds` humid→asp / arid→scorpion / northern→lion on killer points |
 | `077_nubt_ostrich_spawn.das` | #616/#621: mission 0 load must spawn ostriches from `herd_points_prey` (create_herds path) |
 | `094_mission_herd_points.das` | #624: every campaign mission with prey points in config must actually spawn prey |
-| `082_editor_map_roundtrip.js` | ED1–ED3/ED6: `game.init_editor` → write/load `Maps/_editor_rt.map` → `editor_is_active` |
-| `085_editor_request_slots.js` | ED4a: editor request slots (tag 8000+N) ↔ `EVENT_TYPE_REQUEST` save/get/delete + sparse |
-| `086_editor_map_meta_roundtrip.js` | ED4b/ED5: map write strips events; `*.meta.js` requests/invasions/price/demand round-trip |
-| `087_editor_invasion_meta_play.js` | ED5: custom-map play loads sidecar invasions before `invasions().init` |
-| `089_editor_price_demand_meta_play.js` | ED5: custom-map play loads sidecar price/demand before `scenario_*_change_init` |
-| `090_editor_win_criteria_meta.js` | ED5: win_criteria map round-trip + `*.meta.js` mirror/override on editor/play load |
+| `082_editor_map_roundtrip.das` | ED1–ED3/ED6: `game_init_editor` → write/load `Maps/_editor_rt.map` → `editor_is_active` |
+| `085_editor_request_slots.das` | ED4a: editor request slots (tag 8000+N) ↔ `EVENT_TYPE_REQUEST` save/get/delete + sparse |
+| `086_editor_map_meta_roundtrip.das` | ED4b/ED5: map write strips events; `*.meta.js` requests/invasions/price/demand round-trip |
+| `087_editor_invasion_meta_play.das` | ED5: custom-map play loads sidecar invasions before `invasions().init` |
+| `089_editor_price_demand_meta_play.das` | ED5: custom-map play loads sidecar price/demand before `scenario_*_change_init` |
+| `090_editor_win_criteria_meta.das` | ED5: win_criteria map round-trip + `*.meta.js` mirror/override on editor/play load |
 | `054_invasion_bribe.das` | Enhanced bribe (BO*): flag OFF refuse; ON pay+despawn+KR−2; no COMPLETED tag; kingdom army banned |
 | `457_fixed_workers.das` | Fixed worker ratio: `gameplay_fixed_worker_percent` (default 38% plebs), advisor % of total, age-skew ON/OFF (WR1/WR4) |
 | `467_workers_staffing_ui.das` | Staffing UI smoke: open pottery/firehouse/dock/granary/temple info → `workers_text` contains needed count (WR2/WR4) |
@@ -137,8 +137,8 @@ See **IT1** in `REMAKE_TODO.md` / `REMAKE_NOTES.md` §4.
 | `490_building_road_access.das` | Building road-access marker (EE*): Preview/Commit resolve, booth assume, temple variant, config flag |
 | `519_delivery_paths.das` | A building keeps the last 4 recorded paths, newest first; the oldest one is released; `gameui_show_delivery_paths` |
 | `520_dike_place.das` | Enhanced dikes (DK1): place strip on floodplain, clear+undo, flag OFF rejects (`gameplay_enhanced_flood_basins`) |
-| `100_music_random_track.js` | #634: forced `music_update(1)` re-rolls a different random city track from the population tier; regular updates keep the track until the tier changes |
-| `101_music_track_advance.js` | #634: city tracks play once; `music_next_track` picks a different track, follows music.txt main/alternate order per mission, keeps the track across population changes, stops when music is disabled |
+| `100_music_random_track.das` | #634: forced `music_update(1)` re-rolls a different random city track from the population tier; regular updates keep the track until the tier changes |
+| `101_music_track_advance.das` | #634: city tracks play once; `music_next_track` picks a different track, follows music.txt main/alternate order per mission, keeps the track across population changes, stops when music is disabled |
 | `523_flood_basin_seal.das` | Flood basins (FB1): sealed detect, spur/thick crest, breach hole, flag OFF |
 | `528_flood_basin_bonus.das` | Flood basins (FB2): fertility bump + farm progress in sealed basin |
 | `017_flood_basin_irrigation_hold.das` | Flood basins (DK3): half-rate canal decay, IRRIGATION_RANGE restamp/clip, reseal, flag OFF |
@@ -150,7 +150,7 @@ See **IT1** in `REMAKE_TODO.md` / `REMAKE_NOTES.md` §4.
 | `044_pyramid_complex_causeway.das` | Complex causeway: grand east-only (south reject), plain south place+claim |
 | `045_grand_stepped_place.das` | C1c grand stepped 252: south reject, east place+claim, type/parts/schedule |
 | `025_frog_plague.das` | CF1 Frog: register/anim walk (OG one group, no idle); Ptah/EVENT/cheat start the OG countdown; happiness; house infest + lockout; saveload |
-| `026_bridge_menu_smoke.js` | BR2: Perwadjyt Low Bridge locked→`use_building` unlock; Bridges.map day-0 ON (else Nekhen hermetic fallback). Editor-flag table: [`docs/bridge_editor_allow_triage.md`](../docs/bridge_editor_allow_triage.md) |
+| `026_bridge_menu_smoke.das` | BR2: Perwadjyt Low Bridge locked→`use_building` unlock; Bridges.map day-0 ON (else Nekhen hermetic fallback). Editor-flag table: [`docs/bridge_editor_allow_triage.md`](../docs/bridge_editor_allow_triage.md) |
 | `027_canal_shore_refresh.das` | IR3a: adding WATER next to existing canal restamps neighbor canal image |
 | `489_brick_wall_placement.das` | Brick wall L-drag; material; clear+undo; mud↔brick overwrite no-op |
 | `486_invasion_auto_resolve.das` | Enhanced auto-resolve invasions (AC*): freeze/pending, lose/win KR, queue timer, flag OFF, natives out, Pharaoh, queue full, save/load, chain spawn |
@@ -174,14 +174,14 @@ See **IT1** in `REMAKE_TODO.md` / `REMAKE_NOTES.md` §4.
 | `507_construction_blessing.das` | `gameopt_pyramid_speedup`: blocks of a major and a minor blessing below 50%, up to 75% and above; site preparation; saveload |
 | `508_funeral_procession.das` | BF2 funeral walker: register, provisions gate, goto mastaba, abort leaves `funeral_done` clear, arrive + no re-spawn, steal/re-dispatch keeps done, no-provisions-required spawn, multi-tomb, finished small stepped pyramid + mausoleum spawn, inert action=0 revive, mid-walk save/load (`funeral_done` and the procession) |
 | `511_tomb_robber.das` | Tomb robber TR1–TR4: path, steal ledger, crime-wave, arrest, preexisting threat, prefer-steal-over-preexisting |
-| `046_carry_personal_savings.js` | CL-X/CO4: carry savings apply on mission load; `player_rank` from JS not scenario_id; menu clear |
+| `046_carry_personal_savings.das` | CL-X/CO4: carry savings apply on mission load; `player_rank` from the mission config, not scenario_id; menu clear |
 | `048_troop_carry.das` | CL-X/CO2: troop snapshot activate → fort fill; CO2b expire; menu clear |
 | `049_monument_carry.das` | CL-X/CO1+CO1b: monument store set/apply + preexisting; survives troop activate(mask=0); bad tile → clear-land fallback |
 | `052_prosperity_finance_estimate.das` | FN1: finance advisor yearly uncollected grows only from uncovered houses and with tax% |
 | `510_pharaoh_figure_smoke.das` | BF4 `FIGURE_PHARAOH`: spawn + type + CREATED→ROAMING + anim `walk` (SprMain 28); neighbor ids 108–110 |
 | `512_flat_buildings.js` | Flat buildings view: On → flatten palace; raise excludes; overlay blocks; Off clears raise |
 | `042_birds_herd_scare.das` | Birds companion gets `e_figure_flag_scared` after kill in range (BH0b) |
-| `043_nilometer_ui.js` | Enhanced nilometer helpers: flag OFF default, hide/floodplain gates, quality tiers, phase keys, water bar |
+| `043_nilometer_ui.das` | Nilometer of the city panel and the chief advisor: hidden missions, quality tiers, phases, Enhanced lines |
 | `083_invasion_warnings_saveload.das` | B3/B4: invasion_warnings saveload + MESSAGE phrase from reasons / fallback |
 | `084_iunet_request_outcomes.das` | B13a: Iunet meat/pottery late→rating only, no raid; ok leaf; limestone refuse→egypt×24 ≠ favour |
 | `097_request_saveload.das` | Pharaoh request `.svx` round-trip: tag/state/months/faction; fulfill after load keeps `event_request_cleared.tag_id` |

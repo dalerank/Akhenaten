@@ -36,5 +36,4 @@ void scenario_data_t::foreach_fishing_point(void (*callback)(tile2i)) const {
 }
 
 ANK_BOUND(__scenario_has_animals, scenario().env.has_animals)
-ANK_BOUND(__scenario_hide_nilometer, scenario().env.hide_nilometer)
 ANK_BOUND(__scenario_alt_predator_type, scenario().alt_predator_type)

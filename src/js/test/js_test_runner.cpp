@@ -355,6 +355,11 @@ pcstr __test_music_current_track() {
 }
 ANK_FUNCTION(__test_music_current_track);
 
+void __test_music_update(bool force) {
+    sound_music().update(force);
+}
+ANK_FUNCTION_1(__test_music_update);
+
 void __test_music_next_track() {
     sound_music().next_track();
 }
@@ -466,11 +471,20 @@ ANK_FUNCTION_2(__test_window_ui_text);
 bool __test_window_event(pcstr window_id, pcstr event, int user_data) {
     autoconfig_window* w = autoconfig_window::find(window_id);
     if (w) {
-        w->enqueue_event(event, bvariant_map{{"user_data", user_data}});
+        w->enqueue_event(event, bvariant_map{{"user_data", user_data}, {"param1", user_data}});
     }
     return w != nullptr;
 }
 ANK_FUNCTION_3(__test_window_event);
+
+bool __test_window_text_event(pcstr window_id, pcstr event, pcstr text) {
+    autoconfig_window* w = autoconfig_window::find(window_id);
+    if (w) {
+        w->enqueue_event(event, bvariant_map{{"text", xstring(text)}});
+    }
+    return w != nullptr;
+}
+ANK_FUNCTION_3(__test_window_text_event);
 
 int __test_window_list_size(pcstr window_id, pcstr element_id) {
     autoconfig_window* w = autoconfig_window::find(window_id);

@@ -43,10 +43,7 @@ game = extend({}, {
     load_savegame: __game_load_savegame
     write_savegame: __game_write_savegame
     delete_savegame: __game_delete_savegame
-    delete_map: __game_delete_map
     get_last_loaded_file: __game_get_last_loaded_file
-    editor_load_scenario: __game_editor_load_scenario
-    editor_write_scenario: __game_editor_write_scenario
     init_editor: __game_init_editor
     editor_is_active: __editor_is_active
     @last_advisor { get: __game_last_advisor }

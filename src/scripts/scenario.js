@@ -8,11 +8,6 @@ scenario = extend(__scenario, {
     map: __scenario_map,
     has_animals: __scenario_has_animals
     building_allowed: __scenario_building_allowed
-    // Live bind (extend would snapshot a bool and desync from C++ / map load).
-    @hide_nilometer: {
-        get: function() { return __scenario_hide_nilometer }
-        set: function(v) { __scenario_hide_nilometer = !!v }
-    }
     // => is_open_play
     // => kingdom_supplies_grain
     // => climate

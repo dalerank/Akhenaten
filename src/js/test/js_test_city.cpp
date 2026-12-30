@@ -389,6 +389,19 @@ static void __test_scenario_var_set_string(pcstr name, pcstr value) {
 }
 ANK_FUNCTION_2(__test_scenario_var_set_string);
 
+static std::optional<bvariant> __test_scenario_var(pcstr name) {
+    settings_vars_t& vars = scenario().vars;
+    switch (vars.type(name)) {
+    case setting_bool:
+        return bvariant(vars.get_bool(name));
+    case setting_string:
+        return bvariant(vars.get_string(name));
+    default:
+        return std::nullopt;
+    }
+}
+ANK_FUNCTION_1(__test_scenario_var);
+
 static void __test_city_update_month() {
     g_simulation.schedule.run(SIM_PHASE_MONTH_CITY, simtime().tick);
 }

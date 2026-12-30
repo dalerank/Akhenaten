@@ -54,8 +54,6 @@ Building.property.figure_spawn_delay = { }
 Building.property.residents_served_this_month = { }
 
 Building.prototype.get_figure = function(index) { return city.get_figure(__building_get_figure_id(this.id, index)) }
-Building.prototype.water_access_tile = function(index) { return __building_water_access_tile(this.id, index) }
-Building.prototype.water_output_tile = function(index) { return __building_water_output_tile(this.id, index) }
 Building.prototype.spawn_delay_by_workers = function(delays, pct) {
     if (pct === undefined) {
         pct = this.worker_percentage
@@ -94,4 +92,3 @@ Building.prototype.spawn_service_walker = function(params, figure_type, action) 
     this.figure_spawn_delay = 0
     this.create_roaming_figure(figure_type, action, BUILDING_SLOT_SERVICE)
 }
-Building.prototype.highlight_waypoints = function() { __building_highlight_waypoints(this.id) }

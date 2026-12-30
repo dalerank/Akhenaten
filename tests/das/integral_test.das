@@ -440,6 +440,18 @@ function send_window_event(window, event : string; value : int = 0) {
     test_pump_frames(3)
 }
 
+function send_window_event(window, event, text : string) {
+    check(test_window_text_event(window, event, text), "{window} takes {event}")
+    test_pump_frames(3)
+}
+
+function check_window_opened(window : string) {
+    test_pump_frames(10)
+    check_log("[test-marker] window_show:{window}")
+    window_go_back()
+    test_pump_frames(2)
+}
+
 function with_info_window(id : int; look : block<() : void>) {
     test_show_tile_info(id)
     test_pump_frames(5)
