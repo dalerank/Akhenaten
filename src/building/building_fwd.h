@@ -23,7 +23,6 @@ class building;
     X(small_mastaba)           \
     X(medium_mastaba)          \
     X(large_mastaba)           \
-    X(recruiter)               \
     X(pavilion)                \
     X(statue)                  \
     X(ferry)                   \

@@ -83,6 +83,20 @@ calls `p.update_land_routing()`. Between the hooks the path is kept in the plann
 `p.path_tile`). References: `road.das`, `irrigation_ditch.das` (shared part in `routed.das`), `garden.das`,
 `plaza.das`, `dike.das`. Walls and bridges have only their config in das; the C++ `preview` struct places them.
 
+### Data of a building without a C++ class
+
+The das struct of such a building declares its bytes with a field `d : XxxData?` (`building_data.das`). They live in the
+building record, but a save keeps them only when the struct also has `saved_bytes`:
+
+```
+function saved_bytes() : int {
+    return typeinfo sizeof(type<RecruiterData>)
+}
+```
+
+`building_impl::bind_dynamic` writes that many raw bytes right after the record header (about 104 fit). The struct is then a
+part of the save format: append fields, never move or resize them. Reference: `recruiter.das`, `recruiter_orders.das`.
+
 ### Placement checks and ghosts in das
 
 | Hook | When | Result |

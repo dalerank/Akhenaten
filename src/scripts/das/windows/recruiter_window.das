@@ -1,6 +1,8 @@
 module recruiter_window
 
 require building_info_window
+require ../buildings/recruiter_orders.das
+require ../figures/batalions.das
 
 [window(kind=building_info_window)]
 struct InfoWindowRecruiter : BuildingInfoWindow {
@@ -79,28 +81,28 @@ struct InfoWindowRecruiter : BuildingInfoWindow {
         }
     }
 
-    function mark(priority : int) : string {
-        return building_recruiter_get_priority(object_info().bid) == priority ? "x" : ""
+    function mark(priority : Priority) : string {
+        return get_building(object_info().bid).recruiter_priority() == priority ? "x" : ""
     }
 
     function tower_mark() : string {
-        return self.mark(0)
+        return self.mark(Priority.towers)
     }
 
     function fort_mark() : string {
-        return self.mark(1)
+        return self.mark(Priority.forts)
     }
 
-    function set_priority(priority : int) {
-        emit(event_player_recruiter_set_priority(bid = object_info().bid, priority = priority))
+    function set_priority(priority : Priority) {
+        emit(event_player_recruiter_set_priority(bid = object_info().bid, priority = int(priority)))
     }
 
     function on_set_tower_priority() {
-        self.set_priority(0)
+        self.set_priority(Priority.towers)
     }
 
     function on_set_fort_priority() {
-        self.set_priority(1)
+        self.set_priority(Priority.forts)
     }
 
     function init(bid : int) {
@@ -112,7 +114,7 @@ struct InfoWindowRecruiter : BuildingInfoWindow {
             note = "{note} {loc("#building_no_road_access")}"
         } elif (b.num_workers <= 0) {
             note = "{note} {loc(group, 3)}"
-        } elif (!formation_batalion_recruits_needed() && building_barracks_has_tower_sentry_request() == 0) {
+        } elif (!recruits_needed() && !has_tower_sentry_request()) {
             note = "{note} {loc(group, 4)}"
         } else {
             let armed = b.stored_resource(Resource.weapons) > 0 ? 4 : 0

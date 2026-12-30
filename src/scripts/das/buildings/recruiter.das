@@ -3,13 +3,9 @@ module recruiter
 require building_base
 require building_config
 require building_data
+require recruiter_orders
 require ../figures/batalions.das
 require ../figures/walker_actions.das
-
-enum Priority {
-    towers = 0
-    forts = 1
-}
 
 struct Config {
     equipment : int = 100
@@ -17,10 +13,6 @@ struct Config {
     seth_experience : int = 10
     max_experience : int = 100
     farthest : int = 10000
-}
-
-struct RecruiterData {
-    priority : uint8
 }
 
 let settings = Config()
@@ -172,6 +164,10 @@ function recruit_tower_sentry(var b : Building) : bool {
 [building(type=recruiter)]
 struct Recruiter : BuildingBase {
     d : RecruiterData?
+
+    function saved_bytes() : int {
+        return typeinfo sizeof(type<RecruiterData>)
+    }
 
     function config(var p : building_static_params) {
         p {

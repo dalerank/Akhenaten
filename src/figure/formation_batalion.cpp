@@ -16,17 +16,6 @@
 #include "grid/routing/routing.h"
 #include "scenario/distant_battle.h"
 
-bool formations_t::batalion_recruits_needed() const {
-    for (int i = 1; i < MAX_FORMATIONS; i++) {
-        const formation* m = &formations[i];
-        if (m->in_use && m->own_batalion && m->batalion_recruit_type != BATALION_RECRUIT_NONE) {
-            return true;
-        }
-    }
-
-    return false;
-}
-
 void formation::change_layout(e_formation_layout new_layout) {
     draw_phase::check_write("formation_order");
     // Mop-up OK during pending: combat target filters skip frozen waves.

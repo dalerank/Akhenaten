@@ -28,6 +28,7 @@
 #include "graphics/elements/tooltip.h"
 #include "city/map_enemy_strength.h"
 #include "grid/tiles.h"
+#include "io/io_buffer.h"
 #include "js/js_register.h"
 #include "js/js_struct.h"
 #include "das/das_vm.h"
@@ -534,6 +535,12 @@ void building_impl::draw_tooltip(tooltip_context *c) const {
 
 void building_impl::bind_dynamic(io_buffer* iob) {
     verify_no_crash(base.output.resource == current_params().output.resource);
+
+    int32_t size = 0;
+    if (das_vm().building_call_int(DAS_BUILDING_SAVED_BYTES, base, 0, size)) {
+        size = std::clamp<int32_t>(size, 0, sizeof(base.runtime_data));
+        iob->bind(BIND_SIGNATURE_RAW, base.runtime_data, size);
+    }
 }
 
 const auto& get_properties() {

@@ -2,6 +2,7 @@ module player_orders
 
 require engine_natives
 require game/script_events
+require game/buildings/recruiter_orders
 require game/city/industry_management
 
 [on_event]
@@ -86,7 +87,7 @@ function on_roadblock(ev : event_player_roadblock_toggle_permission) {
 
 [on_event]
 function on_recruiter(ev : event_player_recruiter_set_priority) {
-    building_recruiter_set_priority(ev.bid, ev.priority)
+    get_building(ev.bid).set_recruiter_priority(ev.priority)
 }
 
 [on_event]

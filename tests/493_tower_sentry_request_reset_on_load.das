@@ -11,8 +11,8 @@ function run_test() {
     test_tower_sentry_request_clear()
     check(test_save_memory(SAVE), "the save")
     test_barracks_request_tower_sentry()
-    check(building_barracks_has_tower_sentry_request() != 0, "the request is set")
+    check(has_tower_sentry_request(), "the request is set")
 
     check(test_load_memory(SAVE), "the load")
-    check(building_barracks_has_tower_sentry_request() == 0, "no request after the load")
+    check(!has_tower_sentry_request(), "no request after the load")
 }

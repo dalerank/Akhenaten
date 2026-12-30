@@ -21,3 +21,11 @@ function each_batalion(blk : block<(m : Formation) : void>) {
         id = next_formation(id)
     }
 }
+
+function recruits_needed() : bool {
+    var needed = false
+    each_batalion($(m : Formation) {
+        needed ||= m.recruits != Recruits.none
+    })
+    return needed
+}
