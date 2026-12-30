@@ -49,12 +49,18 @@ struct governor_care_rules_t {
     int gift_salary;
     int gift_salary_funds;
     int retry_days;
+    int crime_risk;
+    int crime_people;
+    int crime_radius;
+    int crime_days;
+    int crime_credit;
 };
 ANK_CONFIG_STRUCT(governor_care_rules_t, mood_low, mood_high, mood_spare, tax_floor, tax_step, wages_over,
   square_radius, square_funds, festival_funds, god_low, god_festival_months, god_coverage, temple_funds, health_risk,
   health_radius, health_days, malaria_months, malaria_months_near, malaria_people, malaria_reach, malaria_grace_days,
   malaria_healers, cover_houses, cover_radius, request_funds, request_margin, request_radius, request_shortage,
-  gift_margin, gift_savings, gift_size, gift_salary, gift_salary_funds, retry_days)
+  gift_margin, gift_savings, gift_size, gift_salary, gift_salary_funds, retry_days, crime_risk, crime_people,
+  crime_radius, crime_days, crime_credit)
 
 class governor_care_t {
 public:
@@ -89,6 +95,7 @@ public:
     };
     sick_house_t sick_house() const;
     sick_house_t uncovered_houses() const;
+    sick_house_t lawless_houses() const;
     struct healer_site_t {
         tile2i tile;
         int day;

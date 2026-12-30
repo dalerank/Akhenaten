@@ -70,6 +70,7 @@ void reference_governor_t::start(const reference_governor_rules_t& rules) {
     _next_square_day = 0;
     _next_temple_day = 0;
     _next_health_day = 0;
+    _next_crime_day = 0;
     _fresh_healers.clear();
     _next_request_day = 0;
     _requests.reset();
@@ -931,6 +932,21 @@ void reference_governor_t::check_health(reference_playthrough_t& ref) {
 void reference_governor_t::check_monument_export(reference_playthrough_t& ref) {
     if (!_rules.monument_funds_high) {
         return;
+void reference_governor_t::check_crime(reference_playthrough_t& ref) {
+    if (_day < _next_crime_day || city_finance().treasury() + _rules.care.crime_credit <= 0) {
+        return;
+    }
+    const governor_care_t::sick_house_t lawless = governor_care_t(_rules.care).lawless_houses();
+    if (lawless.healer == BUILDING_NONE) {
+        return;
+    }
+    governor_journal().why({{"people", lawless.risk}, {"x", lawless.tile.x()}, {"y", lawless.tile.y()}});
+    const int bid = place_close(ref, lawless.healer, lawless.tile, _rules.care.crime_radius / 2);
+    _next_crime_day = _day + (bid ? _rules.care.crime_days : _rules.care.retry_days);
+    report(ref, "crime", "%s %s for %d people near %d,%d", bid ? "placed" : "no_site",
+      e_building_type_tokens.name(lawless.healer), lawless.risk, lawless.tile.x(), lawless.tile.y());
+}
+
     }
     const int funds = city_finance().treasury();
     const bool supplied = funds >= (_monument_supplied ? _rules.monument_funds_low : _rules.monument_funds_high);
@@ -1122,6 +1138,7 @@ void reference_governor_t::daily(reference_playthrough_t& ref) {
       {&reference_governor_t::check_losses, e_journal_rule_repair},
       {&reference_governor_t::check_supply, e_journal_rule_supply},
       {&reference_governor_t::check_monument, e_journal_rule_monument},
+      {&reference_governor_t::check_crime, e_journal_rule_crime},
       {&reference_governor_t::check_districts, e_journal_rule_districts},
       {&reference_governor_t::check_farming, e_journal_rule_farming},
       {&reference_governor_t::check_town, e_journal_rule_town},

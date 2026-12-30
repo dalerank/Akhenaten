@@ -35,6 +35,7 @@ enum e_journal_rule {
     e_journal_rule_square,
     e_journal_rule_gods,
     e_journal_rule_health,
+    e_journal_rule_crime,
     e_journal_rule_requests,
     e_journal_rule_damage,
     e_journal_rule_repair,

@@ -201,6 +201,7 @@ private:
     void check_gods(reference_playthrough_t& ref);
     void check_health(reference_playthrough_t& ref);
     void check_requests(reference_playthrough_t& ref);
+    void check_crime(reference_playthrough_t& ref);
     void check_damage(reference_playthrough_t& ref);
     void check_housing(reference_playthrough_t& ref);
     void check_food(reference_playthrough_t& ref);
@@ -359,6 +360,7 @@ private:
     int _next_request_day = 0;
     governor_requests_t _requests;
     tile2i _center = tile2i::invalid;
+    int _next_crime_day = 0;
     int _next_housing_day = 0;
     int _next_granary_day = 0;
     int _next_food_day = 0;
