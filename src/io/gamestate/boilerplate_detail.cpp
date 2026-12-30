@@ -103,11 +103,9 @@ void GamestateLoadDetail::post_load() {
     if (game_session().last_loaded == e_session_custom_map) {
         scenario().events.load_custom_map_events(missionid);
     }
-    js_register_mission_vars(scenario().vars);
 
     empire().load_mission_metadata(missionid, /*preserve_runtime=*/game_session().last_loaded == e_session_save);
     empire().init_mission_resources(scenario().init_resources);
-    js_register_game_handlers(missionid.value());
     das_vm().start_mission(missionid._id);
 
     // camera
@@ -164,7 +162,7 @@ void GamestateLoadDetail::post_load() {
     case e_session_mission:
         game_features::gameopt_game_speed.set( 80 );
         city_init_funds();
-        // Pass JS player_rank from load_metadata � not campaign_scenario_id.
+        // Pass the script player_rank from load_metadata � not campaign_scenario_id.
         city_kingdome().load_scenario(city_kingdome().player_rank, game_session().last_loaded);
         events::emit(event_building_menu_update{ "stage_normal" });
         break;
@@ -218,7 +216,7 @@ bool GamestateLoadDetail::load_mission_map_raw(int scenario_id, const char *map_
     scenario().campaign_mission_rank = saved_rank;
     campaign_carry() = saved_troops;
 
-    // Campaign session so post_load() applies JS metadata as a new mission (not custom-map hacks).
+    // Campaign session so post_load() applies the mission script metadata as a new mission (not custom-map hacks).
     game_session().last_loaded = e_session_mission;
     game_session().last_loaded_mission = map_path;
     scenario().campaign_scenario_id = scenario_id;

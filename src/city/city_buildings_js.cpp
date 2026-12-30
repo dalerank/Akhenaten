@@ -171,24 +171,3 @@ bool __city_resource_is_mothballed(int resource) {
     return city_resource().is_mothballed((e_resource)resource);
 }
 ANK_FUNCTION_1(__city_resource_is_mothballed)
-
-hvector<building_id, 16> __city_find_farms(tile2i center, int radius) {
-    return city_buildings().find_farms_in_radius(center, radius);
-}
-ANK_FUNCTION_2(__city_find_farms)
-
-hvector<building_id, 16> __city_find_monuments(tile2i center, int radius) {
-    return city_buildings().find_monuments_in_radius(center, radius);
-}
-ANK_FUNCTION_2(__city_find_monuments)
-
-hvector<building_id, 64> __city_find_buildings(int btype, tile2i center, int radius) {
-    hvector<building_id, 64> result;
-    buildings_valid_do([&] (building &b) {
-        if (b.tile.dist(center) < radius) {
-            result.push_back(b.id);
-        }
-    }, (e_building_type)btype);
-    return result;
-}
-ANK_FUNCTION_3(__city_find_buildings)

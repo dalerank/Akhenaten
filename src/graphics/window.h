@@ -21,7 +21,7 @@ struct window_base {
     virtual void draw_foreground(int flags) {}
     virtual void handle_input() {}
     virtual void draw_tooltip(tooltip_context* c) {}
-    virtual void on_restore();
+    virtual void on_restore() {}
     window_ref stack_ref();
 };
 

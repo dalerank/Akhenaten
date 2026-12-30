@@ -4,7 +4,6 @@
 #include "city/city_taxes.h"
 #include "core/profiler.h"
 #include "js/js_game.h"
-#include "js/js_global_object.h"
 #include "scenario/scenario.h"
 
 ANK_GLOBAL_OBJECT(city_finance(), __city_finance, wages, wages_kingdome, wages_so_far, wages_grain_deben_so_far,

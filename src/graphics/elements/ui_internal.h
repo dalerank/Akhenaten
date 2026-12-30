@@ -14,7 +14,6 @@
 #include <cassert>
 #include <stack>
 
-struct js_Object;
 
 namespace ui {
 
@@ -151,8 +150,6 @@ namespace ui {
         tooltip_context tooltip;
         element dummy_element;
         image_desc resource_icons;
-        flat_map<xstring, js_Object*, 32> element_protos;
-        js_Object* element_base_proto = nullptr;
     };
 
     ui_state_t& ui_state();

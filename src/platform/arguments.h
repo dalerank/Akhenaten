@@ -58,8 +58,6 @@ public:
     [[nodiscard]] bool is_window_mode() const { return is("window", false); }
     void set_window_mode(bool flag = true) { args_["window"] = flag; }
 
-    [[nodiscard]] bool is_logjsfiles() const { return is("logjsfiles", false); }
-    [[nodiscard]] bool is_log_js_handlers() const { return is("log_js_handlers", false); }
     [[nodiscard]] bool is_log_resources() const { return is("log_resources", false); }
     [[nodiscard]] bool is_save_debug_texture() const { return is("save_debug_texture", false); }
     [[nodiscard]] bool is_log_sound() const { return is("log_sound", false); }
@@ -119,11 +117,8 @@ public:
     [[nodiscard]] const xstring& get_extract_dir() const { return get_str("extract_dir"); }
     [[nodiscard]] const xstring& get_screenshot_dir() const { return get_str("screenshot_dir"); }
     [[nodiscard]] const xstring& get_das_run() const { return get_str("das_run"); }
-    [[nodiscard]] const xstring& get_config_compare() const { return get_str("config_compare"); }
     [[nodiscard]] const xstring& get_check_texts() const { return get_str("check_texts"); }
-    [[nodiscard]] bool is_report_run() const {
-        return !get_das_run().empty() || !get_config_compare().empty() || !get_check_texts().empty();
-    }
+    [[nodiscard]] bool is_report_run() const { return !get_das_run().empty() || !get_check_texts().empty(); }
 
     void set_custom_font(pcstr value);
 

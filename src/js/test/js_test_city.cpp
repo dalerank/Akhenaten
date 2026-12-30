@@ -290,7 +290,7 @@ static void __test_kingdom_set_rating(int value) {
 ANK_FUNCTION_1(__test_kingdom_set_rating);
 
 // Draws one crt rand() and returns the low 31 bits of the new state: output bits 16..30, peek gives bits 0..15.
-// Bit 31 never reaches a later output, so JS can predict every following roll from this.
+// Bit 31 never reaches a later output, so a test can predict every following roll from this.
 static int __test_crt_sync_state31() {
     const int high = anti_scum_random_15bit();
     const int low = anti_scum_random_15bit(false);

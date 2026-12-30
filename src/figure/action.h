@@ -10,7 +10,7 @@ enum e_common_action {
     ACTION_0_COMMON_NONE = 0,
     ACTION_8_RECALCULATE = 8,
 
-    // Sentinel for JS token range (covers ACTION_8). High ids stay unbound.
+    // Sentinel for the script token range (covers ACTION_8). High ids stay unbound.
     ACTION_9_COMMON_MAX = 9,
 
     ACTION_12_HERD_HUNTED = 12,

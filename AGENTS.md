@@ -44,8 +44,8 @@ Build output: `./build/`
 Sources are collected via `file(GLOB ...)` with **no `CONFIGURE_DEPENDS`**, so a brand-new
 `.cpp`/`.h` is **not** picked up by a plain `cmake --build`. Re-run the configure step first
 (`cmake --preset <preset>`), then build. Editing existing files needs no reconfigure.
-(`src/scripts/*.js` are embedded at build time into `*.js.cpp` — a rebuild re-embeds them;
-`tests/*.das` and `tests/*.js` load from disk and need no rebuild.)
+(`src/scripts/das/**/*.das` and `src/localization/*.loc` are embedded at build time — a rebuild re-embeds them;
+`tests/*.das` load from disk and need no rebuild.)
 
 ## Run & Debug
 
@@ -73,16 +73,14 @@ Sources are collected via `file(GLOB ...)` with **no `CONFIGURE_DEPENDS`**, so a
 --og                  force original Pharaoh behavior (disable all Enhanced / gameplay-change features)
 --enhanced            enable all Enhanced / gameplay-change features (overrides --og if both are set)
 --mods PATH           set mods directory
---mixed PATH          hot-reload JS scripts from disk (dev mode), and the texts in PATH/../localization
---unpack_scripts      extract embedded JS and texts to user directory
+--mixed PATH          hot-reload the scripts in PATH/das (dev mode), and the texts in PATH/../localization
+--unpack_scripts      extract the embedded texts to the user directory
 --integraltests       run the built-in integral test suite and exit (see "Testing" below)
 --integraltest-only NAME  with --integraltests, run only tests whose filename contains NAME
 --integraltest-keep   with --integraltests, keep the window open after the suite (inspect final state)
 --editor              start in the scenario editor (dev-only; blank map, bypasses main menu)
 --load-map PATH       load a .map straight into the city, bypassing the main menu
 --screenshot-dir PATH directory for screenshots (created if missing; default: working dir)
---logjsfiles          log which JS files are opened
---log-js-handlers     log when JS event handlers are registered
 --log-resources       log resource loading (textures, image packs)
 --log-sound           log which sound files the game tries to load
 --discord-log         verbose Discord RPC logging
@@ -98,12 +96,6 @@ Last positional argument = path to Pharaoh installation directory.
 ### Tracy profiler
 Tracy v0.13.1 is enabled by default. **Must use Tracy GUI v0.13.1** — other versions cause protocol mismatch.
 Download: https://github.com/wolfpld/tracy/releases/tag/v0.13.1
-
-### JS debugging (VS Code)
-MuJS scripts can be debugged via DAP:
-1. In-game console: `js_debugger start` (default port 4711)
-2. In VS Code: attach configuration, type `mujs`, `localhost:4711`
-See `DEBUGGER_VSCODE.md` for full walkthrough.
 
 ## Code Style
 
@@ -148,7 +140,7 @@ leave useful existing comments alone.
 
 ## Testing — integral tests
 
-`tests/*.das` and `tests/*.js` are the integral test suite (598 files). It is a CI gate
+`tests/*.das` are the integral test suite (595 files). It is a CI gate
 (`.github/workflows/akhenaten_integral_tests.yml`); a red run blocks the PR.
 **This is the default way to verify a change.**
 
@@ -173,15 +165,11 @@ Tests that need real Pharaoh data take the install path as the last positional a
 `--no-resource` covers the rest.
 
 ### Writing a test
-New tests are written in das: `tests/NNN_name.das` with `require tests/integral_test` and `[export] function run_test()`,
-see `tests/README.md`. A JS test defines two globals; both kinds are discovered automatically by living in `tests/`:
-- `run_test()` — drives the game via `__test_*` helpers, must end with `__test_signal_ready()`
-  (otherwise the runner fails it on a frame timeout)
-- `check_valid()` — returns truthy on success; usually asserts via
-  `__test_find_inlog('[test-marker] …')` against markers the game logs
+A test is `tests/NNN_name.das` with `require tests/integral_test` and `[export] function run_test()`,
+see `tests/README.md`; it is discovered automatically by living in `tests/`.
 
 Test files load from disk, so a new or edited test needs **no rebuild** — unlike
-`src/scripts/*.js`, which are embedded at build time.
+the scripts of the game, which are embedded at build time.
 
 ## Verification
 
@@ -238,10 +226,9 @@ src/
 ├── core/         utilities (CRC32, ZIP, threading, math, logging)
 ├── debug/        tile overlay / ImGui debug registration
 ├── dev/          dev tooling (console commands, event history)
-├── js/           MuJS JavaScript VM integration
-├── scripts/      embedded game das (das/: figures, buildings, missions, overlays, windows) and JS (building/, city/)
+├── js/           natives, objects and events the C++ side offers to das; test natives (test/)
+├── scripts/      embedded game das (das/: figures, buildings, missions, overlays, windows)
 ├── localization/ texts of every language (*.loc: tables read as data, never run)
 └── platform/     platform-specific code (Android, Vita, Switch)
 ```
-(`bzip/`, `lame/`, `lzma/` are vendored third-party sources — don't edit them.
-`mujs/` is vendored too, but it is a fork we actively modify — see `src/mujs/AGENTS.md`.)
+(`bzip/`, `lame/`, `lzma/` are vendored third-party sources — don't edit them.)

@@ -116,7 +116,6 @@ enum e_sim_step : uint16_t {
     sim_step_taxes_year,
     sim_step_finance_year,
     sim_step_migration_year,
-    sim_step_monuments_year,
     sim_step_yearly_trade_amounts,
     sim_step_ratings_year,
     sim_step_temple_complexes,

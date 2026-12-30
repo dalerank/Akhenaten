@@ -37,7 +37,7 @@ struct autoconfig_window : public ui::widget, public window_base {
     bool _is_inited = false;
     bool allow_rmb_goback = false;
     bool draw_underlying = false;
-    // While on screen, screen-size changes do not re-run the ui_* scripts (which would rebuild this
+    // While on screen, screen-size changes do not reload the windows (which would rebuild this
     // window and drop its unsaved state); the window keeps itself centred instead.
     bool defer_relayout = false;
     xstring help_id;

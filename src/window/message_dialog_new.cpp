@@ -35,7 +35,8 @@
 #include "input/hotkey.h"
 #include "input/input.h"
 #include "graphics/elements/ui.h"
-#include "graphics/elements/ui_js.h"
+#include "graphics/elements/ui_event.h"
+#include "js/js_game.h"
 #include "io/gamefiles/lang.h"
 #include "scenario/scenario.h"
 #include "scenario/scenario_event_manager.h"
@@ -99,7 +100,7 @@ void ui::message_dialog_base::on_restore() {
 
 void ui::message_dialog_base::init() {
     ui.begin_widget(pos);
-    ui.event(window_info{pos}, get_section(), __func__);
+    ui.event(window_info{pos}, __func__);
     if (!autoconfig_window::help_id.empty()) {
         window_message_setup_help_id(autoconfig_window::help_id);
     }

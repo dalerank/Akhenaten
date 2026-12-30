@@ -48,8 +48,6 @@ static const std::set<std::string> VOCABULARY = {
 // Low-level infrastructure that sits in a higher directory: treated as core when included.
 // Moving these files where they belong is part of the plan; until then they are not violations.
 static const std::set<std::string> INFRASTRUCTURE = {
-  "js/js.h",
-  "js/js_defines.h",
   "js/js_events.h",
   "js/js_game.h",
   "js/js_register.h",
@@ -61,7 +59,7 @@ static const std::set<std::string> INFRASTRUCTURE = {
   "platform/platform.h",
 };
 
-static const std::set<std::string> IGNORED_DIRS = {"mujs", "lame", "bzip", "lzma", "scripts", "dascript"};
+static const std::set<std::string> IGNORED_DIRS = {"lame", "bzip", "lzma", "scripts", "dascript"};
 
 static std::map<std::string, int> g_rank;
 static std::map<std::string, std::string> g_layer_name;

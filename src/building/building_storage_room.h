@@ -14,7 +14,7 @@ public:
     virtual void on_create(int orientation) override;
     virtual void on_post_load() override;
     virtual void spawn_figure() override { /*nothing*/ }
-    virtual void update_animation() override { base.play_animation = false; es(__func__); }
+    virtual void update_animation() override { base.play_animation = false; }
     virtual int get_fire_risk(int value) const override { return 0; }
 
     e_resource resource() const { return base.storage.data()[0].type; }

@@ -163,11 +163,6 @@ public:
     }
 };
 
-#ifndef XSTRING_USE_REFERENCE_COUNTING
-// MuJS unwinds with longjmp, skipping destructors: xstring is safe in bridge frames only while this holds.
-static_assert(std::is_trivially_destructible_v<xstring>, "xstring must stay trivially destructible");
-#endif
-
 template<>
 struct std::hash<xstring>
 {

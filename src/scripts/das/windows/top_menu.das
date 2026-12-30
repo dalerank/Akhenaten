@@ -84,7 +84,6 @@ let ITEMS = fixed_array(
     TopMenuItem(tab = TopMenuTab.debug, event = "make_full_screenshot", text = "#TR_HOTKEY_SAVE_CITY_SCREENSHOT"),
     TopMenuItem(tab = TopMenuTab.debug, event = "write_video"),
     TopMenuItem(tab = TopMenuTab.debug, event = "show_console", text = "#top_menu_cheat_console"),
-    TopMenuItem(tab = TopMenuTab.debug, event = "js_debugger"),
 
     TopMenuItem(tab = TopMenuTab.debug_render, event = "buildings")
 )
@@ -105,7 +104,6 @@ let ROTATE = fixed_array(
 )
 let ROTATE_IMAGE_RIGHT = -170
 let AUTOSAVE_SLOTS = fixed_array(1, 3, 5, 10)
-let JS_DEBUGGER_PORT = 4711
 
 [window(kind=modal_window, name=top_menu_submenu)]
 struct TopMenu : DropMenu {
@@ -471,17 +469,6 @@ struct TopMenu : DropMenu {
         window_show_cheat_console(true)
     }
 
-    function on_js_debugger() {
-        self.dismiss()
-        if (platform_is_android()) {
-            ui_dialog_show_ok("JS Debugger is not supported on Android.", "Debug")
-        } elif (js_debugger_is_running()) {
-            js_debugger_stop()
-        } else {
-            js_debugger_start(JS_DEBUGGER_PORT)
-        }
-    }
-
     function on_buildings() {
         game_set_debug_render_mode_name(game_debug_render_mode_name() == "building" ? "" : "building")
     }
@@ -531,7 +518,6 @@ function item_text(item : TopMenuItem) : string {
         : event == "properties" ? on_or_off("#top_menu_properties", game_debug_properties())
         : event == "terrain_paint" ? on_or_off("#top_menu_terrain_paint", game_debug_terrain_paint())
         : event == "write_video" ? on_or_off("#top_menu_write_video", video_capture_active())
-        : event == "js_debugger" ? on_or_off("#top_menu_js_debugger", js_debugger_is_running())
         : on_or_off("#top_menu_buildings", game_debug_render_mode_name() == "building")
     )
 }

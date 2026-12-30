@@ -62,39 +62,6 @@ int __city_resource_id_by_name(pcstr name) {
 }
 ANK_FUNCTION_1(__city_resource_id_by_name)
 
-bvariant_map __city_resources_available() {
-    city_resource().determine_available();
-    bvariant_map out;
-    const auto& av = city_resource().available();
-    for (const auto &r : av) {
-        out[resource_name(r.type)] = (int32_t)r.type;
-    }
-    return out;
-}
-ANK_FUNCTION(__city_resources_available)
-
-bvariant_map __city_resources_available_market_goods() {
-    city_resource().determine_available();
-    bvariant_map out;
-    const auto& av = city_resource().available_market_goods();
-    for (const auto &r : av) {
-        out[resource_name(r.type)] = (int32_t)r.type;
-    }
-    return out;
-}
-ANK_FUNCTION(__city_resources_available_market_goods)
-
-bvariant_map __city_resources_available_foods() {
-    city_resource().determine_available();
-    bvariant_map out;
-    const auto& av = city_resource().available_foods();
-    for (const auto &r : av) {
-        out[resource_name(r.type)] = (int32_t)r.type;
-    }
-    return out;
-}
-ANK_FUNCTION(__city_resources_available_foods)
-
 bool __city_resource_is_stockpiled(int resource) {
     city_resource_handle h{ (e_resource)resource };
     return h.is_stockpiled();

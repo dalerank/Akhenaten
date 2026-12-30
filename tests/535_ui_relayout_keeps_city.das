@@ -1,6 +1,6 @@
 require tests/display
 
-let LAID_OUT = "script reloaded :ui_"
+let LAID_OUT = "[scripts] refresh=windows"
 
 [export]
 function run_test() {
@@ -19,5 +19,4 @@ function run_test() {
         }
     }
     check_log(LAID_OUT)
-    check_log("refresh=windows")
 }

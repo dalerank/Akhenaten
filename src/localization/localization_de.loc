@@ -1677,8 +1677,6 @@ localization_de = [
   { key: "#top_menu_write_video_off", text: "Video schreiben AUS" }
   { key: "#top_menu_buildings_on", text: "Gebäude AN" }
   { key: "#top_menu_buildings_off", text: "Gebäude AUS" }
-  { key: "#top_menu_js_debugger_on", text: "JS-Debugger AN" }
-  { key: "#top_menu_js_debugger_off", text: "JS-Debugger AUS" }
   { key: "#top_menu_editor_new_map", text: "Neue Karte" }
   { key: "#top_menu_editor_load_map", text: "Karte laden" }
   { key: "#top_menu_editor_save_map", text: "Karte speichern" }

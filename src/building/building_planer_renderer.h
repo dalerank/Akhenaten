@@ -33,15 +33,8 @@ struct building_planer_renderer : placement_rules, ghost_painter {
     virtual int finalize_cost(build_planner& p, int cost) const;
     building* place_building(build_planner& p, tile2i end, int orientation, int variant) const;
 
-    static void register_model(e_building_type e, const building_planer_renderer &p);
-    static void unregister_model(e_building_type e);
-    static const building_planer_renderer &get(e_building_type e);
-
-protected:
-    template<typename T>
-    void es_t(const T &ev, pcstr building_name, pcstr func) const {
-        js_event(ev, building_name, func);
-    }
+    static void register_model(e_building_type e, const building_planer_renderer& p);
+    static const building_planer_renderer& get(e_building_type e);
 };
 inline const placement_rules& placement_rules_of(e_building_type e) {
     return building_planer_renderer::get(e);

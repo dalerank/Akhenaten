@@ -438,6 +438,3 @@ bool __city_victory_goal_met(int index) {
     return index >= 0 && index < (int)goals.size() && goals[index].met;
 }
 ANK_FUNCTION_1(__city_victory_goal_met)
-
-void js_register_city_objects(js_State *J) {
-}

@@ -26,8 +26,8 @@
 | `net/` | Networking / remote services |
 | `debug/` | Tile overlay / ImGui debug registration modules |
 | `dev/` | Dev tooling: console commands, event history ringbuffer |
-| `js/` | MuJS VM integration, script loading, DAP debugger server |
-| `scripts/` | Embedded game das (`das/`: figures, buildings, missions, overlays, windows) and JS (`building/`, `city/`) |
+| `js/` | Natives, objects and events the C++ side offers to das (`js_game.h`); test natives (`js/test/`) |
+| `scripts/` | Embedded game das (`das/`: figures, buildings, missions, overlays, windows) |
 | `localization/` | Texts of every language (`*.loc`): tables read as data, never run |
 | `platform/` | Platform-specific init code (Android, PS Vita, Nintendo Switch) |
 | `events/` | Typed event bus infrastructure (`g_city_events`) |
@@ -35,9 +35,6 @@
 | `core/` | Utilities: CRC32, event bus, ZIP, threading, math, logging |
 
 Vendored third-party sources — do not edit: `bzip/`, `lame/`, `lzma/`.
-
-`mujs/` is also vendored, but it is a **fork we actively modify** (C→C++ migration,
-project-specific value types, frame arena). Read `src/mujs/CLAUDE.md` before touching it.
 
 ## Key Global Singletons
 
@@ -92,10 +89,10 @@ Dev ringbuffer (`game_events_history`) logs each emit with call site
 for hot types. Console: `events_history [substr]`.
 
 ### Config/content loading
-`ANK_CONFIG_PROPERTY(struct, field1, field2...)` exposes struct fields for JSON serialization
-and JS property get/set via `archive_helper`. Same for `ANK_CONFIG_STRUCT` (archive readers).
-Both macros must be used at **global scope** (they open `namespace archive_helper`); do not
-place them inside an anonymous namespace — MSVC fails with C2988 / nested `archive_helper`.
+`ANK_CONFIG_STRUCT(struct, field1, field2...)` describes the fields of a struct that a das config fills
+(`config_reflect`). `ANK_CONFIG_PROPERTY` lets code read and write fields by name (`archive_helper::get` / `set`).
+Both macros must be used at **global scope** (they open `namespace config_reflect` / `archive_helper`); do not
+place them inside an anonymous namespace — MSVC fails with C2988.
 Content loaded from SGX/SGX archives at startup.
 
 ## Data Flow Summary

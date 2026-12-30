@@ -22,7 +22,7 @@
 
 #include <cmath>
 #include "js/js_struct.h"
-#include "graphics/elements/ui_js.h"
+#include "graphics/elements/ui_event.h"
 
 struct sidebar_window_draw {
     vec2i pos;
@@ -98,7 +98,7 @@ void ui::sidebar_window_expanded_t::ui_draw_relief(UiFlags flags) {
 
 void ui::sidebar_window_expanded_t::ui_draw_extra(UiFlags flags) {
     ui.begin_widget(pos);
-    ui.event(sidebar_window_draw{pos}, get_section(), __func__);
+    ui.event(sidebar_window_draw{pos}, __func__);
     ui.end_widget();
 }
 
@@ -109,7 +109,7 @@ void ui::sidebar_window_expanded_t::ui_draw_foreground(UiFlags flags) {
     {
         OZZY_PROFILER_SECTION(_, "sidebar_window_draw")
         ui.begin_widget(pos);
-        ui.event(sidebar_window_draw{pos}, get_section(), __func__);
+        ui.event(sidebar_window_draw{pos}, __func__);
         ui.end_widget();
     }
 
@@ -186,7 +186,7 @@ void ui::sidebar_window_collapsed_t::ui_draw_foreground(UiFlags flags) {
     {
         OZZY_PROFILER_SECTION(_, "sidebar_window_draw")
         ui.begin_widget(pos);
-        ui.event(sidebar_window_draw{pos}, get_section(), __func__);
+        ui.event(sidebar_window_draw{pos}, __func__);
         ui.end_widget();
     }
 

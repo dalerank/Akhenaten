@@ -66,7 +66,7 @@ void empire_t::foreach_object(std::function<void(int object_index, const empire_
 }
 
 void empire_t::hide_non_city_objects() {
-    // Clear all non-city map objects so mission JS can fully redefine them
+    // Clear all non-city map objects so the mission script can fully redefine them
     // (texts, ornaments, battle icons, land/sea route markers, armies).
     for (int i = 0; i < MAX_OBJECTS; i++) {
         if (g_empire_objects[i].obj.type == EMPIRE_OBJECT_CITY) {

@@ -16,12 +16,11 @@
 
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(building_food_mill);
 
-// runtime_data is a raw stock array — no JS-exposed scalar props yet.
-bvariant building_food_mill::get_property(const xstring &domain, const xstring &name) const {
+bvariant building_food_mill::get_property(const xstring& domain, const xstring& name) const {
     return inherited::get_property(domain, name);
 }
 
-bool building_food_mill::set_property(const xstring &domain, const xstring &name, const bvariant &value) {
+bool building_food_mill::set_property(const xstring& domain, const xstring& name, const bvariant& value) {
     return inherited::set_property(domain, name, value);
 }
 

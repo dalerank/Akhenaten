@@ -65,9 +65,7 @@ namespace {
             return copy(mission.*Field, ctx, at);
         }
         static char* goal_hint(int32_t id, das::Context* ctx, das::LineInfoArg* at) {
-            return copy(das_vm().has_mission(id) ? das_vm().mission_goal_tooltip(id)
-                                                 : js_call_object_text(mission_id_t(id), "goal_tooltip"),
-              ctx, at);
+            return copy(das_vm().mission_goal_tooltip(id), ctx, at);
         }
 
         static das::int2 point(vec2i p) { return {p.x, p.y}; }

@@ -2801,8 +2801,6 @@ localization_en = [
   { key: "#top_menu_write_video_off", text: "Write Video OFF" }
   { key: "#top_menu_buildings_on", text: "Buildings ON" }
   { key: "#top_menu_buildings_off", text: "Buildings OFF" }
-  { key: "#top_menu_js_debugger_on", text: "JS debugger ON" }
-  { key: "#top_menu_js_debugger_off", text: "JS debugger OFF" }
   { key: "#top_menu_editor_new_map", text: "New map" }
   { key: "#top_menu_editor_load_map", text: "Load map" }
   { key: "#top_menu_editor_save_map", text: "Save map" }

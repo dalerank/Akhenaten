@@ -14,7 +14,7 @@
 #include "editor/editor.h"
 #include "graphics/window.h"
 #include "input/scroll.h"
-#include "window/js_window_registry.h"
+#include "window/script_windows.h"
 #include "city/object_info.h"
 #include "figuretype/figure_transport_ship.h"
 #include "figuretype/figure_war_ship.h"
@@ -343,7 +343,7 @@ e_hotkey_window keyboard_module_t::hotkey_current_window() {
             }
         }
     }
-    if (js_window_registry::instance().is_advisor_window(id)) {
+    if (script_windows().is_advisor_window(id)) {
         return HOTKEY_WINDOW_ADVISORS;
     }
     return HOTKEY_WINDOW_OTHER;

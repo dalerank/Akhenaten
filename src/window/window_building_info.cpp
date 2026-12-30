@@ -14,7 +14,7 @@
 #include "core/variant.h"
 #include "js/js_struct.h"
 #include "core/profiler.h"
-#include "graphics/elements/ui_js.h"
+#include "graphics/elements/ui_event.h"
 #include "graphics/elements/ui_params.h"
 #include "window/autoconfig_window.h"
 #include "js/js_register.h"
@@ -44,9 +44,6 @@ void building_info_window::setup(const ui::window_params& p) {
     related_buildings = p.related_buildings;
     help_id = p.help_id;
 
-    if (!check_fn.empty() && !script) {
-        js_unref_function(check_fn);
-    }
     check_fn = p.check_fn;
 }
 
@@ -70,7 +67,7 @@ void building_info_window::window_info_foreground(object_info &c) {
 
 void building_info_window::ui_draw_foreground(object_info& c) {
     ui.begin_widget(c.offset);
-    ui.event(building_info_window_draw{c.offset, c.bid}, get_section(), __func__);
+    ui.event(building_info_window_draw{c.offset, c.bid}, __func__);
     ui.end_widget();
 }
 
@@ -125,7 +122,7 @@ void building_info_window::window_info_background(object_info &c) {
         if (!ui.contains("workers_img")) {
             return;
         }
-        // Match employment row: workshop/granary/C++ use max_workers; JS templates
+        // Match employment row: workshop/granary/C++ use max_workers; script templates
         // use model.laborers (== max_workers at create). Prefer live max_workers.
         const int needed = b->max_workers > 0 ? b->max_workers : laborers;
         bstring64 tip;
@@ -167,8 +164,7 @@ void building_info_window::window_info_background(object_info &c) {
         set_workers_tooltip();
     }
 
-    ui.event(window_info{c.offset}, get_section(), __func__);
-    ui.event(building_info_window_draw{ pos, c.bid });
+    ui.event(window_info{c.offset}, __func__);
 }
 
 void building_info_window::init(object_info &c) {
@@ -182,8 +178,7 @@ void building_info_window::init(object_info &c) {
     c.go_to_advisor_left_b = third_advisor;
 
     ui.begin_widget(pos);
-    ui.event(building_info_window_init{ pos, c.bid }, section(), __func__);
-    ui.event(building_info_window_init{ pos, c.bid });
+    ui.event(building_info_window_init{pos, c.bid}, __func__);
     ui.end_widget();
 
     // Window override → meta.help_link → table of contents.

@@ -32,11 +32,11 @@ struct event_mission_won {
 
 /** Emitted at end of GamestateIO post_load() after city/on_post_load (save, mission pak, map). */
 struct event_level_post_load {
-    int session_kind; ///< e_session_type (game/session.h), stored as int for JS bindings
+    int session_kind; ///< e_session_type (game/session.h), stored as int for the script bindings
     int scenario_id;
 };
 
-// Mission-JS herd spawn: [x,y] or { tile, type, count, radius }. type/count 0 → climate default.
+// Mission script herd spawn: [x,y] or { tile, type, count, radius }. type/count 0 → climate default.
 struct herd_point_t {
     tile2i tile = tile2i::invalid;
     e_figure_type type = FIGURE_NONE;
@@ -48,25 +48,6 @@ struct herd_point_t {
     }
 };
 
-namespace archive_helper {
-template<>
-inline void reader<herd_point_t>(archive arch, herd_point_t &p) {
-    p = herd_point_t{};
-    // Object form { tile, type, count, radius }. Missing "tile" → def sentinel, then [x,y]/{x,y}.
-    const vec2i k_no_tile(-100000, -100000);
-    const vec2i from_tile = arch.r_vec2i("tile", k_no_tile);
-    if (from_tile.x != k_no_tile.x || from_tile.y != k_no_tile.y) {
-        p.tile = tile2i(from_tile.x, from_tile.y);
-        p.type = arch.r_type<e_figure_type>("type", FIGURE_NONE);
-        p.count = (int16_t)arch.r_int("count", 0);
-        p.radius = (int16_t)arch.r_int("radius", 0);
-        return;
-    }
-
-    const vec2i t = arch.r_vec2i_impl({0, 0}, "x", "y");
-    p.tile = tile2i(t.x, t.y);
-}
-}
 
 struct scenario_data_buffers {
     buffer* mission_index = nullptr;

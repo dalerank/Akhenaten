@@ -23,7 +23,6 @@
 #include "resource/icons.h"
 #include "game/localization.h"
 #include "js/js_game.h"
-#include "js/js.h"
 #include "ui_scope_property.h"
 #include "graphics/elements/scroll_list_panel.h"
 #include "core/profiler.h"
@@ -38,16 +37,15 @@
 #include <string>
 
 ui::element::~element() {
-    _js_refs.clear();
+    _callbacks.clear();
 }
 
 void ui::element::invoke_draw_callbacks(UiFlags flags) {
-    const xstring& js = js_ref(ONDRAW);
-    if (!js.empty()) {
+    if (!callback(ONDRAW).empty()) {
         bvariant_map::scoped m;
         (*m)["flags"] = (int32_t)flags;
         (*m)["active_id"] = bvariant(id.c_str());
-        call_ref(ONDRAW, *m);
+        call_callback(ONDRAW, *m);
     }
 
     const xstring& ondraw_event = event_name(ONDRAW_EVENT);
@@ -55,7 +53,7 @@ void ui::element::invoke_draw_callbacks(UiFlags flags) {
         bvariant_map::scoped m;
         (*m)["flags"] = (int32_t)flags;
         (*m)["active_id"] = bvariant(id.c_str());
-        dispatch_autoconfig_es_event(get_current_widget(), ondraw_event, *m);
+        widget_event(get_current_widget(), ondraw_event, *m);
     }
 
     if (_draw_callback) {
@@ -63,43 +61,25 @@ void ui::element::invoke_draw_callbacks(UiFlags flags) {
     }
 }
 
-void ui::element::set_ref(const xstring& key, const xstring& ref) {
-    auto it = _js_refs.find(key);
-    xstring old;
-    if (it != _js_refs.end()) {
-        old = it->second;
-    }
-    if (ref == old) {
-        return;
-    }
-    if (ref.empty()) {
-        if (it != _js_refs.end()) {
-            _js_refs.erase(it);
-        }
-    } else if (it != _js_refs.end()) {
-        it->second = ref;
+void ui::element::set_callback(const xstring& key, const xstring& method) {
+    if (method.empty()) {
+        _callbacks.erase(key);
     } else {
-        _js_refs.insert({key, ref});
+        _callbacks[key] = method;
     }
 }
 
-const xstring& ui::element::js_ref(const xstring& key) const {
-    auto it = _js_refs.find(key);
-    if (it == _js_refs.end()) {
-        return EMPTY_JS_REF;
-    }
-    return it->second;
+const xstring& ui::element::callback(const xstring& key) const {
+    auto it = _callbacks.find(key);
+    return it == _callbacks.end() ? EMPTY_NAME : it->second;
 }
 
-bvariant ui::element::call_ref(const xstring& key, const bvariant_map& args) {
-    return owner ? owner->call_script(js_ref(key), args) : js_call_function(js_ref(key), args);
+bvariant ui::element::call_callback(const xstring& key, const bvariant_map& args) {
+    return owner ? owner->call_script(callback(key), args) : bvariant();
 }
 
-bvariant ui::element::call_ref(const xstring& key, int first, int second) {
-    if (owner && owner->script) {
-        return owner->call_script(js_ref(key), {{"param1", (int32_t)first}, {"param2", (int32_t)second}});
-    }
-    return js_call_function(js_ref(key), first, second);
+bvariant ui::element::call_callback(const xstring& key, int first, int second) {
+    return call_callback(key, {{"param1", (int32_t)first}, {"param2", (int32_t)second}});
 }
 
 void ui::element::set_event(const xstring& key, const xstring& ref) {
@@ -110,7 +90,7 @@ void ui::element::set_event(const xstring& key, const xstring& ref) {
 const xstring& ui::element::event_name(const xstring& kind) const {
     auto it = _events.find(kind);
     if (it == _events.end()) {
-        return EMPTY_JS_REF;
+        return EMPTY_NAME;
     }
     return it->second;
 }
@@ -206,12 +186,6 @@ void ui::widget::draw(UiFlags flags) {
     }
 }
 
-void ui::widget::archive_load(archive arch) {
-    window_params params;
-    params.read(arch);
-    setup(params);
-}
-
 void ui::widget::setup(const window_params& p) {
     elements.clear();
     pos = p.pos;
@@ -231,35 +205,25 @@ void ui::widget::setup(const window_params& p) {
 }
 
 void ui::widget::load(xstring section) {
-    io.name = section;
+    section_name = section;
     script = das_windows().find(section);
-    if (!script) {
-        g_config_arch.r(section.c_str(), *this);
-        return;
-    }
     window_params params;
-    if (das_windows().config(*script, params)) {
+    if (script && das_windows().config(*script, params)) {
         setup(params);
     }
 }
 
 bvariant ui::widget::call_script(const xstring& fn, const bvariant_map& args) {
-    return script ? das_windows().call(*script, *this, fn, args) : js_call_function(fn, args);
+    return script ? das_windows().call(*script, *this, fn, args) : bvariant();
 }
 
-void ui::widget::section_event(const xstring& section, const xstring& sub_event, const bvariant_map& payload) {
+void ui::widget::event(const xstring& name, const bvariant_map& payload) {
     if (!script) {
-        event(js_helpers::es_hash_str(section, sub_event).c_str(), payload);
         return;
     }
     const bool pushed = push_widget(this);
-    das_windows().event(*script, *this, sub_event, payload);
+    das_windows().event(*script, *this, name, payload);
     pop_widget(pushed);
-
-    const xstring js_handlers(js_helpers::es_hash_str(section, sub_event).c_str());
-    if (js_has_event_handlers(js_handlers)) {
-        event(js_handlers, payload);
-    }
 }
 
 bool ui::widget::contains(const xstring& id) const {
@@ -274,30 +238,6 @@ ui::element& ui::widget::operator[](const xstring& id) {
         logs::error("No element with id:%s", id.c_str());
     }
     return (it != elements.end() ? **it : ui::ui_state().dummy_element);
-}
-
-void ui::widget::event(xstring evname, const bvariant_map& js_j) {
-    OZZY_PROFILER_SECTION(_, evname.c_str())
-
-    const bool pushed_current_layer = push_widget(this);
-
-    bvariant_map::scoped enhanced_js_j_scoped;
-    bvariant_map& enhanced_js_j = *enhanced_js_j_scoped;
-
-    {
-        OZZY_PROFILER_SECTION(_, "prepare table")
-        enhanced_js_j = js_j;
-        for (const auto& elem : elements) {
-            if (!elem->id.empty()) {
-                bstring64 elmid("__ui_elem_", elem->id.c_str());
-                bstring64 elmkey("__ui_elem:", elem->id.c_str());
-                enhanced_js_j[elmid.c_str()] = bvariant(elmkey.c_str());
-            }
-        }
-    }
-    js_call_event_handlers(evname, enhanced_js_j);
-
-    pop_widget(pushed_current_layer);
 }
 
 void ui::widget::begin_widget(vec2i offset, bool relative) {
@@ -619,7 +559,7 @@ void ui::einput::setup(const element_params& p) {
     _allow_punctuation = p.allow_punctuation;
     _box.allow_punctuation = _allow_punctuation;
     _box.host_input = nullptr;
-    set_ref(ONINPUT, p.callbacks.oninput);
+    set_callback(ONINPUT, p.callbacks.oninput);
     set_event(ONINPUT_EVENT, p.callbacks.oninput_event);
     set_event(ONACCEPT_EVENT, p.callbacks.onaccept_event);
 }
@@ -652,9 +592,9 @@ void ui::einput::draw(UiFlags flags) {
         xstring value(get_value());
         xstring oninput_event = event_name(ONINPUT_EVENT);
         if (!oninput_event.empty()) {
-            dispatch_autoconfig_es_event(get_current_widget(), oninput_event.c_str(), bvariant_map{{"value", value}});
-        } else if (!js_ref(ONINPUT).empty()) {
-            call_ref(ONINPUT, bvariant_map{{"value", value}});
+            widget_event(get_current_widget(), oninput_event.c_str(), bvariant_map{{"value", value}});
+        } else if (!callback(ONINPUT).empty()) {
+            call_callback(ONINPUT, bvariant_map{{"value", value}});
         }
     }
 }
@@ -667,7 +607,7 @@ bool ui::einput::handle_accept() {
     if (!keyboard().input_is_accepted()) {
         return false;
     }
-    dispatch_autoconfig_es_event(get_current_widget(), onaccept_event, bvariant_map{{"value", xstring(get_value())}});
+    widget_event(get_current_widget(), onaccept_event, bvariant_map{{"value", xstring(get_value())}});
     return true;
 }
 
@@ -716,8 +656,8 @@ void ui::elabel::draw(UiFlags flags) {
     const vec2i offset = ui_state().offset();
     scr_pos = ui_state().offset() + pos;
 
-    if (!js_ref(TEXTFN).empty()) {
-        bvariant dyn = call_ref(TEXTFN, 0, 0);
+    if (!callback(TEXTFN).empty()) {
+        bvariant dyn = call_callback(TEXTFN, 0, 0);
         ui_scope_property holder;
         _text = ui::sformat<1024>(&holder, dyn.to_str().c_str());
     }
@@ -779,8 +719,8 @@ void ui::elabel::setup(const element_params& p) {
     element::setup(p);
 
     _text = p.text;
-    set_ref(TEXTFN, p.callbacks.textfn);
-    set_ref(ONDRAW, p.callbacks.ondraw);
+    set_callback(TEXTFN, p.callbacks.textfn);
+    set_callback(ONDRAW, p.callbacks.ondraw);
     if (!_text.empty() && _text[0] == '#') {
         _text = localization().text_from_key(_text.c_str());
     }
@@ -1014,16 +954,16 @@ void ui::escrollable_list::on_dblclick_item(const scrollable_list::entry_data* e
         bvariant_map::scoped m;
         (*m)["text"] = bvariant(entry->text);
         (*m)["user_data"] = bvariant((int32_t)entry->user_data);
-        dispatch_autoconfig_es_event(get_current_widget(), ondblclick_event.c_str(), *m);
+        widget_event(get_current_widget(), ondblclick_event.c_str(), *m);
     }
 }
 
 void ui::escrollable_list::on_render_item(int index, int flags, const scrollable_list::entry_data& entry, vec2i pos,
   e_font font) {
-    if (!js_ref(ONRENDER_ITEM).empty()) {
+    if (!callback(ONRENDER_ITEM).empty()) {
         ensure_panel();
         const scrollable_list_ui_params& up = panel->ui_params;
-        call_ref(ONRENDER_ITEM,
+        call_callback(ONRENDER_ITEM,
           {{"index", (int32_t)index}, {"flags", (int32_t)flags}, {"hover", (flags & 2) != 0},
             {"select", (flags & 1) != 0}, {"text", entry.text}, {"user_data", (int32_t)entry.user_data},
             {"x", (int32_t)pos.x}, {"y", (int32_t)pos.y}, {"sizex", (int32_t)up.buttons_size_x},
@@ -1039,7 +979,7 @@ void ui::escrollable_list::ensure_panel() {
 
     panel = std::make_unique<scrollable_list>(params);
 
-    if (!js_ref(ONRENDER_ITEM).empty()) {
+    if (!callback(ONRENDER_ITEM).empty()) {
         panel->set_custom_render_func([&](int index, int flags, const scrollable_list::entry_data& entry, vec2i pos,
                                         e_font font) { this->on_render_item(index, flags, entry, pos, font); });
     }
@@ -1058,7 +998,7 @@ void ui::escrollable_list::ensure_panel() {
             bvariant_map::scoped m;
             (*m)["text"] = bvariant(e->text);
             (*m)["user_data"] = bvariant((int32_t)e->user_data);
-            dispatch_autoconfig_es_event(get_current_widget(), onclick_event.c_str(), *m);
+            widget_event(get_current_widget(), onclick_event.c_str(), *m);
         });
     }
 
@@ -1071,7 +1011,7 @@ void ui::escrollable_list::ensure_panel() {
             bvariant_map::scoped m;
             (*m)["text"] = bvariant(e->text);
             (*m)["user_data"] = bvariant((int32_t)e->user_data);
-            dispatch_autoconfig_es_event(get_current_widget(), onrclick_event.c_str(), *m);
+            widget_event(get_current_widget(), onrclick_event.c_str(), *m);
         });
     }
 }
@@ -1178,7 +1118,7 @@ void ui::escrollable_list::draw(UiFlags flags) {
 void ui::escrollable_list::setup(const element_params& p) {
     element::setup(p);
 
-    set_ref(ONRENDER_ITEM, p.callbacks.onrender_item);
+    set_callback(ONRENDER_ITEM, p.callbacks.onrender_item);
     set_event(ONCLICK_EVENT, p.callbacks.onclick_event);
     set_event(ONRCLICK_EVENT, p.callbacks.onrclick_event);
     set_event(ONDOUBLECLICK_EVENT, p.callbacks.ondoubleclick_event);
@@ -1209,8 +1149,8 @@ static void rich_text_links(const rich_text_t& rt) {
 
 void ui::etext::draw(UiFlags flags) {
     scr_pos = ui_state().offset() + pos;
-    if (!js_ref(TEXTFN).empty()) {
-        bvariant dyn = call_ref(TEXTFN, 0, 0);
+    if (!callback(TEXTFN).empty()) {
+        bvariant dyn = call_callback(TEXTFN, 0, 0);
         ui_scope_property holder;
         _text = ui::sformat<1024>(&holder, dyn.to_str().c_str());
     }
@@ -1329,8 +1269,8 @@ void ui::egeneric_button::draw(UiFlags gflags) {
 
     bstring256 button_text = _text.c_str();
     scr_pos = ui_state().offset() + pos;
-    if (!js_ref(TEXTFN).empty()) {
-        bvariant dyn = call_ref(TEXTFN, param1, param2);
+    if (!callback(TEXTFN).empty()) {
+        bvariant dyn = call_callback(TEXTFN, param1, param2);
         ui_scope_property holder;
         ui::format(button_text, &holder, dyn.to_str().c_str());
     }
@@ -1404,14 +1344,14 @@ void ui::egeneric_button::setup(const element_params& p) {
 
 void ui::echeckbox::draw(UiFlags flags) {
     scr_pos = ui_state().offset() + pos;
-    if (!js_ref(CHECKEDFN).empty()) {
-        _checked = call_ref(CHECKEDFN, param1, param2).to_bool();
+    if (!callback(CHECKEDFN).empty()) {
+        _checked = call_callback(CHECKEDFN, param1, param2).to_bool();
     }
 
-    if (js_ref(TEXTFN).empty()) {
+    if (callback(TEXTFN).empty()) {
         _text = _checked ? _checked_text : _unchecked_text;
     } else {
-        bvariant dyn = call_ref(TEXTFN, 0, 0);
+        bvariant dyn = call_callback(TEXTFN, 0, 0);
         _text = dyn.to_str();
     }
 
@@ -1424,5 +1364,5 @@ void ui::echeckbox::setup(const element_params& p) {
     _checked = p.checked;
     _checked_text = p.checked_text;
     _unchecked_text = p.unchecked_text;
-    set_ref(CHECKEDFN, p.callbacks.checkedfn);
+    set_callback(CHECKEDFN, p.callbacks.checkedfn);
 }

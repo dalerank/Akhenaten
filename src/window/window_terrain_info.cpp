@@ -10,7 +10,7 @@
 #include "window/building/common.h"
 #include "window/message_dialog.h"
 #include "js/js_struct.h"
-#include "graphics/elements/ui_js.h"
+#include "graphics/elements/ui_event.h"
 #include "graphics/elements/ui_params.h"
 
 #include <algorithm>
@@ -139,7 +139,7 @@ void terrain_info_window::init(object_info &c) {
     }
 
     ui.begin_widget(pos);
-    ui.event(terrain_info_window_init{pos, c.grid_offset, (int)c.terrain_type}, section(), __func__);
+    ui.event(terrain_info_window_init{pos, c.grid_offset, (int)c.terrain_type}, __func__);
     ui.end_widget();
 
     xstring help = help_id;

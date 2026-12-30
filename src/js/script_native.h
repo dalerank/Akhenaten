@@ -149,17 +149,15 @@ private:
     }
 };
 
-template <auto Func, typename Registry, typename GameRegistry>
+template <auto Func, bool Test>
 struct script_native_entry {
-    explicit script_native_entry([[maybe_unused]] pcstr name) {
+    explicit script_native_entry(pcstr name) {
         using signature = script_signature<std::decay_t<decltype(Func)>>;
-        if constexpr (signature::supported) {
-            constexpr bool for_game = signature::typed && std::is_same_v<Registry, GameRegistry>;
-            const script_native*& list = for_game ? script_native::tail : script_native::test_tail;
-            static const script_native native{
-              name, &signature::template invoke<Func>, signature::result(), signature::args(), list};
-            list = &native;
-        }
+        static_assert(signature::supported, "a script native takes and returns only the types of script_type");
+        const script_native*& list = signature::typed && !Test ? script_native::tail : script_native::test_tail;
+        static const script_native native{
+          name, &signature::template invoke<Func>, signature::result(), signature::args(), list};
+        list = &native;
     }
 };
 

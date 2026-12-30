@@ -18,7 +18,7 @@ struct common_info_window : public ui::widget {
     virtual xstring section() const override { return {}; }
     virtual xstring get_section() const override {
         const xstring s = section();
-        return !s.empty() ? s : io.name;
+        return !s.empty() ? s : section_name;
     }
     virtual bool check(object_info& c) { return false; }
     virtual vec2i bgsize() const;

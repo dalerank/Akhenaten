@@ -160,9 +160,6 @@ public:
     bool draw_as_constructing;
     painter *draw_ctx = nullptr;
     int construction_update_items = 0;
-    int finalize_check_result = 0;
-    int need_flag_result = 0;
-    int preview_allow_result = 0;
     int last_items_cleared = 0;
     tile2i start;
     tile2i end;

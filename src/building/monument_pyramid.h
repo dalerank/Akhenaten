@@ -244,7 +244,7 @@ public:
 };
 
 // Complex = plain 20×20 (same footprint/pipeline as large) + causeway; temples later.
-// Reuses LARGE_* part types (334–336) via JS corner/wall/cone/filler params.
+// Reuses LARGE_* part types (334–336) via the config: corner/wall/cone/filler params.
 // Own wrappers required: BUILDING_STATIC_DATA current_params() is keyed on TYPE.
 class building_stepped_pyramid_complex : public building_stepped_pyramid {
 public:

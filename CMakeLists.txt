@@ -837,11 +837,9 @@ file(GLOB IO_OG_SAVE_FILES ${PROJECT_SOURCE_DIR}/src/io/og_save/*.cpp)
 file(GLOB RESOURCE_FILES ${PROJECT_SOURCE_DIR}/src/resource/*.cpp)
 file(GLOB JS_FILES ${PROJECT_SOURCE_DIR}/src/js/*.cpp)
 file(GLOB JS_TEST_FILES ${PROJECT_SOURCE_DIR}/src/js/test/*.cpp)
-file(GLOB SCRIPTS_FILES ${PROJECT_SOURCE_DIR}/src/scripts/*.cpp)
 file(GLOB LZMA_FILES ${PROJECT_SOURCE_DIR}/src/lzma/*.c)
 file(GLOB BZIP_FILES ${PROJECT_SOURCE_DIR}/src/bzip/*.c)
 file(GLOB LAME_FILES ${PROJECT_SOURCE_DIR}/src/lame/libmp3lame/*.c)
-file(GLOB MUJS_FILES ${PROJECT_SOURCE_DIR}/src/mujs/*.cpp)
 
 if (PLATFORM_ANDROID)
     add_definitions(-DANDROID_BUILD=ON)
@@ -976,7 +974,7 @@ if(MSVC)
     source_group("io/gamefiles" FILES ${IO_GAMEFILES_FILES})
     source_group("content" FILES ${CONTENT_FILES})
     source_group("config" FILES ${CONFIG_FILES})
-    source_group("resource" FILES ${RESOURCE_FILES} ${SCRIPTS_FILES})
+    source_group("resource" FILES ${RESOURCE_FILES})
     source_group("graphics" FILES ${GRAPHICS_FILES})
     source_group("fontgen" FILES ${GRAPHICS_FONTGEN_FILES})
     source_group("js" FILES ${JS_FILES})
@@ -1042,26 +1040,20 @@ set(SOURCE_FILES
     ${RESOURCE_FILES}
     ${JS_FILES}
     ${JS_TEST_FILES}
-    ${SCRIPTS_FILES}
     ${LZMA_FILES}
     ${BZIP_FILES}
     ${LAME_FILES}
-    ${MUJS_FILES}
     ${MACOSX_FILES}
     ${CPPTRACE_FILES}
     ${DAS_GLUE_FILES}
 )
 
-set(SCRIPTS_FOLDER ${PROJECT_SOURCE_DIR}/src/scripts)
-
-file(GLOB_RECURSE SCRIPT_FILES CONFIGURE_DEPENDS "${SCRIPTS_FOLDER}/*.js")
 file(GLOB LOCALIZATION_FILES CONFIGURE_DEPENDS "${PROJECT_SOURCE_DIR}/src/localization/*.loc")
 cmrc_add_resource_library(
     resources
     ALIAS akhenaten::rc
     NAMESPACE akhenaten
 
-    ${SCRIPT_FILES}
     ${LOCALIZATION_FILES}
     ${PROJECT_SOURCE_DIR}/res/akhenaten_72.png
     ${PROJECT_SOURCE_DIR}/res/akhenaten_36.png
@@ -1229,7 +1221,6 @@ if(NOT WIN_EMSCRIPTEN)
     include_directories(${SDL2_INCLUDE_ADD_DIR}) # special case for bazzite
     include_directories(${SDL2_MIXER_INCLUDE_DIR})
 endif()
-include_directories(${PROJECT_SOURCE_DIR}/src/mujs)
 include_directories(${CMRC_INCLUDE_DIR})
 include_directories(${CMAKE_BINARY_DIR}/generated)
 include_directories(${PROJECT_SOURCE_DIR}/src/lame/include)
@@ -1488,11 +1479,6 @@ if(NOT WIN_EMSCRIPTEN AND NOT MACOS_X64_BUILD AND NOT IOS)
     else()
         target_link_libraries(${GAME} ${CURL_LIBRARIES})
     endif()
-endif()
-
-if(WIN32)
-    # ws2_32 is required for the embedded JS DAP debugger server (always compiled in)
-    target_link_libraries(${GAME} ws2_32)
 endif()
 
 if (PLATFORM_ANDROID)

@@ -25,7 +25,6 @@ struct animation_t {
     static int global_hashtime;
 
     void loaded();
-    bool archive_load(archive arch);
     image_desc to_desc() const { return { pack, id, offset }; }
     int first_img() const;
 };
@@ -102,5 +101,3 @@ struct animations_t {
         return it->second;
     }
 };
-
-template<> inline void archive::r<animations_t>(pcstr name, animations_t &v) { r(name, v.data); v.initialize(); }

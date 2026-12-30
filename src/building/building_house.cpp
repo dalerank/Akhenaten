@@ -334,9 +334,7 @@ void building_house::consume_food_weekly() {
         return;
     }
 
-    if (!das_hook(DAS_BUILDING_CONSUME_FOOD_WEEKLY)) {
-        es(__func__);
-    }
+    das_hook(DAS_BUILDING_CONSUME_FOOD_WEEKLY);
 }
 
 // OG house_evolve.c house_consume_goods (days 0 and 7): a house bigger than 1x1 uses 4x the model's amounts, and

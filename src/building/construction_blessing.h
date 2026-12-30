@@ -3,7 +3,6 @@
 #include "building/building.h"
 #include "building/monuments.h"
 #include "core/archive.h"
-#include "game/game_system.h"
 #include "game/gods.h"
 
 class building_mastaba;
@@ -19,9 +18,7 @@ ANK_CONFIG_STRUCT(construction_blessing_config_t, preparation_percent, major_spe
 
 extern construction_blessing_config_t construction_blessing_config;
 
-struct construction_blessing_t : public game_system {
-    ANK_ESID(construction_blessing)
-
+struct construction_blessing_t {
     int32_t speedup_countdown = 0;
 
     bool try_bless(e_god god, bool major, bool force_construction);

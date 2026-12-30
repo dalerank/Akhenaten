@@ -6,7 +6,6 @@
 #include "figure/figure_static_params.h"
 #include "game/game_events.h"
 #include "js/js_game.h"
-#include "js/js_global_object.h"
 
 ANK_GLOBAL_OBJECT(common_info_window::get_object_info(), __object_info, bid, group_id, grid_offset, offset,
   terrain_type, figure_selected_index, help_id, help_link, can_play_sound, go_to_advisor_first, go_to_advisor_left_a,

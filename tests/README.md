@@ -1,6 +1,6 @@
 ﻿# Akhenaten integral tests
 
-Tests run by `--integraltests`: das tests `NNN_name.das` and JS tests `NNN_name.js` in one suite, plus a small C++ smoke suite (`SDL_strlen`, `vec2i`, `bstring::cat`, `es_hash_str`, …) in `integral_tests.cpp` before them. The JS tests are being moved to das; new tests are written in das.
+Tests run by `--integraltests`: das tests `NNN_name.das`, plus a small C++ smoke suite (`SDL_strlen`, `vec2i`, `bstring::cat`, …) in `integral_tests.cpp` before them.
 
 ## Running
 
@@ -48,11 +48,11 @@ Run a single file (substring match, case-insensitive):
 build\Debug\akhenaten.exe --integraltests --integraltest-only 11 --no-logo --no-resource --window --size 800x600
 ```
 
-The game starts normally (logo skipped, no Pharaoh data required), then iterates over `tests/*.das` and `tests/*.js` in alphabetical order. Each test drives the game and checks the result. Two files with one stem (`007_x.das` and `007_x.js`) are an error. Process exit code is `0` if every test passed, `1` otherwise.
+The game starts normally (logo skipped, no Pharaoh data required), then iterates over `tests/*.das` in alphabetical order. Each test drives the game and checks the result. Process exit code is `0` if every test passed, `1` otherwise.
 
-Results are written to `akhenaten-log.txt` as lines like `[test:tests/000_main_menu.js] PASS` or `FAIL: …`, plus a final `[integraltests] N passed, M failed` summary.
+Results are written to `akhenaten-log.txt` as lines like `[test:tests/000_main_menu.das] PASS` or `FAIL: …`, plus a final `[integraltests] N passed, M failed` summary.
 
-C++ smoke checks run first (before the test files): `SDL_strlen`/`strcmp`, `vec2i`, `get_version`, `bstring::cat`, `es_hash_str`, and `archive_helper::coerce`/`set`/`get` for `xstring` (and `vec2i`) property binding.
+C++ smoke checks run first (before the test files): `SDL_strlen`/`strcmp`, `vec2i`, `get_version`, `bstring::cat`, and `archive_helper::coerce`/`set`/`get` for `xstring` (and `vec2i`) property binding.
 
 ### Mutating city / features state
 
@@ -79,7 +79,7 @@ See **IT1** in `REMAKE_TODO.md` / `REMAKE_NOTES.md` §4.
 | `009_ui_button_nonbool_flags.das` | UI button non-boolean flags regression |
 | `021_work_camp_info_window.das` | Work camp info window |
 | `040_road_segment_placement.das` | Road via `build_planner` on a valid segment near map center; all routed tiles have `TERRAIN_ROAD` |
-| `122_irrigation_ditch_place.das` | Irrigation ditch JS `can_place` / `can_construction_start` reject inland; `construction_update` preview-places canals; `construction_place` sets `TERRAIN_CANAL` next to water |
+| `122_irrigation_ditch_place.das` | Irrigation ditch `can_place` / `can_construction_start` reject inland; `construction_update` preview-places canals; `construction_place` sets `TERRAIN_CANAL` next to water |
 | `095_floodplain_road_click.das` | #648: single-tile road start on dry floodplain (`map_can_place_initial` allows CITIZEN_2 floodplain) |
 | `062_hotkey_config_window.das` | Hotkey config window (`window_show_by_id`) |
 | `073_victory_dialog_window.das` | `show_victory_dialog` console command → victory dialog |
@@ -92,7 +92,6 @@ See **IT1** in `REMAKE_TODO.md` / `REMAKE_NOTES.md` §4.
 | `302_meadow_farm_placement.das` | Grain meadow farm on synthetic meadow; rejected on clear land |
 | `309_house_evolve_text_property.das` | House runtime `{}` property bindings: `evolve_text` xstring roundtrip, `worst_desirability_building_id` int (uint16) roundtrip, and the info-window fill path (`house_determine_*` helpers) without TypeError (H1) |
 | `314_farm_preview_images.das` | Farm preview smoke: crops ≠ 0, get_image meadow/floodplain routing, `draw_from_below` |
-| `319_color_mask_passing.js` | Full `COLOR_MASK_*` (> INT_MAX) survive MuJS→C++ as `color` (uint32): `__test_color_roundtrip` for GREEN/RED/BLUE + `draw_flat_tile` with a full mask without TypeError (J1) |
 | `327_enemy_chariot_registered.das` | Every `FIGURE_ENEMY_*_CHARIOT` resolves to a registered enemy class (`test_enemy_figure_registered`) instead of asserting; Assyrian/Hyksos chariots (missions 32/33) covered (F2) |
 | `391_enemy_warship_registered.das` | Every `FIGURE_ENEMY_*_WAR_SHIP` (+ galera / generic 93) resolves to a registered enemy class (`test_enemy_figure_registered`); E3a enemy fleet start |
 | `010_enemy_transport_registered.das` | Every `FIGURE_ENEMY_*_TRANSPORT_SHIP` (+ generic 92 / egyptian 51 / barbarian 115) resolves to a registered enemy class; E3b |
@@ -128,12 +127,11 @@ See **IT1** in `REMAKE_TODO.md` / `REMAKE_NOTES.md` §4.
 | `329_city_smoke_run.das` | Broad crash smoke (TS1): 12 building types placed with the planner, each opens its info window, then 480 frames; an error in a das script fails the test |
 | `353_bridge_placement.das` | Low Bridge on synthetic 3-wide channel: place (`WATER\|ROAD` + `bridge_part`/`bridge_type` + sprite dual-write), floodplain reject, max_length reject, citizen `CITIZEN_0_ROAD` |
 | `047_ship_bridge_placement.das` | SB3: Ship Bridge via `__map_bridge_add(_, true)` (no menu): min_length reject vs low, place len≥5 (parts 7–15), long span 10 OK for ship / reject for low |
-| `359_js_hotreload_stack.das` | The stack of the JS machine stays as it was after 20 registrations of the JS handlers and 20 reloads of `:empire.js` (HR1) |
 | `332_enemy_config_valid.das` | Static validator (V1) for all 13 `enemy_*` army configs in `das/enemies/*_army.das`: `percentage_type1+2+3 == 100`, a nonzero share has a non-NONE `figure_types[i]` (F1), and every declared figure type resolves to a registered enemy class via `test_enemy_figure_registered` (F2) |
 | `338_sphinx_place.das` | C6 Sphinx: planner-place, 3 parts, a second one refused, the work of a stonemason with a save in the middle, painting with the option on, info window |
 | `342_obelisk_place.das` | C7 Small Obelisk: reject without granite / second unfinished; then staffed SY + 100 granite → place 3×3 (no parts), granite consumed, scaffold by a carpenter, finished after 10 stages; display + full-city screenshots |
 | `349_mastaba_place.das` | Small mastaba placed through the planner: 10 linked parts, `image_stick` resolves (#431), every phase, bricks, info window, screenshots |
-| `379_invasion_bind_resolve.das` | Invasion bind: spawn + `on_completed_tag` deferred KR + history ring (JS calendar model; native EVENT_TYPE_INVASION cancelled) |
+| `379_invasion_bind_resolve.das` | Invasion bind: spawn + `on_completed_tag` deferred KR + history ring (script calendar model; native EVENT_TYPE_INVASION cancelled) |
 | `490_building_road_access.das` | Building road-access marker (EE*): Preview/Commit resolve, booth assume, temple variant, config flag |
 | `519_delivery_paths.das` | A building keeps the last 4 recorded paths, newest first; the oldest one is released; `gameui_show_delivery_paths` |
 | `520_dike_place.das` | Enhanced dikes (DK1): place strip on floodplain, clear+undo, flag OFF rejects (`gameplay_enhanced_flood_basins`) |
@@ -196,27 +194,16 @@ See **IT1** in `REMAKE_TODO.md` / `REMAKE_NOTES.md` §4.
 | `365_entertainment_record_saveload.das` | Save records: booth, bandstand and pavilion keep num_shows, show days, play_index, spawned_entertainer_days, conservatory_help, consume_material_id, booth corner, latched stand offsets and orientation through save -> load |
 
 Farm **placement** tests (34/35) cover `can_place` / terrain rules; **37** covers preview image helpers.
-When adding more preview draw coverage, follow JS draw conventions in
-[`src/building/CLAUDE.md`](../src/building/CLAUDE.md) (ghost_preview section) and
-[`src/js/CLAUDE.md`](../src/js/CLAUDE.md).
+When adding more preview draw coverage, follow the ghost preview section of
+[`src/building/CLAUDE.md`](../src/building/CLAUDE.md).
 
 ## Canary tests (QA4)
 
-Minimal regressions for a **bug class** — add one before merging a MuJS wave that could
-reintroduce that class.
-
-The integral driver (**HR5**):
-- clears stale MuJS stack slots before each test (`cleared N stale MuJS stack slot(s)`);
-- fails the test if the stack is not idle-empty afterward.
-
-Hot-reload sync logs (**HR7**): `JS: vm_sync done files=N (…) refresh=full elapsed_ms=…`.
+Minimal regressions for a **bug class**.
 
 | Test | Bug class |
 |------|-----------|
 | `309_house_evolve_text_property.das` | xstring / house `{}` property binding (H1) |
-| `319_color_mask_passing.js` | `color` / `COLOR_MASK_*` > INT_MAX (J1) |
-
-Shared helpers for city tests and placement live in [`src/scripts/integral_test.js`](../src/scripts/integral_test.js), imported from `modules.js` (always loaded with the game VM, not via `include()` from test files).
 
 ## Writing a test
 
@@ -303,44 +290,17 @@ The `.result` file has the reason, and the suite goes on with the next test:
 
 `checks=N` in the `.result` file is the number of executed checks.
 
-### JS tests
-
-Each `tests/*.js` file (except names starting with `_`) must define exactly two global functions:
-
-```js
-function run_test() {
-    // Drive the game: trigger UI actions, advance time, etc.
-    // MUST eventually call __test_signal_ready(), either here or from
-    // an async handler (e.g. [es=event_advance_day]).
-    __test_signal_ready();
-}
-
-function check_valid() {
-    // Search akhenaten-log.txt for a marker (C++ grep; log is not loaded into the VM).
-    return __test_find_inlog('[test-marker] something');
-}
-```
-
-If `__test_signal_ready()` is never called, the driver times out after ~10 seconds (600 frames at 60 fps) and the test is marked FAIL.
-
-After each test finishes pumping frames, the driver scans `akhenaten-log.txt` for `!!! TypeError:` (MuJS runtime errors logged during the test). If that substring appears, the test fails even when `check_valid()` would return true.
-
-**The scan reads the whole log, which is truncated per _process_, not per _test_.** So a single `!!! TypeError:` fails that test **and every test after it** in the same run (cascade). When many tests fail at once, isolate the first with `--integraltest-only N` — usually only it is the real failure. (This also means a broad smoke test like `41` benefits from the earlier tests being clean.)
-
-After each test script loads, the driver calls `js_vm_sync({})` so any top-level `include()` in that file is flushed before `run_test()` runs.
-
 ## Naming convention
 
-- `NNN_short_name.das` (or `.js`) — the `NNN_` prefix orders the run sequence.
-- Basenames starting with `_` are skipped by the driver (e.g. old shared snippets under `tests/`). Prefer adding helpers to `tests/das/integral_test.das` or `integral_test.js` instead.
-- The name in log lines is the **full path** returned by the VFS iterator, e.g. `tests/000_main_menu.js` → `[test:tests/000_main_menu.js] PASS`.
+- `NNN_short_name.das` — the `NNN_` prefix orders the run sequence.
+- Basenames starting with `_` are skipped by the driver (e.g. old shared snippets under `tests/`). Prefer adding helpers to `tests/das/integral_test.das` instead.
+- The name in log lines is the **full path** returned by the VFS iterator, e.g. `tests/000_main_menu.das` → `[test:tests/000_main_menu.das] PASS`.
 
 ## C++ test bindings (`src/js/test/`)
 
 Test-only natives live in `src/js/test/js_test_<domain>.cpp` (runner, city, map, buildings, figures,
 economy, monuments, military, water, animals, editor). Each file includes `js/test/js_test_common.h`
-**first**: that routes its `ANK_FUNCTION*` registrations to `config::TestFunctionIterator`, which is
-registered only under `--integraltests` (`src/scripts/integral_test.js` is imported only then too).
+**first**: its natives are then registered for the tests only.
 A das test calls the same function without the leading underscores; use enum types (`e_building_type`, not `int`)
 in the declaration, so the das compiler checks the arguments.
 A new test binding goes into the matching domain file; a new domain file needs a CMake reconfigure.
@@ -348,15 +308,13 @@ A new test binding goes into the matching domain file; a new domain file needs a
 | Function | Returns | Purpose |
 |----------|---------|---------|
 | `__test_find_inlog(marker)` | boolean | True if `marker` appears in `akhenaten-log.txt` |
-| `__test_signal_ready()` | undefined | Stop frame pump; run `check_valid()` |
 | `__test_pump_frames(n)` | undefined | Advance the game loop by `n` frames (capped at 240) |
 | `__test_mouse_click(x, y)` | undefined | Synthetic left click at screen pixels |
 | `__test_mouse_right_click(x, y)` | undefined | Synthetic right click |
 | `__test_mouse_down(x, y, right)` / `__test_mouse_up(x, y, right)` | undefined | Synthetic left (or right) button press (held until `__test_mouse_up`) and release; `__test_mouse_move` moves the held cursor |
 | `__test_minimap_offset()` / `__test_minimap_size()` | {x, y} | Screen position and pixel size of the sidebar minimap |
 | `__test_run_console_command(line)` | undefined | Run a debug-console command |
-| `__log_info_native(msg)` | undefined | Log a diagnostic line |
-| `__log_marker(tag)` | undefined | In `--integraltests`, logs `[test-marker] tag` (and plain `tag`); use from window `init` handlers |
+| `__log_marker(tag)` | undefined | In `--integraltests`, logs `[test-marker] tag` (and plain `tag`); das windows call `log_marker` in `init` |
 | `__test_start_city_session(map_path)` | boolean | Load map and start city session |
 | `__test_set_treasury(amount)` | undefined | Set treasury deben |
 | `__test_process_events()` | undefined | Drain C++ event queue after `emit` (e.g. `event_city_building_mode`) |
@@ -390,7 +348,6 @@ A new test binding goes into the matching domain file; a new domain file needs a
 | `__figure_get_anim_key(fid)` | string | Current `animctx.key` (e.g. `walk`, `swim`) |
 | `__test_show_tile_info(bid)` | undefined | Open building info window for `bid` |
 | `__test_info_ui_text(element_id)` | string | Text of a named element on the current building/terrain info window (e.g. `workers_text`) |
-| `__test_color_roundtrip(color)` | number | Echo a `color` (uint32) back through the binding conversion; asserts full `COLOR_MASK_*` survive MuJS→C++ (J1) |
 | `__test_count_scenario_map_points(kind)` | int | Valid map points of `prey` / `animals` / `fishing` in the loaded scenario |
 | `__test_enemy_figure_registered(type)` | boolean | Spawn `type` and report whether it resolved to a registered enemy class (`dcast_enemy` != null); false for a missing `FIGURE_METAINFO` (F2) |
 | `__test_monument_set_phase(bid, phase)` | undefined | Force monument (+ linked parts) construction phase |
@@ -400,43 +357,15 @@ A new test binding goes into the matching domain file; a new domain file needs a
 | `__test_yards_stored(resource)` / `__test_yards_stored_staffed(resource)` | int | City granite/etc. in yards (all / staffed only) |
 | `__test_building_current_image(bid)` | int | Monument `building_image_get()` |
 | `__test_camera_center_building(bid)` | undefined | Center camera on building / monument `center_point` |
-| `__test_js_hotreload_handlers_stack_ok(n)` | boolean | Re-run `js_register_game_handlers` `n` times; true if MuJS stack depth unchanged (HR1) |
-| `__test_js_hotreload_file_stack_ok(path, n)` | boolean | `js_vm_reload_file` + `js_vm_sync` `n` times; true if stack depth unchanged (HR1) |
 | `__test_trader_capacity(fid)` | int | Caravan runtime / ship effective max capacity (TC*) |
 | `__test_trader_static_max_capacity(type)` / `__test_trader_static_capacity_random(type)` | int | Static caravan/ship params |
 | `__test_trader_set_bought(fid, amount)` / `__test_trader_buy_under_capacity(fid)` | void / 0\|1 | Buy-capacity gate without warehouse |
 | `__test_empire_trader_has_traded_max(bought, sold, capacity)` | 0\|1 | `has_traded_max(capacity)` |
 
-## JS helpers (`integral_test.js`)
-
-Loaded via `import integral_test` in `modules.js` (after `city_planner`).
-
-| Function | Returns | Purpose |
-|----------|---------|---------|
-| `test_ensure_city_session(map_path)` | boolean | If `game.session_active`, no-op; else `__test_start_city_session` |
-| `test_reload_city_session(map_path)` | boolean | Always `__test_start_city_session` (fresh map; use after tests that mutate the map) |
-| `test_planner_enter_build_mode(type)` | boolean | Allow building, `emit event_city_building_mode`, drain events |
-| `test_planner_exit_build_mode()` | undefined | Cancel construction, exit build mode |
-| `test_find_buildable_tile(type)` | `{x,y}` or null | Scan map for a valid tile near center |
-| `test_building_place(type, x, y)` | building id | Full placement via `city_planner`; auto-tile when `x` or `y` is negative; calls `test_log_building_placed` |
-| `test_prepare_shoreline_patch(cx, cy, w, h)` | undefined | Paint water and rebuild shores (land row at `cy - 1`) |
-| `test_prepare_bridge_channel(cx, cy, w, len)` | start tile | Paint a straight N–S water channel (width ≥ 3) for Low Bridge tests |
-| `test_assert_building_placed(bid, type, tag)` | boolean | Type, map tile, and per-bid marker checks |
-| `test_log_building_placed(bid)` | undefined | `[test-marker] test_building_placed:…` (work camp uses `work_camp` suffix) |
-| `test_figure_create(type, x, y)` | figure id | `__test_figure_create` + marker; auto-tile when `x`/`y` omitted or negative |
-| `test_assert_figure_created(fid, type, tag)` | boolean | Type, validity, map occupancy, and marker checks |
-| `test_log_figure_created(fid)` | undefined | `[test-marker] test_figure_created:type_<n>:<fid>:x,y` |
-
-`city_planner` is an `ANK_GLOBAL_OBJECT` (`build_type`, `in_progress`, methods in [`city_planner.js`](../src/scripts/city_planner.js)).
-
 ### Building placement vs. quick create
 
 - **`test_building_place`** — real placement path (`emit event_city_building_mode`, `city_planner.construction_*`, `validate_last_created`). Needs treasury/terrain; call `test_reload_city_session` and `__test_set_treasury` first.
 - **`__test_building_create`** — spawn for UI/info-window tests only (06/08/10); may ignore terrain and reuse an existing building of the same type.
-
-### Other APIs used by tests
-
-`game.session_active`, `__building_type`, `__building_tile`, `city.get_building_at`, `__scenario_map`, `__scenario_building_allow` / `__scenario_building_allowed`, `emit`, `window_*`, etc. — same VM as normal play.
 
 ## Window markers
 
@@ -449,4 +378,4 @@ When adding a test that asserts a window transition, add the matching marker to 
 - One process, sequential. Tests share global state (session, map, buildings). Later tests may need `test_reload_city_session` if an earlier test left buildings on the map (see 10 → 11).
 - The log file is truncated on each process start. Under `--integraltests` it is written to `platform.user_directory()` (e.g. `%APPDATA%\Akhenaten` on Windows); `__test_find_inlog` reads `logs::output_path()`.
 - The driver expects `--no-logo --no-resource` for a hermetic run; CI sets `SDL_VIDEODRIVER=dummy` for headless runs.
-- Mods come only from `--mods PATH` (default `tests/fixtures/mods`); the user's enabled-mods list and `Scripts/` folders are ignored, and nothing is written back to the config. A test that disables a mod rebuilds the VM; the driver then reloads the test file before `check_valid()`, so keep state for `check_valid()` in the log or in C++, not in JS globals.
+- Mods come only from `--mods PATH` (default `tests/fixtures/mods`); the user's enabled-mods list and `Scripts/` folders are ignored, and nothing is written back to the config.

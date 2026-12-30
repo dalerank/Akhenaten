@@ -590,7 +590,7 @@ bool invasion_auto_resolve_target_blocked(tile2i tile) {
     return false;
 }
 
-// --- JS / tests ---
+// --- scripts / tests ---
 
 int __invasion_auto_resolve_pending_count() {
     return invasion_auto_resolve().count;

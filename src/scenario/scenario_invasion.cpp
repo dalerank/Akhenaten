@@ -727,7 +727,7 @@ tile2i invasions_t::launch(invasion_opts_t& opts) {
       = std::clamp<int>(difficulty().adjust_enemies(opts.size), invasion_limits.min_amount, invasion_limits.max_amount);
     next_sequence();
 
-    // determine invasion point: an explicit JS tile wins; OG scenario_invasion_start (invasion.c:303) sends the
+    // determine invasion point: an explicit script tile wins; OG scenario_invasion_start (invasion.c:303) sends the
     // Persians through the map entry and everyone else through a land invasion point.
     tile2i invasion_tile;
     if (opts.invasion_point.valid()) {
@@ -775,7 +775,7 @@ tile2i invasions_t::launch(invasion_opts_t& opts) {
     const invasion_army_spawn_t army
       = spawn_army(opts, opts.size, invasion_tile, orientation, last_internal_invasion_id);
 
-    // Apply destroy-goal to the army slot (JS want_destroy_buildings).
+    // Apply destroy-goal to the army slot (script want_destroy_buildings).
     // Without this, enemy_army_achieved_destroy_goal never returns true.
     if (opts.invasion_id > 0 && opts.invasion_id < enemy_armies_t::MAX_ENEMY_ARMIES && army.formations > 0) {
         enemy_army* enemy = enemy_armies().get_editable((uint8_t)opts.invasion_id);

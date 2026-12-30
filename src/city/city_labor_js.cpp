@@ -2,7 +2,6 @@
 
 #include "city/city.h"
 #include "js/js_game.h"
-#include "js/js_global_object.h"
 
 void __city_labor_set_priority(int category, int new_priority) {
     city_labor().set_priority(category, new_priority);

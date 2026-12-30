@@ -86,8 +86,6 @@ void ai_governor_t::reset() {
 
 void ai_governor_t::load_settings() {
     _settings = ai_governor_defaults;
-    g_config_arch.r_section(mission_id_t(scenario().campaign_scenario_id),
-      [this](archive mission) { mission.r("ai_governor", _settings); });
     if (_settings.target_population <= 0 && scenario().win_criteria.population.enabled) {
         _settings.target_population = scenario().win_criteria.population.goal;
     }

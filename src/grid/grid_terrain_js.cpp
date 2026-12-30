@@ -23,7 +23,6 @@
 #include "city/city.h"
 #include "city/city_flood_basins.h"
 #include "core/profiler.h"
-#include "mujs/mujs.h"
 #include "js/js_game.h"
 
 bool __map_terrain_is(tile2i tile, int terrain_mask) {

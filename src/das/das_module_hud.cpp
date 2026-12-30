@@ -8,7 +8,6 @@
 #include "graphics/elements/ui.h"
 #include "graphics/screenshot.h"
 #include "graphics/view/view.h"
-#include "js/js.h"
 #include "js/js_game.h"
 #include "js/js_struct.h"
 #include "scenario/scenario.h"
@@ -17,7 +16,6 @@
 #include "window/select_list.h"
 #include "window/window_city.h"
 
-#include "js/js_debugger.h"
 
 MAKE_TYPE_FACTORY(Window, ui::widget);
 
@@ -77,18 +75,6 @@ namespace {
             return name.empty() ? nullptr : context->allocateString(name.c_str(), (uint32_t)strlen(name.c_str()), at);
         }
 
-        static bool js_debugger_is_running() { return g_mujs_debugger.is_running(); }
-        static void js_debugger_start(int32_t port) {
-            if (!js_debugger_is_running()) {
-                g_mujs_debugger.start(js_vm_state(), port);
-            }
-        }
-        static void js_debugger_stop() {
-            if (js_debugger_is_running()) {
-                g_mujs_debugger.stop();
-            }
-        }
-
         static void play_intro_music() { sound_music().play_intro(); }
 
         static int32_t flood_water_level() { return 30 - std::clamp(floods().flood_progress, 0, 30); }
@@ -119,11 +105,6 @@ void das_bind_hud(das::Module& module, das::ModuleLibrary& lib) {
     addExtern<DAS_BIND_FUN(B::ai_governor_active)>(module, lib, "ai_governor_active", read, "B::ai_governor_active");
     addExtern<DAS_BIND_FUN(B::scenario_name)>(module, lib, "scenario_name", read, "B::scenario_name")
       ->args({"context", "at"});
-    addExtern<DAS_BIND_FUN(B::js_debugger_is_running)>(module, lib, "js_debugger_is_running", read,
-      "B::js_debugger_is_running");
-    addExtern<DAS_BIND_FUN(B::js_debugger_start)>(module, lib, "js_debugger_start", action, "B::js_debugger_start")
-      ->args({"port"});
-    addExtern<DAS_BIND_FUN(B::js_debugger_stop)>(module, lib, "js_debugger_stop", action, "B::js_debugger_stop");
     addExtern<DAS_BIND_FUN(B::governor_option)>(module, lib, "governor_option", read, "B::governor_option")
       ->args({"name"});
     addExtern<DAS_BIND_FUN(B::set_governor_option)>(module, lib, "set_governor_option", action,

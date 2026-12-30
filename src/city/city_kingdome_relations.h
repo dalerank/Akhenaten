@@ -2,7 +2,6 @@
 
 #include <array>
 #include <cstdint>
-#include "core/runtime_item.h"
 #include "city/constants.h"
 #include "core/archive.h"
 

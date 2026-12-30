@@ -33,7 +33,7 @@
 #include "input/input.h"
 #include "window/window_advisors.h"
 #include "window/autoconfig_window.h"
-#include "graphics/elements/ui_js.h"
+#include "graphics/elements/ui_event.h"
 #include "graphics/elements/ui_params.h"
 #include "window/building/common.h"
 #include "window/building/figures.h"
@@ -330,9 +330,7 @@ vec2i common_info_window::bgsize() const {
 }
 
 void common_info_window::window_info_background(object_info &c) {
-    bvariant_map::scoped js_j;
-    js_helper::writer(*js_j, window_info{c.offset});
-    ui::dispatch_autoconfig_es_event(this, __func__, *js_j);
+    ui.event(window_info{c.offset}, __func__);
 }
 
 void common_info_window::window_info_foreground(object_info &c) {

@@ -33,7 +33,7 @@
         <ul>
           <li><a href="#where">Where configs live</a></li>
           <li><a href="#loading">How C++ reads a config</a></li>
-          <li><a href="#syntax">Syntax extensions</a></li>
+          <li><a href="#syntax">Syntax of a config</a></li>
           <li><a href="#example">Annotated building</a></li>
           <li><a href="#difficulty">Difficulty arrays</a></li>
           <li><a href="#images">Images and animations</a></li>
@@ -53,14 +53,14 @@
     <div class="wiki-content">
       <div class="wiki-breadcrumb"><a href="../../index.html">Wiki</a> / <a href="../index.html">Developer Docs</a> / Config File Format</div>
       <h1>Config File Format</h1>
-      <p class="section-intro">Buildings, figures, UI windows and most tunable game data are described in script files under <code>src/scripts/</code>. They are JavaScript run by the embedded MuJS engine, with a few syntax extensions that make them read like a config language. This page explains how those files are written and how the C++ side picks them up.</p>
+      <p class="section-intro">Buildings, figures, UI windows and most tunable game data are described in script files under <code>src/scripts/</code>. They are written in daScript, a typed script language compiled at the start of the game; texts are plain tables in <code>src/localization/*.loc</code>. This page explains how those files are written and how the C++ side picks them up.</p>
 
       <h2 id="where">Where Configs Live</h2>
       <div class="wiki-table-wrap">
         <table class="wiki-table">
           <thead><tr><th>Path</th><th>Contents</th></tr></thead>
           <tbody>
-            <tr><td><code>src/scripts/building/*.js</code></td><td>One file per building or building family: static params, ghost preview, spawn logic.</td></tr>
+            <tr><td><code>src/scripts/das/buildings/*.das</code></td><td>One file per building or building family: static params, ghost preview, spawn logic.</td></tr>
             <tr><td><code>src/scripts/das/figures/*.das</code></td><td>Figures: animations, sounds, phrases, behaviour.</td></tr>
             <tr><td><code>src/scripts/das/enemies/*.das</code></td><td>Enemy armies by nation with their units and ships, ship rules, attack targets, invader messages.</td></tr>
             <tr><td><code>src/scripts/das/city/*.das</code>, <code>das/empire/*.das</code></td><td>City and empire rules: health, population, migration, gods, difficulty, desirability, routing, prices, trade, city names.</td></tr>
@@ -68,20 +68,19 @@
             <tr><td><code>src/scripts/das/reference/*.das</code></td><td>Reference playthroughs of the campaign missions, one file each: build plan and governor rules. <code>plans.das</code> lists them; a file is compiled only when its playthrough starts (console <code>reference_run N</code>).</td></tr>
             <tr><td><code>src/scripts/das/look/*.das</code></td><td>Image packs, cart images, terrain image contexts, minimap colours, cursors, bitmap fonts, clouds.</td></tr>
             <tr><td><code>src/scripts/das/app/*.das</code></td><td>Default hotkeys, scrolling and touch, zoom, music, languages, the mod catalog, handlers of the application.</td></tr>
-            <tr><td><code>src/scripts/ui_*.js</code></td><td>Window layouts (<code>ui { … }</code> trees) and their handlers.</td></tr>
+            <tr><td><code>src/scripts/das/windows/*.das</code></td><td>Window layouts (<code>ui { … }</code> trees) and their handlers.</td></tr>
             <tr><td><code>src/scripts/das/missions/m_*.das</code></td><td>Missions in daScript, one file each; <code>mission_base.das</code> holds what they share.</td></tr>
-            <tr><td><code>src/scripts/game.js</code></td><td>The <code>game_features</code> list and other game-wide objects.</td></tr>
           </tbody>
         </table>
       </div>
-      <p>The scripts are embedded into the executable at build time (each becomes a generated <code>*.js.cpp</code>), so <strong>an edit needs a rebuild</strong>. Two command-line options help during development:</p>
+      <p>The scripts are embedded into the executable at build time so <strong>an edit needs a rebuild</strong>. Two command-line options help during development:</p>
       <ul class="wiki-list">
-        <li><code>--mixed PATH</code> loads scripts from disk and hot-reloads them when they change.</li>
-        <li><code>--unpack_scripts</code> extracts the embedded scripts to the user directory, so you can read and edit the exact copy the build carries.</li>
+        <li><code>--mixed PATH</code> loads the scripts from <code>PATH/das</code> on disk and reloads them when they change, usually <code>--mixed src/scripts</code>.</li>
+        <li>The console command <code>reload_scripts</code> reloads them at once.</li>
       </ul>
 
       <h2 id="loading">How C++ Reads a Config</h2>
-      <p>Every building and figure class is registered with a metainfo macro. Its class name is also the name of the script object that configures it:</p>
+      <p>Every building and figure class is registered with a metainfo macro. The das struct annotated with the same type configures it:</p>
       <pre class="wiki-code">
 // src/building/building_granary.h
 class building_granary : public building_storage {
@@ -93,64 +92,64 @@ public:
 // src/building/building_granary.cpp
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(building_granary);
 </pre>
-      <p>At startup, <code>REPLICATE_STATIC_PARAMS_FROM_CONFIG</code> makes the model loader (<code>buildings::model_t::static_params_load</code> in <code>building_model.h</code>) look up the global script object named <code>building_granary</code> and read it twice:</p>
-      <ol class="wiki-list">
-        <li>into the shared <code>building_static_params</code> (cost, size, labor, animations, flags…), then</li>
-        <li>into the class's own <code>static_params</code> struct, if the class declares extra fields.</li>
-      </ol>
-      <p>If the object is missing, the loader logs <code>Failed to load building static params TYPE=… CLSID=…</code> and stops. Figures work the same way through <code>FIGURE_METAINFO</code> and <code>figures::model_t</code> (<code>figure_impl.h</code>).</p>
-      <p>Which fields C++ reads is decided by <code>ANK_CONFIG_STRUCT(type, field1, field2, …)</code>. Only listed names are read, matched by exact spelling. <code>ANK_CONFIG_PROPERTY</code> exposes the same fields to scripts for reading and writing. Both macros must be used at global scope.</p>
-
-      <p>Buildings are moving from JavaScript to daScript. A building with a <code>[building(type=…)]</code> struct in <code>src/scripts/das/buildings/</code> (for example <code>mortuary.das</code>) fills the same <code>building_static_params</code> fields in its <code>config</code> method, and its other methods replace the event handlers; it has no JavaScript object.</p>
+      <p>At startup the game calls the <code>config</code> method of <code>[building(type=granary)]</code> (<code>src/scripts/das/buildings/granary.das</code>). It fills <code>building_static_params</code> (cost, size, labor, animations, flags…). When the class has a <code>static_params</code> struct of its own, the parameter of <code>config</code> has that type (<code>var p : figure_priest_static_params</code>) and holds both. <code>REPLICATE_STATIC_PARAMS_FROM_CONFIG</code> creates that part for the class.</p>
+      <p>Figures work the same way through <code>FIGURE_METAINFO</code>, <code>figures::model_t</code> (<code>figure_impl.h</code>) and <code>[figure(type=…)]</code>. A figure class without a das struct stops the game with <code>Figure … has no config</code>.</p>
+      <p><code>ANK_CONFIG_STRUCT(type, field1, field2, …)</code> lists the fields of a C++ struct that a script may write; das sees the struct with exactly these fields and their types, so a wrong name or value does not compile. <code>ANK_CONFIG_PROPERTY</code> lets C++ read and write fields by name. Both macros must be used at global scope.</p>
       <p>A rules table is a das function with <code>[config_table]</code> that fills the C++ variable of the same name, declared with <code>DAS_CONFIG_TABLE</code>. A list inside such a table takes one row per <code>add(field = value, …)</code>. A table keyed by an enum or an id (a C++ <code>stable_array</code>, for example <code>default_prices</code>) takes the same rows in any order; an entry without a row keeps its default.</p>
       <p>A list of its own goes through a function of the engine: a das function with <code>[on_load]</code> (<code>load_campaigns</code>) calls the native once per row (<code>add_campaign(Campaign.pharaoh_archaic, [3, 4, 5], "hint")</code>). The engine runs every <code>[on_load]</code> function when the scripts are loaded, after the C++ side has cleared the old rows (<code>static das_table_reset reset_campaigns([] { missions().clear(); });</code>).</p>
 
-      <h2 id="syntax">Syntax Extensions</h2>
-      <p>The MuJS fork (<code>src/mujs/jsparse.cpp</code>) accepts a few forms that plain JavaScript does not. They all produce ordinary objects and arrays.</p>
+      <h2 id="syntax">Syntax of a Config</h2>
+      <p>Scripts are ordinary daScript. The configs use these forms:</p>
       <div class="wiki-table-wrap">
         <table class="wiki-table">
           <thead><tr><th>Written</th><th>Means</th></tr></thead>
           <tbody>
-            <tr><td><code>building_x { … }</code></td><td>Top-level statement: <code>building_x = { … }</code>. Both forms are used in the codebase.</td></tr>
-            <tr><td><code>flags { … }</code> inside an object</td><td><code>flags: { … }</code>, a nested object without the colon.</td></tr>
-            <tr><td><code>cost [ 20, 30 ]</code>, <code>laborers[8]</code></td><td><code>cost: [20, 30]</code>, an array without the colon.</td></tr>
-            <tr><td>Newline or <code>;</code> between properties</td><td>Same as a comma. Commas are optional when each property is on its own line.</td></tr>
-            <tr><td><code>@name { }</code> inside an object</td><td>A computed property. An empty body routes reads to the object's <code>__property_getter(name)</code> (and writes to <code>__property_setter</code>); <code>@name { get: f, set: g }</code> names the accessors directly.</td></tr>
-            <tr><td><code>[es=building]</code> before an object</td><td>Tags the object with an event family: events for it fall back to <code>[es=(building, &lt;event&gt;)]</code> handlers.</td></tr>
-            <tr><td><code>[es=(a, b)]</code> before a function</td><td>Registers the function as the handler of event <code>b</code> on object <code>a</code>. Several tuples can be listed, comma-separated.</td></tr>
-            <tr><td><code>emit event_name{ … }</code></td><td>Statement that raises a script event.</td></tr>
+            <tr><td><code>[building(type=well)] struct Well : Service { … }</code></td><td>The behaviour and config of <code>BUILDING_WELL</code>. The same for <code>figure</code>, <code>overlay</code>, <code>mission</code>, <code>window</code>.</td></tr>
+            <tr><td><code>p { cost = (20, 30, 40, 50, 60); laborers = 8 }</code></td><td>Assigns fields of <code>p</code>; <code>;</code> or a new line ends a field.</td></tr>
+            <tr><td><code>flags { draw_normal_anim = true }</code></td><td>Assigns fields of the nested struct <code>p.flags</code>.</td></tr>
+            <tr><td><code>Anim work { pack = Pack.general; id = 51 }</code></td><td>Adds the entry <code>work</code> to a map such as <code>animations</code>; a child element inside <code>ui { … }</code>.</td></tr>
+            <tr><td><code>rows.add(field = value, …)</code></td><td>Adds one row to a list.</td></tr>
+            <tr><td><code>function can_place(var p : PlannerPreview)</code></td><td>A method with the name of a hook is called by C++ at that moment.</td></tr>
           </tbody>
         </table>
       </div>
 
       <h2 id="example">Annotated Building</h2>
-      <p>The JavaScript config the conservatory had before it moved to <code>src/scripts/das/buildings/conservatory.das</code>, shortened:</p>
+      <p>The conservatory (<code>src/scripts/das/buildings/conservatory.das</code>), shortened:</p>
       <pre class="wiki-code">
-building_conservatory {
-  city_sound : "conservatory"
-  animations {
-    preview { pack:PACK_GENERAL, id:51 }                // image shown while placing
-    base { pack:PACK_GENERAL, id:51 }                   // idle image
-    work { pos[52, -18], pack:PACK_SPR_AMBIENT, id:10,  // working animation, offset from the base
-           max_frames:11, duration:4 }
-  }
-  spawn_interval : 10                                   // a field of its own, now Config.days_between_musicians
-  labor_category : LABOR_CATEGORY_ENTERTAINMENT
-  min_houses_coverage : 50
-  building_size : 3
-  meta { text_id:75, help_link:"message_building_trading_centers" }
-  info_sound : "Wavs/music_school.wav"
-  cost [ 20, 50, 90, 150, 200 ]                         // one value per difficulty
-  desirability { value[-3], step[1], step_size[1], radius[3] }
-  laborers[8]
-  fire_risk[4]
-  damage_risk[2]
-  flags {
-    draw_normal_anim: true
-  }
+[building(type=conservatory)]
+struct Conservatory : Entertainment {
+    function config(var p : building_static_params) {
+        p {
+            building_size = 3
+            cost = (20, 50, 90, 150, 200)                       // one value per difficulty
+            laborers = 8                                        // the same value for every difficulty
+            fire_risk = 4
+            damage_risk = 2
+            city_sound = "conservatory"
+            labor_category = LaborCategory.entertainment
+            min_houses_coverage = 50
+            info_sound = "Wavs/music_school.wav"
+
+            meta { text_id = 75; help_link = "message_building_trading_centers" }
+            flags { draw_normal_anim = true }
+            desirability { value = -3; step = 1; step_size = 1; radius = 3 }
+
+            animations {
+                Anim preview { pack = Pack.general; id = 51 }   // image shown while placing
+                Anim base { pack = Pack.general; id = 51 }      // idle image
+                Anim work { pos = (52, -18); pack = Pack.spr_ambient; id = 10; max_frames = 11; duration = 4 }
+            }
+        }
+    }
+
+    function update_graphic() {                                 // a hook: C++ calls it once a day
+        b.set_animation(b.worker_percentage > settings.min_workers &amp;&amp; b.play_animation ? "work" : "none")
+        b.base_update_graphic()
+    }
 }
 </pre>
-      <p>Constants such as <code>PACK_GENERAL</code>, <code>PACK_SPR_AMBIENT</code> or <code>LABOR_CATEGORY_ENTERTAINMENT</code> are C++ enum values registered as script globals.</p>
+      <p><code>Pack.general</code>, <code>LaborCategory.entertainment</code> and the like are C++ enum values; in scripts they have the prefix of the enum instead of <code>PACK_</code> or <code>LABOR_CATEGORY_</code>.</p>
 
       <h2 id="difficulty">Difficulty Arrays</h2>
       <p>Fields of the <code>*_dcy</code> types (<code>cost</code>, <code>laborers</code>, <code>fire_risk</code>, <code>damage_risk</code>, <code>production_rate_dcy</code>) and every member of <code>desirability</code> and <code>crime</code> are arrays indexed by difficulty:</p>
@@ -162,28 +161,28 @@ building_conservatory {
           </tbody>
         </table>
       </div>
-      <p>A shorter array repeats its last value for higher difficulties, so <code>laborers[8]</code> means 8 on every difficulty (<code>value_dcy::get</code> in <code>game/difficulty.h</code>).</p>
+      <p>A shorter array repeats its last value for higher difficulties, so <code>laborers = 8</code> means 8 on every difficulty (<code>value_dcy::get</code> in <code>game/difficulty.h</code>).</p>
 
       <h2 id="images">Images and Animations</h2>
-      <p>An image reference is either an object or a string:</p>
+      <p>An image reference is a group of an image pack or a path:</p>
       <pre class="wiki-code">
-{ pack: PACK_GENERAL, id: 61, offset: 4 }   // image group 61 of the pack, 5th image
-"path/to/image"                             // a named image path
+Anim base { pack = Pack.general; id = 61; offset = 4 }   // image group 61 of the pack, 5th image
+Anim base { path = "path/to/image" }                     // a named image path
 </pre>
-      <p>An animation (<code>animation_t</code>) is an image reference plus playback fields. A building or figure keeps them in <code>animations { key { … } }</code> and C++ looks them up by key (<code>first_img("ground")</code>, <code>anim(animkeys().work)</code>).</p>
+      <p>An animation (<code>animation_t</code>) is an image reference plus playback fields. A building or figure keeps them in <code>animations { Anim key { … } }</code> and C++ looks them up by key (<code>first_img("ground")</code>, <code>anim(animkeys().work)</code>).</p>
       <div class="wiki-table-wrap">
         <table class="wiki-table">
           <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
           <tbody>
             <tr><td><code>pack</code>, <code>id</code>, <code>offset</code>, <code>path</code></td><td>Where the first frame is.</td></tr>
-            <tr><td><code>pos</code></td><td>Pixel offset <code>[x, y]</code> from the building's base image.</td></tr>
+            <tr><td><code>pos</code></td><td>Pixel offset <code>(x, y)</code> from the building's base image.</td></tr>
             <tr><td><code>max_frames</code></td><td>Number of frames.</td></tr>
             <tr><td><code>duration</code></td><td>Ticks per frame.</td></tr>
             <tr><td><code>start_frame</code>, <code>can_reverse</code>, <code>reverse</code></td><td>Playback control.</td></tr>
           </tbody>
         </table>
       </div>
-      <p>An <code>_pack { pack: … }</code> entry inside <code>animations</code> sets the default pack for the other entries. Buildings can also declare <code>overlay_anims</code>, animations tied to a stored resource, with the extra fields <code>resource</code>, <code>stack</code>, <code>step</code>, <code>max_count</code> and <code>default_active</code>.</p>
+      <p>Buildings can also declare <code>overlay_anims</code>, animations tied to a stored resource, with the extra fields <code>resource</code>, <code>stack</code>, <code>step</code>, <code>max_count</code> and <code>default_active</code>.</p>
 
       <h2 id="building-fields">Building Fields</h2>
       <p>Read for every building (<code>ANK_CONFIG_STRUCT(building_static_params, …)</code> in <code>building_static_params.h</code>):</p>
@@ -208,7 +207,7 @@ building_conservatory {
             <tr><td><code>overlay</code></td><td>enum</td><td>Overlay the building belongs to.</td></tr>
             <tr><td><code>sound_channel</code>, <code>info_sound</code></td><td>enum / string</td><td>City ambience and info-window sound.</td></tr>
             <tr><td><code>meta</code></td><td><code>{ text_id, help_link }</code></td><td>Text group for names and the help page.</td></tr>
-            <tr><td><code>meta_id</code>, <code>info_title_id</code>, <code>build_menu_text</code></td><td>string</td><td>Text keys.</td></tr>
+            <tr><td><code>info_title_id</code>, <code>build_menu_text</code></td><td>string</td><td>Text keys.</td></tr>
             <tr><td><code>flags</code></td><td>object of bools</td><td>Classification and behaviour switches, listed below.</td></tr>
             <tr><td><code>needs</code></td><td>object of bools</td><td>Placement requirements, listed below.</td></tr>
             <tr><td><code>planner_update_rule</code></td><td>object</td><td>Planner behaviour, listed below.</td></tr>
@@ -230,7 +229,7 @@ struct static_params : building_static_params {
 ANK_CONFIG_STRUCT(building_granary::static_params, min_workers_percent_for_accepting, …)
 </pre>
       <p>C++ reads them with <code>current_params().min_workers_percent_for_accepting</code>.</p>
-      <p>Fields that no <code>ANK_CONFIG_STRUCT</code> lists are still part of the script object, so script code can use them. That is the usual place for values that only script logic needs.</p>
+      <p>Values that only script logic needs stay in the script, as a struct of the module: <code>let settings = Config()</code> in the example above.</p>
 
       <h2 id="figures">Figure Configs</h2>
       <p>All figures and enemies are in das (<code>src/scripts/das/figures</code>, <code>src/scripts/das/enemies</code>), where the <code>config</code> method writes the same C++ fields. The embalmer (<code>src/scripts/das/figures/embalmer_walker.das</code>), shortened:</p>
@@ -285,7 +284,7 @@ struct ApothecaryOverlay : HouseAccessOverlay {
       <p>Optional hooks read the drawn object from <code>o</code> (<code>o.building</code>, <code>o.house</code>, <code>o.figure</code>, <code>o.tile</code>): <code>building_tooltip</code> and <code>tile_tooltip</code> set <code>o.tooltip</code>; <code>column_height</code> and <code>column_color</code> return an int; <code>show_building</code> and <code>show_figure</code> override the two lists; <code>building_mask</code> returns a colour; <code>draw_custom_top</code> draws over the building. The common bases are <code>overlay_base.das</code> and <code>house_access.das</code>.</p>
 
       <h2 id="missions">Missions</h2>
-      <p>A mission is one file, <code>src/scripts/das/missions/m_NNN_name.das</code>, with a struct derived from <code>MissionBase</code> (<code>mission_base.das</code>). The game finds it by the number in the file name and compiles it when the mission is first needed, so a mission costs nothing at the start of the game; the integral tests compile all of them. Missions without a das file are read from <code>src/scripts/mission/*.js</code>. Shortened from <code>m_019_bahariya.das</code>:</p>
+      <p>A mission is one file, <code>src/scripts/das/missions/m_NNN_name.das</code>, with a struct derived from <code>MissionBase</code> (<code>mission_base.das</code>). The game finds it by the number in the file name and compiles it when the mission is first needed, so a mission costs nothing at the start of the game; the integral tests compile all of them. Shortened from <code>m_019_bahariya.das</code>:</p>
       <pre class="wiki-code">
 [mission(id = 19)]
 struct Bahariya : MissionBase {
@@ -348,49 +347,43 @@ struct FortArchers : Fort {
     }
 }
 </pre>
-      <p>Plain C++ globals can be configured too. <code>cart_offsets_t DAS_CONFIG_TABLE(cart_offsets);</code> fills the C++ variable from the das function of the same name with the <code>[config_table]</code> annotation (<code>function cart_offsets(var offsets : cart_offsets_t)</code> in <code>src/scripts/das/look/cart_images.das</code>). Lists get a row with <code>rows.add(field = value, …)</code>, value lists with <code>list.set([…])</code>. For tables that are still in JavaScript, <code>ANK_VARIABLE</code> fills a C++ variable from the script global of the same name, <code>ANK_VARIABLE_N</code> takes a different script name, and <code>ANK_ARRAY_VARIABLE</code> reads an array of objects.</p>
+      <p>Plain C++ globals can be configured too. <code>cart_offsets_t DAS_CONFIG_TABLE(cart_offsets);</code> fills the C++ variable from the das function of the same name with the <code>[config_table]</code> annotation (<code>function cart_offsets(var offsets : cart_offsets_t)</code> in <code>src/scripts/das/look/cart_images.das</code>). Lists get a row with <code>rows.add(field = value, …)</code>, value lists with <code>list.set([…])</code>.</p>
 
       <h2 id="events">Event Handlers</h2>
-      <p>Behaviour lives next to the data. C++ raises named events on the config object, and a function tagged <code>[es=(object, event)]</code> handles them. Common building events:</p>
+      <p>Behaviour lives next to the data. C++ calls the methods of the struct by name; a hook that the struct does not have keeps the C++ behaviour. Common building hooks:</p>
       <div class="wiki-table-wrap">
         <table class="wiki-table">
-          <thead><tr><th>Event</th><th>Raised when</th></tr></thead>
+          <thead><tr><th>Method</th><th>Called when</th></tr></thead>
           <tbody>
             <tr><td><code>spawn_figure</code></td><td>The building may send out a walker (once per game day).</td></tr>
             <tr><td><code>update_animation</code>, <code>update_graphic</code></td><td>The building picks what to draw.</td></tr>
             <tr><td><code>add_resource</code></td><td>A cart pusher delivers goods.</td></tr>
             <tr><td><code>on_place_checks</code></td><td>The building has been placed; show advisor warnings.</td></tr>
             <tr><td><code>ghost_preview</code>, <code>ghost_blocked</code></td><td>The planner draws the placement ghost.</td></tr>
-            <tr><td><code>ghost_allow_tile</code></td><td>The planner asks whether one footprint tile is usable (set <code>city_planner.preview_allow_result</code>).</td></tr>
-            <tr><td><code>can_place</code>, <code>finalize_check</code></td><td>The planner decides whether the site is valid, every frame and on the final click (set <code>city_planner.finalize_check_result</code>).</td></tr>
+            <tr><td><code>ghost_allow_tile</code></td><td>The planner asks whether one footprint tile is usable (set <code>p.allow</code>).</td></tr>
+            <tr><td><code>can_place</code>, <code>finalize_check</code></td><td>The planner decides whether the site is valid, every frame and on the final click (set <code>p.state</code>).</td></tr>
             <tr><td><code>setup_building_variant</code>, <code>next_building_variant</code>, <code>update_building_variant</code>, <code>update_relative_orientation</code></td><td>Variant and orientation handling while placing.</td></tr>
           </tbody>
         </table>
       </div>
-      <p>One function can serve several objects: <code>[es=(advisor_window, help), es=(modal_window, help)]</code>. In das a building struct handles an event with a method of the same name (<code>function can_place(var p : PlannerPreview)</code> sets <code>p.state</code>). When no handler is registered, C++ keeps its default behaviour.</p>
+      <p>Events of the whole game reach a function with <code>[on_event]</code>, whose parameter is the event (<code>function on_month(ev : event_advance_month)</code>), or the method <code>on_&lt;event&gt;</code> of a window or mission.</p>
 
       <h2 id="features">Feature Flags</h2>
-      <p>Behaviour that differs from the original game sits behind a feature flag that is off by default. A flag is declared in three places:</p>
+      <p>Behaviour that differs from the original game sits behind a feature flag that is off by default. A flag is declared in two places:</p>
       <pre class="wiki-code">
 // src/game/game_config.h
 extern game_feature gameplay_change_fort_rotation;
 
 // src/game/game_config.cpp
 game_feature gameplay_change_fort_rotation{ "gameplay_change_fort_rotation", "#TR_CONFIG_FORT_ROTATION", false, false };
-
-// src/scripts/game.js, inside game_features { … }
-@gameplay_change_fort_rotation {}
 </pre>
-      <p>The <code>#TR_CONFIG_…</code> key is the settings label; add it to <code>src/localization/localization_en.loc</code> and the other localization files you maintain. C++ checks the flag with <code>game_features::gameplay_change_fort_rotation.to_bool()</code>, scripts with <code>game_features.gameplay_change_fort_rotation</code>.</p>
+      <p>The <code>#TR_CONFIG_…</code> key is the settings label; add it to <code>src/localization/localization_en.loc</code> and the other localization files you maintain. C++ checks the flag with <code>game_features::gameplay_change_fort_rotation.to_bool()</code>, scripts with <code>game_feature("gameplay_change_fort_rotation")</code>. <code>src/scripts/das/app/feature_groups.das</code> puts it on a page of the options window.</p>
 
       <h2 id="pitfalls">Pitfalls</h2>
       <ul class="wiki-list">
-        <li><strong>A misspelt field is not an error.</strong> C++ reads only the names listed in <code>ANK_CONFIG_STRUCT</code>; any other name silently stays a script-only field, and the C++ value keeps its default.</li>
-        <li><strong>A new C++ field must be listed.</strong> Adding a member to <code>static_params</code> without adding it to <code>ANK_CONFIG_STRUCT</code> leaves it zero.</li>
-        <li><strong>The object name must match the class name.</strong> Renaming the class without renaming the script object stops the game at startup with <code>Failed to load building static params</code>.</li>
+        <li><strong>A new C++ field must be listed.</strong> A member of <code>static_params</code> that <code>ANK_CONFIG_STRUCT</code> does not list is unknown to das.</li>
         <li><strong>Script edits need a rebuild</strong> unless the game runs with <code>--mixed</code>. Integral tests in <code>tests/</code> are the exception: they load from disk.</li>
         <li><strong>The first start of a build is slower.</strong> The game compiles the das scripts and keeps the result in <code>das_cache</code> in the user folder; later starts read it from there. A new build, a changed script or a damaged file makes the game compile again, and the folder can be deleted at any time.</li>
-        <li><strong>A broken handler name fails silently.</strong> A typo in <code>[es=(object, event)]</code> registers a handler nobody calls.</li>
       </ul>
     </div>
   </main>

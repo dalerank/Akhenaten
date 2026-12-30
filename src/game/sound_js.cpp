@@ -1,5 +1,3 @@
-#include "js/js.h"
-#include "js/js_defines.h"
 #include "js/js_game.h"
 #include "sound/sound.h"
 #include "sound/sound_city.h"

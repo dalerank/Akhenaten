@@ -17,10 +17,6 @@
 #include "game/game_config.h"
 #include "game/governor_journal.h"
 #include "io/gamestate/boilerplate.h"
-#include "game/game_system.h"
-#include "js/js.h"
-#include "js/js_game.h"
-#include "mujs/mujs.h"
 #include "graphics/screenshot.h"
 #include "platform/arguments.h"
 #include "platform/child_process.h"
@@ -41,8 +37,6 @@
 #include <thread>
 #include <vector>
 
-bool g_test_signal_ready = false;
-
 namespace {
 
 int failure_count;
@@ -59,64 +53,6 @@ void expect_eq_str(pcstr got, pcstr expected, const char *expr) {
         logs::error("[integraltests] FAIL: %s (got '%s', expected '%s')", expr, got, expected);
         failure_count++;
     }
-}
-
-namespace es_func_test {
-
-static bstring128 g_es2str_from_init;
-static bstring128 g_hash_from_init;
-void init() {
-    g_es2str_from_init = js_helpers::es2str(__func__).c_str();
-    g_hash_from_init = js_helpers::es_hash_str("info_window_granary", __func__);
-}
-
-} // namespace es_func_test
-
-namespace es_func_decay_test {
-
-static bstring128 g_hash_from_init_via_pcstr;
-
-static void record_sub_event(pcstr sub_event) {
-    g_hash_from_init_via_pcstr = js_helpers::es_hash_str("info_window_granary", sub_event);
-}
-
-void init() {
-    record_sub_event(__func__);
-}
-
-} // namespace es_func_decay_test
-
-void run_es_hash_unit_tests() {
-    expect_eq_str(js_helpers::es_hash_str("b", "a"), "a+b", "es_hash_str sorts parts");
-    expect_eq_str(js_helpers::es_hash_str("init", "main_menu_screen"), "init+main_menu_screen",
-                  "es_hash_str init+section");
-    expect_eq_str(js_helpers::es_hash_str("file_dialog_load", "init"), "file_dialog_load+init",
-                  "es_hash_str file_dialog_load+init");
-    expect_eq_str(js_helpers::es_hash_str("info_window_granary", "init"), "info_window_granary+init",
-                  "es_hash_str granary info window");
-
-    es_func_test::init();
-    expect_eq_str(es_func_test::g_es2str_from_init, "init", "es2str(__func__) in init()");
-    expect_eq_str(es_func_test::g_hash_from_init, "info_window_granary+init",
-                  "es_hash_str(section, __func__) in init()");
-
-    es_func_decay_test::init();
-    expect_eq_str(es_func_decay_test::g_hash_from_init_via_pcstr, "info_window_granary+init",
-                  "es_hash_str(__func__) after decay to pcstr in init()");
-
-    const xstring section = "window_mission_won";
-    expect_eq_str(js_helpers::es_hash_str(section, "init"), "init+window_mission_won",
-                  "es_hash_str with xstring section");
-
-    // ANK_ESID(esid(pcstr)) must hash the passed id, not the helper's own __func__.
-    struct esid_probe {
-        ANK_ESID(city_animals)
-        static bstring128 create_herds() {
-            return esid(__func__);
-        }
-    };
-    expect_eq_str(esid_probe::create_herds(), "city_animals+create_herds",
-                  "ANK_ESID esid(__func__) uses caller name, not esid");
 }
 
 // Regression: bstring::cat() previously used snprintf(_data, _size, "%s%s", _data, s),
@@ -641,7 +577,6 @@ void run_integral_tests_impl() {
     expect_true(!ver.empty(), "get_version() non-empty");
 
     run_bstring_cat_unit_tests();
-    run_es_hash_unit_tests();
     run_archive_property_unit_tests();
     run_bvariant_unit_tests();
     run_isometric_split_unit_tests();
@@ -699,33 +634,6 @@ hvector<xstring, 16> list_test_files() {
     return {};
 }
 
-void pop_to(js_State *J, int baseline) {
-    while (J->gettop() > baseline) {
-        js_pop(J, 1);
-    }
-}
-
-// Call a global function with 0 args, swallowing return value and resetting
-// the sticky vm.have_error flag. Caller must have verified existence via
-// js_vm_global_is_callable. Returns true on success.
-bool call_global_void(js_State *J, const char *name) {
-    int baseline = J->gettop();
-    js_vm_reset_error();
-    js_getglobal(J, name);
-    js_pushnull(J); // `this` (functions don't use it)
-    int ok = js_vm_trypcall(J, 0);
-    pop_to(J, baseline);
-    return ok != 0;
-}
-
-// Global function declarations are non-configurable, so they cannot be deleted; overwrite instead.
-static void clear_global(js_State* J, const char* name) {
-    js_pushnull(J);
-    js_setglobal(J, name);
-}
-
-static constexpr int kMaxFramesPerTest = 600;
-
 static std::string test_stem(const xstring& name) {
     std::string stem = name.c_str();
     const size_t slash = stem.find_last_of("/\\");
@@ -751,9 +659,7 @@ static void write_test_result(const xstring& name, const std::string& reason, Ui
     out << "test=" << name.c_str() << "\n";
     out << "status=" << (reason.empty() ? "PASS" : "FAIL") << "\n";
     out << "ms=" << ms << "\n";
-    if (das_tests_t::is_test(name.c_str())) {
-        out << "checks=" << checks << "\n";
-    }
+    out << "checks=" << checks << "\n";
     if (!reason.empty()) {
         out << "reason=" << reason << "\n";
         for (const std::string& line : test_log_lines_with({"FAIL", "error:"}, 20)) {
@@ -771,11 +677,6 @@ static void draw_end_of_test(const xstring& name) {
 }
 
 static std::string log_problem(const xstring& name) {
-    if (test_log_contains("!!! TypeError:")) {
-        logs::error("[test:%s] FAIL: !!! TypeError: found in log", name.c_str());
-        return "TypeError in log";
-    }
-
     if (test_log_contains("[record-overflow]")) {
         logs::error("[test:%s] FAIL: a building record overflowed its save slot (see [record-overflow])", name.c_str());
         return "building record overflow";
@@ -794,107 +695,7 @@ static std::string log_problem(const xstring& name) {
     return {};
 }
 
-static std::string run_js_test(const xstring& name) {
-    // A test may rebuild the VM (disabling a mod does), which frees the previous js_State.
-    js_State* J = js_vm_state();
-    // Otherwise a test without run_test()/check_valid() would run the previous test's.
-    clear_global(J, "run_test");
-    clear_global(J, "check_valid");
-    const int stale = js_vm_force_idle_stack();
-    if (stale > 0) {
-        logs::info("[test:%s] cleared %d stale MuJS stack slot(s) before test", name.c_str(), stale);
-    }
-
-    const int load_baseline = J->gettop();
-    js_vm_reset_error();
-    logs::info("[test:%s] loading script", name.c_str());
-    if (!js_vm_load_file_and_exec(name.c_str())) {
-        logs::error("[test:%s] FAIL: load error", name.c_str());
-        pop_to(J, load_baseline);
-        js_vm_reset_error();
-        return "load error";
-    }
-    js_vm_sync({});           // run include() queued while loading the test script
-    pop_to(J, load_baseline); // discard top-level result residue
-    logs::info("[test:%s] script loaded", name.c_str());
-    const uint32_t vm_generation = js_vm_generation();
-
-    // run_test
-    if (!js_vm_global_is_callable(J, "run_test")) {
-        logs::error("[test:%s] FAIL: missing run_test()", name.c_str());
-        return "missing run_test()";
-    }
-    g_test_signal_ready = false;
-    logs::info("[test:%s] calling run_test()", name.c_str());
-    if (!call_global_void(J, "run_test")) {
-        logs::error("[test:%s] FAIL: run_test threw", name.c_str());
-        return "run_test threw";
-    }
-    logs::info("[test:%s] run_test() returned, signal_ready=%d", name.c_str(), g_test_signal_ready ? 1 : 0);
-
-    // Pump frames while the game runs as usual.
-    int frames = 0;
-    while (!g_test_signal_ready && frames < kMaxFramesPerTest && !g_app.quit) {
-        g_app.pump_one_frame();
-        ++frames;
-    }
-
-    draw_end_of_test(name);
-
-    if (!g_test_signal_ready) {
-        logs::error("[test:%s] FAIL: timeout after %d frames (forgot __test_signal_ready?)", name.c_str(), frames);
-        return "timeout, no __test_signal_ready";
-    }
-    logs::info("[test:%s] finished after %d frame(s)", name.c_str(), frames);
-
-    if (const std::string problem = log_problem(name); !problem.empty()) {
-        return problem;
-    }
-
-    if (js_vm_generation() != vm_generation) {
-        // The rebuilt VM no longer has this test's globals; load the file again for check_valid().
-        J = js_vm_state();
-        logs::info("[test:%s] VM was rebuilt during the test, reloading the script", name.c_str());
-        js_vm_reset_error();
-        const int reload_baseline = J->gettop();
-        js_vm_load_file_and_exec(name.c_str());
-        js_vm_sync({});
-        pop_to(J, reload_baseline);
-    }
-
-    // check_valid -> bool
-    if (!js_vm_global_is_callable(J, "check_valid")) {
-        logs::error("[test:%s] FAIL: missing check_valid()", name.c_str());
-        return "missing check_valid()";
-    }
-    const int cv_baseline = J->gettop();
-    js_vm_reset_error();
-    logs::info("[test:%s] calling check_valid() (log=%s)", name.c_str(), logs::output_path());
-    js_getglobal(J, "check_valid");
-    js_pushnull(J); // `this`
-    int cv_ok = js_vm_trypcall_keep_result(J, 0);
-    bool result = false;
-    if (cv_ok) {
-        // Accept any truthy return: explicit boolean is normal, but
-        // returning 1, "ok", an object, etc. should also count as PASS.
-        result = (js_toboolean(J, -1) != 0);
-    }
-    pop_to(J, cv_baseline);
-    logs::flush();
-
-    std::string reason;
-    if (!cv_ok) {
-        logs::error("[test:%s] FAIL: check_valid threw", name.c_str());
-        reason = "check_valid threw";
-    } else if (!result) {
-        logs::error("[test:%s] FAIL (check_valid returned false)", name.c_str());
-        reason = "check_valid returned false";
-    }
-
-    return reason;
-}
-
-static std::string run_das_test(const xstring& name) {
+static std::string run_test(const xstring& name) {
     const xstring limit = g_args.get_str("integraltest_timeout");
     const std::string stopped = das_tests().run(name.c_str(), limit.empty() ? 600 : std::atoi(limit.c_str()));
     draw_end_of_test(name);
@@ -923,25 +724,10 @@ static std::string run_one_test(const xstring& name, const game_features::snapsh
     game_features::restore(features_at_start);
     game_features::gameopt_ironwill.set(false);
 
-    std::string reason = das_tests_t::is_test(name.c_str()) ? run_das_test(name) : run_js_test(name);
-
-    // MuJS value stack must be idle-empty between tests (catches hot-reload leaks).
-    const int leaked = js_vm_force_idle_stack();
-    if (leaked > 0) {
-        logs::error("[test:%s] FAIL: MuJS stack not idle after test (leaked %d slot(s))", name.c_str(), leaked);
-        if (reason.empty()) {
-            reason = "MuJS stack not idle after test";
-        }
-    }
-    return reason;
+    return run_test(name);
 }
 
 int run_test_files() {
-    if (!js_vm_state()) {
-        logs::error("[integraltests] JS VM not initialized");
-        return 1;
-    }
-
     auto files = list_test_files();
     int failed = 0;
     for (int i = 1; i < (int)files.size(); ++i) {
@@ -998,12 +784,6 @@ int run_test_files() {
         }
         write_test_result(name, reason, ms, das_tests().checks());
     }
-    js_vm_reset_error();
-    const int final_leak = js_vm_force_idle_stack();
-    if (final_leak > 0) {
-        logs::error("[integraltests] FAIL: MuJS stack not idle after suite (leaked %d)", final_leak);
-        ++failed;
-    }
     logs::info("[integraltests] %d passed, %d failed", passed, failed);
     return failed == 0 ? 0 : 1;
 }
@@ -1030,7 +810,7 @@ hvector<xstring, 16> list_integral_test_files() {
                 return;
             }
             // vfs::file_has_extension expects the extension without the dot.
-            if (!vfs::file_has_extension(e, "js") && !vfs::file_has_extension(e, "das")) {
+            if (!vfs::file_has_extension(e, "das")) {
                 return;
             }
             vfs::path path = e;
@@ -1053,11 +833,6 @@ int run_integral_tests() {
 
     run_integral_tests_impl();
     const int tests_rc = run_test_files();
-
-    const xstring& baseline = g_args.get_str("config_keys_baseline");
-    if (!baseline.empty()) {
-        failure_count += archive_check::check_baseline(baseline.c_str(), g_args.is("config_keys_update", false));
-    }
 
     int shard = 0;
     int shards = 1;
@@ -1149,8 +924,7 @@ namespace {
             if (line.find("[integraltests] ") != std::string::npos && line.find(" passed, ") != std::string::npos) {
                 summary = true;
             }
-            if (line.find("[config-keys] FAIL") != std::string::npos
-                || line.find("[integraltests] finished with") != std::string::npos
+            if (line.find("[integraltests] finished with") != std::string::npos
                 || line.find("[integraltests] FAIL") != std::string::npos) {
                 problems.push_back(shard + ": " + line);
             }
@@ -1176,12 +950,6 @@ int integral_tests_parallel_jobs() {
 
 int run_integral_tests_parallel(int argc, char** argv, int jobs) {
     namespace fs = std::filesystem;
-    if (g_args.is("config_keys_update", false)) {
-        logs::error("[integraltests] --config-keys-update needs the whole suite in "
-                    "one process, drop --integraltest-jobs");
-        return 1;
-    }
-
     std::error_code ec;
     const fs::path base = fs::absolute(fs::path(platform.user_directory()), ec);
     std::vector<std::string> args_common;

@@ -443,7 +443,6 @@ public:
 
     tile2i access_tile();
 
-    static const metainfo &get_info(const xstring type);
 
     template<typename T>
     building_impl *acquire_impl() {

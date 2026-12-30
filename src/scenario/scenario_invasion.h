@@ -61,7 +61,7 @@ struct invasion_opts_t {
     e_formation_attack_type attack_type = FORMATION_ATTACK_RANDOM;
     tile2i invasion_point;
     uint8_t want_destroy = 0;
-    // Optional resolve branches (JS tags → ONLY_VIA chain events). 0 = none.
+    // Optional resolve branches (script tags → ONLY_VIA chain events). 0 = none.
     uint16_t on_completed_tag = 0;
     uint16_t on_refusal_tag = 0;
     uint16_t on_defeat_tag = 0;
@@ -75,7 +75,7 @@ struct invasion_opts_t {
     bool announce = true;
 };
 
-// Map pak/JS invasion_attack_target (EVENT_ATTACK_TARGET_*) → formation attack_type.
+// Map pak/script invasion_attack_target (EVENT_ATTACK_TARGET_*) → formation attack_type.
 e_formation_attack_type formation_attack_from_event_target(int invasion_attack_target);
 
 enum e_invasion_outcome : uint8_t {

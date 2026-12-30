@@ -2,7 +2,6 @@
 
 #include "city/city_religion.h"
 #include "core/archive.h"
-#include "game/game_system.h"
 
 enum e_festival_type : uint8_t {
     FESTIVAL_NONE = 0,
@@ -22,9 +21,7 @@ struct event_player_schedule_festival {
     int cult;
 };
 
-struct city_festival_t : public game_system {
-    ANK_ESID(city_festival)
-
+struct city_festival_t {
     int8_t months_till_next;
     e_god planned_god;
     e_festival_type planned_size;

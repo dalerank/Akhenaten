@@ -8,9 +8,9 @@
 #include "core/log.h"
 #include "core/string.h"
 #include "das/das_vm.h"
-#include "js/js.h"
 #include "game/game_config.h"
 #include "core/settings_vars.h"
+#include "core/vfs/script_files.h"
 #include "core/vfs/vfs.h"
 #include "core/frame_hooks.h"
 #include "game/game_events.h"
@@ -111,22 +111,6 @@ namespace {
             }
         }
         return nullptr;
-    }
-
-    // A mod file that shares its path with a built-in script is queued under the built-in's key,
-    // so a later `import` of that path does not run it a second time.
-    void mods_queue_scripts(const mod_info& mod) {
-        for (const auto& s : mod.scripts) {
-            if (vfs::file_has_extension(s.c_str(), "das")) {
-                continue;
-            }
-            bstring256 builtin(":", s.c_str());
-            if (vfs::internal_file_open(builtin.c_str()).first) {
-                js_vm_reload_file(builtin.c_str());
-            } else {
-                js_vm_reload_file(s.c_str());
-            }
-        }
     }
 } // namespace
 
@@ -295,37 +279,10 @@ bool mods_manager_t::apply_saved_mods() {
 
     const xstring save = game_session().last_loaded_mission;
     logs::info("[mods] switched to the save's mods (%s), reloading %s", mods_describe(saved).c_str(), save.c_str());
-    // Frame end events run before js_vm_frame_end, and one queued from a callback runs a frame
+    // Frame end events run before the scripts are refreshed, and one queued from a callback runs a frame
     // later: the double hop loads the save after the scripts of the new mod set are in.
     frame_events().on_frame_end.add([save] { frame_events().on_frame_end.add([save] { GamestateIO::load_savegame(save.c_str()); }); });
     return true;
-}
-
-void mods_manager_t::queue_enabled_scripts() {
-    for (const auto& it : _list) {
-        if (it->enabled && it->mounted && !it->broken) {
-            mods_queue_scripts(*it);
-        }
-    }
-}
-
-xstring mods_manager_t::owner_of_script(pcstr text) const {
-    if (!text || !*text) {
-        return {};
-    }
-    for (const auto& m : _list) {
-        if (!m->mounted || m->path.empty()) {
-            continue;
-        }
-        const size_t len = strlen(m->path.c_str());
-        // "<mod path>/" so that mods/a is not taken for mods/a_b.
-        for (pcstr p = strstr(text, m->path.c_str()); p; p = strstr(p + 1, m->path.c_str())) {
-            if (p[len] == '/') {
-                return m->name;
-            }
-        }
-    }
-    return {};
 }
 
 bool mods_manager_t::mark_broken(xstring id, pcstr reason) {
@@ -336,7 +293,7 @@ bool mods_manager_t::mark_broken(xstring id, pcstr reason) {
     mod->broken = true;
     logs::error("[mods] %s is broken (%s); its scripts stay unloaded until it is switched off and on", id.c_str(),
       reason ? reason : "script error");
-    js_vm_request_reset();
+    das_vm().request_refresh();
     if (mod->has_das()) {
         das_vm().request_reload();
     }
@@ -601,7 +558,7 @@ void mods_manager_t::toggle(xstring name) {
 }
 
 void mods_manager_t::remount() {
-    bool reset_vm = false;
+    bool refresh = false;
     bool reload_das = false;
     for (auto& it : _list) {
         if (!it->downloaded) {
@@ -620,7 +577,7 @@ void mods_manager_t::remount() {
                 mod.mounted = true;
                 mod.broken = false;
                 mod.fill_entries();
-                mods_queue_scripts(mod);
+                refresh |= !mod.scripts.empty();
                 reload_das |= mod.has_das();
             }
         } else {
@@ -632,15 +589,14 @@ void mods_manager_t::remount() {
 
             if (mod.mounted) {
                 mod.mounted = false;
-                // Scripts cannot be unloaded one by one: rebuild the VM without this mod.
-                reset_vm |= !mod.scripts.empty();
+                refresh |= !mod.scripts.empty();
                 reload_das |= mod.has_das();
             }
         }
     }
 
-    if (reset_vm) {
-        js_vm_request_reset();
+    if (refresh) {
+        das_vm().request_refresh();
     }
     if (reload_das) {
         das_vm().request_reload();
@@ -652,6 +608,10 @@ void mods_manager_t::remount() {
 
 void mods_manager_t::init(const mods_options& opts) {
     _list.clear();
+    vfs::script_files().set_mod_lookup([](pcstr path) -> vfs::script_file {
+        const mod_reader found = mods_manager().find_script(path, true);
+        return {found.reader, found.path.c_str(), found.mod};
+    });
 
     _isolated = opts.isolated;
     _directory_override.clear();

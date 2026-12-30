@@ -284,9 +284,6 @@ das_mission_program* das_missions_t::program(int id) {
     auto loaded = std::make_unique<das_mission_program>();
     if (loaded->load(id, file->second)) {
         it->second = std::move(loaded);
-        if (mission_script_t::js_exists(id)) {
-            logs::warn("[das] the JS object mission%d is not used, %s replaces it", id, file->second.c_str());
-        }
     }
     return it->second.get();
 }

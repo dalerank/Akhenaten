@@ -30,7 +30,7 @@ jobs:
         SDL_AUDIODRIVER: dummy
       run: |
         set +e
-        ./build/akhenaten --integraltests --integraltest-jobs $(nproc) --user-dir integraltests --nocrashdlg --no-logo --no-resource --nosound --window --size 800x600 --config-keys-baseline tools/config_keys_baseline.txt
+        ./build/akhenaten --integraltests --integraltest-jobs $(nproc) --user-dir integraltests --nocrashdlg --no-logo --no-resource --nosound --window --size 800x600
         echo "rc=$?" >> "$GITHUB_OUTPUT"
         exit 0
     - name: Render summary

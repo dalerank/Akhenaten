@@ -39,7 +39,7 @@ enum e_laborer_action : uint16_t {
     // Non-OG sentinel: do_gotobuilding / do_goto route-lost → poof (removed in later commits).
     ACTION_14_LABORER_ROUTE_LOST = 14,
 
-    // Transitional aliases (pre-OG names used by older call sites / JS).
+    // Transitional aliases (pre-OG names used by older call sites / scripts).
     ACTION_9_WORKER_CREATED = ACTION_9_LABORER_GOING_OUT,
     ACTION_10_WORKER_GOING = ACTION_10_LABORER_TO_FARM,
     ACTION_11_WORKER_GOING_TO_PLACE = ACTION_21_LABORER_TO_LEVEL_TILE,

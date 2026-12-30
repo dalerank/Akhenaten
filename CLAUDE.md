@@ -57,8 +57,8 @@ Engine `data/` ships inside the app bundle. The iOS build cannot be built or run
 Sources are collected via `file(GLOB ...)` with **no `CONFIGURE_DEPENDS`**, so a brand-new
 `.cpp`/`.h` is **not** picked up by a plain `cmake --build`. Re-run the configure step first
 (`cmake --preset <preset>`), then build. Editing existing files needs no reconfigure.
-(`src/scripts/*.js` are embedded at build time into `*.js.cpp` — a rebuild re-embeds them;
-`tests/*.das` and `tests/*.js` load from disk and need no rebuild.)
+(`src/scripts/das/**/*.das` and `src/localization/*.loc` are embedded at build time — a rebuild re-embeds them;
+`tests/*.das` load from disk and need no rebuild.)
 
 ## Run & Debug
 
@@ -89,9 +89,9 @@ Sources are collected via `file(GLOB ...)` with **no `CONFIGURE_DEPENDS`**, so a
 --mods PATH           mods folder instead of <data>/mods (relative to the working directory);
                       with --integraltests the only mod source (default tests/fixtures/mods),
                       the user's enabled list and <data>/Scripts, ./Scripts are ignored
---mixed PATH          hot-reload JS scripts from PATH (dev mode); PATH is searched before every other
+--mixed PATH          hot-reload the scripts in PATH/das (dev mode); PATH is searched before every other
                       script folder (mods still come first); the texts in PATH/../localization are hot-reloaded too
---unpack_scripts      extract embedded JS and texts (localization/*.loc) to <data>/Scripts with akhenaten_scripts_version.txt; a Scripts/
+--unpack_scripts      extract the embedded texts (localization/*.loc) to <data>/Scripts with akhenaten_scripts_version.txt; a Scripts/
                       folder (in <data> or the working dir) is used only while that stamp matches the
                       running build, otherwise it is ignored with a "[scripts] ignoring" log line
 --integraltests       run the built-in integral test suite and exit (see "Testing" below)
@@ -105,23 +105,14 @@ Sources are collected via `file(GLOB ...)` with **no `CONFIGURE_DEPENDS`**, so a
 --screenshot-dir PATH directory for screenshots (created if missing; default: working dir)
 --das-run PATH        compile the das file, run its main() : int, log and exit with it
                       (the das smokes are tests/das/*.das, run from the repository root)
---config-compare NAME compare the das config of a building or figure with its JS config (NAME = building_x, figure_x
-                      or all), log the differences, exit with the number of configs that differ (for moving configs
-                      to das)
 --check-texts LANG    check the text files of a language (or all) against the English ones: broken rows, repeated keys,
                       lost [names], how much is translated; with one language also log every text left to translate;
                       exits with 1 on errors
 --governor-report FILE [FILE2]  summarise a governor journal (<user-dir>/governor/*.jsonl) and, with a second
                       journal, show where the two runs diverge; prints to stdout and exits
---logjsfiles          log which JS files are opened
---log-js-handlers     log when JS event handlers are registered
 --log-resources       log resource loading (textures, image packs)
 --log-sound           log which sound files the game tries to load
 --log-sound-events    log each sound effect / music event: where it is sent (file:line) and when it plays
---log-config-keys     warn about config keys nothing reads and non-zero C++ defaults a missing key resets to 0
-                      (a value of the wrong type is always reported as "[config] ... expected number")
---config-keys-baseline PATH  with --integraltests, fail on config key issues not listed in PATH (implies --log-config-keys)
---config-keys-update  with --config-keys-baseline, rewrite PATH from this run instead of checking it
 --user-dir PATH       use PATH instead of the per-user app folder (integral-test log, options) — for parallel runs
 --discord-log         verbose Discord RPC logging
 --nocrashdlg          suppress crash dialog
@@ -136,12 +127,6 @@ Last positional argument = path to Pharaoh installation directory.
 ### Tracy profiler
 Tracy v0.13.1 is enabled by default. **Must use Tracy GUI v0.13.1** — other versions cause protocol mismatch.
 Download: https://github.com/wolfpld/tracy/releases/tag/v0.13.1
-
-### JS debugging (VS Code)
-MuJS scripts can be debugged via DAP:
-1. In-game console: `js_debugger start` (default port 4711)
-2. In VS Code: attach configuration, type `mujs`, `localhost:4711`
-See `DEBUGGER_VSCODE.md` for full walkthrough.
 
 ## Code Style
 
@@ -163,11 +148,6 @@ direction core < grid < sim < presentation < app (directory → layer map in the
 headers of its own layer or lower. Known violations live in `tools/layers_baseline.txt`; only new ones
 fail. When you remove a violation, delete its baseline line (or run `--update` after a cleanup);
 never add lines to silence a new one. `--summary` prints counts per layer pair.
-
-`--integraltests --config-keys-baseline tools/config_keys_baseline.txt` (what the integral-test CI job runs)
-fails the suite on C++ defaults zeroed by a missing config key and on unknown keys that the baseline does not
-list (`[config-keys]` lines in the log); a wrong-typed value always fails. Add `--config-keys-update` to rewrite
-the baseline after a cleanup; never add lines to silence a new issue.
 
 ### Comments
 
@@ -200,8 +180,7 @@ leave useful existing comments alone.
 
 ## Testing — integral tests
 
-`tests/*.das` and `tests/*.js` are the integral test suite (598 files, numbered `000`-`597` in run order; only 319 and
-589 are JS, they test the JS machine itself). It is a CI gate
+`tests/*.das` are the integral test suite (595 files, numbered `000`-`594` in run order). It is a CI gate
 (`.github/workflows/akhenaten_integral_tests.yml`); a red run blocks the PR.
 **This is the default way to verify a change.**
 
@@ -209,7 +188,7 @@ Run the whole suite in parallel (the invocation CI uses): the process starts N c
 every N-th test with its own user dir `<user-dir>/shard-<i>`, then prints the failures with their reasons, the slowest
 tests and `[integraltests] N passed, M failed, K problem(s)`, and writes `summary.txt` / `summary.md` to `--user-dir`:
 ```
-build/RelWithDebInfo/akhenaten.exe --integraltests --integraltest-jobs 8 --user-dir build/integraltests --no-logo --no-resource --nosound --window --size 800x600 --config-keys-baseline tools/config_keys_baseline.txt
+build/RelWithDebInfo/akhenaten.exe --integraltests --integraltest-jobs 8 --user-dir build/integraltests --no-logo --no-resource --nosound --window --size 800x600
 ```
 One process, no shards:
 ```
@@ -223,7 +202,7 @@ build/RelWithDebInfo/akhenaten.exe --integraltests --integraltest-only 006 --no-
 Exit code is `0` only when every test passed. `--integraltest-shard I/N` keeps every N-th selected test from
 index I (what `--integraltest-jobs` passes to each child).
 
-Every test leaves `<user-dir>/results/<test stem>.result` (`status=PASS|FAIL`, `ms=`, `checks=` for das, and for a failure `reason=`
+Every test leaves `<user-dir>/results/<test stem>.result` (`status=PASS|FAIL`, `ms=`, `checks=`, and for a failure `reason=`
 plus the test's `FAIL`/`error:` log lines), so a run is read from those files, not from one shared log.
 
 Results go to the log, **not** to stdout:
@@ -255,7 +234,7 @@ default set, like the reference playthroughs.
 Pin the OG value; never change the expected numbers to the Enhanced ones.
 
 ### Writing a test
-New tests are written in das. A test is `tests/NNN_name.das`, discovered automatically, with
+A test is `tests/NNN_name.das`, discovered automatically, with
 `require tests/integral_test` and `[export] function run_test()`; the end of the function ends the test:
 - it calls the test natives (`src/js/test/*.cpp`) and engine natives without the leading underscores, typed by the compiler:
   `__test_set_treasury` is `test_set_treasury`; also the game's `[script_call]` functions and `emit(event_x(...))`
@@ -265,17 +244,11 @@ New tests are written in das. A test is `tests/NNN_name.das`, discovered automat
   the test with the reason in its `.result` file
 - shared helpers live in `tests/das/integral_test.das`; `tests/README.md` lists what is there
 
-A JS test defines two globals:
-- `run_test()` — drives the game via `__test_*` helpers, must end with `__test_signal_ready()`
-  (otherwise the runner fails it on a frame timeout)
-- `check_valid()` — returns truthy on success; usually asserts via
-  `__test_find_inlog('[test-marker] …')` against markers the game logs
-
 A regression test must be seen failing on the old code before the fix (or say why it cannot be); a test that
 passes on both says nothing about the bug.
 
 Test files load from disk, so a new or edited test needs **no rebuild** — unlike
-`src/scripts/*.js`, which are embedded at build time.
+the scripts of the game, which are embedded at build time.
 
 ## Verification
 
@@ -333,13 +306,12 @@ src/
 ├── core/         utilities (CRC32, ZIP, threading, math, logging)
 ├── debug/        tile overlay / ImGui debug registration
 ├── dev/          dev tooling (console commands, event history)
-├── js/           MuJS JavaScript VM integration
+├── js/           natives, objects and events the C++ side offers to das; test natives (test/)
 ├── das/          daScript runtime: the game VM (das_vm.h), bindings, --das-run
-├── scripts/      embedded game das (das/: figures, buildings, missions, overlays, windows) and JS (building/, city/)
+├── scripts/      embedded game das (das/: figures, buildings, missions, overlays, windows) 
 ├── localization/ texts of every language (*.loc: tables read as data, never run)
 └── platform/     platform-specific code (Android, Vita, Switch)
 ```
 (`bzip/`, `lame/`, `lzma/` are vendored third-party sources — don't edit them.
-`mujs/` is vendored too, but it is a fork we actively modify — see `src/mujs/CLAUDE.md`.
 `das/dascript/` is our modified daScript (v0.6.5), kept in sync with its own repository — see
 `src/das/dascript/CLAUDE.md`.)

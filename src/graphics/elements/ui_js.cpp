@@ -1,12 +1,7 @@
-#include "js/js.h"
-
 #include "ui.h"
 #include "ui_internal.h"
 #include "core/profiler.h"
 #include "js/js_game.h"
-#include "graphics/elements/ui_js.h"
-#include "mujs/jsi.h"
-#include "mujs/jsvalue.h"
 #include "widget/widget_sidebar.h"
 #include "widget/sidebar/editor.h"
 #include "city/city.h"
@@ -40,17 +35,6 @@
 
 #include <cstring>
 #include <utility>
-
-vec2i js_tovec2i(js_State *J, int idx) {
-    return J->to<vec2i>(idx);
-}
-
-xstring js_xref(js_State* J) {
-    js_StringNode new_ref = js_ref(J);
-    xstring new_ref_str;
-    new_ref_str._set(new_ref);
-    return new_ref_str;
-}
 
 void __ui_draw_image(int imgid, vec2i pos) {
     ui::eimage(imgid, pos);
@@ -221,8 +205,7 @@ int ANK_FUNCTION_UNIFIED(__ui_draw_button)(const bvariant_map &args) {
         if (!onclick_event.empty()) {
             const int32_t p1 = args.i32("param1", 0);
             const int32_t p2 = args.i32("param2", 0);
-            ui::dispatch_autoconfig_es_event(ui::get_current_widget(), onclick_event,
-                bvariant_map{{"param1", p1}, {"param2", p2}});
+            ui::widget_event(ui::get_current_widget(), onclick_event, bvariant_map{{"param1", p1}, {"param2", p2}});
         }
         return 1;
     }
@@ -391,312 +374,6 @@ ui::element* __ui_get_element(xstring element_id) {
     return (w && !element_id.empty()) ? &(*w)[element_id] : nullptr;
 }
 
-// In MuJS: index 0 = this, index 1 = first argument.
-static js_StringNode property_id = js_intern("id");
-static js_StringNode property_undefined = js_intern("undefined");
-
-ui::element* ui::GET_ELEM(js_State* J) {
-    J->getproperty(0, property_id);
-    js_StringNode id = J->isstring(-1) ? js_tostring(J, -1) : nullptr;
-    js_pop(J, 1);
-    if (!id || id == property_undefined) {
-        logs::error("UI element proxy: id is undefined");
-        js_stacktrace(J);
-        return nullptr;
-    }
-
-    xstring id_str;
-    id_str._set(id);
-    return __ui_get_element(id_str);
-}
-
-void ui::proxy_get_text(js_State* J) {
-    auto elem = GET_ELEM(J);
-    J->pushstring(elem ? elem->text().c_str() : "");
-}
-void ui::proxy_set_text(js_State* J) {
-    auto elem = GET_ELEM(J);
-    if (elem) {
-        elem->text(js_toxstring(J, 1).c_str());
-    }
-    J->pushundefined();
-}
-
-void ui::proxy_get_pos(js_State* J) {
-    auto elem = GET_ELEM(J);
-    const vec2i pos = elem ? elem->pos : vec2i{0, 0};
-    J->newvec2i(pos.x, pos.y);
-}
-
-void ui::proxy_get_screen_pos(js_State* J) {
-    auto elem = GET_ELEM(J);
-    const vec2i pos = elem ? elem->screen_pos() : vec2i{0, 0};
-    J->newvec2i(pos.x, pos.y);
-}
-
-void ui::proxy_set_pos(js_State* J) {
-    auto elem = GET_ELEM(J);
-    if (elem) {
-        elem->pos = js_tovec2i(J, 1);
-    }
-    J->pushundefined();
-}
-
-void ui::proxy_get_size(js_State* J) {
-    auto elem = GET_ELEM(J);
-    const vec2i sz = elem ? elem->pxsize() : vec2i{0, 0};
-    J->newvec2i(sz.x, sz.y);
-}
-
-void ui::proxy_set_size(js_State* J) {
-    auto elem = GET_ELEM(J);
-    if (elem) {
-        elem->set_pxsize(js_tovec2i(J, 1));
-    }
-    J->pushundefined();
-}
-
-void ui::proxy_get_enabled(js_State* J) {
-    auto elem = GET_ELEM(J);
-    js_pushboolean(J, elem ? elem->enabled : false);
-}
-void ui::proxy_set_enabled(js_State* J) {
-    auto elem = GET_ELEM(J);
-    if (elem) {
-        elem->set_enabled(js_toboolean(J, 1));
-    }
-    J->pushundefined();
-}
-void ui::proxy_get_readonly(js_State* J) {
-    auto elem = GET_ELEM(J);
-    js_pushboolean(J, elem ? elem->readonly : false);
-}
-void ui::proxy_set_readonly(js_State* J) {
-    auto elem = GET_ELEM(J);
-    if (elem) {
-        elem->readonly = js_toboolean(J, 1);
-    }
-    J->pushundefined();
-}
-void ui::proxy_get_darkened(js_State* J) {
-    auto elem = GET_ELEM(J);
-    js_pushnumber(J, elem ? elem->darkened : 0);
-}
-void ui::proxy_set_darkened(js_State* J) {
-    auto elem = GET_ELEM(J);
-    if (elem) {
-        if (J->isboolean(1)) {
-            elem->darkened = js_toboolean(J, 1) ? 1 : 0;
-        } else {
-            elem->darkened = (uint8_t)js_tointeger(J, 1);
-        }
-    }
-    J->pushundefined();
-}
-void ui::proxy_get_font(js_State* J) {
-    auto elem = GET_ELEM(J);
-    js_pushnumber(J, elem ? elem->font() : FONT_INVALID);
-}
-void ui::proxy_set_font(js_State* J) {
-    auto elem = GET_ELEM(J);
-    if (elem) {
-        elem->font((int)js_tonumber(J, 1));
-    }
-    J->pushundefined();
-}
-
-void ui::proxy_get_text_color(js_State* J) {
-    auto elem = GET_ELEM(J);
-    js_pushnumber(J, elem ? elem->text_color() : COLOR_NULL);
-}
-void ui::proxy_set_text_color(js_State* J) {
-    auto elem = GET_ELEM(J);
-    if (elem) {
-        elem->text_color((color)(unsigned int)js_tonumber(J, 1));
-    }
-    J->pushundefined();
-}
-
-void ui::proxy_set_image(js_State* J) {
-    auto elem = GET_ELEM(J);
-    if (elem) {
-        elem->image((int)js_tonumber(J, 1));
-    }
-    J->pushundefined();
-}
-void ui::proxy_get_image_tid(js_State* J) {
-    auto elem = GET_ELEM(J);
-    js_pushnumber(J, elem ? elem->image().tid() : -1);
-}
-void ui::proxy_set_image_tid(js_State* J) {
-    auto elem = GET_ELEM(J);
-    if (elem) {
-        const int id = (int)js_tonumber(J, 1);
-        const image_t *img = image_get(id);
-        if (img) {
-            elem->image(img->desc());
-        }
-    }
-    J->pushundefined();
-}
-
-void ui::proxy_get_texture_id(js_State* J) {
-    auto elem = GET_ELEM(J);
-    auto btn = elem ? elem->dcast_image_button() : nullptr;
-    js_pushnumber(J, btn ? btn->texture_id : -1);
-}
-
-void ui::proxy_set_texture_id(js_State* J) {
-    auto elem = GET_ELEM(J);
-    if (auto btn = elem ? elem->dcast_image_button() : nullptr) {
-        btn->texture_id = (int)js_tonumber(J, 1);
-    }
-    J->pushundefined();
-}
-
-void ui::proxy_get_selected(js_State* J) {
-    auto elem = GET_ELEM(J);
-    js_pushboolean(J, elem ? elem->selected() : false);
-}
-
-void ui::proxy_get_hovered(js_State* J) {
-    auto elem = GET_ELEM(J);
-    js_pushboolean(J, elem ? elem->hovered() : false);
-}
-
-void ui::proxy_set_selected(js_State* J) {
-    auto elem = GET_ELEM(J);
-    if (elem) {
-        elem->select(js_toboolean(J, 1));
-    }
-    J->pushundefined();
-}
-
-void ui::proxy_set_tooltip(js_State* J) {
-    auto elem = GET_ELEM(J);
-    if (elem) {
-        elem->tooltip(js_toxstring(J, 1));
-    }
-    J->pushundefined();
-}
-
-void ui::proxy_set_ondraw(js_State* J) {
-    auto elem = GET_ELEM(J);
-    if (!elem) {
-        J->pushundefined();
-        return;
-    }
-
-    if (J->isnull(1) || J->isundefined(1)) {
-        elem->set_ref(ui::element::ONDRAW, "");
-        elem->ondraw(nullptr);
-        J->pushundefined();
-        return;
-    }
-
-    if (!J->iscallable(1)) {
-        elem->set_ref(ui::element::ONDRAW, "");
-        elem->ondraw(nullptr);
-        J->pushundefined();
-        return;
-    }
-
-    J->copy(1);
-    elem->set_ref(ui::element::ONDRAW, js_xref(J));
-    elem->ondraw(nullptr);
-    J->pushundefined();
-}
-void ui::proxy_set_textfn(js_State* J) {
-    auto elem = GET_ELEM(J);
-    if (!elem) {
-        J->pushundefined();
-        return;
-    }
-
-    if (J->isnull(1) || J->isundefined(1)) {
-        elem->set_ref(ui::element::TEXTFN, "");
-        J->pushundefined();
-        return;
-    }
-
-    if (!J->iscallable(1)) {
-        elem->set_ref(ui::element::TEXTFN, "");
-        J->pushundefined();
-        return;
-    }
-
-    J->copy(1);
-    elem->set_ref(ui::element::TEXTFN, js_xref(J));
-    J->pushundefined();
-}
-
-void ui::proxy_get_value(js_State* J) {
-    auto elem = GET_ELEM(J);
-    J->pushstring(elem ? elem->get_value() : "");
-}
-
-void ui::proxy_set_value(js_State* J) {
-    auto elem = GET_ELEM(J);
-    if (elem) {
-        elem->set_value(js_toxstring(J, 1).c_str());
-    }
-    J->pushundefined();
-}
-
-void ui::proxy_noop(js_State* J) {
-    (void)J;
-    J->pushundefined();
-}
-
-void ui::proxy_set_checkedfn(js_State* J) {
-    auto elem = GET_ELEM(J);
-    if (!elem) {
-        J->pushundefined();
-        return;
-    }
-
-    if (J->isnull(1) || J->isundefined(1)) {
-        elem->set_ref(ui::element::CHECKEDFN, "");
-        J->pushundefined();
-        return;
-    }
-
-    if (!J->iscallable(1)) {
-        elem->set_ref(ui::element::CHECKEDFN, "");
-        J->pushundefined();
-        return;
-    }
-
-    J->copy(1);
-    elem->set_ref(ui::element::CHECKEDFN, js_xref(J));
-    J->pushundefined();
-}
-
-void js_ui_register_element_proto(const xstring &kind, js_Object *proto) {
-    verify_no_crash(proto);
-    if (!proto) {
-        return;
-    }
-
-    ui::ui_state().element_protos[kind] = proto;
-}
-
-js_Object *js_ui_element_proto_for_kind(const xstring &kind) {
-    auto& protos = ui::ui_state().element_protos;
-    auto it = protos.find(kind);
-    if (it != protos.end()) {
-        return it->second;
-    }
-
-    auto def = protos.find(ui::element::skind());
-    if (def != protos.end()) {
-        return def->second;
-    }
-
-    verify_no_crash(false && "UI element prototype not found");
-    return nullptr;
-}
-
 void __ui_window_message_dialog_show(pcstr template_name) {
     window_message_dialog_show(template_name, -1, nullptr);
 }
@@ -708,7 +385,7 @@ void __ui_window_message_dialog(pcstr template_name) {
 ANK_FUNCTION_1(__ui_window_message_dialog)
 
 void __ui_window_message_dialog_show_city_message(xstring text_id, int message_id, int year, int month, int param1, int param2, int /*message_advisor*/) {
-    // Advisor comes from the message template (JS used to pass mm_text_id by mistake).
+    // Advisor comes from the message template.
     // use_popup=true so embedded SMK can play (live popups + archive, same as Julius).
     const lang_message& msg = localization().message(text_id);
     window_message_dialog_show_city_message(text_id, message_id, year, month, param1, param2, msg.advisor, true);
@@ -732,39 +409,3 @@ void __ui_set_window_pos(pcstr window_id, vec2i pos) {
     }
 }
 ANK_FUNCTION_2(__ui_set_window_pos)
-
-#define _R(name)            \
-    J->newnumber(name);  \
-    js_setglobal(J, #name);
-
-void js_register_ui_objects(js_State* J) {
-    ui::ui_state().element_protos.clear();
-    ui::ui_state().element_base_proto = ui_js_proto::push_base(J);
-
-    for (UiElementProtoRegIterator *s = UiElementProtoRegIterator::tail; s; s = s->next) {
-        s->func(J);
-    }
-    js_pop(J, 1);
-
-    _R(UiFlags_None)
-    _R(UiFlags_Darkened)
-    _R(UiFlags_Grayscale)
-    _R(UiFlags_PanelInner)
-    _R(UiFlags_LabelMultiline)
-    _R(UiFlags_AlignYCentered)
-    _R(UiFlags_NoBody)
-    _R(UiFlags_Rich)
-    _R(UiFlags_Selected)
-    _R(UiFlags_AlignCentered)
-    _R(UiFlags_NoScroll)
-    _R(UiFlags_AlignLeft)
-    _R(UiFlags_AlignXCentered)
-    _R(UiFlags_Readonly)
-    _R(UiFlags_NoBorder)
-    _R(UiFlags_Outline)
-    _R(UiFlags_SplitText)
-    _R(UiFlags_PanelSmall)
-    _R(UiFlags_PanelOuter)
-    _R(UiFlags_ThinBorder)
-    _R(UiFlags_Mirrored)
-}

@@ -2384,8 +2384,6 @@ localization_sp = [
   {key:"#top_menu_write_video_off", text:"Grabar vídeo DESACTIVADO"},
   {key:"#top_menu_buildings_on", text:"Edificios ACTIVADOS"},
   {key:"#top_menu_buildings_off", text:"Edificios DESACTIVADOS"},
-  {key:"#top_menu_js_debugger_on", text:"Depurador JS ACTIVADO"},
-  {key:"#top_menu_js_debugger_off", text:"Depurador JS DESACTIVADO"},
   {key:"#top_menu_editor_new_map", text:"Mapa nuevo"},
   {key:"#top_menu_editor_load_map", text:"Cargar mapa"},
   {key:"#top_menu_editor_save_map", text:"Guardar mapa"},

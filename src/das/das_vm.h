@@ -7,6 +7,7 @@
 #include "figure/figure_type.h"
 #include "overlays/city_overlay_fwd.h"
 
+#include <atomic>
 #include <cstdint>
 #include <initializer_list>
 #include <memory>
@@ -133,8 +134,6 @@ struct das_game_t;
 struct das_config_table {
     pcstr name;
     config_reflect::field_info (*type)();
-    const void* (*das_values)(pcstr name);
-    const void* (*script_values)(pcstr name);
     const das_config_table* next;
 
     static inline const das_config_table* tail = nullptr;
@@ -149,6 +148,8 @@ struct das_vm_t {
     const std::string& load_error() const { return error; }
     void shutdown();
     void request_reload() { reload_pending = true; }
+    void request_refresh() { refresh_pending = true; }
+    bool take_refresh_request() { return refresh_pending.exchange(false); }
     bool reload();
     bool figure_call(e_das_figure_hook hook, figure& f, int32_t arg = 0);
     bool herd_call(e_das_figure_hook hook, formation& herd);
@@ -170,7 +171,6 @@ struct das_vm_t {
     std::unique_ptr<das_script> open_file(pcstr file, bool persistent_heap = false);
     bool config_file(pcstr file, pcstr name, void* table);
     bool building_preview(e_das_building_hook hook, e_building_type type, das_planner_preview& preview);
-    int config_compare(pcstr name);
     int run_file(pcstr path);
     void console_call(pcstr name, console_args& args, console_output& out);
     void game_event(const xstring& name, const bvariant_map& payload);
@@ -187,7 +187,8 @@ struct das_vm_t {
 private:
     das_game_t* game = nullptr;
     std::string error;
-    bool reload_pending = false;
+    std::atomic<bool> reload_pending = false;
+    std::atomic<bool> refresh_pending = true;
 
     std::unique_ptr<das_game_t> load_game(pcstr scripts_folder);
 };
@@ -196,10 +197,7 @@ das_vm_t& das_vm();
 
 template <typename T>
 struct das_config_table_of : das_config_table {
-    explicit das_config_table_of(pcstr table_name)
-      : das_config_table{table_name, &table_type, &read_das, &read_script, tail} {
-        tail = this;
-    }
+    explicit das_config_table_of(pcstr table_name) : das_config_table{table_name, &table_type, tail} { tail = this; }
 
     static config_reflect::field_info table_type() { return config_reflect::describe<T>("", 0); }
 
@@ -212,18 +210,6 @@ struct das_config_table_of : das_config_table {
     static bool load_file(pcstr file, pcstr table_name, T& table) {
         table = T{};
         return das_vm().config_file(file, table_name, &table);
-    }
-
-    static const void* read_das(pcstr table_name) {
-        static T table;
-        load(table_name, table);
-        return &table;
-    }
-
-    static const void* read_script(pcstr table_name) {
-        static T table;
-        table = T{};
-        return g_config_arch.r(table_name, table) ? &table : nullptr;
     }
 };
 

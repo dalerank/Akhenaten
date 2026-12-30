@@ -69,12 +69,10 @@ file(GLOB IO_OG_SAVE_FILES ${SRC_ROOT}/io/og_save/*.cpp)
 file(GLOB RESOURCE_FILES ${SRC_ROOT}/resource/*.cpp)
 file(GLOB JS_FILES ${SRC_ROOT}/js/*.cpp)
 file(GLOB JS_TEST_FILES ${SRC_ROOT}/js/test/*.cpp)
-file(GLOB SCRIPTS_FILES ${SRC_ROOT}/scripts/*.cpp)
 file(GLOB NET_FILES ${SRC_ROOT}/net/*.cpp)
 file(GLOB LZMA_FILES ${SRC_ROOT}/lzma/*.c)
 file(GLOB BZIP_FILES ${SRC_ROOT}/bzip/*.c)
 file(GLOB LAME_FILES ${SRC_ROOT}/lame/libmp3lame/*.c)
-file(GLOB MUJS_FILES ${SRC_ROOT}/mujs/*.cpp)
 
 if(ANDROID)
     list(FILTER DEV_FILES EXCLUDE REGEX ".*/perfmon\\.cpp$")
@@ -140,20 +138,16 @@ set(SOURCE_FILES
     ${RESOURCE_FILES}
     ${JS_FILES}
     ${JS_TEST_FILES}
-    ${SCRIPTS_FILES}
     ${NET_FILES}
     ${LZMA_FILES}
     ${BZIP_FILES}
     ${LAME_FILES}
-    ${MUJS_FILES}
     ${IMGUI_FILES}
     ${DAS_GLUE_FILES}
 )
 
 # Embedded resources (CMRC).
 set(PROJECT_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../../../../../")
-set(SCRIPTS_FOLDER "${PROJECT_ROOT}/src/scripts")
-file(GLOB_RECURSE SCRIPT_FILES "${SCRIPTS_FOLDER}/*.js")
 file(GLOB LOCALIZATION_FILES "${PROJECT_ROOT}/src/localization/*.loc")
 set(RES_FOLDER "${PROJECT_ROOT}/res")
 
@@ -167,7 +161,6 @@ cmrc_add_resource_library(
 cmrc_add_resources(
     resources
     WHENCE ${PROJECT_ROOT}
-    ${SCRIPT_FILES}
     ${LOCALIZATION_FILES}
     ${PROJECT_ROOT}/data/neucha.ttf
     ${RES_FOLDER}/akhenaten_72.png
@@ -182,16 +175,11 @@ if (LAME_FILES)
     set_source_files_properties(${LAME_FILES} PROPERTIES COMPILE_FLAGS "-Wno-absolute-value")
 endif()
 
-if (MUJS_FILES)
-    set_source_files_properties(${MUJS_FILES} PROPERTIES COMPILE_FLAGS "-Wno-writable-strings")
-endif()
-
 set_source_files_properties(${SRC_ROOT}/core/interlocked.cpp PROPERTIES COMPILE_FLAGS "-Wno-atomic-alignment")
 
 # Include directories.
 target_include_directories(akhenaten PRIVATE
     ${SRC_ROOT}
-    ${SRC_ROOT}/mujs
     ${SRC_ROOT}/lame/include
     ${PREBUILT_INCLUDE_DIR}
     ${PREBUILT_INCLUDE_DIR}/SDL2

@@ -40,24 +40,7 @@
 #include <cmath>
 #include <utility>
 
-struct building_ev { building_id bid; };
-ANK_REGISTER_STRUCT_WRITER(building_ev, bid)
-
-struct building_tooltip_ev { building_id bid; int mx, my; };
-ANK_REGISTER_STRUCT_WRITER(building_tooltip_ev, bid, mx, my)
-
-struct add_resource_ev { building_id bid; int resource; int amount; int fid; };
-ANK_REGISTER_STRUCT_WRITER(add_resource_ev, bid, resource, amount, fid)
-
-struct produced_resources_ev { building_id bid; int resource; int amount; };
-ANK_REGISTER_STRUCT_WRITER(produced_resources_ev, bid, resource, amount)
-
 using namespace render_cmd;
-
-template<typename T>
-void building_impl::es_t(const T &ev, pcstr func) const {
-    js_event(ev, current_params().name, func);
-}
 
 void building_impl::on_create(int orientation) {
     if (!das_hook(DAS_BUILDING_ON_CREATE, orientation)) {
@@ -66,7 +49,6 @@ void building_impl::on_create(int orientation) {
 }
 
 void building_impl::base_on_create(int orientation) {
-    es("on_create");
 }
 
 void building_impl::on_place(int orientation, int variant) {
@@ -110,7 +92,6 @@ void building_impl::on_before_collapse() {
 }
 
 void building_impl::base_on_before_collapse() {
-    es("on_before_collapse");
 }
 
 void building_impl::on_destroy() {
@@ -120,7 +101,6 @@ void building_impl::on_destroy() {
 }
 
 void building_impl::base_on_destroy() {
-    es("on_destroy");
 }
 
 void building_impl::on_place_checks() {
@@ -130,7 +110,6 @@ void building_impl::on_place_checks() {
 }
 
 void building_impl::base_on_place_checks() {
-    es("on_place_checks");
 }
 
 void building_impl::update_graphic() {
@@ -143,8 +122,6 @@ void building_impl::base_update_graphic() {
     if (current_params().flags.work_anim) {
         set_animation(base.play_animation ? animkeys().work : animkeys().none);
     }
-
-    es("update_graphic");
 
     base.minimap_anim = anim("minimap");
 }
@@ -192,7 +169,6 @@ void building_impl::spawn_figure() {
 }
 
 void building_impl::base_spawn_figure() {
-    es("spawn_figure");
 }
 
 void building_impl::update_day() {
@@ -205,8 +181,6 @@ void building_impl::base_update_day() {
     update_animation();
     update_graphic();
     remove_dead_figures();
-
-    es("update_day");
 }
 
 void building_impl::update_month() {
@@ -216,7 +190,6 @@ void building_impl::update_month() {
 }
 
 void building_impl::base_update_month() {
-    es("update_month");
 }
 
 void building_impl::update_year() {
@@ -226,7 +199,6 @@ void building_impl::update_year() {
 }
 
 void building_impl::base_update_year() {
-    es("update_year");
 }
 
 figure *building_impl::get_figure_in_slot(int slot) {
@@ -486,7 +458,6 @@ void building_impl::update_animation() {
 
 void building_impl::base_update_animation() {
     base.play_animation = !is_enemies_nearby() && base.main()->num_workers > 0;
-    es("update_animation");
 }
 
 void building_impl::update_count() const {
@@ -527,10 +498,7 @@ void building_impl::draw_normal_anim(painter &ctx, const animation_context &rani
 }
 
 void building_impl::draw_tooltip(tooltip_context *c) const {
-    if (das_vm().building_call(DAS_BUILDING_DRAW_TOOLTIP, base, c->mpos.x, c->mpos.y)) {
-        return;
-    }
-    es_t(building_tooltip_ev{ base.id, c->mpos.x, c->mpos.y }, __func__);
+    das_vm().building_call(DAS_BUILDING_DRAW_TOOLTIP, base, c->mpos.x, c->mpos.y);
 }
 
 void building_impl::bind_dynamic(io_buffer* iob) {
@@ -596,7 +564,6 @@ void building_impl::store_resource(e_resource r, int16_t amount) {
 }
 
 void building_impl::base_add_resource(e_resource resource, int amount, figure_id fid) {
-    es_t(add_resource_ev{id(), (int)resource, amount, (int)fid}, "add_resource");
 }
 
 bool building_impl::add_resource(e_resource resource, int amount, figure_id fid) {
@@ -620,8 +587,7 @@ bool building_impl::add_resource(e_resource resource, int amount, figure_id fid)
 }
 
 void building_impl::produced_resources(e_resource resource, int amount) {
-    events::emit(event_produced_resources{ resource, amount });
-    es_t(produced_resources_ev{ id(), (int)resource, amount }, __func__);
+    events::emit(event_produced_resources{resource, amount});
 }
 
 const resource_value& building_impl::stored_first() const {
@@ -656,11 +622,7 @@ bvariant building_impl::get_property(const xstring &domain, const xstring &name)
 }
 
 bool building_impl::set_property(const xstring &domain, const xstring &name, const bvariant &value) {
-    if (domain == tags().building) {
-        return archive_helper::set(base, name, value, true);
-    }
-
-    return false;
+    return domain == tags().building && archive_helper::set(base, name, value, true);
 }
 
 int building_impl::get_orientation() const {
@@ -727,10 +689,6 @@ int building_impl::get_fire_risk(int value) const {
 
 bool building_impl::das_hook(e_das_building_hook hook, int arg, int arg2) const {
     return das_vm().building_call(hook, base, arg, arg2);
-}
-
-void building_impl::es(pcstr es_name) const {
-    es_t(building_ev{base.id}, es_name);
 }
 
 void building_impl::destroy_by_poof(bool clouds) {
@@ -849,8 +807,6 @@ void building_impl::base_highlight_waypoints() { // highlight the 4 routing tile
     if (road_tile.valid()) {
         map_highlight_set(road_tile, HIGHLIGHT_BLUE);
     }
-
-    es("highlight_waypoints");
 }
 
 void building_impl::on_tick(bool refresh_only) {

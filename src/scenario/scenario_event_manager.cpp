@@ -73,23 +73,25 @@ const e_event_invader_tokens_t ANK_CONFIG_ENUM(e_event_invader_tokens);
 const e_event_subtype_tokens_t ANK_CONFIG_ENUM(e_event_subtype_tokens);
 
 // Alias names that share numeric ids with the token_holder primaries (first name at
-// each value). js_register_token allows multiple globals → same int.
+// each value).
 void register_event_subtype_aliases(config::type_enum);
 namespace config {
 int ANK_CONFIG_PULL_VAR_NAME(register_event_subtype_aliases) = 1;
 }
 static config::EnumIterator ANK_CONFIG_CC1(config_handler, __LINE__)(register_event_subtype_aliases);
 void register_event_subtype_aliases(config::type_enum e) {
-    auto js_register_token = e.sink ? e.sink : &::js_register_token;
-    js_register_token(EVENT_SUBTYPE_CITY_FELL_TO_ENEMY, "EVENT_SUBTYPE_CITY_FELL_TO_ENEMY");
-    js_register_token(EVENT_SUBTYPE_GENERIC_REQUEST, "EVENT_SUBTYPE_GENERIC_REQUEST");
-    js_register_token(EVENT_SUBTYPE_FOREIGN_CITY_CONQUERED, "EVENT_SUBTYPE_FOREIGN_CITY_CONQUERED");
-    js_register_token(EVENT_SUBTYPE_CITY_ASKS_FOR_TROOPS, "EVENT_SUBTYPE_CITY_ASKS_FOR_TROOPS");
-    js_register_token(EVENT_SUBTYPE_DISTANT_BATTLE, "EVENT_SUBTYPE_DISTANT_BATTLE");
-    js_register_token(EVENT_SUBTYPE_NEW_TRADE_ROUTE, "EVENT_SUBTYPE_NEW_TRADE_ROUTE");
-    js_register_token(EVENT_SUBTYPE_REQ_FOR_FESTIVAL, "EVENT_SUBTYPE_REQ_FOR_FESTIVAL");
-    js_register_token(EVENT_SUBTYPE_LOST_TRADE_ROUTE, "EVENT_SUBTYPE_LOST_TRADE_ROUTE");
-    js_register_token(EVENT_SUBTYPE_CONSTRUCTION_PROJECT, "EVENT_SUBTYPE_CONSTRUCTION_PROJECT");
+    if (!e.sink) {
+        return;
+    }
+    e.sink(EVENT_SUBTYPE_CITY_FELL_TO_ENEMY, "EVENT_SUBTYPE_CITY_FELL_TO_ENEMY");
+    e.sink(EVENT_SUBTYPE_GENERIC_REQUEST, "EVENT_SUBTYPE_GENERIC_REQUEST");
+    e.sink(EVENT_SUBTYPE_FOREIGN_CITY_CONQUERED, "EVENT_SUBTYPE_FOREIGN_CITY_CONQUERED");
+    e.sink(EVENT_SUBTYPE_CITY_ASKS_FOR_TROOPS, "EVENT_SUBTYPE_CITY_ASKS_FOR_TROOPS");
+    e.sink(EVENT_SUBTYPE_DISTANT_BATTLE, "EVENT_SUBTYPE_DISTANT_BATTLE");
+    e.sink(EVENT_SUBTYPE_NEW_TRADE_ROUTE, "EVENT_SUBTYPE_NEW_TRADE_ROUTE");
+    e.sink(EVENT_SUBTYPE_REQ_FOR_FESTIVAL, "EVENT_SUBTYPE_REQ_FOR_FESTIVAL");
+    e.sink(EVENT_SUBTYPE_LOST_TRADE_ROUTE, "EVENT_SUBTYPE_LOST_TRADE_ROUTE");
+    e.sink(EVENT_SUBTYPE_CONSTRUCTION_PROJECT, "EVENT_SUBTYPE_CONSTRUCTION_PROJECT");
 }
 
 struct invader_phrases_t {
@@ -168,29 +170,6 @@ void event_ph_t::remember_cause(const event_ph_t& cause) {
     parent_item = (int8_t)cause.item.value;
     parent_amount = cause.amount.value;
     parent_city = (uint8_t)(event_manager_t::event_city(cause) + 1);
-}
-
-// OG scenario value: a fixed value, or with min/max a new roll for each chained copy (randomize_event_fields).
-void event_ph_value::archive_load(archive arch) {
-    f_min = (int16_t)arch.r_int("min", -1);
-    f_max = (int16_t)arch.r_int("max", -1);
-    f_fixed = (f_min >= 0 && f_max >= 0) ? -1 : value;
-}
-
-void event_ph_t::archive_load(archive arch) {
-    // Optional alias: resource: RESOURCE_* overlays item.value (requests/gifts/prices).
-    const e_resource resource = arch.r_type<e_resource>("resource");
-    if (resource != RESOURCE_NONE) {
-        item.value = resource;
-    }
-    time.year_min = time.year;
-    time.year_max = time.year;
-    if (type == EVENT_TYPE_EARTHQUAKE) {
-        data.earthquake.delay = (int16_t)arch.r_int("delay", 0);
-    }
-    if (type == EVENT_TYPE_INVASION) {
-        phrase_var = (int8_t)arch.r_int("warships", 0);
-    }
 }
 
 void event_manager_t::load_mission_metadata(const mission_id_t& missionid) {
@@ -1354,7 +1333,7 @@ void event_manager_t::process_event(int id, bool via_event_trigger, int chain_ac
         break;
 
     case EVENT_TYPE_INVASION:
-        // Campaign invasions are JS-driven (start_foreign_army_invasion + bind tags).
+        // Campaign invasions are script-driven (start_foreign_army_invasion + bind tags).
         // Pak EVENT_TYPE_INVASION is intentionally a no-op here.
         chain_action_next = EVENT_ACTION_NONE;
         break;
@@ -1625,7 +1604,7 @@ void event_manager_t::process_event(int id, bool via_event_trigger, int chain_ac
         break;
 
     case EVENT_TYPE_MESSAGE: {
-        // Prefer event.reasons[] (pak / JS); else OG subtype no_reason_A (phrase 149 + 4 * subtype).
+        // Prefer event.reasons[] (pak / script); else OG subtype no_reason_A (phrase 149 + 4 * subtype).
         auto message_phrase = [&](uint16_t fallback) -> int {
             const uint16_t r = event.first_reason();
             return (r != 0xffff) ? (int)r : (int)fallback;

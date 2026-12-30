@@ -2,7 +2,6 @@
 
 #include "core/calc.h"
 #include "grid/grid.h"
-#include "js/js_game.h"
 
 const map_data_t* scenario_map_data() {
     return &scenario().map;
@@ -34,6 +33,3 @@ void scenario_data_t::foreach_fishing_point(void (*callback)(tile2i)) const {
         }
     }
 }
-
-ANK_BOUND(__scenario_has_animals, scenario().env.has_animals)
-ANK_BOUND(__scenario_alt_predator_type, scenario().alt_predator_type)

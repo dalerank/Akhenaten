@@ -1,11 +1,8 @@
 #pragma once
 
 #include "figure/figure.h"
-#include "game/game_system.h"
 
-struct city_animals_t : public game_system {
-    ANK_ESID(city_animals)
-
+struct city_animals_t {
     bool allow_spawn_ostrich;
 
     void create_herds();

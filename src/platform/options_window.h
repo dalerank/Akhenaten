@@ -8,7 +8,7 @@ class Arguments;
  */
 void show_options_window(Arguments& args);
 
-/** Load akhenaten.conf from data/user/cwd into game_features (before main JS VM).
+/** Load akhenaten.conf from data/user/cwd into game_features (before the scripts).
  *  Returns true if a settings file was loaded.
  */
 bool try_load_game_features(pcstr data_directory);

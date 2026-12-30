@@ -8,7 +8,7 @@
 struct event_player_request_dispatch {
     int index;
 };
-// Factual request close signal for JS. C++ stores/emits facts only —
+// Factual request close signal for scripts. C++ stores/emits facts only —
 // ok/late/refuse policy and chain reactions live in scripts.
 struct event_request_cleared {
     int tag_id = 0;
@@ -47,7 +47,7 @@ class scenario_requests_t {
 public:
     const request_cleared_snapshot_t& last_cleared() const { return _last_cleared; }
 
-    // Emit factual close for JS (ok/late/refuse policy stays in scripts).
+    // Emit factual close for scripts (ok/late/refuse policy stays in scripts).
     void emit_cleared(const event_ph_t& event, bool fulfilled, bool defeated = false);
 
     void dispatch(int index);

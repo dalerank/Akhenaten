@@ -15,14 +15,6 @@ void animation_t::loaded() {
     cached_imgid = 0;
 }
 
-bool animation_t::archive_load(archive arch) {
-    loaded();
-    loop = arch.r_bool("loop", true);
-    bool internal_offset = arch.r_bool("internal_offset", false);
-    flags = (internal_offset ? ImgFlag_InternalOffset : 0);
-    return true;
-}
-
 int animation_t::first_img() const {
     if (cached_imgid > 0) {
         return cached_imgid;

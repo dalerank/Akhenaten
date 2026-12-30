@@ -5,7 +5,6 @@
 #include "grid/floodplain.h"
 #include "grid/water.h"
 #include "js/js_game.h"
-#include "js/js_global_object.h"
 
 int __city_floods_expected_quality() {
     return floods().expected_quality();

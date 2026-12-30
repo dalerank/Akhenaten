@@ -37,9 +37,8 @@ Windows are modal (one active), but underlying windows draw for dialogs over gam
 
 ## Windows in das
 
-Most windows are das structs in `src/scripts/das/windows/*.das` (listed in `src/scripts/das/windows.das`), run by
-`das_windows()` (`src/das/das_windows.cpp`). A window still in JS (scenario selection, mission briefing / choice / end,
-build menu, festival, gift) has no das struct; the das one wins when both exist.
+The windows are das structs in `src/scripts/das/windows/*.das` (listed in `src/scripts/das/windows.das`), run by
+`das_windows()` (`src/das/das_windows.cpp`).
 
 ```
 [window(kind=modal_window)]
@@ -104,7 +103,7 @@ struct DifficultyOptionsWindow : ModalWindow {
 1. Create in `graphics/elements/` inheriting from `ui::element`
 2. Override `draw()`, `load()`, property setters
 3. Add `dcast_*` helper for type-safe access if needed
-4. JavaScript bindings if needed: an `ANK_REGISTER_UI_ELEMENT_PROTO` function builds the type prototype with
+4. Script bindings if needed: an `ANK_REGISTER_UI_ELEMENT_PROTO` function builds the type prototype with
    `ui_js_proto` (`ui_js.h`), which inherits `pos` / `screen_pos` / `size` / `enabled` from the shared element base
    prototype; register only the type's own accessors and functions
 

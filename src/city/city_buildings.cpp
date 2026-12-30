@@ -71,17 +71,6 @@ building_id city_building_registry_t::id_closest(e_building_type type, tile2i ce
     return result;
 }
 
-hvector<building_id, 16> city_building_registry_t::find_farms_in_radius(tile2i center, int radius) {
-    hvector<building_id, 16> result;
-    const float max_dist_sq = (float)(radius * radius);
-    buildings_valid_farms_do([&] (building &b) {
-        if (b.tile.dist_sq(center) <= max_dist_sq) {
-            result.push_back(b.id);
-        }
-    });
-    return result;
-}
-
 hvector<building_id, 16> city_building_registry_t::find_monuments_in_radius(tile2i center, int radius) {
     hvector<building_id, 16> result;
     const float max_dist_sq = (float)(radius * radius);

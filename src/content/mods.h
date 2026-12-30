@@ -51,7 +51,7 @@ struct mod_info : public mod_entry {
     bool enabled = false;
     bool folder = false; // a plain directory instead of an .sgx archive
     bool mounted = false;
-    // A script of this mod threw or failed to parse; it stays out of the VM until switched off and on.
+    // A script of this mod failed; its scripts stay unloaded until it is switched off and on.
     bool broken = false;
 
     const xstring* find_script(pcstr name) const;
@@ -79,7 +79,7 @@ struct mods_options {
 // Mods are kept sorted by id (file or folder name, case-insensitive). That is the order in which
 // they are mounted, get image pack slots and run their scripts, and it is the only conflict rule:
 // when two enabled mods provide the same file (script or sound), the one later in id order wins
-// (e.g. `b_mod/city.js` over `a_mod/city.js`); a mod file always wins over the built-in one.
+// (e.g. `b_mod/das/x.das` over `a_mod/das/x.das`); a mod file always wins over the built-in one.
 // remount logs every such clash as "[mods] conflict <path>: <winner> overrides <loser>".
 // Image packs never clash: each mod's pack is named after its id.
 class mods_manager_t {
@@ -102,11 +102,7 @@ public:
     void download_mod_async(xstring id);
     void download_info_async();
 
-    // Queues the scripts of every mounted, working mod; js_vm_sync calls it after a VM reset.
-    void queue_enabled_scripts();
-    // Id of the mounted mod whose file path appears in `text` (a script name, error or stack trace).
-    xstring owner_of_script(pcstr text) const;
-    // Marks the mod broken and asks for a VM rebuild without it. False if it was already broken.
+    // Marks the mod broken and asks for the scripts without it. False if it was already broken.
     bool mark_broken(xstring id, pcstr reason);
 
     std::vector<saved_mod> active_list() const;

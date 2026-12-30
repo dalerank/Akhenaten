@@ -80,8 +80,3 @@ public:
     void save_changes(pcstr path);
     void set_file_backed(bool file_backed) { _file_backed = file_backed; }
 };
-
-namespace archive_helper {
-	template<>
-	inline void reader<settings_vars_t>(archive arch, settings_vars_t &v) { arch.r_variants_impl(arch, v); }
-}

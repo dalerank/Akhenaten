@@ -1065,8 +1065,6 @@ localization_ru_f = [
     { key: "#top_menu_write_video_off", text: "Запись видео ВЫКЛ" }
     { key: "#top_menu_buildings_on", text: "Здания ВКЛ" }
     { key: "#top_menu_buildings_off", text: "Здания ВЫКЛ" }
-    { key: "#top_menu_js_debugger_on", text: "JS-отладчик ВКЛ" }
-    { key: "#top_menu_js_debugger_off", text: "JS-отладчик ВЫКЛ" }
     { key: "#top_menu_editor_new_map", text: "Hoвaя кapтa" }
     { key: "#top_menu_editor_load_map", text: "Зaгpyзить кapтy" }
     { key: "#top_menu_editor_save_map", text: "Coxpaнить кapтy" }

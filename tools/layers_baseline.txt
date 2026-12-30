@@ -161,7 +161,6 @@ io/gamestate/boilerplate.cpp -> window/popup_dialog.h
 io/gamestate/boilerplate.cpp -> window/window_city.h
 io/gamestate/file_schemas.h -> content/file_formats.h
 resource/icons.cpp -> platform/renderer.h
-scenario/criteria.cpp -> js/js_global_object.h
 sound/sound.cpp -> platform/vita/vita.h
 widget/city/clouds.cpp -> dev/debug.h
 widget/debug_console.cpp -> dev/debug.h

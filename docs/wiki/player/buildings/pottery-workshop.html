@@ -209,7 +209,7 @@
         <details>
           <summary>Building config — <code>src/scripts/das/buildings/pottery_workshop.das</code></summary>
           <div class="details-body">
-            <p><span class="file-ref">src/scripts/das/buildings/pottery_workshop.das</span> defines the clay→pottery input/output and production rate. The <code>#building_needs_clay</code> placement warning comes from the table in <span class="file-ref">src/scripts/building/construction_warnings.js</span>. The flags and the animation rule shared by all workshops come from <span class="file-ref">src/scripts/das/buildings/workshop.das</span>. The <code>cost</code> values are indexed by difficulty (VE · Easy · Normal · Hard · VH).</p>
+            <p><span class="file-ref">src/scripts/das/buildings/pottery_workshop.das</span> defines the clay→pottery input/output and production rate. The <code>#building_needs_clay</code> placement warning comes from the table in <span class="file-ref">src/scripts/das/buildings/construction_warnings.das</span>. The flags and the animation rule shared by all workshops come from <span class="file-ref">src/scripts/das/buildings/workshop.das</span>. The <code>cost</code> values are indexed by difficulty (VE · Easy · Normal · Hard · VH).</p>
             <pre><code>[building(type=pottery_workshop)]
 struct PotteryWorkshop : Workshop {
     function config(var p : building_static_params) {

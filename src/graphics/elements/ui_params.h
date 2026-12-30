@@ -96,8 +96,6 @@ namespace ui {
 
         scrollable_list_ui_params list;
         element_callbacks callbacks;
-
-        void read(archive arch);
     };
 
     struct window_params {
@@ -123,8 +121,6 @@ namespace ui {
 
         std::vector<element_params> elements;
 
-        void read(archive arch);
-        void read_elements(archive arch, pcstr section, const xstring& parent);
         element_params& add(const element_params& added);
         void remove_children(const xstring& parent);
         element_params* find(const xstring& name);
@@ -133,23 +129,23 @@ namespace ui {
 
 } // namespace ui
 
-ANK_CONFIG_REFLECT(ui::margini, left, top, right, bottom, centerx, centery)
+ANK_CONFIG_STRUCT(ui::margini, left, top, right, bottom, centerx, centery)
 
-ANK_CONFIG_REFLECT(ui::element_callbacks, textfn, checkedfn, ondraw, oninput, onrender_item, onclick_event,
+ANK_CONFIG_STRUCT(ui::element_callbacks, textfn, checkedfn, ondraw, oninput, onrender_item, onclick_event,
   onrclick_event, onhover_event, onunhover_event, ondoubleclick_event, oninput_event, onaccept_event, ondraw_event)
 
-ANK_CONFIG_REFLECT(scrollable_list_ui_params, file_ext, files_dir, buttons_size_x, buttons_size_y, buttons_margin_x,
+ANK_CONFIG_STRUCT(scrollable_list_ui_params, file_ext, files_dir, buttons_size_x, buttons_size_y, buttons_margin_x,
   buttons_margin_y, text_padding_x, text_padding_y, text_max_width, scrollbar_margin_x, scrollbar_margin_top,
   scrollbar_margin_bottom, scrollbar_dot_padding, use_file_finder, text_centered, thin_scrollbar, draw_scrollbar_always,
   draw_paneling, view_items, font_asleep, font_focus, font_selected)
 
-ANK_CONFIG_REFLECT(ui::element_params, parent, type, debug_tag, pos, size, margin, enabled, fill_width, fill_height,
+ANK_CONFIG_STRUCT(ui::element_params, parent, type, debug_tag, pos, size, margin, enabled, fill_width, fill_height,
   default_font, pack, id, offset, path, isometric, centering, fit, upscale, coalesce, fade_ms, scale, border,
   color_mask, text, align, tooltip, font, font_link, font_hover, body, wrap, clip_area, shadow, text_margin, multiline,
   rich, scroll, max_length, allow_punctuation, resource, prop, mode, hbody, split, composite, dimmed, icon_texture,
   offset_focused, offset_pressed, offset_disabled, param1, param2, tiny, down, allow_repeat, checked, checked_text,
   unchecked_text, list, callbacks)
 
-ANK_CONFIG_REFLECT(ui::window_params, pos, default_font, help_id, allow_rmb_goback, draw_underlying, defer_relayout,
+ANK_CONFIG_STRUCT(ui::window_params, pos, default_font, help_id, allow_rmb_goback, draw_underlying, defer_relayout,
   sim_time_runs, stack_root, stack_group, advisor, first_advisor, second_advisor, third_advisor, related_buildings,
   related_figures, related_terrain, open_sounds, check_fn)

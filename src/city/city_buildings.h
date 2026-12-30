@@ -37,7 +37,6 @@ public:
     building_id id_first(e_building_type type);
     building_id id_closest(e_building_type type, tile2i center, int8_t radius);
 
-    hvector<building_id, 16> find_farms_in_radius(tile2i center, int radius);
     hvector<building_id, 16> find_monuments_in_radius(tile2i center, int radius);
 
     building_id closest_route(

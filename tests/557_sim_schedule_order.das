@@ -29,7 +29,7 @@ let SCHEDULE = fixed_array(
     Steps(phase = "MONTH", names = "invasion_bind_resolutions invasion_process morale_at_rest messages roads_images"),
     Steps(phase = "MONTH", names = "land_citizen_routing locusts_month"),
     Steps(phase = "YEAR", names = "empire_expansion undo_disable simtime_year population_yearly_request"),
-    Steps(phase = "YEAR", names = "population_house_types taxes_year finance_year migration_year monuments_year"),
+    Steps(phase = "YEAR", names = "population_house_types taxes_year finance_year migration_year"),
     Steps(phase = "YEAR", names = "yearly_trade_amounts ratings_year temple_complexes buildings_year"),
     Steps(phase = "MONTH_END", names = "ratings_month event_advance_month"),
     Steps(phase = "WEEK", names = "food_weekly industry_nearby_houses event_advance_week"),

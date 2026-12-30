@@ -250,35 +250,35 @@
         <h2 id="dev">Developer reference</h2>
 
         <details>
-          <summary>JS config — <span class="file-ref">building_firehouse.js</span></summary>
+          <summary>Config — <span class="file-ref">src/scripts/das/buildings/firehouse.das</span></summary>
           <div class="details-body">
-<pre><span class="kw">building_firehouse</span> {
-    <span class="kw">animations</span> {
-        _pack { pack:<span class="str">PACK_GENERAL</span> }
-        preview { id:<span class="num">78</span> }
-        base    { id:<span class="num">78</span> }
-        work    { pos [<span class="num">25</span>, <span class="num">-30</span>], id:<span class="num">78</span>, offset:<span class="num">1</span>, max_frames:<span class="num">11</span> }
-    }
+<pre>[building(type=firehouse)]
+<span class="kw">struct</span> Firehouse : AnimatedServiceBuilding {
+    building_size = <span class="num">1</span>
+    cost = (<span class="num">6</span>, <span class="num">12</span>, <span class="num">25</span>, <span class="num">40</span>, <span class="num">60</span>)
+    laborers = <span class="num">6</span>
+    fire_risk = <span class="num">0</span>
+    damage_risk = <span class="num">0</span>
+    labor_category = LaborCategory.infrastructure
+    overlay = Overlay.fire
+    min_houses_coverage = <span class="num">101</span>
+    info_sound = <span class="str">"Wavs/prefecture.wav"</span>
 
-    labor_category      : <span class="str">LABOR_CATEGORY_INFRASTRUCTURE</span>
-    min_houses_coverage : <span class="num">50</span>
-    meta { help_id: <span class="num">355</span>, text_id: <span class="num">164</span> }
-    info_sound  : <span class="str">"Wavs/prefecture.wav"</span>
-    building_size : <span class="num">1</span>
-    cost        [ <span class="num">6</span>, <span class="num">12</span>, <span class="num">25</span>, <span class="num">40</span>, <span class="num">60</span> ]
-    desirability { value[<span class="num">-2</span>], step[<span class="num">1</span>], step_size[<span class="num">1</span>], range[<span class="num">2</span>] }
-    laborers    [<span class="num">6</span>]
-    fire_risk   [<span class="num">0</span>]
-    damage_risk [<span class="num">2</span>]
-    flags {
-        is_infrastructure: <span class="kw">true</span>
+    meta { text_id = <span class="num">164</span>; help_link = <span class="str">"message_building_firehouse"</span> }
+    flags { is_infrastructure = <span class="kw">true</span>; keeps_visitor_paths = <span class="kw">true</span>; draw_normal_anim = <span class="kw">true</span> }
+    desirability { value = <span class="num">-2</span>; step = <span class="num">1</span>; step_size = <span class="num">1</span>; radius = <span class="num">2</span> }
+
+    animations {
+        Anim preview { pack = Pack.general; id = <span class="num">78</span> }
+        Anim base { pack = Pack.general; id = <span class="num">78</span> }
+        Anim work { pos = (<span class="num">25</span>, <span class="num">-30</span>); pack = Pack.general; id = <span class="num">78</span>; offset = <span class="num">1</span>; max_frames = <span class="num">11</span> }
     }
 }</pre>
           </div>
         </details>
 
         <details>
-          <summary>C++ — <span class="file-ref">building_firehouse.h</span> / <span class="file-ref">building_firehouse.cpp</span></summary>
+          <summary>Behavior — <span class="file-ref">src/scripts/das/buildings/firehouse.das</span></summary>
           <div class="details-body">
             <p>Runtime state tracked per firehouse instance:</p>
 <pre><span class="kw">struct</span> <span class="fn">runtime_data_t</span> {
@@ -289,7 +289,7 @@
 };</pre>
             <p>Key methods:</p>
             <ul>
-              <li><code>spawn_figure()</code> — spawns the Fire Marshal via <code>common_spawn_roamer(FIGURE_FIREMAN, min_houses_coverage, FiremanAction.created)</code></li>
+              <li><code>spawn_figure()</code> — spawns the Fire Marshal via <code>spawn_roamer(FigureType.fireman, int(FiremanAction.created))</code></li>
               <li><code>update_month()</code> — accumulates buildings served; increments <code>months_active</code> if at least one building was served</li>
               <li><code>update_year()</code> — resets <code>buildings_served_this_year</code></li>
               <li><code>get_overlay()</code> → <code>OVERLAY_FIRE</code></li>

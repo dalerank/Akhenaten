@@ -1789,8 +1789,6 @@ localization_it = [
   {key:"#top_menu_write_video_off", text:"Registrazione video OFF"}
   {key:"#top_menu_buildings_on", text:"Costruzioni ON"}
   {key:"#top_menu_buildings_off", text:"Costruzioni OFF"}
-  {key:"#top_menu_js_debugger_on", text:"Debugger JS ON"}
-  {key:"#top_menu_js_debugger_off", text:"JS debugger OFF"}
   {key:"#top_menu_editor_new_map", text:"Nuova mappa"}
   {key:"#top_menu_editor_load_map", text:"Carica mappa"}
   {key:"#top_menu_editor_save_map", text:"Salva mappa"}

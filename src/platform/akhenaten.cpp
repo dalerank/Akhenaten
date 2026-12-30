@@ -6,14 +6,13 @@
 #include "core/crash_hooks.h"
 #include "core/log.h"
 #include "figure/figure.h"
-#include "js/js.h"
-#include "js/js_register.h"
 #include "core/profiler.h"
 #include "app/game.h"
 #include "core/frame_hooks.h"
 #include "input/scroll.h"
 #include "graphics/screen.h"
 #include "core/vfs/dir.h"
+#include "core/vfs/script_files.h"
 #include "core/vfs/vfs.h"
 #include "io/gamefiles/lang.h"
 #include "game/game_config.h"
@@ -25,6 +24,7 @@
 #include "platform/platform.h"
 #include "platform/prefs.h"
 #include "platform/screen.h"
+#include "platform/script_watcher.h"
 #include "platform/version.hpp"
 #include "platform/options_window.h"
 #include "platform/innoextract_util.h"
@@ -63,6 +63,7 @@
 #include "core/archive.h"
 
 #include "das/das_vm.h"
+#include "das/script_refresh.h"
 #include "building/building_das.h"
 
 static_assert(SDL_VERSION_ATLEAST(2, 0, 17));
@@ -122,10 +123,7 @@ static void apply_arguments() {
     sound.log_event_sources = g_args.is_log_sound_events();
     sound.log_events = g_args.is_integral_tests() || sound.log || sound.log_event_sources;
 
-    js_vm_options().integral_tests = g_args.is_integral_tests();
     game_features::settings().set_file_backed(!g_args.is_integral_tests());
-    js_vm_options().log_files = g_args.is_logjsfiles();
-    js_vm_options().log_handlers = g_args.is_log_js_handlers();
 }
 
 static bool check_engine_data_files() {
@@ -469,10 +467,10 @@ bool akhenaten_launcher_t::create_window(bool options_window_shown) {
 // Integral tests use only --mixed and the embedded scripts.
 void akhenaten_launcher_t::add_scripts_folders() {
     const vfs::path mixed(g_args.get_scripts_directory().c_str());
-    js_vm_add_scripts_folder(mixed);
+    vfs::script_files().add_folder(mixed);
     const vfs::path beside(mixed, "/..");
     if (!mixed.empty() && vfs::is_directory(vfs::path(beside, "/", localization_t::text_folder.data()))) {
-        js_vm_add_scripts_folder(beside);
+        vfs::script_files().add_folder(beside);
     }
 
     auto add_unpacked_scripts_folder = [](const vfs::path& folder) {
@@ -484,7 +482,7 @@ void akhenaten_launcher_t::add_scripts_folders() {
         }
         xstring version;
         if (vfs::scripts_folder_matches_build(folder.c_str(), version)) {
-            js_vm_add_scripts_folder(folder);
+            vfs::script_files().add_folder(folder);
             logs::info("[scripts] using unpacked scripts in %s", folder.c_str());
             return;
         }
@@ -509,9 +507,6 @@ void akhenaten_launcher_t::add_scripts_folders() {
 int akhenaten_launcher_t::run_report() {
     if (!g_args.get_das_run().empty()) {
         return das_vm().run_file(g_args.get_das_run().c_str());
-    }
-    if (!g_args.get_config_compare().empty()) {
-        return das_vm().config_compare(g_args.get_config_compare().c_str());
     }
     return text_check_t().run(g_args.get_check_texts().c_str());
 }
@@ -560,11 +555,14 @@ bool akhenaten_launcher_t::init_game() {
     }
     building_das_register_models();
 
-    platform.append_startup_log("Startup: js_vm_setup");
-    js_vm_setup();
-
-    platform.append_startup_log("Startup: js_vm_sync");
-    js_vm_sync({});
+    platform.append_startup_log("Startup: scripts");
+    script_refresh().sync();
+#if !defined(GAME_PLATFORM_ANDROID)
+    const xstring& folder = g_args.get_scripts_directory();
+    if (vfs::file_exists(vfs::path(folder.c_str(), "/das/main.das"))) {
+        script_watcher_start(folder.c_str());
+    }
+#endif
 
     time_set_millis(SDL_GetTicks());
     game_opts opts = g_args.use_sound() ? game_opt_sound : game_opt_none;
@@ -585,8 +583,8 @@ bool akhenaten_launcher_t::init_game() {
     }
 
     platform.append_startup_log("Startup: config refresh");
-    if (!js_vm_sync({})) {
-        config::refresh(js_vm_state());
+    if (!script_refresh().sync()) {
+        script_refresh().load_configs();
     }
     scenario().init_starting_kingdom();
 
@@ -681,7 +679,6 @@ void akhenaten_launcher_t::teardown() {
     logs::info("Exiting game");
     game.exit();
     das_vm().shutdown();
-    js_vm_shutdown();
     platform_screen().destroy();
     SDL_Quit();
 }
@@ -692,7 +689,6 @@ void akhenaten_launcher_t::run_and_draw() {
 
         OZZY_PROFILER_BEGIN_FRAME();
         render_stats::frame_begin();
-        js_vm_frame_begin();
         reset_frame_string_allocator();
 
         time_millis time_before_run = SDL_GetTicks();
@@ -778,7 +774,7 @@ void akhenaten_launcher_t::run_and_draw() {
     }
 
     logs::tick();
-    js_vm_frame_end();
+    script_refresh().frame_end();
     frame_events().on_serial_part.run();
 }
 
@@ -795,7 +791,6 @@ int akhenaten_launcher_t::handle_unpack_scripts() {
 int akhenaten_launcher_t::run(int argc, char** argv) {
     main_thread::set();
     g_args.parse(argc, argv);
-    archive_check::report_keys = g_args.is("log_config_keys", false) || !g_args.get_str("config_keys_baseline").empty();
 
     if (g_args.no_mouse() || g_args.is_integral_tests()) {
         scroll_state().set_edge_input(false);
@@ -824,7 +819,9 @@ int akhenaten_launcher_t::run(int argc, char** argv) {
     }
 
     if (g_args.should_unpack_scripts()) {
-        return handle_unpack_scripts();
+        const int unpack_rc = handle_unpack_scripts();
+        teardown();
+        return unpack_rc;
     }
 
     g_app.run_frame = [this] { run_and_draw(); };

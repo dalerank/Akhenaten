@@ -65,7 +65,7 @@ void empire_markers_t::rebuild() {
 }
 
 // OG empire_window.c:615-640: an invasion shows once it is no farther than its route takes, and creeps on.
-// Only events the OG cycle runs attack (invasion_runs_og); mission raids come from JS and have no event.
+// Only events the OG cycle runs attack (invasion_runs_og); mission raids come from scripts and have no event.
 void empire_markers_t::add_invasions() {
     const auto& rules = empire_markers_rules;
     for (int i = 0; i < scenario().events.events_count() && !markers.full(); i++) {

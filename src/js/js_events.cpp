@@ -32,21 +32,9 @@
 #include "das/das_windows.h"
 #include "app/game.h"
 #include "js/js_game.h"
-#include "window/autoconfig_window.h"
 
 #include <cmath>
 #include <type_traits>
-#include <unordered_map>
-
-static std::unordered_map<xstring, js_script_emit_handler> g_script_emit_handlers;
-
-void js_register_script_emit_handler(pcstr event_name, js_script_emit_handler handler) {
-    if (!event_name || !handler) {
-        return;
-    }
-
-    g_script_emit_handlers[event_name] = handler;
-}
 
 ANK_SCRIPT_EVENT(event_population_changed, value)
 ANK_SCRIPT_EVENT(event_fire_damage, bid)
@@ -144,7 +132,6 @@ ANK_SCRIPT_EVENT(event_copy_build_from_cursor, value)
 
 void script_game_event(const xstring& name, const bvariant_map& payload) {
     das_vm().game_event(name, payload);
-    js_call_event_handlers(name, payload);
     das_windows().game_event(name, payload);
 }
 
@@ -152,39 +139,3 @@ bvariant __das_call(pcstr name, int arg, int arg2) {
     return das_vm().script_call(name, {bvariant(arg), bvariant(arg2)});
 }
 ANK_FUNCTION_3(__das_call)
-
-int js_emit_script_event(pcstr event_name, const bvariant_map &args) {
-    auto it = g_script_emit_handlers.find(event_name);
-    if (it == g_script_emit_handlers.end()) {
-        logs::info("JS: emit unknown event '%s' (ignored)", event_name);
-        return 0;
-    }
-
-    it->second(args);
-    return 0;
-}
-
-int js_game_emit_es(xstring es, xstring sub_event, bvariant_map args) {
-    autoconfig_window *w = autoconfig_window::find(es);
-    if (!w) {
-        logs::info("JS: emit window '%s' not found (ignored)", es.c_str());
-        return 0;
-    }
-
-    w->enqueue_event(sub_event, std::move(args));
-    return 0;
-}
-
-int js_game_emit(js_State *J, pcstr event_name) {
-    int payload_idx = J->gettop() - 1;
-    bvariant_map args = js_helpers::js_object_to_bvariant_map(J, payload_idx);
-
-    const char *dot = strchr(event_name, '.');
-    if (dot && dot != event_name && dot[1]) {
-        bstring128 es_name;
-        es_name.ncat(event_name, static_cast<size_t>(dot - event_name));
-        return js_game_emit_es(es_name.c_str(), xstring(dot + 1), std::move(args));
-    }
-
-    return js_emit_script_event(event_name, std::move(args));
-}

@@ -10,7 +10,6 @@
 #include "game/game_events.h"
 #include "graphics/render_stats.h"
 #include "graphics/residency_atlas.h"
-#include "js/js.h"
 #include "core/log.h"
 #include "platform/renderer.h"
 #include "widget/debug_console.h"
@@ -64,19 +63,6 @@ void game_perfmon_t::ensure_metrics() {
         []() { return xvalue<game_perfmon_t>::ref().draw_ms; },
         phaseSettings,
         { 4.0, 8.0, 16.0, 33.0, 66.0 }));
-
-    Perfmon::PerfMetricSettings memSettings;
-    memSettings.goodValue = 4.0;
-    memSettings.badValue = 48.0;
-
-    widget.RegisterMetric(Perfmon::Metric(
-        "mujs heap (MB, main alloc)",
-        []() -> double {
-            constexpr double kInv = 1.0 / (1024.0 * 1024.0);
-            return (double)js_mujs_heap_bytes() * kInv;
-        },
-        memSettings,
-        { 1.0, 4.0, 8.0, 16.0, 32.0, 64.0 }));
 
     Perfmon::PerfMetricSettings atlasFillSettings;
     atlasFillSettings.goodValue = 25.0;

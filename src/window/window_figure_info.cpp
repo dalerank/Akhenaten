@@ -8,7 +8,7 @@
 #include "window/building/figures.h"
 #include "js/js_register.h"
 #include "js/js_struct.h"
-#include "graphics/elements/ui_js.h"
+#include "graphics/elements/ui_event.h"
 #include "graphics/elements/ui_params.h"
 #include "window/figure_info_thumbnails.h"
 #include "window/building/common.h"
@@ -44,9 +44,7 @@ void figure_info_window::init(object_info &c) {
     if (c.can_play_sound) {
         ::figure_get(figure_id)->play_click_sound();
     }
-    bvariant_map::scoped js_j;
-    js_helper::writer(*js_j, figure_info_window_init{ figure_id });
-    ui::dispatch_autoconfig_es_event(this, __func__, *js_j);
+    ui.event(figure_info_window_init{figure_id}, __func__);
 }
 
 bool figure_info_window::check(object_info &c) {

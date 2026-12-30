@@ -134,10 +134,6 @@ public:
     int max_workers() const;
     int get_figure_id(int i) const;
     int need_resource_amount(e_resource r) const;
-    void es(pcstr es_name) const;
-
-    template<typename T>
-    void es_t(const T& ev, pcstr func) const;
 
     figure *get_figure_in_slot(int i);
 
@@ -207,14 +203,6 @@ public:
 
     building &base;
 };
-
-namespace archive_helper {
-    template<>
-    inline void reader<building_impl::static_params>(archive arch, building_impl::static_params &params) {
-        building_static_params &bparams = (building_static_params &)params;
-        archive_helper::reader(arch, bparams);
-    }
-}
 
 // ANK_CONFIG_PROPERTY(building_impl::static_params,
 //     type, labor_category, building_size, min_houses_coverage, production_rate,

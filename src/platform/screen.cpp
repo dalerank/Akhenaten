@@ -4,11 +4,11 @@
 #include "core/calc.h"
 #include "core/log.h"
 #include "app/game.h"
+#include "das/script_refresh.h"
 #include "graphics/elements/menu.h"
 #include "graphics/image.h"
 #include "graphics/screen.h"
 #include "game/game_config.h"
-#include "js/js.h"
 #include "arguments.h"
 #include "platform/android/android.h"
 #include "platform/platform.h"
@@ -211,7 +211,7 @@ bool platform_screen_t::resize(int pixel_width, int pixel_height, int save) {
         const bool changed = had_size && (logical_width != screen_width() || logical_height != screen_height());
         screen_state().set_resolution(logical_width, logical_height);
         if (changed) {
-            js_vm_request_ui_relayout();
+            script_refresh().request_relayout();
         }
         return true;
     }

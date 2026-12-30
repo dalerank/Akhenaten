@@ -20,7 +20,7 @@ struct mission_point_t {
     int x = 0;
     int y = 0;
 };
-ANK_CONFIG_REFLECT(mission_point_t, x, y)
+ANK_CONFIG_STRUCT(mission_point_t, x, y)
 
 struct mission_goods_t {
     static constexpr int no_amount = -1;
@@ -28,7 +28,7 @@ struct mission_goods_t {
     e_resource resource = RESOURCE_NONE;
     int amount = 0;
 };
-ANK_CONFIG_REFLECT(mission_goods_t, resource, amount)
+ANK_CONFIG_STRUCT(mission_goods_t, resource, amount)
 
 struct mission_herd_t {
     vec2i tile;
@@ -36,7 +36,7 @@ struct mission_herd_t {
     int count = 0;
     int radius = 0;
 };
-ANK_CONFIG_REFLECT(mission_herd_t, tile, animal, count, radius)
+ANK_CONFIG_STRUCT(mission_herd_t, tile, animal, count, radius)
 
 struct mission_choice_t {
     int id = -1;
@@ -45,7 +45,7 @@ struct mission_choice_t {
     vec2i tooltip;
     vec2i pos;
 };
-ANK_CONFIG_REFLECT(mission_choice_t, id, name, image, tooltip, pos)
+ANK_CONFIG_STRUCT(mission_choice_t, id, name, image, tooltip, pos)
 
 struct mission_env_t {
     bool has_animals = true;
@@ -55,14 +55,14 @@ struct mission_env_t {
     vec2i marshland_grow = {5, 10};
     vec2i tree_grow = {1, 2};
 };
-ANK_CONFIG_REFLECT(mission_env_t, has_animals, flotsam_enabled, hide_nilometer, gods_least_mood, marshland_grow,
+ANK_CONFIG_STRUCT(mission_env_t, has_animals, flotsam_enabled, hide_nilometer, gods_least_mood, marshland_grow,
   tree_grow)
 
 struct mission_goal_t {
     bool enabled = false;
     int goal = 0;
 };
-ANK_CONFIG_REFLECT(mission_goal_t, enabled, goal)
+ANK_CONFIG_STRUCT(mission_goal_t, enabled, goal)
 
 struct mission_goals_t {
     mission_goal_t population;
@@ -79,7 +79,7 @@ struct mission_goals_t {
     int milestone75_year = 0;
     int next_mission = 0;
 };
-ANK_CONFIG_REFLECT(mission_goals_t, population, culture, prosperity, monuments, kingdom, housing_count, housing_level,
+ANK_CONFIG_STRUCT(mission_goals_t, population, culture, prosperity, monuments, kingdom, housing_count, housing_level,
   time_limit, survival_time, milestone25_year, milestone50_year, milestone75_year, next_mission)
 
 struct mission_city_t {
@@ -100,7 +100,7 @@ struct mission_city_t {
     goods_list buys;
     goods_list other_limits;
 };
-ANK_CONFIG_REFLECT(mission_city_t, name, kind, idx, pos, route, cost_to_open, is_open, by_sea, trader_entry_delay,
+ANK_CONFIG_STRUCT(mission_city_t, name, kind, idx, pos, route, cost_to_open, is_open, by_sea, trader_entry_delay,
   ship_movement_delay, produces, sells, buys, other_limits)
 
 struct mission_route_t {
@@ -109,13 +109,13 @@ struct mission_route_t {
     int deviation = 0;
     svector<mission_point_t, 50> points;
 };
-ANK_CONFIG_REFLECT(mission_route_t, route, by_sea, deviation, points)
+ANK_CONFIG_STRUCT(mission_route_t, route, by_sea, deviation, points)
 
 struct mission_label_t {
     xstring text;
     vec2i pos;
 };
-ANK_CONFIG_REFLECT(mission_label_t, text, pos)
+ANK_CONFIG_STRUCT(mission_label_t, text, pos)
 
 struct mission_ornament_t {
     vec2i pos;
@@ -123,7 +123,7 @@ struct mission_ornament_t {
     int image_id = 0;
     int expanded_image_id = 0;
 };
-ANK_CONFIG_REFLECT(mission_ornament_t, pos, image, image_id, expanded_image_id)
+ANK_CONFIG_STRUCT(mission_ornament_t, pos, image, image_id, expanded_image_id)
 
 struct mission_config_t {
     using point_list = svector<mission_point_t, 16>;
@@ -179,7 +179,7 @@ struct mission_config_t {
     svector<mission_ornament_t, 64> ornaments;
     svector<mission_label_t, 32> labels;
 };
-ANK_CONFIG_REFLECT(mission_config_t, title, map_file, player_rank, next_mission, briefing_speech, victory_speech,
+ANK_CONFIG_STRUCT(mission_config_t, title, map_file, player_rank, next_mission, briefing_speech, victory_speech,
   choice_title, choice_background, choice_image, choice_image_pos, choice, initial_funds, rescue_loans, debt_interest,
   tax_percentage, reset_personal_savings, carry_infantry, carry_archers, carry_charioteers, carry_monuments, env,
   buildings, init_resources, goals, start_ratings, burial_provisions, local_cults, entry_point, exit_point,

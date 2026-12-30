@@ -300,11 +300,6 @@ static vec2i __test_minimap_size() {
 }
 ANK_FUNCTION(__test_minimap_size);
 
-void __test_signal_ready() {
-    g_test_signal_ready = true;
-}
-ANK_FUNCTION(__test_signal_ready);
-
 void __test_run_console_command(pcstr command) {
     run_debug_command(command);
 }
@@ -419,11 +414,6 @@ void __test_process_scenario_events() {
 }
 ANK_FUNCTION(__test_process_scenario_events);
 
-color __test_color_roundtrip(color c) {
-    return c;
-}
-ANK_FUNCTION_1(__test_color_roundtrip);
-
 void __test_show_tile_info(int bid) {
     building* b = building_get(bid);
     if (!b || !b->is_valid()) {
@@ -452,7 +442,7 @@ ANK_FUNCTION_1(__test_info_ui_text);
 void __test_info_ui_event(pcstr event) {
     object_info& context = common_info_window::get_object_info();
     if (context.ui && event) {
-        context.ui->section_event(context.ui->get_section(), event, {});
+        context.ui->event(event, bvariant_map{});
     }
 }
 ANK_FUNCTION_1(__test_info_ui_event);
@@ -595,52 +585,6 @@ static void __camera_sidebar_collapsed(int collapsed) {
     camera().toggle_sidebar(collapsed ? 1 : 0);
 }
 ANK_FUNCTION_1(__camera_sidebar_collapsed);
-
-// Hot-reload stack regression: each js_vm_sync used to leave ~1 stack slot per
-// [console_command=…] handler (~30). JS_STACKSIZE is 256, so ~10 reloads then
-// crashed in config::refresh / UI archive load (stackoverflow ? fatal exit).
-static bool __test_js_hotreload_handlers_stack_ok(int iterations) {
-    js_State* J = js_vm_state();
-    if (!J || iterations < 1) {
-        return false;
-    }
-
-    const int baseline = J->gettop();
-    for (int i = 0; i < iterations; ++i) {
-        js_register_game_handlers({});
-    }
-    const int after = J->gettop();
-    logs::info("[test-marker] hotreload_handlers_stack baseline=%d after=%d iterations=%d", baseline, after,
-      iterations);
-    if (after != baseline) {
-        logs::info("[hotreload] handlers stack leak delta=%d", after - baseline);
-        return false;
-    }
-    return true;
-}
-ANK_FUNCTION_1(__test_js_hotreload_handlers_stack_ok);
-
-static bool __test_js_hotreload_file_stack_ok(pcstr path, int iterations) {
-    js_State* J = js_vm_state();
-    if (!J || !path || !*path || iterations < 1) {
-        return false;
-    }
-
-    const int baseline = J->gettop();
-    for (int i = 0; i < iterations; ++i) {
-        js_vm_reload_file(path);
-        js_vm_sync({});
-    }
-    const int after = J->gettop();
-    logs::info("[test-marker] hotreload_file_stack path=%s baseline=%d after=%d iterations=%d", path, baseline, after,
-      iterations);
-    if (after != baseline) {
-        logs::info("[hotreload] file reload stack leak delta=%d", after - baseline);
-        return false;
-    }
-    return true;
-}
-ANK_FUNCTION_2(__test_js_hotreload_file_stack_ok);
 
 static pcstr __test_autosave_format(int slots, int slot) {
     static bstring256 buf;
@@ -1043,15 +987,6 @@ static bool __test_popup_dialog_is_open() {
     return popup_dialog::is_open();
 }
 ANK_FUNCTION(__test_popup_dialog_is_open);
-
-static xstring __test_js_global_string(pcstr name) {
-    js_State* J = js_vm_state();
-    js_getglobal(J, name);
-    const xstring value = J->isstring(-1) ? js_toxstring(J, -1) : xstring();
-    js_pop(J, 1);
-    return value;
-}
-ANK_FUNCTION_1(__test_js_global_string);
 
 static pcstr __test_buffer_roundtrip_i64(pcstr decimal) {
     static bstring64 out;

@@ -16,8 +16,7 @@ namespace buildings {
     struct BuildingModelTag {};
     using BuildingParamIterator = FuncLinkedList<load_building_static_params_cb*, BuildingModelTag>;
 
-    void register_ctor(e_building_type e, create_building_function_cb *fn);
-    void unregister_ctor(e_building_type e);
+    void register_ctor(e_building_type e, create_building_function_cb* fn);
     bool has_ctor(e_building_type e);
 
     template<typename T>
@@ -41,43 +40,23 @@ namespace buildings {
 
             building_static_params::register_model(TYPE, static_params());
             building_static_params::config_model(TYPE)
-              = {config_reflect::reflect<typename T::static_params>::template info<>(), &static_params(),
-                &read_script_params};
+              = {config_reflect::reflect<typename T::static_params>::template info<>(), &static_params()};
             building_planer_renderer::register_model(TYPE, planer_renderer);
             register_ctor(TYPE, &create);
         }
 
-        static const void* read_script_params() {
-            static typename T::static_params params;
-            params = typename T::static_params{};
-            building_static_params& base = params;
-            if (!g_config_arch.r(CLSID, base)) {
-                return nullptr;
-            }
-            g_config_arch.r(CLSID, params);
-            base.initialize();
-            return &params;
-        }
-
         static void static_params_load() {
-            building_static_params &base = building_static_params::ref(TYPE);
-
-            if (building_static_params::has_das_config(TYPE)) {
-                static_params() = typename T::static_params{};
-                base.name = CLSID;
-                base.type = TYPE;
-                building_static_params::load_das_config(TYPE, base);
-                static_params().script_loaded();
-            } else {
-                const bool loaded = g_config_arch.r(CLSID, base);
-                if (!loaded) {
-                    logs::error("Failed to load building static params TYPE=%d CLSID=%s vm=%p", (int)TYPE, CLSID,
-                      g_config_arch.state);
-                }
-                verify_no_crash(loaded);
-                g_config_arch.r(CLSID, static_params());
+            building_static_params& base = building_static_params::ref(TYPE);
+            static_params() = typename T::static_params{};
+            base.name = CLSID;
+            base.type = TYPE;
+            const bool has_config = building_static_params::has_das_config(TYPE);
+            if (!has_config) {
+                logs::error("Building %s has no config", CLSID);
             }
-
+            verify_no_crash(has_config);
+            building_static_params::load_das_config(TYPE, base);
+            static_params().script_loaded();
             base.initialize();
         }
 

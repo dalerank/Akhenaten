@@ -122,7 +122,7 @@ void window_city::draw_background(int flags) {
 }
 
 void window_city::draw_panels() {
-    ui::dispatch_autoconfig_es_event(&window_city::instance(), __func__, {});
+    ui::widget_event(&window_city::instance(), __func__, {});
 }
 
 void window_city::draw_construction_buttons() {
@@ -267,7 +267,7 @@ void window_city::draw_foreground(UiFlags flags) {
         top_menu_draw_bar();
     }
     ui::move_commands_below(top_menu_commands, sidebar_commands);
-    ui::dispatch_autoconfig_es_event(this, __func__, {});
+    ui::widget_event(this, __func__, {});
 
     if (window_is_city_view()) {
         draw_panels();
@@ -322,7 +322,7 @@ void window_city::handle_input() {
     }
 
     if (!city_planner().in_progress) {
-        ui::dispatch_autoconfig_es_event(this, "handle_top_menu", {});
+        ui::widget_event(this, "handle_top_menu", {});
     }
 
     if (handle_construction_buttons()) {

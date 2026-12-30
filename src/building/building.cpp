@@ -87,12 +87,6 @@ void buildings::register_ctor(e_building_type e, create_building_function_cb *fn
     (*building_ctors)[e] = fn;
 }
 
-void buildings::unregister_ctor(e_building_type e) {
-    if (building_ctors && e > BUILDING_NONE && e < BUILDING_MAX) {
-        (*building_ctors)[e] = nullptr;
-    }
-}
-
 bool buildings::has_ctor(e_building_type e) {
     return building_ctors && e > BUILDING_NONE && e < BUILDING_MAX && (*building_ctors)[e] != nullptr;
 }
@@ -224,10 +218,7 @@ int building_impl::stored_amount(e_resource r) const {
 }
 
 metainfo building_impl::get_info() const {
-    const auto &metainfo = !current_params().meta_id.empty()
-                                ? base.get_info(current_params().meta_id)
-                                : current_params().meta;
-    return metainfo;
+    return current_params().meta;
 }
 
 void building_impl::set_animation(const animation_t &anim) {
@@ -325,12 +316,6 @@ void building_static_params::register_model(e_building_type e, const building_st
         std::fill(building_impl_params->begin(), building_impl_params->end(), nullptr);
     }
     (*building_impl_params)[e] = &p;
-}
-
-void building_static_params::unregister_model(e_building_type e) {
-    if (building_impl_params && e > BUILDING_NONE && e < BUILDING_MAX) {
-        (*building_impl_params)[e] = nullptr;
-    }
 }
 
 const building_static_params &building_static_params::get(e_building_type e) {

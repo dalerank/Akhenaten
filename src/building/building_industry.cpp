@@ -28,7 +28,6 @@ void building_industry::produce_uptick_per_day() {
 
 void building_industry::base_produce_uptick_per_day() {
     base.produce_uptick = base.num_workers;
-    es("produce_uptick_per_day");
 }
 
 void building_industry::bind_dynamic(io_buffer* iob) {
@@ -195,8 +194,6 @@ void building_industry::base_update_production() {
     }
 
     base.progress = std::clamp<uint16_t>(base.progress, 0, base.progress_max);
-
-    es("update_production");
 }
 
 void building_industry::on_create(int orientation) {

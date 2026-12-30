@@ -1889,8 +1889,6 @@ localization_fr = [
   { key:"#top_menu_write_video_off", text:"Enregistrer la vidéo OFF" }
   { key:"#top_menu_buildings_on", text:"Bâtiments ON" }
   { key:"#top_menu_buildings_off", text:"Bâtiments OFF" }
-  { key:"#top_menu_js_debugger_on", text:"Débogueur JS ON" }
-  { key:"#top_menu_js_debugger_off", text:"Débogueur JS OFF" }
   { key:"#top_menu_editor_new_map", text:"Nouvelle carte" }
   { key:"#top_menu_editor_load_map", text:"Charger la carte" }
   { key:"#top_menu_editor_save_map", text:"Enregistrer la carte" }

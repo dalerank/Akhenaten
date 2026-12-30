@@ -3,7 +3,6 @@
 #include "core/archive.h"
 #include "core/svector.h"
 #include "core/xstring.h"
-#include "game/game_system.h"
 
 struct event_update_victory_state { int population; };
 struct event_mission_end {
@@ -16,9 +15,7 @@ enum e_victory_state {
     e_victory_state_won = 1
 };
 
-struct city_victory_t : public game_system {
-    ANK_ESID(city_victory)
-
+struct city_victory_t {
     e_victory_state state;
     bool force_win;
     bool force_lost;

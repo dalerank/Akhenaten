@@ -7,15 +7,11 @@
 #include <algorithm>
 
 bool mission_script_t::exists(int id) {
-    return das_vm().has_mission(id) || js_exists(id);
+    return das_vm().has_mission(id);
 }
 
 mission_script_t::ptr mission_script_t::find(int id) {
-    if (das_vm().has_mission(id)) {
-        return das_vm().mission_script(id);
-    }
-    auto script = std::make_shared<mission_script_t>();
-    return script->read_js(id) ? script : nullptr;
+    return das_vm().has_mission(id) ? das_vm().mission_script(id) : nullptr;
 }
 
 const mission_city_t* mission_script_t::find_city(const xstring& name) const {

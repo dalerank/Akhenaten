@@ -16,7 +16,7 @@ void config_load_figure_das() {
 }
 
 bool figure_das::is_type(e_figure_type type) {
-    return das_vm().has_figure_config(type) && !figure_static_params::config_model(type).read_script;
+    return das_vm().has_figure_config(type) && !figure_static_params::config_model(type).has_class;
 }
 
 figure_impl* figure_das::create(e_figure_type type, figure& f) {

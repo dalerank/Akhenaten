@@ -299,7 +299,7 @@ int invasion_bribe_try(uint16_t seq) {
     return 1;
 }
 
-// --- JS / tests ---
+// --- scripts / tests ---
 
 int __invasion_bribe_feature_on() {
     return invasion_bribe_feature_on() ? 1 : 0;

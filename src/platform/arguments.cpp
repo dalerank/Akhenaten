@@ -163,8 +163,6 @@ ANK_REGISTER_BOOL_ARGUMENT_HANDLER("--no-update", "no_update", true,
   "do not check for or download a newer build (CI builds only)");
 ANK_REGISTER_BOOL_ARGUMENT_HANDLER("--nomouse", "nomouse", true,
   "disable edge scrolling (the cursor at the screen border); arrows and drags still move the camera");
-ANK_REGISTER_BOOL_ARGUMENT_HANDLER("--logjsfiles", "logjsfiles", true, "print logs which files open with js");
-ANK_REGISTER_BOOL_ARGUMENT_HANDLER("--log-js-handlers", "log_js_handlers", true, "print logs when JavaScript event handlers are registered");
 ANK_REGISTER_BOOL_ARGUMENT_HANDLER("--nocrashdlg", "crashdlg", false, "do not show crash dialog");
 ANK_REGISTER_BOOL_ARGUMENT_HANDLER("--fulldmp", "fulldmp", true, "create full dump on crash");
 ANK_REGISTER_BOOL_ARGUMENT_HANDLER("--config", "config", true, "always show configuration window on startup");
@@ -177,13 +175,6 @@ ANK_REGISTER_BOOL_ARGUMENT_HANDLER("--log-resources", "log_resources", true, "lo
 ANK_REGISTER_BOOL_ARGUMENT_HANDLER("--log-sound", "log_sound", true, "log sound file loading (city sounds, speech, music, effects)");
 ANK_REGISTER_BOOL_ARGUMENT_HANDLER("--log-sound-events", "log_sound_events", true,
   "log each sound effect / music event: where it is sent and when the sound manager plays it");
-ANK_REGISTER_BOOL_ARGUMENT_HANDLER("--log-config-keys", "log_config_keys", true,
-  "warn about config keys nothing reads and non-zero C++ defaults that a missing key resets to 0");
-ANK_REGISTER_BOOL_ARGUMENT_HANDLER("--config-keys-update", "config_keys_update", true,
-  "with --config-keys-baseline, rewrite the baseline from this run instead of checking it");
-ANK_REGISTER_STRING_ARGUMENT_HANDLER("--config-keys-baseline", "config_keys_baseline",
-  "Option --config-keys-baseline must be followed by a file path", "--config-keys-baseline PATH",
-  "with --integraltests, fail on config key issues not listed in PATH (implies --log-config-keys)");
 ANK_REGISTER_STRING_ARGUMENT_HANDLER("--user-dir", "user_dir", "Option --user-dir must be followed by a directory path",
   "--user-dir PATH",
   "use PATH instead of the per-user app folder (test log, options); lets several runs go in parallel");
@@ -227,10 +218,6 @@ ANK_REGISTER_STRING_ARGUMENT_HANDLER("--extract-dir", "extract_dir", "Option --e
 ANK_REGISTER_STRING_ARGUMENT_HANDLER("--screenshot-dir", "screenshot_dir", "Option --screenshot-dir must be followed by a directory path", "--screenshot-dir PATH", "directory to save screenshots into (created if missing; default: working dir)");
 ANK_REGISTER_STRING_ARGUMENT_HANDLER("--das-run", "das_run", "Option --das-run must be followed by a .das file path",
   "--das-run PATH", "compile the das file, run its main() : int, log the result and exit with it");
-ANK_REGISTER_STRING_ARGUMENT_HANDLER("--config-compare", "config_compare",
-  "Option --config-compare must be followed by a building or figure config name or all", "--config-compare NAME",
-  "compare the das config of a building or figure with its JS config (NAME = building_x, figure_x or all), log the "
-  "differences and exit");
 ANK_REGISTER_STRING_ARGUMENT_HANDLER("--check-texts", "check_texts",
   "Option --check-texts must be followed by a language code or all", "--check-texts LANG",
   "check the text files of a language (or all) against the English ones: broken rows, repeated keys, lost [names], how "

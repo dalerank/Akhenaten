@@ -21,15 +21,3 @@ struct figure_sounds_t {
         return (it == data.end()) ? figure_sound_t{ "", "", 0, 0, key } : it->second;
     }
 };
-
-template <>
-inline void archive::r<figure_sounds_t>(pcstr name, figure_sounds_t& v) {
-    v.data.clear();
-    r_objects(name, [&](pcstr key, archive arch) {
-        const int order = (int)v.data.size();
-        auto& sound = v.data[key];
-        arch.r(sound);
-        sound.key = key;
-        sound.order = order;
-    });
-}

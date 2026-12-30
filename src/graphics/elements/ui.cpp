@@ -23,7 +23,6 @@
 #include "resource/icons.h"
 #include "game/localization.h"
 #include "js/js_game.h"
-#include "js/js.h"
 #include "das/das_vm.h"
 #include "ui_scope_property.h"
 #include "graphics/elements/scroll_list_panel.h"
@@ -54,7 +53,7 @@ namespace ui {
     const xstring element::ONRENDER_ITEM{"onrender_item"};
     const xstring element::ONHOVER_EVENT{"onhover_event"};
     const xstring element::ONUNHOVER_EVENT{"onunhover_event"};
-    const xstring element::EMPTY_JS_REF{};
+    const xstring element::EMPTY_NAME{};
 
     const tooltip_context& get_tooltip() {
         return ui_state().tooltip;
@@ -86,12 +85,12 @@ namespace ui {
         if (hover_now) {
             const xstring& ev = el.event_name(ui::element::ONHOVER_EVENT);
             if (!ev.empty()) {
-                ui::dispatch_autoconfig_es_event(w, ev, *s);
+                ui::widget_event(w, ev, *s);
             }
         } else {
             const xstring& ev = el.event_name(ui::element::ONUNHOVER_EVENT);
             if (!ev.empty()) {
-                ui::dispatch_autoconfig_es_event(w, ev, *s);
+                ui::widget_event(w, ev, *s);
             }
         }
         hover_prev = hover_now;
@@ -297,75 +296,16 @@ ui::widget* ui::get_current_widget() {
     return ui_state().current_widget_stack.empty() ? nullptr : ui_state().current_widget_stack.top();
 }
 
-/** Window config objects may declare [es=ParentType]; used as ES handler fallback. */
-const js_StringNode key_es = js_intern("es");
-const js_StringNode key_true = js_intern("true");
-
-static xstring js_window_es_parent(pcstr section) {
-    if (!section || !*section) {
-        return {};
+void ui::widget_event(widget* root, const xstring& name, const bvariant_map& payload) {
+    if (root && !name.empty()) {
+        root->event(name, payload);
     }
-    js_State* J = js_vm_state();
-    if (!J || js_vm_have_error()) {
-        return {};
-    }
-
-    js_getglobal(J, section);
-    if (!J->isobject(-1)) {
-        js_pop(J, 1);
-        return {};
-    }
-
-    if (!js_hasobject_modifier(J, -1, key_es)) {
-        js_pop(J, 1);
-        return {};
-    }
-
-    const js_StringNode val = js_getobject_modifier(J, -1, key_es);
-    js_pop(J, 1);
-    if (!val || val == key_true) {
-        return {};
-    }
-    return xstring(js_strnode_cstr(val));
-}
-
-void ui::dispatch_autoconfig_es_event(widget* root, xstring sub_event, const bvariant_map& payload) {
-    if (!root || !sub_event || !*sub_event) {
-        return;
-    }
-    const xstring sec = root->get_section();
-    if (sec.empty()) {
-        return;
-    }
-
-    if (root->script) {
-        root->section_event(sec, sub_event, payload);
-        return;
-    }
-
-    const xstring ev = js_helpers::es_hash_str(sec, sub_event).c_str();
-    if (js_has_event_handlers(ev)) {
-        root->event(ev, payload);
-        return;
-    }
-
-    const xstring parent = js_window_es_parent(sec.c_str());
-    if (parent.empty() || parent == sec) {
-        return;
-    }
-
-    const xstring parent_ev = js_helpers::es_hash_str(parent, sub_event).c_str();
-    if (js_has_event_handlers(parent_ev)) {
-        root->event(parent_ev, payload);
-        return;
-    }
-    das_vm().script_call("window_default_event", {bvariant(parent), bvariant(sub_event)});
 }
 
 void ui::element_click(xstring es_event, const ui::button_onclick_cb& func, const ui::button_onclick_simple_cb& sfunc,
   int param1, int param2, vec2i func_params) {
     if (!es_event.empty()) {
-        ui::dispatch_autoconfig_es_event(ui::get_current_widget(), es_event,
+        ui::widget_event(ui::get_current_widget(), es_event,
           bvariant_map{{"param1", (int32_t)param1}, {"param2", (int32_t)param2}});
         return;
     }

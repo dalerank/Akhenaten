@@ -231,13 +231,6 @@ namespace ui {
     void draw_cursor_insert(vec2i center_pos);
     void draw_cursor_block(vec2i pos, int width);
 
-    template <typename T>
-    inline void event(const T& ev);
-    template <typename T>
-    inline void event(const T& ev, xstring evname);
-    template <typename T, typename... ES>
-    inline void event(const T& ev, ES... es);
-
     pcstr str(int group, int id);
     pcstr str_from_key(pcstr key);
 
@@ -387,8 +380,7 @@ namespace ui {
         bool fill_height = false;
         bool _hover = false;
 
-        /** JS registry refs by name (textfn, checkedfn, …). Max 6 entries. */
-        flat_map<xstring, xstring, 6> _js_refs;
+        flat_map<xstring, xstring, 6> _callbacks;
         flat_map<xstring, xstring, 8> _events;
 
         virtual ~element();
@@ -453,10 +445,10 @@ namespace ui {
 
         void invoke_draw_callbacks(UiFlags flags);
 
-        void set_ref(const xstring& key, const xstring& ref);
-        const xstring& js_ref(const xstring& key) const;
-        bvariant call_ref(const xstring& key, int first, int second);
-        bvariant call_ref(const xstring& key, const bvariant_map& args);
+        void set_callback(const xstring& key, const xstring& method);
+        const xstring& callback(const xstring& key) const;
+        bvariant call_callback(const xstring& key, int first, int second);
+        bvariant call_callback(const xstring& key, const bvariant_map& args);
 
         void set_event(const xstring& kind, const xstring& value);
         const xstring& event_name(const xstring& kind) const;
@@ -543,7 +535,7 @@ namespace ui {
         static const xstring ONINPUT_EVENT;
         static const xstring ONACCEPT_EVENT;
         static const xstring ONRENDER_ITEM;
-        static const xstring EMPTY_JS_REF;
+        static const xstring EMPTY_NAME;
     };
 
     struct eimg : public element {
@@ -888,10 +880,9 @@ namespace ui {
         element::items elements;
         das_window* script = nullptr;
         widget& ui;
-        g_archive_section io;
+        xstring section_name;
 
         virtual void draw(UiFlags flags = UiFlags_None);
-        virtual void archive_load(archive arch);
         virtual void setup(const window_params& p);
         void load(xstring section);
 
@@ -926,14 +917,8 @@ namespace ui {
         inline void icon(vec2i pos, e_resource img) { ui::icon(pos, img); }
 
         template <typename T>
-        inline void event(const T& ev);
-        template <typename T>
-        inline void event(const T& ev, xstring section, xstring sub_event);
-        template <typename T>
-        inline void event(const T& ev, xstring evname);
-
-        void event(xstring evname, const bvariant_map& js_j);
-        void section_event(const xstring& section, const xstring& sub_event, const bvariant_map& payload);
+        inline void event(const T& ev, const xstring& name);
+        void event(const xstring& name, const bvariant_map& payload);
         bvariant call_script(const xstring& fn, const bvariant_map& args);
 
         void begin_widget(vec2i offset, bool relative = false);
@@ -959,14 +944,13 @@ namespace ui {
         }
 
         /** Script/autoconfig window id; empty if this root widget was never load()'d. */
-        virtual xstring section() const { return io.name; }
+        virtual xstring section() const { return section_name; }
         virtual xstring get_section() const { return section(); }
     };
 
     widget* get_current_widget();
 
-    /** Dispatch payload to JS handlers registered as [es=(section_id, sub_event)]. */
-    void dispatch_autoconfig_es_event(widget* root, xstring sub_event, const bvariant_map& payload);
+    void widget_event(widget* root, const xstring& name, const bvariant_map& payload);
 
 } // namespace ui
 

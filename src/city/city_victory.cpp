@@ -6,7 +6,7 @@
 #include "das/das_vm.h"
 #include "game/sim_schedule.h"
 #include "game/simulation.h"
-#include "js/js_register.h"
+#include "js/js_events.h"
 #include "scenario/scenario.h"
 
 #include <algorithm>
@@ -55,7 +55,7 @@ bool city_victory_t::script_goals_met() const {
 void city_victory_t::victory_check() {
     if (!scenario().is_open_play) {
         const bvariant_map args{{"population", city_population().current}};
-        emit("event_update_victory_state", args);
+        script_game_event("event_update_victory_state", args);
     }
     das_vm().script_call("victory_check");
 }

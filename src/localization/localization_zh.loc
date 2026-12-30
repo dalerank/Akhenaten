@@ -920,7 +920,6 @@ localization_zh = [
     { key:"#overlay_menu_administration", text:"政务" }
     { key:"#overlay_scribal_school", text:"书吏学校" }
     { key:"#top_menu_advisor_chief", text:"总管" }
-    { key:"#top_menu_js_debugger_on", text:"JS 调试器 开" }
     { key:"#top_menu_popup_messages", text:"弹窗消息" }
     { key:"#top_menu_properties_off", text:"属性 关" }
     { key:"#top_menu_sound_settings", text:"声音设置" }
@@ -936,7 +935,6 @@ localization_zh = [
     { key:"#malaria_risk_critical", text:"疟疾风险" }
     { key:"#overlay_architect_reach", text:"建筑师覆盖" }
     { key:"#top_menu_editor_clear_invasions", text:"清除入侵" }
-    { key:"#top_menu_js_debugger_off", text:"JS 调试器 关" }
     { key:"#top_menu_write_video_off", text:"录制视频 关" }
     { key:"#difficulty_gods_effects_off", text:"神明影响 关" }
     { key:"#fireman_fighting_fire_also", text:"喔，好烫！" }

@@ -233,7 +233,7 @@
       <!-- ═══════════════════════════════════════════ -->
       <div class="cat-section" id="religion">
         <h2>Religion</h2>
-        <p class="cat-desc">Temples and shrines keep the five gods satisfied. Each god can bless or curse the city. The Festival Square is required to hold city festivals. Data source: <code>temple_*.js</code>, <code>shrine_*.js</code>, <code>src/scripts/das/buildings/festival_square.das</code>.</p>
+        <p class="cat-desc">Temples and shrines keep the five gods satisfied. Each god can bless or curse the city. The Festival Square is required to hold city festivals. Data source: <code>src/scripts/das/buildings/temples.das</code>, <code>shrines.das</code>, <code>festival_square.das</code>.</p>
         <div class="wiki-table-wrap">
           <table class="wiki-table bld-table">
             <thead><tr><th>Building</th><th>Cost</th><th>Workers</th><th>Size</th><th>Des.</th><th>Notes</th></tr></thead>
@@ -250,7 +250,7 @@
       <!-- ═══════════════════════════════════════════ -->
       <div class="cat-section" id="education">
         <h2>Education</h2>
-        <p class="cat-desc">Schools and libraries require a papyrus supply (Papyrus Maker → Storage Yard → delivered). They improve housing evolution and city Culture rating. Data source: <code>building_education.js</code>.</p>
+        <p class="cat-desc">Schools and libraries require a papyrus supply (Papyrus Maker → Storage Yard → delivered). They improve housing evolution and city Culture rating. Data source: <code>src/scripts/das/buildings/education.das</code>, <code>library.das</code>.</p>
         <div class="wiki-table-wrap">
           <table class="wiki-table bld-table">
             <thead><tr><th>Building</th><th>Cost</th><th>Workers</th><th>Size</th><th>Des.</th><th>Notes</th></tr></thead>
@@ -316,7 +316,7 @@
       <!-- ═══════════════════════════════════════════ -->
       <div class="cat-section" id="admin">
         <h2>Administration</h2>
-        <p class="cat-desc">Government infrastructure: fire control, structural maintenance, policing, taxation, and civic palaces. Palaces and mansions are the governor's personal residence — their size and desirability reflect player rank. Data source: <code>building_firehouse.js</code>, <code>building_architect_post.js</code>, <code>src/scripts/das/buildings/palaces.das</code>, <code>mansions.das</code>.</p>
+        <p class="cat-desc">Government infrastructure: fire control, structural maintenance, policing, taxation, and civic palaces. Palaces and mansions are the governor's personal residence — their size and desirability reflect player rank. Data source: <code>src/scripts/das/buildings/firehouse.das</code>, <code>architect_post.das</code>, <code>palaces.das</code>, <code>mansions.das</code>.</p>
         <div class="wiki-table-wrap">
           <table class="wiki-table bld-table">
             <thead><tr><th>Building</th><th>Cost</th><th>Workers</th><th>Size</th><th>Des.</th><th>Notes</th></tr></thead>
@@ -443,7 +443,7 @@
       </div>
 
       <div class="wiki-table-footnotes" style="margin-top:2rem">
-        <p><strong>Cost</strong> values are the Normal-difficulty index (position 2) of the 5-element difficulty array in each building's config. Source files: <code>src/scripts/das/buildings/</code> for the buildings already moved to das, <code>src/scripts/buildings.js</code> and <code>src/scripts/building/</code> for the rest.</p>
+        <p><strong>Cost</strong> values are the Normal-difficulty index (position 2) of the 5-element difficulty array in each building's config. Source files: <code>src/scripts/das/buildings/</code>.</p>
         <p><strong>—</strong> in a numeric field means the value is not yet defined in the JS scripts (building config is incomplete or inherited from a C++ default).</p>
         <p><strong>Housing</strong> is documented separately on the <a href="housing.html">Housing page</a>; the two lowest tiers have a dedicated <a href="huts.html">Huts page</a>.</p>
       </div>

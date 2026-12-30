@@ -5,7 +5,7 @@
 #include "game/game_events.h"
 #include "window/message_dialog.h"
 #include "core/profiler.h"
-#include "graphics/elements/ui_js.h"
+#include "graphics/elements/ui_event.h"
 #include "graphics/elements/ui_params.h"
 #include "graphics/window.h"
 #include "js/js_events.h"
@@ -68,7 +68,7 @@ void autoconfig_window::fire_pending_events() {
         pending_events_.clear();
 
         for (auto &e : batch) {
-            ui::dispatch_autoconfig_es_event(this, e.sub_event, e.payload);
+            ui::widget_event(this, e.sub_event, e.payload);
         }
 
         ++pass;
@@ -82,7 +82,7 @@ void autoconfig_window::fire_pending_events() {
 
 void autoconfig_window::on_restore() {
     ui.begin_widget(pos);
-    ui.event(window_info{ pos }, get_section(), __func__);
+    ui.event(window_info{pos}, __func__);
     ui.end_widget();
 }
 
@@ -101,13 +101,13 @@ void autoconfig_window::setup(const ui::window_params& p) {
 }
 
 void autoconfig_window::go_back() {
-    ui.event(window_info{pos}, get_section(), __func__);
+    ui.event(window_info{pos}, __func__);
 }
 
 int autoconfig_window::ui_handle_mouse() {
     ui.begin_widget(pos);
 
-    ui.event(window_info{pos}, get_section(), __func__);
+    ui.event(window_info{pos}, __func__);
     if (window_manager().switch_pending) {
         ui.end_widget();
         return 0;
@@ -153,7 +153,7 @@ void autoconfig_window::draw_background(int flags) {
     }
 
     ui.begin_widget(pos);
-    ui.event(window_info{pos}, get_section(), __func__);
+    ui.event(window_info{pos}, __func__);
     fire_pending_events();
     ui.end_widget();
 }
@@ -171,13 +171,13 @@ void autoconfig_window::ui_draw_foreground(UiFlags flags) {
 
     ui.begin_widget(pos);
     ui.draw(flags);
-    ui.event(window_info{ pos }, get_section(), __func__);
+    ui.event(window_info{pos}, __func__);
     ui.end_widget();
 }
 
 void autoconfig_window::init() {
     ui.begin_widget(pos);
-    ui.event(window_info{ pos }, get_section(), __func__);
+    ui.event(window_info{pos}, __func__);
 
     window_message_setup_help_id(help_id);
     _is_inited = true;

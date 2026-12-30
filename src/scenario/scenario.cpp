@@ -48,7 +48,6 @@ void ANK_REGISTER_CONFIG_ITERATOR(config_load_scenario_load_meta_data) {
 
     das_vm().reload_missions();
     scenario().load_metadata(missionid, /*is_new_mission*/ true);
-    js_register_mission_vars(scenario().vars);
 }
 
 void scenario_data_t::init() {
@@ -114,7 +113,7 @@ int scenario_data_t::city_tax_percentage() const {
     return finance_tax_rules.tax_percentage.get();
 }
 
-// Custom maps made with the original editor have no JS mission config: rebuild
+// Custom maps made with the original editor have no mission script: rebuild
 // allowed_buildings from the map's own editor flags (pak_reserved slots 1..45),
 // plus the buildings the original game never gates (housing, farms, industry,
 // guilds, temples of known gods, monuments chosen in the editor).

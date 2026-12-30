@@ -55,7 +55,7 @@ figure::action_perform()
    `src/scripts/das/figures/*.das` (enemies: `src/scripts/das/enemies/*.das`). Animations, sounds, and
    combat live in the `figure_static_params` base; `ANK_CONFIG_STRUCT` lists only the **extra** fields.
    New `.cpp` files need a CMake reconfigure (see root `CLAUDE.md`). Reference:
-   `figure_enemy_chariot.{h,cpp}` (12 leaves, shared base, one config per class); regression pattern: `tests/327_enemy_chariot_registered.js`.
+   `figure_enemy_chariot.{h,cpp}` (12 leaves, shared base, one config per class); regression pattern: `tests/327_enemy_chariot_registered.das`.
 
 ## Cross-Subsystem Connections
 

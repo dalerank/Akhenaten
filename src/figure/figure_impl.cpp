@@ -31,18 +31,6 @@
 #include "js/js_struct.h"
 
 
-struct figure_es_ev { int fid; };
-ANK_REGISTER_STRUCT_WRITER(figure_es_ev, fid)
-
-template<typename T>
-void figure_impl::es_t(const T &ev, pcstr func) const {
-    js_event(ev, params().name, func);
-}
-
-void figure_impl::es(pcstr es_name) const {
-    es_t(figure_es_ev{ base.id }, es_name);
-}
-
 void figure_impl::setup_phrase() {
     if (figure_phrase_is_og(base.type)) {
         figure_phrase_determine(base);
@@ -51,9 +39,7 @@ void figure_impl::setup_phrase() {
     }
     base.phrase_key = "waiting_for_phrase";
     base.phrase_sound = {};
-    if (!das_vm().figure_call(DAS_FIGURE_SETUP_PHRASE, base)) {
-        es(__func__);
-    }
+    das_vm().figure_call(DAS_FIGURE_SETUP_PHRASE, base);
 }
 
 void figure_impl::acquire(e_figure_type e, figure &f) {

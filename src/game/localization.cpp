@@ -1,6 +1,6 @@
 #include "localization.h"
 
-#include "core/vfs/vfs.h"
+#include "core/vfs/script_files.h"
 #include "core/app_module.h"
 #include "core/encoding.h"
 #include "core/log.h"
@@ -8,7 +8,6 @@
 #include "das/das_vm.h"
 #include "game/game_config.h"
 #include "game/game_events.h"
-#include "js/js.h"
 #include "js/js_register.h"
 
 #include <algorithm>
@@ -108,20 +107,20 @@ bool localization_t::is_text_file(pcstr path) {
 
 bool localization_t::read_table(const xstring& table, const text_file_t::row_callback& on_row, int* errors) const {
     const vfs::path path = file_of(table);
-    const js_script_file file = js_vm_open_script(vfs::path(":", path));
-    if (!file.reader) {
+    const vfs::script_file file = vfs::script_files().open(vfs::path(":", path));
+    if (!file.data) {
         logs::info("[texts] there is no file %s", path.c_str());
         return false;
     }
 
     text_file_t text;
-    const std::string_view data((pcstr)file.reader->data(), file.reader->size());
+    const std::string_view data((pcstr)file.data->data(), file.data->size());
     const bool found = text.read(data, table.c_str(), on_row);
     for (const auto& issue : text.issues()) {
-        logs::error("[texts] %s:%d: %s", file.path.c_str(), issue.line, issue.text.c_str());
+        logs::error("[texts] %s:%d: %s", file.file.c_str(), issue.line, issue.text.c_str());
     }
     if (!found) {
-        logs::error("[texts] %s has no table %s", file.path.c_str(), table.c_str());
+        logs::error("[texts] %s has no table %s", file.file.c_str(), table.c_str());
     }
     if (errors) {
         *errors += (int)text.issues().size() + (found ? 0 : 1);

@@ -227,7 +227,7 @@ void city_animals_t::create_herds() {
 
     // Killer points hold predators and prey points hold prey on every map, Pharaoh and
     // Cleopatra alike — only the Killer Type pairing (alt_predator_type) is Cleopatra's.
-    // Per-point type/count/radius come from mission JS (herd_point_t); zeros use climate defaults.
+    // Per-point type/count/radius come from the mission script (herd_point_t); zeros use climate defaults.
     auto spawn_points = [this](const auto &points, e_figure_type climate_type) {
         for (const herd_point_t &hp : points) {
             if (!hp.valid()) {
@@ -247,8 +247,6 @@ void city_animals_t::create_herds() {
 
     spawn_points(scenario().herd_points_prey, climate_prey_type());
     spawn_points(scenario().herd_points_predator, climate_predator_type());
-
-    emit(esid(__func__));
 }
 
 bool city_animals_t::get_free_tile(int x, int y, int allow_negative_desirability, tile2i& outtile) {

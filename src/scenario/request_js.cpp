@@ -72,7 +72,7 @@ bool __city_has_active_request(int resource) {
 }
 ANK_FUNCTION_1(__city_has_active_request)
 
-// Fire an ONLY_VIA_EVENT master (chain child) from JS — e.g. force troops×4 if luxury late never came.
+// Fire an ONLY_VIA_EVENT master (chain child) from a script — e.g. force troops×4 if luxury late never came.
 void __city_event_fire_chain(int tag) {
     scenario().events.fire_chain(tag);
 }

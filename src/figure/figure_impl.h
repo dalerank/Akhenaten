@@ -11,6 +11,7 @@ struct animation_context;
 #include "figure/figure_static_params.h"
 #include "figure/figure_classes.h"
 #include "overlays/city_overlay_fwd.h"
+#include "core/log.h"
 #include "core/vec2i.h"
 #include "sound/sound_walker.h"
 #include "figure/figure_phrase.h"
@@ -41,10 +42,6 @@ public:
     virtual sound_key phrase_key() const { return "empty"; }
     virtual sound_key default_phrase_key() const;
     void setup_phrase();
-    void es(pcstr es_name) const;
-
-    template<typename T>
-    void es_t(const T &ev, pcstr func) const;
 
     virtual int provide_service() { return 0; }
     // Plague carriers pass roadblocks freely (original Pharaoh).
@@ -231,7 +228,7 @@ struct model_t {
 
         figure_static_params::set(TYPE, static_params());
         figure_static_params::config_model(TYPE)
-          = {config_reflect::reflect<typename T::static_params>::template info<>(), &read_script_params, base_offset()};
+          = {config_reflect::reflect<typename T::static_params>::template info<>(), true, base_offset()};
     }
 
     static uint32_t base_offset() {
@@ -239,34 +236,19 @@ struct model_t {
         return uint32_t((const uint8_t*)&base - (const uint8_t*)&static_params());
     }
 
-    static const figure_static_params* read_script_params() {
-        static typename T::static_params params;
-        params = typename T::static_params{};
-        if (!g_config_arch.r(CLSID, (figure_static_params&)params)) {
-            return nullptr;
-        }
-        g_config_arch.r(CLSID, params);
-        params.initialize();
-        return &params;
-    }
-
     static void static_params_load() {
-        figure_static_params &base = figure_static_params::ref(TYPE);
-
-        if (figure_static_params::has_das_config(TYPE)) {
-            static_params() = typename T::static_params{};
-            static_params().name = CLSID;
-            static_params().ftype = TYPE;
-            figure_static_params::load_das_config(TYPE, static_params());
-            call_init_if_exists(static_params());
-            base.script_loaded();
-        } else {
-            bool loaded = g_config_arch.r(CLSID, base);
-            assert(loaded);
-
-            g_config_arch.r(CLSID, static_params());
+        const bool has_config = figure_static_params::has_das_config(TYPE);
+        if (!has_config) {
+            logs::error("Figure %s has no config", CLSID);
         }
-
+        verify_no_crash(has_config);
+        figure_static_params& base = figure_static_params::ref(TYPE);
+        static_params() = typename T::static_params{};
+        static_params().name = CLSID;
+        static_params().ftype = TYPE;
+        figure_static_params::load_das_config(TYPE, static_params());
+        call_init_if_exists(static_params());
+        base.script_loaded();
         base.initialize();
     }
 
@@ -280,11 +262,3 @@ struct model_t {
 };
 
 } // end namespace figures
-
-namespace archive_helper {
-    template<>
-    inline void reader<figure_impl::static_params>(archive arch, figure_impl::static_params &params) {
-        figure_static_params &fparams = (figure_static_params &)params;
-        archive_helper::reader(arch, fparams);
-    }
-}

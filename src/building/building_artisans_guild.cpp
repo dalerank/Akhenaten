@@ -69,7 +69,6 @@ void building_artisans_guild::update_animation() {
     building_guild::update_animation();
     // OG animation_offset: a workshop-like guild animates only with paint (its first input) in stock.
     base.play_animation = base.play_animation && stored_amount(RESOURCE_PAINT) > 0;
-    es(__func__);
 }
 
 void building_artisans_guild::spawn_figure() {

@@ -3,8 +3,9 @@
 #include "game/game_events.h"
 #include "js/js_struct.h"
 #include "js/script_native.h"
-#include "js/js.h"
 #include "js/js_register.h"
+
+#include <cmath>
 
 namespace js_emit_detail {
     template<typename T> inline constexpr bool always_false_v = false;
@@ -155,9 +156,6 @@ void script_emit_handler_t(const Type &ev) {
     events::emit(ev);
 }
 
-using js_script_emit_handler = void (*)(const bvariant_map &args);
-void js_register_script_emit_handler(pcstr event_name, js_script_emit_handler handler);
-
 #define ANK_SCRIPT_EVENT_FIELD(v1) {#v1, script_type::of<decltype(EventType::v1)>()},
 
 #define ANK_SCRIPT_EVENT(Type, ...)                                                                      \
@@ -168,10 +166,6 @@ void js_register_script_emit_handler(pcstr event_name, js_script_emit_handler ha
     void script_emit_handler_##Type(const bvariant_map& args) {                                          \
         using EventType = Type;                                                                          \
         script_emit_handler_t(Type{ANK_SCRIPT_EVENT_EMIT_VALUES(__VA_ARGS__)});                          \
-    }                                                                                                    \
-    ANK_DECLARE_JSFUNCTION_ITERATOR(register_script_emit_##Type);                                        \
-    inline void register_script_emit_##Type(js_State*) {                                                 \
-        js_register_script_emit_handler(#Type, script_emit_handler_##Type);                              \
     }                                                                                                    \
     static std::vector<script_event_field> script_event_fields_##Type() {                                \
         using EventType = Type;                                                                          \

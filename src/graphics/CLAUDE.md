@@ -22,7 +22,7 @@ Rendering abstraction over SDL2. Owns the painter, image atlas, fonts, and the U
 | `text.h` | Text measuring / drawing helpers |
 | `video.h` | Intro / cutscene video playback |
 | `screenshot.h` | Screenshot capture (`--screenshot-dir`) |
-| `elements/ui.h / .cpp` | Core UI: immediate helpers (buttons, labels, images, scrollbar), element loading and JS event dispatch; element classes load / draw in `ui_elements.cpp`; state both share in `ui_internal.h` (`ui::ui_state()`: input state, tooltip, icons, JS element protos); low-level drawing is `ui::draw::*` (`ui_render.cpp`), recorded into the game UI ImGui draw list at the call |
+| `elements/ui.h / .cpp` | Core UI: immediate helpers (buttons, labels, images, scrollbar), element loading and event dispatch to das; element classes load / draw in `ui_elements.cpp`; state both share in `ui_internal.h` (`ui::ui_state()`: input state, tooltip, icons); low-level drawing is `ui::draw::*` (`ui_render.cpp`), recorded into the game UI ImGui draw list at the call |
 | `elements/generic_button.h` | Button geometry and its frame click state (`clicked()` / `rclicked()`, set by `ui::` when the item gets the click) |
 | `elements/scrollbar.h` | Scrollbar state and drawing; `ui::scrollbar_input` takes its arrows, dot drag (ImGui item held from the press) and the wheel (one taker per frame: the first whose window and area are under the mouse) where it is drawn |
 | `elements/panel.h` | Panel rendering (outer/inner styles) |
@@ -95,7 +95,7 @@ Window UI draws through `ui::draw::*`: each call is recorded at once into the ga
 
 `render_stats::phase_scope` charges main-thread time to one frame part; a nested scope pauses the
 outer one, so the parts never overlap: `update`, `assets` (`images().pump()`), `sound` (sound manager
-and city sounds frame begin), `window` (the window stack draw outside the nested parts: window JS handlers such as the paused panel), `ui_frame` (ImGui and UI frame begin, screen clear), `win_background` (the top window's `draw_background`), `sidebar` and `top_menu` (city HUD), `tooltip`, `record` (city walk
+and city sounds frame begin), `window` (the window stack draw outside the nested parts: window handlers such as the paused panel), `ui_frame` (ImGui and UI frame begin, screen clear), `win_background` (the top window's `draw_background`), `sidebar` and `top_menu` (city HUD), `tooltip`, `record` (city walk
 and record, waiting for the workers), `merge`, `sort`, `execute` (records through `painter`), `ui_record`
 (`ui::draw::*` recorded into the game UI draw list), `ui_render` (`ui::imgui_end_pass()`), `input`
 (`game.handle_input_frame()`), `device` (sprite flushes), `hud` (`handle_hud_end`), `debug` (debug console and

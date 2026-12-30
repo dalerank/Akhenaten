@@ -81,7 +81,7 @@ void city_local_cults_t::load_mission_unlocks(const std::vector<xstring>& names)
             }
         }
     }
-    // Mission JS overwrites unlocked after save load; rebuild active from map.
+    // The mission script overwrites unlocked after save load; rebuild active from map.
     refresh_active();
 }
 

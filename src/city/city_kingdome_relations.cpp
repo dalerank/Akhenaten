@@ -33,7 +33,7 @@ void city_kingdome_t::load_scenario(int rank, int load_type) {
         personal_savings = 0;
         player_rank = (int8_t)scenario().player_rank;
     } else if (load_type == e_session_mission) {
-        // player_rank already set from mission JS in load_metadata.
+        // player_rank already set from the mission script in load_metadata.
         // Accept override only for a valid salary rank (0..10) — never scenario_id.
         if (rank >= 0 && rank <= 10) {
             player_rank = (int8_t)rank;

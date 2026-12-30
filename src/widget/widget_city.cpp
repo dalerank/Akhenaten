@@ -1472,7 +1472,7 @@ xstring screen_city_t::get_overlay_tooltip(tooltip_context *c, tile2i tile) {
     const int building_id = map_building_at(tile);
 
     if (building_id) {
-        // JS handlers decide relevance (houses vs walls vs ferries, etc.).
+        // Script handlers decide relevance (houses vs walls vs ferries, etc.).
         city_overlay_ptr->get_tooltip_for_building(c, building_get(building_id), tooltip);
     }
 

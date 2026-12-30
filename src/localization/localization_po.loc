@@ -2756,8 +2756,6 @@ localization_po = [
   { key: "#top_menu_write_video_off", text: "Nagrywanie wideo WYŁ." }
   { key: "#top_menu_buildings_on", text: "Budynki WŁ." }
   { key: "#top_menu_buildings_off", text: "Budynki WYŁ." }
-  { key: "#top_menu_js_debugger_on", text: "Debuger JS WŁ." }
-  { key: "#top_menu_js_debugger_off", text: "Debuger JS WYŁ." }
   { key: "#top_menu_editor_new_map", text: "Nowa mapa" }
   { key: "#top_menu_editor_load_map", text: "Wczytaj mapę" }
   { key: "#top_menu_editor_save_map", text: "Zapisz mapę" }

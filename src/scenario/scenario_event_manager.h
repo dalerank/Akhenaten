@@ -73,13 +73,13 @@ using e_event_state_tokens_t = token_holder<e_event_state, e_event_state_initial
 extern const e_event_state_tokens_t e_event_state_tokens;
 
 // Aliases share numeric ids across REQUEST / MESSAGE / CITY_STATUS. token_holder
-// exposes the *first* name at each value to JS; other aliases are registered
+// exposes the *first* name at each value to scripts; other aliases are registered
 // separately in scenario_event_manager.cpp.
 enum e_event_subtype : uint8_t {
-    EVENT_SUBTYPE_MSG_CITY_SAVED = 0,         // MESSAGE (JS primary for 0)
+    EVENT_SUBTYPE_MSG_CITY_SAVED = 0,         // MESSAGE (script primary for 0)
     EVENT_SUBTYPE_CITY_FELL_TO_ENEMY = 0,     // CITY_STATUS
     EVENT_SUBTYPE_GENERIC_REQUEST = 0,        // REQUEST
-    EVENT_SUBTYPE_MSG_BATTLE_WON = 1,         // MESSAGE (JS primary for 1)
+    EVENT_SUBTYPE_MSG_BATTLE_WON = 1,         // MESSAGE (script primary for 1)
     EVENT_SUBTYPE_FOREIGN_CITY_CONQUERED = 1, // CITY_STATUS
     EVENT_SUBTYPE_CITY_ASKS_FOR_TROOPS = 1,
     EVENT_SUBTYPE_MSG_DISTANT_BATTLE_LOST = 2,
@@ -186,8 +186,6 @@ struct event_ph_value {
     int16_t f_fixed;
     int16_t f_min;
     int16_t f_max;
-
-    void archive_load(archive arch);
 };
 ANK_CONFIG_STRUCT(event_ph_value, value)
 
@@ -265,7 +263,6 @@ struct event_ph_t {
     void set_param(pcstr name, int param);
 
     game_date_t date() const { return {time.year, time.month}; }
-    void archive_load(archive arch);
 };
 ANK_CONFIG_STRUCT(event_ph_t, type, time, item, amount, tag_id, months_initial, location_fields, route_fields, reasons,
   sender_faction, event_trigger_type, on_completed_action, on_refusal_action, on_too_late_action, on_defeat_action,
@@ -371,7 +368,7 @@ struct event_manager_t {
     void set_request_defeat_action(int master_tag, int slave_tag);
 
     // Editor UI slots 0..19 ↔ EVENT_TYPE_REQUEST with tag 8000+slot (in-memory buffer).
-    // Campaign SoT remains mission JS; ED4b will export/sidecar rather than map chunk.
+    // Campaign SoT remains the mission script; ED4b will export/sidecar rather than map chunk.
     static constexpr int editor_request_slots = 20;
     void clear_for_editor();
     void editor_request_get(int slot, struct editor_request *out) const;

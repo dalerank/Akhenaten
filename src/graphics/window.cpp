@@ -11,19 +11,11 @@
 #include "graphics/render_device.h"
 #include "graphics/render_stats.h"
 #include "core/tokenum.h"
-#include "graphics/elements/ui_js.h"
 #include "graphics/elements/ui_imgui.h"
 #include "game/game_events.h"
 
 windows_manager_t& window_manager() {
     return xvalue<windows_manager_t>::ref();
-}
-
-struct event_window_back { vec2i pos; };
-ANK_REGISTER_STRUCT_WRITER(event_window_back, pos)
-
-void window_base::on_restore() {
-    ui::event(event_window_back{vec2i{0, 0}}, id.c_str(), "on_restore");
 }
 
 window_ref window_base::stack_ref() {
