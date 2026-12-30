@@ -1,11 +1,12 @@
 #include "platform/discord_rpc.h"
 
+#include "core/script_native.h"
+
 #if defined(GAME_PLATFORM_WIN) || defined(GAME_PLATFORM_LINUX)
 
 #include "core/log.h"
 #include "core/profiler.h"
 #include "app/app.h"
-#include "core/script_native.h"
 #include "platform/arguments.h"
 
 #define DISCORD_LOG(...) do { if (g_args.is_discord_log()) { logs::info(__VA_ARGS__); } } while (0)
