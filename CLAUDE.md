@@ -200,8 +200,8 @@ leave useful existing comments alone.
 
 ## Testing — integral tests
 
-`tests/*.das` and `tests/*.js` are the integral test suite (598 files, numbered `000`-`597` in run order; the JS tests
-are being moved to das, a stem exists only once). It is a CI gate
+`tests/*.das` and `tests/*.js` are the integral test suite (598 files, numbered `000`-`597` in run order; only 319 and
+589 are JS, they test the JS machine itself). It is a CI gate
 (`.github/workflows/akhenaten_integral_tests.yml`); a red run blocks the PR.
 **This is the default way to verify a change.**
 
@@ -249,8 +249,8 @@ CI runs it in `.github/workflows/akhenaten_integral_tests_enhanced.yml` with its
 The runner snapshots the features after the profile is applied and restores them before every test, so a test
 may set features freely.
 A test that asserts OG behaviour pins what it depends on at the start of `run_test()`:
-`set_feature("<feature>", false)` (JS: `game_features.set('<feature>', false)`) for the features it checks, or
-`test_features_default()` (JS only so far: every toggleable feature back to its default) when it depends on the whole
+`set_feature("<feature>", false)` for the features it checks, or
+`test_features_default()` (every toggleable feature back to its default) when it depends on the whole
 default set, like the reference playthroughs.
 Pin the OG value; never change the expected numbers to the Enhanced ones.
 

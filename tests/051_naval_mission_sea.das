@@ -1,7 +1,5 @@
 require tests/ships
 
-// In four missions an army by sea finds water at the first sea point and comes in transports.
-
 function check_fleet(mission : int; enemy : EnemyType; invasion_id : int; target : EventAttack) {
     game_load_mission(mission, 1)
     let army = ForeignArmy(enemy = enemy, size = 8, invasion_id = invasion_id, invasion_attack_target = target,

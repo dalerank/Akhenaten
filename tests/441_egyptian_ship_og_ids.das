@@ -1,8 +1,5 @@
 require tests/ships
 
-// OG figure_type.h: the ships of Egypt have the numbers 100 and 101, 51 is the barbarian archer. Every nation has a warship
-// and a transport.
-
 let WARSHIP = 100
 let TRANSPORT = 101
 

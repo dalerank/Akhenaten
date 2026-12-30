@@ -1,8 +1,5 @@
 require tests/invasions
 
-// Enhanced: the armies Pharaoh sends for low favour add up, some of a big one are mounted, and the end of the last one
-// leaves the Kingdom rating as it was.
-
 function royal_soldiers() : int {
     var soldiers = 0
     for (kind in ROYAL_ARMY) {

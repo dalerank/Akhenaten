@@ -1,8 +1,5 @@
 require tests/events
 
-// A chain event stays after it has fired, so a second event fires it again. One that an old save holds as already fired
-// comes back too. In Iunet, mission 16, event 11 answers the requests 10 and 17.
-
 let IUNET = 16
 let SHARED_EVENT = 11
 

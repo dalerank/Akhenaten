@@ -1,7 +1,5 @@
 require tests/military
 
-// OG figure_enemy_archer: it throws spears only in its first action, never in melee, and drowns on a flooded plain.
-
 let ARCHER = FigureType.enemy_egyptian_archer
 
 [export]

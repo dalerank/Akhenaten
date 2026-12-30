@@ -1,8 +1,5 @@
 require tests/military
 
-// OG FIG_WALLGUY: the recruiter sends sentries to towers, never to gatehouses; a sentry on duty that its tower does not
-// know or that is off the wall disappears, one on its way walks over open ground.
-
 let SENTRY = FigureType.tower_sentry
 
 function create_sentry(tower : int; tile : int2; action : SentryAction) : int {

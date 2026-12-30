@@ -1,7 +1,5 @@
 require tests/military
 
-// OG figure_egyptian_camel: it throws spears only in its first action, never in melee, and does not drown.
-
 let CAMEL = FigureType.enemy_egyptian_camel
 
 [export]

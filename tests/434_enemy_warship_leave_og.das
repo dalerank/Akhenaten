@@ -1,7 +1,5 @@
 require tests/ships
 
-// OG ENEMY_WARSHIP_STAY_MONTHS: 4 months after its arrival an enemy warship leaves for the river exit and is gone there.
-
 let ARRIVAL_MONTH = 10
 
 [export]

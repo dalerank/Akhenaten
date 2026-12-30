@@ -1,8 +1,5 @@
 require tests/ships
 
-// OG legion_requests: a company on board goes to a battle of the Kingdom by ship, leaves the map at the river entry, comes
-// back after the battle and lands.
-
 let EVENT = 42
 
 function check_action(ship : int; want : TransportShipAction; what : string) {

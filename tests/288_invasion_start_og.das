@@ -1,8 +1,5 @@
 require tests/invasions
 
-// OG scenario_invasion_start (invasion.c:74): an army looks into the map from the edge where it enters, and a tree at the
-// point where it enters calls the invasion off.
-
 function invade_at(tile : int2) : int {
     return start_foreign_army_invasion(ForeignArmy(size = 8, invasion_id = 1, tilex = tile.x, tiley = tile.y))
 }

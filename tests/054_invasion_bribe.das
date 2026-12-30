@@ -1,9 +1,6 @@
 require tests/events
 require tests/invasions
 
-// Enhanced: an enemy army takes a bribe and leaves. It costs the treasury and 2 of the Kingdom rating, and the event of a
-// won battle does not come. The army of Pharaoh takes none.
-
 let BRIBE = "gameplay_enhanced_invasion_bribe"
 let TREASURY = 50000
 

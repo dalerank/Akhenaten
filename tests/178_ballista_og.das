@@ -1,7 +1,5 @@
 require tests/military
 
-// OG FIG_BALLISTA: the ballista of a tower needs the tower's sentry and workers, and shoots javelins, not bolts.
-
 let BALLISTA = FigureType.ballista
 let SENTRY = FigureType.tower_sentry
 let AIM_TICKS = 10

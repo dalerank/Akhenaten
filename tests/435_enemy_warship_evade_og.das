@@ -1,8 +1,5 @@
 require tests/ships
 
-// OG ship_action_start: with 15% of its hull or less a warship evades: it waits 75 ticks and sails away from a ship of the
-// player within 18 tiles, or patrols when there is none. Without a hull it sinks.
-
 let WAR_SHIP = FigureType.enemy_hittite_war_ship
 
 function start_war() : int {

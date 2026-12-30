@@ -1,8 +1,5 @@
 require tests/events
 
-// The warnings of an invasion survive a save. A message event takes its reason from the event, or the default text of its
-// subtype when it has none.
-
 let SAVE = "test_invasion_warnings.svx"
 let WARNING = 1
 let MONTHS = 17

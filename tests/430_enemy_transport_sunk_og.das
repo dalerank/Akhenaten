@@ -1,8 +1,5 @@
 require tests/ships
 
-// OG figure_warship_find_enemy_at: a warship prefers a loaded transport, and the soldiers go down with it. With 15% of
-// its hull or less a transport evades.
-
 [export]
 function run_test() {
     set_feature("gameplay_enhanced_auto_resolve_invasions", false)

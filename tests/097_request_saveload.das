@@ -1,7 +1,5 @@
 require tests/requests
 
-// A request keeps its state, months and sender in a save, and the answer after loading still names it.
-
 let SAVE = "test_request.svx"
 let SENDER = 1
 

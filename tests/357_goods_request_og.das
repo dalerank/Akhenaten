@@ -1,9 +1,5 @@
 require tests/requests
 
-// OG scenario_events.c:705-857, requests.c:105-136: goods arrive 1 to 4 months after the dispatch and only the next event
-// rewards them. A request without an answer in time costs 3 kingdom rating and waits 24 more months. The answer then is too
-// late, no answer is a refusal.
-
 let RATING = Outcomes(completed = 2, too_late = -1, refused = -4)
 
 function months_in_state(tag : int; state : RequestState; most : int) : int {

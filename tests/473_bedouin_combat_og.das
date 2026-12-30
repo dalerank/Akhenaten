@@ -1,8 +1,5 @@
 require tests/invasions
 
-// OG Bedouins in combat: soldiers attack them like enemy soldiers (missiles.c:272, military.c:707), another enemy never
-// shoots at them (enemy.c:105), and they attack a citizen they meet (formation_orders.c:337).
-
 let BEDOUIN = FigureType.bedouin
 
 function create_raider(kind : FigureType; tile : int2) : int {

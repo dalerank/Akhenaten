@@ -1,8 +1,5 @@
 require tests/ships
 
-// OG enemy_warship_patrol: after its wait a warship sails to the river entry, to the water at the landing point and back,
-// without a landing point between the entry and the exit. Every 75 to 210 ticks it looks for a target.
-
 struct Leg {
     from : int2
     to : int2

@@ -1,7 +1,5 @@
 require tests/military
 
-// Every enemy transport ship has a figure class of its own; without one a landing army ends in an assert.
-
 let TRANSPORTS = fixed_array(
     FigureType.enemy_transport, FigureType.enemy_egyptian_transport_ship, FigureType.enemy_barbarian_transport_ship,
     FigureType.enemy_assyrian_transport_ship, FigureType.enemy_canaanite_transport_ship,

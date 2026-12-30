@@ -768,7 +768,7 @@ inline void ank_register_callback_unified(js_State *J, pcstr name) {
     }                                                                                        \
     js_function_traits<decltype(&func)>::return_type func
 
-void js_register_game_functions(js_State *J);
+void js_register_game_functions(js_State* J);
 void js_register_empire_objects(js_State* J);
 void js_register_empire_city_proto(js_State* J);
 void js_register_mission_objects(js_State *J);
@@ -779,7 +779,7 @@ void js_register_figure_params(js_State *J);
 void js_register_building(js_State* J);
 void js_register_imperial_visible_request(js_State *J);
 void js_register_house(js_State* J);
-void js_register_temple_complex_building(js_State *J);
+void js_register_temple_complex_building(js_State* J);
 js_Object *js_get_building_prototype(void);
 void js_register_ui_objects(js_State* J);
 int js_game_emit(js_State* J, pcstr event_name);

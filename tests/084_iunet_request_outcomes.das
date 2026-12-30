@@ -1,11 +1,6 @@
 require tests/invasions
 require tests/events
 
-// The answers to the requests of Iunet, mission 16, by its event table. A late meat or pottery request lowers the kingdom
-// rating by event 7. That names the calendar raid of Kushites as its next event, but in OG a chain sends only chain events.
-// The refused limestone lowers the rating by event 18, which sends the Egyptian army, each 2 months on. At rating 0 the own
-// army of Pharaoh comes for low favour.
-
 let IUNET = 16
 let MEAT = 4
 let POTTERY = 10

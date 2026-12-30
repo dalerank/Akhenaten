@@ -1,9 +1,5 @@
 require tests/law
 
-// Enhanced police weapons. Without the feature, as in OG, a station has no use for weapons. With it a station without
-// weapons sends its constable to the nearest storage yard that has some, the yard carts them to the station, every constable
-// takes one and the window of the station shows the stock.
-
 let CONSTABLE = FigureType.constable
 let FEATURE = "gameplay_change_police_weapons"
 let WEAPONS = Resource.weapons

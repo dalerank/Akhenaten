@@ -1,7 +1,5 @@
 require tests/ships
 
-// OG warship: the action of every order, and with a low hull the ship goes to a shipwright by itself.
-
 let ANY = -1
 
 enum WarshipMode {

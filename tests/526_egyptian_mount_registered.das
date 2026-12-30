@@ -1,7 +1,5 @@
 require tests/military
 
-// The camel riders and mounted archers of Egypt are in no army, but a mission, a save or the console may bring them.
-
 [export]
 function run_test() {
     test_reload_city_session()

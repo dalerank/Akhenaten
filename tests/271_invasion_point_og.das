@@ -1,9 +1,6 @@
 require tests/invasions
 require tests/random_streams
 
-// OG invasion.c: a land army comes to the point that 1, 2 or 3 random bits choose by the number of points, or the next one,
-// and takes no new random number; a fleet to the next sea point; the landing point is rolled anew.
-
 let MOST_POINTS = 8
 let RANDOM = 9320
 

@@ -1,9 +1,6 @@
 require tests/events
 require tests/invasions
 
-// Enhanced: an invasion waits 8 days, frozen, and is resolved by the strength of both sides: -10 of the Kingdom rating for a
-// lost battle, +25 and the event of the invasion for a won one. At most 8 invasions wait, natives never do.
-
 let AUTO_RESOLVE = "gameplay_enhanced_auto_resolve_invasions"
 let DAYS_TO_WAIT = 8
 let MOST_WAITING = 8

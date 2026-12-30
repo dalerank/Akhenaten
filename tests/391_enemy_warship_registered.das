@@ -1,7 +1,5 @@
 require tests/military
 
-// Every enemy warship has a figure class of its own; without one a sea invasion ends in an assert.
-
 let WARSHIPS = fixed_array(
     FigureType.enemy_warship, FigureType.enemy_assyrian_war_ship, FigureType.enemy_canaanite_war_ship,
     FigureType.enemy_egyptian_galera, FigureType.enemy_egyptian_warship, FigureType.enemy_hittite_war_ship,

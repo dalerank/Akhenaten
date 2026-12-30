@@ -1,8 +1,5 @@
 require tests/military
 
-// The army of every nation (das/enemies/<nation>_army.das): its three parts are 100% together, a part with a share has a
-// figure type, and each type has an enemy class.
-
 function check_army(nation : EnemyType) {
     var total = 0
     for (part in range(1, 4)) {

@@ -1,8 +1,5 @@
 require tests/military
 
-// OG forts: the parade ground is always at +3, -1, a new legion takes the lowest free number, and neither a blocked
-// parade ground nor a full number of forts lets another fort be placed.
-
 let FORT = BuildingType.fort_charioteers
 
 function start_city() {

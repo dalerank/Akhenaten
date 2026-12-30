@@ -1,8 +1,5 @@
 require tests/ships
 
-// OG figure_enemy_transport_action: a transport sails to the landing point, puts its soldiers on the shore, waits again and
-// leaves for the river exit, where it is gone.
-
 let NEAR_LANDING = int2(-4, 1)
 let RIVER_EXIT = int2(-9, 6)
 

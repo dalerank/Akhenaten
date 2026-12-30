@@ -1,7 +1,5 @@
 require tests/military
 
-// A low Kingdom rating alone never raises an army as in Caesar 3: only the events of a mission do.
-
 [export]
 function run_test() {
     set_feature("gameplay_enhanced_auto_resolve_invasions", false)

@@ -1,7 +1,5 @@
 require tests/ships
 
-// OG: a city has at most 6 warship wharves, and each needs a shore that ships reach from the river.
-
 let WHARF = BuildingType.warship_wharf
 let MOST_WHARVES = 6
 

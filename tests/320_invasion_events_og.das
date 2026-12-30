@@ -1,9 +1,5 @@
 require tests/invasions
 
-// OG scenario_event_process_invasion (scenario_events.c:665): an invasion of a favour chain is announced, warned of 24, 12,
-// 6 and 1 months before, attacks when its months are over, and is called off with a Kingdom rating of 15 or more. One of
-// its own does nothing: the raids of a mission are started by the mission.
-
 let ALL_WARNINGS = 31
 let LAST_WARNING = 16
 

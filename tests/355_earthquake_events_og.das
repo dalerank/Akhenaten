@@ -1,9 +1,5 @@
 require tests/events
 
-// OG disaster_events.c:157-229, scenario_earthquake_process: in the month of the event all four fronts start on the
-// earthquake point, one random front moves every `delay` ticks and the quake is over after amount * 25 steps. Quakes run one
-// after another. Each step also draws the meadow, walls and canals anew.
-
 let STALE_IMAGE = 77777
 let BLOCKED = TERRAIN_ELEVATION | TERRAIN_ROCK | TERRAIN_WATER
 

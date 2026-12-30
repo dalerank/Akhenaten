@@ -1,9 +1,5 @@
 require tests/military
 
-// OG figure_spear_action: the spear of an enemy hits the figure types below the natives and the ships, for
-// ((30 - missile defence) / 20) * attack: 20, the attack of the spear, or that of the shooter against a ship. A spear
-// whose shooter is dead does a ship no harm.
-
 let ARCHER = FigureType.enemy_egyptian_archer
 let PLAYER = 1
 

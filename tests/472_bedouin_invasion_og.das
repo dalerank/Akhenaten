@@ -1,9 +1,5 @@
 require tests/invasions
 
-// OG Bedouin invasion: a mob of Bedouins only, with the stats of row 99 of Figure_model. On a sea route with no sea point
-// they still come by land, without transports. Only an invasion hung under a favour event runs the cycle: months 1 warns
-// in the event's own month and attacks in the next one.
-
 let BEDOUIN = FigureType.bedouin
 
 function attack_by_route(route : int) {

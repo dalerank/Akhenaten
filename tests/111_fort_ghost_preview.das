@@ -1,7 +1,5 @@
 require tests/military
 
-// The ghost of a fort covers the 3x3 fort and its 4x4 parade ground; only blocked tiles are red, without money all are.
-
 let FORT = BuildingType.fort_infantry
 let FOOTPRINT = 9 + 16
 

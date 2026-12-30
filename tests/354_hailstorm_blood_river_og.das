@@ -1,9 +1,5 @@
 require tests/events
 
-// OG disaster_events.c:98-114, city_disasters.c: a hailstorm kills each figure on a roll and takes 15 happiness from every
-// house. A river of blood, too, takes 15 happiness. It caps the water of the houses by their distance to water and stops the
-// water coverage for amount * 816 ticks, with an amount from 3 to 9.
-
 let HAPPINESS = 50
 let HAPPINESS_AFTER = 35
 let ANIMALS = 24

@@ -1,8 +1,5 @@
 require tests/ships
 
-// OG transport ship: its company drowns with it, it evades by order and where it finds no berth, and with 15% of its hull
-// or less it goes to a shipwright, which repairs it like a warship.
-
 let SHIP = FigureType.transport_ship
 
 function check_action(ship : int; want : TransportShipAction; what : string) {

@@ -1,8 +1,5 @@
 require tests/invasions
 
-// OG enemy_foot_action(ENEMY_FOOT_BEDOUIN): the images 590, 592 and 591 are the groups 13, 15 and 14 of SprAmbient, speed 8
-// is 1, 1, 2 steps in turn, and a Bedouin whose formation is a herd dies (enemy.c:548).
-
 let BEDOUIN = FigureType.bedouin
 let STEPS = fixed_array(1, 1, 2, 1, 1, 2)
 

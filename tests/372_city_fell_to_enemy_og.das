@@ -1,9 +1,5 @@
 require tests/events
 
-// OG scenario_events.c:371-470: an Egyptian city that falls to the enemy becomes foreign and keeps its trade and its open
-// route, with a message. A city of another type stays as it is, without a message. A route that opens or closes has a
-// message too. The cities are those of Abu, mission 9.
-
 let ABU = 9
 let FELL = EventSubtype.city_fell_to_enemy
 

@@ -1,9 +1,5 @@
 require tests/military
 
-// OG building_barracks_create_soldier: charioteers go before infantry and infantry before archers, a recruit takes 100
-// chariots or weapons (archers nothing), legions away or on a ship get none, and without an academy a recruit brings the
-// legion's experience down. The Enhanced feature sends the recruit to the nearest fort.
-
 let NEAREST_FORT = "gameplay_change_recruit_nearest_fort"
 
 struct FortCost {

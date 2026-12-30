@@ -1,7 +1,5 @@
 require tests/military
 
-// Every enemy chariot has a figure class of its own; the Hyksos and the Assyrians of missions 32 and 33 bring them.
-
 let CHARIOTS = fixed_array(
     FigureType.enemy_egyptian_chariot, FigureType.enemy_canaanite_chariot, FigureType.enemy_kushite_chariot,
     FigureType.enemy_hittite_chariot, FigureType.enemy_persian_chariot, FigureType.enemy_assyrian_chariot,

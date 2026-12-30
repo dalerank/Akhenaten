@@ -1,7 +1,5 @@
 require tests/military
 
-// The war elephant of Egypt: soldiers attack it, and its trampling hurts every soldier next to it until they die.
-
 let MOST_HITS = 64
 
 [export]

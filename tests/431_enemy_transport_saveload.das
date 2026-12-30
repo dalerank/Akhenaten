@@ -1,7 +1,5 @@
 require tests/ships
 
-// An enemy transport saved on its way loads as it was and lands its soldiers.
-
 let SAVE = "test_enemy_transport.svx"
 
 struct Voyage {

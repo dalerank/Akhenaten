@@ -1,8 +1,5 @@
 require tests/law
 
-// OG building_figure.c spawn_service_walker: a courthouse sends a magistrate after 0, 1, 3, 7 or 15 days by worker %, one at
-// a time. Without a magistrate outside it looks for workers while it covers less than 101 houses.
-
 let MAGISTRATE = FigureType.magistrate
 let SEEKER = FigureType.labor_seeker
 

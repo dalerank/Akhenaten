@@ -1,8 +1,5 @@
 require tests/invasions
 
-// OG formation_enemy_set_target_building (formation_enemy.c:185): the first type of the list of targets wins, however far it
-// is. For an army that wants food a far granary goes before a near bazaar.
-
 [export]
 function run_test() {
     set_feature("gameplay_enhanced_auto_resolve_invasions", false)

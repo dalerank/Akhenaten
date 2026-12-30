@@ -1,8 +1,5 @@
 require tests/military
 
-// OG military academy: one in a city, it sends no walker but labor seekers, and only a full staff trains recruits. An
-// untrained recruit brings the experience of the legion from 40 down to 20.
-
 let ACADEMY = BuildingType.military_academy
 let FULL_STAFF = 25
 

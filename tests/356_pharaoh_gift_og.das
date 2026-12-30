@@ -1,10 +1,5 @@
 require tests/requests
 
-// OG scenario_events.c:473-581, gift_buttons.c: a gift from Pharaoh that fits is accepted or refused, one that fits by half
-// can be put off, one that does not fit is offered again a month later, once more a month after that, and then it is lost.
-// Money goes to the treasury. Each answer fires its next event. Without Pharaoh data no message is posted, so the offer is
-// checked in the log.
-
 let TREASURY = 1000
 
 enum GiftState {

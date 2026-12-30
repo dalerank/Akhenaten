@@ -1,7 +1,5 @@
 require tests/ships
 
-// The shipwright goes on with the ship it repaired before a save, not with the waiting ship of the lowest number.
-
 let SAVE = "test_shipyard_repair.svx"
 
 [export]

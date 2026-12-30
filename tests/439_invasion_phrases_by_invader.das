@@ -1,8 +1,5 @@
 require tests/invasions
 
-// OG invasion_phrases: the messages of an invasion follow its invader. An army sent for low favour gives that reason, a wave
-// that comes after it none, and the army of Pharaoh has no message for a landing.
-
 struct InvaderTexts {
     invader : EventInvader
     title : PhraseMessage

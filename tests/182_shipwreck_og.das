@@ -1,7 +1,5 @@
 require tests/military
 
-// OG figure_shipwreck_action: a wreck settles on open water for 1000 ticks and is gone in its 36th action.
-
 let ACTIONS_TO_LIVE = 36
 
 [export]

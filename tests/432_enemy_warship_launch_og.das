@@ -1,8 +1,5 @@
 require tests/ships
 
-// OG invasion_start_sea (invasion.c:170): warships start before the transports, hidden, 25 ticks apart, also without
-// soldiers. Those of Egypt start on the sea point itself.
-
 let WAR_SHIP = FigureType.enemy_hittite_war_ship
 
 [export]

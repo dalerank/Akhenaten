@@ -1,8 +1,5 @@
 require tests/invasions
 
-// OG formation_enemy_update (formation.c:520): the first formation of an invasion picks the target of all, they are numbered
-// in the order of the update, and with nothing to attack the first one gives up after 48 updates.
-
 let MOST_UPDATES = 60
 
 [export]

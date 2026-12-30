@@ -1,10 +1,5 @@
 require tests/integral_test
 
-// OG scenario_events.c scenario_event_process_invasion: an invasion is announced at its date, then 24, 12, 6 and 1 months
-// before the attack, which comes `months` after the date and may start the event `ok`. Points from 9 on are sea points. The
-// year, the size and the points (without the last one) are the ranges that the original rolls in; the year of an event that
-// another one starts is a number of months after it.
-
 let FIRST_SEA_POINT = 9
 let MOST_MONTHS = 1200
 let UNCOUNTED = -1

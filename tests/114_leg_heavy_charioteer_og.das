@@ -1,7 +1,5 @@
 require tests/integral_test
 
-// The numbers of the charioteers and of their formations in OG and in its saves.
-
 [export]
 function run_test() {
     check_equal(int(FigureType.fcharioteer), 13, "the type of charioteers")

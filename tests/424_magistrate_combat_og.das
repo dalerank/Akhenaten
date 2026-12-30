@@ -1,8 +1,5 @@
 require tests/law
 
-// OG Figure_model 89, walkers.c law_walker_action: a magistrate is a citizen with 10 hit points and no attack. It never
-// chases enemies, not even during a security breach. An enemy can attack it: it fights with the images of its walk and dies.
-
 let MAGISTRATE = FigureType.magistrate
 let ENEMY = FigureType.enemy_egyptian_spear
 

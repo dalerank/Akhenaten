@@ -1,8 +1,5 @@
 require tests/military
 
-// OG figure_javelin_action: a javelin hits enemies and predators for ((20 - missile defence) * attack) / 20 with the
-// attack of its shooter, 6 for a warship; citizens and herds are no targets.
-
 [export]
 function run_test() {
     var ground = start_shooting(FigureType.javelin, FigureType.warship)

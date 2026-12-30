@@ -1,7 +1,5 @@
 require tests/ships
 
-// The player's transport takes a company on board, sails and lands it by itself where it arrives.
-
 [export]
 function run_test() {
     let transport = create_player_transport(4)

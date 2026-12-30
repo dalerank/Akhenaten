@@ -1,9 +1,5 @@
 require tests/invasions
 
-// North Dahshur, mission 15: the refused or late request for troops, event 11, lowers the kingdom rating and that sends the
-// Libyans, event 30, 10 to 15 soldiers. They are announced 36 months later and attack 30 months after that. Troops that come
-// in time bring no raid.
-
 let NORTH_DAHSHUR = 15
 let TROOPS_REQUEST = 11
 let ASKED = 24 * 12 + 1

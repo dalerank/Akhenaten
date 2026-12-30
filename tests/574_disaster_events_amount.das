@@ -1,7 +1,5 @@
 require tests/events
 
-// OG closes one gold mine whatever the amount of the event is. The Enhanced feature closes as many as the amount.
-
 let MINES = 3
 
 function count_collapsed(use_amount : bool) : int {

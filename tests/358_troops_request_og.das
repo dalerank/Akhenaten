@@ -1,10 +1,5 @@
 require tests/requests
 
-// OG scenario_events.c:859-972, requests.c:181-199: troops that are sent travel 12 months without a route. At the deadline
-// they win when their strength covers the amount, with losses by brackets, or without losses under the blessing of Seth,
-// else they are lost. More than 2 months away at the deadline, they come back too late. Troops that are never sent are a
-// refusal. The winners come home after the months of travel.
-
 let TAG = 47401
 let SOLDIERS = 16
 let TRAVEL = 12

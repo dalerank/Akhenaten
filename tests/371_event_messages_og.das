@@ -1,8 +1,5 @@
 require tests/events
 
-// OG scenario_events.c:219-251: the page, the title and the text of a message event follow its subtype. Without a reason it
-// takes the default text of the subtype. The subtype 1 means a battle won here and a conquered city in a change of a city.
-
 struct MessageRow {
     subtype : EventSubtype
     message : EventMessage = EventMessage()

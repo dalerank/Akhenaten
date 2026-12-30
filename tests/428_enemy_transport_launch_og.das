@@ -1,8 +1,5 @@
 require tests/ships
 
-// OG invasion_start_sea (invasion.c:139): one transport for 16 soldiers, 150 soldiers at most. The ships wait n * 40 + 10
-// ticks, sail for one landing point, and there are no soldiers before a ship lands.
-
 let SOLDIERS = fixed_array(16, 16, 8)
 
 [export]

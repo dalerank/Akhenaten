@@ -1,8 +1,5 @@
 require tests/law
 
-// OG walkers.c constable_fight_enemy, law_walker_chase: only during a security breach or an invasion a constable looks for
-// enemies, on every 10th wrap of its walk cycle of 12 frames. It marks its target, fights it on contact and then goes home.
-
 let CONSTABLE = FigureType.constable
 
 [export]

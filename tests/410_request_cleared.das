@@ -1,8 +1,5 @@
 require tests/requests
 
-// OG requests.c: goods arrive 1 to 4 months after the dispatch. The event of an answered request tells if it was fulfilled
-// and if it was late.
-
 struct Answer {
     request : CityRequest = CityRequest()
     outcomes : Outcomes = Outcomes()

@@ -1,10 +1,6 @@
 require tests/events
 require tests/frogs
 
-// OG city_disasters.c:178-268, animals_wild.c figure_frog_action: the frogs come for amount * 816 ticks. A house gets a frog
-// with a chance of 50%, the best houses first and up to 65% of the people. The frog leaves the nearest water, walks to the
-// house and enters it: the people leave and the house is shut for the days that are left.
-
 let SAVE = "test_frogs.svx"
 let HOUSES = 20
 let PLAGUE_TICKS = 2 * 816

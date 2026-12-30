@@ -578,7 +578,10 @@ bool __game_editor_load_scenario(pcstr path) { return game_file_editor_load_scen
 bool __game_editor_write_scenario(pcstr path) { return game_file_editor_write_scenario(path) != 0; } ANK_FUNCTION_1(__game_editor_write_scenario)
 void __game_editor_create_scenario(int size) { game_file_editor_create_scenario(size); } ANK_FUNCTION_1(__game_editor_create_scenario)
 bool __game_init_editor() { return game_init_editor(); } ANK_FUNCTION(__game_init_editor)
-void __game_exit_editor() { game_exit_editor(); } ANK_FUNCTION(__game_exit_editor)
+void __game_exit_editor() {
+    game_exit_editor();
+}
+ANK_FUNCTION(__game_exit_editor)
 bool __scenario_is_saved() {
     return scenario().is_saved;
 }

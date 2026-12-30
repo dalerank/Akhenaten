@@ -1,7 +1,5 @@
 require tests/military
 
-// A spearman's missile starts from the spearman's own tile and knows its shooter, not from the tile of its target.
-
 [export]
 function run_test() {
     test_reload_city_session()

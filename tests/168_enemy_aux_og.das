@@ -1,7 +1,5 @@
 require tests/military
 
-// OG figure_enemy_fast_sword: the first action makes it visible and waits 50 ticks; it drowns on a flooded plain.
-
 let SWORDSMAN = FigureType.enemy_barbarian_sword
 
 [export]

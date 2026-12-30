@@ -1,7 +1,5 @@
 require tests/military
 
-// The army Pharaoh sends for a low Kingdom rating has figure types of its own, counted apart from other enemies.
-
 [export]
 function run_test() {
     test_reload_city_session()

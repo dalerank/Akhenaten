@@ -1,9 +1,5 @@
 require tests/law
 
-// OG service.c:657, walkers.c law_walker_action: a constable lowers the crime of houses within 2 tiles by 100, not below the
-// base of the house level, min_max_seen keeps the highest crime seen, and no house counts. It roams 640 ticks and goes home.
-// Killed, it leaves a corpse that disappears, and the station sends the next one.
-
 let CONSTABLE = FigureType.constable
 
 function check_service(station : LawPost) {

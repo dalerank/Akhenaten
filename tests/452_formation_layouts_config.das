@@ -1,8 +1,5 @@
 require tests/integral_test
 
-// The places of figures in the 16 formation layouts of OG: the second place of each layout, two places of a herd, and the
-// gaps of charioteers, twice those of infantry.
-
 let SECOND_PLACES = fixed_array(
     int2(1, 0), int2(0, 1), int2(0, -1), int2(2, 0), int2(0, -2), int2(0, -1), int2(1, 0), int2(1, 0),
     int2(1, -1), int2(2, 1), int2(0, 0), int2(2, 0), int2(1, 0), int2(1, 0), int2(1, 0), int2(1, 0)

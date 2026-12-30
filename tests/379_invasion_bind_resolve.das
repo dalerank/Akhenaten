@@ -1,8 +1,6 @@
 require tests/events
 require tests/invasions
 
-// The event bound to an invasion comes when the army is beaten, not when it arrives. The history keeps every invasion.
-
 [export]
 function run_test() {
     set_feature("gameplay_enhanced_auto_resolve_invasions", false)

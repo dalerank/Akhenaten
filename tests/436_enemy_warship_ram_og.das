@@ -1,8 +1,5 @@
 require tests/ships
 
-// OG enemy_warship_ram: before 3 straight steps a warship hits a ship on its tile for 20% of its attack, 20 less when that
-// ship is docked. Then it looks for a target; the ram costs it nothing.
-
 struct Ram {
     attacker : int
     target : int

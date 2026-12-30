@@ -1,8 +1,5 @@
 require tests/military
 
-// OG figure_enemy_chariot: it pulls a cart, the Egyptian one is twice as fast, and it drowns on a flooded plain. Without
-// Pharaoh data neither the chariot nor its cart has an image, so the image of the cart is checked only next to the other.
-
 let CHARIOT = FigureType.enemy_assyrian_chariot
 
 [export]

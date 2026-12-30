@@ -1,7 +1,5 @@
 require tests/ships
 
-// An enemy transport lands its soldiers. A sea invasion brings transports and warships, and Seth sinks every enemy ship.
-
 let ENEMY = EnemyType.hittite
 
 [export]

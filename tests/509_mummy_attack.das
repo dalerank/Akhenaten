@@ -1,9 +1,6 @@
 require tests/events
 require tests/military
 
-// OG city_mummies_start: without a building to rise from the mummies do not come, but the message 496 does. A mummy is a
-// target of soldiers.
-
 let MUMMY = FigureType.mummy
 let MUMMIES_ATTACK = 496
 let TEMPLE = BuildingType.temple_ra

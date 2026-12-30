@@ -1,8 +1,5 @@
 require tests/events
 
-// OG city_disasters.c:331-381, plagues.c:182-220: the event sends a message and raises a mummy on the road by a temple, a
-// mortuary or a tomb. Every victim of a mummy rises as a mummy on its tile, up to the amount of the event.
-
 let SAVE = "test_mummies.svx"
 let MUMMY = FigureType.mummy
 let TEMPLE = BuildingType.temple_osiris

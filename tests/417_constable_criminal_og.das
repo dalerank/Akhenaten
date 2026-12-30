@@ -1,8 +1,5 @@
 require tests/law
 
-// OG has no search for criminals and no arrest: a constable fights a criminal on the tile where it walks into him
-// (military.c category_attacks 2 -> 4). The criminal dies of the hits and the constable walks on.
-
 let CONSTABLE = FigureType.constable
 let CRIMINAL = FigureType.robber
 

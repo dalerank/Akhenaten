@@ -1,8 +1,5 @@
 require tests/military
 
-// Soldiers carried over from the last city wait for a fort of their kind. The first such fort takes them all; any other
-// building ends the offer, and so does the menu.
-
 let INFANTRY = 0
 let ARCHERS = 1
 let CHARIOTEERS = 2

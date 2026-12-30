@@ -1,9 +1,5 @@
 require tests/law
 
-// OG service.c:661, walkers.c law_walker_action: a magistrate lowers the crime of houses within 2 tiles by 500, not below
-// the base of the house level, and gives inhabited ones the courthouse for 96 days. min_max_seen is the highest crime it
-// sees, no house counts. It roams 640 ticks and goes home.
-
 let COURT_ACCESS = 96
 
 function court_access(house : int) : int {

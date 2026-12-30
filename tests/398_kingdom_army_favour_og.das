@@ -1,9 +1,5 @@
 require tests/invasions
 
-// OG city/kingdom.c:69-91: at kingdom rating 0 the first invasion for low favour that is not in use sends its army, with the
-// text of low favour, and rests 12 months. No other one comes meanwhile. The army is called off at rating 15. In Abu,
-// mission 9, two waves follow the army of Pharaoh.
-
 let ABU = 9
 let ABU_ARMY = 7015
 let WAITS = int(EventTriggerType.by_favour)

@@ -1,8 +1,5 @@
 require tests/events
 
-// OG scenario_events.c:371-470: a foreign city that Egypt conquers becomes Egyptian and keeps its trade, with a message. A
-// city of another type stays as it is, without a message. The cities are those of Abu, mission 9.
-
 let ABU = 9
 let CONQUERED = EventSubtype.foreign_city_conquered
 

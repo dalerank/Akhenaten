@@ -1,9 +1,5 @@
 require tests/events
 
-// OG city/locusts.c, scenario_events.c:208-217, laborer.c:1231,1473: the event takes 15 happiness and the locusts come two
-// months before the flood, 9 for each farm, for 2632 ticks. The farm loses its workers, the crop is at most the ticks that
-// are left minus 1000, at 1000 ticks they fly off, and laborers pass by farms until the plague is over.
-
 let SAVE = "test_locusts.svx"
 let LOCUST = FigureType.locust
 let FARM = BuildingType.grain_farm
