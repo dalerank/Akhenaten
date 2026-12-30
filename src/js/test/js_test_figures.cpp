@@ -475,15 +475,6 @@ static int __test_figure_target_height(int fid) {
 }
 ANK_FUNCTION_1(__test_figure_target_height);
 
-static int __test_figure_height_adjusted_ticks(int fid) {
-    figure* f = figure_get(fid);
-    if (!f || !f->is_alive()) {
-        return -1;
-    }
-    return f->height_adjusted_ticks;
-}
-ANK_FUNCTION_1(__test_figure_height_adjusted_ticks);
-
 static void __test_figure_set_progress_on_tile(int fid, int progress) {
     figure* f = figure_get(fid);
     if (!f || !f->is_alive()) {
@@ -618,12 +609,6 @@ static void __test_figure_set_resource(int fid, e_resource resource) {
     }
 }
 ANK_FUNCTION_2(__test_figure_set_resource);
-
-static int __test_figure_get_leading(int fid) {
-    figure* f = figure_get(fid);
-    return f ? (int)f->leading_figure_id : -1;
-}
-ANK_FUNCTION_1(__test_figure_get_leading);
 
 static void __test_festival_spawn_celebrants(int size) {
     das_vm().script_call("spawn_festival_priests", {bvariant(size)});

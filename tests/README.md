@@ -163,7 +163,7 @@ See **IT1** in `REMAKE_TODO.md` / `REMAKE_NOTES.md` §4.
 | `421_autosave_slots.js` | Autosave slot filename format + pick missing/oldest (`__test_autosave_*`; AS4) |
 | `442_trader_capacity.das` | Trade capacity: OG roll to 800 (`uint16` random), flag 1600, buy gate, `has_traded_max(cap)` (TC*) |
 | `446_zoo_place.das` | Cleopatra Zoo: place 6×6, stock straw+gamemeat, spawn `FIGURE_ZOOKEEPER`, animals-present timer, no spawn without stock (Z5) |
-| `465_artisans_guild.js` | Artisans guild (OG): clay trip before paint, one 100-load per trip, no stock no artisan, staffing caps 1-4 artisans, animation needs paint |
+| `465_artisans_guild.das` | Artisans guild (OG): clay trip before paint, one 100-load per trip, no stock no artisan, staffing caps 1-4 artisans, animation needs paint |
 | `053_small_royal_tomb.das` | C10: Small royal tomb cliff place + finish rating W=4 |
 | `055_medium_royal_tomb.das` | C10: Medium royal tomb cliff place + finish rating W=8 |
 | `057_large_royal_tomb.das` | C10: Large royal tomb cliff place + finish rating W=13 |
@@ -190,7 +190,7 @@ See **IT1** in `REMAKE_TODO.md` / `REMAKE_NOTES.md` §4.
 | `311_mods_order.js` | Two mods with the same `migration.js`: the later id (`akh_test_mod_b`) wins regardless of enable order; clash logged |
 | `312_mods_broken.js` | Mod whose script throws is reported broken; the next mod queued in the same sync still runs |
 | `313_mods_saveload.js` | `.svx` chunk `mods`: loading a save made with another mod set logs the mismatch and leaves mods as they are; `__test_mods_apply_saved` (the popup's Yes) enables the saved mods and reloads |
-| `331_artisans_guild_og.js` | Artisans guild (OG): needs-clay-and-paint placement warning (gone with clay+paint in a yard), info state line 312.2/8/9/3, 15/20 workers by difficulty |
+| `331_artisans_guild_og.das` | Artisans guild (OG): needs-clay-and-paint placement warning (gone with clay+paint in a yard), info state line 312.2/8/9/3, 15/20 workers by difficulty |
 | `363_zoom_wheel_returns_to_default.js` | Zoom: wheel steps stay on the 100% + k*step grid after hitting zoom_min, so scrolling back returns to exactly 100% (stepped and smooth modes) |
 | `364_building_record_size_all_types.js` | Save records: for every building type with a model, header + `bind_dynamic` of a fresh unplaced building fit the 186-byte record head; logs each type over budget |
 | `365_entertainment_record_saveload.das` | Save records: booth, bandstand and pavilion keep num_shows, show days, play_index, spawned_entertainer_days, conservatory_help, consume_material_id, booth corner, latched stand offsets and orientation through save -> load |
@@ -253,6 +253,7 @@ The file loads from disk, so a changed test or a changed `tests/das/integral_tes
 | `tests/das/animals.das`, `tests/das/frogs.das` | the same and the helpers of the animal, hunter and frog tests: `require tests/animals` instead of `tests/integral_test` |
 | `tests/das/monuments.das` | the same and placing, building and finishing a monument, its save, screenshots and causeway: `require tests/monuments` |
 | `tests/das/tombs.das` | the same and royal tombs, burial provisions, tomb robbers, funerals and tomb artisans: `require tests/tombs` |
+| `tests/das/pyramid_crews.das` | the same and the bricklayers, stonemasons, laborers and sled trains of the pyramids: `require tests/pyramid_crews` |
 | test natives | every `ANK_FUNCTION*` of `src/js/test/`, without the leading underscores: `__test_set_treasury` is `test_set_treasury` |
 | engine natives | the natives of the game's scripts, named the same way: `__building_type` is `building_type` |
 | `[script_call]` functions | the functions of the game's das that C++ calls, for example `mission_goal_lines()`; they run in the context of the game |

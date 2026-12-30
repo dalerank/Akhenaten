@@ -202,10 +202,6 @@ city.get_building_at = function(x, y) {
     return city.get_building(__building_at(x, y))
 }
 
-city.get_monument = function(building_id) {
-    return new Monument(building_id)
-}
-
 city.get_figure_params_by_type = function(type) {
     return FigureParams.for_type(type)
 }

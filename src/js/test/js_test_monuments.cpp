@@ -513,28 +513,6 @@ static int __pyramid_spawn_sled_train(int laborer_fid, int monument_bid) {
 }
 ANK_FUNCTION_2(__pyramid_spawn_sled_train);
 
-static int __pyramid_count_sled_train_followers(int laborer_fid) {
-    int n = 0;
-    for (int id = 1; id < MAX_FIGURES; ++id) {
-        figure* f = figure_get(id);
-        if (!f || !f->is_alive()) {
-            continue;
-        }
-        if (f->type != FIGURE_SLED && f->type != FIGURE_SLED_PULLER) {
-            continue;
-        }
-        if (f->action_state != 8) {
-            continue;
-        }
-        int pos = 0;
-        if (pyramid_figure_find_train_leader((figure_id)id, &pos) == (figure_id)laborer_fid) {
-            ++n;
-        }
-    }
-    return n;
-}
-ANK_FUNCTION_1(__pyramid_count_sled_train_followers);
-
 // Train member at position (1 = right behind the laborer) whose leader is laborer_fid, 0 when none.
 static int __pyramid_train_member(int laborer_fid, int position) {
     for (int id = 1; id < MAX_FIGURES; ++id) {
@@ -1331,18 +1309,6 @@ static tile2i __test_building_access_tile(int bid) {
     return b ? b->access_tile() : tile2i::invalid;
 }
 ANK_FUNCTION_1(__test_building_access_tile);
-
-static tile2i __test_building_road_access(int bid) {
-    building* b = building_get(bid);
-    return b ? b->road_access : tile2i::invalid;
-}
-ANK_FUNCTION_1(__test_building_road_access);
-
-static tile2i __test_building_main_tile(int bid) {
-    building* b = building_get(bid);
-    return b ? b->main()->tile : tile2i::invalid;
-}
-ANK_FUNCTION_1(__test_building_main_tile);
 
 static tile2i __test_monument_access_point(int bid) {
     building* b = building_get(bid);

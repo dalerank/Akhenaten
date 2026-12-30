@@ -1,6 +1,6 @@
 module monuments shared public
 
-require strings
+require daslib/strings_boost
 require tests/integral_test public
 
 let BLOCK_PHASE = 2
@@ -119,6 +119,23 @@ function work_ticks(work : block<() : int>) : int {
 
 function part_images(id : int) : array<int> {
     return <- [for (part in monument_parts(id)); test_building_current_image(part)]
+}
+
+struct BlockState {
+    stage : int
+    layer : int
+    target_layers : int
+    ramps : int2
+}
+
+function block_states(id : int) : array<BlockState> {
+    var states : array<BlockState>
+    for (part in monument_parts(id)) {
+        let numbers <- [for (text in split(string(test_monument_part_state(part)), ",")); to_int(text)]
+        states.push(BlockState(stage = numbers[1], layer = numbers[3], target_layers = numbers[4],
+            ramps = int2(numbers[6], numbers[7])))
+    }
+    return <- states
 }
 
 function check_survives_save(id : int) {

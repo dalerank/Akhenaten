@@ -19,17 +19,6 @@ function send(cart, yard : int) {
     test_figure_set_action(cart, DELIVERING_TO_WAREHOUSE)
 }
 
-function place_road(from, to : int2) {
-    check(test_planner_enter_build_mode(BuildingType.road), "the road mode")
-    city_planner_update(to.x, to.y)
-    construct(from, to)
-    test_planner_exit_build_mode()
-    test_update_road_network()
-    for (tile in fixed_array(from, to)) {
-        check(test_tile_road_network(test_grid_offset_xy(tile.x, tile.y)) > 0, "a road network at {tile}")
-    }
-}
-
 function harvest(yield_by_id : bool; straw_state : StorageState) : Harvest {
     test_reload_city_session()
     test_set_treasury(100000)

@@ -1706,12 +1706,6 @@ figure_id figure_worker::spawn_from_camp(building& camp) {
     return f->id;
 }
 
-static int __work_camp_spawn_laborer_og(int bid) {
-    building* b = building_get(bid);
-    return b ? figure_worker::spawn_from_camp(*b) : 0;
-}
-ANK_FUNCTION_1(__work_camp_spawn_laborer_og)
-
 void figure_worker::assign_brick_delivery(figure& f, building& monument, figure_id mason_fid) {
     auto* worker = f.dcast_worker();
     if (worker && !worker->assign_block_delivery(monument.main() ? monument.main() : &monument, mason_fid)) {

@@ -1,6 +1,4 @@
 #include "building/building.h"
-#include "building/monument_mastaba_engine.h"
-#include "building/monument_pyramid_engine.h"
 #include "building/monuments.h"
 #include "figure/figure_type.h"
 #include "game/resource.h"
@@ -62,30 +60,9 @@ static void monument_proto_need_workers(js_State* J) {
     J->push(m && m->need_workers());
 }
 
-static void monument_proto_phase(js_State* J) {
-    building_monument* m = monument_this(J);
-    // int8_t phase: MONUMENT_FINISHED is -1 (uint8_t phase() would wrap to 255).
-    J->push(m ? (int)m->runtime_data().phase : -99);
-}
-
-static void monument_proto_phases_total(js_State* J) {
-    building_monument* m = monument_this(J);
-    J->push(m ? m->phases() : 0);
-}
-
 static void monument_proto_is_preexisting(js_State* J) {
     building_monument* m = monument_this(J);
     J->push(m && m->is_preexisting());
-}
-
-static void monument_proto_material_pct_min(js_State* J) {
-    building_monument* m = monument_this(J);
-    J->push(m ? m->material_pct_min() : 100);
-}
-
-static void monument_proto_need_stonemason(js_State* J) {
-    building_monument* m = monument_this(J);
-    J->push(m && m->need_stonemason());
 }
 
 static void monument_proto_has_free_spot(js_State* J) {
@@ -98,21 +75,10 @@ static void monument_proto_access_point(js_State* J) {
     J->push(m ? m->access_point() : tile2i::invalid);
 }
 
-static void monument_proto_needs_resource(js_State* J) {
-    building_monument* m = monument_this(J);
-    const int resource = J->to<int>(1);
-    J->push(m ? m->needs_resource((e_resource)resource) : 0);
-}
-
 static void monument_proto_resource_pct(js_State* J) {
     building_monument* m = monument_this(J);
     const int resource = J->to<int>(1);
     J->push(m ? m->resource_pct((e_resource)resource) : 0);
-}
-
-static void monument_proto_workers_assigned(js_State* J) {
-    building_monument* m = monument_this(J);
-    J->push(m ? m->workers_assigned() : 0);
 }
 
 static void monument_proto_workers_slots(js_State* J) {
@@ -137,19 +103,6 @@ static void monument_proto_set_tile_progress(js_State* J) {
         m->set_tile_progress(J->to<tile2i>(1), J->to<int>(2));
     }
     js_helpers::js_push_void(J);
-}
-
-static void monument_proto_boost_engine_blocks(js_State* J) {
-    building_monument* m = monument_this(J);
-    const int max_count = J->gettop() > 1 ? J->to<int>(1) : 0;
-    int placed = 0;
-    if (m) {
-        placed = pyramid_engine_boost_blocks(&m->base, max_count);
-        if (placed <= 0) {
-            placed = mastaba_engine_boost_blocks(&m->base, max_count);
-        }
-    }
-    J->push(placed);
 }
 
 static void monument_proto_toString(js_State* J) {
@@ -179,21 +132,14 @@ void js_register_monument(js_State* J) {
 
     jsB_propf(J, js_intern("Monument.prototype.__property_getter"), monument_proto___property_getter, 1);
     jsB_propf(J, js_intern("Monument.prototype.need_workers"), monument_proto_need_workers, 0);
-    jsB_propf(J, js_intern("Monument.prototype.phase"), monument_proto_phase, 0);
-    jsB_propf(J, js_intern("Monument.prototype.phases_total"), monument_proto_phases_total, 0);
-    jsB_propf(J, js_intern("Monument.prototype.material_pct_min"), monument_proto_material_pct_min, 0);
     jsB_propf(J, js_intern("Monument.prototype.is_preexisting"), monument_proto_is_preexisting, 0);
-    jsB_propf(J, js_intern("Monument.prototype.need_stonemason"), monument_proto_need_stonemason, 0);
     jsB_propf(J, js_intern("Monument.prototype.has_free_spot"), monument_proto_has_free_spot, 1);
     jsB_propf(J, js_intern("Monument.prototype.access_point"), monument_proto_access_point, 0);
-    jsB_propf(J, js_intern("Monument.prototype.needs_resource"), monument_proto_needs_resource, 1);
     jsB_propf(J, js_intern("Monument.prototype.resource_pct"), monument_proto_resource_pct, 1);
-    jsB_propf(J, js_intern("Monument.prototype.workers_assigned"), monument_proto_workers_assigned, 0);
     jsB_propf(J, js_intern("Monument.prototype.workers_slots"), monument_proto_workers_slots, 0);
     jsB_propf(J, js_intern("Monument.prototype.workers_onsite"), monument_proto_workers_onsite, 1);
     jsB_propf(J, js_intern("Monument.prototype.tile_progress"), monument_proto_tile_progress, 1);
     jsB_propf(J, js_intern("Monument.prototype.set_tile_progress"), monument_proto_set_tile_progress, 2);
-    jsB_propf(J, js_intern("Monument.prototype.boost_engine_blocks"), monument_proto_boost_engine_blocks, 1);
     jsB_propf(J, js_intern("Monument.prototype.toString"), monument_proto_toString, 0);
 
     J->newcconstructor(jsB_new_Monument, jsB_new_Monument, js_intern("Monument"), 1);

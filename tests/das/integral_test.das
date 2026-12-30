@@ -332,6 +332,17 @@ function test_building_place(kind : BuildingType) : int {
     return tile.x < 0 ? 0 : test_building_place(kind, tile)
 }
 
+function place_road(from, to : int2) {
+    check(test_planner_enter_build_mode(BuildingType.road), "the road mode")
+    city_planner_update(to.x, to.y)
+    construct(from, to)
+    test_planner_exit_build_mode()
+    test_update_road_network()
+    for (tile in fixed_array(from, to)) {
+        check(test_tile_road_network(test_grid_offset_xy(tile.x, tile.y)) > 0, "a road network at {tile}")
+    }
+}
+
 function test_prepare_terrain_patch(center : int2; size, mask : int) {
     let corner = center - int2(size / 2)
     for (y in range(corner.y, corner.y + size)) {
