@@ -9,18 +9,16 @@
 #include "core/frame_hooks.h"
 #include "core/thread_pools.h"
 
-#include <regex>
 #include <string>
 
-struct event_github_recent_commits_loaded { xstring commits; };
-struct event_github_totals_commits_loaded { int current_commit; };
+struct event_github_recent_commits_loaded {
+    xstring commits;
+};
 
 // Main menu init can re-fire; only hit GitHub once per process.
 struct github_cache_t {
     bool recent_attempted = false;
     xstring recent_commits;
-    bool commits_attempted = false;
-    int commits = -1;
 };
 
 bool github_is_active() {
@@ -197,53 +195,6 @@ xstring github_get_recent_commits(pcstr owner, pcstr repo, int limit) {
 #endif
 }
 
-int github_get_total_commits(pcstr owner, pcstr repo) {
-    if (!owner || !*owner || !repo || !*repo) {
-        return -1;
-    }
-
-    auto &cache = xvalue<github_cache_t>::ref();
-    if (cache.commits_attempted) {
-        return cache.commits;
-    }
-    cache.commits_attempted = true;
-
-    std::string url = "https://api.github.com/repos/";
-    url += owner;
-    url += "/";
-    url += repo;
-    url += "/commits?per_page=1";
-
-    const http_get_result response = http_get(url.c_str(), 10, true);
-
-#ifndef GAME_HAVE_CURL
-    (void)response;
-    cache.commits = -1;
-    return -1;
-#else
-    if (!response.ok) {
-        logs::error("Unable to fetch commits (HTTP code: %ld)", response.http_code);
-        cache.commits = -1;
-        return -1;
-    }
-
-    const std::regex link_regex(R"(<([^>]+)>; rel="last")");
-    std::smatch match;
-
-    int total = 1;
-    if (std::regex_search(response.headers, match, link_regex)) {
-        const std::string last_page_url = match[1].str();
-        const std::regex page_regex(R"(&page=(\d+))");
-        if (std::regex_search(last_page_url, match, page_regex)) {
-            total = std::stoi(match[1].str());
-        }
-    }
-
-    cache.commits = total;
-    return total;
-#endif
-}
-
 void github_get_recent_commits_async(pcstr owner, pcstr repo) {
     const xstring owner_str(owner ? owner : "");
     const xstring repo_str(repo ? repo : "");
@@ -263,4 +214,3 @@ ANK_FUNCTION(github_is_active)
 ANK_FUNCTION(github_get_recent_commits_async)
 
 ANK_SCRIPT_EVENT(event_github_recent_commits_loaded, commits)
-ANK_SCRIPT_EVENT(event_github_totals_commits_loaded, current_commit)

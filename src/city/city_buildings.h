@@ -82,12 +82,6 @@ T* building_at_ex(tile2i tile) {
 }
 
 template<typename T>
-T *building_get_ex(building_id bid) {
-    building *b = building_get(bid);
-    return smart_cast<T>(b);
-}
-
-template<typename T>
 void buildings_valid_do(T func) {
     for (auto &b : city_buildings()) {
         if (b.is_valid()) {

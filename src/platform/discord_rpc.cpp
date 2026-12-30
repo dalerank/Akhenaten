@@ -42,7 +42,6 @@ struct discord_rpc_t::impl {
     std::thread worker;
     bool stop = false;
     bool activity_dirty = false;
-    bool clear_requested = false;
     xstring pending_details;
     xstring pending_state;
 
@@ -65,14 +64,12 @@ struct discord_rpc_t::impl {
     bool do_handshake();
     bool try_connect();
     void do_send_activity(const xstring& details, const xstring& state);
-    void do_clear_activity();
     void worker_loop();
 
     void init(pcstr id);
     void shutdown();
     void tick();
     void set_activity(const xstring& details, const xstring& state);
-    void clear_activity();
 };
 
 #ifdef GAME_PLATFORM_WIN
@@ -359,22 +356,6 @@ void discord_rpc_t::impl::do_send_activity(const xstring& details, const xstring
     }
 }
 
-void discord_rpc_t::impl::do_clear_activity() {
-    int pid =
-#ifdef GAME_PLATFORM_WIN
-      (int)GetCurrentProcessId();
-#else
-      (int)getpid();
-#endif
-    char json[128];
-    snprintf(json, sizeof(json), "{\"cmd\":\"SET_ACTIVITY\",\"args\":{\"pid\":%d,\"activity\":null},\"nonce\":\"%u\"}",
-      pid, ++nonce);
-
-    if (!send_packet(1, json)) {
-        close_pipe();
-    }
-}
-
 void discord_rpc_t::impl::worker_loop() {
     bool ever_connected = false;
 
@@ -396,48 +377,35 @@ void discord_rpc_t::impl::worker_loop() {
             ever_connected = true;
             DISCORD_LOG("discord_rpc: connected to Discord IPC");
 
-            bool clear = false;
             xstring details;
             xstring state;
             {
                 std::lock_guard<std::mutex> lock(mtx);
-                clear = clear_requested;
                 details = pending_details;
                 state = pending_state;
                 activity_dirty = false;
-                clear_requested = false;
             }
-            if (clear)
-                do_clear_activity();
-            else
-                do_send_activity(details, state);
+            do_send_activity(details, state);
         }
 
         bool dirty = false;
-        bool clear = false;
         xstring details;
         xstring state;
         {
             std::unique_lock<std::mutex> lock(mtx);
-            cv.wait_for(lock, std::chrono::milliseconds(500), [this] {
-                return stop || activity_dirty || clear_requested;
-            });
+            cv.wait_for(lock, std::chrono::milliseconds(500), [this] { return stop || activity_dirty; });
             if (stop)
                 break;
             dirty = activity_dirty;
-            clear = clear_requested;
             details = pending_details;
             state = pending_state;
             activity_dirty = false;
-            clear_requested = false;
         }
 
         if (!is_connected())
             continue;
 
-        if (clear)
-            do_clear_activity();
-        else if (dirty)
+        if (dirty)
             do_send_activity(details, state);
 
         drain_incoming();
@@ -464,7 +432,6 @@ void discord_rpc_t::impl::init(pcstr id) {
         pending_details = xstring("Akhenaten");
         pending_state = xstring("In menus");
         activity_dirty = true;
-        clear_requested = false;
     }
 
     if (worker.joinable())
@@ -492,18 +459,6 @@ void discord_rpc_t::impl::set_activity(const xstring& details, const xstring& st
         pending_details = details;
         pending_state = state;
         activity_dirty = true;
-        clear_requested = false;
-    }
-    cv.notify_all();
-}
-
-void discord_rpc_t::impl::clear_activity() {
-    {
-        std::lock_guard<std::mutex> lock(mtx);
-        pending_details = xstring();
-        pending_state = xstring();
-        activity_dirty = false;
-        clear_requested = true;
     }
     cv.notify_all();
 }
@@ -531,10 +486,6 @@ void discord_rpc_t::tick() {
 
 void discord_rpc_t::set_activity(const xstring& details, const xstring& state) {
     d->set_activity(details, state);
-}
-
-void discord_rpc_t::clear_activity() {
-    d->clear_activity();
 }
 
 discord_rpc_t g_discord_rpc;

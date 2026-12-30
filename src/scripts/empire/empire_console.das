@@ -18,11 +18,6 @@ function distant_battle_test(var args : ConsoleArgs) {
 }
 
 [console_command]
-function save_empire_routes() {
-    save_empire_routes("empire_routes.js")
-}
-
-[console_command]
 function siege_city(var args : ConsoleArgs) {
     let id = args.int(0)
     let c & = unsafe(trade_city(id))

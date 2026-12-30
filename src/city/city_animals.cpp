@@ -348,44 +348,6 @@ bool city_animals_t::get_roaming_destination(int formation_id, int allow_negativ
     return false;
 }
 
-void city_animals_t::add_animals_point(int index, int x, int y, e_figure_type ftype, int num) {
-    if (index < 0 || index > UINT8_MAX) {
-        return;
-    }
-
-    formation *m = create_herd(tile2i{ x, y }, ftype, num);
-    if (!m || m->id <= 0) {
-        return;
-    }
-
-    m->herd_point = index;
-
-    // Prey belongs in the prey array, or the mission reads as predator-only and the hunting
-    // lodge resolves the wrong hunter. Record the tile the herd actually got, not the
-    // requested one — create_herd() may have nudged it onto walkable ground.
-    const bool prey = figure_is_prey(ftype);
-    auto& points = prey ? scenario().herd_points_prey : scenario().herd_points_predator;
-    const size_t capacity = prey ? MAX_PREY_HERD_POINTS : MAX_PREDATOR_HERD_POINTS;
-    if (points.size() >= capacity) {
-        logs::warn("animals: no free %s point slot for herd at (%d,%d)", prey ? "prey" : "killer", m->tile.x(),
-                   m->tile.y());
-        return;
-    }
-
-    herd_point_t hp;
-    hp.tile = m->tile;
-    hp.type = ftype;
-    hp.count = (int16_t)num;
-    points.push_back(hp);
-}
-
-void city_animals_t::set_animals_area(int index, int reseach_radius) {
-    formation* m = formations().get_from_herd(index);
-    if (m->id > 0) {
-        m->reseach_radius = reseach_radius;
-    }
-}
-
 void city_animals_t::move_animals(const formation* m, int attacking_animals, int terrain_mask) {
     for (int i = 0; i < formation::max_figures_count; i++) {
         if (m->figures[i] <= 0)

@@ -182,7 +182,6 @@ namespace {
         static void clear_empire_traders() { empire_traders().clear_all(); }
         static void send_empire_trader(int32_t city_id) { empire_traders().send_trader(city_id); }
         static void update_empire_traders() { empire_traders().update(); }
-        static void save_empire_routes(const char* file) { empire().save_routes(text(file)); }
 
         static float memory_total() { return (float)(g_memory.total() / (1024.0 * 1024.0)); }
         static float memory_of_packs() { return (float)(g_memory.used(MEMORY_PACK_TEXTURES) / (1024.0 * 1024.0)); }
@@ -378,7 +377,6 @@ static void das_bind_army_cheats(das::Module& module, das::ModuleLibrary& lib) {
     add_cheat<DAS_BIND_FUN(B::clear_empire_traders)>(module, lib, "clear_empire_traders");
     add_cheat<DAS_BIND_FUN(B::send_empire_trader)>(module, lib, "send_empire_trader", {"city"});
     add_cheat<DAS_BIND_FUN(B::update_empire_traders)>(module, lib, "update_empire_traders");
-    add_cheat<DAS_BIND_FUN(B::save_empire_routes)>(module, lib, "save_empire_routes", {"file"});
     addConstant(module, "MAX_EMPIRE_CITIES", (int32_t)empire_t::MAX_CITIES);
 }
 

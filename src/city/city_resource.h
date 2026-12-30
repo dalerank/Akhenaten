@@ -74,7 +74,6 @@ struct city_resources_t {
     resource_consumption_t res_last_month;
     resource_consumption_t res_this_month;
 
-    inline int food_produced_last_month() const { return res_last_month.produced.sum(); }
     inline int food_consumed_last_month() const { return res_last_month.consumed.sum(); }
 
     struct {

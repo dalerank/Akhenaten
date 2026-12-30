@@ -560,11 +560,6 @@ void rebuild_minimap_preview() {
 
 } // namespace
 
-void widget_minimap_invalidate_preview() {
-    g_minimap_preview.generate_size = {0, 0};
-    g_minimap_preview.dirty = true;
-}
-
 void widget_minimap_invalidate_preview(vec2i generate_size) {
     g_minimap_preview.generate_size = generate_size;
     g_minimap_preview.dirty = true;

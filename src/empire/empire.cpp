@@ -23,12 +23,10 @@
 #include "io/io_buffer.h"
 #include "io/chunk_serializer.h"
 #include "game/mission.h"
-#include "game/localization.h"
 #include "game/game_config.h"
 #include "core/log.h"
 #include "core/random.h"
 #include "game/simulation.h"
-#include "core/vfs/vfs.h"
 #include <string>
 
 #include <algorithm>
@@ -415,58 +413,6 @@ void empire_t::end_all_sieges() {
             city.set_under_siege(0);
         }
     }
-}
-
-void empire_t::save_routes(pcstr file) {
-    const int MAX_ROUTE_OBJECTS = 50;
-    vfs::path fs_file = vfs::path(file).resolve();
-    FILE* fp = vfs::file_open_os(fs_file, "wt");
-    if (!fp) {
-        logs::error("Unable to empire_routes file %s", fs_file.c_str());
-        return;
-    }
-
-    fputs("log_info(\"akhenaten: akhenaten.conf started\")\n", fp);
-    fputs("var empire_routes = [\n", fp);
-
-    for (int id = 0; id < MAX_ROUTE_OBJECTS; id++) {
-        const map_route_object& obj = get_route_object(id);
-        if (!obj.in_use) {
-            continue;
-        }
-
-        fputs("{\n", fp);
-        fprintf(fp, "\tunk_header : [%d, %d]\n", obj.unk_header[0], obj.unk_header[1]);
-
-        fputs("\tpoints = [\n", fp);
-        for (int i = 0; i < 50; i++) {
-            fprintf(fp, "\t\t{ x : %d, y : %d, is_in_use : %i },\n", obj.points[i].p.x, obj.points[i].p.y,
-              obj.points[i].is_in_use);
-        }
-        fputs("\t]\n", fp);
-
-        const empire_city& city = *this->city(get_city_for_trade_route(id));
-        const empire_city& ourcity = this->ourcity();
-
-        fprintf(fp, "\tstart : \"%s\"\n", localization().get_string(21, city.name_id));
-        fprintf(fp, "\told_name : \"%s\"\n", localization().get_string(195, city.name_id));
-        fprintf(fp, "\tstop : \"%s\"\n", localization().get_string(21, ourcity.name_id));
-        fprintf(fp, "\tcity_id : %d\n", city.name_id);
-        fprintf(fp, "\troute_id : %d\n", id);
-        fprintf(fp, "\tlength : %d\n", obj.length);
-        fprintf(fp, "\tunk_00 : %d\n", obj.unk_00);
-        fprintf(fp, "\tunk_01 : %d\n", obj.unk_01);
-
-        fprintf(fp, "\troute_type : %d\n", obj.route_type); // 1 = land, 2 = sea
-        fprintf(fp, "\tnum_points : %d\n", obj.num_points);
-        fprintf(fp, "\tin_use : %d\n", obj.in_use);
-        fprintf(fp, "\tunk_03 : %d\n", obj.unk_03);
-
-        fputs("},\n", fp);
-    }
-    fputs("]\n", fp);
-
-    vfs::file_close_os(fp);
 }
 
 class empire_system : public sim_system {

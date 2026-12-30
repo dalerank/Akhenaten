@@ -332,42 +332,6 @@ void event_manager_t::create_pharaoh_gift(int tag, e_resource r, int amount) {
     event.reasons = {0xffff, 0xffff, 0xffff, 0xffff};
 }
 
-void event_manager_t::create_foreign_army_attack_warning(int tag, int8_t sender_faction, int months_initial,
-                                                         int invader) {
-    event_ph_t* added = add_event();
-    if (!added) {
-        return;
-    }
-    event_ph_t& event = *added;
-    event.type = EVENT_TYPE_FOREIGN_ARMY_ATTACK_WARNING;
-    event.time.year = simtime().years_since_start();
-    event.time.month = simtime().month;
-    event.tag_id = tag;
-    event.location_fields = { -1, -1, -1, -1 };
-    event.sender_faction = sender_faction;
-    event.months_initial = (uint8_t)(months_initial > 0 ? months_initial : 0);
-    event.quest_months_left = event.months_initial;
-    event.item.value = invader;
-    event.event_state = e_event_state_initial;
-}
-
-void event_manager_t::create_distant_battle(int tag, pcstr city, vec2i pos) {
-    event_ph_t* added = add_event();
-    if (!added) {
-        return;
-    }
-    event_ph_t& event = *added;
-    event.type = EVENT_TYPE_DISTANT_BATTLE;
-    event.time.year = simtime().years_since_start();
-    event.time.month = simtime().month;
-    event.tag_id = tag;
-    const auto city_ptr = empire().city(city);
-    event.city_id = city_ptr ? city_ptr->name_id : 0;
-    event.location_fields = { -1, -1, -1, -1 };
-    // event.sender_faction = sender_faction;
-    event.event_state = e_event_state_initial;
-}
-
 void event_manager_t::win_distant_battle(int tag, pcstr city, vec2i pos) {
     event_ph_t* added = add_event();
     if (!added) {
@@ -638,15 +602,6 @@ void event_manager_t::set_request_param(int tag, pcstr name, int param) {
 
     if (it != scenario_events_data().event_list.end()) {
         it->set_param(name, param);
-    }
-}
-
-void event_manager_t::set_request_image(int tag, xstring image) {
-    auto it = std::find_if(scenario_events_data().event_list.begin(), scenario_events_data().event_list.end(),
-      [tag](auto& p) { return p.tag_id == tag; });
-
-    if (it != scenario_events_data().event_list.end()) {
-        it->image = image_desc::resolve(image);
     }
 }
 

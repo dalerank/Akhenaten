@@ -68,7 +68,6 @@ struct distant_battles_t {
     int16_t source_request_event_id = -1;
 
     void init_distant_battle(int enemy_strength);
-    int kingdome_army_is_traveling();
     int enemy_months_traveled();
     int has_distant_battle();
     void update_time_traveled();

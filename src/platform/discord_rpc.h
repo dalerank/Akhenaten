@@ -19,7 +19,6 @@ struct discord_rpc_t {
     void shutdown();
     void tick();
     void set_activity(const xstring& details, const xstring& state);
-    void clear_activity();
 
 private:
     struct impl;

@@ -339,8 +339,6 @@ struct event_manager_t {
     event_ph_t* create_good_request(int tag, e_resource r, int amount, int months_initial, int8_t subtype = 0,
       e_event_trigger_type trigger = EVENT_TRIGGER_ONCE, int8_t city_id = -1);
     void create_pharaoh_gift(int tag, e_resource r, int amount);
-    void create_foreign_army_attack_warning(int tag, int8_t sender_faction, int months_initial = 0,
-                                            int invader = 0);
     // EVENT_TYPE_INVASION created at run time; same fields as a mission events[] entry. Returns the event id.
     struct invasion_event_desc {
         int tag = 0;
@@ -354,14 +352,12 @@ struct event_manager_t {
         int empire_route = 0; // OG scenario_event.invasion: the route its marker walks on the empire map
         int8_t attack_target = EVENT_ATTACK_TARGET_RANDOM;
     };
-    int create_invasion(const invasion_event_desc &desc);
-    void create_distant_battle(int tag, pcstr city, vec2i pos);
+    int create_invasion(const invasion_event_desc& desc);
     void win_distant_battle(int tag, pcstr city, vec2i pos);
     event_ph_t* create_chain_event(int tag, e_event_type type, int amount, e_resource resource = RESOURCE_NONE,
       int8_t subtype = 0, int8_t city_id = -1, e_event_trigger_type trigger = EVENT_TRIGGER_ONLY_VIA_EVENT);
 
     void set_request_reasons(int tag, uint16_t r1, uint16_t r2, uint16_t r3, uint16_t r4);
-    void set_request_image(int tag, xstring image);
     void set_request_sender_faction(int tag, int8_t sender_faction);
     void set_request_param(int tag, pcstr name, int param);
     void set_request_completed_action(int master_tag, int slave_tag);

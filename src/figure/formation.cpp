@@ -45,16 +45,6 @@ void formations_t::clear(int formation_id) {
     formations[formation_id].request_event_id = -1;
 }
 
-formation *formations_t::get_from_herd(int index) {
-    for (auto& m : formations) {
-        if (m.in_use && m.herd_point == index) {
-            return &m;
-        }
-    }
-
-    return &formations[0];
-}
-
 int formations_t::dispatch_batalion_to_distant_battle(formation *m) {
     m->in_distant_battle = 1;
     m->is_at_fort = 0;

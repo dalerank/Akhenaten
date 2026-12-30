@@ -436,18 +436,6 @@ bool scenario_requests_t::dispatch_event(int event_id) {
     return false;
 }
 
-int scenario_requests_t::active_count() const {
-    int count = 0;
-    for (int i = 0; i < scenario().events.events_count(); i++) {
-        const event_ph_t* event = scenario().events.at(i);
-        if (event->type == EVENT_TYPE_REQUEST && event->is_active
-            && event->event_state <= e_event_state_overdue) {
-            count++;
-        }
-    }
-    return count;
-}
-
 std::vector<scenario_request> scenario_requests_t::visible() const {
     std::vector<scenario_request> requests;
 

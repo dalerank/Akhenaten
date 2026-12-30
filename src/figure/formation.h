@@ -208,7 +208,6 @@ struct formations_t {
     std::array<formation, MAX_FORMATIONS> formations;
 
     formation* get(int formation_id);
-    formation *get_from_herd(int index);
     formation_id get_battalion_id_from_index(int sequence_index);
 
     void calculate_figures();

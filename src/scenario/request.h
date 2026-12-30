@@ -54,7 +54,6 @@ public:
     // Dispatch by event_id (finds visible slot). Returns false if not visible/active.
     bool dispatch_event(int event_id);
 
-    int active_count() const;
     void handle(event_ph_t& event, int caller_event_id, e_event_action& next_action);
     void activate(event_ph_t& event);
 

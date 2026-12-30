@@ -97,7 +97,6 @@ public:
     int get_city_vulnerable();
     void end_siege(int city_id);
     void end_all_sieges();
-    void save_routes(pcstr file);
 
     void load_mission_metadata(const mission_id_t &missionid, bool preserve_runtime = false);
     void update_month();

@@ -80,6 +80,5 @@ void widget_minimap_draw(vec2i offset, int force);
 void widget_minimap_draw_border(int sidebar_x_offset);
 bool widget_minimap_handle_mouse();
 
-void widget_minimap_invalidate_preview();
 void widget_minimap_invalidate_preview(vec2i generate_size);
 void widget_minimap_queue_preview(vec2i box_pos, vec2i box_size, vec2i generate_size = {});
