@@ -250,6 +250,11 @@ require overlays/education_overlays
 require overlays/health_overlays
 require overlays/religion_overlays
 require console_commands
+require console_army
+require console_engine
+require console_floods
+require console_gods
+require console_variables
 require app/speed_options
 require app/exit_flow
 require app/map_rotation

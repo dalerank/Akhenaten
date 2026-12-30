@@ -1,6 +1,7 @@
 module console_commands
 
 require game/city/mission_flow
+require city/kingdom
 require figures/frog
 require figures/locust
 require figures/walker_actions
@@ -114,6 +115,26 @@ function add_weapons(var args : ConsoleArgs) {
 [console_command]
 function add_copper(var args : ConsoleArgs) {
     cheat_add_resource(Resource.copper, amount_or(args, 100))
+}
+
+[console_command]
+function add_beer(var args : ConsoleArgs) {
+    cheat_add_resource(Resource.beer, args.int(100))
+}
+
+[console_command]
+function add_barley(var args : ConsoleArgs) {
+    cheat_add_resource(Resource.barley, args.int(100))
+}
+
+[console_command]
+function add_bricks(var args : ConsoleArgs) {
+    cheat_add_resource(Resource.bricks, args.int(100))
+}
+
+[console_command]
+function add_timber(var args : ConsoleArgs) {
+    cheat_add_resource(Resource.timber, args.int(100))
 }
 
 [console_command]
@@ -356,4 +377,142 @@ function killfishboats() {
             get_figure(id).poof()
         }
     }
+}
+
+[console_command]
+function kill_all_figures() {
+    for (id in range(1, MAX_FIGURES)) {
+        if (figure_view(id).valid) {
+            get_figure(id).poof()
+        }
+    }
+    send_city_warning("Killed all walkers")
+}
+
+[console_command]
+function create_figure(var args : ConsoleArgs) {
+    spawn_figure(args.int(0), tile_under_mouse())
+}
+
+[console_command]
+function nextyear() {
+    advance_year()
+}
+
+[console_command]
+function destroytype(var args : ConsoleArgs) {
+    let kind = args.int(0)
+    for (id in range(1, MAX_BUILDINGS)) {
+        var b = building_at(id)
+        if (b != null && int(b.building_type) == kind) {
+            collapse(*b)
+        }
+    }
+}
+
+[console_command]
+function house_up() {
+    each_house($(var house : Building) {
+        change_house(house, int(BuildingType.house_crude_hut) + house.house_level + 1)
+    })
+}
+
+[console_command]
+function house_down() {
+    each_house($(var house : Building) {
+        change_house(house, int(BuildingType.house_crude_hut) + max(0, house.house_level - 1))
+    })
+}
+
+[console_command]
+function plague_start(var args : ConsoleArgs) {
+    if (!game_feature("gameplay_change_remake_disease")) {
+        infect_city()
+        return
+    }
+    var people = 0
+    each_house($(var house : Building) {
+        people += house.is_main ? max(0, int(house.house_population)) : 0
+    })
+    start_disease(people, args.int(100))
+}
+
+[console_command]
+function plague_no() {
+    each_house($(var house : Building) {
+        heal_house(house)
+    })
+    remove_figures(FigureType.plagued_citizen)
+}
+
+[console_command]
+function show_pop_milestone() {
+    population_milestone()
+}
+
+[console_command]
+function addprosperity(var args : ConsoleArgs) {
+    set_prosperity_rating(clamp(city().prosperity_rating + args.int(10), 0, 100))
+}
+
+[console_command]
+function addculture(var args : ConsoleArgs) {
+    set_culture_rating(clamp(city().culture_rating + args.int(10), 0, 100))
+}
+
+[console_command]
+function updatekingdome(var args : ConsoleArgs) {
+    if (args.int(0) != 0) {
+        kingdom_year()
+    } else {
+        kingdom_month()
+    }
+}
+
+[console_command]
+function addkingdome(var args : ConsoleArgs) {
+    kingdom().change_rating(args.int(10))
+}
+
+[console_command]
+function addsavings(var args : ConsoleArgs) {
+    kingdom().personal_savings += args.int(100)
+}
+
+[console_command]
+function run_scenario_event(var args : ConsoleArgs) {
+    run_scenario_event(args.int(0))
+}
+
+[console_command]
+function addfishpoints(var args : ConsoleArgs) {
+    update_fishing_points(args.int(0))
+}
+
+[console_command]
+function gardendecay(var args : ConsoleArgs) {
+    decay_gardens(args.int(0))
+}
+
+[console_command]
+function gardenclear() {
+    clear_gardens()
+}
+
+[console_command]
+function recalc_copper() {
+    map_copper_init()
+    log_info("copper map recalculated")
+}
+
+[console_command]
+function recalc_gems() {
+    map_gems_init()
+    log_info("gems map recalculated")
+}
+
+[console_command]
+function recalc_gold() {
+    map_golden_init()
+    log_info("gold map recalculated")
 }

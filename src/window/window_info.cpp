@@ -45,7 +45,6 @@
 #include "game/localization.h"
 #include "core/log.h"
 #include "core/xvalue.h"
-#include "core/console_command.h"
 #include "core/config_reflect.h"
 #include "core/config_registry.h"
 #include "graphics/elements/tooltip.h"
@@ -110,8 +109,6 @@ void info_windows_t::load_configs() {
     }
 }
 
-declare_console_var_int(fill_figure_radius, 30);
-
 struct info_window_rules_t {
     svector<e_figure_type, 16> hidden_figures;
 };
@@ -133,7 +130,7 @@ void object_info::fill_figures_info(tile2i center) {
             const auto& hidden = info_window_rules.hidden_figures;
             const bool valid_figure = std::find(hidden.begin(), hidden.end(), f->type) == hidden.end();
             const bool is_alive = f->state != FIGURE_STATE_DEAD && f->action_state != FIGURE_ACTION_149_CORPSE;
-            const bool in_radius = center_pos.dist(map_figure_draw_state(f->id).main_pos) < fill_figure_radius();
+            const bool in_radius = center_pos.dist(map_figure_draw_state(f->id).main_pos) < figure_search_radius;
             if (is_alive && valid_figure && in_radius && city_fog_of_war().figure_seen(*f)) {
                 possible_figures.push_back(f);
             }

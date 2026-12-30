@@ -303,6 +303,7 @@ struct event_manager_t {
 
     void process_event(int id, bool via_event_trigger, int chain_action_parent, int caller_event_id = -1);
     bool fire_chain(int tag);
+    void run_now(int tag);
     void process_event_city_under_siege(const event_ph_t& event, int caller_event_id);
     void process_event_distant_battle(const event_ph_t& event, int caller_event_id);
     void process_events();

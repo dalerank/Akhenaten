@@ -1,6 +1,5 @@
 #include "profiler.h"
 
-#include "core/console_command.h"
 
 #if defined( TRACY_MEMORY_ENABLE )
 
@@ -51,7 +50,4 @@ void operator delete[](void *ptr, std::size_t) noexcept {
 	free(ptr);
 }
 
-declare_console_command_p(profile_memory) {
-	TracyProfilerAvailable = args.next_int(0);
-};
 #endif // !TRACY_NO_CALLSTACK

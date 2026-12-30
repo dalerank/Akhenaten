@@ -34,7 +34,6 @@
 #include "core/config_registry.h"
 #include "core/pool.h"
 #include "core/interlocked.h"
-#include "core/console_command.h"
 
 #include <string.h>
 #include <map>
@@ -59,16 +58,6 @@ using e_permission_tokens_t = token_holder<e_permission, epermission_none, eperm
 const e_permission_tokens_t ANK_CONFIG_ENUM(e_permission_tokens);
 
 const vec2i default_cart_offset{ 0, -7 };
-
-declare_console_command_p(kill_all_figures) {
-    for (auto &f: map_figures()) {
-        if (f->is_valid()) {
-            f->poof();
-        }
-    }
-
-    events::emit(event_city_warning{ "Killed all walkers" });
-}
 
 bool figure::do_exitbuilding(bool invisible, short NEXT_ACTION, short FAIL_ACTION) {
     use_cross_country = true;

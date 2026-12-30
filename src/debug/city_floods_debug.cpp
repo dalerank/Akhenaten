@@ -4,14 +4,12 @@
 
 #include "city/city_floods.h"
 #include "core/string.h"
-#include "core/log.h"
 #include "graphics/image.h"
 #include "core/image_groups.h"
 #include "graphics/text.h"
 #include "grid/floodplain.h"
 #include "grid/terrain.h"
 
-#include <algorithm>
 #include <cmath>
 
 static void draw_flood_order_tile(vec2i pixel, tile2i point, painter &ctx) {
@@ -141,114 +139,4 @@ void ANK_REGISTER_APPLICATION_MODULE(register_flood_order_debug) {
     game_debug().add_tile_render_handler("floodplain_shore", draw_floodplain_shore_tile);
     game_debug().add_tile_render_handler("river_shore", draw_river_shore_tile);
     game_debug().add_render_handler("flood_order", draw_flood_order_ui);
-}
-
-// Returns the cycle index for a calendar token (case-insensitive: JAN..DEC, MID_JAN..MID_DEC).
-// Falls back to numeric parsing if the token isn't a name. Returns -1 for empty input.
-static int parse_calendar_token(const bstring64& arg) {
-    if (arg.empty()) {
-        return -1;
-    }
-
-    bstring64 up = arg;
-    up.toupper();
-
-    static constexpr struct {
-        const char* name;
-        int cycle;
-    } table[] = {
-      {"JAN", 0},
-      {"MID_JAN", 16},
-      {"FEB", 32},
-      {"MID_FEB", 48},
-      {"MAR", 64},
-      {"MID_MAR", 80},
-      {"APR", 96},
-      {"MID_APR", 112},
-      {"MAY", 128},
-      {"MID_MAY", 144},
-      {"JUN", 160},
-      {"MID_JUN", 176},
-      {"JUL", 192},
-      {"MID_JUL", 208},
-      {"AUG", 224},
-      {"MID_AUG", 240},
-      {"SEP", 256},
-      {"MID_SEP", 272},
-      {"OCT", 288},
-      {"MID_OCT", 304},
-      {"NOV", 320},
-      {"MID_NOV", 336},
-      {"DEC", 352},
-      {"MID_DEC", 368},
-    };
-
-    for (const auto& entry : table) {
-        if (up == entry.name) {
-            return entry.cycle;
-        }
-    }
-
-    return atoi(arg.c_str());
-}
-
-declare_console_command_p(startflood) {
-    bstring64 arg;
-    args.next(arg);
-
-    if (arg == "+") {
-        floods().force_inundation++;
-    } else if (arg == "-") {
-        floods().force_inundation--;
-    } else {
-        floods().force_inundation = atoi(arg.empty() ? (pcstr) "0" : arg.c_str());
-    }
-}
-
-declare_console_command_p(set_flood_start) {
-    bstring64 arg;
-    args.next(arg);
-    const int target_cycle = parse_calendar_token(arg);
-    if (target_cycle < 0) {
-        return;
-    }
-    // start_cycle = floor(season * 1.05 + 14.5)  =>  season = ceil((target - 14.5) / 1.05)
-    const int season = std::clamp((int)std::ceil((target_cycle - 14.5f) / 1.05f), 0, 255);
-    floods().season_initial = season;
-    floods().season = season;
-}
-
-declare_console_command_p(set_flood_end) {
-    bstring64 arg;
-    args.next(arg);
-    const int target_cycle = parse_calendar_token(arg);
-    if (target_cycle < 0) {
-        return;
-    }
-    const int duration = std::max(0, target_cycle - floods().start_cycle() - floods().floodplain_width * 2);
-    floods().duration_initial = duration;
-    floods().duration = duration;
-}
-
-declare_console_command_p(set_flood_reset) {
-    floods().season_initial = floods().season_default;
-    floods().season = floods().season_default;
-    floods().duration_initial = floods().duration_default;
-    floods().duration = floods().duration_default;
-}
-
-declare_console_command_p(flood_dump) {
-    const int start = floods().start_cycle();
-    const int end = floods().end_cycle();
-    const int width = floods().floodplain_width;
-    const float period_last = floods().period_length(false);
-    logs::info("[flood_dump] season=%d (init=%d default=%d)  duration=%d (init=%d default=%d)", floods().season,
-      floods().season_initial, floods().season_default, floods().duration, floods().duration_initial,
-      floods().duration_default);
-    logs::info("[flood_dump] floodplain_width=%d  start_cycle=%d  end_cycle=%d  total_flood=%d cycles", width, start,
-      end, end - start);
-    logs::info("[flood_dump] quality_current=%d  quality_last=%d  quality_next=%d  flooding_period=%.1f",
-      floods().quality_current, floods().quality_last, floods().quality_next, period_last);
-    logs::info("[flood_dump] state=%d  current_cycle=%d  flood_progress=%d/%d", (int)floods().state,
-      floods().current_cycle(), floods().flood_progress, floods().flood_progress_target);
 }

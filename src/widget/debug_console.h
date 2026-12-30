@@ -1,6 +1,7 @@
 #pragma once
 
 #include "core/string.h"
+#include "core/console_io.h"
 #include "core/core.h"
 #include "core/custom_span.hpp"
 
@@ -23,12 +24,6 @@ debug_windows_t& debug_windows();
 
 void bind_debug_command(pcstr cmd, console_command_fn f);
 void run_debug_command(pcstr line);
-void bind_debug_console_var_int(pcstr var, int &ref);
-void bind_debug_console_var_int8(pcstr var, int8_t &ref);
-void bind_debug_console_var_int16(pcstr var, int16_t &ref);
-void bind_debug_console_var_uint8(pcstr var, uint8_t &ref);
-void bind_debug_console_var_float(pcstr var, float &ref);
-void bind_debug_console_var_bool(pcstr var, bool &ref);
 
 #if !defined(GAME_PLATFORM_ANDROID)
 

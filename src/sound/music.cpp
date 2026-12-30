@@ -19,7 +19,6 @@
 #include "scenario/scenario.h"
 #include "sound/sound.h"
 
-#include "core/console_command.h"
 #include <algorithm>
 #include <random>
 #include <string_view>
@@ -46,10 +45,6 @@ music_config_t DAS_CONFIG_TABLE(music_config);
 
 sound_music_t& sound_music() {
     return xvalue<sound_music_t>::ref();
-}
-
-declare_console_command_p(playtrack) {
-    sound_music().play_track(args.next_str().c_str());
 }
 
 void sound_music_t::play_track(const xstring track, bool loop) {

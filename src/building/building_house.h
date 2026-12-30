@@ -178,6 +178,7 @@ public:
     void change_to_vacant_lot();
     bool is_vacant_lot() const;
     void add_population(int num_people, bool as_homeless = false);
+    static inline int max_update_delay = 1000;
     static void change_to(building &b, e_building_type type, bool force = false);
     void merge();
     void merge_impl(tile2i target);

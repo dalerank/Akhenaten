@@ -14,7 +14,6 @@
 #include "game/simulation.h"
 #include "game/simulation_time.h"
 #include "game/game_events.h"
-#include "core/console_command.h"
 #include "city/city.h"
 #include "city/city_figures.h"
 #include "core/log.h"
@@ -28,22 +27,6 @@ empire_traders_manager& empire_traders() {
     static empire_traders_manager instance;
     return instance;
 }
-
-declare_console_command_p(empire_traders_reset) {
-    empire_traders().clear_all();
-    logs::info("Cleared all empire traders");
-};
-
-declare_console_command_p(empire_traders_create) {
-    int city_id = args.next_int(0);
-
-    empire_traders().send_trader(city_id);
-};
-
-declare_console_command_p(empire_traders_update) {
-    empire_traders().update();
-    logs::info("Updated all empire traders");
-};
 
 void empire_trader::update() {
     if (!is_active) {

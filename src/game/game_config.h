@@ -283,6 +283,7 @@ namespace game_features {
 
     void apply_cli(e_features_profile profile, const cli_overrides_t& overrides = {});
     void save();
+    void save_all();
     globals_settings_t &settings();
     void apply_cli_overrides(const cli_overrides_t &overrides);
 

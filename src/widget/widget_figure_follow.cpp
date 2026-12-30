@@ -9,7 +9,6 @@
 #include "core/log.h"
 #include "core/profiler.h"
 #include "core/system_time.h"
-#include "core/console_command.h"
 #include "figure/figure.h"
 #include "figure/figure_names.h"
 #include "graphics/elements/lang_text.h"
@@ -23,10 +22,7 @@
 
 #include <algorithm>
 
-declare_console_var_int(figure_follow_refresh_ms, 200) declare_console_var_int(figure_follow_size, 160)
-  declare_console_var_int(figure_follow_offset_x, 0) declare_console_var_int(figure_follow_offset_y, 0)
-
-    figure_follow_t& figure_follow() {
+figure_follow_t& figure_follow() {
     return xvalue<figure_follow_t>::ref();
 }
 
@@ -49,7 +45,7 @@ namespace {
     constexpr uint32_t k_slow_log_cooldown_ms = 5000;
 
     int snapshot_size() {
-        return std::max(k_min_snapshot_size, figure_follow_size());
+        return std::max(k_min_snapshot_size, figure_follow().settings.size);
     }
 
 } // namespace
@@ -160,16 +156,14 @@ void figure_follow_t::capture_if_due() {
     }
 
     const time_millis now = time_get_millis();
-    const time_millis refresh = (time_millis)std::max(k_min_refresh_ms, figure_follow_refresh_ms());
+    const time_millis refresh = (time_millis)std::max(k_min_refresh_ms, settings.refresh_ms);
     if (last_capture_ms_ && (now - last_capture_ms_) < refresh) {
         return;
     }
 
     OZZY_PROFILER_FUNCTION();
     const int size = snapshot_size();
-    const vec2i offset
-      = figure_snapshot::centered_offset(size) + vec2i{figure_follow_offset_x(), figure_follow_offset_y()};
-    snapshot_.capture(figure_id_, size, offset);
+    snapshot_.capture(figure_id_, size, figure_snapshot::centered_offset(size) + settings.offset);
 
     last_capture_ms_ = time_get_millis();
     const time_millis dt = last_capture_ms_ - now;

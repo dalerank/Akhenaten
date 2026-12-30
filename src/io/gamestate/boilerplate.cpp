@@ -98,7 +98,6 @@
 #include "core/profiler.h"
 #include "io/io.h"
 #include "io/chunk_serializer.h"
-#include "core/console_command.h"
 #include "window/popup_dialog.h"
 
 
@@ -563,25 +562,4 @@ bool GamestateIO::delete_map(const char* filename_short) {
         }
     }
     return vfs::file_remove(full);
-}
-
-declare_console_command_p(save_map) {
-    bstring256 filename;
-    if (!args.next(filename)) {
-        out.print("Error: Please provide a filename.\n");
-        out.print("Usage: save_map <filename>\n");
-        out.print("Example: save_map my_custom_map\n");
-        return;
-    }
-
-    if (!game_session().active) {
-        out.print("Error: No active game session. Please load a map or start a mission first.\n");
-        return;
-    }
-
-    bool success = GamestateIO::write_map(filename.c_str());
-
-    out.print(success
-              ? "Map saved successfully!\n"
-              : "Error: Failed to save map.\n");
 }

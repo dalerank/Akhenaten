@@ -10,7 +10,6 @@
 #include "core/svector.h"
 #include "das/das_vm.h"
 #include "core/config_registry.h"
-#include "core/console_command.h"
 
 #include <SDL.h>
 
@@ -468,6 +467,27 @@ void game_features::save() {
     _settings.save_changes(CONF_FILENAME);
 }
 
+void game_features::save_all() {
+    for (auto& feature : _features) {
+        switch (feature->type()) {
+        case setting_bool: {
+            const bool old = feature->to_bool();
+            feature->set(!old);
+            feature->set(old);
+            break;
+        }
+
+        case setting_string: {
+            const xstring old = feature->to_string();
+            feature->set(!!old ? "_" : "!");
+            feature->set(old);
+            break;
+        }
+        }
+    }
+    save();
+}
+
 globals_settings_t &game_features::settings() {
     return _settings;
 }
@@ -536,27 +556,4 @@ void game_features::apply_cli_overrides(const cli_overrides_t &overrides) {
             break;
         }
     }
-}
-
-declare_console_command_p(savefeatures) {
-    for (auto &feature : game_features::_features) {
-        switch (feature->type()) {
-        case setting_bool:
-            {
-                const bool old = feature->to_bool();
-                feature->set(!old);
-                feature->set(old);
-            }
-            break;
-
-        case setting_string:
-            {
-                const xstring old = feature->to_string();
-                feature->set(!!old ? "_" : "!");
-                feature->set(old);
-            }
-            break;
-        }
-    }
-    game_features::save();
 }

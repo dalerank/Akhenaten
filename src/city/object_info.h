@@ -73,6 +73,7 @@ struct object_info {
     void fill_figures_info(tile2i tile);
     figure *figure_get();
     int figure_get_id() const { return figure_ids.empty() ? 0 : figure_ids[figure_selected_index]; }
+    static inline int figure_search_radius = 30;
     building *building_get();
 
     template<typename T>

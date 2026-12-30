@@ -29,7 +29,6 @@
 #include "grid/water.h"
 #include "scenario/scenario.h"
 #include "scenario/invasion_auto_resolve.h"
-#include "core/console_command.h"
 #include "core/log.h"
 #include "core/svector.h"
 #include "empire/empire.h"
@@ -66,42 +65,6 @@ e_formation_attack_type formation_attack_from_event_target(int invasion_attack_t
     case 4: // EVENT_ATTACK_TARGET_RANDOM
     default:
         return FORMATION_ATTACK_RANDOM;
-    }
-}
-
-declare_console_command_p(start_invasion) {
-    invasion_opts_t opts;
-    opts.mode = ATTACK_TYPE_ENEMIES;
-    opts.enemy_type = (e_enemy_type)args.next_int(0); // 0 type, 1 kingdome, 2 seth natives
-    opts.size = args.next_int(0);
-    int tilex = args.next_int(0);
-    int tiley = args.next_int(0);
-    opts.invasion_point = { tilex, tiley };
-    opts.invasion_id = 23;
-    opts.want_destroy = args.next_int(0);
-    opts.via_sea = args.next_int(0) != 0;
-    opts.warships = opts.size / 4;
-    opts.kind = (opts.enemy_type == ENEMY_12_EGYPTIAN) ? INVASION_KIND_PHARAOH : INVASION_KIND_FOREIGN;
-
-    invasions().start(opts);
-
-    events::emit(event_city_warning{ "Started invasion" });
-}
-
-declare_console_command_p(start_invasion_fast) {
-    invasion_opts_t opts;
-    opts.mode = ATTACK_TYPE_ENEMIES;
-    opts.enemy_type = ENEMY_14_BARBARIAN; // 0 type, 1 kingdome, 2 seth natives
-    opts.size = 10;
-    opts.attack_type = FORMATION_ATTACK_FOOD_CHAIN;
-    opts.invasion_point = tile2i::invalid;
-    opts.invasion_id = 23;
-    opts.want_destroy = 5;
-    opts.kind = INVASION_KIND_FOREIGN;
-    tile2i tile = invasions().launch(opts);
-    if (tile.valid()) {
-        invasions_t::emit_local_invasion_attack_message("message_barbarians_attack",
-          invasions().last_internal_invasion_id, tile.grid_offset());
     }
 }
 

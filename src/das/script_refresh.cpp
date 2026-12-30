@@ -8,16 +8,9 @@
 #include "game/session.h"
 #include "graphics/window.h"
 #include "input/input.h"
-#include "widget/debug_console.h"
 #include "window/autoconfig_window.h"
 #include "window/script_windows.h"
 #include "window/window_info.h"
-
-declare_console_command_p(reload_scripts) {
-    out.println("Reloading the scripts...");
-    das_vm().request_reload();
-    das_vm().request_refresh();
-}
 
 script_refresh_t& script_refresh() {
     static script_refresh_t instance;

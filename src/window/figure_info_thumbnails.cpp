@@ -1,14 +1,11 @@
 #include "figure_info_thumbnails.h"
 #include "core/xvalue.h"
 
-#include "core/console_command.h"
 #include "graphics/painter.h"
 #include "core/script_native.h"
 #include "widget/widget_city.h"
 
-declare_console_var_int(figure_small_image_x, -32) declare_console_var_int(figure_small_image_y, -48)
-
-  figure_info_thumbnails& figure_thumbnails() {
+figure_info_thumbnails& figure_thumbnails() {
     return xvalue<figure_info_thumbnails>::ref();
 }
 
@@ -23,8 +20,7 @@ void figure_info_thumbnails::prepare_thumbnail(int index, figure_id id) {
 
     assert((int)figure_images_.size() == index);
     figure_images_.emplace_back();
-    figure_images_[index].capture(id, THUMBNAIL_SIZE, {figure_small_image_x(), figure_small_image_y()},
-      e_figure_snapshot_mode::figure_only);
+    figure_images_[index].capture(id, THUMBNAIL_SIZE, image_offset, e_figure_snapshot_mode::figure_only);
 }
 
 void figure_info_thumbnails::finish() {

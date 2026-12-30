@@ -10,7 +10,6 @@
 #include "city/city_taxes.h"
 #include "city/labor_category.h"
 #include "city/ratings.h"
-#include "core/console_command.h"
 #include "core/log.h"
 #include "core/vfs/vfs.h"
 #include "core/xvalue.h"
@@ -576,20 +575,4 @@ void governor_journal_t::append_token(std::string& out, pcstr token, pcstr prefi
     for (; *token; ++token) {
         out += (char)std::tolower((unsigned char)*token);
     }
-}
-
-declare_console_command_p(gov_journal) {
-    const bstring128 arg = args.next_str();
-    governor_journal_t& journal = governor_journal();
-    if (arg == "on" || arg == "off") {
-        game_features::gameopt_governor_journal.set(arg == "on");
-        if (arg == "off") {
-            journal.close(journal.owner());
-        }
-    } else if (!arg.empty() && arg != "flush") {
-        out.printf("usage: gov_journal [on | off | flush]\n");
-        return;
-    }
-    journal.flush();
-    out.printf("governor journal %s, %s\n", journal.enabled() ? "on" : "off", journal.open() ? "writing" : "closed");
 }

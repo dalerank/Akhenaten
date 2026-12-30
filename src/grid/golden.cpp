@@ -2,7 +2,6 @@
 #include "grid/golden_chunks.h"
 
 #include "core/log.h"
-#include "core/console_command.h"
 #include "grid/grid.h"
 #include "grid/terrain.h"
 #include "io/io_buffer.h"
@@ -23,11 +22,6 @@ void map_golden_deplete(int grid_offset, int amount) {
         int new_value = std::max(0, current - amount);
         grids().get(e_grid_id::golden).set(grid_offset, new_value);
     }
-}
-
-declare_console_command_p(recalc_gold) {
-    map_golden_init();
-    logs::info("gold map recalculated");
 }
 
 void map_golden_init() {

@@ -34,32 +34,12 @@
 #include "game/simulation_time.h"
 #include "core/config_registry.h"
 #include "widget/widget_city.h"
-#include "core/console_command.h"
 #include "das/das_vm.h"
 #include "scenario/scenario.h"
 
 #define MAX_DIR 4
 
 BUILDING_RUNTIME_DATA_IMPL(building_house)
-
-declare_console_command_p(house_up) {
-    buildings_house_do([] (building_house *house) {
-        e_building_type next_level = (e_building_type)(BUILDING_HOUSE_CRUDE_HUT + house->house_level() + 1);
-        house->change_to(house->base, next_level, true);
-    });
-};
-
-declare_console_command_p(house_down) {
-    buildings_house_do([] (building_house *house) {
-        e_building_type prev_level = (e_building_type)(BUILDING_HOUSE_CRUDE_HUT + house->house_level() - 1);
-        if (prev_level < BUILDING_HOUSE_CRUDE_HUT) {
-            prev_level = BUILDING_HOUSE_VACANT_LOT;
-        }
-        house->change_to(house->base, prev_level, true);
-    });
-};
-
-declare_console_var_int(house_up_delay, 1000)
 
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(building_house_crude_hut)
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(building_house_sturdy_hut)
@@ -425,7 +405,7 @@ void building_house::change_to(building &b, e_building_type new_type, bool force
 
     // OG has no delay between two evolutions; the 7-day one is a remake change.
     if (!force && new_type > b.type && game_features::gameplay_change_house_evolve_delay.to_bool()) {
-        const int house_update_delay = std::min(house_up_delay(), 7);
+        const int house_update_delay = std::min(max_update_delay, 7);
         const int absolute_day = simtime().absolute_day(true);
         if (house_update_delay > 0 && absolute_day - d.last_update_day < house_update_delay) {
             return;

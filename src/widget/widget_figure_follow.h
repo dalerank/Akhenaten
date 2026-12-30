@@ -8,6 +8,12 @@
 // Picture-in-picture panel that follows one walker over the city view: keeps a fresh snapshot
 // of it and stops on its own once the walker is gone.
 struct figure_follow_t {
+    struct {
+        int refresh_ms = 200;
+        int size = 160;
+        vec2i offset;
+    } settings;
+
     // Starting on the walker already followed toggles the panel off. Returns true when a new
     // follow began.
     bool start(int figure_id);

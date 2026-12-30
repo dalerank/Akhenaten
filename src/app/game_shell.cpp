@@ -49,14 +49,6 @@
 
 game_t game;
 
-declare_console_ref_int16(gameyear, simtime().year);
-declare_console_ref_uint8(gamemonth, simtime().month);
-
-declare_console_command_p(nextyear) {
-    simtime().advance_year();
-    g_simulation.advance_year();
-}
-
 void game_t::reload_language() {
     locale_determine_language();
 }

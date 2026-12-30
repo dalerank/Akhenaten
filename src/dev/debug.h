@@ -11,7 +11,6 @@
 #include "graphics/font.h"
 #include "core/core.h"
 
-#include "core/console_command.h"
 
 #include <functional>
 

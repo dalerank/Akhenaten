@@ -20,7 +20,6 @@
 #include "city/city_victory.h"
 #include "city/ratings.h"
 #include "core/calc.h"
-#include "core/console_command.h"
 #include "core/direction.h"
 #include "core/eventbus.h"
 #include "core/frame_hooks.h"
@@ -1126,32 +1125,3 @@ int __reference_playthrough_won_month() {
     return reference_playthrough().won_month();
 }
 ANK_FUNCTION(__reference_playthrough_won_month)
-
-declare_console_command_p(reference_run) {
-    const bstring128 arg = args.next_str();
-    reference_playthrough_t& ref = reference_playthrough();
-    if (arg == "stop") {
-        ref.stop();
-        out.println("reference playthrough stopped");
-        return;
-    }
-
-    const bool numeric = !arg.empty() && std::all_of(arg.c_str(), arg.c_str() + arg.len(), [](char c) {
-        return ::isdigit((unsigned char)c) != 0;
-    });
-    if (!arg.empty() && !numeric) {
-        out.printf("usage: reference_run [mission number | stop]\n");
-        return;
-    }
-    const int mission = numeric ? ::atoi(arg.c_str()) : scenario().campaign_scenario_id;
-    reference_mission_t data;
-    if (!reference_playthrough_t::find(mission, data)) {
-        out.printf("no reference playthrough for mission %d\n", mission);
-        return;
-    }
-    if (!ref.load_and_start(mission)) {
-        out.printf("mission %d failed to load\n", mission);
-        return;
-    }
-    out.printf("reference playthrough for mission %d started\n", mission);
-}

@@ -1,11 +1,8 @@
 #include "building/building_fort.h"
 
 #include "city/city_buildings.h"
-#include "core/console_command.h"
-#include "core/hvector.h"
 #include "figure/figure.h"
 #include "figure/formation.h"
-#include "figuretype/figure_soldier.h"
 #include "graphics/view/lookup.h"
 #include "graphics/view/view.h"
 #include "grid/property.h"
@@ -19,34 +16,6 @@ REPLICATE_STATIC_PARAMS_FROM_CONFIG(building_fort_charioteers);
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(building_fort_archers);
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(building_fort_infantry);
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(building_fort_ground);
-
-declare_console_command_p(force_fill_fort) {
-    hvector<building_fort *, 4> forts;
-    for (auto &bldg : city_buildings()) {
-        building_fort *fort = bldg.dcast_fort();
-        if (fort) {
-            forts.push_back(fort);
-        }
-    }
-
-    for (auto fort : forts) {
-        formation* m = formations().get(fort->runtime_data().fid + 1);
-        bool created_soldiers = false;
-        for (int i = m->num_figures; i < m->max_figures; ++i) {
-            figure *f = figure_create(m->figure_type, fort->base.tile.shifted(-1, -1), DIR_0_TOP_RIGHT);
-            m->figures[i] = f->id;
-            f->formation_id = m->id;
-            f->formation_at_rest = 1;
-            f->advance_action(ACTION_1_SOLDIER_GOING_TO_FORT);
-            created_soldiers = true;
-            m->num_figures++;
-        }
-
-        if (created_soldiers) {
-            break;
-        }
-    }
-}
 
 bool building_fort::draw_ornaments_and_animations_height(painter &ctx, vec2i point, tile2i tile, color color_mask) {
     if (map_property_is_draw_tile(tile.grid_offset())) {

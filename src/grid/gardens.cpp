@@ -6,7 +6,6 @@
 #include "grid/property.h"
 #include "grid/building_tiles.h"
 #include "grid/tile_cache.h"
-#include "core/console_command.h"
 #include "das/das_vm.h"
 
 garden_looks_t DAS_CONFIG_TABLE(garden_looks);
@@ -83,21 +82,6 @@ namespace {
 
 bool map_garden_fits(tile2i tile) {
     return ((uint32_t)map_terrain_get(tile) & og_terrain_not_empty) == 0;
-}
-
-declare_console_command_p(gardendecay) {
-    int v = args.next_int(0);
-
-    map_tiles_foreach_map_tile([v] (tile2i tile) {
-        const bool is_garden = map_terrain_is(tile, TERRAIN_GARDEN);
-        if (is_garden) {
-            map_tiles_garden_decay_update(tile, v);
-        }
-    });
-};
-
-declare_console_command_p(gardenclear) {
-    map_tiles_gardens_clear_all();
 }
 
 void map_tiles_gardens_garden_value(int grid_offset) {

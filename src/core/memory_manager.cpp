@@ -1,7 +1,6 @@
 #include "core/memory_manager.h"
 
 #include "core/log.h"
-#include "core/console_command.h"
 
 #include <algorithm>
 
@@ -85,12 +84,4 @@ void memory_manager_t::log() const {
         logs::info("memory:     %s %dx%d = %.2f MiB", a.name.c_str(), a.width, a.height,
                    a.bytes / (1024.0 * 1024.0));
     }
-}
-
-declare_console_command_p(memory) {
-    g_memory.log();
-    out.printf("memory: total %.2f MiB, pack_textures %.2f MiB (%d allocs)\n",
-               g_memory.total() / (1024.0 * 1024.0),
-               g_memory.used(MEMORY_PACK_TEXTURES) / (1024.0 * 1024.0),
-               (int)g_memory.pack_texture_allocs().size());
 }

@@ -6,6 +6,8 @@
 
 class figure_info_thumbnails {
 public:
+    vec2i image_offset = {-32, -48};
+
     void clear();
     void prepare_thumbnail(int index, figure_id id);
     // Puts the normal city frame back after the per-figure captures.

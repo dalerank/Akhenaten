@@ -35,8 +35,6 @@
 #include "city_religion_ra.h"
 #include "city_religion_ptah.h"
 #include "city_religion_bast.h"
-#include "core/console_command.h"
-#include "city/city_warnings.h"
 #include "game/difficulty.h"
 #include "core/stable_array.h"
 #include "das/das_vm.h"
@@ -46,65 +44,6 @@
 #include <array>
 
 e_god_tokens_t ANK_CONFIG_ENUM(e_god_tokens);
-e_god_short_tokens_t e_god_short_tokens;
-
-e_god find_god_id_from_short_name(pcstr god_name) {
-    for (const auto& it: e_god_short_tokens.values) {
-        if (!::strcmp(god_name, it.name)) {
-            return (e_god)it.id;
-        }
-    }
-    return GOD_UNKNOWN;
-}
-
-declare_console_command_p(god_minor_blessing) {
-    e_god god = find_god_id_from_short_name(args.next_str().c_str());
-    if (god != GOD_UNKNOWN) {
-        city_gods().perform_minor_blessing(god, /*force_construction=*/true);
-        events::emit(event_city_warning{ "Cheated minor blessing" });
-    }
-}
-
-declare_console_command_p(god_major_blessing) {
-    int god_id = args.next_int(0);
-    city_gods().perform_major_blessing((e_god)god_id, /*force_construction=*/true);
-
-    events::emit(event_city_warning{ "Casted major upset" });
-}
-
-declare_console_command_p(god_minor_curse) {
-    int god_id = args.next_int(0);
-    city_gods().perform_minor_curse((e_god)god_id);
-
-    events::emit(event_city_warning{ "Casted major upset" });
-}
-
-declare_console_command_p(god_major_curse) {
-    int god_id = args.next_int(0);
-    city_gods().perform_major_curse((e_god)god_id);
-
-    events::emit(event_city_warning{ "Casted upset" });
-}
-
-declare_console_command_p(ra_no_trade) {
-    int nomonth = args.next_int(0);
-
-    city_gods().ra_no_traders_months_left = nomonth;
-    city_gods().ra_harshly_reduced_trading_months_left = nomonth;
-    events::emit(event_city_console_text{bstring64("Ra no month trade ", nomonth).c_str()});
-}
-
-declare_console_command_p(reset_god_moods) {
-    for (auto& god : city_gods().gods) {
-        god.target_mood = 50;
-        god.mood = 50;
-        god.wrath_bolts = 0;
-        god.happy_ankhs = 0;
-        god.blessing_done = false;
-        god.curse_done = false;
-    }
-    out.println("God moods reset to initial values (50)");
-}
 
 stable_array<god_state::static_params_t> DAS_CONFIG_TABLE(god_buildings);
 

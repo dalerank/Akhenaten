@@ -14,7 +14,6 @@
 #include <random>
 #include "core/calc.h"
 #include "core/app_module.h"
-#include "core/console_command.h"
 #include "core/random.h"
 #include "core/xvalue.h"
 #include "game/game_config.h"
@@ -23,12 +22,6 @@
 
 city_fishing_points_t& city_fishing_points() {
     return xvalue<city_fishing_points_t>::ref();
-}
-
-declare_console_command_p(addfishpoints) {
-    int count = args.next_int(0);
-
-    city_fishing_points().update_month(count);
 }
 
 void city_fishing_points_t::create() {

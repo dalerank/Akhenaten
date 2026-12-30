@@ -235,6 +235,7 @@ inline uint64_t TracyAllocSrclocName(uint32_t Line,
 #define OZZY_PROFILER_PLOT_FORMAT( name, format, step, fill, color ) TracyPlotConfig( name, format, step, fill, color )
 
 #if defined( TRACY_MEMORY_ENABLE )
+extern bool TracyProfilerAvailable;
 #define OZZY_PROFILER_MEM_NEW( ptr, size ) TracyCAlloc( ptr, size )
 #define OZZY_PROFILER_MEM_DELETE( ptr ) TracyCFree( ptr )
 #else

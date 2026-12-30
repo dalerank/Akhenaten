@@ -5,7 +5,6 @@
 #include "imgui.h"
 #include "imgui_internal.h"
 #include "city/city.h"
-#include "das/das_vm.h"
 
 ANK_REGISTER_PROPS_ITERATOR(config_show_kingdome_properties);
 void config_show_kingdome_properties(bool header) {
@@ -61,23 +60,4 @@ void config_show_kingdome_properties(bool header) {
     ImGui::EndTable();
 
     ImGui::TreePop();
-}
-
-declare_console_command_p(updatekingdome) {
-    int value = args.next_int(0);
-    if (!!value) {
-        das_vm().script_call("kingdom_year");
-    } else {
-        das_vm().script_call("kingdom_month");
-    }
-}
-
-declare_console_command_p(addkingdome) {
-    int amount = args.next_int(10);
-    city_kingdome().change(amount);
-}
-
-declare_console_command_p(addsavings) {
-    int amount = args.next_int(100);
-    city_kingdome().personal_savings += amount;
 }

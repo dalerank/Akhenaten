@@ -2,7 +2,6 @@
 #include "grid/gems_chunks.h"
 
 #include "core/log.h"
-#include "core/console_command.h"
 #include "grid/grid.h"
 #include "grid/terrain.h"
 #include "io/io_buffer.h"
@@ -57,11 +56,6 @@ void map_gems_deplete(int grid_offset, int amount) {
         int new_value = std::max(0, current - amount);
         grids().get(e_grid_id::gems).set(grid_offset, new_value);
     }
-}
-
-declare_console_command_p(recalc_gems) {
-    map_gems_init();
-    logs::info("gems map recalculated");
 }
 
 void map_gems_init() {

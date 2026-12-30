@@ -51,16 +51,7 @@
 #include <algorithm>
 #include <cmath>
 
-#include "core/console_command.h"
 #include "core/config_registry.h"
-
-declare_console_command_p(destroytype) {
-    int type = args.next_int(0);
-
-    buildings_valid_do([] (building &b) {
-        b.destroy_by_collapse();
-    }, (e_building_type)type);
-};
 
 using e_building_state_tokens_t = token_holder<e_building_state, BUILDING_STATE_UNUSED, BUILDING_STATE_COUNT>;
 const e_building_state_tokens_t e_building_state_tokens;

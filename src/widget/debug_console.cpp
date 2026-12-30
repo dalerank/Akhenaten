@@ -558,27 +558,3 @@ void run_debug_command(pcstr line) {
     debug_qconsole_core().execute(line, g_log_console_out);
 #endif
 }
-
-void bind_debug_console_var_int(pcstr var, int &ref) {
-    debug_qconsole_core().bind_cvar(var, ref);
-}
-
-void bind_debug_console_var_int8(pcstr var, int8_t &ref) {
-    debug_qconsole_core().bind_cvar(var, ref);
-}
-
-void bind_debug_console_var_int16(pcstr var, int16_t &ref) {
-    debug_qconsole_core().bind_cvar(var, ref);
-}
-
-void bind_debug_console_var_uint8(pcstr var, uint8_t &ref) {
-    debug_qconsole_core().bind_cvar(var, ref);
-}
-
-void bind_debug_console_var_float(pcstr var, float &ref) {
-    debug_qconsole_core().bind_cvar(var, ref);
-}
-
-void bind_debug_console_var_bool(pcstr var, bool &ref) {
-    debug_qconsole_core().bind_cvar(var, ref);
-}

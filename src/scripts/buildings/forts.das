@@ -138,6 +138,16 @@ function dismiss_soldiers(m : Formation; count : int) {
     count_formation_figures()
 }
 
+function muster(m : Formation; tile : Tile; soldiers : int) {
+    for (_ in range(soldiers)) {
+        var f = figure_create(m.figure_type, tile, DIR_TOP_RIGHT)
+        f.formation_id = int16(int(m.id))
+        f.formation_at_rest = uint8(1)
+        f.advance_action(int(SoldierAction.going_to_fort))
+    }
+    count_formation_figures()
+}
+
 function call_recruits(var m : Formation; wanted : Recruits) {
     m.recruit_type = uint8(int(Recruits.none))
     let missing = int(m.max_figures) - int(m.num_figures)
@@ -279,14 +289,7 @@ struct Fort : MilitarySite {
 
     function on_map_start(soldiers : int) {
         let m & = unsafe(get_formation(int(b.formation_id)))
-        let yard = get_building(int(b.next_part_building_id)).tile
-        for (_ in range(min(soldiers, int(m.max_figures)))) {
-            var f = figure_create(m.figure_type, yard, DIR_TOP_RIGHT)
-            f.formation_id = int16(int(m.id))
-            f.formation_at_rest = uint8(1)
-            f.advance_action(int(SoldierAction.going_to_fort))
-        }
-        count_formation_figures()
+        muster(m, get_building(int(b.next_part_building_id)).tile, min(soldiers, int(m.max_figures)))
     }
 
     function on_destroy() {

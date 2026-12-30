@@ -61,30 +61,8 @@ static events::session_subscriber g_debug_session(&debug_subscribe_events);
 
 const token_holder<e_debug_render, e_debug_render_none, e_debug_render_size> ANK_CONFIG_ENUM(e_debug_render_tokens);
 
-declare_console_var_int(debugrender, 0);
-declare_console_var_int(debugbuildingid, 0);
-
-template<e_resource R>
-void game_cheat_add_resource(console_args &args, console_output &) {
-    int amount = args.next_int(100);
-    city_resource().add_items(R, amount);
-    city_resource().was_added_warning(R);
-}
-
-declare_console_command(add_beer, game_cheat_add_resource<RESOURCE_BEER>);
-declare_console_command(add_barley, game_cheat_add_resource<RESOURCE_BARLEY>);
-declare_console_command(add_bricks, game_cheat_add_resource<RESOURCE_BRICKS>);
-declare_console_command(add_timber, game_cheat_add_resource<RESOURCE_TIMBER>);
-
-declare_console_command_p(create_figure) {
-    int f_type = args.next_int(0);
-    if (!f_type) {
-        return;
-    }
-
-    tile2i current_tile = screen_city().update_city_view_coords(input::mouse_pos());
-    figure_create((e_figure_type)f_type, current_tile, 1);
-}
+static int g_debug_render;
+static int g_debug_building_id;
 
 static const uint8_t* font_test_str = (uint8_t*)(char*)"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890!\"%*()-+=:;'?\\/,._äáàâëéèêïíìîöóòôüúùûçñæßÄÉÜÑÆŒœÁÂÀÊÈÍÎÌÓÔÒÖÚÛÙ¡¿^°ÅØåø";
 static const uint8_t* font_test_str_ascii = (uint8_t*)(char*)"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890!\"%*()-+=:;'?\\/,._";
@@ -202,11 +180,11 @@ void draw_debug_tile(vec2i pixel, tile2i point, painter &ctx) {
 }
 
 void set_debug_building_id(int bid) {
-    debugbuildingid.value = bid;
+    g_debug_building_id = bid;
 }
 
 int get_debug_building_id() {
-    return debugbuildingid();
+    return g_debug_building_id;
 }
 
 static xstring g_debug_render_mode_name;
@@ -220,11 +198,11 @@ static xstring debug_render_token_leaf(pcstr name) {
 }
 
 e_debug_render debug_render_mode() {
-    return (e_debug_render)debugrender.value;
+    return (e_debug_render)g_debug_render;
 }
 
 void set_debug_render_mode(e_debug_render mode) {
-    debugrender.value = mode;
+    g_debug_render = mode;
     pcstr name = (mode != e_debug_render_none) ? e_debug_render_tokens.name(mode) : nullptr;
     g_debug_render_mode_name = name ? debug_render_token_leaf(name) : xstring();
 }
@@ -241,7 +219,7 @@ void set_debug_render_mode_name(const xstring &name) {
             }
         }
     }
-    debugrender.value = mode_id;
+    g_debug_render = mode_id;
 }
 
 xstring debug_render_mode_name() {
@@ -359,38 +337,6 @@ void config_show_debug_render_properties(bool header) {
     }
 }
 
-console_command::console_command(pcstr name, console_command_fn f) {
-    bind_debug_command(name, f);
-}
-
-console_var_int::console_var_int(pcstr name, int v) : value(v) {
-    bind_debug_console_var_int(name, value);
-}
-
-console_ref_int16::console_ref_int16(pcstr name, int16_t &v) : value(&v) {
-    bind_debug_console_var_int16(name, v);
-}
-
-console_ref_uint8::console_ref_uint8(pcstr name, uint8_t &v) : value(&v) {
-    bind_debug_console_var_uint8(name, v);
-}
-
-console_ref_int32::console_ref_int32(pcstr name, int &v) : value(&v) {
-    bind_debug_console_var_int(name, v);
-}
-
-console_ref_float::console_ref_float(pcstr name, float &v) : value(&v) {
-    bind_debug_console_var_float(name, v);
-}
-
-console_var_bool::console_var_bool(pcstr name, bool v) : value(v) {
-    bind_debug_console_var_bool(name, value);
-}
-
-console_ref_bool::console_ref_bool(pcstr name, bool &v) : value(&v) {
-    bind_debug_console_var_bool(name, v);
-}
-
 void game_debug_t::prepare_render_handlers() {
     frame_screen_handler = nullptr;
     frame_tile_handler = nullptr;
@@ -474,8 +420,8 @@ void game_debug_t::for_each_render_mode_name(const xfunction<void(const xstring 
 }
 
 void game_debug_t::subscribe_events() {
-    events::subscribe([] (event_debug_render_change ev) {
-        int mode = debugrender.value + ev.value;
+    events::subscribe([](event_debug_render_change ev) {
+        int mode = g_debug_render + ev.value;
         if (mode < e_debug_render_none) {
             mode = e_debug_render_size - 1;
         } else if (mode >= e_debug_render_size) {

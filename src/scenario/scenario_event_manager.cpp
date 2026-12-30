@@ -41,7 +41,6 @@
 #include "city/city.h"
 #include "city/city_figures.h"
 #include "city/city_resource.h"
-#include "core/console_command.h"
 #include "scenario/distant_battle.h"
 #include "scenario/mission_script.h"
 #include "scenario/scenario.h"
@@ -126,25 +125,6 @@ static const invader_phrases_t& invader_phrases(int invader) {
 
 events_data_t& event_manager_t::scenario_events_data() {
     return xvalue<events_data_t>::ref();
-}
-
-declare_console_command_p(run_scenario_event) {
-    int tag_id = args.next_int(0);
-
-    if (!tag_id) {
-        return;
-    }
-
-    event_ph_t* it = event_manager_t::find_event_by_tag(tag_id);
-    if (!it) {
-        return;
-    }
-
-    auto date = simtime().date();
-    it->event_trigger_type = EVENT_TRIGGER_ONCE;
-    it->time.year = date.year;
-    it->time.month = date.month;
-    scenario().events.process_events();
 }
 
 uint16_t event_ph_t::first_reason() const {
@@ -2039,6 +2019,19 @@ void event_manager_t::update_tick() {
             }
         }
     }
+}
+
+void event_manager_t::run_now(int tag) {
+    event_ph_t* event = tag ? find_event_by_tag(tag) : nullptr;
+    if (!event) {
+        return;
+    }
+
+    const auto date = simtime().date();
+    event->event_trigger_type = EVENT_TRIGGER_ONCE;
+    event->time.year = date.year;
+    event->time.month = date.month;
+    process_events();
 }
 
 void event_manager_t::process_events() {

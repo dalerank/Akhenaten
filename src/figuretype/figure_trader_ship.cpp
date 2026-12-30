@@ -10,7 +10,6 @@
 #include "empire/empire.h"
 #include "game/game_events.h"
 #include "city/city_figures.h"
-#include "core/console_command.h"
 #include "core/object_property.h"
 #include "scenario/scenario.h"
 #include "core/config_registry.h"
@@ -62,12 +61,6 @@ void ANK_PERMANENT_CALLBACK(event_trade_ship_arrival, ev) {
     ship->populate_import_budgets();
 
     emp_city->trader_figure_ids[empire_trader_index] = ship->id();
-}
-
-declare_console_command_p(sink_all_ships) {
-    figure_valid_do([] (figure &f) {
-        f.dcast()->kill();
-    }, make_array(FIGURE_TRADE_SHIP, FIGURE_FISHING_BOAT));
 }
 
 int figure_trade_ship::is_trading() const {
