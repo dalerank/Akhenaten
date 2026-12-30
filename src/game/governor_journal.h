@@ -87,6 +87,8 @@ struct journal_value_t {
 };
 using journal_values_t = std::initializer_list<journal_value_t>;
 
+struct finance_overview;
+
 struct journal_site_t {
     tile2i tile;
     int score;
@@ -179,6 +181,10 @@ private:
     void put_token(pcstr key, pcstr token, pcstr prefix);
     void put_tile(pcstr key, tile2i tile);
     void put_search(const journal_search_t& search);
+    void put_unstaffed();
+    void put_services();
+    void put_money(pcstr key, const finance_overview& year);
+    void put_goods();
     void put_values(std::string& out, journal_values_t values) const;
     static void append_escaped(std::string& out, pcstr text);
     static void append_token(std::string& out, pcstr token, pcstr prefix);

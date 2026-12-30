@@ -1,5 +1,7 @@
 #include "game/governor_journal.h"
 
+#include "building/building.h"
+#include "building/building_house.h"
 #include "city/buildings.h"
 #include "city/city_finance.h"
 #include "city/city_kingdome_relations.h"
@@ -10,9 +12,12 @@
 #include "city/city_taxes.h"
 #include "city/labor_category.h"
 #include "city/ratings.h"
+#include "core/calc.h"
 #include "core/log.h"
 #include "core/vfs/vfs.h"
 #include "core/xvalue.h"
+#include "empire/empire.h"
+#include "empire/empire_city.h"
 #include "game/game_config.h"
 #include "game/game_events.h"
 #include "game/simulation_time.h"
@@ -366,6 +371,7 @@ void governor_journal_t::month() {
     put_int("room", city_population().room_in_houses);
     put_int("funds", city_finance().treasury());
     put_int("tax", city_taxes().tax_percentage);
+    put_int("taxed_people", city_taxes().percentage_taxed_people);
     put_int("wages", city_finance().wages);
     put_int("unemployment", city_labor().unemployment_percentage);
     put_int("unemployed", city_labor().workers_unemployed);
@@ -416,8 +422,127 @@ void governor_journal_t::month() {
     }
     _line += '}';
     _first_field = false;
+    put_unstaffed();
+    put_services();
+    put_money("money", city_finance().this_year_view());
+    if (simtime().month == 0) {
+        put_money("last_year", city_finance().last_year_view());
+    }
+    put_goods();
     end_line();
     flush();
+}
+
+void governor_journal_t::put_unstaffed() {
+    std::vector<int> idle(BUILDING_MAX, 0);
+    buildings_valid_do([&](building& b) {
+        idle[b.type] += b.is_main() && b.max_workers > 0 && !b.num_workers && !b.is_floodplain_farm();
+    });
+    put_key("unstaffed");
+    _line += '{';
+    _first_field = true;
+    for (int type = BUILDING_NONE + 1; type < BUILDING_MAX; ++type) {
+        pcstr name = e_building_type_tokens.name((e_building_type)type);
+        if (idle[type] && name) {
+            std::string key;
+            append_token(key, name, "BUILDING_");
+            put_int(key.c_str(), idle[type]);
+        }
+    }
+    _line += '}';
+    _first_field = false;
+}
+
+void governor_journal_t::put_services() {
+    using housed_t = building_house::runtime_data_t;
+    struct service_t {
+        e_building_type type;
+        uint8_t housed_t::* reached;
+    };
+    static constexpr service_t services[]
+      = {{BUILDING_PHYSICIAN, &housed_t::physician}, {BUILDING_APOTHECARY, &housed_t::apothecary},
+        {BUILDING_DENTIST, &housed_t::dentist}, {BUILDING_MORTUARY, &housed_t::mortuary},
+        {BUILDING_WATER_SUPPLY, &housed_t::water_supply}, {BUILDING_TAX_COLLECTOR, &housed_t::tax_coverage},
+        {BUILDING_COURTHOUSE, &housed_t::magistrate}, {BUILDING_BAZAAR, &housed_t::bazaar_access},
+        {BUILDING_FIREHOUSE, nullptr}, {BUILDING_ARCHITECT_POST, nullptr}, {BUILDING_POLICE_STATION, nullptr}};
+    put_key("services");
+    _line += '{';
+    _first_field = true;
+    for (const service_t& service : services) {
+        std::vector<tile2i> sites;
+        buildings_valid_do([&](building& b) { sites.push_back(b.tile); }, service.type);
+        if (sites.empty()) {
+            continue;
+        }
+        int closest = 0;
+        for (size_t i = 0; i < sites.size(); ++i) {
+            for (size_t j = i + 1; j < sites.size(); ++j) {
+                const int gap = calc_maximum_distance(sites[i], sites[j]);
+                closest = !closest || gap < closest ? gap : closest;
+            }
+        }
+        int missed = 0;
+        buildings_house_do([&](building_house* house) {
+            if (service.reached && house->base.is_main() && !(house->runtime_data().*service.reached)) {
+                missed += house->house_population();
+            }
+        });
+        std::string key;
+        append_token(key, e_building_type_tokens.name(service.type), "BUILDING_");
+        put_key(key.c_str());
+        bstring64 state;
+        state.printf("[%d,%d,%d]", (int)sites.size(), closest, missed);
+        _line += state.c_str();
+    }
+    _line += '}';
+    _first_field = false;
+}
+
+void governor_journal_t::put_money(pcstr key, const finance_overview& year) {
+    const std::pair<pcstr, int> amounts[] = {{"taxes", year.income.taxes}, {"exports", year.income.exports},
+      {"gold", year.income.gold_delivered}, {"donated", year.income.donated}, {"imports", year.expenses.imports},
+      {"wages", year.expenses.wages}, {"construction", year.expenses.construction},
+      {"interest", year.expenses.interest}, {"salary", year.expenses.salary}, {"stolen", year.expenses.stolen},
+      {"tribute", year.expenses.tribute}, {"requests", year.expenses.requests_and_festivals}};
+    put_key(key);
+    _line += '{';
+    _first_field = true;
+    for (const auto& [name, amount] : amounts) {
+        if (amount) {
+            put_int(name, amount);
+        }
+    }
+    _line += '}';
+    _first_field = false;
+}
+
+void governor_journal_t::put_goods() {
+    put_key("goods");
+    _line += '{';
+    _first_field = true;
+    for (int r = RESOURCES_MIN; r < RESOURCES_MAX; ++r) {
+        const e_resource resource = (e_resource)r;
+        int sold = 0;
+        int quota = 0;
+        for (const empire_city& city : empire().get_cities()) {
+            if (city.in_use && city.is_open && city.buys_resource[r]) {
+                sold += city.get_route().traded(resource);
+                quota += city.get_route().limit(resource);
+            }
+        }
+        const int stock = city_resource().yards_stored(resource);
+        pcstr name = e_resource_tokens.name(resource);
+        if (name && (stock || quota)) {
+            std::string key;
+            append_token(key, name, "RESOURCE_");
+            put_key(key.c_str());
+            bstring64 amounts;
+            amounts.printf("[%d,%d,%d]", stock, sold, quota);
+            _line += amounts.c_str();
+        }
+    }
+    _line += '}';
+    _first_field = false;
 }
 
 void governor_journal_t::result(int won_month, pcstr failed) {

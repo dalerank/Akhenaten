@@ -55,9 +55,14 @@ Every line has `kind`, `day` (absolute day since the start) and `date` (`[year, 
   scored chooser (`place_linked`) `cand` (candidate count) and `best` (`[x, y, cost]`, lowest cost first),
   `hire_refused` / `mode_refused`, `at`.
 
-`month` fields: `pop`, `room`, `funds`, `tax`, `wages`, `unemployment`, `unemployed`, `workers_needed`, `mood`,
-`food_stored`, `food_months`, `food_needed`, `ratings` (`culture`, `prosperity`, `monument`, `kingdom`), `houses`
-(count per house level), `buildings` (count per other type), `labour_short` (missing workers per labour category).
+`month` fields: `pop`, `room`, `funds`, `tax`, `taxed_people` (percent of the people a tax collector reaches),
+`wages`, `unemployment`, `unemployed`, `workers_needed`, `mood`, `food_stored`, `food_months`, `food_needed`,
+`ratings` (`culture`, `prosperity`, `monument`, `kingdom`), `houses`
+(count per house level), `buildings` (count per other type), `labour_short` (missing workers per labour category),
+`unstaffed` (count per building type that has jobs but no worker at all), `services` (`[count, distance between the two
+closest ones, people not reached]` per service building), `money` (income and expenses of the year so
+far in deben; the January line has the whole last year as `last_year`), `goods` (`[in the yards, sold this year, yearly
+quota of the open cities]` per resource).
 
 ## Hooks
 
