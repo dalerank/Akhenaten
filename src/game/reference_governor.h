@@ -237,6 +237,7 @@ private:
     bool wants_lots() const;
     static bool only_people_missing();
     int lot_reserve() const;
+    int expected_unemployment() const;
     void build_streets(reference_playthrough_t& ref, const governor_district_t& district);
     void build_services(reference_playthrough_t& ref, const governor_district_t& district);
     void clear_ruin(reference_playthrough_t& ref, tile2i tile, int size);

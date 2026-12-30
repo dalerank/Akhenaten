@@ -535,10 +535,21 @@ void reference_governor_t::check_districts(reference_playthrough_t& ref) {
     }
 }
 
+int reference_governor_t::expected_unemployment() const {
+    const auto& labor = city_labor();
+    const int people = city_population().current;
+    if (!_rules.town.count_newcomers || people <= 0) {
+        return labor.unemployment_percentage;
+    }
+    const int newcomers = city_population().room_in_houses * labor.workers_available / people;
+    const int idle = labor.workers_unemployed + newcomers - labor.workers_needed;
+    return std::max(0, calc_percentage<int>(idle, labor.workers_available + newcomers));
+}
+
 bool reference_governor_t::wants_lots() const {
     return governor_site_t(_rules.site).wants_housing()
            && (city_population().current + city_population().room_in_houses < _rules.town.idle_people
-               || city_labor().unemployment_percentage <= _rules.town.max_unemployment
+               || expected_unemployment() <= _rules.town.max_unemployment
                || (_rules.town.idle_funds && city_finance().treasury() >= _rules.town.idle_funds
                    && city_labor().unemployment_percentage <= _rules.town.idle_unemployment)
                || (city_labor().unemployment_percentage <= _rules.town.push_unemployment && only_people_missing()));
@@ -563,7 +574,8 @@ void reference_governor_t::check_lots(reference_playthrough_t& ref) {
     }
     governor_journal().want(BUILDING_HOUSE_VACANT_LOT);
     governor_journal().why({{"pop", city_population().current}, {"room", city_population().room_in_houses},
-      {"unemployment", city_labor().unemployment_percentage}, {"reserve", lot_reserve()}});
+      {"unemployment", city_labor().unemployment_percentage}, {"expected", expected_unemployment()},
+      {"reserve", lot_reserve()}});
     if (!affordable(BUILDING_HOUSE_VACANT_LOT, lot_reserve())) {
         governor_journal().outcome(e_journal_outcome_no_funds);
         return;
