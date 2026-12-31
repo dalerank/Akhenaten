@@ -43,7 +43,6 @@
 #include "building/building_house.h"
 #include "city/city_industry.h"
 #include "city/city_animals.h"
-#include "city/city_bookmarks.h"
 #include "city/city_festival.h"
 #include "city/entertainment.h"
 #include "city/city_plagues.h"

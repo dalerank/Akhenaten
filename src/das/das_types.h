@@ -164,5 +164,6 @@ void das_bind_venues(das::Module& module, das::ModuleLibrary& lib);
 void das_bind_ferries(das::Module& module, das::ModuleLibrary& lib);
 void das_bind_fishing(das::Module& module, das::ModuleLibrary& lib);
 void das_bind_stores(das::Module& module, das::ModuleLibrary& lib);
+void das_bind_saved_state(das::Module& module, das::ModuleLibrary& lib);
 void das_bind_hooks(das::Module& module);
 const das::Function* das_window_method(const das::Structure& st, const das::Structure::FieldDeclaration& field);

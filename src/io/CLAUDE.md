@@ -86,6 +86,11 @@ Typed bind/read/write over a chunk buffer. `io_chunk_of<T>` adapts a chunk type 
 3. Bump `latest_save_version` only if existing field layout/meaning changes — or when gating the new chunk with `if (file_version > N)` until the version cascade is cleaned up.
 4. Do not rename existing chunk names without an alias plan — names are part of the `.svx` format.
 
+State that only das uses needs no C++: a struct of numbers, `[on_load] function load_x() { add_saved_state("section", type<X>) }`
+and `saved_state("section", type<X>)` to reach it from the game or the windows (`scripts/city/saved_state.das`, example
+`scripts/city/bookmarks.das`). The engine owns the bytes: a script reload keeps them, a new session and a save without the
+section set them to the initial values of the struct. The place of the section in the file follows its name.
+
 ## Changing a Chunk Layout
 
 Bind code never branches on the save version. To change the fields of an existing chunk, bump `latest_save_version`,

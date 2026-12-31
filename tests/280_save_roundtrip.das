@@ -1,4 +1,5 @@
 require tests/integral_test
+require game/city/bookmarks
 
 let TICKS = 2000
 let BOOKMARK = int2(60, 61)
@@ -15,7 +16,7 @@ function run_test() {
     test_run_ticks(TICKS)
     test_process_events()
 
-    city_bookmark_set(1, BOOKMARK)
+    set_bookmark(1, BOOKMARK)
     check_equal(test_save_roundtrip_file("280_roundtrip.svx"), "", "the chunks that differ after the load")
-    check_equal(city_bookmark_get(1), BOOKMARK, "the bookmark after the load")
+    check_equal(bookmarked_tile(1), BOOKMARK, "the bookmark after the load")
 }

@@ -2,6 +2,7 @@ module window_city
 
 require window_base
 require game/city/victory
+require game/city/bookmarks
 
 let QUICKSAVE_FILE = "quicksave.svx"
 let PAUSE_PANEL = int2(28, 3)
@@ -85,11 +86,11 @@ struct WindowCity : WindowBase {
     }
 
     function on_event_set_bookmark(value : int) {
-        city_bookmark_set(value, camera_view_center())
+        set_bookmark(value, camera_view_center())
     }
 
     function on_event_goto_bookmark(value : int) {
-        let tile = city_bookmark_get(value)
+        let tile = bookmarked_tile(value)
         if (tile.x >= 0 && tile.y >= 0) {
             camera_go_to_bookmark_tile(tile)
         }

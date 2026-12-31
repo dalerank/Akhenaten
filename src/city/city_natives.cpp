@@ -13,7 +13,6 @@
 #include "game/localization.h"
 #include "core/profiler.h"
 #include "city/city.h"
-#include "city/city_bookmarks.h"
 #include "city/city_floods.h"
 #include "city/city_labor.h"
 #include "city/city_message.h"
@@ -175,16 +174,6 @@ int __city_migration_problems_cause() {
     return city_migration().problems_cause();
 }
 ANK_FUNCTION(__city_migration_problems_cause)
-
-void __city_bookmark_set(int index, tile2i tile) {
-    city_bookmarks().set(index, tile);
-}
-ANK_FUNCTION(__city_bookmark_set)
-
-tile2i __city_bookmark_get(int index) {
-    return city_bookmarks().get(index);
-}
-ANK_FUNCTION(__city_bookmark_get)
 
 e_resource __city_allowed_foods(int index) {
     return city_resource().allowed_foods(index);
