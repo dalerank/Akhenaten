@@ -18,10 +18,10 @@ struct font_glyph_bitmap {
 class font_rasterizer {
 public:
     virtual ~font_rasterizer() = default;
-    virtual void rasterize(const font_config& cfg, uint32_t codepoint, font_glyph_bitmap& out) = 0;
+    virtual bool rasterize(const font_config& cfg, uint32_t codepoint, font_glyph_bitmap& out) = 0;
 };
 
 std::unique_ptr<font_rasterizer> font_rasterizer_glcd();
 std::unique_ptr<font_rasterizer> font_rasterizer_ttf_file(vfs::path font);
 std::unique_ptr<font_rasterizer> font_rasterizer_ttf_bytes(std::vector<uint8_t> bytes);
-std::unique_ptr<font_rasterizer> font_rasterizer_ttf_android(vfs::path font);
+std::unique_ptr<font_rasterizer> font_rasterizer_ttf_android(vfs::path font, bool required);

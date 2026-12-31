@@ -8,6 +8,14 @@
 #include <cassert>
 
 namespace DynamicFont {
+    static constexpr uint32_t SMALL_TILDE = 0x02DC;
+    static constexpr AccentedLetter ACCENTED_LETTERS[] = {
+      {0x00C3, 'A', SMALL_TILDE},
+      {0x00D5, 'O', SMALL_TILDE},
+      {0x00E3, 'a', SMALL_TILDE},
+      {0x00F5, 'o', SMALL_TILDE},
+    };
+
     FT_Library GetFTLibrary() {
         static FT_Library library;
 
@@ -93,6 +101,22 @@ namespace DynamicFont {
 
     uint32_t Font::GetGlyphIndex(uint32_t codepoint) const {
         return FT_Get_Char_Index(face, codepoint);
+    }
+
+    bool Font::CanDraw(uint32_t codepoint) const {
+        return GetGlyphIndex(codepoint) != 0 || FindParts(face, codepoint) != nullptr;
+    }
+
+    const AccentedLetter* Font::FindParts(FT_FaceRec_* face, uint32_t codepoint) {
+        for (const auto& parts : ACCENTED_LETTERS) {
+            if (parts.codepoint == codepoint) {
+                const bool joinable = FT_IS_SCALABLE(face) && FT_Get_Char_Index(face, codepoint) == 0
+                                      && FT_Get_Char_Index(face, parts.letter) != 0
+                                      && FT_Get_Char_Index(face, parts.accent) != 0;
+                return joinable ? &parts : nullptr;
+            }
+        }
+        return nullptr;
     }
 
     FontMetrics Font::GetMetrics() const {

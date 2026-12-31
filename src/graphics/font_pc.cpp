@@ -15,7 +15,7 @@ namespace {
 
         explicit ttf_rasterizer(std::vector<uint8_t> bytes) : _bytes(std::move(bytes)), _memory(true) {}
 
-        void rasterize(const font_config& cfg, uint32_t codepoint, font_glyph_bitmap& out) override {
+        bool rasterize(const font_config& cfg, uint32_t codepoint, font_glyph_bitmap& out) override {
             DynamicFont::Charset charset;
             charset.AddCodepoint(codepoint);
 
@@ -49,17 +49,17 @@ namespace {
             if (_memory) {
                 DynamicFont::Atlas atlas(make_span(_bytes), cfg.size, charset, DynamicFont::RenderMode::COLOR, 0, true,
                   colors, style, cfg.shadow_offset);
-                copy_glyph(atlas, out);
+                return copy_glyph(atlas, codepoint, out);
             } else {
                 // padding=0, fit=true to create bitmaps with exact glyph dimensions
                 DynamicFont::Atlas atlas(_path, cfg.size, charset, DynamicFont::RenderMode::COLOR, 0, true, colors,
                   style, cfg.shadow_offset);
-                copy_glyph(atlas, out);
+                return copy_glyph(atlas, codepoint, out);
             }
         }
 
     private:
-        static void copy_glyph(const DynamicFont::Atlas& atlas, font_glyph_bitmap& out) {
+        static bool copy_glyph(const DynamicFont::Atlas& atlas, uint32_t codepoint, font_glyph_bitmap& out) {
             const auto& bitmap = atlas.GetBitmap();
             out.width = (int)bitmap.Width();
             out.height = (int)bitmap.Height();
@@ -67,6 +67,7 @@ namespace {
             memcpy(out.pixels.data(), bitmap.Data().data(), out.pixels.size() * sizeof(uint32_t));
             const auto& glyph = atlas.GetGlyphs().GetGlyphByIndex(0);
             out.bearing = {glyph.bearingX, glyph.bearingY};
+            return atlas.GetFont()->CanDraw(codepoint);
         }
 
         std::string _path;

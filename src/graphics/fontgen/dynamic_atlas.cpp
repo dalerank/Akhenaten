@@ -16,6 +16,7 @@
 #include <vector>
 #include <string_view>
 #include <stdexcept>
+#include <algorithm>
 #include <map>
 #include <cassert>
 
@@ -229,9 +230,69 @@ namespace DynamicFont {
     };
 
     namespace {
+        FT_Matrix StyleMatrix(const RenderStyle& style) {
+            const float sx = style.scale_x > 0.f ? style.scale_x : 1.f;
+            const float sy = style.scale_y > 0.f ? style.scale_y : 1.f;
+            return FT_Matrix{(FT_Fixed)(sx * 65536.f), (FT_Fixed)(style.skew_x * 65536.f), 0, (FT_Fixed)(sy * 65536.f)};
+        }
+
+        void CopyOutline(const FT_Outline& from, FT_Outline& to, int firstPoint, int firstContour) {
+            std::copy_n(from.points, from.n_points, to.points + firstPoint);
+            std::copy_n(from.tags, from.n_points, to.tags + firstPoint);
+            std::transform(from.contours, from.contours + from.n_contours, to.contours + firstContour,
+              [firstPoint](auto lastPoint) { return decltype(lastPoint)(lastPoint + firstPoint); });
+        }
+
+        FT_GlyphSlot LoadAccentedLetter(FT_Face fontFace, const AccentedLetter& parts, FT_Int32 flags,
+          const RenderStyle& style) {
+            static FT_Outline joined{};
+
+            FT_Load_Char(fontFace, 'o', flags);
+            const FT_Pos lowercaseTop = fontFace->glyph->metrics.horiBearingY;
+
+            FT_Load_Char(fontFace, parts.accent, flags);
+            const FT_Glyph_Metrics accentMetrics = fontFace->glyph->metrics;
+            FT_Glyph accentGlyph{};
+            FT_Get_Glyph(fontFace->glyph, &accentGlyph);
+            FT_Outline& accent = ((FT_OutlineGlyph)accentGlyph)->outline;
+
+            FT_Load_Char(fontFace, parts.letter, flags);
+            FT_GlyphSlot glyph = fontFace->glyph;
+            FT_Glyph_Metrics& metrics = glyph->metrics;
+            FT_Vector shift{
+              metrics.horiBearingX + metrics.width / 2 - accentMetrics.horiBearingX - accentMetrics.width / 2,
+              std::max<FT_Pos>(0, metrics.horiBearingY - lowercaseTop)};
+            const FT_Pos top = accentMetrics.horiBearingY + shift.y;
+            metrics.height += top - metrics.horiBearingY;
+            metrics.horiBearingY = top;
+
+            const FT_Matrix matrix = StyleMatrix(style);
+            FT_Vector_Transform(&shift, &matrix);
+            FT_Outline_Translate(&accent, shift.x, shift.y);
+
+            FT_Outline& letter = glyph->outline;
+            FT_Outline_Done(glyph->library, &joined);
+            FT_Outline_New(glyph->library, letter.n_points + accent.n_points, letter.n_contours + accent.n_contours,
+              &joined);
+            CopyOutline(letter, joined, 0, 0);
+            CopyOutline(accent, joined, letter.n_points, letter.n_contours);
+            FT_Done_Glyph(accentGlyph);
+
+            const auto letterFlags = letter.flags;
+            letter = joined;
+            letter.flags = letterFlags;
+            glyph->glyph_index = 0;
+            return glyph;
+        }
+
         // Note: calling this function will invalidate the previous FT_GlyphSlot returned.
-        FT_GlyphSlot LoadGlyphWithoutRender(FT_Face fontFace, uint32_t codepoint, bool color = false) {
+        FT_GlyphSlot LoadGlyphWithoutRender(FT_Face fontFace, uint32_t codepoint, const RenderStyle& style,
+          bool color = false) {
             FT_Int32 flags = color ? FT_LOAD_COLOR : FT_LOAD_DEFAULT;
+            if (const AccentedLetter* parts = Font::FindParts(fontFace, codepoint)) {
+                return LoadAccentedLetter(fontFace, *parts, flags | FT_LOAD_NO_BITMAP, style);
+            }
+
             FT_Error error = FT_Load_Char(fontFace, codepoint, flags);
             assert(!error && "Error: could not load and render char");
 
@@ -263,7 +324,7 @@ namespace DynamicFont {
         }
 
         FT_GlyphSlot LoadGlyphWithGrayscaleRender(FT_Face fontFace, uint32_t codepoint, const RenderStyle &style) {
-            auto glyph = LoadGlyphWithoutRender(fontFace, codepoint, false);
+            auto glyph = LoadGlyphWithoutRender(fontFace, codepoint, style, false);
             EmboldenGlyphOutline(fontFace, glyph, style);
 
             FT_Error error = FT_Render_Glyph(glyph, FT_RENDER_MODE_NORMAL);            
@@ -273,7 +334,7 @@ namespace DynamicFont {
         }
 
         FT_GlyphSlot LoadGlyphWithColorRender(FT_Face fontFace, uint32_t codepoint, const RenderStyle &style) {
-            auto glyph = LoadGlyphWithoutRender(fontFace, codepoint, true);
+            auto glyph = LoadGlyphWithoutRender(fontFace, codepoint, style, true);
             EmboldenGlyphOutline(fontFace, glyph, style);
 
             FT_Error error = FT_Render_Glyph(glyph, FT_RENDER_MODE_NORMAL);
@@ -304,7 +365,7 @@ namespace DynamicFont {
         }
 
         FT_GlyphSlot LoadGlyphWithSubpixelRender(FT_Face fontFace, uint32_t codepoint) {
-            auto glyphNormal = LoadGlyphWithoutRender(fontFace, codepoint);
+            auto glyphNormal = LoadGlyphWithoutRender(fontFace, codepoint, RenderStyle{});
             auto normalWidth = glyphNormal->bitmap.width;
 
             FT_Load_Char(fontFace, codepoint, FT_LOAD_DEFAULT);
@@ -335,7 +396,7 @@ namespace DynamicFont {
             const float sx = style.scale_x > 0.f ? style.scale_x : 1.f;
             const float sy = style.scale_y > 0.f ? style.scale_y : 1.f;
             if (std::fabs(sx - 1.f) > 0.001f || std::fabs(sy - 1.f) > 0.001f || std::fabs(style.skew_x) > 0.001f) {
-                FT_Matrix matrix{ (FT_Fixed)(sx * 65536.f), (FT_Fixed)(style.skew_x * 65536.f), 0, (FT_Fixed)(sy * 65536.f) };
+                FT_Matrix matrix = StyleMatrix(style);
                 FT_Set_Transform(fontFace, &matrix, nullptr);
             }
             std::vector<Atlas::FreeTypeGlyph> allGlyphs;

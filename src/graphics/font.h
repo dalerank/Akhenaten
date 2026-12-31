@@ -145,7 +145,9 @@ private:
     font_utf8_symbols_t symbol_set(const game_language& lang) const;
     void clear_atlas(imagepak_slot& font_pack);
     bool atlas_current(const imagepak_slot& font_pack, const game_language& lang) const;
+    static std::unique_ptr<font_rasterizer> open_font(const vfs::path& font, bool required);
     void make_rasterizer(const game_language& lang);
+    void rasterize_glyph(const font_config& cfg, uint32_t codepoint, font_glyph_bitmap& bitmap);
     void rasterize_glyphs(image_packer& font_packer, imagepak_slot& font_pack, const font_configs_t& font_configs,
       span_const<uint32_t> codepoints);
     void place_glyphs(image_packer& font_packer, imagepak_slot& font_pack, vec2i max_texture_sizes, int first_image);
@@ -170,6 +172,8 @@ private:
     std::set<uint32_t> _missing_glyphs;
     std::set<uint32_t> _pending_glyphs;
     std::unique_ptr<font_rasterizer> _rasterizer;
+    std::unique_ptr<font_rasterizer> _fallback_rasterizer;
+    bool _fallback_opened = false;
     e_font_mode _mode = e_font_mode::sg3_bitmap;
     bool _ttf_layout = false;
     bool _dirty = false;

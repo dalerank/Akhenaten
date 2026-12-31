@@ -38,6 +38,8 @@ void ANK_REGISTER_CONFIG_ITERATOR(config_load_external_fonts) {
 
 const e_font_tokens_t ANK_CONFIG_ENUM(e_font_tokens);
 
+static constexpr pcstr FALLBACK_FONT = "data/NotoSansSC-Regular.ttf";
+
 enum E_MULTIBYTE {
     MULTIBYTE_NONE = 0,
     MULTIBYTE_TRADITIONAL_CHINESE = 1,
@@ -452,16 +454,20 @@ void fonts_t::add_glyph_image(image_packer_rect& rect, imagepak_slot& font_pack,
     font_pack.handle->images_array.push_back(img);
 }
 
+std::unique_ptr<font_rasterizer> fonts_t::open_font(const vfs::path& font, bool required) {
+    if constexpr (platform.is_android()) {
+        return font_rasterizer_ttf_android(font, required);
+    } else {
+        return font_rasterizer_ttf_file(font);
+    }
+}
+
 void fonts_t::make_rasterizer(const game_language& lang) {
     const vfs::path symbols_font = custom_font.empty() ? lang.font.c_str() : custom_font.c_str();
 
-    if (_mode == e_font_mode::internal_glcd) {
-        _rasterizer = font_rasterizer_glcd();
-    } else if constexpr (platform.is_android()) {
-        _rasterizer = font_rasterizer_ttf_android(symbols_font);
-    } else {
-        _rasterizer = font_rasterizer_ttf_file(symbols_font);
-    }
+    _rasterizer = _mode == e_font_mode::internal_glcd ? font_rasterizer_glcd() : open_font(symbols_font, true);
+    _fallback_rasterizer.reset();
+    _fallback_opened = symbols_font == FALLBACK_FONT;
 
     if (!_rasterizer) {
         // TTF missing or unreadable (common for incomplete installs) — use embedded 5x7.
@@ -478,6 +484,22 @@ int fonts_t::rasterized_styles(const font_configs_t& font_configs) {
     return count;
 }
 
+void fonts_t::rasterize_glyph(const font_config& cfg, uint32_t codepoint, font_glyph_bitmap& bitmap) {
+    if (_rasterizer->rasterize(cfg, codepoint, bitmap) || codepoint < ' ') {
+        return;
+    }
+
+    if (!_fallback_opened) {
+        _fallback_opened = true;
+        _fallback_rasterizer = open_font(FALLBACK_FONT, false);
+    }
+
+    font_glyph_bitmap other;
+    if (_fallback_rasterizer && _fallback_rasterizer->rasterize(cfg, codepoint, other)) {
+        bitmap = std::move(other);
+    }
+}
+
 void fonts_t::rasterize_glyphs(image_packer& font_packer, imagepak_slot& font_pack, const font_configs_t& font_configs,
   span_const<uint32_t> codepoints) {
     const int first_image = (int)font_pack.handle->images_array.size();
@@ -488,7 +510,7 @@ void fonts_t::rasterize_glyphs(image_packer& font_packer, imagepak_slot& font_pa
             continue; // aliased style: glyphs are copied from its raster source
         }
         for (uint32_t codepoint : codepoints) {
-            _rasterizer->rasterize(cfg, codepoint, bitmap);
+            rasterize_glyph(cfg, codepoint, bitmap);
             add_glyph_image(font_packer.rects[rect_index], font_pack, cfg, codepoint, bitmap, first_image + rect_index);
             ++rect_index;
         }

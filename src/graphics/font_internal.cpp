@@ -36,7 +36,7 @@ const uint8_t ascii_5x7_glcd[96 * 5] = {
 namespace {
     class glcd_rasterizer : public font_rasterizer {
     public:
-        void rasterize(const font_config& cfg, uint32_t codepoint, font_glyph_bitmap& out) override {
+        bool rasterize(const font_config& cfg, uint32_t codepoint, font_glyph_bitmap& out) override {
             unsigned char draw_ch = '?';
             if (codepoint >= 32u && codepoint <= 127u) {
                 draw_ch = static_cast<unsigned char>(codepoint);
@@ -64,6 +64,7 @@ namespace {
                     }
                 }
             }
+            return true;
         }
     };
 } // namespace

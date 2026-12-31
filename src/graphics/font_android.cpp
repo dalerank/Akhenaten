@@ -6,7 +6,7 @@
 
 #include <vector>
 
-std::unique_ptr<font_rasterizer> font_rasterizer_ttf_android(vfs::path symbols_font) {
+std::unique_ptr<font_rasterizer> font_rasterizer_ttf_android(vfs::path symbols_font, bool required) {
     std::vector<uint8_t> resolved_font_data;
     const bool is_app_data_font = (symbols_font == "data/neucha.ttf");
     if (is_app_data_font) {
@@ -22,6 +22,10 @@ std::unique_ptr<font_rasterizer> font_rasterizer_ttf_android(vfs::path symbols_f
         if (!font_reader) {
             vfs::path fallback_font_path = symbols_font.resolve();
             font_reader = vfs::file_open(fallback_font_path, "rb");
+        }
+
+        if (!font_reader && !required) {
+            return nullptr;
         }
 
         if (!font_reader) {

@@ -19,6 +19,12 @@ namespace DynamicFont {
         int height;    // Distance from baseline to the next line's baseline (ascender - descender + linegap)
     };
 
+    struct AccentedLetter {
+        uint32_t codepoint;
+        uint32_t letter;
+        uint32_t accent;
+    };
+
     class Font {
     public:
         explicit Font(const char *path);
@@ -28,6 +34,8 @@ namespace DynamicFont {
 
         void SetSize(const FontSize &size);
         uint32_t GetGlyphIndex(uint32_t codepoint) const;
+        bool CanDraw(uint32_t codepoint) const;
+        static const AccentedLetter* FindParts(FT_FaceRec_* face, uint32_t codepoint);
 
         FontMetrics GetMetrics() const;
 
