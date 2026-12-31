@@ -1070,9 +1070,9 @@ localization_it = [
   {key:"#cartpusher_low_entertainment", text:"Niente festività da un'eternità. Anche la schiena di un carrettiere ha bisogno di riposo."}
   {key:"#cartpusher_city_is_good", text:"Questa città è solida! Strade brevi e depositi pieni."}
   {key:"#cartpusher_city_is_amazing", text:"La miglior città per cui abbia trasportato. Questi carichi quasi si spingono da soli!"}
-  {key:"#docker_need_more_help", text:"Stiamo facendo più della nostra parte di lavoro. Ci serve più aiuto."}
-  {key:"#docker_wait_until_space_opens_up", text:"Aspetto qui finché non si libera un po' di spazio per questa roba."}
-  {key:"#docker_cant_haul_goods_much_farther", text:"Sono arrivato? Non riesco a trascinare queste merci ancora per molto."}
+  {key:"#docker_need_more_help", text:"Stiamo facendo più del nostro dovere. Ci serve più aiuto."}
+  {key:"#docker_wait_until_space_opens_up", text:"Aspetto qui finché non si libera dello spazio per questa roba."}
+  {key:"#docker_cant_haul_goods_much_farther", text:"Sono arrivato? Non posso trasportare queste merci ancora per molto."}
   {key:"#docker_disease_risk", text:"Questo molo puzza di malattia. Difficile trasportare il carico con quest'aria malsana."}
   {key:"#docker_no_food_in_city", text:"Granai vuoti? Le navi arrivano affamate, e anche noi."}
   {key:"#docker_city_have_no_army", text:"Nessun forte? Basta un'incursione e questo porto diventa bottino."}
@@ -1614,17 +1614,17 @@ localization_it = [
   {key:"#transport_enemy_is_here", group:250, id:1}
   {key:"#transport_were_prepared", group:250, id:2}
   {key:"#transport_ready_if_need_arises", group:250, id:3}
-  {key:"#embalmer_concerned_about_plague", text:"A giudicare dal numero di malati in questa città, presto avrò un gran daffare!"}
-  {key:"#embalmer_no_food_in_city", text:"Sono affamato. Tra poco sarò più magro di una mummia!"}
-  {key:"#embalmer_defenses_weak", text:"La città non è ben avvolta nelle sue difese. Un nemico potrebbe sconfiggerci facilmente."}
-  {key:"#embalmer_need_more_workers", text:"Se mai avessi voluto lasciare l'imbalsamazione, questa è l'occasione. Quanti posti vacanti!"}
-  {key:"#embalmer_gods_are_angry", text:"Gli dei potrebbero presto disfare la nostra città se non portiamo loro più rispetto."}
-  {key:"#embalmer_reputation_is_low", text:"La cattiva reputazione della città potrebbe essere la fine per tutti noi. Potremmo essere attaccati da un momento all'altro."}
-  {key:"#embalmer_unemployment_is_high", text:"Quando vedo tanta gente senza lavoro, sono contento di averne uno."}
-  {key:"#embalmer_low_entertainment", text:"Questa città è morta come i corpi con cui lavoro tutto il giorno. Vorrei che fosse viva di intrattenimento."}
-  {key:"#embalmer_city_is_ok", text:"Tanto vale vivere qui. Vale più o meno quanto ogni altro posto."}
-  {key:"#embalmer_city_is_the_best", text:"Mi dispiace davvero per i miei clienti. Non sono più qui a godersi questa città incredibile!"}
-  {key:"#embalmer_health_worsening", text:"La salute sembra peggiorare in tutta la città."}
+  {key:"#embalmer_concerned_about_plague", group:240, id:1}
+  {key:"#embalmer_no_food_in_city", group:240, id:2}
+  {key:"#embalmer_defenses_weak", group:240, id:3}
+  {key:"#embalmer_need_more_workers", group:240, id:4}
+  {key:"#embalmer_gods_are_angry", group:240, id:5}
+  {key:"#embalmer_reputation_is_low", group:240, id:6}
+  {key:"#embalmer_unemployment_is_high", group:240, id:7}
+  {key:"#embalmer_low_entertainment", group:240, id:8}
+  {key:"#embalmer_city_is_ok", group:240, id:9}
+  {key:"#embalmer_city_is_the_best", group:240, id:10}
+  {key:"#embalmer_health_worsening", group:240, id:0}
   {key:"#drunkard_need_drink", text:"Sono secco come il deserto. È ora di bere!"}
   {key:"#drunkard_going_to_tavern", text:"Taverna senet, arrivo! Non cominciate senza di me."}
   {key:"#drunkard_time_for_beer", text:"Ah, la birra! L'unico fiume in cui non mi dispiace annegare."}

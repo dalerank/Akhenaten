@@ -1188,9 +1188,9 @@ localization_fr = [
   { key:"#cartpusher_low_entertainment", text:"Pas de fête depuis une éternité. Le dos d'un charretier a aussi besoin de vacances." }
   { key:"#cartpusher_city_is_good", text:"Cette cité est solide ! Routes courtes et entrepôts pleins." }
   { key:"#cartpusher_city_is_amazing", text:"La meilleure cité pour laquelle j'aie transporté. Ces charges roulent presque toutes seules !" }
-  { key:"#docker_need_more_help", text:"Nous faisons plus que notre part de travail. Il nous faut de l'aide." }
+  { key:"#docker_need_more_help", text:"Nous avons trop de travail. Il nous faut de l'aide." }
   { key:"#docker_wait_until_space_opens_up", text:"J'attendrai jusqu'à ce qu'un endroit ce libère pour ces marchandises." }
-  { key:"#docker_cant_haul_goods_much_farther", text:"J'arrive bientôt ? Je ne peux plus porter ces marchandises bien loin." }
+  { key:"#docker_cant_haul_goods_much_farther", text:"C'est ici ? Je ne pourrai bientôt plus porter ces marchandises." }
   { key:"#docker_disease_risk", text:"Ce quai sent la maladie. Dur de décharger quand l'air est vicié." }
   { key:"#docker_no_food_in_city", text:"Des greniers vides ? Les navires arrivent affamés, et nous aussi." }
   { key:"#docker_city_have_no_army", text:"Pas de forts ? Un seul raid et ce port est pillé." }

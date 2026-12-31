@@ -1910,7 +1910,7 @@ localization_en = [
 
   { key: "#docker_need_more_help", text: "We're doing more than our share of work. We need more help." }
   { key: "#docker_wait_until_space_opens_up", text: "I'll wait here until some space for this stuff opens up." }
-  { key: "#docker_cant_haul_goods_much_farther", text: "Am I there yet? I can't haul these goods much farther." }
+  { key: "#docker_cant_haul_goods_much_farther", text: "Am I there yet? I can't haul these goods much further." }
   { key: "#docker_disease_risk", text: "This dock smells of sickness. Hard to haul cargo when the air is foul." }
   { key: "#docker_no_food_in_city", text: "Empty granaries? Ships come in hungry, and so do we." }
   { key: "#docker_city_have_no_army", text: "No forts? One raid and this harbor is loot." }

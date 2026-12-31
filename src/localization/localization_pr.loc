@@ -338,6 +338,9 @@ localization_pr = [
      { key: "#cartpusher_have_no_place_for_goods", text: "Não levo estes suprimentos mais adiante enquanto não houver alguém para descarregá-los." }
      { key: "#cartpusher_i_have_time_for_rest", text: "Ninguém pode receber estas mercadorias! Tudo bem, um descanso me faz bem." }
      { key: "#cartpusher_road_too_long", text: "Tenho de atravessar a cidade inteira com estas mercadorias. Vai levar o dia todo!" }
+     { key: "#docker_need_more_help", text: "Estamos trabalhando mais do que nos cabe. Precisamos de mais ajuda." }
+     { key: "#docker_wait_until_space_opens_up", text: "Vou esperar aqui até abrir algum espaço para esta carga." }
+     { key: "#docker_cant_haul_goods_much_farther", text: "Já cheguei? Não aguento carregar estas mercadorias por muito mais tempo." }
      { key: "#cartpusher_back_to_home", text: "Estou voltando para casa. Sempre há outra carga esperando." }
      { key: "#cartpusher_delivering_items", text: "Já chegamos? Não consigo puxar estas mercadorias por muito mais tempo." }
      { key: "#worker_farm_is_flooded", text: "Com os campos debaixo d'água, agora trabalho pela glória eterna." }

@@ -1223,7 +1223,7 @@ localization_ru = [
 
     { key: "#hunter_ostrich_investigate", text: "Следы на песке... страус был здесь недавно." }
     { key: "#hunter_ostrich_chase", text: "Вон он! Ноги быстрые, но мои стрелы быстрее." }
-    { key: "#hunter_ostrich_hunting", text: "Страусы почти невидимы, когда прячут голову в песок. // охотник на страусов" }
+    { key: "#hunter_ostrich_hunting", text: "Страусы почти невидимы, когда прячут голову в песок." }
     { key: "#hunter_ostrich_back", text: "Ну и ну, это БОЛЬШИЕ ножки!" }
     { key: "#hunter_ostrich_reroute_packed", text: "Груз тяжёлый, путь не тот. Найду другую дорогу назад." }
     { key: "#hunter_ostrich_look_packed", text: "Нужна свободная тропа к хижине с этой птицей на спине." }

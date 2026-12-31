@@ -582,6 +582,9 @@ localization_ru_f = [
     { key: "#cartpusher_have_no_place_for_goods", text: "Я нe пoвeзy эти пpoдyкты дaльшe. Пycть ктo-нибyдь иx paзгpyзит."}
     { key: "#cartpusher_i_have_time_for_rest", text: "Hиктo нe пpинимaeт эти тoвapы! Hy и лaднo. Я мoгy oтдoxнyть."}
     { key: "#cartpusher_road_too_long", text: "Я дoлжeн идти чepeз вecь гopoд c этими тoвapaми. Этo зaймeт вecь дeнь!"}
+    { key: "#docker_need_more_help", text: "Mы paбoтaeм бoльшe чeм дoлжны. Mы нyждaeмcя в пoмoщи."}
+    { key: "#docker_wait_until_space_opens_up", text: "Я бyдy ждaть здecь, пoкa нe пpeдocтaвитcя cвoбoднoe мecтo для этoгo тoвapa."}
+    { key: "#docker_cant_haul_goods_much_farther", text: "Я eщe тyт? Я нe мoгy тaщить эти тoвapы дaльшe."}
     { key: "#cartpusher_back_to_home", text: "Иду домой. Там всегда ждёт новый груз."}
     { key: "#cartpusher_delivering_items", text: "Я eщe тyт? Я нe мoгy тaщить эти тoвapы дaльшe."}
     { key: "#cartpusher_need_workers", text: "Некому грузить, некому разгружать. Городу не хватает рабочих." }
@@ -622,7 +625,7 @@ localization_ru_f = [
 
     { key: "#hunter_ostrich_investigate", text: "Следы на песке... страус был здесь недавно." }
     { key: "#hunter_ostrich_chase", text: "Вон он! Ноги быстрые, но мои стрелы быстрее." }
-    { key: "#hunter_ostrich_hunting", text: "Страусы почти невидимы, когда прячут голову в песок. // охотник на страусов" }
+    { key: "#hunter_ostrich_hunting", text: "Страусы почти невидимы, когда прячут голову в песок." }
     { key: "#hunter_ostrich_back", text: "Ну и ну, это БОЛЬШИЕ ножки!" }
     { key: "#hunter_ostrich_reroute_packed", text: "Груз тяжёлый, путь не тот. Найду другую дорогу назад." }
     { key: "#hunter_ostrich_look_packed", text: "Нужна свободная тропа к хижине с этой птицей на спине." }
@@ -792,6 +795,7 @@ localization_ru_f = [
     { key: "#musician_city_is_bad_reputation", text: "Наша ужасная репутация может спровоцировать нападение!" }
     { key: "#musician_much_unemployments", text: "В последний раз говорю, я не нанимаю больше подсобников! Так много людей ищет работу." }
     { key: "#musician_no_entertainment", text: "Даже артист любит развлекаться! Здесь недостаточно чем заняться." }
+    { key: "#musician_no_entertainment_need", text: "Даже артист любит развлекаться! Здесь недостаточно чем заняться." }
     { key: "#musician_city_not_bad", text: "Этот город мог бы быть намного хуже, полагаю." }
     { key: "#musician_city_is_good", text: "Надеюсь, мы продолжим создавать прекрасную музыку в этом городе надолго." }
     { key: "#musician_i_like_festivals", text: "Эти фестивали великолепны! Все подпевают." }
@@ -859,7 +863,7 @@ localization_ru_f = [
 
     { key: "#doctor_concerned_about_plague", text: "При столь мрачном здоровье города я занятой человек. Тем не менее, угрожает чума." }
     { key: "#doctor_no_food_in_city", text: "Быть голодным всё время для меня нехорошо." }
-    { key: "#doctor_defenses_weak", text: "Я бы посоветовал этому городу усилить свою оборону, чтобы наши враги не нанесли нам ущерб." }
+    { key: "#doctor_defenses_are_weak", text: "Я бы посоветовал этому городу усилить свою оборону, чтобы наши враги не нанесли нам ущерб." }
     { key: "#doctor_need_more_workers", text: "Я видел многих работников, доведённых до предела. Этому городу не помешало бы больше сотрудников." }
     { key: "#doctor_gods_are_angry", text: "Я не думаю, что мы проявляем достаточно уважения к богам. Это ужасно рискованное поведение." }
     { key: "#doctor_reputation_is_low", text: "Наша низкая репутация приглашает других атаковать." }
@@ -991,7 +995,11 @@ localization_ru_f = [
     { key: "#dentist_city_is_ok", text: "Этот город нормальный. Всего несколько полостей!" }
     { key: "#dentist_city_is_amazing", text: "У этого города самая яркая улыбка во всём Египте." }    
 
-    { key: "#magistrate_i_hope_we_are_ready", text: "Условия здоровья в этом городе преступны. Чума - наказание, которое соответствует преступлению." }
+    { key: "#magistrate_i_hope_we_are_ready", text: "Надеюсь, я заслужу похоронную процессию, когда придёт время." }
+    { key: "#magistrate_no_criminals_in_city", text: "В суде всё спокойно. Здесь нет преступлений." }
+    { key: "#magistrate_all_good_in_city", text: "Я рассматривал только мелкие дела. Ничего слишком серьёзного!" }
+    { key: "#magistrate_streets_still_arent_safety", text: "Я едва могу справиться с моей нагрузкой дел, но улицы всё ещё небезопасны." }
+    { key: "#magistrate_disease_in_city", text: "Условия здоровья в этом городе преступны. Чума - наказание, которое соответствует преступлению." }
     { key: "#magistrate_no_food_in_city", text: "Я так голоден, хорошая еда купит вам любой приговор, который вы хотите." }
     { key: "#magistrate_city_not_safety", text: "Какая скорбная оборона! Наши враги могут просто войти в город и захватить его." }
     { key: "#magistrate_need_workers", text: "Я никогда раньше не видел столько вакансий!" }

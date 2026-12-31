@@ -1122,6 +1122,9 @@ localization_de = [
   { key: "#cartpusher_have_no_place_for_goods", text: "Ich nehme diese Lieferungen nicht weiter mit, bis jemand verfügbar ist, sie zu entladen."}
   { key: "#cartpusher_i_have_time_for_rest", text: "Niemand kann diese Waren annehmen! Das ist okay, ich kann die Rast gebrauchen."}
   { key: "#cartpusher_road_too_long", text: "Ich muss quer durch die ganze Stadt mit diesen Waren. Es wird den ganzen Tag dauern!"}
+  { key: "#docker_need_more_help", text: "Wir tun mehr als unseren Anteil an Arbeit. Wir brauchen mehr Hilfe."}
+  { key: "#docker_wait_until_space_opens_up", text: "Ich werde hier warten, bis etwas Platz für dieses Zeug frei wird."}
+  { key: "#docker_cant_haul_goods_much_farther", text: "Bin ich schon da? Ich kann diese Waren nicht viel weiter schleppen."}
   { key: "#cartpusher_back_to_home", text: "Auf dem Heimweg. Es wartet immer schon die nächste Ladung."}
   { key: "#cartpusher_delivering_items", text: "Bin ich schon da? Ich kann diese Waren nicht viel weiter schleppen."}
   { key: "#cartpusher_need_workers", text: "Keiner da zum Aufladen, keiner zum Abladen. Dieser Stadt fehlen Arbeiter." }
@@ -1366,6 +1369,7 @@ localization_de = [
   { key: "#musician_city_is_bad_reputation", text: "Unser schrecklicher Ruf könnte einen Angriff provozieren!" }
   { key: "#musician_much_unemployments", text: "Zum letzten Mal, ich stelle keine weiteren Roadies ein! So viele Leute suchen Arbeit." }
   { key: "#musician_no_entertainment", text: "Sogar ein Unterhalter möchte unterhalten werden! Es gibt hier nicht genug zu tun." }
+  { key: "#musician_no_entertainment_need", text: "Sogar ein Unterhalter möchte unterhalten werden! Es gibt hier nicht genug zu tun." }
   { key: "#musician_city_not_bad", text: "Diese Stadt könnte viel schlimmer sein, nehme ich an." }
   { key: "#musician_city_is_good", text: "Ich hoffe, wir machen noch lange schöne Musik in dieser Stadt." }
 
@@ -1615,7 +1619,11 @@ localization_de = [
   { key: "#dentist_city_is_ok", text: "Diese Stadt ist okay. Nur ein paar Löcher!" }
   { key: "#dentist_city_is_amazing", text: "Diese Stadt hat das strahlendste Lächeln in ganz Ägypten." }
 
-  { key: "#magistrate_i_hope_we_are_ready", text: "Die Gesundheitsbedingungen in dieser Stadt sind kriminell. Seuche ist die Strafe, die zum Verbrechen passt." }
+  { key: "#magistrate_i_hope_we_are_ready", text: "Ich hoffe, ich werde mir eine Bestattungsprozession verdienen, wenn die Zeit gekommen ist." }
+  { key: "#magistrate_no_criminals_in_city", text: "Alles ist ruhig am Gericht. Es gibt hier keine Verbrechen." }
+  { key: "#magistrate_all_good_in_city", text: "Ich verhandle nur Bagatellsachen. Nichts zu Ernstes!" }
+  { key: "#magistrate_streets_still_arent_safety", text: "Ich kann kaum meinen Fallbestand bewältigen, und trotzdem sind die Straßen noch unsicher." }
+  { key: "#magistrate_disease_in_city", text: "Die Gesundheitsbedingungen in dieser Stadt sind kriminell. Seuche ist die Strafe, die zum Verbrechen passt." }
   { key: "#magistrate_no_food_in_city", text: "Ich bin so hungrig, eine gute Mahlzeit erkauft Euch jedes Urteil, das Ihr wollt." }
   { key: "#magistrate_city_not_safety", text: "Was für jämmerliche Verteidigungen! Unsere Feinde könnten direkt in die Stadt spazieren und sie übernehmen." }
   { key: "#magistrate_need_workers", text: "Ich habe noch nie so viele offene Stellen gesehen!" }
