@@ -36,10 +36,10 @@ struct GovernorWalker : ServiceWalker {
                 Sound governor_disease_risk { file = "governor_disease_risk.wav"; text = "#governor_disease_risk" }
                 Sound governor_no_food_in_city { file = "governor_no_food_in_city.wav"; text = "#governor_no_food_in_city" }
                 Sound governor_city_have_no_army { file = "governor_city_have_no_army.wav"; text = "#governor_city_have_no_army" }
-                Sound governor_need_workers { file = "hunter_ostrich_need_workers.wav"; text = "#hunter_ostrich_need_workers" }
+                Sound governor_need_workers { file = "governor_need_workers.wav"; text = "#bast_need_workers" }
                 Sound governor_gods_are_angry { file = "governor_gods_are_angry.wav"; text = "#governor_gods_are_angry" }
-                Sound governor_city_is_bad { file = "hunter_ostrich_city_is_bad.wav"; text = "#hunter_ostrich_city_is_bad" }
-                Sound governor_much_unemployment { file = "hunter_ostrich_much_unemployment.wav"; text = "#hunter_ostrich_much_unemployment" }
+                Sound governor_city_is_bad { file = "governor_city_is_bad.wav"; text = "#magistrate_city_bad_reputation" }
+                Sound governor_much_unemployment { file = "governor_much_unemployment.wav"; text = "#magistrate_much_unemployments" }
                 Sound governor_low_entertainment { file = "governor_low_entertainment.wav"; text = "#governor_low_entertainment" }
                 Sound governor_city_is_good { file = "governor_city_is_good.wav"; text = "#governor_city_is_good" }
                 Sound governor_city_is_amazing { file = "governor_city_is_amazing.wav"; text = "#governor_city_is_amazing" }
