@@ -67,16 +67,6 @@ tile2i __building_water_access_tile(int bid, int index) {
 }
 ANK_FUNCTION(__building_water_access_tile)
 
-tile2i __building_water_output_tile(int bid, int index) {
-    building* b = building_get(bid);
-    if (!b || !b->is_valid() || index < 0 || index > 1) {
-        return tile2i::invalid;
-    }
-    const water_access_tiles tiles = b->dcast()->get_water_output_tiles();
-    return index == 0 ? tiles.point_a : tiles.point_b;
-}
-ANK_FUNCTION(__building_water_output_tile)
-
 void __building_highlight_waypoints(int bid) {
     building* b = building_get(bid);
     if (!b || !b->is_valid()) {

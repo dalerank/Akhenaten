@@ -106,9 +106,8 @@ namespace {
             return shore.match ? shore.orientation_absolute : -1;
         }
 
-        static tile2i shore_tile(const building& b, int32_t index) {
-            const int orientation = const_cast<building&>(b).dcast()->get_orientation();
-            const water_access_tiles access = map_water_get_access_points(b, orientation, 1);
+        static tile2i shore_tile(const building& b, int32_t side, int32_t index) {
+            const water_access_tiles access = map_water_get_access_points(b, side, 1);
             return index == 0 ? access.point_a : access.point_b;
         }
 
@@ -229,9 +228,9 @@ void das_bind_ferries(das::Module& module, das::ModuleLibrary& lib) {
     addExtern<DAS_BIND_FUN(B::water_path_to)>(module, lib, "water_path_to", read, "B::water_path_to")->args({"tile"});
     addExtern<DAS_BIND_FUN(B::shore_facing)>(module, lib, "shore_facing", read, "B::shore_facing")
       ->args({"tile", "size"});
-    addExtern<DAS_BIND_FUN(B::shore_tile), SimNode_ExtFuncCallAndCopyOrMove>(module, lib, "ferry_shore_tile", read,
+    addExtern<DAS_BIND_FUN(B::shore_tile), SimNode_ExtFuncCallAndCopyOrMove>(module, lib, "shore_tile", read,
       "B::shore_tile")
-      ->args({"b", "index"});
+      ->args({"b", "side", "index"});
     addExtern<DAS_BIND_FUN(B::clear_lanes)>(module, lib, "clear_ferry_lanes", write, "B::clear_lanes");
     addExtern<DAS_BIND_FUN(B::mark_lane)>(module, lib, "mark_ferry_lane", write, "B::mark_lane")->args({"from", "to"});
     addExtern<DAS_BIND_FUN(B::update_citizen_routing)>(module, lib, "update_citizen_routing", write,

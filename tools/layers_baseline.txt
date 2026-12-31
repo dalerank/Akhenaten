@@ -104,7 +104,6 @@ grid/image_context.cpp -> building/building_wall.h
 grid/image_context.cpp -> city/city_buildings.h
 grid/image_context.cpp -> scenario/earthquake.h
 grid/irrigation_value.cpp -> building/building.h
-grid/irrigation_value.cpp -> building/building_water_lift.h
 grid/irrigation_value.cpp -> city/city_buildings.h
 grid/irrigation_value.cpp -> game/game_config.h
 grid/natives.cpp -> building/building.h

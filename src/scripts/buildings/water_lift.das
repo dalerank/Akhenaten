@@ -1,12 +1,76 @@
 module water_lift
 
 require waterside
+require building_data
 
+let PUMPED_WATER = 1
 let RIVER_WATER = 2
 let WORK_ANIMATIONS = fixed_array("work_n", "work_e", "work_s", "work_w")
 
+struct WaterLiftData {
+    spare : uint8[72]
+    input_tiles : int[2]
+    output_tiles : int[2]
+}
+
+function input_tile(var lift : Building; index : int) : Tile {
+    return tile_at_offset(lift.data(type<WaterLiftData>).input_tiles[index])
+}
+
+function output_tile(var lift : Building; index : int) : Tile {
+    return tile_at_offset(lift.data(type<WaterLiftData>).output_tiles[index])
+}
+
+function find_water_tiles(var lift : Building) {
+    var d = lift.data(type<WaterLiftData>)
+    let front = lift.orientation
+    for (i in range(2)) {
+        d.input_tiles[i] = lift.shore_tile(front, i).grid_offset
+        d.output_tiles[i] = lift.shore_tile((front + 2) % 4, i).grid_offset
+    }
+}
+
+function is_at_river(var lift : Building) : bool {
+    return lift.input_tile(0).has_terrain(TERRAIN_WATER) || lift.input_tile(1).has_terrain(TERRAIN_WATER)
+}
+
+[script_call]
+function find_water_for_lifts() {
+    each_building(BuildingType.water_lift, $(var lift : Building) {
+        lift.find_water_tiles()
+        lift.has_water_access = uint8(lift.is_at_river() ? RIVER_WATER : 0)
+    })
+}
+
+[script_call]
+function pump_water_lifts() {
+    var pumped = true
+    while (pumped) {
+        pumped = false
+        each_building(BuildingType.water_lift, $(var lift : Building) {
+            if (int(lift.has_water_access) == RIVER_WATER && lift.num_workers > 0) {
+                lift.has_water_access = uint8(PUMPED_WATER)
+                pumped = true
+                lift.output_tile(0).fill_canal()
+                lift.output_tile(1).fill_canal()
+            }
+        })
+    }
+    each_building(BuildingType.water_lift, $(var lift : Building) {
+        if (lift.num_workers > 0 && int(lift.has_water_access) != 0) {
+            lift.tile.add_irrigation_range(int(lift.size), int(lift.params().irrigation.radius))
+        }
+    })
+}
+
 [building(type=water_lift)]
 struct WaterLift : Waterside {
+    d : WaterLiftData?
+
+    function saved_bytes() : int {
+        return typeinfo sizeof(type<WaterLiftData>)
+    }
+
     function config(var p : building_static_params) {
         self.waterside_config(p)
         p {
@@ -26,6 +90,7 @@ struct WaterLift : Waterside {
             desirability { value = -3; step = 1; step_size = 1; radius = 3 }
             needs { floodplain_shoreline = true }
             planner_update_rule { canals = true }
+            irrigation { value = 32; radius = 2 }
 
             animations {
                 Anim preview { path = "pharaoh_terrain/transport_00029" }
@@ -61,11 +126,6 @@ struct WaterLift : Waterside {
                     internal_offset = true
                 }
                 Anim minimap { pack = Pack.general; id = 151 }
-            }
-
-            water_lift {
-                irrigation_radius = 2
-                base_irrigation_value = 32
             }
         }
     }
@@ -106,9 +166,8 @@ struct WaterLift : Waterside {
 
     function update_day() {
         b.base_update_day()
-        b.update_water_lift_tiles()
-        let at_river = b.water_access_tile(0).has_terrain(TERRAIN_WATER) || b.water_access_tile(1).has_terrain(TERRAIN_WATER)
-        if (at_river && int(b.has_water_access) == 0) {
+        b.find_water_tiles()
+        if (b.is_at_river() && int(b.has_water_access) == 0) {
             b.has_water_access = uint8(RIVER_WATER)
         }
     }
@@ -127,10 +186,10 @@ struct WaterLift : Waterside {
         b.set_animation(WORK_ANIMATIONS[view_orientation(b.orientation)])
     }
 
-    function highlight_waypoints() {
-        b.base_highlight_waypoints()
-        self.highlight_access_tiles()
-        b.water_output_tile(0).highlight(HighlightMode.yellow)
-        b.water_output_tile(1).highlight(HighlightMode.yellow)
+    function highlight_access_tiles() {
+        for (i in range(2)) {
+            b.input_tile(i).highlight(HighlightMode.green)
+            b.output_tile(i).highlight(HighlightMode.yellow)
+        }
     }
 }

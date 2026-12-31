@@ -157,7 +157,7 @@ function mark_remake_lanes() {
             if (!too_far_for_remake(a.tile, b.tile)) {
                 for (from in range(2)) {
                     for (to in range(2)) {
-                        mark_ferry_lane(a.ferry_shore_tile(from), b.ferry_shore_tile(to))
+                        mark_ferry_lane(a.shore_tile(a.orientation, from), b.shore_tile(b.orientation, to))
                     }
                 }
             }
@@ -168,13 +168,13 @@ function mark_remake_lanes() {
 
 function water_joins(from, to : Building) : bool {
     for (start in range(2)) {
-        let begin = from.ferry_shore_tile(start)
+        let begin = from.shore_tile(from.orientation, start)
         if (!begin.valid) {
             continue
         }
         measure_water_from(begin)
         for (finish in range(2)) {
-            let end = to.ferry_shore_tile(finish)
+            let end = to.shore_tile(to.orientation, finish)
             if (end.valid && water_path_to(end)) {
                 return true
             }

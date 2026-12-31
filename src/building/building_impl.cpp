@@ -758,10 +758,6 @@ water_access_tiles building_impl::get_water_access_tiles() const {
     return { tile2i(base.tiles[0]), tile2i(base.tiles[1]) };
 }
 
-water_access_tiles building_impl::get_water_output_tiles() const {
-    return {};
-}
-
 tile2i building_impl::access_tile() const {
     return base.road_access;
 }

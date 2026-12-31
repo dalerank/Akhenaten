@@ -38,7 +38,6 @@ class building;
     X(entertainment)           \
     X(wharf)                   \
     X(temple_complex)          \
-    X(water_lift)              \
     X(monument)                \
     X(pyramid)                 \
     X(small_stepped_pyramid)   \

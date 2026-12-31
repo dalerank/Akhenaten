@@ -1,4 +1,5 @@
 require tests/land
+require game/buildings/water_lift
 
 let CANAL_LENGTH = 45
 
@@ -18,7 +19,8 @@ function run_test() {
     start_city()
     let lift = place_water_lift()
     buildings_update_water_lifts_cycle()
-    let output = building_water_output_tile(lift, 0)
+    let output_tile = building_at(lift).output_tile(0)
+    let output = int2(output_tile.x, output_tile.y)
     let step = step_away(output, building_tile(lift))
     check_not_equal(step, int2(0), "the way of the water out of the lift")
     var canal : array<int2>

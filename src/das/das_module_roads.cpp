@@ -129,6 +129,10 @@ namespace {
         static void update_land_routing() { routing().update_land(); }
         static bool tile_can_place_dike(const tile2i& tile) { return building_dike::can_place_on_tile(tile); }
         static void rebuild_flood_basins() { flood_basins().rebuild(); }
+        static void tile_fill_canal(const tile2i& tile) { map_canal_fill_from_offset(tile); }
+        static void tile_add_irrigation_range(const tile2i& tile, int32_t size, int32_t radius) {
+            map_add_irrigation_range(tile, size, radius);
+        }
         static void update_canal_images() { map_canal_update_all_tiles(0); }
         static void update_canal_images_in_area(const tile2i& tmin, const tile2i& tmax) {
             map_tiles_update_region_canals(tmin, tmax);
@@ -237,6 +241,10 @@ void das_bind_roads(das::Module& module, das::ModuleLibrary& lib) {
       ->args({"tile"});
     addExtern<DAS_BIND_FUN(B::rebuild_flood_basins)>(module, lib, "rebuild_flood_basins", write,
       "B::rebuild_flood_basins");
+    addExtern<DAS_BIND_FUN(B::tile_fill_canal)>(module, lib, "fill_canal", write, "B::tile_fill_canal")->args({"tile"});
+    addExtern<DAS_BIND_FUN(B::tile_add_irrigation_range)>(module, lib, "add_irrigation_range", write,
+      "B::tile_add_irrigation_range")
+      ->args({"tile", "size", "radius"});
     addExtern<DAS_BIND_FUN(B::update_canal_images)>(module, lib, "update_canal_images", write,
       "B::update_canal_images");
     addExtern<DAS_BIND_FUN(B::update_canal_images_in_area)>(module, lib, "update_canal_images", write,

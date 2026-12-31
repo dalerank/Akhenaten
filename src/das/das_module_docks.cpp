@@ -46,10 +46,6 @@ namespace {
             return access_point(b.dcast()->get_water_access_tiles(), index);
         }
 
-        static tile2i building_water_output_tile(building& b, int32_t index) {
-            return access_point(b.dcast()->get_water_output_tiles(), index);
-        }
-
         static figure* valid_figure(int32_t id) {
             figure* f = id > 0 ? figure_get(id) : nullptr;
             return f && f->is_valid() ? f : nullptr;
@@ -249,9 +245,6 @@ void das_bind_docks(das::Module& module, das::ModuleLibrary& lib) {
 
     addExtern<DAS_BIND_FUN(B::building_water_access_tile), SimNode_ExtFuncCallAndCopyOrMove>(module, lib,
       "water_access_tile", read, "B::building_water_access_tile")
-      ->args({"b", "index"});
-    addExtern<DAS_BIND_FUN(B::building_water_output_tile), SimNode_ExtFuncCallAndCopyOrMove>(module, lib,
-      "water_output_tile", read, "B::building_water_output_tile")
       ->args({"b", "index"});
     addExtern<DAS_BIND_FUN(B::building_slot_figure)>(module, lib, "slot_figure", read, "B::building_slot_figure")
       ->args({"b", "slot"});

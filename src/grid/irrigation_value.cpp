@@ -3,7 +3,6 @@
 #include "grid/irrigation_value_chunks.h"
 
 #include "building/building.h"
-#include "building/building_water_lift.h"
 #include "core/calc.h"
 #include "core/profiler.h"
 #include "core/xvalue.h"
@@ -117,30 +116,15 @@ void irrigation_value_t::add_irrigation(tile2i tile, int size, int base_value, i
 }
 
 void irrigation_value_t::update_water_lifts() {
-    buildings_valid_do<building_water_lift>([this] (building_water_lift *water_lift) {
-        // Check if has workers and water access
-        if (water_lift->num_workers() <= 0) {
-            return;
-        }
-        
-        if (!water_lift->base.has_water_access) {
-            return;
-        }
-        
-        // Get base irrigation value from config
-        const auto &params = water_lift->current_params();
-        int base_value = params.base_irrigation_value;
-        if (base_value == 0) {
-            base_value = 20; // default value
-        }
-        
-        int range = params.irrigation_radius;
-        if (range == 0) {
-            range = 2; // default range
-        }
-        
-        add_irrigation(water_lift->tile(), params.building_size, base_value, range);
-    });
+    buildings_valid_do(
+      [this](building& lift) {
+          if (lift.num_workers <= 0 || !lift.has_water_access) {
+              return;
+          }
+          const building_static_params& params = lift.params();
+          add_irrigation(lift.tile, params.building_size, params.irrigation.value, params.irrigation.radius);
+      },
+      BUILDING_WATER_LIFT);
 }
 
 void irrigation_value_t::update_canals() {

@@ -3,7 +3,6 @@
 
 #include "building/building.h"
 #include "building/building_temple_complex.h"
-#include "building/building_water_lift.h"
 #include "building/construction/build_planner.h"
 #include "building/planner_preview.h"
 #include "city/buildings.h"
@@ -38,12 +37,6 @@ namespace {
 
         static void building_place_water_tiles(building& b, int32_t image) {
             map_water_add_building(b.id, b.tile, b.size, image);
-        }
-
-        static void water_lift_update_tiles(building& b) {
-            if (auto* lift = b.dcast_water_lift()) {
-                lift->update_inout_tiles();
-            }
         }
 
         static das::int2 temple_site_offset(int32_t orientation) {
@@ -99,9 +92,6 @@ void das_bind_estates(das::Module& module, das::ModuleLibrary& lib) {
     addExtern<DAS_BIND_FUN(B::building_place_water_tiles)>(module, lib, "place_water_tiles", change,
       "B::building_place_water_tiles")
       ->args({"b", "image"});
-    addExtern<DAS_BIND_FUN(B::water_lift_update_tiles)>(module, lib, "update_water_lift_tiles", change,
-      "B::water_lift_update_tiles")
-      ->args({"b"});
 
     addExtern<DAS_BIND_FUN(B::temple_site_offset)>(module, lib, "temple_site_offset", SideEffects::none,
       "B::temple_site_offset")

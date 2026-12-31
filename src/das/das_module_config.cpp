@@ -12,7 +12,6 @@
 #include "building/building_shipyard.h"
 #include "building/building_static_params.h"
 #include "building/building_temple_complex.h"
-#include "building/building_water_lift.h"
 #include "building/construction/build_planner.h"
 #include "building/construction/construction_warnings.h"
 #include "building/monument_mastaba.h"
@@ -113,7 +112,6 @@ MAKE_TYPE_FACTORY(building_shipyard_static_params, building_shipyard::static_par
 MAKE_TYPE_FACTORY(building_ferry_static_params, building_ferry::static_params);
 MAKE_TYPE_FACTORY(building_bazaar_static_params, building_bazaar::static_params);
 MAKE_TYPE_FACTORY(building_food_mill_static_params, building_food_mill::static_params);
-MAKE_TYPE_FACTORY(building_water_lift_static_params, building_water_lift::static_params);
 MAKE_TYPE_FACTORY(building_carpenters_guild_static_params, building_carpenters_guild::static_params);
 MAKE_TYPE_FACTORY(building_artisans_guild_static_params, building_artisans_guild::static_params);
 MAKE_TYPE_FACTORY(building_temple_complex_osiris_static_params, building_temple_complex_osiris::static_params);
@@ -688,7 +686,6 @@ void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
     add_class_params<building_ferry>(types, "ferry");
     add_class_params<building_bazaar>(types, "bazaar");
     add_class_params<building_food_mill>(types, "food_mill");
-    add_class_params<building_water_lift>(types, "water_lift");
     add_class_params<building_carpenters_guild>(types, "carpenters_guild");
     add_class_params<building_artisans_guild>(types, "artisans_guild");
     add_class_params<building_temple_complex_osiris>(types, "temple_complex");

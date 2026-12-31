@@ -6,8 +6,8 @@
 #include "grid/water.h"
 #include "grid/terrain.h"
 #include "grid/canals.h"
-#include "building/building_water_lift.h"
 #include "city/city_floods.h"
+#include "das/das_vm.h"
 #include "grid/floodplain.h"
 
 #include <algorithm>
@@ -37,53 +37,7 @@ void city_buildings_t::update_water_supply() {
     OZZY_PROFILER_FUNCTION();
 
     map_canals_reset_water_supply();
-
-    buildings_valid_do<building_water_lift>([](building_water_lift *lift) {
-        lift->update_inout_tiles();
-        const auto &d = lift->runtime_data();
-        const bool river = map_terrain_is(d.input_tiles[0], TERRAIN_WATER)
-            || map_terrain_is(d.input_tiles[1], TERRAIN_WATER);
-        lift->base.has_water_access = river ? 2 : 0;
-    });
-
+    das_vm().script_call("find_water_for_lifts");
     fill_canals_from_flood();
-    pump_water_lifts_iterative();
-    stamp_water_lift_irrigation();
-}
-
-void city_buildings_t::pump_water_lifts_iterative() {
-    OZZY_PROFILER_FUNCTION();
-
-    // OG do-while: lifts with has_water==2 and workers become 1 and fill canals
-    // from the back; fill wakes adjacent dry lifts to 2 for the next round.
-    bool changed = true;
-    while (changed) {
-        changed = false;
-        buildings_valid_do<building_water_lift>([&](building_water_lift *lift) {
-            if (lift->base.has_water_access != 2 || lift->num_workers() <= 0) {
-                return;
-            }
-
-            lift->base.has_water_access = 1;
-            changed = true;
-
-            const auto &d = lift->runtime_data();
-            map_canal_fill_from_offset(tile2i(d.output_tiles[0]));
-            map_canal_fill_from_offset(tile2i(d.output_tiles[1]));
-        });
-    }
-}
-
-void city_buildings_t::stamp_water_lift_irrigation() {
-    OZZY_PROFILER_FUNCTION();
-
-    // OG: working lifts with water stamp IRRIGATION_RANGE size=2 radius=2.
-    buildings_valid_do<building_water_lift>([](building_water_lift *lift) {
-        if (lift->num_workers() <= 0 || !lift->base.has_water_access) {
-            return;
-        }
-
-        const int radius = lift->current_params().irrigation_radius;
-        map_add_irrigation_range(lift->tile(), lift->size(), radius);
-    });
+    das_vm().script_call("pump_water_lifts");
 }

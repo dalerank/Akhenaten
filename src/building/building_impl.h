@@ -106,8 +106,7 @@ public:
     virtual int get_orientation() const;
     virtual void on_config_reload() {}
     virtual void set_water_access_tiles(const water_access_tiles &tiles);
-    virtual water_access_tiles get_water_access_tiles() const;
-    virtual water_access_tiles get_water_output_tiles() const;
+    water_access_tiles get_water_access_tiles() const;
     virtual tile2i access_tile() const;
 
     virtual void remove_worker(figure_id fid) {}
