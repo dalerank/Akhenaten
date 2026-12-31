@@ -259,6 +259,11 @@ namespace das {
             DAS_CHEAT_FIELD(happy_ankhs);
             DAS_CHEAT_FIELD(blessing_done);
             DAS_CHEAT_FIELD(curse_done);
+            DAS_CHEAT_FIELD(months_since_festival);
+            DAS_CHEAT_FIELD(unused1);
+            DAS_CHEAT_FIELD(unused2);
+            DAS_CHEAT_FIELD(unused3);
+            addField<uint8_t, offsetof(god_state, is_known)>("is_known", "is_known");
         }
     };
 

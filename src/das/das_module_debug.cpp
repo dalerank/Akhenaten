@@ -49,6 +49,22 @@ namespace {
             ImGui::BeginTable(text(id), 2, ImGuiTableFlags_BordersOuter | ImGuiTableFlags_Resizable);
         }
         static void end_table() { ImGui::EndTable(); }
+        static void tree_row(int32_t id, const char* label, bool opened, const das::TBlock<void>& rows,
+          das::Context* ctx, das::LineInfoArg* at) {
+            ImGui::PushID(id);
+            ImGui::TableNextRow();
+            ImGui::TableSetColumnIndex(0);
+            ImGui::AlignTextToFramePadding();
+            const bool open = ImGui::TreeNodeEx("row",
+              opened ? ImGuiTreeNodeFlags_DefaultOpen : ImGuiTreeNodeFlags_None, "%s", text(label));
+            ImGui::TableSetColumnIndex(1);
+            if (open) {
+                das::das_invoke<void>::invoke(ctx, at, rows);
+                ImGui::TreePop();
+            }
+            ImGui::PopID();
+        }
+        static bool checkbox(const char* label, bool& field) { return ImGui::Checkbox(text(label), &field); }
         static void show_text(const char* value) { ImGui::TextUnformatted(text(value)); }
         static void same_line() { ImGui::SameLine(); }
         static bool button(const char* label) { return ImGui::Button(text(label)); }
@@ -66,6 +82,8 @@ namespace {
         static void tree_pop() {}
         static void begin_table(const char*) {}
         static void end_table() {}
+        static void tree_row(int32_t, const char*, bool, const das::TBlock<void>&, das::Context*, das::LineInfoArg*) {}
+        static bool checkbox(const char*, bool&) { return false; }
         static void show_text(const char*) {}
         static void same_line() {}
         static bool button(const char*) { return false; }
@@ -87,15 +105,19 @@ namespace {
         }
 
         static void int_row(const char* label, int32_t value) { game_debug_show_property(text(label), value, true); }
-        static void number_row(const char* label, double value) {
+        template <typename T>
+        static void number_row(const char* label, T value) {
+            game_debug_show_property(text(label), value, true);
+        }
+        static void float_row(const char* label, float value) {
             const int32_t whole = (int32_t)value;
-            if ((double)whole == value) {
+            if ((float)whole == value) {
                 int_row(label, whole);
             } else {
-                game_debug_show_property(text(label), (float)value, true);
+                game_debug_show_property(text(label), value, true);
             }
         }
-        static void float_row(const char* label, float value) { number_row(label, value); }
+        static void double_row(const char* label, double value) { game_debug_show_property(text(label), value, true); }
         static void point_row(const char* label, das::int2 value) {
             game_debug_show_property(text(label), vec2i(value.x, value.y), true);
         }
@@ -322,6 +344,9 @@ static void das_bind_imgui(das::Module& module, das::ModuleLibrary& lib) {
     add_debug_call<DAS_BIND_FUN(G::tree_pop)>(module, lib, "imgui_tree_pop", {}, draw);
     add_debug_call<DAS_BIND_FUN(G::begin_table)>(module, lib, "imgui_begin_table", {"id"}, draw);
     add_debug_call<DAS_BIND_FUN(G::end_table)>(module, lib, "imgui_end_table", {}, draw);
+    add_debug_call<DAS_BIND_FUN(G::tree_row)>(module, lib, "imgui_tree_row",
+      {"id", "label", "opened", "rows", "context", "at"}, draw);
+    add_debug_call<DAS_BIND_FUN(G::checkbox)>(module, lib, "imgui_checkbox", {"label", "field"}, edit);
     add_debug_call<DAS_BIND_FUN(G::show_text)>(module, lib, "imgui_text", {"text"}, draw);
     add_debug_call<DAS_BIND_FUN(G::same_line)>(module, lib, "imgui_same_line", {}, draw);
     add_debug_call<DAS_BIND_FUN(G::button)>(module, lib, "imgui_button", {"label"}, draw);
@@ -341,8 +366,12 @@ static void das_bind_imgui(das::Module& module, das::ModuleLibrary& lib) {
     add_debug_call<DAS_BIND_FUN(G::edit_type_row)>(module, lib, "edit_row", {"label", "field"}, edit);
 
     add_debug_call<DAS_BIND_FUN(G::int_row)>(module, lib, "show_row", {"label", "value"}, draw);
+    add_debug_call<DAS_BIND_FUN(G::number_row<int8_t>)>(module, lib, "show_row", {"label", "value"}, draw);
+    add_debug_call<DAS_BIND_FUN(G::number_row<uint8_t>)>(module, lib, "show_row", {"label", "value"}, draw);
+    add_debug_call<DAS_BIND_FUN(G::number_row<int16_t>)>(module, lib, "show_row", {"label", "value"}, draw);
+    add_debug_call<DAS_BIND_FUN(G::number_row<uint16_t>)>(module, lib, "show_row", {"label", "value"}, draw);
     add_debug_call<DAS_BIND_FUN(G::float_row)>(module, lib, "show_row", {"label", "value"}, draw);
-    add_debug_call<DAS_BIND_FUN(G::number_row)>(module, lib, "show_row", {"label", "value"}, draw);
+    add_debug_call<DAS_BIND_FUN(G::double_row)>(module, lib, "show_row", {"label", "value"}, draw);
     add_debug_call<DAS_BIND_FUN(G::point_row)>(module, lib, "show_row", {"label", "value"}, draw);
     add_debug_call<DAS_BIND_FUN(G::text_row)>(module, lib, "show_row", {"label", "value"}, draw);
     add_debug_call<DAS_BIND_FUN(G::setting_row)>(module, lib, "show_row", {"label", "value"}, draw);

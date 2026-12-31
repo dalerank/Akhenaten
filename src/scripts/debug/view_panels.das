@@ -2,6 +2,8 @@ module view_panels
 
 require engine_natives
 
+let UI_PHASES = fixed_array("window", "ui_record", "ui_render")
+
 function build_planner_panel() {
     if (!imgui_tree_node("Build planer")) {
         return
@@ -103,6 +105,23 @@ function game_time_panel() {
     show_row("year tick:", game_simtime_absolute_tick(false))
     show_row("abs. day:", game_simtime_absolute_day(true))
     show_row("year day:", game_simtime_absolute_day(false))
+    imgui_end_table()
+    imgui_tree_pop()
+}
+
+function game_ui_panel() {
+    if (!imgui_tree_node("Game UI")) {
+        return
+    }
+    var windows & = unsafe(imgui_debug_windows())
+    imgui_checkbox("Metrics/Debugger", windows.metrics)
+    imgui_checkbox("ID stack tool", windows.id_stack)
+    imgui_checkbox("Debug log", windows.debug_log)
+    imgui_begin_table("Game UI")
+    show_row("frame ms", frame_ms())
+    for (phase in UI_PHASES) {
+        show_row(phase, frame_phase_ms(phase))
+    }
     imgui_end_table()
     imgui_tree_pop()
 }
