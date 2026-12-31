@@ -38,20 +38,13 @@ bstring256 get_terrain_type(pcstr def, int type);
 
 void debug_text(painter &ctx, pstr str, int x, int y, int indent, pcstr text, int value, color color = COLOR_WHITE, e_font font = FONT_SMALL_OUTLINED);
 void debug_text_a(painter &ctx, pstr str, int x, int y, int indent, pcstr text, color color = COLOR_WHITE, e_font font = FONT_SMALL_OUTLINED);
-void debug_text_dual_left(int x, int y, int indent, int indent2, pcstr text, int value1, int value2, color color = COLOR_WHITE);
 
-void debug_draw_line_with_contour(int x_start, int x_end, int y_start, int y_end, color col);
 void debug_draw_rect_with_contour(int x, int y, int w, int h, color col);
 
 void debug_draw_crosshair(int x, int y);
-void debug_draw_sprite_box(int x, int y, const image_t* img, float scale, color color_mask);
 void debug_draw_tile_box(int x, int y, color rect, color bb, int tile_size_x = 1, int tile_size_y = 1);
-void debug_draw_tile_top_bb(int x, int y, int height, color color, int size = 1);
 
 void draw_debug_tile(vec2i pixel, tile2i point, painter &ctx);
-
-bool get_debug_draw_option(int opt);
-void set_debug_draw_option(int opt, bool e);
 
 namespace debug {
 
