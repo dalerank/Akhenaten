@@ -36,7 +36,6 @@ class building;
     X(industry)                \
     X(guild)                   \
     X(entertainment)           \
-    X(wharf)                   \
     X(temple_complex)          \
     X(monument)                \
     X(pyramid)                 \

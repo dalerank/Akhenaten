@@ -63,6 +63,7 @@ struct das_figure_view {
 };
 
 MAKE_TYPE_FACTORY(FigureView, das_figure_view);
+MAKE_TYPE_FACTORY(BuildingAnim, animation_context);
 
 namespace {
 
@@ -373,6 +374,7 @@ namespace {
         }
 
         static int32_t building_worker_percentage(const building& b) { return b.worker_percentage(); }
+        static das::int2 building_anim_pos(const animation_context& anim) { return das::int2(anim.pos.x, anim.pos.y); }
         static bool building_has_figure(const building& b, e_building_slot slot) { return b.has_figure(slot); }
         static void building_check_labor_problem(building& b) { b.dcast()->check_labor_problem(); }
         static int32_t building_figure_spawn_timer(building& b) { return b.dcast()->figure_spawn_timer(); }
@@ -572,6 +574,15 @@ namespace das {
         }
     };
 
+    struct BuildingAnimAnnotation : ManagedStructureAnnotation<animation_context, false, false> {
+        BuildingAnimAnnotation(ModuleLibrary& ml) : ManagedStructureAnnotation("BuildingAnim", ml) {
+            addField<DAS_BIND_MANAGED_FIELD(max_frames)>("max_frames", "max_frames");
+            addField<DAS_BIND_MANAGED_FIELD(frame_duration)>("frame_duration", "frame_duration");
+            addProperty<DAS_BIND_MANAGED_PROP(valid)>("valid", "valid");
+            addProperty<DAS_BIND_MANAGED_PROP(start_frame)>("start_frame", "start_frame");
+        }
+    };
+
     struct BuildingAnnotation : ManagedStructureAnnotation<building, false, false> {
         BuildingAnnotation(ModuleLibrary& ml) : ManagedStructureAnnotation("Building", ml) {
             addField<DAS_BIND_MANAGED_FIELD(id)>("id", "id");
@@ -606,6 +617,7 @@ namespace das {
             addField<DAS_BIND_MANAGED_FIELD(fire_duration)>("fire_duration", "fire_duration");
             addField<DAS_BIND_MANAGED_FIELD(map_random_7bit)>("map_random_7bit", "map_random_7bit");
             addField<DAS_BIND_MANAGED_FIELD(exceptions)>("exceptions", "exceptions");
+            addField<DAS_BIND_MANAGED_FIELD(anim)>("anim", "anim");
         }
     };
 
@@ -1519,6 +1531,7 @@ public:
         addAnnotation(new TileAnnotation(lib));
         addAnnotation(new FigureAnnotation(lib));
         addAnnotation(new FigureViewAnnotation(lib));
+        addAnnotation(new BuildingAnimAnnotation(lib));
         addAnnotation(new BuildingAnnotation(lib));
         AnnotationPtr es = new EsFunctionAnnotation();
         addAnnotation(es);
@@ -1684,6 +1697,9 @@ public:
         addExtern<DAS_BIND_FUN(das_city_bindings::building_worker_percentage)>(*this, lib, ".`worker_percentage",
           SideEffects::accessExternal, "das_city_bindings::building_worker_percentage")
           ->args({"b"});
+        addExtern<DAS_BIND_FUN(das_city_bindings::building_anim_pos)>(*this, lib, ".`pos", SideEffects::none,
+          "das_city_bindings::building_anim_pos")
+          ->args({"anim"});
         addExtern<DAS_BIND_FUN(das_city_bindings::building_has_figure)>(*this, lib, "has_figure",
           SideEffects::accessExternal, "das_city_bindings::building_has_figure")
           ->args({"b", "slot"});

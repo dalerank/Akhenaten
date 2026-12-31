@@ -1,7 +1,6 @@
 #include "daScript/daScript.h"
 #include "daScript/ast/ast_handle.h"
 
-#include "building/building_wharf.h"
 #include "city/buildings.h"
 #include "city/city_buildings.h"
 #include "city/city_fishing_points.h"
@@ -76,10 +75,11 @@ namespace {
 
         static building* first_wharf(const das::TBlock<bool, building&>& block, das::Context* context,
           das::LineInfoArg* at) {
-            building_wharf* found = building_first_ex<building_wharf>([&](building_wharf* wharf) {
-                return das::das_invoke<bool>::invoke<building&>(context, at, block, wharf->base);
+            return building_first([&](building& b) {
+                const bool wharf = b.type == BUILDING_FISHING_WHARF || b.type == BUILDING_TRANSPORT_WHARF
+                                   || b.type == BUILDING_WARSHIP_WHARF;
+                return wharf && das::das_invoke<bool>::invoke<building&>(context, at, block, b);
             });
-            return found ? &found->base : nullptr;
         }
 
         static bool is_fishing_point(const tile2i& tile) {

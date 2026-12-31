@@ -253,7 +253,7 @@
         <details>
           <summary>Behavior — <code>src/scripts/buildings/wharves.das</code></summary>
           <div class="details-body">
-            <p>das struct <code>MilitaryWharf</code>, shared with the warship wharf, over the C++ class <code>building_wharf</code>:</p>
+            <p>das struct <code>MilitaryWharf</code>, shared with the warship wharf:</p>
             <ul style="font-size:0.82rem;line-height:1.9;padding-left:1.2rem">
               <li><code>drop_lost_ship</code> — drops <code>BUILDING_SLOT_BOAT</code> if the figure is dead or not <code>FIGURE_TRANSPORT_SHIP</code></li>
               <li><code>spawn_figure</code> — labor problem check, clear stale boat, labor seeker via <code>min_houses_coverage</code></li>
@@ -262,7 +262,7 @@
               <li><code>update_count</code> — if staffed + open water + no valid boat → <code>request_transport_ship()</code></li>
               <li><code>on_undo</code> — clears the boat slot</li>
             </ul>
-            <p>Shared wharf helpers: <span class="file-ref">src/building/building_wharf.cpp</span>.</p>
+            <p>Shared wharf helpers: das struct <code>Wharf</code> in <span class="file-ref">src/scripts/buildings/wharves.das</span>.</p>
           </div>
         </details>
 

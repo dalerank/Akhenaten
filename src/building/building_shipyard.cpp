@@ -3,7 +3,6 @@
 BUILDING_RUNTIME_DATA_IMPL(building_shipyard)
 
 #include "building/building.h"
-#include "building/building_wharf.h"
 #include "figuretype/figure_war_ship.h"
 #include "figuretype/figure_transport_ship.h"
 #include "city/object_info.h"
@@ -55,7 +54,7 @@ void finish_ship_repair(figure *f) {
     if (auto *warship = smart_cast<figure_warship>(f)) {
         warship->runtime_data().active_order = figure_warship::e_order_goto_wharf;
         building *home_b = warship->home();
-        building_wharf* wharf = building_wharf::of_type(home_b, BUILDING_WARSHIP_WHARF);
+        building_impl* wharf = building_of_type(home_b, BUILDING_WARSHIP_WHARF);
         if (wharf) {
             tile2i dock = wharf->get_water_access_tiles().point_a;
             if (dock.valid()) {
@@ -69,7 +68,7 @@ void finish_ship_repair(figure *f) {
 
     if (auto *transport = smart_cast<figure_transport_ship>(f)) {
         building *home_b = transport->home();
-        building_wharf* wharf = building_wharf::of_type(home_b, BUILDING_TRANSPORT_WHARF);
+        building_impl* wharf = building_of_type(home_b, BUILDING_TRANSPORT_WHARF);
         if (wharf) {
             tile2i dock = wharf->get_water_access_tiles().point_a;
             if (!dock.valid()) {
@@ -475,8 +474,8 @@ bool building_shipyard::has_wharf_without_boat(e_figure_type boat_type) {
         wharf_type = BUILDING_TRANSPORT_WHARF;
     }
 
-    return building_first_ex<building_wharf>([wharf_type](building_wharf* w) {
-        return w->type() == wharf_type && !w->get_figure(BUILDING_SLOT_BOAT)->is_valid();
+    return building_first([wharf_type](building& b) {
+        return b.type == wharf_type && !b.get_figure(BUILDING_SLOT_BOAT)->is_valid();
     }) != nullptr;
 }
 

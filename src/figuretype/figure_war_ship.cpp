@@ -2,7 +2,6 @@
 #include "core/draw_phase.h"
 
 #include "building/building_shipyard.h"
-#include "building/building_wharf.h"
 #include "city/city.h"
 #include "city/city_buildings.h"
 #include "city/city_figures.h"
@@ -78,19 +77,19 @@ int clamp_dir8(int dir) {
 } // namespace
 
 water_dest map_water_get_wharf_for_new_warship(figure &boat) {
-    building_wharf* wharf = building_first_ex<building_wharf>([&boat](building_wharf* w) {
-        const int boat_id = w->get_figure_id(BUILDING_SLOT_BOAT);
-        return w->type() == BUILDING_WARSHIP_WHARF && (!boat_id || boat_id == boat.id);
+    building* wharf = building_first([&boat](building& b) {
+        const int boat_id = b.get_figure_id(BUILDING_SLOT_BOAT);
+        return b.type == BUILDING_WARSHIP_WHARF && (!boat_id || boat_id == boat.id);
     });
     if (!wharf) {
         return { false, 0 };
     }
 
-    tile2i dock = wharf->get_water_access_tiles().point_a;
+    tile2i dock = wharf->dcast()->get_water_access_tiles().point_a;
     if (!dock.valid()) {
-        dock = tile2i(wharf->base.tiles[0]);
+        dock = tile2i(wharf->tiles[0]);
     }
-    return { dock.valid(), wharf->id(), dock };
+    return {dock.valid(), wharf->id, dock};
 }
 
 void figure_warship::on_create() {
@@ -320,7 +319,7 @@ void figure_warship::sail_to_destination() {
     }
 
     building *home_b = home();
-    auto* wharf = building_wharf::of_type(home_b, BUILDING_WARSHIP_WHARF);
+    auto* wharf = building_of_type(home_b, BUILDING_WARSHIP_WHARF);
     if (action_state() != ACTION_20_WARSHIP_DOCKED
         && action_state() != ACTION_10_WARSHIP_HUNTING
         && action_state() != ACTION_13_WARSHIP_GOING_TO_DOCK
@@ -515,7 +514,7 @@ void figure_warship::wait_at_shipyard() {
     base.wait_ticks = 0;
 
     building *home_b = home();
-    auto* home_wharf = building_wharf::of_type(home_b, BUILDING_WARSHIP_WHARF);
+    auto* home_wharf = building_of_type(home_b, BUILDING_WARSHIP_WHARF);
     water_dest result;
     if (home_wharf) {
         tile2i dock = home_wharf->get_water_access_tiles().point_a;
@@ -610,7 +609,7 @@ void figure_warship::return_from_request() {
     d.request_event_id = -1;
     base.set_flag(e_figure_flag_invisible, false);
     building *home_b = home();
-    auto* wharf = building_wharf::of_type(home_b, BUILDING_WARSHIP_WHARF);
+    auto* wharf = building_of_type(home_b, BUILDING_WARSHIP_WHARF);
     tile2i dock;
     if (wharf) {
         dock = wharf->get_water_access_tiles().point_a;
@@ -673,7 +672,7 @@ void figure_warship::update_crew_fatigue() {
     auto &d = runtime_data();
     const auto &p = current_params();
     building *home_b = home();
-    auto* wharf = building_wharf::of_type(home_b, BUILDING_WARSHIP_WHARF);
+    auto* wharf = building_of_type(home_b, BUILDING_WARSHIP_WHARF);
     const int state = action_state();
     const bool moored_resting = (state == ACTION_8_WARSHIP_WAITING || state == ACTION_20_WARSHIP_DOCKED)
         && wharf && wharf->num_workers() > 0;
@@ -816,7 +815,7 @@ void figure_warship::set_order(int order) {
     switch (order) {
     case e_order_goto_wharf: {
         building *home_b = home();
-        auto* wharf = building_wharf::of_type(home_b, BUILDING_WARSHIP_WHARF);
+        auto* wharf = building_of_type(home_b, BUILDING_WARSHIP_WHARF);
         if (wharf) {
             tile2i dock = wharf->get_water_access_tiles().point_a;
             if (dock.valid()) {

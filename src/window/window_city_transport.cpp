@@ -4,11 +4,11 @@
 #include "core/script_native.h"
 #include "core/point.h"
 #include "city/city_figures.h"
+#include "building/building.h"
 #include "city/object_info.h"
 #include "figuretype/figure_transport_ship.h"
 #include "game/game_events.h"
 #include "window/window_info.h"
-#include "building/building_wharf.h"
 #include "figure/formation.h"
 #include "grid/building.h"
 #include "grid/figure.h"
@@ -108,7 +108,7 @@ city_order_t window_city_transport_order_at(int transport_figure_id, e_transport
         if (bid > 0) {
             building* b = ::building_get(bid);
             if (b && b->is_valid()) {
-                building_wharf* wharf = building_wharf::of_type(b, BUILDING_TRANSPORT_WHARF);
+                building_impl* wharf = building_of_type(b, BUILDING_TRANSPORT_WHARF);
                 if (wharf) {
                     tile2i dock = wharf->get_water_access_tiles().point_a;
                     if (dock.valid()) {

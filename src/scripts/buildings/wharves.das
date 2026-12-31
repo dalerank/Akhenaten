@@ -10,6 +10,7 @@ struct Config {
     fish_load : int = 100
     max_boat_spawn_delay : int = 255
     max_first_wait : int = 30
+    docker_images_per_frame : int = 4
 }
 
 struct WharfData {
@@ -73,6 +74,9 @@ struct Wharf : Pier {
 
     function on_undo() {
         b.clear_slot(BuildingSlot.boat)
+    }
+
+    function draw_ornaments() {
     }
 
     function update_day() {
@@ -195,6 +199,19 @@ struct FishingWharf : Wharf {
                 }
                 Anim minimap { pack = Pack.general; id = 149; offset = 160 }
             }
+        }
+    }
+
+    function on_tick(refresh_only : int) {
+        if (b.anim.valid) {
+            d.docker_frame = uint8((int(d.docker_frame) + 1) % (int(b.anim.max_frames) * int(b.anim.frame_duration)))
+        }
+    }
+
+    function draw_ornaments() {
+        if (b.anim.valid) {
+            let frame = int(d.docker_frame) / int(b.anim.frame_duration)
+            b.draw_ornament_sprite(b.anim.start_frame + frame * settings.docker_images_per_frame, b.anim.pos)
         }
     }
 

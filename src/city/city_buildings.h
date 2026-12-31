@@ -130,18 +130,6 @@ inline building *building_first(T pred) {
     return nullptr;
 }
 
-template <typename B, typename T>
-inline B *building_first_ex(T pred) {
-    for (auto it = building_begin(), end = building_end(); it != end; ++it) {
-        B *b = smart_cast<B>(it);
-
-        if (b && b->is_valid() && pred(b)) {
-            return b;
-        }
-    }
-    return nullptr;
-}
-
 inline building* building_first_of_type(e_building_type type) {
     return city_buildings().next(1, type);
 }

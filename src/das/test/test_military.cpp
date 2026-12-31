@@ -9,7 +9,6 @@
 
 #include "building/building.h"
 #include "building/building_fort.h"
-#include "building/building_wharf.h"
 #include "city/city.h"
 #include "city/city_buildings.h"
 #include "city/city_figures.h"
@@ -686,9 +685,7 @@ int __test_player_transport_spawn_for_embark(int soldier_count) {
     wharf_b->state = BUILDING_STATE_VALID;
     wharf_b->num_workers = 10;
     wharf_b->max_workers = 10;
-    if (auto* wharf = wharf_b->dcast_wharf()) {
-        wharf->set_water_access_tiles({water, water});
-    }
+    wharf_b->dcast()->set_water_access_tiles({water, water});
 
     formation* m = formations().get_free(1);
     if (!m || !m->id) {

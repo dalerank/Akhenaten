@@ -8,7 +8,6 @@
 #include "building/building_industry.h"
 #include "building/building_model.h"
 #include "building/building_planer_renderer.h"
-#include "building/building_wharf.h"
 #include "building/monuments.h"
 #include "core/log.h"
 #include "das/das_vm.h"
@@ -40,7 +39,6 @@ namespace {
       {"Entertainment", &create<building_entertainment>},
       {"Farm", &create<building_farm>},
       {"Fort", &create<building_fort>},
-      {"Wharf", &create<building_wharf>},
       {"Monument", &create<building_monument>},
     };
 
