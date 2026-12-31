@@ -1391,7 +1391,7 @@ localization_po = [
   { key: "#noble_low_entertainment", text: "Od wieków nie było festiwalu. Wielmoża potrzebuje muzyki, wina i widowisk." }
   { key: "#noble_city_is_good", text: "Przyzwoite miasto. Moi sąsiedzi wyglądają niemal porządnie." }
   { key: "#noble_city_is_amazing", text: "Najwspanialsze miasto, by mieć w nim dwór! Sam faraon pozazdrościłby tych ulic." }
-  {key: "#figure_indigenous_native", group:64, id:41 }
+  {key: "#figure_indigenous_native", text:"Tubylec" }
   {key: "#figure_tower_sentry", group:64, id:42 }
   {key: "#figure_enemy_egyptian_spear", group:64, id:43 }
   {key: "#figure_enemy_egyptian_archer", group:64, id:44 }
@@ -1408,7 +1408,7 @@ localization_po = [
   {key: "#figure_enemy_kingdome_javelin", group:64, id:55 }
   {key: "#figure_enemy_kingdome_mounted", group:64, id:56 }
   {key: "#figure_enemy_kingdome_infantry", group:64, id:57 }
-  {key: "#figure_native_trader", group:64, id:58 }
+  {key: "#figure_native_trader", text:"Tubylczy kupiec" }
   {key: "#figure_arrow", group:64, id:59 }
   {key: "#figure_javelin", group:64, id:60 }
   {key: "#figure_bolt", group:64, id:61 }
@@ -1610,6 +1610,7 @@ localization_po = [
   {key: "#trader_bought", text:"Kupiono"}
   {key: "#trader_sold", text:"Sprzedano"}
   {key: "#trader_returning_home", text:"Wraca do domu"}
+  {key: "#donkey_no_trader_head", text:"Zgubił swoją karawanę"}
   {key: "#trader_trading_goods", text:"Handluje"}
   {key: "#trader_heading_storage", text:"Idzie do magazynów"}
   {key: "#trader_nothing_to_trage", text:"Nie ma czym handlować"}

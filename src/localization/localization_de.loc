@@ -809,7 +809,7 @@ localization_de = [
   {key: "#figure_docker", group:64, id:38 }
   {key: "#figure_market_buyer", group:64, id:39 }
   {key: "#figure_nobles", group:64, id:40 }
-  {key: "#figure_indigenous_native", group:64, id:41 }
+  {key: "#figure_indigenous_native", text:"Eingeborener" }
   {key: "#figure_tower_sentry", group:64, id:42 }
   {key: "#figure_enemy_egyptian_spear", group:64, id:43 }
   {key: "#figure_enemy_egyptian_archer", group:64, id:44 }
@@ -826,7 +826,7 @@ localization_de = [
   {key: "#figure_enemy_kingdome_javelin", group:64, id:55 }
   {key: "#figure_enemy_kingdome_mounted", group:64, id:56 }
   {key: "#figure_enemy_kingdome_infantry", group:64, id:57 }
-  {key: "#figure_native_trader", group:64, id:58 }
+  {key: "#figure_native_trader", text:"Einheimischer Händler" }
   {key: "#figure_arrow", group:64, id:59 }
   {key: "#figure_javelin", group:64, id:60 }
   {key: "#figure_bolt", group:64, id:61 }
@@ -1012,6 +1012,7 @@ localization_de = [
   {key: "#trader_bought", text:"Gekauft"}
   {key: "#trader_sold", text:"Verkauft"}
   {key: "#trader_returning_home", text:"Kehrt nach Hause zurück"}
+  {key: "#donkey_no_trader_head", text:"Hat seine Karawane verloren"}
   {key: "#trader_trading_goods", text:"Handelt mit Waren"}
   {key: "#trader_heading_storage", text:"Auf dem Weg zu Stadt-Lagerhöfen"}
   {key: "#trader_nothing_to_trage", text:"Nichts zu handeln hier, nur auf der Durchreise"}

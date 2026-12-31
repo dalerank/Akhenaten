@@ -269,4 +269,7 @@ localization_pr = [
      { key:"#must_build_on_explored_land", text:"Só é possível construir em terreno explorado" }
      { key:"#TR_CONFIG_FOG_OF_WAR", text:"Enhanced: névoa de guerra (terra inexplorada preta, terra não vigiada escura)" }
      { key:"#TR_FIGURE_NO_NAME", text:"Sem nome" }
+     { key:"#figure_indigenous_native", text:"Nativo" }
+     { key:"#figure_native_trader", text:"Mercador nativo" }
+     { key:"#donkey_no_trader_head", text:"Perdeu a caravana" }
 ]

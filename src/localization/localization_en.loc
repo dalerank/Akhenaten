@@ -1436,7 +1436,7 @@ localization_en = [
   { key: "#noble_low_entertainment", text: "No festivals for ages. A noble needs music, wine, and spectacle." }
   { key: "#noble_city_is_good", text: "A decent city. My neighbors almost look respectable." }
   { key: "#noble_city_is_amazing", text: "Finest city for a manor! Even Pharaoh would envy these streets." }
-  {key: "#figure_indigenous_native", group:64, id:41 }
+  {key: "#figure_indigenous_native", text:"Native" }
   {key: "#figure_tower_sentry", group:64, id:42 }
   {key: "#figure_enemy_egyptian_spear", group:64, id:43 }
   {key: "#figure_enemy_egyptian_archer", group:64, id:44 }
@@ -1453,7 +1453,7 @@ localization_en = [
   {key: "#figure_enemy_kingdome_javelin", group:64, id:55 }
   {key: "#figure_enemy_kingdome_mounted", group:64, id:56 }
   {key: "#figure_enemy_kingdome_infantry", group:64, id:57 }
-  {key: "#figure_native_trader", group:64, id:58 }
+  {key: "#figure_native_trader", text:"Native trader" }
   {key: "#figure_arrow", group:64, id:59 }
   {key: "#figure_javelin", group:64, id:60 }
   {key: "#figure_bolt", group:64, id:61 }
@@ -1655,6 +1655,7 @@ localization_en = [
   {key: "#trader_bought", text:"Bought"}
   {key: "#trader_sold", text:"Sold"}
   {key: "#trader_returning_home", text:"Returning home"}
+  {key: "#donkey_no_trader_head", text:"Lost its caravan"}
   {key: "#trader_trading_goods", text:"Trading goods"}
   {key: "#trader_heading_storage", text:"Heading to city Storage Yards"}
   {key: "#trader_nothing_to_trage", text:"Nothing to trade here, just passing through"}

@@ -687,6 +687,7 @@ localization_ru = [
     { key: "#donkey_cicero_not_alone", text: "Мы рождены не только для себя. Очевидно. Я рождён для этого вьюка." }
     { key: "#donkey_cicero_meta", text: "Меня зовут вьючным животным, а я цитирую Цицерона. Кто тут философ?" }
     { key: "#donkey_cicero_runaway", text: "Бегу — значит существую. Цицерон бы понял. Наверное." }
+    { key: "#donkey_no_trader_head", text: "Отстал от каравана" }
 
     { key: "#flotsam_plato_unexamined", text: "Непроверенная жизнь не стоит того, чтобы жить. Непроверенное течение — вот как я здесь оказался." }
     { key: "#flotsam_plato_cave", text: "Узники в пещере видят лишь тени. Я вижу берег — вверх ногами." }
@@ -1457,6 +1458,8 @@ localization_ru = [
     { key: "#figure_birds_hunter", text: "Охотник на птиц" }
     { key: "#figure_funeral_walker", text: "Похоронный прохожий" }
     { key: "#figure_mummy", text: "Мумия" }
+    { key: "#figure_indigenous_native", text: "Туземец" }
+    { key: "#figure_native_trader", text: "Туземный торговец" }
     { key: "#mummy_risen", text: "Печать сломана. Я снова иду." }
     { key: "#mummy_walks_streets", text: "Эти улицы узнают проклятие." }
     { key: "#mummy_attacking", text: "Плоть мягка. Бинты помнят, как бить." }

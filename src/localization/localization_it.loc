@@ -842,6 +842,7 @@ localization_it = [
   {key:"#trader_bought", text:"Acquistato"}
   {key:"#trader_sold", text:"Venduto"}
   {key:"#trader_returning_home", text:"Di ritorno a casa."}
+  {key:"#donkey_no_trader_head", text:"Ha perso la sua carovana"}
   {key:"#trader_trading_goods", text:"Commercio"}
   {key:"#trader_heading_storage", text:"Verso i Depositi merci della città"}
   {key:"#trader_nothing_to_trage", text:"Niente da commerciare qui, sono solo di passaggio"}
@@ -1944,4 +1945,6 @@ localization_it = [
   { key:"#must_build_on_explored_land", text:"Puoi costruire solo su terreno esplorato" }
   { key:"#TR_CONFIG_FOG_OF_WAR", text:"Migliorato: nebbia di guerra (terra inesplorata nera, terra non osservata scura)" }
   { key:"#TR_FIGURE_NO_NAME", text:"Senza nome" }
+  { key:"#figure_indigenous_native", text:"Indigeno" }
+  { key:"#figure_native_trader", text:"Mercante indigeno" }
 ]

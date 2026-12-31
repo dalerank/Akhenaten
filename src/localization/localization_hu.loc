@@ -1041,7 +1041,7 @@ localization_hu = [
   { key: "#noble_low_entertainment", text: "Már régóta nem volt ünnepség. Egy nemesnek zene, bor és látványosság kell." }
   { key: "#noble_city_is_good", text: "Tisztességes város. A szomszédaim már-már tekintélyesnek tűnnek." }
   { key: "#noble_city_is_amazing", text: "A legkiválóbb város egy kúriához! Még a fáraó is irigyelné ezeket az utcákat." }
-  {key: "#figure_indigenous_native", group:64, id:41 }
+  {key: "#figure_indigenous_native", text:"Őslakos" }
   {key: "#figure_tower_sentry", group:64, id:42 }
   {key: "#figure_enemy_egyptian_spear", group:64, id:43 }
   {key: "#figure_enemy_egyptian_archer", group:64, id:44 }
@@ -1058,7 +1058,7 @@ localization_hu = [
   {key: "#figure_enemy_kingdome_javelin", group:64, id:55 }
   {key: "#figure_enemy_kingdome_mounted", group:64, id:56 }
   {key: "#figure_enemy_kingdome_infantry", group:64, id:57 }
-  {key: "#figure_native_trader", group:64, id:58 }
+  {key: "#figure_native_trader", text:"Őslakos kereskedő" }
   {key: "#figure_arrow", group:64, id:59 }
   {key: "#figure_javelin", group:64, id:60 }
   {key: "#figure_bolt", group:64, id:61 }
@@ -1256,6 +1256,7 @@ localization_hu = [
   {key: "#trader_bought", text:"Vásárolt"}
   {key: "#trader_sold", text:"Eladott"}
   {key: "#trader_returning_home", text:"Hazatér"}
+  {key: "#donkey_no_trader_head", text:"Elvesztette a karavánját"}
   {key: "#trader_trading_goods", text:"Árukereskedés"}
   {key: "#trader_heading_storage", text:"A város raktáraihoz tart"}
   {key: "#trader_nothing_to_trage", text:"Nincs itt kereskednivaló, csak áthaladok"}

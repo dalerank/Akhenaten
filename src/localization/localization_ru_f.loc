@@ -499,6 +499,7 @@ localization_ru_f = [
     { key: "#trader_its_my_life", text: "Торговая жизнь для меня!" }
     { key: "#trader_i_ll_be_a_hero", text: "Я буду героем, когда привезу эти товары обратно на свою родину." }
     { key: "#trader_you_talk_a_fine_bargain", text: "Вы торгуетесь мастерски, мой друг. Я едва отобью свои расходы." }
+    { key: "#donkey_no_trader_head", text: "Отстал от каравана" }
 
     { key: "#recruiter_disease_in_city", text: "Я вижу больных людей повсюду. Может вспыхнуть чума!" }
     { key: "#recruiter_no_food_in_city", text: "Я голодаю. Я предпочёл бы искать еду, а не работников. " }
@@ -815,6 +816,8 @@ localization_ru_f = [
     { key: "#figure_birds_hunter", text: "Охотник на птиц" }
     { key: "#figure_funeral_walker", text: "Похоронный прохожий" }
     { key: "#figure_mummy", text: "Мумия" }
+    { key: "#figure_indigenous_native", text: "Туземец" }
+    { key: "#figure_native_trader", text: "Туземный торговец" }
     { key: "#figure_pharaoh", text: "Фараон" }
     { key: "#figure_governor", text: "Губернатор" }
     { key: "#figure_drunkard", text: "Пьяница" }
