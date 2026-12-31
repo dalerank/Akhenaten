@@ -8,9 +8,12 @@
 #include "graphics/elements/ui.h"
 #include "graphics/screenshot.h"
 #include "graphics/view/view.h"
+#include "input/scroll.h"
+#include "input/touch.h"
 #include "core/script_native.h"
 #include "core/script_struct.h"
 #include "scenario/scenario.h"
+#include "sound/sound_city.h"
 #include "sound/sound_music.h"
 #include "widget/widget_city.h"
 #include "window/select_list.h"
@@ -53,6 +56,24 @@ namespace {
         }
         static das::int2 camera_position() { return to_das(camera().camera_position); }
         static das::int2 camera_view_center() { return to_das(camera().view_center); }
+        static das::int2 camera_tile() { return to_das(camera().tile_internal); }
+        static das::int2 camera_snap_to_tile(das::int2 pixel, das::int2 dir) {
+            return to_das(viewport_t::snap_to_tile({pixel.x, pixel.y}, {dir.x, dir.y}));
+        }
+        static void scroll_camera(das::int2 delta) { camera().scroll(delta.x, delta.y); }
+        static das::int2 city_scroll_delta(bool& tile_step) {
+            const scroll_intent intent = scroll_state().intent(scroll_t::type::city);
+            tile_step = intent.tile_step;
+            return to_das(intent.delta);
+        }
+        static void scroll_set_margins(das::int2 pos, das::int2 size) {
+            scroll_state().set_custom_margins({pos.x, pos.y}, {size.x, size.y});
+        }
+        static void scroll_restore_margins() { scroll_state().restore_margins(); }
+        static bool touch_earliest_not_click() { return touch_input().earliest()->not_click(); }
+        static bool touch_latest_was_click() { return touch_input().latest()->was_click(); }
+        static void decay_city_sound_views() { sound_city().decay_views(); }
+
         static das::int2 screen_city_current_tile() { return to_das(screen_city().current_tile); }
         static bool screen_city_captures_input() { return screen_city().capture_input; }
 
@@ -100,6 +121,25 @@ void das_bind_hud(das::Module& module, das::ModuleLibrary& lib) {
     addExtern<DAS_BIND_FUN(B::camera_view_rect)>(module, lib, "camera_view_rect", read, "B::camera_view_rect");
     addExtern<DAS_BIND_FUN(B::camera_position)>(module, lib, "camera_position", read, "B::camera_position");
     addExtern<DAS_BIND_FUN(B::camera_view_center)>(module, lib, "camera_view_center", read, "B::camera_view_center");
+    addExtern<DAS_BIND_FUN(B::camera_tile)>(module, lib, "camera_tile", read, "B::camera_tile");
+    addExtern<DAS_BIND_FUN(B::camera_snap_to_tile)>(module, lib, "camera_snap_to_tile", SideEffects::none,
+      "B::camera_snap_to_tile")
+      ->args({"pixel", "dir"});
+    addExtern<DAS_BIND_FUN(B::scroll_camera)>(module, lib, "scroll_camera", action, "B::scroll_camera")
+      ->args({"delta"});
+    addExtern<DAS_BIND_FUN(B::city_scroll_delta)>(module, lib, "city_scroll_delta",
+      SideEffects::modifyArgumentAndExternal, "B::city_scroll_delta")
+      ->args({"tile_step"});
+    addExtern<DAS_BIND_FUN(B::scroll_set_margins)>(module, lib, "scroll_set_margins", action, "B::scroll_set_margins")
+      ->args({"pos", "size"});
+    addExtern<DAS_BIND_FUN(B::scroll_restore_margins)>(module, lib, "scroll_restore_margins", action,
+      "B::scroll_restore_margins");
+    addExtern<DAS_BIND_FUN(B::touch_earliest_not_click)>(module, lib, "touch_earliest_not_click", read,
+      "B::touch_earliest_not_click");
+    addExtern<DAS_BIND_FUN(B::touch_latest_was_click)>(module, lib, "touch_latest_was_click", read,
+      "B::touch_latest_was_click");
+    addExtern<DAS_BIND_FUN(B::decay_city_sound_views)>(module, lib, "decay_city_sound_views", action,
+      "B::decay_city_sound_views");
     addExtern<DAS_BIND_FUN(B::screen_city_current_tile)>(module, lib, "screen_city_current_tile", read,
       "B::screen_city_current_tile");
     addExtern<DAS_BIND_FUN(B::screen_city_captures_input)>(module, lib, "screen_city_captures_input", read,

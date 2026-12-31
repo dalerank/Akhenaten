@@ -24,7 +24,7 @@
 #include "widget/city/tile_draw.h"
 #include "city/city_figures.h"
 #include "widget/map_editor_tool.h"
-#include "widget/camera_scroll.h"
+#include "das/das_vm.h"
 #include "graphics/painter.h"
 
 struct map_editor_data_t {
@@ -164,7 +164,8 @@ static void handle_first_touch(tile2i tile) {
             return;
     }
 
-    camera_scroll_touch(first, editor_tool().is_active(), data.capture_input);
+    das_vm().script_call("camera_scroll_touch",
+      {bvariant(editor_tool().is_active()), bvariant(data.capture_input != 0)});
 
     if (!input_coords_in_map(first->current_point.x, first->current_point.y))
         return;
@@ -249,7 +250,7 @@ static void handle_touch(void) {
 
 void widget_map_editor_handle_input() {
     auto &data = g_map_editor_data;
-    camera_scroll_update();
+    das_vm().script_call("camera_scroll_update");
     const vec2i mouse_pos = input::mouse_pos();
 
     if (input::is_touch()) {

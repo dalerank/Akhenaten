@@ -20,7 +20,7 @@
 #include "input/hotkey.h"
 #include "input/input.h"
 #include "input/touch.h"
-#include "widget/camera_scroll.h"
+#include "das/das_vm.h"
 #include "widget/widget_minimap.h"
 
 static city_mode_t g_city_mode;
@@ -162,7 +162,7 @@ void window_city_mode::handle_input() {
         screen.handle_touch_scroll(t, true);
     }
 
-    camera_scroll_update();
+    das_vm().script_call("camera_scroll_update");
 
     if (input::released(input::mouse_button::right) || hotkey_state().escape_pressed) {
         warning_manager().clear_all();

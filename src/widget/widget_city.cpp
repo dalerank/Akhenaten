@@ -45,7 +45,7 @@
 #include "input/hotkey.h"
 #include "input/input.h"
 #include "input/scroll.h"
-#include "widget/camera_scroll.h"
+#include "das/das_vm.h"
 #include "input/keyboard.h"
 #include "game/game_config.h"
 #include "io/gamefiles/lang.h"
@@ -1190,7 +1190,8 @@ void screen_city_t::handle_touch_scroll(const touch_t * t, bool fore_capture_inp
     };
 
     holder_capture_input capture_holder(*this, t, fore_capture_input);
-    camera_scroll_touch(t, city_planner().build_type != BUILDING_NONE, capture_input);
+    das_vm().script_call("camera_scroll_touch",
+      {bvariant(city_planner().build_type != BUILDING_NONE), bvariant(capture_input)});
 }
 
 void screen_city_t::handle_touch_zoom(const touch_t* first, const touch_t* last) {
@@ -1431,7 +1432,7 @@ void screen_city_t::handle_escape() {
 }
 
 void screen_city_t::handle_input() {
-    camera_scroll_update();
+    das_vm().script_call("camera_scroll_update");
 
     if (input::is_touch()) {
         handle_touch();
