@@ -182,6 +182,7 @@ struct das_vm_t {
     void console_call(pcstr name, console_args& args, console_output& out);
     void draw_tile_overlay(const xstring& name, tile2i tile, vec2i pixel);
     void draw_screen_overlay(const xstring& name);
+    void draw_figure_overlay(figure& f);
     void game_event(const xstring& name, const bvariant_map& payload);
     bvariant script_call(pcstr name, std::initializer_list<bvariant> args = {});
     bvariant script_call(pcstr name, const bvariant* args, size_t count);

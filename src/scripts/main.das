@@ -277,6 +277,7 @@ require debug/land_overlays
 require debug/water_overlays
 require debug/city_overlays
 require debug/military_overlays
+require debug/figure_lines
 require look/cursors
 require look/cursor_looks
 require look/fonts

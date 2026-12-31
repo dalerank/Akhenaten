@@ -72,6 +72,7 @@ struct das_game_t {
     std::vector<hook_t> table_loaders;
     std::unordered_map<xstring, hook_t> tile_overlays;
     std::unordered_map<xstring, hook_t> screen_overlays;
+    hook_t figure_overlay;
     std::string folder;
     std::string error;
     int depth = 0;
@@ -217,6 +218,9 @@ struct das_game_t {
         if (fn.arguments.empty()) {
             screen_overlays[name] = {function};
             game_debug().add_render_handler(name, [name](painter&) { das_vm().draw_screen_overlay(name); });
+        } else if (fn.arguments.size() == 1) {
+            figure_overlay = {function};
+            game_debug().set_figure_render_handler([](figure& f, painter&) { das_vm().draw_figure_overlay(f); });
         } else {
             tile_overlays[name] = {function};
             game_debug().add_tile_render_handler(name,
@@ -646,6 +650,19 @@ void das_vm_t::draw_screen_overlay(const xstring& name) {
     const auto it = game->screen_overlays.find(name);
     if (it != game->screen_overlays.end()) {
         game->eval(it->second, nullptr, "debug overlay", 0);
+        game->collect();
+    }
+}
+
+void das_vm_t::draw_figure_overlay(figure& f) {
+    if (f.draw_mode == 0) {
+        f.debug_lines_clear();
+        return;
+    }
+    f.debug_lines().clear();
+    if (game && game->figure_overlay.function) {
+        vec4f args[1] = {das::cast<figure*>::from(&f)};
+        game->eval(game->figure_overlay, args, "debug overlay", f.id);
         game->collect();
     }
 }

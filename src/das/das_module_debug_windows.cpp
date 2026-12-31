@@ -306,6 +306,8 @@ namespace das {
             DAS_WINDOW_FIELD(formation_id);
             DAS_WINDOW_FIELD(index_in_formation);
             DAS_WINDOW_FIELD(formation_at_rest);
+            DAS_WINDOW_FIELD(target_figure_id);
+            DAS_WINDOW_FIELD(draw_mode);
         }
     };
 

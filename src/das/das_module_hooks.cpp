@@ -115,8 +115,11 @@ namespace das {
             const bool draws_tile = func.arguments.size() == 2 && func.arguments[0]->type->baseType == Type::tHandle
                                     && func.arguments[0]->type->annotation->name == "Tile"
                                     && func.arguments[1]->type->baseType == Type::tInt2;
-            if ((func.result && !func.result->isVoid()) || (!draws_screen && !draws_tile)) {
-                err = "debug_overlay: " + func.name + " must be (tile : Tile; pixel : int2) : void or () : void";
+            const bool draws_figure = func.arguments.size() == 1 && func.arguments[0]->type->baseType == Type::tHandle
+                                      && func.arguments[0]->type->annotation->name == "Figure";
+            if ((func.result && !func.result->isVoid()) || (!draws_screen && !draws_tile && !draws_figure)) {
+                err = "debug_overlay: " + func.name
+                      + " must be (tile : Tile; pixel : int2), (var f : Figure) or () : void";
                 return false;
             }
             return true;
