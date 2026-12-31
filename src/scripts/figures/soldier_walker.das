@@ -11,10 +11,10 @@ function soldier_config(var p : auto) {
         terrain_usage = TerrainUsage.any
 
         sounds {
-            Sound soldier_no_enemies_sighted { file = "guard_e01.wav"; text = "#soldier_no_enemies_sighted" }
-            Sound soldier_ready_approaching_enemy { file = "guard_e02.wav"; text = "#soldier_ready_approaching_enemy" }
-            Sound soldier_no_trouble_defeating_army { file = "guard_e03.wav"; text = "#soldier_no_trouble_defeating_army" }
-            Sound soldier_enemy_is_fierce { file = "guard_e04.wav"; text = "#soldier_enemy_is_fierce" }
+            Sound soldier_no_enemies_sighted { file = "soldier_no_enemies_sighted.wav"; text = "#soldier_no_enemies_sighted" }
+            Sound soldier_ready_approaching_enemy { file = "soldier_ready_approaching_enemy.wav"; text = "#soldier_ready_approaching_enemy" }
+            Sound soldier_no_trouble_defeating_army { file = "soldier_no_trouble_defeating_army.wav"; text = "#soldier_no_trouble_defeating_army" }
+            Sound soldier_enemy_is_fierce { file = "soldier_enemy_is_fierce.wav"; text = "#soldier_enemy_is_fierce" }
             Sound soldier_disease_risk { file = "soldier_disease_risk.wav"; text = "#soldier_disease_risk" }
             Sound soldier_no_food_in_city { file = "soldier_no_food_in_city.wav"; text = "#soldier_no_food_in_city" }
             Sound soldier_need_workers { file = "soldier_need_workers.wav"; text = "#soldier_need_workers" }

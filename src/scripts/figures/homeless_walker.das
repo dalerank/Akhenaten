@@ -70,17 +70,17 @@ struct HomelessWalker : ServiceWalker {
             }
 
             sounds {
-                Sound homeless_no_job_in_city { file = "emigrant_e01.wav"; text = "#homeless_no_job_in_city" }
-                Sound homeless_no_food_in_city { file = "emigrant_e02.wav"; text = "#homeless_no_food_in_city" }
-                Sound homeless_tax_too_high { file = "emigrant_e03.wav"; text = "#homeless_tax_too_high" }
-                Sound homeless_salary_too_low { file = "emigrant_e04.wav"; text = "#homeless_salary_too_low" }
-                Sound homeless_found_new_house { file = "immigrant_e02.wav"; text = "#homeless_found_new_house" }
-                Sound homeless_no_house_for_me { file = "emigrant_e05.wav"; text = "#homeless_no_house_for_me" }
+                Sound homeless_no_job_in_city { file = "homeless_no_job_in_city.wav"; text = "#homeless_no_job_in_city" }
+                Sound homeless_no_food_in_city { file = "homeless_no_food_in_city.wav"; text = "#homeless_no_food_in_city" }
+                Sound homeless_tax_too_high { file = "homeless_tax_too_high.wav"; text = "#homeless_tax_too_high" }
+                Sound homeless_salary_too_low { file = "homeless_salary_too_low.wav"; text = "#homeless_salary_too_low" }
+                Sound homeless_found_new_house { file = "homeless_found_new_house.wav"; text = "#homeless_found_new_house" }
+                Sound homeless_no_house_for_me { file = "homeless_no_house_for_me.wav"; text = "#homeless_no_house_for_me" }
                 Sound homeless_need_workers { file = "homeless_need_workers.wav"; text = "#homeless_need_workers" }
                 Sound homeless_city_is_bad { file = "homeless_city_is_bad.wav"; text = "#homeless_city_is_bad" }
                 Sound homeless_gods_are_angry { file = "homeless_gods_are_angry.wav"; text = "#homeless_gods_are_angry" }
                 Sound homeless_i_cant_find_a_place_to_live { file = "vagrant_e02.wav"; text = "#homeless_i_cant_find_a_place_to_live" }
-                Sound homeless_city_bad_reputation { file = "vagrant_e02.wav"; text = "#homeless_city_bad_reputation" }
+                Sound homeless_city_bad_reputation { file = "homeless_city_bad_reputation.wav"; text = "#homeless_city_bad_reputation" }
                 Sound homeless_city_is_good { file = "homeless_city_is_good.wav"; text = "#homeless_city_is_good" }
                 Sound homeless_i_was_kicked_out_of_my_home { file = "vagrant_e01.wav"; text = "#homeless_i_was_kicked_out_of_my_home" }
             }
