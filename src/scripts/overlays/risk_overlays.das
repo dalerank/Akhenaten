@@ -158,3 +158,14 @@ struct NativeOverlay : OverlayBase {
         p.show_buildings(fixed_array(BuildingType.roadblock))
     }
 }
+
+[overlay(type=enemies)]
+struct EnemiesOverlay : OverlayBase {
+    function config(var p : city_overlay_params) {
+        p.gray_buildings = false
+    }
+
+    function show_figure() : bool {
+        return o.figure.overlay == Overlay.enemies
+    }
+}

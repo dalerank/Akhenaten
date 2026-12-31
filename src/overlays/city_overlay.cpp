@@ -391,7 +391,7 @@ void city_overlay::draw_custom_top(vec2i pixel, tile2i tile, painter& ctx) const
 }
 
 bool city_overlay::show_building(const building *b) const {
-    if (!!game_features::gameui_overlay_show_gray_buildings) {
+    if (gray_buildings && !!game_features::gameui_overlay_show_gray_buildings) {
         return true;
     }
 

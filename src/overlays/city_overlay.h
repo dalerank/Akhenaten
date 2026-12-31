@@ -25,9 +25,10 @@ struct city_overlay_params {
     svector<e_building_type, 10> buildings;
     e_column_type column_type = COLUMN_TYPE_NONE;
     animation_t column_anim;
+    bool gray_buildings = true;
     xstring title_text;
 };
-ANK_CONFIG_STRUCT(city_overlay_params, walkers, buildings, column_type, column_anim, title_text)
+ANK_CONFIG_STRUCT(city_overlay_params, walkers, buildings, column_type, column_anim, gray_buildings, title_text)
 
 struct city_overlay_view {
     struct row_t {

@@ -280,7 +280,7 @@ struct ApothecaryOverlay : HouseAccessOverlay {
     ...
 }
 </pre>
-      <p>Fields of <code>city_overlay_params</code> (<code>src/overlays/city_overlay.h</code>): <code>walkers</code>, <code>buildings</code>, <code>column_type</code>, <code>column_anim</code>, <code>title_text</code>. An overlay without a C++ class of its own needs only the das struct.</p>
+      <p>Fields of <code>city_overlay_params</code> (<code>src/overlays/city_overlay.h</code>): <code>walkers</code>, <code>buildings</code>, <code>column_type</code>, <code>column_anim</code>, <code>gray_buildings</code>, <code>title_text</code>. An overlay without a C++ class of its own needs only the das struct.</p>
       <p>Optional hooks read the drawn object from <code>o</code> (<code>o.building</code>, <code>o.house</code>, <code>o.figure</code>, <code>o.tile</code>): <code>building_tooltip</code> and <code>tile_tooltip</code> set <code>o.tooltip</code>; <code>column_height</code> and <code>column_color</code> return an int; <code>show_building</code> and <code>show_figure</code> override the two lists; <code>building_mask</code> returns a colour; <code>draw_custom_top</code> draws over the building. The common bases are <code>overlay_base.das</code> and <code>house_access.das</code>.</p>
 
       <h2 id="missions">Missions</h2>
