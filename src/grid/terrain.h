@@ -169,4 +169,3 @@ bool map_terrain_is_near_ferry_route(int base_offset, int radius);
 
 void build_terrain_caches();
 
-int map_get_UNK03(int grid_offset);

@@ -72,10 +72,6 @@ void floods_t::init() {
     tick_update(true);
 }
 
-int floods_t::debug_period() {
-    return debug_year_period;
-}
-
 int floods_t::current_cycle() {
     const int tick_since_year = simtime().absolute_tick(true) - simtime().absolute_tick_year_start() + 1;
     return (tick_since_year / 25) % CYCLES_IN_A_YEAR;

@@ -47,7 +47,6 @@ struct floods_t {
     int current_subcycle();
     bool is_start_cycle();
     void init();
-    int debug_period();
     int current_cycle();
     int start_cycle();
     int end_cycle();

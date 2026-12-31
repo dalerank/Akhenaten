@@ -49,4 +49,3 @@ void map_floodplain_advance_growth();
 void map_floodplain_sub_growth();
 void map_floodplain_update_inundation(int leading_row, int is_flooding, int flooding_ticks);
 
-int map_get_UNK04(int grid_offset);

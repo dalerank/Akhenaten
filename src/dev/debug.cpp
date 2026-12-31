@@ -87,13 +87,6 @@ void debug_text_a(painter &ctx, pstr str, int x, int y, int indent, pcstr text, 
     text_draw(ctx, (const uint8_t *)string_from_ascii(text), x, y, font, color);
 }
 
-void debug_text_float(int x, int y, int indent, pcstr text, float value, color color) {
-    text_draw(string_from_ascii(text), x, y, FONT_SMALL_OUTLINED, color);
-    bstring64 buffer;
-    buffer.printf("%0.2f", value);
-    text_draw(buffer.data(), x + indent, y, FONT_SMALL_OUTLINED, color);
-}
-
 void debug_text_dual_left(int x, int y, int indent, int indent2, pcstr text, int value1, int value2, color color) {
     text_draw(string_from_ascii(text), x, y, FONT_SMALL_OUTLINED, color);
     text_draw_left(bstring32(value1).c_str(), x + indent, y, FONT_SMALL_OUTLINED, color);

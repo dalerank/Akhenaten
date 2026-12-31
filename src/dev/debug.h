@@ -38,7 +38,6 @@ bstring256 get_terrain_type(pcstr def, int type);
 
 void debug_text(painter &ctx, pstr str, int x, int y, int indent, pcstr text, int value, color color = COLOR_WHITE, e_font font = FONT_SMALL_OUTLINED);
 void debug_text_a(painter &ctx, pstr str, int x, int y, int indent, pcstr text, color color = COLOR_WHITE, e_font font = FONT_SMALL_OUTLINED);
-void debug_text_float(int x, int y, int indent, pcstr text, float value, color color = COLOR_WHITE);
 void debug_text_dual_left(int x, int y, int indent, int indent2, pcstr text, int value1, int value2, color color = COLOR_WHITE);
 
 void debug_draw_line_with_contour(int x_start, int x_end, int y_start, int y_end, color col);
@@ -78,18 +77,6 @@ struct game_debug_t {
     void prepare_render_handlers();
     void set_figure_render_handler(figure_draw_cb func);
     void draw_figure(figure& f, painter& ctx);
-
-    template<typename T>
-    void add_render_handler(screen_draw_cb func) {
-        type_name_holder<T> holder;
-        add_render_handler(xstring(type_simplified_name(holder.value.data())), std::move(func));
-    }
-
-    template<typename T>
-    void add_tile_render_handler(tile_draw_cb func) {
-        type_name_holder<T> holder;
-        add_tile_render_handler(xstring(type_simplified_name(holder.value.data())), std::move(func));
-    }
 
 private:
     struct screen_handler_t {

@@ -72,10 +72,6 @@ void game_debug_show_property_value(pcstr field, const int &v, bool disabled) {
     ImGui::InputInt("##value", (int*)&v, 1, 100, flags);
 }
 
-void game_debug_show_property_value(pcstr field, const e_move_type &v, bool disabled) {
-    ImGui::InputScalar(field, ImGuiDataType_S8, (void *)&v);
-}
-
 void game_debug_show_property_value(pcstr field, const int8_t &v, bool disabled) {
     ImGui::InputScalar(field, ImGuiDataType_S8, (void *)&v);
 }
@@ -98,18 +94,6 @@ void game_debug_show_property_value(pcstr field, const bool &v, bool disabled) {
 
 void game_debug_show_property_value(pcstr field, const pcstr v, bool disabled) {
     ImGui::Text("%s", !!v ? v : "none");
-}
-
-void game_debug_show_property_value(pcstr field, const bstring32 &v, bool disabled) {
-    ImGui::Text("%s", !!v ? v.c_str() : "none");
-}
-
-void game_debug_show_property_value(pcstr field, const bstring64 &v, bool disabled) {
-    ImGui::Text("%s", !!v ? v.c_str() : "none");
-}
-
-void game_debug_show_property_value(pcstr field, const bstring256 &v, bool disabled) {
-    ImGui::Text("%s", !!v ? v.c_str() : "none");
 }
 
 void game_debug_show_property_value(pcstr field, const xstring &v, bool disabled) {
@@ -181,14 +165,6 @@ void game_debug_show_property_value(pcstr field, const std::function<void()> &f,
     }
 }
 
-void game_debug_show_property_value(pcstr field, const game_date_t& d, bool disabled) {
-    int v[2] = { d.year, d.month };
-    if (ImGui::InputInt2(field, v)) {
-        ((game_date_t&)d).year = v[0];
-        ((game_date_t&)d).month = v[1];
-    }
-}
-
 template<typename T>
 void game_debug_show_property_t(pcstr field, const T &v, bool disabled = false) {
     ImGui::PushID(game_debug_cli_guid);
@@ -241,30 +217,20 @@ void game_debug_show_property_t(pcstr field, const T &v, xspan<pcstr> modes, boo
     ++game_debug_cli_guid;
 }
 
-void game_debug_show_property_t(pcstr field, pcstr v) {
-    bstring256 _v(v);
-    game_debug_show_property_t(field, _v);
-}
-
 void game_debug_show_property(pcstr field, const int &v, bool disabled)  { game_debug_show_property_t(field, v, disabled); }
 void game_debug_show_property(pcstr field, const uint8_t &v, xspan<pcstr> modes, bool disabled)  { game_debug_show_property_t(field, v, modes, disabled); }
 void game_debug_show_property(pcstr field, const float &v, bool disabled)  { game_debug_show_property_t(field, v, disabled); }
 void game_debug_show_property(pcstr field, const double &v, bool disabled)  { game_debug_show_property_t(field, v, disabled); }
-void game_debug_show_property(pcstr field, const e_move_type &v, bool disabled)  { game_debug_show_property_t(field, v, disabled); }
 void game_debug_show_property(pcstr field, const int8_t &v, bool disabled)  { game_debug_show_property_t(field, v, disabled); }
 void game_debug_show_property(pcstr field, const short &v, bool disabled) { game_debug_show_property_t(field, v, disabled); }
 void game_debug_show_property(pcstr field, const uint8_t &v, bool disabled) { game_debug_show_property_t(field, v, disabled); }
 void game_debug_show_property(pcstr field, const uint16_t &v, bool disabled) { game_debug_show_property_t(field, v, disabled); }
 void game_debug_show_property(pcstr field, const bool &v, bool disabled) { game_debug_show_property_t(field, v, disabled); }
 void game_debug_show_property(pcstr field, pcstr v) { game_debug_show_property_t(field, v, true); }
-void game_debug_show_property(pcstr field, const bstring32 &v, bool disabled) { game_debug_show_property_t(field, v, disabled); }
-void game_debug_show_property(pcstr field, const bstring64 &v, bool disabled) { game_debug_show_property_t(field, v, disabled); }
-void game_debug_show_property(pcstr field, const bstring256 &v, bool disabled) { game_debug_show_property_t(field, v, disabled); }
 void game_debug_show_property(pcstr field, const xstring &v, bool disabled) { game_debug_show_property_t(field, v, disabled); }
 void game_debug_show_property(pcstr field, const vec2i &v, bool disabled) { game_debug_show_property_t(field, v, disabled); }
 void game_debug_show_property(pcstr field, const tile2i &v, bool disabled) { game_debug_show_property_t(field, v, disabled); }
 void game_debug_show_property(pcstr field, const std::function<void()> &f, bool disabled)  { game_debug_show_property_t(field, f, disabled); }
-void game_debug_show_property(pcstr field, const game_date_t &d, bool disabled)  { game_debug_show_property_t(field, d, disabled); }
 void game_debug_show_property(pcstr field, const setting_variant &d, bool disabled)  { game_debug_show_property_t(field, d, disabled); }
 
 void game_debug_properties_draw() {

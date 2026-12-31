@@ -489,12 +489,3 @@ void build_terrain_caches() {
     return;
 }
 
-// unknown data grid
-int map_get_UNK03(int grid_offset) {
-    return grids().get(e_grid_id::grid03_32bit).get(grid_offset);
-}
-
-// unknown data grid
-int map_get_UNK04(int grid_offset) {
-    return grids().get(e_grid_id::grid04_8bit).get(grid_offset);
-}
