@@ -45,7 +45,7 @@ public:
     void setup_phrase();
 
     virtual int provide_service() { return 0; }
-    virtual bool sets_own_height() const { return false; }
+    bool sets_own_height() const;
     virtual void update_animation();
     virtual void update_day() {}
     virtual bool can_move_by_water() const;
@@ -81,8 +81,6 @@ public:
     virtual figure_##type* dcast_##type() { return nullptr; }
     ALLOW_SMART_CAST_FIGURE_I(cartpusher)
     ALLOW_SMART_CAST_FIGURE_I(trade_ship)
-    ALLOW_SMART_CAST_FIGURE_I(sled)
-    ALLOW_SMART_CAST_FIGURE_I(sled_puller)
     ALLOW_SMART_CAST_FIGURE_I(worker)
     ALLOW_SMART_CAST_FIGURE_I(soldier)
     ALLOW_SMART_CAST_FIGURE_I(enemy)
@@ -169,8 +167,6 @@ GENERATE_SMART_CAST(figure_impl)
 #define GENERATE_SMART_CAST_FIGURE(type) GENERATE_SMART_CAST_CUSTOM(figure_##type, type)
 GENERATE_SMART_CAST_FIGURE(cartpusher)
 GENERATE_SMART_CAST_FIGURE(trade_ship)
-GENERATE_SMART_CAST_FIGURE(sled)
-GENERATE_SMART_CAST_FIGURE(sled_puller)
 GENERATE_SMART_CAST_FIGURE(worker)
 GENERATE_SMART_CAST_FIGURE(soldier)
 GENERATE_SMART_CAST_FIGURE(warship)

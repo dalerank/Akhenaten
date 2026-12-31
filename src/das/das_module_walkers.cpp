@@ -2,6 +2,8 @@
 #include "daScript/ast/ast_handle.h"
 
 #include "building/building_dock.h"
+#include "building/monument_pyramid_figure.h"
+#include "city/city_figures.h"
 #include "core/calc.h"
 #include "das/das_types.h"
 #include "figure/figure.h"
@@ -32,6 +34,18 @@ namespace {
             const figure_priest* priest = f.dcast()->dcast_priest();
             const figure_priest::god_params* params = priest ? priest->god() : nullptr;
             return params ? params->god : -1;
+        }
+
+        static void figure_follow_train(figure& f, bool is_sled) { pyramid_figure_train_follow(f.id, is_sled); }
+        static void figure_drop_sled_train(figure& f) { pyramid_figure_engine().drop_train(f.id); }
+
+        static bool figure_has_enemy_near(const figure& f, int32_t distance) {
+            for (const figure* other : map_figures()) {
+                if (other->is_alive() && other->is_enemy() && calc_maximum_distance(f.tile, other->tile) <= distance) {
+                    return true;
+                }
+            }
+            return false;
         }
 
         static bool figure_has_traded(figure& f) {
@@ -84,6 +98,7 @@ void das_bind_walkers(das::Module& module, das::ModuleLibrary& lib) {
     using B = das_walker_bindings;
     const auto read = SideEffects::accessExternal;
     const auto action = SideEffects::modifyExternal;
+    const auto change = SideEffects::modifyArgumentAndExternal;
     addExtern<DAS_BIND_FUN(B::figure_plays_animation)>(module, lib, "plays_animation", read,
       "B::figure_plays_animation")
       ->args({"f", "key"});
@@ -93,6 +108,13 @@ void das_bind_walkers(das::Module& module, das::ModuleLibrary& lib) {
       "B::figure_home_dock_ships")
       ->args({"f"});
     addExtern<DAS_BIND_FUN(B::figure_home_god)>(module, lib, ".`home_god", read, "B::figure_home_god")->args({"f"});
+    addExtern<DAS_BIND_FUN(B::figure_follow_train)>(module, lib, "follow_train", change, "B::figure_follow_train")
+      ->args({"f", "is_sled"});
+    addExtern<DAS_BIND_FUN(B::figure_drop_sled_train)>(module, lib, "drop_sled_train", change,
+      "B::figure_drop_sled_train")
+      ->args({"f"});
+    addExtern<DAS_BIND_FUN(B::figure_has_enemy_near)>(module, lib, "has_enemy_near", read, "B::figure_has_enemy_near")
+      ->args({"f", "distance"});
     addExtern<DAS_BIND_FUN(B::figure_has_traded)>(module, lib, ".`has_traded", read, "B::figure_has_traded")
       ->args({"f"});
     addExtern<DAS_BIND_FUN(B::figure_can_buy_at_destination)>(module, lib, ".`can_buy_at_destination", read,

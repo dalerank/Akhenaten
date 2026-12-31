@@ -269,6 +269,11 @@ short figure_impl::ferry_reroute_action() const {
     return (short)current_params().ferry_reroute_action;
 }
 
+bool figure_impl::sets_own_height() const {
+    const int action = current_params().own_height_action;
+    return action != 0 && action_state() == action;
+}
+
 bool figure_impl::can_move_by_ferry_water() const {
     // Boarding walkers wait for the boat; they must not swim the ferry lane.
     if (!can_cross_ferry() || boards_ferry()) {

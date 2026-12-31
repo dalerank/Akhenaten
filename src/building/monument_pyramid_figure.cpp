@@ -13,7 +13,6 @@
 #include "figure/figure.h"
 #include "figuretype/figure_bricklayer.h"
 #include "figuretype/figure_carpenter.h"
-#include "figuretype/figure_sled.h"
 #include "figuretype/figure_stonemason.h"
 #include "figuretype/figure_worker.h"
 #include "grid/bridge.h"
@@ -635,6 +634,11 @@ void monument_pyramid_figure::walk_to_entry(figure_id fid, building_id part_id, 
     }
 }
 
+sled_data_t* monument_pyramid_figure::sled_data(figure* f) const {
+    const bool in_train = f && (f->type == FIGURE_SLED || f->type == FIGURE_SLED_PULLER);
+    return in_train ? (sled_data_t*)f->runtime_data : nullptr;
+}
+
 pyramid_figure_work_t *monument_pyramid_figure::work_data(figure *f) const {
     if (!f) {
         return nullptr;
@@ -651,11 +655,8 @@ pyramid_figure_work_t *monument_pyramid_figure::work_data(figure *f) const {
     if (auto *w = f->dcast_worker()) {
         return &w->runtime_data().climb;
     }
-    if (auto *sl = smart_cast<figure_sled>(f)) {
-        return &sl->runtime_data().climb;
-    }
-    if (auto *sp = smart_cast<figure_sled_puller>(f)) {
-        return &sp->runtime_data().climb;
+    if (sled_data_t* sled = sled_data(f)) {
+        return &sled->climb;
     }
     return nullptr;
 }
@@ -677,11 +678,8 @@ uint8_t &monument_pyramid_figure::walk_mode(figure *f) const {
     if (auto *w = f->dcast_worker()) {
         return w->runtime_data().walk_mode;
     }
-    if (auto *sl = smart_cast<figure_sled>(f)) {
-        return sl->runtime_data().walk_mode;
-    }
-    if (auto *sp = smart_cast<figure_sled_puller>(f)) {
-        return sp->runtime_data().walk_mode;
+    if (sled_data_t* sled = sled_data(f)) {
+        return sled->walk_mode;
     }
     return dummy;
 }
@@ -1740,10 +1738,8 @@ void monument_pyramid_figure::spawn_sled_train(figure_id laborer_fid) {
         puller->leading_figure_id = (int16_t)previous_id;
         puller->wait_ticks = 0;
         puller->roam_length = 0;
-        if (auto *sp = smart_cast<figure_sled_puller>(puller)) {
-            sp->runtime_data().walk_mode = PYRAMID_WALK_NONE;
-            sp->runtime_data().side = side;
-        }
+        sled_data(puller)->walk_mode = PYRAMID_WALK_NONE;
+        sled_data(puller)->side = side;
         side = 1 - side;
         previous_id = puller->id;
     }
@@ -1808,8 +1804,6 @@ figure* monument_pyramid_figure::create_sled(figure* laborer, figure_id front_id
     sled->leading_figure_id = (int16_t)front_id;
     sled->wait_ticks = 0;
     sled->roam_length = 0;
-    if (auto *sl = smart_cast<figure_sled>(sled)) {
-        sl->runtime_data().walk_mode = PYRAMID_WALK_NONE;
-    }
+    sled_data(sled)->walk_mode = PYRAMID_WALK_NONE;
     return sled;
 }

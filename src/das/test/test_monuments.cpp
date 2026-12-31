@@ -28,7 +28,6 @@
 #include "figure/figure_impl.h"
 #include "figure/formation.h"
 #include "figuretype/figure_bricklayer.h"
-#include "figuretype/figure_sled.h"
 #include "figuretype/figure_carpenter.h"
 #include "figuretype/figure_stonemason.h"
 #include "figuretype/figure_worker.h"
@@ -519,15 +518,14 @@ ANK_FUNCTION(__pyramid_train_member);
 // Puts a sled on a ramp walk (previous_height < height) or back on the ground.
 static int __test_sled_set_on_ramp(int fid, int on_ramp) {
     figure* f = figure_get(fid);
-    auto* sled = f ? smart_cast<figure_sled>(f) : nullptr;
-    if (!sled) {
+    if (!f || !f->has_type(FIGURE_SLED)) {
         return 0;
     }
-    auto& rd = sled->runtime_data();
+    auto& rd = *pyramid_figure_engine().sled_data(f);
     rd.walk_mode = on_ramp ? PYRAMID_WALK_ALONG_X : PYRAMID_WALK_NONE;
     rd.climb.previous_height = 0;
     rd.climb.height = on_ramp ? 1 : 0;
-    sled->update_animation();
+    f->dcast()->update_animation();
     return 1;
 }
 ANK_FUNCTION(__test_sled_set_on_ramp);

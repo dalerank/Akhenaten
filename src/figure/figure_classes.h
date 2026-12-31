@@ -3,8 +3,6 @@
 class figure_impl;
 class figure_cartpusher;
 class figure_trade_ship;
-class figure_sled;
-class figure_sled_puller;
 class figure_worker;
 class figure_soldier;
 class figure_trade_caravan;

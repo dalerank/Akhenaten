@@ -57,6 +57,7 @@ struct figure_static_params {
     int ferry_wait_action;
     int ferry_ride_action;
     int ferry_reroute_action = ACTION_8_RECALCULATE;
+    int own_height_action;
     bool docker_cart;
     bool ignored_by_enemy_missiles;
     bool no_portrait;
@@ -82,7 +83,7 @@ ANK_CONFIG_STRUCT(figure_static_params, terrain_usage, animations, sounds, max_r
   missile_defense_value, missile_attack_value, missile_delay, missile_range, corpse_time_delay, render_on_flat_tiles,
   record_path, can_cross_ferry, can_move_by_water, boards_ferry, ferry_wait_action, ferry_ride_action,
   ferry_reroute_action, docker_cart, ignored_by_enemy_missiles, no_portrait, overlay, herd_size, minimap_color,
-  ignores_roadblocks)
+  ignores_roadblocks, own_height_action)
 
 ANK_CONFIG_PROPERTY(figure_static_params, terrain_usage, max_roam_length, speed_mult, permission, is_enemy, is_soldier,
   use_cart, category, max_damage, attack_value, defense_value, missile_defense_value, missile_attack_value,

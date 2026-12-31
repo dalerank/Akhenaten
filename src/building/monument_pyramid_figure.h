@@ -47,6 +47,21 @@ struct pyramid_figure_work_t {
     int16_t total = 0;
 };
 
+// OG FIGURE_ACTION_LABORER_IDLE — train members stay here while they follow.
+enum e_sled_action {
+    ACTION_8_SLED_TRAIN_FOLLOW = 8,
+    // Remake (gameplay_change_sled_pullers_flee): left on the map with its cargo, follows nobody.
+    ACTION_9_SLED_DROPPED = 9,
+};
+
+struct sled_data_t {
+    uint8_t walk_mode;
+    // OG resource_id 0/1: which hand of the pair, picks the front or pulling sprite of a puller.
+    uint8_t side;
+    pyramid_figure_work_t climb;
+};
+FIGURE_RUNTIME_DATA_CHECKS(sled_data_t);
+
 class monument_pyramid_figure {
 public:
     void start_climb(figure_id fid);
@@ -72,6 +87,7 @@ public:
     void wake_pair_mason(figure_id mason_fid);
     building_id next_on_ring(building_id part_id) const;
 
+    sled_data_t* sled_data(figure* f) const;
     pyramid_figure_work_t *work_data(figure *f) const;
     uint8_t &walk_mode(figure *f) const;
     building_id work_part_bid(figure *f) const;
