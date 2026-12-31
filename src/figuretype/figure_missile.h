@@ -31,6 +31,7 @@ extern hunter_spear_rules_t hunter_spear_rules;
 // Shared OG missiles.c combat helpers (arrow + bolt).
 int missile_og_defense(figure *target, formation *legion, int defense);
 int missile_og_damage(int attack, int defense);
+figure_id attack_target_at(tile2i tile);
 figure_id city_target_at(tile2i tile);
 
 class figure_missile : public figure_impl {

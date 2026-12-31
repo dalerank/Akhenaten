@@ -137,6 +137,49 @@ void figure_missile::main_image_update() {
     base.main_image_id = anim(animkeys().walk).first_img() + runtime_data().image_direction;
 }
 
+// OG map_figure_find_target / is_attack_target (military.c figure_javelin_action).
+static bool is_attack_target(const figure* f) {
+    // Poof sets FIGURE_STATE_DEAD before the figure leaves the tile map.
+    if (!f || f->state != FIGURE_STATE_ALIVE || f->action_state == FIGURE_ACTION_149_CORPSE) {
+        return false;
+    }
+    if (f->is_enemy()) {
+        return true;
+    }
+    switch (f->type) {
+    case FIGURE_INDIGENOUS_NATIVE:
+        return f->action_state == ACTION_11_NATIVE_ATTACKING;
+    case FIGURE_CROCODILE:
+    case FIGURE_HYENA:
+    case FIGURE_HIPPO:
+    case FIGURE_ASP:
+    case FIGURE_LION:
+    case FIGURE_SCORPION:
+    case FIGURE_MUMMY:
+        return true;
+    default:
+        return false;
+    }
+}
+
+figure_id attack_target_at(tile2i tile) {
+    int fid = map_figure_id_get(tile);
+    while (fid > 0) {
+        figure* f = figure_get(fid);
+        if (!f) {
+            break;
+        }
+        if (is_attack_target(f)) {
+            return fid;
+        }
+        if (fid == f->next_figure) {
+            break;
+        }
+        fid = f->next_figure;
+    }
+    return 0;
+}
+
 // OG missile_hit_target: first non-corpse figure on tile in the citizen/ship band.
 figure_id city_target_at(tile2i tile) {
     int fid = map_figure_id_get(tile);

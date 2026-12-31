@@ -27,7 +27,6 @@
 #include "figuretype/figure_enemy_spearman.h"
 #include "figuretype/figure_enemy_transport.h"
 #include "figuretype/figure_enemy_warship.h"
-#include "figuretype/figure_javelin.h"
 #include "figuretype/figure_missile.h"
 #include "figuretype/figure_soldier.h"
 #include "figuretype/figure_transport_ship.h"

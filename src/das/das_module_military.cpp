@@ -16,7 +16,6 @@
 #include "figure/enemy_army.h"
 #include "figure/figure.h"
 #include "figure/formation.h"
-#include "figuretype/figure_javelin.h"
 #include "figuretype/figure_missile.h"
 #include "game/undo.h"
 #include "grid/building.h"
@@ -37,6 +36,7 @@ namespace {
         static tile2i tile_copy(const tile2i& tile) { return tile2i(tile.x(), tile.y()); }
 
         static const figure_static_params& params(const figure& f) { return f.params(); }
+        static const figure_static_params& figure_params(e_figure_type type) { return figure_static_params::get(type); }
 
         static tile2i missile_target(figure& f, int32_t range) {
             tile2i target = tile2i::invalid;
@@ -49,7 +49,7 @@ namespace {
         }
 
         static figure* attack_target_at(const tile2i& tile) {
-            const figure_id id = javelin_find_attack_target(tile);
+            const figure_id id = ::attack_target_at(tile);
             return id ? figure_get(id) : nullptr;
         }
 
@@ -209,6 +209,9 @@ void das_bind_military(das::Module& module, das::ModuleLibrary& lib) {
     const auto modify = SideEffects::modifyArgument;
 
     addExtern<DAS_BIND_FUN(B::params), SimNode_ExtFuncCallRef>(module, lib, "params", read, "B::params")->args({"f"});
+    addExtern<DAS_BIND_FUN(B::figure_params), SimNode_ExtFuncCallRef>(module, lib, "figure_params", read,
+      "B::figure_params")
+      ->args({"type"});
     addExtern<DAS_BIND_FUN(B::missile_target), SimNode_ExtFuncCallAndCopyOrMove>(module, lib, "missile_target", read,
       "B::missile_target")
       ->args({"f", "range"});

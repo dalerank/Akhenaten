@@ -12,9 +12,17 @@ struct Config {
     player_faction : int = 1
     experience_per_defense : int = 20
     docked_warship_defense : int = 2
+    javelin_max_defense : int = 20
+    javelin_damage_base : int = 20
+    javelin_max_experience : int = 100
 }
 
 let settings = Config()
+
+let no_experience_from = fixed_array(
+    FigureType.crocodile, FigureType.hyena, FigureType.hippo, FigureType.asp, FigureType.lion, FigureType.scorpion,
+    FigureType.birds, FigureType.ostrich, FigureType.antelope, FigureType.robber
+)
 
 [config_table]
 function missile_rules(var t : missile_rules_t) {
@@ -24,20 +32,6 @@ function missile_rules(var t : missile_rules_t) {
         facing_away_penalty = 4
         single_line_bonus = 4
         mop_up_penalty = 2
-    }
-}
-
-[config_table]
-function javelin_rules(var t : javelin_rules_t) {
-    t {
-        speed = 4
-        flight_ticks = 120
-        max_defense = 20
-        damage_base = 20
-        image_directions = 32
-        orientation_mult = 4
-        max_experience = 100
-        attack_timeout = 6
     }
 }
 
@@ -222,13 +216,15 @@ struct Spear : Missile {
 }
 
 [figure(type=javelin)]
-struct Javelin : FigureRecord {
+struct Javelin : Missile {
     function config(var p : figure_static_params) {
         p {
             category = FigureCategory.inactive
             max_damage = 100
             missile_attack_value = 5
             terrain_usage = TerrainUsage.any
+            image_directions = 32
+            image_shadow = true
 
             animations {
                 Anim walk { pack = Pack.spr_ambient; id = 44; max_frames = 32 }
@@ -237,6 +233,71 @@ struct Javelin : FigureRecord {
                 Anim big_image { pack = Pack.unloaded; id = 25; offset = int(FigureType.javelin) }
             }
         }
+    }
+
+    function attack_by(shooter : Figure) : int {
+        let kind = shooter.figure_type
+        if (kind == FigureType.ballista || kind == FigureType.warship) {
+            return int(shooter.params().missile_attack_value)
+        }
+        let legion & = unsafe(get_formation(int(shooter.formation_id)))
+        return int(figure_params(legion.figure_type).missile_attack_value)
+    }
+
+    function javelin_damage(target : Figure; attack : int) : int {
+        let scale = settings.javelin_damage_base
+        let defense = min(int(target.params().missile_defense_value), settings.javelin_max_defense)
+        return attack > 0 ? max((scale - defense) * attack / scale, 0) : 0
+    }
+
+    function gives_experience(target : Figure) : bool {
+        for (kind in no_experience_from) {
+            if (target.figure_type == kind) {
+                return false
+            }
+        }
+        return true
+    }
+
+    function gain_experience(shooter : Figure) {
+        if (int(shooter.faction_id) == settings.player_faction) {
+            var legion & = unsafe(get_formation(int(shooter.formation_id)))
+            legion.experience = uint16(min(int(legion.experience) + 1, settings.javelin_max_experience))
+        }
+    }
+
+    function strike() : bool {
+        var target = attack_target_at(f.tile)
+        if (target == null) {
+            return false
+        }
+        let shooter & = unsafe(get_figure(int(d.shooter_id)))
+        if (shooter.figure_type == FigureType.warship && !shooter.alive) {
+            return true
+        }
+
+        let formation = int(target.formation_id)
+        let damage = target.damage + self.javelin_damage(*target, self.attack_by(shooter))
+        let dies = damage > target.max_damage
+        self.wound(*target, damage, dies)
+        if (dies) {
+            if (formation != 0) {
+                self.lose_morale(formation)
+            }
+            if (self.gives_experience(*target)) {
+                self.gain_experience(shooter)
+            }
+        }
+        self.remember_shooter(formation)
+        return true
+    }
+
+    function action() {
+        self.fly()
+        let shooter = unsafe(get_figure(int(d.shooter_id))).figure_type
+        let from_tower = shooter == FigureType.tower_sentry || shooter == FigureType.ballista
+        f.set_animation(from_tower ? "tower" : "walk")
+        f.set_default_image()
     }
 }
 
