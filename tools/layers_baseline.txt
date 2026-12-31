@@ -152,7 +152,6 @@ io/gamestate/boilerplate.cpp -> window/window_city.h
 io/gamestate/file_schemas.h -> content/file_formats.h
 resource/icons.cpp -> platform/renderer.h
 sound/sound.cpp -> platform/vita/vita.h
-widget/city/clouds.cpp -> dev/debug.h
 widget/debug_console.cpp -> dev/debug.h
 widget/debug_console.cpp -> dev/imgui_qconsole.h
 widget/debug_console.cpp -> editor/tool.h

@@ -70,6 +70,10 @@ namespace {
         static void draw_tile_box(das::int2 at, uint32_t fill, uint32_t border) {
             debug_draw_tile_box(at.x, at.y, fill, border);
         }
+        static void draw_debug_rect(das::int2 at, das::int2 size, uint32_t color) {
+            debug_draw_rect_with_contour(at.x, at.y, size.x, size.y, color);
+        }
+        static void draw_debug_crosshair(das::int2 at) { debug_draw_crosshair(at.x, at.y); }
         static float view_scale() { return camera_zoom().get_scale(); }
 
         static void add_debug_line(figure& f, const char* line) { f.debug_lines().emplace_back() = line ? line : ""; }
@@ -157,6 +161,11 @@ void das_bind_debug_overlays(das::Module& module, das::ModuleLibrary& lib) {
       ->args({"image", "at", "mask", "whole"});
     addExtern<DAS_BIND_FUN(B::draw_tile_box)>(module, lib, "draw_tile_box", draw, "B::draw_tile_box")
       ->args({"at", "fill", "border"});
+    addExtern<DAS_BIND_FUN(B::draw_debug_rect)>(module, lib, "draw_debug_rect", draw, "B::draw_debug_rect")
+      ->args({"at", "size", "color"});
+    addExtern<DAS_BIND_FUN(B::draw_debug_crosshair)>(module, lib, "draw_debug_crosshair", draw,
+      "B::draw_debug_crosshair")
+      ->args({"at"});
     addExtern<DAS_BIND_FUN(B::view_scale)>(module, lib, "view_scale", read, "B::view_scale");
 
     addExtern<DAS_BIND_FUN(B::add_debug_line)>(module, lib, "add_debug_line", SideEffects::modifyArgumentAndExternal,

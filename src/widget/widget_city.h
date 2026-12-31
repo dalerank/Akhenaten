@@ -2,15 +2,12 @@
 
 #include "core/point.h"
 #include "core/color.h"
-#include "core/svector.h"
 
 #include "city/tile_draw.h"
 
 struct tooltip_context;
 struct painter;
 class figure;
-
-using screen_space_effect_cb = void(painter &ctx);
 
 struct screen_city_t {
     tile2i current_tile;
@@ -21,7 +18,6 @@ struct screen_city_t {
     bool buildings_flat_view = false;
 
     local_render_context_t render_ctx;
-    svector<screen_space_effect_cb *, 8> screen_space_effects;
 
     int selected_figure_id;
     int highlighted_formation;
@@ -64,8 +60,6 @@ struct screen_city_t {
     void draw_current_select_tile(painter &ctx);
     void draw_placement_and_markers(painter& ctx, bool with_placement_preview);
     void draw_debug_and_finalize(painter& ctx);
-    void add_screen_space_effect(screen_space_effect_cb *effect);
-    void draw_screen_space_effects(painter &ctx);
     bool allow_building_info(tile2i tile);
 
 private:

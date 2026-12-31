@@ -56,6 +56,29 @@ namespace {
         std::vector<uint8_t> _bytes;
     };
 
+    struct das_kept_state {
+        static std::unordered_map<xstring, std::vector<uint8_t>>& all() {
+            static std::unordered_map<xstring, std::vector<uint8_t>> states;
+            return states;
+        }
+
+        static void add(const char* name, const void* initial, int32_t size) {
+            std::vector<uint8_t>& state = all()[name];
+            if (state.size() != (size_t)size) {
+                state.assign((const uint8_t*)initial, (const uint8_t*)initial + size);
+            }
+        }
+
+        static void* bytes(const char* name, int32_t size) {
+            const auto it = all().find(name);
+            if (it == all().end() || it->second.size() != (size_t)size) {
+                logs::error("[das] no kept state %s of %d bytes", name, size);
+                return nullptr;
+            }
+            return it->second.data();
+        }
+    };
+
 } // namespace
 
 void das_bind_saved_state(das::Module& module, das::ModuleLibrary& lib) {
@@ -65,4 +88,10 @@ void das_bind_saved_state(das::Module& module, das::ModuleLibrary& lib) {
       ->args({"section", "initial", "size"});
     addExtern<DAS_BIND_FUN(B::bytes)>(module, lib, "saved_state_bytes", SideEffects::modifyExternal, "B::bytes")
       ->args({"section", "size"});
+
+    using K = das_kept_state;
+    addExtern<DAS_BIND_FUN(K::add)>(module, lib, "add_kept_state", SideEffects::modifyExternal, "K::add")
+      ->args({"name", "initial", "size"});
+    addExtern<DAS_BIND_FUN(K::bytes)>(module, lib, "kept_state_bytes", SideEffects::modifyExternal, "K::bytes")
+      ->args({"name", "size"});
 }

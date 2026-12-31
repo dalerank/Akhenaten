@@ -78,15 +78,6 @@ static void debug_font_line(int* y, e_font font) {
     //    text_draw(font_test_str_extended, 5, *y, font, COLOR_MASK_NONE); *y += line_height;
 }
 
-void debug_text(painter &ctx, pstr str, int x, int y, int indent, pcstr text, int value, color color, e_font font) {
-    text_draw(ctx, (const uint8_t *)string_from_ascii(text), x, y, font, color);
-    text_draw(ctx, (uint8_t*)bstring32(value).c_str(), x + indent, y, font, color);
-}
-
-void debug_text_a(painter &ctx, pstr str, int x, int y, int indent, pcstr text, color color, e_font font) {
-    text_draw(ctx, (const uint8_t *)string_from_ascii(text), x, y, font, color);
-}
-
 void debug_draw_rect_with_contour(int x, int y, int w, int h, color col) {
     g_render.draw_rect(vec2i{x - 1, y - 1}, vec2i{w, h}, COLOR_BLACK);
     g_render.draw_rect(vec2i{x + 1, y + 1}, vec2i{w, h}, COLOR_BLACK);

@@ -12,7 +12,6 @@
 #include "graphics/view/view.h"
 #include "scenario/scenario.h"
 #include "sound/sound.h"
-#include "widget/city/clouds.h"
 #include "widget/debug_console.h"
 
 #if !defined(GAME_PLATFORM_ANDROID)
@@ -25,14 +24,12 @@
 #include <utility>
 #include <vector>
 
-using clouds_config = clouds_t::config_t;
 using sound_channel = sound_manager_t::channel_t;
 
 MAKE_TYPE_FACTORY(SettingValue, setting_variant);
 MAKE_TYPE_FACTORY(GameTime, simulation_time_t);
 MAKE_TYPE_FACTORY(CitySentiment, city_sentiment_t);
 MAKE_TYPE_FACTORY(CityMigration, city_migration_t);
-MAKE_TYPE_FACTORY(CloudsConfig, clouds_config);
 MAKE_TYPE_FACTORY(EnemyArmy, enemy_army);
 MAKE_TYPE_FACTORY(SoundChannel, sound_channel);
 MAKE_TYPE_FACTORY(vec2i, vec2i);
@@ -175,8 +172,6 @@ namespace {
             return name.empty() ? nullptr : ctx->allocateString(name.c_str(), (uint32_t)strlen(name.c_str()), at);
         }
 
-        static clouds_config& cloud_settings() { return clouds().config; }
-
         static int32_t armies_max() { return enemy_armies_t::MAX_ENEMY_ARMIES; }
         static enemy_army& army_at(int32_t index) { return *enemy_armies().get_editable((uint8_t)index); }
         static void each_battalion(const enemy_army& army, const das::TBlock<void, int32_t>& block, das::Context* ctx,
@@ -288,22 +283,6 @@ namespace das {
         }
     };
 
-    struct CloudsConfigAnnotation : ManagedStructureAnnotation<clouds_config, false, false> {
-        CloudsConfigAnnotation(ModuleLibrary& ml) : ManagedStructureAnnotation("CloudsConfig", ml) {
-            DAS_DEBUG_FIELD(num_cloud_ellipses);
-            DAS_DEBUG_FIELD(cloud_alpha_increase);
-            DAS_DEBUG_FIELD(cloud_columns);
-            DAS_DEBUG_FIELD(cloud_rows);
-            DAS_DEBUG_FIELD(cloud_width);
-            DAS_DEBUG_FIELD(cloud_height);
-            DAS_DEBUG_FIELD(cloud_size_ratio);
-            DAS_DEBUG_FIELD(cloud_scale);
-            DAS_DEBUG_FIELD(cloud_min_creation_timeout);
-            DAS_DEBUG_FIELD(cloud_max_creation_timeout);
-            DAS_DEBUG_FIELD(pause_min_frames);
-        }
-    };
-
     struct EnemyArmyAnnotation : ManagedStructureAnnotation<enemy_army, false, false> {
         EnemyArmyAnnotation(ModuleLibrary& ml) : ManagedStructureAnnotation("EnemyArmy", ml) {
             DAS_DEBUG_FIELD(army_id);
@@ -400,7 +379,6 @@ void das_bind_debug(das::Module& module, das::ModuleLibrary& lib) {
     module.addAnnotation(new GameTimeAnnotation(lib));
     module.addAnnotation(new CitySentimentAnnotation(lib));
     module.addAnnotation(new CityMigrationAnnotation(lib));
-    module.addAnnotation(new CloudsConfigAnnotation(lib));
     module.addAnnotation(new EnemyArmyAnnotation(lib));
     module.addAnnotation(new SoundChannelAnnotation(lib));
     das_bind_imgui(module, lib);
@@ -408,7 +386,6 @@ void das_bind_debug(das::Module& module, das::ModuleLibrary& lib) {
     add_debug_state<DAS_BIND_FUN(B::game_time)>(module, lib, "game_time");
     add_debug_state<DAS_BIND_FUN(B::sentiment)>(module, lib, "city_sentiment");
     add_debug_state<DAS_BIND_FUN(B::migration)>(module, lib, "city_migration");
-    add_debug_state<DAS_BIND_FUN(B::cloud_settings)>(module, lib, "clouds_config");
     add_debug_state<DAS_BIND_FUN(B::army_at)>(module, lib, "enemy_army_at", {"index"});
     add_debug_state<DAS_BIND_FUN(B::channel_at)>(module, lib, "sound_channel_at", {"index"});
     add_debug_state<DAS_BIND_FUN(B::mouse_grid_offset)>(module, lib, "camera_mouse_grid_offset");

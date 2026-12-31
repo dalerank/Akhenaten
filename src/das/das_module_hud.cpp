@@ -51,6 +51,7 @@ namespace {
             const viewport_t& view = camera();
             return {view.offset.x, view.offset.y, view.size_pixels.x, view.size_pixels.y};
         }
+        static das::int2 camera_position() { return to_das(camera().camera_position); }
         static das::int2 camera_view_center() { return to_das(camera().view_center); }
         static das::int2 screen_city_current_tile() { return to_das(screen_city().current_tile); }
         static bool screen_city_captures_input() { return screen_city().capture_input; }
@@ -97,6 +98,7 @@ void das_bind_hud(das::Module& module, das::ModuleLibrary& lib) {
     addExtern<DAS_BIND_FUN(B::pick_from_list)>(module, lib, "pick_from_list", action, "B::pick_from_list")
       ->args({"w", "pos", "group", "count", "event"});
     addExtern<DAS_BIND_FUN(B::camera_view_rect)>(module, lib, "camera_view_rect", read, "B::camera_view_rect");
+    addExtern<DAS_BIND_FUN(B::camera_position)>(module, lib, "camera_position", read, "B::camera_position");
     addExtern<DAS_BIND_FUN(B::camera_view_center)>(module, lib, "camera_view_center", read, "B::camera_view_center");
     addExtern<DAS_BIND_FUN(B::screen_city_current_tile)>(module, lib, "screen_city_current_tile", read,
       "B::screen_city_current_tile");

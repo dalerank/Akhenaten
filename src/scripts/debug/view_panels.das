@@ -1,6 +1,7 @@
 module view_panels
 
 require engine_natives
+require game/look/clouds
 
 let UI_PHASES = fixed_array("window", "ui_record", "ui_render")
 
@@ -57,7 +58,8 @@ function clouds_panel() {
     if (imgui_button("Reset Clouds")) {
         clouds_reset()
     }
-    var config & = unsafe(clouds_config())
+    var sky & = unsafe(*cloud_sky())
+    var config & = unsafe(sky.config)
     imgui_begin_table("Clouds")
     edit_row("num_cloud_ellipses", config.num_cloud_ellipses)
     edit_row("cloud_alpha_increase", config.cloud_alpha_increase)
@@ -71,7 +73,7 @@ function clouds_panel() {
     edit_row("cloud_max_creation_timeout", config.cloud_max_creation_timeout)
     edit_row("pause_min_frames", config.pause_min_frames)
     imgui_end_table()
-    for (i in range(clouds_count())) {
+    for (i in range(sky.count)) {
         imgui_tree_node("Cloud{i}", "Cloud {i}")
     }
     imgui_tree_pop()

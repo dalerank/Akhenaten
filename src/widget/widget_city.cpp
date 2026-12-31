@@ -1,5 +1,6 @@
 #include "widget/widget_city.h"
 #include "core/xvalue.h"
+#include "das/das_vm.h"
 #include "widget/city/placement_preview.h"
 #include "core/draw_phase.h"
 #include "graphics/elements/ui.h"
@@ -583,7 +584,7 @@ void screen_city_t::draw_debug_and_finalize(painter& ctx) {
 
     render_queue().finalize(ctx);
 
-    draw_screen_space_effects(ctx);
+    das_vm().script_call("draw_clouds");
     game_debug().draw_render_handlers(ctx);
 }
 
@@ -598,23 +599,6 @@ void screen_city_t::draw_current_select_tile(painter& ctx) {
 
     vec2i pixel = ctx.view->lookup_tile_to_pixel(current_tile);
     debug_draw_tile_box(pixel.x, pixel.y, COLOR_NULL, COLOR_BLACK);
-}
-
-void screen_city_t::add_screen_space_effect(screen_space_effect_cb *effect) {
-    if (!effect) {
-        return;
-    }
-    if (std::find(screen_space_effects.begin(), screen_space_effects.end(), effect) != screen_space_effects.end()) {
-        return;
-    }
-    screen_space_effects.push_back(effect);
-}
-
-void screen_city_t::draw_screen_space_effects(painter &ctx) {
-    OZZY_PROFILER_FUNCTION();
-    for (auto *effect : screen_space_effects) {
-        effect(ctx);
-    }
 }
 
 void screen_city_t::debug_draw_figures(painter &ctx) {

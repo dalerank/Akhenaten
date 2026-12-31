@@ -36,10 +36,6 @@ xstring debug_render_mode_name();
 bstring256 get_terrain_type(pcstr def, tile2i tile);
 bstring256 get_terrain_type(pcstr def, int type);
 
-void debug_text(painter &ctx, pstr str, int x, int y, int indent, pcstr text, int value, color color = COLOR_WHITE, e_font font = FONT_SMALL_OUTLINED);
-void debug_text_a(painter& ctx, pstr str, int x, int y, int indent, pcstr text, color color = COLOR_WHITE,
-  e_font font = FONT_SMALL_OUTLINED);
-
 void debug_draw_rect_with_contour(int x, int y, int w, int h, color col);
 
 void debug_draw_crosshair(int x, int y);

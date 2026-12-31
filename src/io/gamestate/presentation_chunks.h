@@ -24,9 +24,3 @@ struct mods_chunk {
     static void bind_data(io_buffer* iob);
     static void load_defaults();
 };
-
-struct clouds_chunk {
-    static constexpr const char* name = "clouds";
-    static void bind_data(io_buffer* iob);
-    static void load_defaults();
-};
