@@ -2,6 +2,7 @@
 
 #include "io/io_buffer.h"
 #include "core/object_property.h"
+#include "das/das_vm.h"
 
 constexpr uint16_t MAX_PROGRESS_GUILD = 400;
 
@@ -23,4 +24,9 @@ void building_guild::on_create(int orientation) {
     if (base.progress_max <= 0) {
         base.progress_max = MAX_PROGRESS_GUILD;
     }
+}
+
+building* building_guild::find_statue_task() {
+    const int statue_id = das_vm().script_call("statue_to_serve").as_int32();
+    return statue_id > 0 ? building_get(statue_id) : nullptr;
 }

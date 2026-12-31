@@ -1,7 +1,6 @@
 #include "figure_bricklayer.h"
 
 #include "building/building_bricklayers_guild.h"
-#include "building/building_statue.h"
 #include "building/monument_mastaba_engine.h"
 #include "building/monument_pyramid_figure.h"
 #include "building/monuments.h"
@@ -9,6 +8,7 @@
 #include "game/simulation_time.h"
 #include "grid/road_access.h"
 #include "core/config_registry.h"
+#include "das/das_vm.h"
 
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(figure_bricklayer);
 
@@ -60,9 +60,7 @@ void figure_bricklayer::assign_statue_task(building *statue) {
     base.roam_length = 0;
     base.wait_ticks = 0;
     route_remove();
-    if (auto *impl = statue->dcast()) {
-        impl->add_workers(id());
-    }
+    statue->set_figure(BUILDING_SLOT_SERVICE, id());
     advance_action(ACTION_1_BRICKLAYER_GO_TO_SITE);
 }
 
@@ -78,10 +76,6 @@ bool figure_bricklayer::try_find_task() {
     if (building_monument_find_bricklayer_task(id())) {
         assign_monument_task(runtime_data().part_bid);
         return true;
-    }
-
-    if (!building_statue::guild_service_enabled()) {
-        return false;
     }
 
     if (auto *statue = building_bricklayers_guild::find_statue_task()) {
@@ -249,9 +243,7 @@ void figure_bricklayer::figure_action() {
         if (rd.serving_statue) {
             base.wait_ticks++;
             if (base.wait_ticks > simulation_time_t::ticks_in_day * 2) {
-                if (auto statue = smart_cast<building_statue>(worked)) {
-                    statue->set_service(100);
-                }
+                das_vm().script_call("serve_statue", {bvariant((int32_t)worked->id)});
                 advance_action(ACTION_3_BRICKLAYER_RETURN_HOME);
             }
             break;

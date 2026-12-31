@@ -25,7 +25,6 @@ class building;
     X(medium_mastaba)          \
     X(large_mastaba)           \
     X(pavilion)                \
-    X(statue)                  \
     X(ferry)                   \
     X(fort)                    \
     X(fort_ground)             \

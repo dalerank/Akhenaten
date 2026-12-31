@@ -1,7 +1,6 @@
 #include "figure_carpenter.h"
 
 #include "building/building_guild_carpenters.h"
-#include "building/building_statue.h"
 #include "building/monument_caesareum.h"
 #include "building/monument_abu_simbel.h"
 #include "building/monument_pharos_lighthouse.h"
@@ -98,7 +97,7 @@ void figure_carpenter::assign_statue_task(building *statue) {
     base.roam_length = 0;
     base.wait_ticks = 0;
     route_remove();
-    statue->dcast()->add_workers(id());
+    statue->set_figure(BUILDING_SLOT_SERVICE, id());
     advance_action(ACTION_1_CARPENTER_GO_TO_SITE);
 }
 
@@ -106,10 +105,6 @@ bool figure_carpenter::try_find_task() {
     if (auto *monument = building_carpenters_guild::find_monument_task(tile())) {
         assign_monument_task(monument);
         return true;
-    }
-
-    if (!building_statue::guild_service_enabled()) {
-        return false;
     }
 
     if (auto *statue = building_carpenters_guild::find_statue_task()) {
@@ -357,9 +352,7 @@ void figure_carpenter::figure_action() {
         base.set_flag(e_figure_flag_invisible, false);
 
         if (rd.serving_statue) {
-            if (auto statue = smart_cast<building_statue>(worked)) {
-                statue->set_service(100);
-            }
+            das_vm().script_call("serve_statue", {bvariant((int32_t)worked->id)});
             advance_action(ACTION_3_CARPENTER_RETURN_HOME);
             break;
         }

@@ -20,6 +20,5 @@ public:
     bool can_spawn_carpenter() const;
 
     static building *find_monument_task(tile2i from);
-    static building *find_statue_task();
 };
 ANK_CONFIG_STRUCT(building_carpenters_guild::static_params, progress_ready, progress_cap, timber_load)

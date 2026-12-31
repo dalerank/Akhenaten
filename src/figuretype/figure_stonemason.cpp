@@ -11,7 +11,6 @@
 #include "building/monument_sun_temple.h"
 #include "building/monument_alexandria_library.h"
 #include "building/monument_mausoleum.h"
-#include "building/building_statue.h"
 #include "building/monuments.h"
 #include "building/monument_pyramid_figure.h"
 #include "game/simulation_time.h"
@@ -392,10 +391,7 @@ void figure_stonemason::figure_action() {
     case ACTION_14_MASON_WORK_STATUE_WALL:
         base.wait_ticks++;
         if (base.wait_ticks > simulation_time_t::ticks_in_day * 2) {
-            auto statue = smart_cast<building_statue>(building_get(runtime_data().destination_bid));
-            if (statue) {
-                statue->set_service(100);
-            }
+            das_vm().script_call("serve_statue", {bvariant((int32_t)runtime_data().destination_bid)});
             advance_action(ACTION_6_MASON_RETURN_HOME);
         }
         break;

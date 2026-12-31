@@ -15,7 +15,5 @@ public:
     int max_active_bricklayers() const;
     int bricklayers_out() const;
     bool can_spawn_bricklayer() const;
-
-    static building *find_statue_task();
 };
 ANK_CONFIG_STRUCT(building_bricklayers_guild::static_params, staff_tiers)

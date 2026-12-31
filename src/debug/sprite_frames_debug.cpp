@@ -2,9 +2,9 @@
 #include "dev/debug.h"
 
 #include "building/building.h"
-#include "building/building_statue.h"
 #include "building/building_temple_complex.h"
 #include "building/construction/build_planner.h"
+#include "das/das_vm.h"
 #include "grid/building.h"
 #include "grid/property.h"
 #include "grid/sprite.h"
@@ -54,11 +54,10 @@ static void draw_sprite_frames_tile(vec2i pixel, tile2i point, painter &ctx) {
             break;
         case BUILDING_SMALL_STATUE:
         case BUILDING_MEDIUM_STATUE:
-        case BUILDING_LARGE_STATUE: {
-            auto statue = b->dcast_statue();
-            debug_text(ctx, str, x1, y + 10, 0, "", statue->runtime_data().variant, COLOR_WHITE);
+        case BUILDING_LARGE_STATUE:
+            debug_text(ctx, str, x1, y + 10, 0, "",
+              das_vm().script_call("statue_style", {bvariant((int32_t)b_id)}).as_int32(), COLOR_WHITE);
             break;
-        }
         case BUILDING_TEMPLE_COMPLEX_OSIRIS:
         case BUILDING_TEMPLE_COMPLEX_RA:
         case BUILDING_TEMPLE_COMPLEX_PTAH:

@@ -1,6 +1,5 @@
 #include "building_stonemason_guild.h"
 
-#include "building/building_statue.h"
 #include "building/monuments.h"
 #include "figuretype/figure_stonemason.h"
 #include "city/city.h"
@@ -9,7 +8,6 @@
 #include "core/calc.h"
 #include "figure/figure.h"
 #include "core/random.h"
-#include "game/game_config.h"
 #include "core/config_registry.h"
 
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(building_stonemason_guild);
@@ -87,38 +85,15 @@ void building_stonemason_guild::spawn_figure() {
         return;
     }
 
-    if (!building_statue::guild_service_enabled()) {
-        return;
-    }
-
     // If no monument is found, create a stonemason figure with a statue destination
-    int min_service_value = 9999;
-    building_impl *min_service_statue = nullptr;
-    buildings_valid_do([&] (building &b) {
-        const auto statue = b.dcast_statue();
-        if (!statue) {
-            return;
-        }
-
-        const bool has_worker = statue->get_figure_id(BUILDING_SLOT_SERVICE) != 0;
-        if (has_worker) {
-            return;
-        }
-
-        const int value = statue->service();
-        if (value < min_service_value) {
-            min_service_value = value;
-            min_service_statue = statue;
-        }
-    });
-
-    if (min_service_statue) {
-        auto f = create_figure_with_destination(FIGURE_STONEMASON, &min_service_statue->base, (e_figure_action)ACTION_11_MASON_CREATED_ROAMING, BUILDING_SLOT_SERVICE);
-        min_service_statue->add_workers(f->id);
+    if (building* statue = find_statue_task()) {
+        auto f = create_figure_with_destination(FIGURE_STONEMASON, statue,
+          (e_figure_action)ACTION_11_MASON_CREATED_ROAMING, BUILDING_SLOT_SERVICE);
+        statue->set_figure(BUILDING_SLOT_SERVICE, f->id);
         f->wait_ticks = random_short() % 30;
         auto mason = smart_cast<figure_stonemason>(f);
         if (mason) {
-            mason->runtime_data().destination_bid = min_service_statue->id();
+            mason->runtime_data().destination_bid = statue->id;
         }
         return;
     }

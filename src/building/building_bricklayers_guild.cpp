@@ -1,34 +1,11 @@
 #include "building_bricklayers_guild.h"
 
-#include "building/building_statue.h"
 #include "city/city.h"
-#include "city/city_buildings.h"
 #include "city/city_figures.h"
 #include "figuretype/figure_bricklayer.h"
 #include "core/config_registry.h"
 
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(building_bricklayers_guild);
-
-
-building *building_bricklayers_guild::find_statue_task() {
-    int min_service_value = 9999;
-    building *best = nullptr;
-    buildings_valid_do([&](building &b) {
-        auto *statue = b.dcast_statue();
-        if (!statue) {
-            return;
-        }
-        if (statue->get_figure_id(BUILDING_SLOT_SERVICE) != 0) {
-            return;
-        }
-        const int value = statue->service();
-        if (value < min_service_value) {
-            min_service_value = value;
-            best = &b;
-        }
-    });
-    return best;
-}
 
 int building_bricklayers_guild::max_active_bricklayers() const {
     const int pct = worker_percentage();

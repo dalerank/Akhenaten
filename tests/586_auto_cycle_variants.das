@@ -1,4 +1,5 @@
 require tests/integral_test
+require game/buildings/statue
 
 // Auto-cycle building looks (Enhanced, gameui_auto_cycle_variants, default off): every statue placed in one
 // build session takes the next look the variant step gives; the rotate key moves the cycle along by hand.
@@ -10,14 +11,14 @@ let OG_LOOKS = 4
 let REMAKE_LOOKS_COUNT = 5
 let NEVER = -1
 
-struct Statue {
+struct PlacedStatue {
     look : int
     facing : int
 }
 
-function place_row(kind : BuildingType; count : int; rotate_before : int = NEVER) : array<Statue> {
+function place_row(kind : BuildingType; count : int; rotate_before : int = NEVER) : array<PlacedStatue> {
     let tiles <- construct_row_tiles(kind, 2, 10, count)
-    var row : array<Statue>
+    var row : array<PlacedStatue>
     check(test_planner_enter_build_mode(kind), "the build mode of {kind}")
     for (tile, i in tiles, count()) {
         if (i == rotate_before) {
@@ -27,7 +28,7 @@ function place_row(kind : BuildingType; count : int; rotate_before : int = NEVER
         check(planner_accepts(tile), "the tile {tile} is free")
         let id = construct_at(kind, tile)
         check(id != 0, "the statue {i} is placed")
-        row.push(Statue(look = test_building_property_int(id, "variant"),
+        row.push(PlacedStatue(look = statue_style(id),
             facing = test_building_property_int(id, "orientation")))
     }
     test_planner_exit_build_mode()

@@ -5,12 +5,12 @@ require building_config public
 require building_data public
 
 struct StatueData {
-    style : uint8
-    statue_offset : uint8
-    temple_complex_upgrades : uint8
-    resources_pct : uint8[RESOURCES_MAX]
+    spare : uint8[49]
     service : uint8
-    upgrades : uint8
+    statue_offset : uint8
+    spare_2 : uint8
+    style : uint8
+    resources_pct : uint8[RESOURCES_MAX]
 }
 
 struct StatueLook {
@@ -23,6 +23,7 @@ struct Config {
     edge_margin : int = 3
     og_looks : int = 4
     orientations : int = 4
+    full_service : int = 100
 }
 
 let settings = Config()
@@ -31,8 +32,49 @@ function wrapped(value, count : int) : int {
     return (value % count + count) % count
 }
 
+function is_statue(b : Building) : bool {
+    return building_params(b.building_type).flags.is_statue
+}
+
+[script_call]
+function statue_to_serve() : int {
+    if (!game_feature.gameplay_change_guild_statue_service) {
+        return 0
+    }
+    var found = 0
+    var least = INT_MAX
+    each_building($(var b : Building) {
+        if (!is_statue(b) || b.has_figure(BuildingSlot.service)) {
+            return
+        }
+        let service = int(b.data(type<StatueData>).service)
+        if (service < least) {
+            least = service
+            found = int(b.id)
+        }
+    })
+    return found
+}
+
+[script_call]
+function serve_statue(id : int) {
+    var b & = unsafe(get_building(id))
+    if (is_statue(b)) {
+        b.data(type<StatueData>).service = uint8(settings.full_service)
+    }
+}
+
+[script_call]
+function statue_style(id : int) : int {
+    return int(get_building(id).data(type<StatueData>).style)
+}
+
 struct Statue : BuildingBase {
     d : StatueData?
+
+    function saved_bytes() : int {
+        return typeinfo sizeof(type<StatueData>)
+    }
 
     function looks_count() : int {
         return 0

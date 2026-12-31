@@ -21,6 +21,8 @@ public:
 
     virtual void on_create(int orientation) override;
     virtual void bind_dynamic(io_buffer* iob) override;
+
+    static building* find_statue_task();
 };
 
 ANK_CONFIG_PROPERTY(building_guild::runtime_data_t, max_walkers)

@@ -1,6 +1,5 @@
 #include "building_guild_carpenters.h"
 
-#include "building/building_statue.h"
 #include "building/monuments.h"
 #include "city/city.h"
 #include "city/city_buildings.h"
@@ -83,26 +82,6 @@ building *building_carpenters_guild::find_monument_task(tile2i /*from*/) {
     return first_monument_of_types({BUILDING_MAUSOLEUM});
 }
 
-building *building_carpenters_guild::find_statue_task() {
-    int min_service_value = 9999;
-    building *best = nullptr;
-    buildings_valid_do([&](building &b) {
-        auto *statue = b.dcast_statue();
-        if (!statue) {
-            return;
-        }
-        if (statue->get_figure_id(BUILDING_SLOT_SERVICE) != 0) {
-            return;
-        }
-        const int value = statue->service();
-        if (value < min_service_value) {
-            min_service_value = value;
-            best = &b;
-        }
-    });
-    return best;
-}
-
 int building_carpenters_guild::max_active_carpenters() const {
     const int pct = worker_percentage();
     if (pct >= 100) {
@@ -167,10 +146,7 @@ void building_carpenters_guild::spawn_figure() {
     }
 
     building *monument = find_monument_task(base.road_access);
-    building *statue = nullptr;
-    if (!monument && building_statue::guild_service_enabled()) {
-        statue = find_statue_task();
-    }
+    building* statue = monument ? nullptr : find_statue_task();
     if (!monument && !statue) {
         return;
     }
