@@ -676,7 +676,7 @@ localization_it = [
   {key:"#stonemason_city_is_good", text:"Questa città è solida! Buone fondamenta per grandi monumenti."}
   {key:"#stonemason_city_is_amazing", text:"La città migliore per cui abbia lavorato. Queste pietre dureranno per sempre!"}
   {key:"#reed_to_the_marsh_i_march", group:215, id:0}
-  {key:"#reed_will_make_some_fine_papyrus", text:"Da queste canne verrà un ottimo papiro."}
+  {key:"#reed_will_make_some_fine_papyrus", group:215, id:1}
   {key:"#reed_disease_risk", text:"Febbre nelle paludi. Difficile tagliare le canne con le mani che tremano."}
   {key:"#reed_no_food_in_city", text:"Granai vuoti? Un raccoglitore di canne affamato taglia fasci storti."}
   {key:"#reed_city_have_no_army", text:"Nessun forte? Un'incursione e queste paludi saranno degli invasori."}
@@ -1306,6 +1306,27 @@ localization_it = [
   {key:"#musician_city_not_bad", text:"Questa città potrebbe andare molto peggio, immagino."}
   {key:"#musician_city_is_good", text:"Spero che continueremo a fare bella musica in questa città ancora a lungo."}
   {key:"#senet_i_like_festivals", group:229, id:10}
+  {key:"#senet_disease_in_city", group:229, id:0}
+  {key:"#senet_city_low_sentiment", group:229, id:1}
+  {key:"#senet_city_not_safety_workers_leaving", group:229, id:2}
+  {key:"#senet_salary_too_low", group:229, id:3}
+  {key:"#senet_gods_are_angry", group:229, id:4}
+  {key:"#senet_city_verylow_sentiment", group:229, id:5}
+  {key:"#senet_much_unemployments", group:229, id:6}
+  {key:"#senet_low_entertainment", group:229, id:7}
+  {key:"#senet_city_is_good", group:229, id:8}
+  {key:"#senet_city_is_amazing", group:229, id:9}
+  {key:"#juggler_i_like_festivals", group:226, id:10}
+  {key:"#juggler_disease_in_city", group:226, id:0}
+  {key:"#juggler_city_low_sentiment", group:226, id:1}
+  {key:"#juggler_city_not_safety_workers_leaving", group:226, id:2}
+  {key:"#juggler_salary_too_low", group:226, id:3}
+  {key:"#juggler_gods_are_angry", group:226, id:4}
+  {key:"#juggler_city_verylow_sentiment", group:226, id:5}
+  {key:"#juggler_much_unemployments", group:226, id:6}
+  {key:"#juggler_low_entertainment", group:226, id:7}
+  {key:"#juggler_city_is_good", group:226, id:8}
+  {key:"#juggler_city_is_amazing", group:226, id:9}
   {key:"#taxman_desease_can_start_at_any_moment", text:"Sembra che una malattia stia mettendo a dura prova la salute della gente. Prego che non arrivi la peste."}
   {key:"#taxman_no_food_in_city", text:"Vorrei che la gente potesse pagare le tasse in cibo. Ho una fame!"}
   {key:"#taxman_city_have_no_army", text:"La nostra città non sembra in grado di difendersi!"}

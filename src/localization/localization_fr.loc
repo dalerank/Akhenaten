@@ -1408,6 +1408,27 @@ localization_fr = [
   { key:"#musician_city_not_bad", text:"Cette cité pourrait être pire, je pense." }
   { key:"#musician_city_is_good", text:"J'espère continuer encore longtemps à jouer de la belle musique dans cette cité." }
   { key:"#senet_i_like_festivals", group:229, id:10 }
+  { key:"#senet_disease_in_city", group:229, id:0 }
+  { key:"#senet_city_low_sentiment", group:229, id:1 }
+  { key:"#senet_city_not_safety_workers_leaving", group:229, id:2 }
+  { key:"#senet_salary_too_low", group:229, id:3 }
+  { key:"#senet_gods_are_angry", group:229, id:4 }
+  { key:"#senet_city_verylow_sentiment", group:229, id:5 }
+  { key:"#senet_much_unemployments", group:229, id:6 }
+  { key:"#senet_low_entertainment", group:229, id:7 }
+  { key:"#senet_city_is_good", group:229, id:8 }
+  { key:"#senet_city_is_amazing", group:229, id:9 }
+  { key:"#juggler_i_like_festivals", group:226, id:10 }
+  { key:"#juggler_disease_in_city", group:226, id:0 }
+  { key:"#juggler_city_low_sentiment", group:226, id:1 }
+  { key:"#juggler_city_not_safety_workers_leaving", group:226, id:2 }
+  { key:"#juggler_salary_too_low", group:226, id:3 }
+  { key:"#juggler_gods_are_angry", group:226, id:4 }
+  { key:"#juggler_city_verylow_sentiment", group:226, id:5 }
+  { key:"#juggler_much_unemployments", group:226, id:6 }
+  { key:"#juggler_low_entertainment", group:226, id:7 }
+  { key:"#juggler_city_is_good", group:226, id:8 }
+  { key:"#juggler_city_is_amazing", group:226, id:9 }
   { key:"#taxman_desease_can_start_at_any_moment", text:"Il semble qu'une maladie affecte la population. J'espère que la peste ne va pas s'installer ." }
   { key:"#taxman_no_food_in_city", text:"Les habitants devraient payer leurs impôts en nourriture. J'ai si faim !" }
   { key:"#taxman_city_have_no_army", text:"Notre ville n'est pas en mesure de se défendre !" }
@@ -1701,7 +1722,7 @@ localization_fr = [
   { key:"#embalmer_reputation_is_low", text:"Il semblerait que la ville ait mauvaise réputation. Nous risquons d'être attaqués !" }
   { key:"#embalmer_unemployment_is_high", text:"J'ai la chance de pouvoir travailler, ce qui n'est pas le cas de tout le monde." }
   { key:"#embalmer_low_entertainment", text:"Je passe mon temps à travailler. Il n'y a rien d'autre à faire ici." }
-  { key:"#embalmer_city_is_ok", text:"Autant vivre ici. C'est à peu près aussi bien qu'ailleurs." }
+  { key:"#embalmer_city_is_ok", group:240, id:8 }
   { key:"#embalmer_city_is_the_best", text:"J'espère rester ici toute ma vie !" }
   { key:"#embalmer_health_worsening", text:"L'hygiène semble empirer dans toute la cité." }
   { key:"#drunkard_need_drink", text:"Je suis sec comme le désert. C'est l'heure de boire un coup !" }
