@@ -488,4 +488,3 @@ void build_terrain_caches() {
     }
     return;
 }
-

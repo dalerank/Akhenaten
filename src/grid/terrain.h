@@ -168,4 +168,3 @@ void map_normalize_outside_diamond_region(tile2i tmin, tile2i tmax);
 bool map_terrain_is_near_ferry_route(int base_offset, int radius);
 
 void build_terrain_caches();
-

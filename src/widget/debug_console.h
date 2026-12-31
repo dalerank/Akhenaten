@@ -43,7 +43,7 @@ void game_debug_show_property(pcstr field, const int &v, bool disabled = false);
 void game_debug_show_property(pcstr field, const uint8_t &v, xspan<pcstr> modes, bool disabled = false);
 void game_debug_show_property(pcstr field, const float &v, bool disabled = false);
 void game_debug_set_property_opt(float opt);
-void game_debug_show_property(pcstr field, const double &v, bool disabled = false);
+void game_debug_show_property(pcstr field, const double& v, bool disabled = false);
 void game_debug_show_property(pcstr field, const int8_t &v, bool disabled = false);
 void game_debug_show_property(pcstr field, const short &v, bool disabled = false);
 void game_debug_show_property(pcstr field, const uint8_t &v, bool disabled = false);
@@ -53,7 +53,7 @@ void game_debug_show_property(pcstr field, const pcstr v);
 void game_debug_show_property(pcstr field, const xstring &v, bool disabled = false);
 void game_debug_show_property(pcstr field, const vec2i &v, bool disabled = false);
 void game_debug_show_property(pcstr field, const tile2i &v, bool disabled = false);
-void game_debug_show_property(pcstr field, const std::function<void()> &f, bool disabled = false);
+void game_debug_show_property(pcstr field, const std::function<void()>& f, bool disabled = false);
 void game_debug_show_property(pcstr field, const setting_variant &d, bool disabled = false);
 
 #else
@@ -68,7 +68,8 @@ inline void game_debug_show_property(...) {}
 inline void game_imgui_overlay_begin_frame() {}
 inline void game_debug_show_property(pcstr, pcstr, bool disabled = false) {}
 inline void game_debug_show_property(pcstr field, const setting_variant &, bool disabled = false) {}
-inline void game_debug_show_property(pcstr, const xstring &, bool disabled = false) {}
+inline void game_debug_show_property(pcstr, const xstring&, bool disabled = false) {
+}
 inline void game_imgui_overlay_init() {}
 inline bool game_imgui_overlay_handle_event(...) { return false; }
 inline void game_toggle_debug_console() {}

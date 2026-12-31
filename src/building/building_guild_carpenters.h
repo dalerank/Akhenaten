@@ -19,6 +19,6 @@ public:
     int max_active_carpenters() const;
     bool can_spawn_carpenter() const;
 
-    static building *find_monument_task(tile2i from);
+    static building* find_monument_task(tile2i from);
 };
 ANK_CONFIG_STRUCT(building_carpenters_guild::static_params, progress_ready, progress_cap, timber_load)

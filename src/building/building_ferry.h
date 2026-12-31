@@ -30,7 +30,7 @@ public:
         int16_t linked_building_id;
     } BUILDING_RUNTIME_DATA_T;
 
-    virtual building_ferry *dcast_ferry() override { return this; }
+    virtual building_ferry* dcast_ferry() override { return this; }
 
     virtual void bind_dynamic(io_buffer* iob) override;
     virtual bool draw_ornaments_and_animations_height(painter &ctx, vec2i point, tile2i tile, color color_mask) override;
