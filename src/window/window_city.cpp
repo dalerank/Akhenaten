@@ -24,7 +24,6 @@
 #include "grid/grid.h"
 #include "scenario/scenario.h"
 #include "scenario/invasion_auto_resolve.h"
-#include "widget/top_menu.h"
 #include "widget/widget_sidebar.h"
 #include "widget/widget_city.h"
 #include "widget/widget_figure_follow.h"
@@ -122,6 +121,10 @@ void window_city::draw_background(int flags) {
 
 void window_city::draw_panels() {
     ui::widget_event(&window_city::instance(), __func__, {});
+}
+
+void window_city::draw_top_menu() {
+    ui::widget_event(this, __func__, {});
 }
 
 void window_city::draw_construction_buttons() {
@@ -263,7 +266,7 @@ void window_city::draw_foreground(UiFlags flags) {
     {
         ui::hud_scope hud("top_menu", {0, 0}, {screen_width(), TOP_MENU_HEIGHT});
         render_stats::phase_scope phase(render_stats::phase_top_menu);
-        top_menu_draw_bar();
+        ui::widget_event(this, "draw_top_bar", {});
     }
     ui::move_commands_below(top_menu_commands, sidebar_commands);
     ui::widget_event(this, __func__, {});

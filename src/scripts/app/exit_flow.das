@@ -24,7 +24,6 @@ function confirm_exit_to_main_menu() {
 
 [script_call]
 function leave_city() {
-    top_menu_clear()
     if (ironwill() && !save_checkpoint("exit to menu")) {
         ui_window_city_show()
         return

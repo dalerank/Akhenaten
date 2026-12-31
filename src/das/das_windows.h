@@ -9,6 +9,10 @@
 struct das_window;
 struct das_windows_program;
 
+namespace das {
+    class Context;
+} // namespace das
+
 namespace ui {
     struct widget;
     struct window_params;
@@ -31,6 +35,7 @@ struct das_windows_t {
     void event(das_window& window, ui::widget& w, const xstring& name, const bvariant_map& payload);
     bvariant call(das_window& window, ui::widget& w, const xstring& method, const bvariant_map& payload);
     void game_event(const xstring& name, const bvariant_map& payload);
+    void* object(const xstring& section, pcstr type, const das::Context& caller);
 
 private:
     das_windows_program* program = nullptr;

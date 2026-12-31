@@ -258,18 +258,18 @@
         <details>
           <summary>Top menu config — <code>src/scripts/windows/top_menu.das</code></summary>
           <div class="details-body">
-            <p><span class="file-ref">src/scripts/windows/top_menu.das</span> defines <code>top_menu_widget</code>: the <code>headers</code> block (file, options, help, advisors, plus debug/render headers) and one items block per menu. The right-aligned <code>ui</code> block defines the <code>date</code>, <code>population</code>, and <code>funds</code> links and the <code>rotate_left / rotate_reset / rotate_right</code> controls.</p>
+            <p><span class="file-ref">src/scripts/windows/top_menu.das</span> is the whole menu, the struct <code>TopMenu</code> of the window <code>top_menu_submenu</code>. The table <code>HEADERS</code> lists the headers (file, options, help, overseers, plus the debug ones), <code>ITEMS</code> the lines under them; a click on a line calls the method <code>on_&lt;event&gt;</code>.</p>
             <ul style="font-size:0.82rem;line-height:1.9;padding-left:1.2rem">
-              <li><code>top_menu_widget_draw</code> (on <code>top_menu_widget_draw</code> event) writes the funds text — <code>__loc(6,0) + treasury</code>, red font when treasury &lt; 0 — and the cached date / population strings.</li>
-              <li><code>top_menu_update_population_text</code> / <code>top_menu_update_date_text</code> rebuild those strings on <code>event_population_changed</code> and <code>event_advance_day</code>.</li>
-              <li>Right-click handlers <code>top_menu_*_explanation</code> open <code>message_game_control_*_display</code> dialogs for date, population, and money.</li>
-              <li>The <code>advisors</code> header items carry <code>group&nbsp;4</code> ids matching the <code>ADVISOR_*</code> enum.</li>
+              <li><code>draw_bar</code> draws the bar, <code>draw_over_bar</code> the headers and the date, population and funds over it (red funds when the treasury is below 0).</li>
+              <li><code>handle_bar</code> takes the clicks on the bar: a header opens its lines, the arrows rotate the map, a right-click on the date, population or funds opens <code>message_game_control_*</code>.</li>
+              <li>The items of the overseers open the advisor named in their field <code>advisor</code>.</li>
+              <li>The city window (<span class="file-ref">src/scripts/windows/window_city.das</span>), the build menu and the overlay menu draw it through <code>top_menu()</code>.</li>
             </ul>
           </div>
         </details>
 
         <details>
-          <summary>C++ renderers — <code>src/widget/widget_sidebar.cpp</code>, <code>widget_top_menu_game.cpp</code></summary>
+          <summary>C++ renderer — <code>src/widget/widget_sidebar.cpp</code></summary>
           <div class="details-body">
             <p><span class="file-ref">src/widget/widget_sidebar.cpp</span> drives the panel:</p>
             <ul style="font-size:0.82rem;line-height:1.9;padding-left:1.2rem">
@@ -277,7 +277,6 @@
               <li><code>widget_minimap_draw()</code> renders the overview map at <code>MINIMAP_Y_OFFSET</code>; the minimap itself lives in <span class="file-ref">src/widget/widget_minimap.cpp</span>.</li>
               <li>Buttons are darkened (<code>UiFlags_Darkened</code>) unless the active window is <code>window_city</code> or <code>build_menu_widget</code>.</li>
             </ul>
-            <p><span class="file-ref">src/widget/widget_top_menu_game.cpp</span> implements <code>top_menu_widget_t</code>: header hit-testing (<code>bar_handle_mouse</code>), sub-menu drawing (<code>sub_menu_draw_text</code>), and item dispatch (<code>menu_handle_mouse</code>). The money / population / date texts are drawn from the <code>ui</code> block in <code>draw_foreground</code>.</p>
           </div>
         </details>
 

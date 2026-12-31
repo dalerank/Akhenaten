@@ -7,6 +7,7 @@
 #include "core/log.h"
 #include "das/das_types.h"
 #include "das/das_value.h"
+#include "das/das_windows.h"
 #include "graphics/elements/ui.h"
 #include "graphics/elements/ui_params.h"
 #include "graphics/image.h"
@@ -276,6 +277,10 @@ namespace {
             return img ? das::int2(img->width, img->height) : das::int2(0, 0);
         }
 
+        static void* window_object(const char* name, const char* type, das::Context* ctx) {
+            return das_windows().object(xstring(name ? name : ""), type ? type : "", *ctx);
+        }
+
         static object_info& get_object_info() { return common_info_window::get_object_info(); }
         static char* object_info_help_link(const object_info& info, das::Context* ctx, das::LineInfoArg* at) {
             return text_copy(info.help_link.c_str(), ctx, at);
@@ -494,6 +499,10 @@ void das_bind_windows(das::Module& module, das::ModuleLibrary& lib) {
     addExtern<DAS_BIND_FUN(B::window_pos)>(module, lib, ".`pos", read, "B::window_pos")->args({"w"});
     addExtern<DAS_BIND_FUN(B::window_set_pos)>(module, lib, ".`pos`clone", write, "B::window_set_pos")
       ->args({"w", "value"});
+
+    addExtern<DAS_BIND_FUN(B::window_object)>(module, lib, "window_object", SideEffects::modifyExternal,
+      "B::window_object")
+      ->args({"name", "type", "context"});
 
     addExtern<DAS_BIND_FUN(B::element_id)>(module, lib, ".`id", read, "B::element_id")->args({"e", "context", "at"});
     addExtern<DAS_BIND_FUN(B::element_text)>(module, lib, ".`text", read, "B::element_text")

@@ -119,6 +119,10 @@ struct TopMenu : DropMenu {
         self.clear()
     }
 
+    function on_event_show_main_menu() {
+        self.clear()
+    }
+
     function draw_all() {
         self.draw_bar()
         self.draw_over_bar()
@@ -478,6 +482,17 @@ struct TopMenu : DropMenu {
 
     function on_buildings() {
         game_set_debug_render_mode_name(game_debug_render_mode_name() == "building" ? "" : "building")
+    }
+}
+
+function top_menu() : TopMenu? {
+    return window_object("top_menu_submenu", type<TopMenu>)
+}
+
+function draw_top_menu() {
+    var menu = top_menu()
+    if (menu != null) {
+        menu.draw_all()
     }
 }
 

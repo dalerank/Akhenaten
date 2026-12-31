@@ -4,7 +4,6 @@
 #include "graphics/elements/ui.h"
 #include "graphics/screen.h"
 #include "graphics/window.h"
-#include "widget/top_menu.h"
 #include "widget/widget_city.h"
 #include "widget/widget_figure_follow.h"
 #include "widget/widget_sidebar.h"
@@ -75,7 +74,7 @@ void window_city_mode::draw_tooltip(tooltip_context* c) {
 void window_city_mode::draw_foreground(int) {
     {
         ui::hud_scope hud("top_menu", {0, 0}, {screen_width(), TOP_MENU_HEIGHT});
-        top_menu_draw();
+        window_city::instance().draw_top_menu();
     }
     ui::world_item();
     window_city_draw();

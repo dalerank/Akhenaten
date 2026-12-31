@@ -1,6 +1,7 @@
 module overlay_menu
 
 require window_base
+require top_menu
 
 struct OverlayGroup {
     title : string
@@ -125,7 +126,7 @@ struct OverlayMenu : WindowBase {
 
     function draw() {
         ui_window_city_draw_panels()
-        top_menu_draw()
+        draw_top_menu()
         ui_widget_sidebar_city_draw_foreground()
         ui_window_city_draw()
 

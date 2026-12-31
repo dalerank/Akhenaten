@@ -40,6 +40,16 @@ struct das_window {
     uint32_t widget_offset = 0;
     std::unordered_map<xstring, method> methods;
     std::unordered_map<xstring, method*> events;
+
+    bool derives(pcstr type_name) const {
+        const das::Structure* st = type;
+        while (st && st->name != type_name) {
+            st = st->parent;
+        }
+        return st != nullptr;
+    }
+
+    void attach(ui::widget& w) { *(ui::widget**)(self + widget_offset) = &w; }
 };
 
 struct das_windows_program {
@@ -178,7 +188,7 @@ struct das_windows_program {
         if (method.failed || !create(window)) {
             return {};
         }
-        *(ui::widget**)(window.self + window.widget_offset) = &w;
+        window.attach(w);
 
         das::Context& ctx = script.context();
         vec4f args[16];
@@ -242,6 +252,17 @@ void das_windows_t::game_event(const xstring& name, const bvariant_map& payload)
             event(*window, *opened, name, payload);
         }
     }
+}
+
+void* das_windows_t::object(const xstring& section, pcstr type, const das::Context& caller) {
+    das_window* window = find(section);
+    if (!window || &caller != &program->script.context() || !window->derives(type) || !program->create(*window)) {
+        return nullptr;
+    }
+    if (autoconfig_window* opened = autoconfig_window::find(section)) {
+        window->attach(*opened);
+    }
+    return window->self;
 }
 
 void das_windows_t::shutdown() {

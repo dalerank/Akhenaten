@@ -40,7 +40,6 @@
 #include "window/window_building_info.h"
 #include "window/window_figure_info.h"
 #include "window/window_city.h"
-#include "widget/top_menu.h"
 #include "widget/widget_sidebar.h"
 #include "game/localization.h"
 #include "core/log.h"
@@ -254,7 +253,7 @@ void window_building_info::draw_background(int) {
 
     animation_timers().enabled = false;
     window_city_draw_panels();
-    top_menu_draw();
+    window_city::instance().draw_top_menu();
     window_city_draw();
     widget_sidebar_city_draw_foreground();
     context.ui->window_info_background(context);

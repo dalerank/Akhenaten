@@ -108,7 +108,6 @@ function replay_mission() {
         }
         return
     }
-    top_menu_clear()
     if (mission().mode == ScenarioMode.selected) {
         forget_previous_mission()
         game_load_mission(mission().id, 0)

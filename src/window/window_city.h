@@ -19,6 +19,7 @@ struct window_city : public autoconfig_window_t<window_city> {
     static window_city &instance();
     static void show();
     void draw_panels();
+    void draw_top_menu();
     void draw_all();
 
 private:

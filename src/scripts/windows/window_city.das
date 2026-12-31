@@ -1,6 +1,7 @@
 module window_city
 
 require window_base
+require top_menu
 require game/city/victory
 require game/city/bookmarks
 
@@ -16,12 +17,27 @@ struct WindowCity : WindowBase {
         }
     }
 
+    function on_draw_top_bar() {
+        var menu = top_menu()
+        if (menu != null) {
+            menu.draw_bar()
+        }
+    }
+
     function on_draw_foreground() {
-        top_menu_draw_over_bar()
+        var menu = top_menu()
+        if (menu != null) {
+            menu.draw_over_bar()
+        }
+    }
+
+    function on_draw_top_menu() {
+        draw_top_menu()
     }
 
     function on_handle_top_menu() {
-        if (!top_menu_handle_input()) {
+        var menu = top_menu()
+        if (menu == null || !menu.handle_bar()) {
             ui_widget_sidebar_city_handle_mouse()
         }
     }

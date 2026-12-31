@@ -11,6 +11,10 @@ struct WindowBase {
     }
 }
 
+function window_object(name : string; t : type<auto(TT)>) : TT -const? {
+    return unsafe(reinterpret<TT -const?>(window_object(name, typeinfo struct_name(type<TT>))))
+}
+
 function as_resource(value : int) : Resource {
     return unsafe(reinterpret<Resource>(value))
 }

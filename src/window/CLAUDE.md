@@ -18,7 +18,7 @@
 |------|---------|
 | `widget_city.h` | Main gameplay screen: isometric rendering, tile input, overlay tooltips |
 | `widget_sidebar.h` | Collapsible sidebar with expanded/collapsed states |
-| `top_menu.h` | Top menu entry points; the menu itself is `src/scripts/windows/top_menu.das`, the sidebar's buttons `sidebar.das` |
+| `src/scripts/windows/top_menu.das` | The top menu, `sidebar.das` the sidebar's buttons |
 | `widget_minimap.h` | Small map overlay |
 | `city/` | City rendering helpers (tile drawing, building ghosts, ornaments) |
 
@@ -77,6 +77,9 @@ struct DifficultyOptionsWindow : ModalWindow {
   emits its own name (`ArrowDown dec_tax { ... }` → `on_dec_tax`). `on_event_<name>` hears a game event
   whether the window is open or not. Parameters are taken from the event payload by name.
 - `w.<element>` is an element of the live window: `w.title.text = ...`, `w.btn.enabled = false`.
+- Another window's struct is `window_object("section", type<Struct>)`, null when the window is not that struct:
+  `top_menu()` in `top_menu.das` is the menu that `window_city.das`, the build menu and the overlay menu draw. From C++
+  the same goes through an event of the window: `window_city::instance().draw_top_menu()`.
 - Shared behaviour is inheritance: a parent struct without `[window]` (`BuildingInfoWindow`, `AdvisorWindow`,
   `ModalWindow`) gives its children the frame, the common buttons and their handlers; `super.config(ui)` calls the parent.
 - Adding a panel under a name that is already there replaces it and drops its children.
@@ -95,7 +98,7 @@ struct DifficultyOptionsWindow : ModalWindow {
 ## Adding a New Widget
 
 1. Create in `widget/` inheriting from `autoconfig_window`
-2. Call from main game loop (see `top_menu_draw_bar()`, `widget_sidebar_city_*()`)
+2. Call from main game loop (see `widget_sidebar_city_*()`)
 3. Manages state across frames; handles its own input and drawing
 
 ## Adding a New UI Element Type

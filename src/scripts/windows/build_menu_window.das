@@ -1,6 +1,7 @@
 module build_menu_window
 
 require drop_menu
+require top_menu
 require game/city/build_menu
 
 let ROW_WIDTH = 384
@@ -38,7 +39,7 @@ struct BuildMenuWindow : WindowBase {
 
     function draw_background() {
         ui_window_city_draw_panels()
-        top_menu_draw()
+        draw_top_menu()
     }
 
     function draw() {

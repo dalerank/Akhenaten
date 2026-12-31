@@ -252,7 +252,6 @@ struct WindowMissionLost : WindowBase {
 
     function on_new_game() {
         leave_finished_city()
-        top_menu_clear()
         emit(event_show_main_menu(play_intro = true))
     }
 
