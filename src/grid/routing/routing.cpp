@@ -517,21 +517,6 @@ bool routing_t::citizen_can_travel_over_road(tile2i src, tile2i dst, bool allow_
     return grids().get(e_grid_id::routing_distance).get(dst_offset) != 0;
 }
 
-static void callback_travel_citizen_road_garden(routing_queue_t& q, int next_offset, int dist) {
-    if (grids().get(e_grid_id::routing_land_citizen).get(next_offset) >= CITIZEN_0_ROAD
-        && grids().get(e_grid_id::routing_land_citizen).get(next_offset) <= CITIZEN_2_PASSABLE_TERRAIN) {
-        q.enqueue(next_offset, dist);
-    }
-}
-
-bool routing_t::citizen_can_travel_over_road_garden(int src_x, int src_y, int dst_x, int dst_y) {
-    int src_offset = MAP_OFFSET(src_x, src_y);
-    int dst_offset = MAP_OFFSET(dst_x, dst_y);
-    ++stats.total_routes_calculated;
-    queue.route(src_offset, dst_offset, callback_travel_citizen_road_garden);
-    return grids().get(e_grid_id::routing_distance).get(dst_offset) != 0;
-}
-
 bool routing_t::animal_can_travel(tile2i src, tile2i dst) {
     auto callback_travel_animal = [this](routing_queue_t& q, int next_offset, int dist) {
         if (has_fighting_enemy(next_offset)) {

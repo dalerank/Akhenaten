@@ -64,7 +64,6 @@ public:
 
     bool citizen_can_travel_over_land(tile2i src, tile2i dst, bool allow_ferry = false);
     bool citizen_can_travel_over_road(tile2i src, tile2i dst, bool allow_ferry = false);
-    bool citizen_can_travel_over_road_garden(int src_x, int src_y, int dst_x, int dst_y);
     bool can_travel_over_walls(int src_x, int src_y, int dst_x, int dst_y);
 
     bool animal_can_travel(tile2i src, tile2i dst);

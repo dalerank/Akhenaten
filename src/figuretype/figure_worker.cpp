@@ -816,7 +816,7 @@ bool figure_worker::assign_monument_task(building *monument, figure_id mason_fid
     return true;
 }
 
-// OG: skip farms with no citizen road/garden path to road_access; retry so a nearer
+// OG: skip farms the laborer cannot walk to; retry so a nearer
 // unreachable farm does not kill the laborer (fall through to monuments if none left).
 building* figure_worker::find_farm_task(tile2i from) {
     if (!floods().state_is(FLOOD_STATE_FARMABLE)) {
@@ -868,8 +868,7 @@ building* figure_worker::find_farm_task(tile2i from) {
             return nullptr;
         }
 
-        const tile2i access = best->road_access;
-        if (routing().citizen_can_travel_over_road_garden(from.x(), from.y(), access.x(), access.y())) {
+        if (routing().citizen_can_travel_over_road(from, best->road_access, p.can_cross_ferry)) {
             return best;
         }
         if (unreachable_farms.full()) {
