@@ -603,6 +603,11 @@ void figure::draw_cart_sprite(painter &ctx, vec2i pixel, int highlight) {
       UseSortPixel{true}, SortPixel{map_figure_draw_state(id).sort_pixel});
 }
 
+void figure::draw_part(painter& ctx, int image_id, vec2i pixel) const {
+    render_queue().push(ctx, render_command_t::ert_generic, ImageId{image_id}, Pixel{pixel}, Mask{COLOR_MASK_NONE},
+      UseSortPixel{true}, SortPixel{map_figure_draw_state(id).sort_pixel});
+}
+
 bool figure::do_returnhome(e_terrain_usage terrainchoice, short NEXT_ACTION) {
     return do_gotobuilding(home(), true, terrainchoice, NEXT_ACTION);
 }
@@ -716,18 +721,10 @@ void figure::draw(painter &ctx, int highlight) {
         return;
     }
 
-    if (cart_image_id) {
-        switch (type) {
-        case FIGURE_MAP_FLAG:
-            draw_map_flag(st.main_pos, highlight);
-            break;
-
-        default:
-            dcast()->draw_main_sprite(ctx, st.main_pos, highlight);
-            break;
-        }
+    if (type == FIGURE_MAP_FLAG && cart_image_id) {
+        draw_map_flag(st.main_pos, highlight);
     } else {
-        draw_main_sprite(ctx, st.main_pos, highlight);
+        dcast()->draw_main_sprite(ctx, st.main_pos, highlight);
     }
 }
 

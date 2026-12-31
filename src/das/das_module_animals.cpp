@@ -206,6 +206,7 @@ namespace das {
             addField<DAS_BIND_MANAGED_FIELD(building_id)>("building_id", "building_id");
             addField<DAS_BIND_MANAGED_FIELD(faction_id)>("faction_id", "faction_id");
             addField<DAS_BIND_MANAGED_FIELD(is_at_fort)>("is_at_fort", "is_at_fort");
+            addField<DAS_BIND_MANAGED_FIELD(is_halted)>("is_halted", "is_halted");
             addField<DAS_BIND_MANAGED_FIELD(standard_figure_id)>("standard_figure_id", "standard_figure_id");
             addField<DAS_BIND_MANAGED_FIELD(is_herd)>("is_herd", "is_herd");
             addField<DAS_BIND_MANAGED_FIELD(reseach_radius)>("reseach_radius", "reseach_radius");

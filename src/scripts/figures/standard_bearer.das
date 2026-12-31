@@ -4,27 +4,28 @@ require figure_config
 
 struct StandardFlag {
     soldier : FigureType
-    animation : string
+    waving : string
+    halted : string
 }
 
 let standard_flags = fixed_array(
-    StandardFlag(soldier = FigureType.archer, animation = "flag_archers"),
-    StandardFlag(soldier = FigureType.infantry, animation = "flag_infantry"),
-    StandardFlag(soldier = FigureType.fcharioteer, animation = "flag_chariots")
+    StandardFlag(soldier = FigureType.archer, waving = "flag_archers", halted = "halted_archers"),
+    StandardFlag(soldier = FigureType.infantry, waving = "flag_infantry", halted = "halted_infantry"),
+    StandardFlag(soldier = FigureType.fcharioteer, waving = "flag_chariots", halted = "halted_chariots")
 )
 
-function flag_of(soldier : FigureType) : string {
+function flag_of(legion : Formation) : string {
     for (flag in standard_flags) {
-        if (flag.soldier == soldier) {
-            return flag.animation
+        if (flag.soldier == legion.figure_type) {
+            return legion.is_halted ? flag.halted : flag.waving
         }
     }
-    return standard_flags[0].animation
+    return standard_flags[0].waving
 }
 
 function wave_flag(var bearer : Figure) {
     let legion & = unsafe(get_formation(int(bearer.formation_id)))
-    bearer.set_animation(flag_of(legion.figure_type))
+    bearer.set_animation(flag_of(legion))
 }
 
 [figure(type=standard_bearer)]
@@ -38,10 +39,14 @@ struct StandardBearer : FigureRecord {
             animations {
                 Anim walk { pack = Pack.spr_main; id = 45; max_frames = 12 }
                 Anim pole { pack = Pack.general; id = 54; max_frames = 21 }
-                Anim flag_infantry { pack = Pack.general; id = 126; max_frames = 9; duration = 6 }
-                Anim flag_archers { pack = Pack.general; id = 126; offset = 10; max_frames = 9; duration = 6 }
-                Anim flag_chariots { pack = Pack.general; id = 126; offset = 20; max_frames = 9; duration = 6 }
-                Anim sign { pack = Pack.general; id = 3 }
+                Anim training { pack = Pack.general; id = 224; max_frames = 21 }
+                Anim emblem { pack = Pack.general; id = 127 }
+                Anim flag_infantry { pack = Pack.general; id = 126; max_frames = 8; duration = 2 }
+                Anim flag_archers { pack = Pack.general; id = 126; offset = 9; max_frames = 8; duration = 2 }
+                Anim flag_chariots { pack = Pack.general; id = 126; offset = 18; max_frames = 8; duration = 2 }
+                Anim halted_infantry { pack = Pack.general; id = 126; offset = 8; max_frames = 1 }
+                Anim halted_archers { pack = Pack.general; id = 126; offset = 17; max_frames = 1 }
+                Anim halted_chariots { pack = Pack.general; id = 126; offset = 26; max_frames = 1 }
                 Anim big_image { pack = Pack.unloaded; id = 25; offset = int(FigureType.standard_bearer) }
             }
         }

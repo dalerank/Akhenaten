@@ -65,7 +65,6 @@ figure/figure_impl.cpp -> graphics/elements/ui.h
 figure/figure_impl.h -> sound/sound_walker.h
 figure/figure_static_params.h -> sound/sound_walker.h
 figuretype/figure_standart_bearer.cpp -> graphics/image.h
-figuretype/figure_standart_bearer.cpp -> graphics/painter.h
 figuretype/figure_transport_ship.cpp -> window/window_city_transport.h
 game/file_editor.cpp -> graphics/view/view.h
 graphics/view/view.cpp -> dev/debug.h

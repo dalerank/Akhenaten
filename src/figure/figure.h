@@ -330,6 +330,7 @@ public:
     void draw_tooltip(tooltip_context *c) const;
     void draw_main_sprite(painter &ctx, vec2i pixel, int highlight);
     void draw_cart_sprite(painter &ctx, vec2i pixel, int highlight);
+    void draw_part(painter& ctx, int image_id, vec2i pixel) const;
     void draw(painter &ctx, int highlight);
     void draw_map_flag(vec2i pixel, int highlight, vec2i* coord_out = nullptr);
 
