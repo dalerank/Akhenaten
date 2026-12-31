@@ -13,14 +13,17 @@ struct Config {
 }
 
 struct WharfData {
-    reserved : int
-    docker_frame : uint8
     fish_caught : uint8
     no_fishing_points_warning : uint8
     boat_spawn_delay : uint8
+    docker_frame : uint8
 }
 
 let settings = Config()
+
+function mooring_tile(wharf : Building) : Tile {
+    return wharf.tile.water_beside(int(wharf.size))
+}
 
 struct Wharf : Pier {
     function wharf_config(var p : building_static_params) {
@@ -115,6 +118,12 @@ struct MilitaryWharf : Wharf {
 
 [building(type=fishing_wharf)]
 struct FishingWharf : Wharf {
+    d : WharfData?
+
+    function saved_bytes() : int {
+        return typeinfo offsetof<docker_frame>(type<WharfData>)
+    }
+
     function config(var p : building_static_params) {
         self.wharf_config(p)
         p {
@@ -189,6 +198,10 @@ struct FishingWharf : Wharf {
         }
     }
 
+    function highlight_access_tiles() {
+        b.mooring_tile().highlight(HighlightMode.green)
+    }
+
     function on_place_checks() {
         b.base_on_place_checks()
         self.check_shipwright()
@@ -217,7 +230,7 @@ struct FishingWharf : Wharf {
     }
 
     function launch_boat() {
-        let dock = b.water_access_tile(0)
+        let dock = b.mooring_tile()
         if (!dock.valid || !dock.has_terrain(TERRAIN_WATER)) {
             return
         }
@@ -234,7 +247,6 @@ struct FishingWharf : Wharf {
         if (delay == -1 || b.slot_figure(BuildingSlot.boat) != null) {
             return
         }
-        var d = b.data(type<WharfData>)
         d.boat_spawn_delay = uint8(min(int(d.boat_spawn_delay) + 1, settings.max_boat_spawn_delay))
         if (int(d.boat_spawn_delay) > delay) {
             d.boat_spawn_delay = uint8(0)
@@ -247,7 +259,7 @@ struct FishingWharf : Wharf {
             return
         }
         b.figure_spawn_delay = 0
-        b.data(type<WharfData>).fish_caught = uint8(0)
+        d.fish_caught = uint8(0)
         let blessed = temple_complex_has_oracle(BuildingType.temple_complex_osiris)
         let cart = b.create_cartpusher(Resource.fish, blessed ? settings.fish_load * 2 : settings.fish_load,
             int(CartpusherAction.initial), BuildingSlot.cartpusher)

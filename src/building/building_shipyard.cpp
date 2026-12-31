@@ -3,7 +3,6 @@
 BUILDING_RUNTIME_DATA_IMPL(building_shipyard)
 
 #include "building/building.h"
-#include "building/building_fishing_wharf.h"
 #include "building/building_wharf.h"
 #include "figuretype/figure_war_ship.h"
 #include "figuretype/figure_transport_ship.h"
@@ -336,8 +335,9 @@ void building_shipyard::spawn_figure() {
 
     case FIGURE_FISHING_BOAT:
         if ((params.fishingboat_progress_cost > 0) && base.progress >= params.fishingboat_progress_cost) {
-            building_fishing_wharf* wharf = building_first_ex<building_fishing_wharf>(
-              [](building_fishing_wharf* w) { return !w->get_figure(BUILDING_SLOT_BOAT)->is_valid(); });
+            building* wharf = building_first([](building& b) {
+                return b.type == BUILDING_FISHING_WHARF && !b.get_figure(BUILDING_SLOT_BOAT)->is_valid();
+            });
             base.progress = 0;
             d.process_type = FIGURE_NONE;
             if (!wharf) {
@@ -345,8 +345,8 @@ void building_shipyard::spawn_figure() {
             }
             figure* f = figure_create(FIGURE_FISHING_BOAT, boat_tile, DIR_0_TOP_RIGHT);
             f->action_state = ACTION_0_FISHING_BOAT_CREATED;
-            f->set_home(wharf->id());
-            wharf->base.set_figure(BUILDING_SLOT_BOAT, f);
+            f->set_home(wharf);
+            wharf->set_figure(BUILDING_SLOT_BOAT, f);
         }
         break;
 

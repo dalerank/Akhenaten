@@ -14,7 +14,6 @@
 
 #include "game/sim_schedule.h"
 #include "building/building_bazaar.h"
-#include "building/building_fishing_wharf.h"
 #include "building/building_food_mill.h"
 #include "building/building_fort.h"
 #include "building/building_granary.h"

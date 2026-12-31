@@ -66,7 +66,7 @@ struct Boat : ServiceWalker {
     }
 
     function head_to_dock(var wharf : Building?) {
-        let dock = wharf.water_access_tile(0)
+        let dock = wharf.mooring_tile()
         self.begin(FishingBoatAction.going_to_wharf)
         f.set_source_tile(dock)
         self.sail_to(dock)
@@ -213,7 +213,7 @@ struct RemakeBoat : Boat {
         var nearest = remake.max_wharf_distance
         let from = f.tile
         each_building(BuildingType.fishing_wharf, $(var wharf : Building) {
-            let distance = sqrt(float(from.distance_sq(wharf.water_access_tile(0))))
+            let distance = sqrt(float(from.distance_sq(wharf.mooring_tile())))
             if (distance < float(nearest)) {
                 nearest = int(distance)
                 closest = int(wharf.id)
@@ -230,7 +230,7 @@ struct RemakeBoat : Boat {
                 return
             }
             f.set_destination_building(int(wharf.id))
-            self.sail_to(wharf.water_access_tile(0))
+            self.sail_to(wharf.mooring_tile())
             self.begin(FishingBoatAction.return_to_random_wharf)
             return
         }
@@ -352,7 +352,7 @@ struct RemakeBoat : Boat {
         if (wharf.num_workers == 0 && state != int(FishingBoatAction.at_wharf)
                 && state != int(FishingBoatAction.returning_with_fish)) {
             f.set_destination_building(int(wharf.id))
-            self.sail_to(wharf.water_access_tile(0))
+            self.sail_to(wharf.mooring_tile())
             self.begin(FishingBoatAction.returning_with_fish)
             return
         }

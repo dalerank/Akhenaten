@@ -29,7 +29,6 @@ class building;
     X(ferry)                   \
     X(fort)                    \
     X(fort_ground)             \
-    X(fishing_wharf)           \
     X(shipyard)                \
     X(house)                   \
     X(storage)                 \

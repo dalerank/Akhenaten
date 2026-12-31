@@ -1,4 +1,6 @@
 require tests/ships
+require game/buildings/building_data
+require game/buildings/wharves
 
 let WHARF = BuildingType.fishing_wharf
 let REMAKE = "gameplay_change_fishing_boat_remake"
@@ -12,8 +14,13 @@ function stored_fish(wharf : int) : int {
 function set_catch(wharf, fish, days : int) {
     city_remove_figures(int(FigureType.cart_pusher))
     test_building_set_figure_slot(wharf, CART_SLOT, 0)
-    test_fishing_wharf_set_fish_caught(wharf, fish)
+    building_at(wharf).data(type<WharfData>).fish_caught = uint8(fish)
     building_at(wharf).figure_spawn_delay = days
+}
+
+function carts_after_spawn(wharf : int) : int {
+    test_building_spawn_figure(wharf)
+    return length(figures_of(FigureType.cart_pusher))
 }
 
 [export]
@@ -25,8 +32,8 @@ function run_test() {
     let wharf = place_wharf(WHARF, 2, 6)
 
     set_catch(wharf, 1, 1)
-    check_equal(test_fishing_wharf_spawn_figure(wharf), 1, "OG: a cart leaves")
-    check_equal(test_fishing_wharf_fish_caught(wharf), 0, "OG: the catch after the cart has left")
+    check_equal(carts_after_spawn(wharf), 1, "OG: a cart leaves")
+    check_equal(building_at(wharf).data(type<WharfData>).fish_caught, 0, "OG: the catch after the cart has left")
     check_equal(building_at(wharf).figure_spawn_delay, 0, "OG: the days after the cart has left")
     check_equal(stored_fish(wharf), 0, "OG: the fish in the wharf")
     let cart = test_building_figure_id(wharf, CART_SLOT)
@@ -38,6 +45,6 @@ function run_test() {
     set_catch(wharf, 0, 0)
     building_at(wharf).store_resource(Resource.fish, 100)
     check_equal(stored_fish(wharf), 100, "remake: the fish in the wharf")
-    check_equal(test_fishing_wharf_spawn_figure(wharf), 1, "remake: a cart leaves")
+    check_equal(carts_after_spawn(wharf), 1, "remake: a cart leaves")
     check_equal(stored_fish(wharf), 0, "remake: the fish in the wharf after the cart has left")
 }
