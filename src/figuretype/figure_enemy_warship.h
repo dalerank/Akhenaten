@@ -122,6 +122,7 @@ public:
     virtual void figure_action() override;
     virtual void update_animation() override;
     virtual bool is_attack() const override;
+    virtual int max_hit_points() const override { return warship_params().hit_points; }
 
     // OG invasion_ship_launch + figure_enemy_ship_init for a warship of invasion_start_sea.
     void launch(int wait_ticks, int invasion_sequence);

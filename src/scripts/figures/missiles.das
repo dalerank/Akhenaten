@@ -66,12 +66,16 @@ struct Missile : FigureRecord {
         return target.damage + target.missile_damage(attack, defense)
     }
 
+    function die(var target : Figure) {
+        target.kill()
+        target.wait_ticks = int16(0)
+        target.play_die_sound()
+    }
+
     function wound(var target : Figure; damage : int; dies : bool) {
         target.set_damage(dies ? target.max_damage + 1 : damage)
         if (dies) {
-            target.kill()
-            target.wait_ticks = int16(0)
-            target.play_die_sound()
+            self.die(target)
         }
     }
 
@@ -259,6 +263,24 @@ struct Javelin : Missile {
         }
     }
 
+    function strike_ship(var ship : Figure; damage : int) : bool {
+        let sinks = damage >= ship.max_hit_points
+        ship.set_damage(min(damage, ship.max_hit_points))
+        if (sinks) {
+            self.die(ship)
+        }
+        return sinks
+    }
+
+    function strike_target(var target : Figure; damage : int; shooter : Figure) : bool {
+        let dies = damage > target.max_damage
+        self.wound(target, damage, dies)
+        if (dies && self.gives_experience(target)) {
+            self.gain_experience(shooter)
+        }
+        return dies
+    }
+
     function strike() : bool {
         var target = attack_target_at(f.tile)
         if (target == null) {
@@ -271,15 +293,9 @@ struct Javelin : Missile {
 
         let formation = int(target.formation_id)
         let damage = target.damage + self.javelin_damage(*target, self.attack_by(shooter))
-        let dies = damage > target.max_damage
-        self.wound(*target, damage, dies)
-        if (dies) {
-            if (formation != 0) {
-                self.lose_morale(formation)
-            }
-            if (self.gives_experience(*target)) {
-                self.gain_experience(shooter)
-            }
+        let dies = target.is_boat ? self.strike_ship(*target, damage) : self.strike_target(*target, damage, shooter)
+        if (dies && formation != 0) {
+            self.lose_morale(formation)
         }
         self.remember_shooter(formation)
         return true

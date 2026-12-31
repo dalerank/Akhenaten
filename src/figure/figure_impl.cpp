@@ -346,6 +346,10 @@ void figure_impl::kill() {
     base.kill();
 }
 
+int figure_impl::max_hit_points() const {
+    return base.max_damage();
+}
+
 void figure_impl::acquire_attack() {
 }
 

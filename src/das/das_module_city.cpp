@@ -224,6 +224,7 @@ namespace {
         static void figure_advance_action(figure& f, int32_t action) { f.advance_action((short)action); }
         static void figure_set_move_type(figure& f, int32_t type) { f.allow_move_type = (e_move_type)type; }
         static bool figure_is_boat(figure& f) { return f.is_boat(); }
+        static int32_t figure_max_hit_points(figure& f) { return f.dcast()->max_hit_points(); }
         static bool figure_is_soldier(const figure& f) { return f.is_soldier(); }
         static bool figure_is_enemy(const figure& f) { return f.is_enemy(); }
         static void figure_set_flag(figure& f, int32_t flag, bool value) { f.set_flag((e_figure_flag)flag, value); }
@@ -1614,6 +1615,9 @@ public:
           ->args({"f", "type"});
         addExtern<DAS_BIND_FUN(das_city_bindings::figure_is_boat)>(*this, lib, ".`is_boat", SideEffects::none,
           "das_city_bindings::figure_is_boat")
+          ->args({"f"});
+        addExtern<DAS_BIND_FUN(das_city_bindings::figure_max_hit_points)>(*this, lib, ".`max_hit_points",
+          SideEffects::none, "das_city_bindings::figure_max_hit_points")
           ->args({"f"});
         addExtern<DAS_BIND_FUN(das_city_bindings::figure_is_soldier)>(*this, lib, ".`is_soldier", SideEffects::none,
           "das_city_bindings::figure_is_soldier")

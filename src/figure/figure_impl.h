@@ -65,6 +65,7 @@ public:
     virtual e_minimap_figure_color minimap_color() const;
     virtual const animations_t& anim() const { return params().animations; }
     virtual void kill();
+    virtual int max_hit_points() const;
     virtual void on_action_changed(int saved_action) {}
     virtual xstring action_tip() const {
         static xstring tip("");
