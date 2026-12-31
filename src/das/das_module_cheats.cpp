@@ -52,6 +52,8 @@ using imgui_windows = ui::imgui_debug_windows_t;
 MAKE_TYPE_FACTORY(GodState, god_state);
 MAKE_TYPE_FACTORY(Floods, floods_t);
 MAKE_TYPE_FACTORY(ImguiWindows, imgui_windows);
+DAS_BASE_BIND_ENUM_FACTORY(e_flood_state, "FloodState")
+DAS_BASE_BIND_ENUM_CAST(e_flood_state, "FloodState")
 
 namespace {
 
@@ -102,6 +104,8 @@ namespace {
         static floods_t& flood_state() { return floods(); }
         static int32_t flood_end_cycle() { return floods().end_cycle(); }
         static float flood_period() { return floods().period_length(false); }
+        static float flood_next_period() { return floods().period_length(true); }
+        static int32_t flood_subcycle() { return floods().current_subcycle(); }
 
         static void update_fishing_points(int32_t count) { city_fishing_points().update_month(count); }
         static void decay_gardens(int32_t amount) {
@@ -266,13 +270,21 @@ namespace das {
             DAS_CHEAT_FIELD(duration);
             DAS_CHEAT_FIELD(duration_initial);
             DAS_CHEAT_FIELD(duration_default);
+            DAS_CHEAT_FIELD(quality_initial);
             DAS_CHEAT_FIELD(quality_current);
             DAS_CHEAT_FIELD(quality_last);
             DAS_CHEAT_FIELD(quality_next);
             DAS_CHEAT_FIELD(flood_progress);
             DAS_CHEAT_FIELD(flood_progress_target);
+            DAS_CHEAT_FIELD(flood_progress_tick);
             DAS_CHEAT_FIELD(floodplain_width);
+            DAS_CHEAT_FIELD(has_floodplains);
             DAS_CHEAT_FIELD(force_inundation);
+            DAS_CHEAT_FIELD(season_month);
+            DAS_CHEAT_FIELD(state);
+            DAS_CHEAT_FIELD(fticks);
+            DAS_CHEAT_FIELD(debug_year_period);
+            DAS_CHEAT_FIELD(unk00);
         }
     };
 
@@ -340,6 +352,8 @@ static void das_bind_city_cheats(das::Module& module, das::ModuleLibrary& lib) {
     add_cheat_ref<DAS_BIND_FUN(B::flood_state)>(module, lib, "floods");
     add_cheat<DAS_BIND_FUN(B::flood_end_cycle)>(module, lib, "flood_end_cycle");
     add_cheat<DAS_BIND_FUN(B::flood_period)>(module, lib, "flood_period");
+    add_cheat<DAS_BIND_FUN(B::flood_next_period)>(module, lib, "flood_next_period");
+    add_cheat<DAS_BIND_FUN(B::flood_subcycle)>(module, lib, "flood_subcycle");
 
     add_cheat<DAS_BIND_FUN(B::update_fishing_points)>(module, lib, "update_fishing_points", {"count"});
     add_cheat<DAS_BIND_FUN(B::decay_gardens)>(module, lib, "decay_gardens", {"amount"});

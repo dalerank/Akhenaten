@@ -274,6 +274,7 @@ require city/trade_routes
 require city/population
 require debug/debug_panels
 require debug/land_overlays
+require debug/water_overlays
 require look/cursors
 require look/cursor_looks
 require look/fonts

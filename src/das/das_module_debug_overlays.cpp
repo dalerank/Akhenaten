@@ -48,10 +48,13 @@ void das_bind_debug_overlays(das::Module& module, das::ModuleLibrary& lib) {
     addConstant(module, "COLOR_GREEN", (uint32_t)COLOR_GREEN);
     addConstant(module, "COLOR_WHITE", (uint32_t)COLOR_WHITE);
     addConstant(module, "COLOR_BLUE", (uint32_t)COLOR_BLUE);
+    addConstant(module, "COLOR_FONT_ORANGE_LIGHT", (uint32_t)COLOR_FONT_ORANGE_LIGHT);
+    addConstant(module, "COLOR_FONT_YELLOW", (uint32_t)COLOR_FONT_YELLOW);
     addConstant(module, "MOISTURE_GRASS", (int32_t)MOISTURE_GRASS);
     addConstant(module, "MOISTURE_TRANSITION", (int32_t)MOISTURE_TRANSITION);
     addConstant(module, "MOISTURE_SHORE_TALLGRASS", (int32_t)MOISTURE_SHORE_TALLGRASS);
     addConstant(module, "TERRAIN_SUBMERGED_ROAD", (int32_t)TERRAIN_SUBMERGED_ROAD);
+    addConstant(module, "TERRAIN_SHORE", (int32_t)TERRAIN_SHORE);
 
     addExtern<DAS_BIND_FUN(B::grid_value)>(module, lib, "grid_value", read, "B::grid_value")->args({"tile", "grid"});
     addExtern<DAS_BIND_FUN(B::grass_level)>(module, lib, "grass_level", read, "B::grass_level")->args({"tile"});
