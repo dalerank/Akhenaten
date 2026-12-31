@@ -8,6 +8,7 @@
 #include "core/vfs/vfs.h"
 #include "app/game.h"
 
+#include <cstdlib>
 #include <cstring>
 #include <filesystem>
 #include <string>
@@ -218,6 +219,11 @@ ANK_REGISTER_STRING_ARGUMENT_HANDLER("--extract-dir", "extract_dir", "Option --e
 ANK_REGISTER_STRING_ARGUMENT_HANDLER("--screenshot-dir", "screenshot_dir", "Option --screenshot-dir must be followed by a directory path", "--screenshot-dir PATH", "directory to save screenshots into (created if missing; default: working dir)");
 ANK_REGISTER_STRING_ARGUMENT_HANDLER("--das-run", "das_run", "Option --das-run must be followed by a .das file path",
   "--das-run PATH", "compile the das file, run its main() : int, log the result and exit with it");
+ANK_REGISTER_BOOL_ARGUMENT_HANDLER("--das-debug", "das_debug", true,
+  "start with the das debugger on: a DAP client (VS Code) attaches to 127.0.0.1");
+ANK_REGISTER_STRING_ARGUMENT_HANDLER("--das-debug-port", "das_debug_port",
+  "Option --das-debug-port must be followed by a port number", "--das-debug-port PORT",
+  "port of the das debugger (default 10000)");
 ANK_REGISTER_STRING_ARGUMENT_HANDLER("--check-texts", "check_texts",
   "Option --check-texts must be followed by a language code or all", "--check-texts LANG",
   "check the text files of a language (or all) against the English ones: broken rows, repeated keys, lost [names], how "
@@ -423,6 +429,12 @@ bool Arguments::should_show_startup_config_window() const {
         return false;
     }
     return !config_file_exists();
+}
+
+int Arguments::get_das_debug_port() const {
+    constexpr int default_port = 10000;
+    const int port = std::atoi(get_str("das_debug_port").c_str());
+    return port > 0 && port < 65536 ? port : default_port;
 }
 
 int Arguments::get_display_scale_percentage() const {

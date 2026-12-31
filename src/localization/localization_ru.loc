@@ -1838,6 +1838,8 @@ localization_ru = [
     { key: "#top_menu_properties_off", text: "Свойства ВЫКЛ" }
     { key: "#top_menu_terrain_paint_on", text: "Рисование местности ВКЛ" }
     { key: "#top_menu_terrain_paint_off", text: "Рисование местности ВЫКЛ" }
+    { key: "#top_menu_das_debugger_on", text: "Отладчик das ВКЛ" }
+    { key: "#top_menu_das_debugger_off", text: "Отладчик das ВЫКЛ" }
     { key: "#top_menu_write_video_on", text: "Запись видео ВКЛ" }
     { key: "#top_menu_write_video_off", text: "Запись видео ВЫКЛ" }
     { key: "#top_menu_buildings_on", text: "Здания ВКЛ" }

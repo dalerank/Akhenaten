@@ -1677,6 +1677,8 @@ localization_de = [
   { key: "#top_menu_properties_off", text: "Eigenschaften AUS" }
   { key: "#top_menu_terrain_paint_on", text: "Gelände malen AN" }
   { key: "#top_menu_terrain_paint_off", text: "Gelände malen AUS" }
+  { key: "#top_menu_das_debugger_on", text: "das-Debugger AN" }
+  { key: "#top_menu_das_debugger_off", text: "das-Debugger AUS" }
   { key: "#top_menu_write_video_on", text: "Video schreiben AN" }
   { key: "#top_menu_write_video_off", text: "Video schreiben AUS" }
   { key: "#top_menu_buildings_on", text: "Gebäude AN" }

@@ -1,5 +1,7 @@
 #include "debug_console.h"
 
+#include "das/das_debugger.h"
+#include "das/das_vm.h"
 #include "game/script_event.h"
 #include "core/script_native.h"
 #include "core/script_struct.h"
@@ -26,6 +28,21 @@ void __game_set_debug_terrain_paint(bool v) {
     debug_windows().terrain_paint = v;
 }
 ANK_FUNCTION(__game_set_debug_terrain_paint)
+
+bool __game_das_debugger_available() {
+    return das_debugger_t::available();
+}
+ANK_FUNCTION(__game_das_debugger_available)
+
+bool __game_das_debugger() {
+    return das_debugger().is_on();
+}
+ANK_FUNCTION(__game_das_debugger)
+
+void __game_set_das_debugger(bool v) {
+    das_vm().request_debugger(v);
+}
+ANK_FUNCTION(__game_set_das_debugger)
 
 ANK_REGISTER_PROPS_ITERATOR(draw_debug_properties_handler);
 void draw_debug_properties_handler(bool header) {

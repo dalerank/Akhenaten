@@ -1,5 +1,6 @@
 #include "daScript/daScript.h"
 
+#include "das/das_debugger.h"
 #include "das/das_missions.h"
 #include "das/das_script.h"
 #include "das/das_test.h"
@@ -316,6 +317,7 @@ e_das_load das_vm_t::init(pcstr scripts_folder) {
     const auto t0 = das_clock::now();
     NEED_ALL_DEFAULT_MODULES;
     NEED_MODULE(Module_JobQue);
+    NEED_MODULE(Module_UriParser);
     NEED_MODULE(Module_Akhenaten);
     NEED_MODULE(Module_AkhenatenNative);
     if (g_args.is_integral_tests()) {
@@ -325,6 +327,8 @@ e_das_load das_vm_t::init(pcstr scripts_folder) {
     das::setDasRoot(embedded_das_root);
     logs::info("[das] daScript runtime initialized in %.1f ms", das_script::ms_since(t0));
 
+    das_debugger().request(g_args.is_das_debug());
+    das_debugger().apply();
     game = load_game(scripts_folder).release();
     if (!game) {
         return DAS_LOAD_FAILED;
@@ -357,11 +361,18 @@ std::unique_ptr<das_game_t> das_vm_t::load_game(pcstr scripts_folder) {
     }
 }
 
+void das_vm_t::request_debugger(bool enabled) {
+    das_debugger().request(enabled);
+    request_reload();
+    request_refresh();
+}
+
 bool das_vm_t::reload() {
     if (!reload_pending || !game || game->depth > 0 || das_windows().is_running()) {
         return false;
     }
     const auto t0 = das_clock::now();
+    das_debugger().apply();
     std::unique_ptr<das_game_t> loaded = load_game(game->folder.c_str());
     reload_pending = false;
     if (!loaded) {
@@ -371,6 +382,7 @@ bool das_vm_t::reload() {
     das_missions().reload();
     delete game;
     game = loaded.release();
+    das_debugger().release();
     logs::info("[das] scripts reloaded in %.1f ms", das_script::ms_since(t0));
     return true;
 }

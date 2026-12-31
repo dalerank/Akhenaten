@@ -155,6 +155,7 @@ struct das_vm_t {
     void shutdown();
     void request_reload() { reload_pending = true; }
     void request_refresh() { refresh_pending = true; }
+    void request_debugger(bool enabled);
     bool take_refresh_request() { return refresh_pending.exchange(false); }
     bool reload();
     bool figure_call(e_das_figure_hook hook, figure& f, int32_t arg = 0);

@@ -105,6 +105,9 @@ Sources are collected via `file(GLOB ...)` with **no `CONFIGURE_DEPENDS`**, so a
 --screenshot-dir PATH directory for screenshots (created if missing; default: working dir)
 --das-run PATH        compile the das file, run its main() : int, log and exit with it
                       (the das smokes are tests/das/*.das, run from the repository root)
+--das-debug           start with the das debugger on (top menu Debug > Das debugger does the same in a running game);
+                      VS Code attaches to 127.0.0.1, see docs/wiki/dev/guides/das-debugger.html
+--das-debug-port PORT port of the das debugger (default 10000)
 --check-texts LANG    check the text files of a language (or all) against the English ones: broken rows, repeated keys,
                       lost [names], how much is translated; with one language also log every text left to translate;
                       exits with 1 on errors

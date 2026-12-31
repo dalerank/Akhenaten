@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Script Debugger — Akhenaten Wiki</title>
+  <link rel="stylesheet" href="../../../style.css" />
+</head>
+<body>
+  <header>
+    <nav>
+      <a href="../../../index.html" class="nav-logo">Akhenaten</a>
+      <ul>
+        <li><a href="../../../about.html">About</a></li>
+        <li><a href="../../../devblog.html">Devblog</a></li>
+        <li><a href="../../index.html" class="active">Wiki</a></li>
+        <li><a href="../../../screenshots.html">Screenshots</a></li>
+        <li><a href="../../../downloads.html">Downloads</a></li>
+        <li><a href="../../../contributors.html">Contributors</a></li>
+        <li><a href="../../../contact.html">Join us</a></li>
+        <li><a href="../../../reportbug.html">Report Bug</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="wiki-layout">
+    <aside class="wiki-sidebar">
+      <div class="wiki-sidebar-section">
+        <div class="wiki-sidebar-title"><a href="../index.html">← Developer Docs</a></div>
+      </div>
+      <div class="wiki-sidebar-section">
+        <div class="wiki-sidebar-title">On this page</div>
+        <ul>
+          <li><a href="#on">Switching it on</a></li>
+          <li><a href="#vscode">Visual Studio Code</a></li>
+          <li><a href="#use">What works</a></li>
+          <li><a href="#limits">Limits</a></li>
+        </ul>
+      </div>
+    </aside>
+
+    <div class="wiki-content">
+      <div class="wiki-breadcrumb"><a href="../../index.html">Wiki</a> / <a href="../index.html">Developer Docs</a> / Script Debugger</div>
+      <h1>Script Debugger</h1>
+      <p class="section-intro">Breakpoints, stepping and variables in the scripts of the running game. The game is the server: it speaks the Debug Adapter Protocol on a local port, and an editor attaches to it. The code is <code>src/das/das_debugger.{h,cpp}</code>; the server itself is <code>daslib/debug.das</code> of daScript.</p>
+
+      <h2 id="on">Switching it on</h2>
+      <ul class="wiki-list">
+        <li>In a running game: top menu <strong>Debug → Das debugger ON / OFF</strong>. The game compiles all scripts again, which takes several seconds, and goes on with the same city.</li>
+        <li>From the start: <code>--das-debug</code>, for example to stop in a script that runs while the game loads.</li>
+        <li>The port is 10000, <code>--das-debug-port PORT</code> changes it. Only programs on the same computer can connect.</li>
+        <li>The log says <code>[das] the debugger is on, port 10000</code>.</li>
+      </ul>
+      <p>The debugger is part of the Windows, Linux and macOS builds; on phones and in the browser the menu row is not shown. While it is off it costs nothing.</p>
+
+      <h2 id="vscode">Visual Studio Code</h2>
+      <p>Install the extension <code>profelis.dascript-plugin</code>, open the folder of the repository and put this into <code>.vscode/launch.json</code> (the folder is ignored by git):</p>
+      <pre class="wiki-code">{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Akhenaten scripts",
+            "type": "dascript",
+            "request": "attach",
+            "host": "127.0.0.1",
+            "port": 10000,
+            "pathAliases": { "das_scripts": "${workspaceFolder}/src/scripts" }
+        }
+    ]
+}</pre>
+      <p><code>pathAliases</code> is needed: the scripts inside the game are named <code>das_scripts/…</code>, and the editor has to find their files in <code>src/scripts</code>. The files on disk must be those the game was built from, or the game must run with <code>--mixed src/scripts</code>; otherwise the lines do not match.</p>
+
+      <h2 id="use">What works</h2>
+      <ul class="wiki-list">
+        <li>Breakpoints in every script of the game: figures, buildings, windows, missions, overlays, console commands. A script compiled later, such as a mission, gets its breakpoints as soon as it is loaded.</li>
+        <li>Continue, step over, step into, step out, pause; the call stack, the arguments and local variables, watch expressions.</li>
+        <li>Reloading the scripts (<code>--mixed</code>, <code>reload_scripts</code>) while the editor is attached: the breakpoints move to the new scripts.</li>
+      </ul>
+
+      <h2 id="limits">Limits</h2>
+      <ul class="wiki-list">
+        <li>While the game stands at a breakpoint its window does not redraw and does not answer; the system may call it not responding. This is normal, <em>Continue</em> brings it back.</li>
+        <li>Detach with <em>Disconnect</em>: the game goes on. <em>Terminate</em> ends the game without saving.</li>
+        <li>With the debugger on, every script reload compiles everything anew, without the module cache, so it is slower.</li>
+      </ul>
+    </div>
+  </main>
+
+  <footer>
+    <p>Akhenaten is an open-source, non-commercial project. All rights to Pharaoh, its mechanics and setting belong to their respective copyright owners.</p>
+    <p><a href="https://github.com/dalerank/Akhenaten" target="_blank">github.com/dalerank/Akhenaten</a></p>
+  </footer>
+</body>
+</html>

@@ -118,6 +118,8 @@ public:
     [[nodiscard]] const xstring& get_extract_dir() const { return get_str("extract_dir"); }
     [[nodiscard]] const xstring& get_screenshot_dir() const { return get_str("screenshot_dir"); }
     [[nodiscard]] const xstring& get_das_run() const { return get_str("das_run"); }
+    [[nodiscard]] bool is_das_debug() const { return is("das_debug", false); }
+    [[nodiscard]] int get_das_debug_port() const;
     [[nodiscard]] const xstring& get_check_texts() const { return get_str("check_texts"); }
     [[nodiscard]] bool is_report_run() const { return !get_das_run().empty() || !get_check_texts().empty(); }
 

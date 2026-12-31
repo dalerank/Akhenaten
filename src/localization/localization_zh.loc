@@ -954,6 +954,8 @@ localization_zh = [
     { key:"#top_menu_mouse_help_full", text:"鼠标帮助 - 全部" }
     { key:"#top_menu_mouse_help_some", text:"鼠标帮助 - 部分" }
     { key:"#top_menu_terrain_paint_off", text:"地形绘制 关" }
+    { key:"#top_menu_das_debugger_on", text:"das 调试器 开" }
+    { key:"#top_menu_das_debugger_off", text:"das 调试器 关" }
     { key:"#figure_roman_archer", text:"敌方罗马弓箭手" }
     { key:"#fireman_city_is_amazing", text:"这座城市真棒。" }
     { key:"#top_menu_advisor_imperial", text:"政务总管" }

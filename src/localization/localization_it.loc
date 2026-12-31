@@ -1790,6 +1790,8 @@ localization_it = [
   {key:"#top_menu_properties_off", text:"Proprietà OFF"}
   {key:"#top_menu_terrain_paint_on", text:"Disegno terreno ON"}
   {key:"#top_menu_terrain_paint_off", text:"Pittura terreno NO"}
+  {key:"#top_menu_das_debugger_on", text:"Debugger das ON"}
+  {key:"#top_menu_das_debugger_off", text:"Debugger das NO"}
   {key:"#top_menu_write_video_on", text:"Registrazione video ATTIVA"}
   {key:"#top_menu_write_video_off", text:"Registrazione video OFF"}
   {key:"#top_menu_buildings_on", text:"Costruzioni ON"}

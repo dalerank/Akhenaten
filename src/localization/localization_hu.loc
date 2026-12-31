@@ -2369,6 +2369,8 @@ localization_hu = [
   { key: "#top_menu_properties_off", text: "Tulajdonságok KI" }
   { key: "#top_menu_terrain_paint_on", text: "Terepfestés BE" }
   { key: "#top_menu_terrain_paint_off", text: "Terepfestés KI" }
+  { key: "#top_menu_das_debugger_on", text: "das hibakereső BE" }
+  { key: "#top_menu_das_debugger_off", text: "das hibakereső KI" }
   { key: "#top_menu_write_video_on", text: "Videóírás BE" }
   { key: "#top_menu_write_video_off", text: "Videóírás KI" }
   { key: "#top_menu_buildings_on", text: "Épületek BE" }

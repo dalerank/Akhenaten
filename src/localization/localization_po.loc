@@ -2756,6 +2756,8 @@ localization_po = [
   { key: "#top_menu_properties_off", text: "Właściwości WYŁ." }
   { key: "#top_menu_terrain_paint_on", text: "Malowanie terenu WŁ." }
   { key: "#top_menu_terrain_paint_off", text: "Malowanie terenu WYŁ." }
+  { key: "#top_menu_das_debugger_on", text: "Debuger das WŁ." }
+  { key: "#top_menu_das_debugger_off", text: "Debuger das WYŁ." }
   { key: "#top_menu_write_video_on", text: "Nagrywanie wideo WŁ." }
   { key: "#top_menu_write_video_off", text: "Nagrywanie wideo WYŁ." }
   { key: "#top_menu_buildings_on", text: "Budynki WŁ." }

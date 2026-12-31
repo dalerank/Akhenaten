@@ -1890,6 +1890,8 @@ localization_fr = [
   { key:"#top_menu_properties_off", text:"Propriétés OFF" }
   { key:"#top_menu_terrain_paint_on", text:"Peinture du terrain ON" }
   { key:"#top_menu_terrain_paint_off", text:"Peinture du terrain OFF" }
+  { key:"#top_menu_das_debugger_on", text:"Débogueur das ON" }
+  { key:"#top_menu_das_debugger_off", text:"Débogueur das OFF" }
   { key:"#top_menu_write_video_on", text:"Enregistrer la vidéo ON" }
   { key:"#top_menu_write_video_off", text:"Enregistrer la vidéo OFF" }
   { key:"#top_menu_buildings_on", text:"Bâtiments ON" }

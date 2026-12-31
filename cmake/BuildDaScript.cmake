@@ -79,6 +79,12 @@ set(DAS_EMBEDDED_DASLIB
     algorithm apply archive array_boost ast ast_boost builtin contracts jobque_boost macro_boost quote rtti
     strings_boost templates templates_boost
 )
+if (NOT (ANDROID OR IOS OR EMSCRIPTEN OR VITA OR NINTENDO_SWITCH))
+    list(APPEND DAS_EMBEDDED_DASLIB
+        apply_in_context cmp constant_expression dap debug debug_eval debugger defer enum_trait fio json json_boost
+        match match_solver math_bits network option result static_let typemacro_boost utf8_utils
+    )
+endif()
 list(TRANSFORM DAS_EMBEDDED_DASLIB PREPEND "${DAS_ROOT}/daslib/")
 list(TRANSFORM DAS_EMBEDDED_DASLIB APPEND ".das")
 cmrc_add_resource_library(
