@@ -153,7 +153,6 @@ struct Spear : Missile {
             flight_speed = settings.speed
             flight_ticks = settings.flight_ticks
             image_directions = 32
-            image_shadow = true
 
             animations {
                 Anim walk { pack = Pack.spr_main; id = 198; max_frames = 32 }

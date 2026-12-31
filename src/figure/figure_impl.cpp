@@ -30,6 +30,7 @@
 #include "scenario/invasion_auto_resolve.h"
 #include "core/script_struct.h"
 
+const vec2i shadow_offset{0, 10};
 
 void figure_impl::setup_phrase() {
     if (figure_phrase_is_og(base.type)) {
@@ -364,7 +365,12 @@ void figure_impl::advance_action(int action, tile2i t) {
 }
 
 void figure_impl::draw_main_sprite(painter &ctx, vec2i pixel, int highlight) {
-    base.draw_main_sprite(ctx, map_figure_draw_state(base.id).main_pos, highlight);
+    const vec2i pos = map_figure_draw_state(base.id).main_pos;
+    const image_t* image = image_get(base.main_image_id);
+    if (params().image_shadow && base.cart_image_id && image) {
+        base.draw_part(ctx, base.cart_image_id, pos - image->animation.sprite_offset + shadow_offset);
+    }
+    base.draw_main_sprite(ctx, pos, highlight);
 }
 
 void figure_impl::poof() {
