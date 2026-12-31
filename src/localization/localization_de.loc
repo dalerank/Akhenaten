@@ -1122,8 +1122,7 @@ localization_de = [
   { key: "#cartpusher_have_no_place_for_goods", text: "Ich nehme diese Lieferungen nicht weiter mit, bis jemand verfügbar ist, sie zu entladen."}
   { key: "#cartpusher_i_have_time_for_rest", text: "Niemand kann diese Waren annehmen! Das ist okay, ich kann die Rast gebrauchen."}
   { key: "#cartpusher_road_too_long", text: "Ich muss quer durch die ganze Stadt mit diesen Waren. Es wird den ganzen Tag dauern!"}
-  { key: "#cartpusher_i_have_no_destination", text: "Wir tun mehr als unseren Anteil an Arbeit. Wir brauchen mehr Hilfe."}
-  { key: "#cartpusher_back_to_home", text: "Ich werde hier warten, bis etwas Platz für dieses Zeug frei wird."}
+  { key: "#cartpusher_back_to_home", text: "Auf dem Heimweg. Es wartet immer schon die nächste Ladung."}
   { key: "#cartpusher_delivering_items", text: "Bin ich schon da? Ich kann diese Waren nicht viel weiter schleppen."}
   { key: "#cartpusher_need_workers", text: "Keiner da zum Aufladen, keiner zum Abladen. Dieser Stadt fehlen Arbeiter." }
   { key: "#cartpusher_city_is_bad", text: "Es heißt, der Pharao grollt uns. Schlechte Nachrichten sind schneller als mein Karren." }

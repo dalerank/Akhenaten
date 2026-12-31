@@ -1895,8 +1895,7 @@ localization_en = [
   { key: "#cartpusher_have_no_place_for_goods", text: "I'm not taking these supplies any further until someone's available to unload them."}
   { key: "#cartpusher_i_have_time_for_rest", text: "No one can accept these goods! That's okay, I can use the rest."}
   { key: "#cartpusher_road_too_long", text: "I have to go clear across the city with these goods. It'll take all day!"}
-  { key: "#cartpusher_i_have_no_destination", text: "We're doing more than our share of work.  We need more help."}
-  { key: "#cartpusher_back_to_home", text: "I'll wait here until some space for this stuff opens up."}
+  { key: "#cartpusher_back_to_home", text: "On my way home. There's always another load waiting."}
   { key: "#cartpusher_delivering_items", text: "Am I there yet?  I can't haul these goods much further."}
   { key: "#cartpusher_disease_risk", text: "This place smells of sickness. Hard to push a cart when you feel feverish." }
   { key: "#cartpusher_no_food_in_city", text: "Empty granaries? Then what am I hauling all this for?" }

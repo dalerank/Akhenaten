@@ -868,8 +868,7 @@ localization_ru = [
     { key: "#cartpusher_have_no_place_for_goods", text: "Я не повезу эти припасы дальше, пока кто-нибудь не будет доступен, чтобы их разгрузить."}
     { key: "#cartpusher_i_have_time_for_rest", text: "Никто не может принять эти товары! Это нормально, я могу использовать отдых."}
     { key: "#cartpusher_road_too_long", text: "Мне придётся идти через весь город с этими товарами. Это займёт весь день!"}
-    { key: "#cartpusher_i_have_no_destination", text: "Мы делаем больше, чем наша доля работы. Нам нужно больше помощи."}
-    { key: "#cartpusher_back_to_home", text: "Я подожду здесь, пока освободится место для этого."}
+    { key: "#cartpusher_back_to_home", text: "Иду домой. Там всегда ждёт новый груз."}
     { key: "#cartpusher_delivering_items", text: "Я уже там? Я не могу тащить эти товары намного дальше."}
     { key: "#cartpusher_disease_risk", text: "Тут пахнет болезнью. Трудно толкать тележку в лихорадке." }
     { key: "#cartpusher_no_food_in_city", text: "Амбары пусты? Тогда ради чего я всё это таскаю?" }

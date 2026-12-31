@@ -119,7 +119,7 @@ struct CartpusherWalker : CartWalker {
                 || action == int(CartpusherAction.getting_resource)) {
             return "cartpusher_road_too_long"
         } elif (action == int(CommonAction.recalculate) || action == int(CartpusherAction.initial)) {
-            return "cartpusher_i_have_no_destination"
+            return f.min_max_seen == uint8(2) ? "cartpusher_have_no_place_for_goods" : "cartpusher_i_have_time_for_rest"
         } elif (action == int(CartpusherAction.at_warehouse) || action == int(CartpusherAction.at_granary)
                 || action == int(CartpusherAction.at_workshop) || action == int(CartpusherAction.at_recruiter)
                 || action == int(CartpusherAction.at_warehouse_legacy) || action == int(CartpusherAction.at_granary_legacy)
@@ -133,7 +133,7 @@ struct CartpusherWalker : CartWalker {
                 || action == int(CartpusherAction.delivering_to_warehouse_legacy) || action == int(CartpusherAction.delivering_to_granary_legacy)
                 || action == int(CartpusherAction.delivering_to_workshop_legacy) || action == int(CartpusherAction.delivering_gold)
                 || action == int(CartpusherAction.delivering_resource)) {
-            return "cartpusher_delivering_items"
+            return self.delivery_phrase()
         }
         return ""
     }

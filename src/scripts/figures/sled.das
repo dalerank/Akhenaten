@@ -124,6 +124,10 @@ struct SledPuller : FigureRecord {
                 Anim front { pack = Pack.spr_main; id = 122; max_frames = 12 }
                 Anim big_image { pack = Pack.unloaded; id = 25; offset = int(FigureType.sled_puller) }
             }
+
+            sounds {
+                Sound worker_farm_is_flooded { file = "worker_e03.wav"; text = "#worker_farm_is_flooded" }
+            }
         }
     }
 

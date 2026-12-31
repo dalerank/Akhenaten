@@ -75,6 +75,7 @@ struct DockerWalker : ServiceWalker {
                 Sound docker_need_more_help { file = "dockpusher_e01.wav"; text = "#docker_need_more_help" }
                 Sound docker_wait_until_space_opens_up { file = "dockpusher_e02.wav"; text = "#docker_wait_until_space_opens_up" }
                 Sound docker_cant_haul_goods_much_farther { file = "dockpusher_e03.wav"; text = "#docker_cant_haul_goods_much_farther" }
+                Sound docker_road_too_long { file = "cartpusher_e03.wav"; text = "#cartpusher_road_too_long" }
                 Sound docker_disease_risk { file = "docker_disease_risk.wav"; text = "#docker_disease_risk" }
                 Sound docker_no_food_in_city { file = "docker_no_food_in_city.wav"; text = "#docker_no_food_in_city" }
                 Sound docker_city_have_no_army { file = "docker_city_have_no_army.wav"; text = "#docker_city_have_no_army" }

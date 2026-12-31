@@ -72,6 +72,13 @@ struct CaravanDonkeyWalker : ServiceWalker {
                 Anim big_image { pack = Pack.unloaded; id = 25; offset = int(FigureType.trade_caravan_donkey) }
             }
 
+            sounds {
+                Sound trader_city_not_trades { file = "caravan_e01.wav"; text = "#trader_city_not_trades" }
+                Sound trader_buy_for_less_sell_for_more { file = "caravan_e02.wav"; text = "#trader_buy_for_less_sell_for_more" }
+                Sound trader_its_my_life { file = "caravan_e03.wav"; text = "#trader_its_my_life" }
+                Sound trader_i_ll_be_a_hero { file = "caravan_e04.wav"; text = "#trader_i_ll_be_a_hero" }
+                Sound trader_you_talk_a_fine_bargain { file = "caravan_e05.wav"; text = "#trader_you_talk_a_fine_bargain" }
+            }
             sounds.add_quotes("donkey_cicero", cicero_quotes)
             sounds.add_quote("donkey_cicero_runaway")
         }

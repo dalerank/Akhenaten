@@ -1058,8 +1058,7 @@ localization_it = [
   {key:"#cartpusher_have_no_place_for_goods", text:"Non porto oltre queste merci finché non c'è qualcuno che le scarichi."}
   {key:"#cartpusher_i_have_time_for_rest", text:"Nessuno può accettare queste merci! Fa niente, un po' di riposo mi ci vuole."}
   {key:"#cartpusher_road_too_long", text:"Devo attraversare tutta la città con queste merci. Ci vorrà un giorno intero!"}
-  {key:"#cartpusher_i_have_no_destination", text:"Stiamo facendo più del nostro dovere.  Ci serve più aiuto."}
-  {key:"#cartpusher_back_to_home", text:"Aspetto qui finché non si libera dello spazio per questa roba."}
+  {key:"#cartpusher_back_to_home", text:"Torno a casa. C'è sempre un altro carico che aspetta."}
   {key:"#cartpusher_delivering_items", text:"Sono arrivato?  Non posso trasportare queste merci ancora per molto."}
   {key:"#cartpusher_disease_risk", text:"Questo posto puzza di malattia. Difficile spingere un carro con la febbre addosso."}
   {key:"#cartpusher_no_food_in_city", text:"Granai vuoti? Allora per cosa sto trasportando tutto questo?"}

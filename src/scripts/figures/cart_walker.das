@@ -9,6 +9,7 @@ struct CartConfig {
     full_load : int = 100
     ferry_wait_ticks : int = 100
     workshop_limit : int = 200
+    long_haul_tiles : int = 25
 }
 
 struct CartData {
@@ -41,9 +42,8 @@ function cart_config(var p : auto) {
             Sound cartpusher_have_no_place_for_goods { file = "cartpusher_e01.wav"; text = "#cartpusher_have_no_place_for_goods" }
             Sound cartpusher_i_have_time_for_rest { file = "cartpusher_e02.wav"; text = "#cartpusher_i_have_time_for_rest" }
             Sound cartpusher_road_too_long { file = "cartpusher_e03.wav"; text = "#cartpusher_road_too_long" }
-            Sound cartpusher_i_have_no_destination { file = "cartpusher_e01.wav"; text = "#cartpusher_i_have_no_destination" }
-            Sound cartpusher_back_to_home { file = "cartpusher_e02.wav"; text = "#cartpusher_back_to_home" }
-            Sound cartpusher_delivering_items { file = "cartpusher_e03.wav"; text = "#cartpusher_delivering_items" }
+            Sound cartpusher_back_to_home { file = "cartpusher_back_to_home.wav"; text = "#cartpusher_back_to_home" }
+            Sound cartpusher_delivering_items { file = "cartpusher_delivering_items.wav"; text = "#cartpusher_delivering_items" }
             Sound cartpusher_disease_risk { file = "cartpusher_disease_risk.wav"; text = "#cartpusher_disease_risk" }
             Sound cartpusher_no_food_in_city { file = "cartpusher_no_food_in_city.wav"; text = "#cartpusher_no_food_in_city" }
             Sound cartpusher_city_have_no_army { file = "cartpusher_city_have_no_army.wav"; text = "#cartpusher_city_have_no_army" }
@@ -177,6 +177,10 @@ struct CartWalker : ServiceWalker {
     }
     function action_phrase() : string {
         return ""
+    }
+
+    function delivery_phrase() : string {
+        return f.haul_distance >= cart_settings.long_haul_tiles ? "cartpusher_road_too_long" : "cartpusher_delivering_items"
     }
 
     function phrase_key() : string {

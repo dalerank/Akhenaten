@@ -302,10 +302,10 @@ struct StorageyardCartWalker : CartWalker {
     function action_phrase() : string {
         let state = int(f.action_state)
         if (state == int(WarehouseCartAction.created)) {
-            return "cartpusher_i_have_no_destination"
+            return "cartpusher_i_have_time_for_rest"
         } elif (state == int(WarehouseCartAction.delivering_goods)
                 || state == int(WarehouseCartAction.delivering_resource)) {
-            return "cartpusher_delivering_items"
+            return self.delivery_phrase()
         } elif (state == int(WarehouseCartAction.at_delivery_building)
                 || state == int(WarehouseCartAction.unloading_at_home)) {
             return "cartpusher_have_no_place_for_goods"

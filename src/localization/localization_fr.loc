@@ -1176,8 +1176,7 @@ localization_fr = [
   { key:"#cartpusher_have_no_place_for_goods", text:"Ces marchandises ne bougeront pas tant que personne ne les déchargera." }
   { key:"#cartpusher_i_have_time_for_rest", text:"Personne ne voudra de ces marchandises ! D'accord, je prends le reste." }
   { key:"#cartpusher_road_too_long", text:"Je dois traverser la ville avec ces marchandises. Cela me prendra toute la journée !" }
-  { key:"#cartpusher_i_have_no_destination", text:"Nous avons trop de travail. Il nous faut de l'aide." }
-  { key:"#cartpusher_back_to_home", text:"J'attendrai jusqu'à ce qu'un endroit ce libère pour ces marchandises." }
+  { key:"#cartpusher_back_to_home", text:"Je rentre. Il y a toujours un autre chargement qui attend." }
   { key:"#cartpusher_delivering_items", text:"C'est ici ? Je ne pourrai bientôt plus porter ces marchandises." }
   { key:"#cartpusher_disease_risk", text:"Cet endroit sent la maladie. Dur de pousser une charrette quand on a de la fièvre." }
   { key:"#cartpusher_no_food_in_city", text:"Des greniers vides ? Alors pourquoi je transporte tout ça ?" }

@@ -1346,7 +1346,7 @@ localization_zh = [
     { key:"#buyer_too_much_unemployments", group:219, id:6 }
     { key:"#carpenter_city_is_amazing", text:"我建造过的最好的城市。这些横梁会永存！" }
     { key:"#carpenter_no_food_in_city", text:"粮仓空空？饿肚子的木匠锯歪木料。" }
-    { key:"#cartpusher_back_to_home", text:"我在这儿等，等有地方放下这些东西。" }
+    { key:"#cartpusher_back_to_home", text:"我这就回去。总有下一批货等着我。" }
     { key:"#docker_wait_until_space_opens_up", text:"我在这儿等，等有地方放下这些东西。" }
     { key:"#entertainment_access_limited", text:"此住宅的娱乐场所覆盖有限" }
     { key:"#entertainment_access_several", text:"此住宅可接触多处娱乐场所" }
@@ -1457,7 +1457,6 @@ localization_zh = [
     { key:"#carpenter_gods_are_angry", text:"神明面露怒色。连好雪松都在他们注视下变形。" }
     { key:"#carpenter_city_is_bad", text:"这座城的名声是块朽木。再好的木工也补不好它。" }
     { key:"#carpenter_much_unemployment", text:"每个街角都有人没活干。我宁愿看见他们手里拿着锯子。" }
-    { key:"#cartpusher_i_have_no_destination", text:"我们干的活超出了份额。需要更多人手。" }
     { key:"#docker_city_is_amazing", text:"我干过的最好的港口。这些箱子简直自己走上岸！" }
     { key:"#drunkard_city_is_good", text:"这城市不赖。到啤酒近，回家远。" }
     { key:"#drunkard_low_entertainment", text:"没有庆典？那塞内特棋屋就是城里唯一的表演了。" }

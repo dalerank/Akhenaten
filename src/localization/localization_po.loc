@@ -1850,8 +1850,7 @@ localization_po = [
   { key: "#cartpusher_have_no_place_for_goods", text: "Nie wiozę tych zapasów ani kroku dalej, póki ktoś ich nie rozładuje."}
   { key: "#cartpusher_i_have_time_for_rest", text: "Nikt nie może przyjąć tych towarów! Nie szkodzi, chętnie odpocznę."}
   { key: "#cartpusher_road_too_long", text: "Muszę wieźć te towary przez całe miasto. Zejdzie mi cały dzień!"}
-  { key: "#cartpusher_i_have_no_destination", text: "Robimy więcej, niż do nas należy.  Potrzeba nam pomocy."}
-  { key: "#cartpusher_back_to_home", text: "Poczekam tu, aż zwolni się miejsce na ten ładunek."}
+  { key: "#cartpusher_back_to_home", text: "Wracam do domu. Zawsze czeka następny ładunek."}
   { key: "#cartpusher_delivering_items", text: "Czy to już tu?  Daleko już z tymi towarami nie pociągnę."}
   { key: "#cartpusher_disease_risk", text: "Cuchnie tu chorobą. Ciężko pchać wózek w gorączce." }
   { key: "#cartpusher_no_food_in_city", text: "Puste spichlerze? To po co ja to wszystko wożę?" }

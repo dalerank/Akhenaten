@@ -335,6 +335,12 @@ localization_pr = [
      { key: "#docker_need_workers", text: "A carga se acumula no cais. Esta cidade precisa de mais braços." }
      { key: "#docker_city_is_bad", text: "Todo barco que chega diz o mesmo: nossa cidade tem má fama ao longo do Nilo." }
      { key: "#docker_much_unemployment", text: "Todo dia o cais se enche de gente pedindo trabalho. Sorte a minha ter o meu." }
+     { key: "#cartpusher_have_no_place_for_goods", text: "Não levo estes suprimentos mais adiante enquanto não houver alguém para descarregá-los." }
+     { key: "#cartpusher_i_have_time_for_rest", text: "Ninguém pode receber estas mercadorias! Tudo bem, um descanso me faz bem." }
+     { key: "#cartpusher_road_too_long", text: "Tenho de atravessar a cidade inteira com estas mercadorias. Vai levar o dia todo!" }
+     { key: "#cartpusher_back_to_home", text: "Estou voltando para casa. Sempre há outra carga esperando." }
+     { key: "#cartpusher_delivering_items", text: "Já chegamos? Não consigo puxar estas mercadorias por muito mais tempo." }
+     { key: "#worker_farm_is_flooded", text: "Com os campos debaixo d'água, agora trabalho pela glória eterna." }
      { key: "#dancer_i_like_festivals", text: "O público destes festivais é tão animado que me dá vontade de saltar mais alto." }
      { key: "#dancer_desease_can_start_at_any_moment", text: "Muita gente adoeceu na cidade. Espero não pegar nada!" }
      { key: "#dancer_no_food_in_city", text: "Não consigo saltar e rodopiar direito sem comida suficiente!" }
