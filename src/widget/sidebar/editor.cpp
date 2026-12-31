@@ -6,6 +6,7 @@
 #include "graphics/elements/ui.h"
 #include "graphics/view/view.h"
 #include "graphics/elements/lang_text.h"
+#include "graphics/elements/menu.h"
 #include "graphics/elements/panel.h"
 #include "core/image_groups.h"
 #include "graphics/screen.h"
@@ -15,7 +16,7 @@
 #include "scenario/scenario.h"
 #include "widget/map_editor.h"
 #include "widget/widget_minimap.h"
-#include "widget/sidebar/common.h"
+#include "das/das_vm.h"
 #include "window/editor/attributes.h"
 #include "window/editor/build_menu.h"
 #include "window/editor/window_editor.h"
@@ -163,15 +164,14 @@ static void draw_status(void) {
 }
 
 void widget_sidebar_editor_draw_background() {
-    image_desc side_panel{ PACK_GENERAL, 121 };
-    image_desc relief_block{ PACK_GENERAL, 121, 4 };
+    image_desc side_panel{PACK_GENERAL, 121};
     int image_base = side_panel.tid();
     int x_offset = sidebar_common_get_x_offset_expanded();
     ui::eimage(image_base, {x_offset, TOP_MENU_HEIGHT});
     widget_sidebar_editor_buttons(0);
     widget_minimap_draw({x_offset + MINIMAP_X_OFFSET, MINIMAP_Y_OFFSET}, 1);
     draw_status();
-    sidebar_common_draw_relief({ x_offset, SIDEBAR_MAIN_SECTION_HEIGHT + TOP_MENU_HEIGHT }, relief_block);
+    das_vm().script_call("draw_editor_sidebar_relief", {bvariant((int32_t)x_offset)});
 }
 
 void widget_sidebar_editor_draw_foreground(void) {

@@ -4,6 +4,7 @@ require window_base
 require floods_text
 require game/city/build_menu
 require game/app/advisor_windows
+require game/look/sidebar_relief
 
 struct SidebarMenu {
     name : string
@@ -129,6 +130,10 @@ struct SidebarCollapsed : Sidebar {
     function draw() {
         self.draw_menus()
     }
+
+    function draw_relief() {
+        draw_sidebar_relief(Relief.narrow, int2(w.pos.x, RELIEF_TOP))
+    }
 }
 
 struct SidebarRating {
@@ -146,7 +151,7 @@ let RATINGS = fixed_array(
     SidebarRating(name = "kingdom", goal = "kingdom", header = 4, y = 250)
 )
 
-let EXTRA_TOP = 480
+let EXTRA_TOP = RELIEF_TOP
 let SPEED_HEIGHT = 64
 let UNEMPLOYMENT_HEIGHT = 48
 let RATINGS_HEIGHT = 176
@@ -340,6 +345,11 @@ struct SidebarExpanded : Sidebar {
         w.speed_current.text = "{int(floor(game_option("gameopt_game_speed") + .5))}%"
         w.unemp_current.text = "{city().unemployment_percentage}% ({city_workers_diff()})"
         self.show_ratings()
+    }
+
+    function draw_relief() {
+        let extra_height = w.extra_background.enabled ? w.extra_background.size.y : 0
+        draw_sidebar_relief(Relief.wide, int2(w.pos.x, EXTRA_TOP + extra_height))
     }
 
     function flood_text() : string {

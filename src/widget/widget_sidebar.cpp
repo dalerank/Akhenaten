@@ -9,7 +9,6 @@
 #include "graphics/view/view.h"
 #include "widget/widget_city.h"
 #include "widget/widget_minimap.h"
-#include "widget/sidebar/common.h"
 #include "building/construction/build_planner.h"
 #include "window/window_city.h"
 #include "window/message_dialog.h"
@@ -43,7 +42,7 @@ struct sidebar_layouts_t {
     image_desc menu_image;
 };
 ANK_CONFIG_STRUCT(ui::slide_params, deceleration_offset_x, acceleration_millis, speed_x)
-ANK_CONFIG_STRUCT(ui::sidebar_layout, extra_block, relief_block, extra_block_x, width, slide)
+ANK_CONFIG_STRUCT(ui::sidebar_layout, extra_block, extra_block_x, width, slide)
 ANK_CONFIG_STRUCT(sidebar_layouts_t, expanded, collapsed, menu_image)
 
 sidebar_layouts_t DAS_CONFIG_TABLE(sidebar_layouts);
@@ -83,17 +82,6 @@ void ui::sidebar_window_expanded_t::expand() {
     camera().start_sidebar_toggle();
     camera().toggle_sidebar(false);
     slider.start(slide_driver::e_slide_expand, sidebar_layouts.expanded.slide);
-}
-
-void ui::sidebar_window_expanded_t::ui_draw_relief(UiFlags flags) {
-    // Relief used to start below sidebar_extra_draw(); painting from y=480 covers the extra panel.
-    int extra_h = 0;
-    auto& bg = (*this)["extra_background"];
-    if (bg.enabled) {
-        extra_h = bg.pxsize().y;
-    }
-    int relief_y_offset = SIDEBAR_MAIN_SECTION_HEIGHT + TOP_MENU_HEIGHT + extra_h;
-    sidebar_common_draw_relief({x_offset, relief_y_offset}, sidebar_layouts.expanded.relief_block);
 }
 
 void ui::sidebar_window_expanded_t::ui_draw_extra(UiFlags flags) {
@@ -139,7 +127,7 @@ void ui::sidebar_window_expanded_t::ui_draw_foreground(UiFlags flags) {
     ui.end_widget();
 
     const size_t relief_commands = ui::command_mark();
-    ui_draw_relief(flags);
+    call_script("draw_relief", {});
     ui::move_commands_below(relief_commands, sidebar_commands);
 }
 
@@ -199,8 +187,7 @@ void ui::sidebar_window_collapsed_t::ui_draw_foreground(UiFlags flags) {
     ui.end_widget();
 
     const size_t relief_commands = ui::command_mark();
-    int relief_y_offset = SIDEBAR_MAIN_SECTION_HEIGHT + TOP_MENU_HEIGHT;
-    sidebar_common_draw_relief({x_offset, relief_y_offset}, sidebar_layouts.collapsed.relief_block);
+    call_script("draw_relief", {});
     ui::move_commands_below(relief_commands, sidebar_commands);
 }
 

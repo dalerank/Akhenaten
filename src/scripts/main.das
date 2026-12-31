@@ -289,6 +289,7 @@ require look/ui_images
 require look/minimap
 require look/clouds
 require look/warning_panel
+require look/sidebar_relief
 require app/hotkey_defaults
 require app/scroll
 require app/camera_scroll

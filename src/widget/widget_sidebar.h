@@ -13,7 +13,6 @@ namespace ui {
 
     struct sidebar_layout {
         image_desc extra_block;
-        image_desc relief_block;
         int extra_block_x = 0;
         int width = 0;
         slide_params slide;
@@ -46,7 +45,6 @@ struct sidebar_window_expanded_t : public autoconfig_window {
     void draw_background(int flags) override {}
     virtual void ui_draw_foreground(UiFlags flags) override;
     virtual void ui_draw_extra(UiFlags flags);
-    virtual void ui_draw_relief(UiFlags flags);
     virtual xstring section() const override { return "sidebar_window_expanded"; }
 
     virtual void setup(const ui::window_params& p) override;
