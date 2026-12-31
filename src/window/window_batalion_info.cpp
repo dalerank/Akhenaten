@@ -176,8 +176,7 @@ void batalion_info_window::init(object_info &c) {
     ui["title"] = ui::str(138, m->batalion_id - 1);
     ui["batalion_icon"].image(m->batalion_id - 1);
 
-    const int morale = (21.f - m->morale / 5) / 21.f;
-    ui["morale_img"].image(morale);
+    ui["morale_img"].image(20 - m->morale / 5);
     ui["soldiers_num"] = bstring32(m->num_figures);
 
     int health = calc_percentage(m->total_damage, m->max_total_damage);
@@ -198,7 +197,7 @@ void batalion_info_window::init(object_info &c) {
         text_id = 32;
     }
     ui["health_num"] = ui::str(138, text_id);
-    ui["training_num"] = ui::str(18, m->has_military_training);
+    ui["training_num"] = ui::str(138, 60 + (m->experience + 10) / 20);
 
     int morale_level = m->cursed_by_seth ? 59 : 37 + m->morale / 5;
     ui["morale_num"] = ui::str(138, morale_level);

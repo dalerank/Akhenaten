@@ -119,7 +119,7 @@ namespace {
 
         static char* loc_id(int32_t group, int32_t id, das::Context* ctx, das::LineInfoArg* at) {
             pcstr text = localization().get_string(group, id);
-            return ctx->allocateString(text, (uint32_t)strlen(text), at);
+            return text ? ctx->allocateString(text, (uint32_t)strlen(text), at) : nullptr;
         }
 
         static char* loc_key(const char* key, das::Context* ctx, das::LineInfoArg* at) {

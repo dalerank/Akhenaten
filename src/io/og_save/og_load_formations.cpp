@@ -37,7 +37,7 @@ namespace og {
             f->id = (int)i;
             f->in_use = true;
             f->faction_id = og.faction;
-            f->batalion_id = og.legion_id;
+            f->batalion_id = og.legion_id + 1;
             f->is_at_fort = og.is_at_fort;
             f->figure_type = (e_figure_type)og.figure_type;
             f->building_id = og.building_id;

@@ -109,7 +109,7 @@ struct InfoWindowFort : BuildingInfoWindow {
         w.soldiers_num.text = "{int(company.num_figures)}"
         w.health_num.text = loc(138, health_text(calc_percentage(int(company.total_damage),
             int(company.max_total_damage))))
-        let experience = clamp(int(company.experience) / 100, 0, 5)
+        let experience = clamp((int(company.experience) + 10) / 20, 0, 5)
         w.experience_img.image = image_id("pharaoh_general/paneling_00537") + experience
         w.training_num.text = loc(138, 60 + experience)
 

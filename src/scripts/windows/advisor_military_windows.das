@@ -154,17 +154,17 @@ struct AdvisorMilitaryWindow : MilitaryAdvisorWindow {
     function draw_battalion(pos : int2; index : int; company : Formation) {
         ui_button_clicked("", pos + int2(2, 1), int2(px(35) - 4, 40), Font.normal_black_on_dark,
             UI_NO_BODY | UI_NO_BORDER, "")
-        ui_draw_image(image_id(Pack.general, 127, int(company.batalion_id)), pos + int2(10, 6))
-        draw_text(loc(138, int(company.batalion_id)), pos + int2(62, 7), Font.normal_white_on_dark)
+        ui_draw_image(image_id(Pack.general, 127, int(company.batalion_id) - 1), pos + int2(10, 6))
+        draw_text(loc(138, int(company.batalion_id) - 1), pos + int2(62, 7), Font.normal_white_on_dark)
         let unit_name = (
             company.figure_type == FigureType.infantry ? loc(138, 34)
             : company.figure_type == FigureType.fcharioteer ? loc(138, 33)
             : company.figure_type == FigureType.archer ? loc(138, 35)
             : ""
         )
-        draw_text("{company.num_figures} {unit_name}", pos + int2(62, 24), Font.normal_black_on_dark)
+        draw_text("{int(company.num_figures)} {unit_name}", pos + int2(62, 24), Font.normal_black_on_dark)
         draw_centered(loc(138, 37 + int(company.morale) / 5), pos + int2(162, 15), Font.normal_black_on_dark, 150)
-        self.icon_button(pos + int2(322, 7), 6 + int(company.experience) / 100)
+        self.icon_button(pos + int2(322, 7), 6 + (int(company.experience) + 10) / 20)
         if (self.icon_button(pos + int2(402, 7), 0)) {
             let home = company.home
             city_camera_go_to(int2(home.x, home.y))
