@@ -758,7 +758,7 @@ localization_po = [
   {key:"#mods_window_title", text:"Mody"}
   {key:"#mods_window_unpack_scripts", text:"Rozpakuj skrypty"}
   {key:"#mods_window_refresh_list", text:"Odśwież listę"}
-  {key:"#mods_window_hint", text:"PPM: wyjście, podwójne kliknięcie: przełącz moda"}
+  {key:"#mods_window_hint", text:"PPM: wyjście, kliknięcie pola: przełącz moda, podwójne kliknięcie: pobierz"}
   {key:"#records_not_played_yet", text:"jeszcze nie grano"}
   {key:"#report_bug_title", text:"Zgłoś błąd"}
   {key:"#report_bug_field_title", text:"Tytuł"}

@@ -556,7 +556,7 @@ localization_fr = [
   { key:"#mods_window_title", text:"Mods" }
   { key:"#mods_window_unpack_scripts", text:"Extraire les scripts" }
   { key:"#mods_window_refresh_list", text:"Actualiser la liste" }
-  { key:"#mods_window_hint", text:"Clic droit pour quitter, double-clic pour activer/désactiver un mod" }
+  { key:"#mods_window_hint", text:"Clic droit : quitter, case : activer/désactiver un mod, double-clic : télécharger" }
   { key:"#records_not_played_yet", text:"pas encore joué" }
   { key:"#report_bug_title", text:"Signaler un bug" }
   { key:"#report_bug_field_title", text:"Titre" }

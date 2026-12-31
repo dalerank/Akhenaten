@@ -492,7 +492,7 @@ localization_zh = [
     { key:"#mods_window_title", text:"模组" }
     { key:"#mods_window_unpack_scripts", text:"解包脚本" }
     { key:"#mods_window_refresh_list", text:"刷新列表" }
-    { key:"#mods_window_hint", text:"右键退出，双击切换模组" }
+    { key:"#mods_window_hint", text:"右键退出，单击方框切换模组，双击下载模组" }
     { key:"#records_not_played_yet", text:"尚未游玩" }
     { key:"#report_bug_title", text:"报告问题" }
     { key:"#report_bug_field_title", text:"标题" }

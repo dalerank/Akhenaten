@@ -479,7 +479,7 @@ localization_sp = [
   {key:"#mods_window_title", text:"Mods"},
   {key:"#mods_window_unpack_scripts", text:"Descomprimir scripts"},
   {key:"#mods_window_refresh_list", text:"Actualizar lista"},
-  {key:"#mods_window_hint", text:"Clic derecho para salir, doble clic para activar/desactivar mod"},
+  {key:"#mods_window_hint", text:"Clic derecho: salir, clic en la casilla: activar/desactivar, doble clic: descargar"},
   {key:"#records_not_played_yet", text:"aún no ha jugado"},
   {key:"#report_bug_title", text:"Reportar error"},
   {key:"#report_bug_field_title", text:"Título"},

@@ -2,10 +2,10 @@ module mods_window
 
 require window_base
 
-let DOT_FRAMES = 30
-
 [window(kind=window)]
 struct ModsWindow : WindowBase {
+    dot_frames : int = 30
+
     function config(var ui : WindowParams) {
         ui {
             pos = (sw(-px(40)) / 2, sh(-px(30)) / 2)
@@ -41,9 +41,18 @@ struct ModsWindow : WindowBase {
                 pos = (16, 75)
                 size = (36, 23)
                 view_items = 11
+                buttons_size_y = 25
+                text_padding_y = 6
                 draw_scrollbar_always = true
                 onrender_item = "draw_mod"
                 ondoubleclick_event = "doubleclick_item"
+
+                Checkbox mod_switch {
+                    pos = (0, -6)
+                    enabled = false
+                }
+
+                Dummy mod_name { pos = (32, 0) }
             }
 
             Text bottom_text {
@@ -69,15 +78,32 @@ struct ModsWindow : WindowBase {
     }
 
     function draw_mod(text : string; x, y, font : int) {
-        ui_draw_label("[{self.mod_state(text)}] {mods_display_name(text)}{self.download_dots(text)}", int2(x, y), font)
+        let pos = int2(x, y)
+        if (mods_downloaded(text)) {
+            self.draw_switch(text, pos + w.mod_switch.pos)
+        } else {
+            ui_draw_label(self.download_state(text), pos, font)
+        }
+        let mark = mods_enabled(text) && mods_broken(text) ? "ERR " : ""
+        ui_draw_label("{mark}{mods_display_name(text)}{self.download_dots(text)}", pos + w.mod_name.pos, font)
     }
 
-    function mod_state(id : string) : string {
-        if (!mods_downloaded(id)) {
-            let progress = mods_download_progress(id)
-            return progress > 0 ? "{progress}" : "n/a"
+    function draw_switch(id : string; pos : int2) {
+        var box & = unsafe(w.mod_switch)
+        box.selected = mods_enabled(id)
+        if (ui_button_clicked(box.text, pos, box.size, box.font, 0, "")) {
+            self.switch_mod(id)
         }
-        return !mods_enabled(id) ? "OFF" : mods_broken(id) ? "ERR" : "ON"
+    }
+
+    function switch_mod(id : string) {
+        mods_toggle(id)
+        mods_remount()
+    }
+
+    function download_state(id : string) : string {
+        let progress = mods_download_progress(id)
+        return progress > 0 ? "{progress}" : "n/a"
     }
 
     function download_dots(id : string) : string {
@@ -85,7 +111,7 @@ struct ModsWindow : WindowBase {
             return ""
         }
         let dots = fixed_array("", ".", "..")
-        return dots[game_frame() / DOT_FRAMES % 3]
+        return dots[game_frame() / dot_frames % 3]
     }
 
     function on_doubleclick_item(text : string) {
@@ -93,8 +119,7 @@ struct ModsWindow : WindowBase {
             return
         }
         if (mods_downloaded(text)) {
-            mods_toggle(text)
-            mods_remount()
+            self.switch_mod(text)
         } elif (mods_download_progress(text) == 0) {
             mods_download_mod_async(text)
         }

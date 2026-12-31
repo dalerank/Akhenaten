@@ -798,6 +798,7 @@ namespace ui {
 
         virtual void draw(UiFlags flags) override;
         virtual void setup(const element_params& p) override;
+        virtual const xstring& text() const override;
         virtual void select(bool v) override { _checked = v; }
         virtual bool selected() const override { return _checked; }
     };

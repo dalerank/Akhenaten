@@ -1349,13 +1349,20 @@ void ui::echeckbox::draw(UiFlags flags) {
     }
 
     if (callback(TEXTFN).empty()) {
-        _text = _checked ? _checked_text : _unchecked_text;
+        _text = text();
     } else {
         bvariant dyn = call_callback(TEXTFN, 0, 0);
         _text = dyn.to_str();
     }
 
     egeneric_button::draw(flags);
+}
+
+const xstring& ui::echeckbox::text() const {
+    if (!callback(TEXTFN).empty()) {
+        return _text;
+    }
+    return _checked ? _checked_text : _unchecked_text;
 }
 
 void ui::echeckbox::setup(const element_params& p) {
