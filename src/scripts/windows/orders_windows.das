@@ -389,7 +389,7 @@ let MARKET_GOODS = fixed_array(Resource.grain, Resource.meat, Resource.lettuce, 
 let FULL_STORAGE = 3200
 
 function food_variety_enabled() : bool {
-    return game_feature("gameplay_enhanced_food_mill")
+    return game_feature.gameplay_enhanced_food_mill
 }
 
 function order_text(store : Building; state : StorageState; good : int) : string {

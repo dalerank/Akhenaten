@@ -48,7 +48,7 @@ function get_goods_up(var yard : Building) : StoreTask {
 
 function arm_police(var yard : Building) : StoreTask {
     let weapons = yard.stock(Resource.weapons)
-    if (weapons <= 0 || !game_feature("gameplay_change_police_weapons")) {
+    if (weapons <= 0 || !game_feature.gameplay_change_police_weapons) {
         return StoreTask()
     }
     for (request in yard.data(type<YardData>).weapon_requests) {
@@ -89,7 +89,7 @@ function deliver_first(var yard : Building; deliveries : Delivery[]) : StoreTask
 }
 
 function arm_recruits(var yard : Building) : StoreTask {
-    if (!city_has_legions() && !game_feature("gameplay_recruiter_not_need_forts")) {
+    if (!city_has_legions() && !game_feature.gameplay_recruiter_not_need_forts) {
         return StoreTask()
     }
     let recruiter = first_building(BuildingType.recruiter)

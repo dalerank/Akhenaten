@@ -54,14 +54,14 @@ struct WoodCutter : BuildingBase {
 
     function max_lumberjacks() : int {
         var count = self.staffed_lumberjacks()
-        if (game_feature("gameplay_change_wood_cutter_single_gatherer")) {
+        if (game_feature.gameplay_change_wood_cutter_single_gatherer) {
             count = min(count, int(b.params().max_gatherers))
         }
         return max(min(count, (500 - b.stored_resource(Resource.timber)) / gatherer_settings.timber_load), 0)
     }
 
     function can_spawn_lumberjack() : bool {
-        let single = game_feature("gameplay_change_wood_cutter_single_gatherer")
+        let single = game_feature.gameplay_change_wood_cutter_single_gatherer
         let trees_found = single ? b.citizen_found_terrain(TERRAIN_TREE) : map_trees_reachable()
         return trees_found && b.figures_count(FigureType.lumberjack) < self.max_lumberjacks()
     }

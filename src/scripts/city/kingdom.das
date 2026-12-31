@@ -180,7 +180,7 @@ function kingdom_month() {
 }
 
 function yearly_decay() : int {
-    if (game_feature("gameplay_save_year_kingdome_rating")) {
+    if (game_feature.gameplay_save_year_kingdome_rating) {
         return 0
     }
     return mission().mode != ScenarioMode.normal || mission().id >= DECAY_FROM_MISSION ? YEARLY_DECAY : 0

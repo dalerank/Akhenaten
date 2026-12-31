@@ -95,7 +95,7 @@ function festival_effect_turn() : int {
 }
 
 function honour_cult(cult, theme : int) : bool {
-    if (!game_feature("gameplay_enhanced_local_cults")) {
+    if (!game_feature.gameplay_enhanced_local_cults) {
         return false
     }
     city_local_cults_refresh()
@@ -111,10 +111,10 @@ function honour_god(god, theme : int) {
         return
     }
     god_festival_held(god)
-    if (game_feature("gameplay_enhanced_festival_calendar") || game_feature("gameplay_enhanced_local_cults")) {
+    if (game_feature.gameplay_enhanced_festival_calendar || game_feature.gameplay_enhanced_local_cults) {
         city_local_cults_apply_theme(theme, THEME_MONTHS)
     }
-    if (festival().planned_size == int(FestivalType.grand) && game_feature("gameplay_change_grandfestival")) {
+    if (festival().planned_size == int(FestivalType.grand) && game_feature.gameplay_change_grandfestival) {
         god_may_bless_again(god)
     }
 }

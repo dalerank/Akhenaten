@@ -139,7 +139,7 @@ struct InfoWindowFishingWharf : BuildingInfoWindow {
         let b & = get_building(bid)
         w.warning_text.text = self.status(b)
         w.storage_desc.text = (
-            game_feature("gameplay_change_fishing_boat_remake") ? "Stored fish {b.stored_resource(Resource.fish)}" : ""
+            game_feature.gameplay_change_fishing_boat_remake ? "Stored fish {b.stored_resource(Resource.fish)}" : ""
         )
         self.setup_advisors()
     }

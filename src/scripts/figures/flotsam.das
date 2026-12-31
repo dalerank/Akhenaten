@@ -83,7 +83,7 @@ function spawn_flotsam(kind : int) : int {
 
 [script_call]
 function flotsam_day() {
-    if (!game_feature("gameplay_city_flotsam_enabled") || !river_ready()) {
+    if (!game_feature.gameplay_city_flotsam_enabled || !river_ready()) {
         return
     }
     if (random_crt() % 100 < settings.spawn_chance_pct) {

@@ -79,7 +79,7 @@ struct PhysicianWalker : HomeWalker {
     }
 
     function provide_service() : int {
-        if (game_feature("gameplay_change_physician_service_cap")) {
+        if (game_feature.gameplay_change_physician_service_cap) {
             return self.serve_with_cap()
         }
         f.lower_disease_risk_nearby(settings.disease_risk_reduction)

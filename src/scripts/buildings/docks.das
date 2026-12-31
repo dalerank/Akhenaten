@@ -111,7 +111,7 @@ struct DockBase : Pier {
     }
 
     function no_more_docks() : bool {
-        return (!game_feature("gameplay_change_unlimited_docks") &&
+        return (!game_feature.gameplay_change_unlimited_docks &&
             count_buildings(BuildingType.dock) + count_buildings(BuildingType.dock_up) >= settings.max_docks)
     }
 

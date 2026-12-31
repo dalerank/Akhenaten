@@ -377,7 +377,7 @@ extern game_feature gameplay_change_fort_rotation;
 // src/game/game_config.cpp
 game_feature gameplay_change_fort_rotation{ "gameplay_change_fort_rotation", "#TR_CONFIG_FORT_ROTATION", false, false };
 </pre>
-      <p>The <code>#TR_CONFIG_…</code> key is the settings label; add it to <code>src/localization/localization_en.loc</code> and the other localization files you maintain. C++ checks the flag with <code>game_features::gameplay_change_fort_rotation.to_bool()</code>, scripts with <code>game_feature("gameplay_change_fort_rotation")</code>. <code>src/scripts/app/feature_groups.das</code> puts it on a page of the options window.</p>
+      <p>The <code>#TR_CONFIG_…</code> key is the settings label; add it to <code>src/localization/localization_en.loc</code> and the other localization files you maintain. C++ checks the flag with <code>game_features::gameplay_change_fort_rotation.to_bool()</code>, scripts with <code>game_feature.gameplay_change_fort_rotation</code>. <code>src/scripts/app/feature_groups.das</code> puts it on a page of the options window.</p>
 
       <h2 id="pitfalls">Pitfalls</h2>
       <ul class="wiki-list">

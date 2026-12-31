@@ -10,7 +10,6 @@ let GOALS = 6
 let GOAL_TEXTS = 62
 let HOUSE_TEXTS = 29
 let LATE_CAMPAIGN_MISSION = 20
-let IRONWILL = "gameopt_ironwill"
 let DIFFICULTY_NAMES = fixed_array("very_easy", "easy", "normal", "hard", "very_hard")
 
 [window(kind=window)]
@@ -212,12 +211,12 @@ struct MissionBriefingWindow : WindowBase {
     }
 
     function ironwill() : bool {
-        return game_feature(IRONWILL)
+        return game_feature.gameopt_ironwill
     }
 
     function on_toggle_ironwill() {
         if (!game_mission_options_locked()) {
-            set_game_feature(IRONWILL, !game_feature(IRONWILL))
+            game_feature.gameopt_ironwill := !game_feature.gameopt_ironwill
         }
     }
 

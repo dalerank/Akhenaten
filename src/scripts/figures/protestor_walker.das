@@ -222,7 +222,7 @@ struct ProtestorWalker : MalcontentWalker {
     }
 
     function action() {
-        if (game_feature("gameplay_change_protestor_hunt_nobles")) {
+        if (game_feature.gameplay_change_protestor_hunt_nobles) {
             var hunt = NobleHunt(f = f)
             hunt.action()
         } else {

@@ -114,7 +114,7 @@ function fetch_foods(var buyer : Figure; var store : Building) : bool {
         }
     }
     taken[slot] = true
-    if (!at_mill || !game_feature("gameplay_enhanced_food_mill")) {
+    if (!at_mill || !game_feature.gameplay_enhanced_food_mill) {
         return true
     }
     for (_kind in range(1, buyer.home.bazaar_desired_variety)) {
@@ -206,7 +206,7 @@ struct MarketBuyerWalker : ServiceWalker {
     }
 
     function go_shopping() {
-        let by_list = !game_feature("gameplay_change_bazaar_multi_buyers")
+        let by_list = !game_feature.gameplay_change_bazaar_multi_buyers
         var store = f.target_building
         let arrived = by_list ? MarketBuyerAction.going_to_storage : MarketBuyerAction.returning
         if (!f.walk_to_building(*store, int(arrived), by_list ? int(MarketBuyerAction.returning) : -1)) {
@@ -240,7 +240,7 @@ struct MarketBuyerWalker : ServiceWalker {
     }
 
     function provide_service() : int {
-        return game_feature("gameplay_buyers_dont_distribute") ? 0 : hand_out_market_goods(*f)
+        return game_feature.gameplay_buyers_dont_distribute ? 0 : hand_out_market_goods(*f)
     }
 
     function phrase_key() : string {

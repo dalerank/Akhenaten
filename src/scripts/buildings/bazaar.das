@@ -189,7 +189,7 @@ struct Bazaar : BuildingBase {
     }
 
     function send_buyers() {
-        if (game_feature("gameplay_change_bazaar_multi_buyers")) {
+        if (game_feature.gameplay_change_bazaar_multi_buyers) {
             send_next_buyer(*b)
             return
         }
@@ -215,11 +215,11 @@ struct Bazaar : BuildingBase {
         if (trader_due) {
             b.figure_spawn_delay = 0
         }
-        if (!game_feature("gameplay_change_bazaar_demand_from_trader")
+        if (!game_feature.gameplay_change_bazaar_demand_from_trader
             && (stock == 0 || self.has_trader() || self.has_second_trader())) {
             note_house_demands(*b)
         }
-        let buyers_due = (game_feature("gameplay_change_bazaar_buyer_spawn_timer") ? trader_due
+        let buyers_due = (game_feature.gameplay_change_bazaar_buyer_spawn_timer ? trader_due
             : game_day() % settings.buyer_days == turn % settings.buyer_days)
         if (buyers_due) {
             self.send_buyers()

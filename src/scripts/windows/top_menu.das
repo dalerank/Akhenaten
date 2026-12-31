@@ -275,7 +275,7 @@ struct TopMenu : DropMenu {
     function shows(item : TopMenuItem) : bool {
         return (
             int(item.tab) != opened ? false
-            : item.event == "new_game" ? !game_feature("gameui_hide_new_game_top_menu")
+            : item.event == "new_game" ? !game_feature.gameui_hide_new_game_top_menu
             : item.event == "display_options" ? !game_is_fullscreen_only() || platform_is_android()
             : true
         )
@@ -338,7 +338,7 @@ struct TopMenu : DropMenu {
 
     function on_load_game() {
         self.dismiss()
-        if (game_feature("gameopt_ironwill")) {
+        if (game_feature.gameopt_ironwill) {
             city_show_warning("#ironwill_load_blocked")
             return
         }
@@ -349,7 +349,7 @@ struct TopMenu : DropMenu {
 
     function on_save_game() {
         self.dismiss()
-        if (game_feature("gameopt_ironwill")) {
+        if (game_feature.gameopt_ironwill) {
             city_show_warning("#ironwill_save_blocked")
             return
         }
@@ -475,11 +475,11 @@ struct TopMenu : DropMenu {
 }
 
 function highlights() : bool {
-    return game_feature("gameui_highlight_top_menu_hover")
+    return game_feature.gameui_highlight_top_menu_hover
 }
 
 function toggle(option : string) {
-    set_game_feature(option, !game_feature(option))
+    set_feature_enabled(option, !feature_enabled(option))
 }
 
 function autosave_slots() : int {
@@ -500,7 +500,7 @@ function on_or_off(text : string; on : bool) : string {
 }
 
 function option_text(text, option : string) : string {
-    return on_or_off(text, game_feature(option))
+    return on_or_off(text, feature_enabled(option))
 }
 
 function item_text(item : TopMenuItem) : string {
@@ -508,7 +508,7 @@ function item_text(item : TopMenuItem) : string {
     return (
         !empty(item.text) ? loc(item.text)
         : event == "pyramid_speedup" ? option_text("#top_menu_pyramid_speedup", "gameopt_pyramid_speedup")
-        : event == "cities_options" ? loc(game_feature("gameui_empire_city_old_names") ? "#top_menu_cities_egyptian"
+        : event == "cities_options" ? loc(game_feature.gameui_empire_city_old_names ? "#top_menu_cities_egyptian"
             : "#top_menu_cities_classical")
         : event == "autosave_options" ? option_text("#monthly_autosave", "gameopt_monthly_autosave")
         : event == "autosave_slots" ? "{loc("#autosave_slots")}: {autosave_slots()}"

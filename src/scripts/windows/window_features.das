@@ -230,7 +230,7 @@ struct WindowFeatures : WindowBase {
 
     function is_on(feature : Feature) : bool {
         if (feature.kind == FeatureKind.option) {
-            return game_feature(feature.name)
+            return feature_enabled(feature.name)
         } elif (feature.kind == FeatureKind.animals) {
             return mission().has_animals
         } elif (feature.kind == FeatureKind.flotsam) {
@@ -246,7 +246,7 @@ struct WindowFeatures : WindowBase {
     function switch_feature(feature : Feature) {
         let on = !self.is_on(feature)
         if (feature.kind == FeatureKind.option) {
-            set_game_feature(feature.name, on)
+            set_feature_enabled(feature.name, on)
         } elif (feature.kind == FeatureKind.animals) {
             mission().has_animals = on
         } elif (feature.kind == FeatureKind.flotsam) {

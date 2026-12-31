@@ -11,7 +11,6 @@
 #include "building/monument_pyramid_ramp.h"
 #include "building/monuments.h"
 #include "city/city_finance.h"
-#include "game/game_config.h"
 #include "game/game_events.h"
 #include "game/difficulty.h"
 #include "grid/clay.h"
@@ -366,15 +365,6 @@ namespace {
         static bool can_produce_resource(e_resource r) { return empire().can_produce_resource(r); }
         static bool can_import_resource(e_resource r) { return empire().can_import_resource(r, true); }
         static bool is_import_ordered(e_resource r) { return city_resource().trade_status[r] == TRADE_STATUS_IMPORT; }
-
-        static bool feature_enabled(const char* name) {
-            const auto* feature = game_features::find(xstring(name ? name : ""));
-            return feature && feature->to_bool();
-        }
-
-        static void add_feature_group(const char* id, const char* title, const das::TArray<char*>& features) {
-            game_features::add_group(id ? id : "", title ? title : "", das_strings<xstring>(features));
-        }
 
         static void finance_request(e_finance_request_type type, int32_t deben) {
             events::emit(event_finance_request{type, deben});
@@ -1393,12 +1383,6 @@ public:
         bind_base<DAS_BIND_FUN(B::base_update_production)>(lib, "base_update_production")->args({"b"});
         bind_base<DAS_BIND_FUN(B::base_produce_uptick_per_day)>(lib, "base_produce_uptick_per_day")->args({"b"});
         bind_base<DAS_BIND_FUN(B::building_set_slot_animation)>(lib, "set_slot_animation")->args({"b", "slot", "key"});
-        addExtern<DAS_BIND_FUN(B::feature_enabled)>(*this, lib, "game_feature", SideEffects::accessExternal,
-          "B::feature_enabled")
-          ->args({"name"});
-        addExtern<DAS_BIND_FUN(B::add_feature_group)>(*this, lib, "add_feature_group", SideEffects::modifyExternal,
-          "B::add_feature_group")
-          ->args({"id", "title", "features"});
         addExtern<DAS_BIND_FUN(B::finance_request)>(*this, lib, "finance_request", SideEffects::modifyExternal,
           "B::finance_request")
           ->args({"type", "deben"});
@@ -1757,6 +1741,7 @@ public:
         das_bind_migrants(*this, lib);
         das_bind_military(*this, lib);
         das_bind_estates(*this, lib);
+        das_bind_features(*this, lib);
         das_bind_venues(*this, lib);
         das_bind_ferries(*this, lib);
         das_bind_fishing(*this, lib);

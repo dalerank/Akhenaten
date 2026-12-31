@@ -220,8 +220,8 @@ function festival_advice(months : int) : int {
 }
 
 function enhanced_religion_text() : string {
-    let cults = game_feature("gameplay_enhanced_local_cults") ? local_cults_text() : ""
-    let rite = game_feature("gameplay_enhanced_festival_calendar") ? upcoming_rite_text() : ""
+    let cults = game_feature.gameplay_enhanced_local_cults ? local_cults_text() : ""
+    let rite = game_feature.gameplay_enhanced_festival_calendar ? upcoming_rite_text() : ""
     return empty(cults) ? rite : empty(rite) ? cults : "{cults} — {rite}"
 }
 

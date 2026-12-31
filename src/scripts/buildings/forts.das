@@ -41,7 +41,7 @@ let garrisons = fixed_array(
 )
 
 function fort_rotation() : int {
-    return game_feature("gameplay_change_fort_rotation") ? city_planner().global_rotation : 0
+    return game_feature.gameplay_change_fort_rotation ? city_planner().global_rotation : 0
 }
 
 [script_call]
@@ -293,7 +293,7 @@ struct Fort : MilitarySite {
     }
 
     function on_destroy() {
-        if (game_feature("gameplay_change_fort_refund_carry_troops")) {
+        if (game_feature.gameplay_change_fort_refund_carry_troops) {
             refund_campaign_troops(b.building_type)
         }
         disband_batalion(int(b.formation_id))

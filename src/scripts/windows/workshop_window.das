@@ -113,7 +113,7 @@ struct WorkshopWindow : BuildingInfoWindow {
 
     function init(bid : int) {
         let b & = get_building(bid)
-        w.mothball.enabled = game_feature("gameui_building_mothball_button") && int(b.max_workers) > 0
+        w.mothball.enabled = game_feature.gameui_building_mothball_button && int(b.max_workers) > 0
         w.mothball.tooltip = loc(54, b.state == BuildingState.valid ? 16 : 17)
         for (slot in 0..3) {
             let advisor = b.info_advisor(slot)
@@ -170,7 +170,7 @@ struct WorkshopInfoWindow : WorkshopWindow {
     }
 
     function lacks_water(b : Building) : bool {
-        return (b.building_type == BuildingType.brewery_workshop && game_feature("gameplay_brewery_requires_water")
+        return (b.building_type == BuildingType.brewery_workshop && game_feature.gameplay_brewery_requires_water
             && b.stored_resource(Resource.water) < 50)
     }
 

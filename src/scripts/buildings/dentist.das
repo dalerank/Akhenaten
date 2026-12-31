@@ -70,7 +70,7 @@ struct Dentist : ServiceBuilding {
     function update_month() {
         b.base_update_month()
         d.residents_served_this_month = 0
-        if (!game_feature("gameplay_change_dentist_toothache") || b.has_figure(BuildingSlot.service)
+        if (!game_feature.gameplay_change_dentist_toothache || b.has_figure(BuildingSlot.service)
             || b.num_workers <= 0 || !b.has_road_access) {
             return
         }

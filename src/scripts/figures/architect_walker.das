@@ -60,7 +60,7 @@ struct ArchitectWalker : BuildingWalker {
     }
 
     function is_original() : bool {
-        return game_feature("gameplay_og_architect")
+        return game_feature.gameplay_og_architect
     }
 
     function release_target(var target : Building) {
@@ -164,7 +164,7 @@ struct ArchitectWalker : BuildingWalker {
     }
 
     function action() {
-        if (game_feature("gameplay_change_architect_patrol_most_damaged")) {
+        if (game_feature.gameplay_change_architect_patrol_most_damaged) {
             self.seek_damaged_building()
         }
         let state = int(f.action_state)

@@ -151,11 +151,6 @@ namespace {
                 option->set(value);
             }
         }
-        static void set_option(const char* name, bool value) {
-            if (game_features::game_feature* option = feature(name)) {
-                option->set(value);
-            }
-        }
     };
 
 } // namespace
@@ -223,5 +218,4 @@ void das_bind_controls(das::Module& module, das::ModuleLibrary& lib) {
     add_control<DAS_BIND_FUN(B::speech_stop)>(module, lib, "speech_stop", {}, action);
     add_control<DAS_BIND_FUN(B::option_value)>(module, lib, "game_option", {"name"}, read);
     add_control<DAS_BIND_FUN(B::set_option_value)>(module, lib, "set_game_option", {"name", "value"}, action);
-    add_control<DAS_BIND_FUN(B::set_option)>(module, lib, "set_game_feature", {"name", "value"}, action);
 }

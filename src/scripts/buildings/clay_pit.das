@@ -44,7 +44,7 @@ struct ClayPit : Industry {
     }
 
     function fire_risk(value : int) : int {
-        return game_feature("gameplay_change_fire_risk_clay_pit_reduced") ? value / 2 : value
+        return game_feature.gameplay_change_fire_risk_clay_pit_reduced ? value / 2 : value
     }
 
     function on_before_flooded() {
@@ -52,7 +52,7 @@ struct ClayPit : Industry {
         b.set_flag(BuildingFlag.non_deletable, true)
         b.num_workers = 0
         b.progress = 0
-        if (game_feature("gameplay_change_random_mine_or_pit_collapses_take_money")) {
+        if (game_feature.gameplay_change_random_mine_or_pit_collapses_take_money) {
             finance_request(FinanceRequestType.requests_and_festivals, 250)
         }
     }

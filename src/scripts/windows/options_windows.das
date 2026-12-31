@@ -17,8 +17,6 @@ let SPEEDS = fixed_array(
     SpeedOption(name = "middle_pan", option = "gameopt_middle_mouse_pan_speed", text_id = 7, y = 168)
 )
 
-let MIDDLE_MOUSE_PAN = "gameopt_middle_mouse_camera_pan"
-
 [window(kind=modal_window)]
 struct SpeedOptionsWindow : ModalWindow {
     original : float[4]
@@ -63,7 +61,7 @@ struct SpeedOptionsWindow : ModalWindow {
         for (speed, value in SPEEDS, original) {
             value = percent_of(speed.option)
         }
-        original_pan = game_feature(MIDDLE_MOUSE_PAN)
+        original_pan = game_feature.gameopt_middle_mouse_camera_pan
     }
 
     function draw() {
@@ -73,11 +71,11 @@ struct SpeedOptionsWindow : ModalWindow {
     }
 
     function middle_mouse_pans() : bool {
-        return game_feature(MIDDLE_MOUSE_PAN)
+        return game_feature.gameopt_middle_mouse_camera_pan
     }
 
     function on_middle_mouse_pan() {
-        set_game_feature(MIDDLE_MOUSE_PAN, !game_feature(MIDDLE_MOUSE_PAN))
+        game_feature.gameopt_middle_mouse_camera_pan := !game_feature.gameopt_middle_mouse_camera_pan
     }
 
     function on_btnok() {
@@ -89,7 +87,7 @@ struct SpeedOptionsWindow : ModalWindow {
             set_game_option(speed.option, value)
         }
         emit(event_update_game_tick_timer(reserved = 0))
-        set_game_feature(MIDDLE_MOUSE_PAN, original_pan)
+        game_feature.gameopt_middle_mouse_camera_pan := original_pan
         window_go_back()
     }
 
@@ -204,13 +202,13 @@ struct SoundOptionsWindow : ModalWindow {
     function init() {
         for (index in 0..4) {
             original_volume[index] = game_option(volume_option(index))
-            original_enabled[index] = game_feature(enabled_option(index))
+            original_enabled[index] = feature_enabled(enabled_option(index))
         }
     }
 
     function draw() {
         for (name, index in SOUND_NAMES, 0..4) {
-            w.element("btn_{name}").text = loc(46, 1 + 2 * index + (game_feature(enabled_option(index)) ? 1 : 0))
+            w.element("btn_{name}").text = loc(46, 1 + 2 * index + (feature_enabled(enabled_option(index)) ? 1 : 0))
             w.element("{name}_pct").text = "{int(percent_of(volume_option(index)))}%"
         }
     }
@@ -220,14 +218,14 @@ struct SoundOptionsWindow : ModalWindow {
     }
 
     function on_toggle_sound(param1 : int) {
-        self.enable_sound(param1, !game_feature(enabled_option(param1)))
+        self.enable_sound(param1, !feature_enabled(enabled_option(param1)))
     }
 
     function enable_sound(index : int; enabled : bool) {
-        if (game_feature(enabled_option(index)) == enabled) {
+        if (feature_enabled(enabled_option(index)) == enabled) {
             return
         }
-        set_game_feature(enabled_option(index), enabled)
+        set_feature_enabled(enabled_option(index), enabled)
         if (index == int(SoundKind.music)) {
             if (enabled) {
                 music_update()

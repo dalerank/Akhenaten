@@ -6,7 +6,7 @@ require game/script_events
 let IRONWILL_CHECKPOINT = "ironwill.svx"
 
 function ironwill() : bool {
-    return game_feature("gameopt_ironwill")
+    return game_feature.gameopt_ironwill
 }
 
 function save_checkpoint(moment : string) : bool {
@@ -61,7 +61,7 @@ function on_exit_to_menu(ev : event_exit_to_menu_requested) {
 
 [on_event]
 function on_app_close(ev : event_app_close_requested) {
-    if (!game_feature("gameui_prompt_save_on_exit")) {
+    if (!game_feature.gameui_prompt_save_on_exit) {
         leave_game()
     } elif (!game_session_active()) {
         ask_yesno("#popup_dialog_quit", "leave_game")

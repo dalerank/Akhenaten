@@ -62,13 +62,13 @@ function destroy_houses() : bool {
 }
 
 function start_lion_raid() : bool {
-    return (game_feature("gameplay_bast_lion_raid")
+    return (game_feature.gameplay_bast_lion_raid
         && start_beast_raid(FigureType.lion,
             fixed_array(BuildingType.temple_bast, BuildingType.temple_complex_bast, BuildingType.zoo)))
 }
 
 function start_bast_plague() {
-    if (!game_feature("gameplay_change_remake_disease")) {
+    if (!game_feature.gameplay_change_remake_disease) {
         infect_city()
         return
     }

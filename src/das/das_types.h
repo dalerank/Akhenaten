@@ -159,6 +159,7 @@ std::vector<T> das_strings(const das::TArray<char*>& list) {
 
 void das_bind_military(das::Module& module, das::ModuleLibrary& lib);
 void das_bind_estates(das::Module& module, das::ModuleLibrary& lib);
+void das_bind_features(das::Module& module, das::ModuleLibrary& lib);
 void das_bind_venues(das::Module& module, das::ModuleLibrary& lib);
 void das_bind_ferries(das::Module& module, das::ModuleLibrary& lib);
 void das_bind_fishing(das::Module& module, das::ModuleLibrary& lib);

@@ -37,7 +37,7 @@ struct JugglerSchool : Entertainment {
     }
 
     function one_juggler_is_out() : bool {
-        return game_feature("gameplay_juggler_school_one_walker") && b.figures_count(FigureType.juggler) > 0
+        return game_feature.gameplay_juggler_school_one_walker && b.figures_count(FigureType.juggler) > 0
     }
 
     function spawn_figure() {

@@ -59,7 +59,7 @@ struct MusicianWalker : Entertainer {
         if (stage_type == BuildingType.pavillion) {
             return f.cover_inhabited_houses(HouseCoverage.pavilion_musician)
         }
-        if (stage_type == BuildingType.dance_school && game_feature("gameplay_conservatory_helps_dance_school")) {
+        if (stage_type == BuildingType.dance_school && game_feature.gameplay_conservatory_helps_dance_school) {
             stage.entertainment().conservatory_help = uint8(settings.dance_school_help)
         }
         return 0

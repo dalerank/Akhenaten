@@ -84,7 +84,7 @@ struct InfoWindowFarm : BuildingInfoWindow {
         } else {
             w.flood_info.text = "{loc(group, 14)} {loc(160, crop_of(b).next_harvest(city().month, game_day()))}"
         }
-        let in_basin = floodplain && game_feature("gameplay_enhanced_flood_basins") && b.tile.in_sealed_basin()
+        let in_basin = floodplain && game_feature.gameplay_enhanced_flood_basins && b.tile.in_sealed_basin()
         w.basin_info.text = in_basin ? loc("#farm_in_flood_basin") : ""
     }
 }

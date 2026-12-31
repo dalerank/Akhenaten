@@ -57,7 +57,7 @@ function farm_next_harvest_month(bid : int) : int {
 function expected_produce(farm : Building) : int {
     let ready = int(farm.farm().ready_production)
     var progress = ready > 0 ? ready : farm.progress
-    if (!game_feature("gameplay_fix_farm_produce_quantity")) {
+    if (!game_feature.gameplay_fix_farm_produce_quantity) {
         progress = progress / farm_settings.produce_progress_step * farm_settings.produce_progress_step
     }
     let harvests = on_floodplain(farm) && osiris_blesses_harvest() ? farm_settings.blessed_harvests : 1
@@ -90,7 +90,7 @@ function deplete_soil_by_harvest(farm : Building) {
 }
 
 function deplete_soil(var farm : Building) {
-    if (game_feature("gameplay_change_soil_depletion")) {
+    if (game_feature.gameplay_change_soil_depletion) {
         deplete_soil_by_growth(farm)
     } else {
         deplete_soil_by_harvest(farm)
@@ -123,7 +123,7 @@ function ripe(farm : Building) : bool {
             && flood_cycle() >= flood_start_cycle() - farm_settings.cycles_to_harvest_before_flood)
     }
     let days = (
-        game_feature("gameplay_change_farm_meadow_harvest_retry") ? farm_settings.meadow_harvest_days_with_retry
+        game_feature.gameplay_change_farm_meadow_harvest_retry ? farm_settings.meadow_harvest_days_with_retry
         : farm_settings.meadow_harvest_days
     )
     return crop_of(farm).ripe_in(city().month) && game_day() < days
@@ -148,7 +148,7 @@ function harvest_floodplain(var farm : Building) {
         return
     }
     var field = farm.farm()
-    let by_fertility = game_feature("gameplay_change_farm_harvest_fertility")
+    let by_fertility = game_feature.gameplay_change_farm_harvest_fertility
     field.ready_production = uint16(by_fertility ? farm.progress * farm.tile.farm_fertility() / 100 : 0)
     if (osiris_blesses_harvest()) {
         osiris_blessing_used()

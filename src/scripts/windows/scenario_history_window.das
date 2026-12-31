@@ -142,7 +142,7 @@ struct ScenarioHistoryWindow : ScenarioInfoWindow {
 }
 
 function period_unlocked(period : int) : bool {
-    return (period == 0 || game_feature("gameopt_unlock_all_campaigns") || period_beaten(period)
+    return (period == 0 || game_feature.gameopt_unlock_all_campaigns || period_beaten(period)
         || period_beaten(period - 1))
 }
 

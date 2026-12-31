@@ -61,7 +61,7 @@ struct FoodMill : BuildingBase {
     }
 
     function spawn_figure() {
-        if (!game_feature("gameplay_enhanced_food_mill")) {
+        if (!game_feature.gameplay_enhanced_food_mill) {
             return
         }
         b.check_labor_problem()

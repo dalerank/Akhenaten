@@ -89,7 +89,7 @@ struct FloodBasinOverlay : OverlayBase {
     }
 
     function tile_tooltip() {
-        if (!game_feature("gameplay_enhanced_flood_basins")) {
+        if (!game_feature.gameplay_enhanced_flood_basins) {
             o.tooltip = "#overlay_flood_basin_off"
             return
         }

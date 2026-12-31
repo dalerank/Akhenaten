@@ -301,7 +301,7 @@ struct SidebarExpanded : Sidebar {
     }
 
     function draw_flat_toggle() {
-        let allowed = game_feature("gameui_flat_buildings")
+        let allowed = game_feature.gameui_flat_buildings
         let overlay_wins = allowed && city_get_current_overlay() != Overlay.none
         w.show_overlays.size = int2(allowed ? OVERLAY_LINK_NARROW : OVERLAY_LINK_WIDTH, 20)
         w.toggle_flat.enabled = allowed
@@ -318,9 +318,9 @@ struct SidebarExpanded : Sidebar {
     }
 
     function on_ui_draw_extra() {
-        let nilometer = game_feature("gameui_enhanced_nilometer") && city().nilometer_shown
+        let nilometer = game_feature.gameui_enhanced_nilometer && city().nilometer_shown
         let shift = nilometer ? NILOMETER_HEIGHT : 0
-        let info = game_feature("gameui_sidebar_info")
+        let info = game_feature.gameui_sidebar_info
         var room = max(0, sh(-w.pos.y - EXTRA_TOP) - shift) - SPEED_HEIGHT
         let unemployment = info && room >= UNEMPLOYMENT_HEIGHT
         room -= unemployment ? UNEMPLOYMENT_HEIGHT : 0

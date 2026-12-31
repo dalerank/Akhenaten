@@ -85,10 +85,10 @@ function send_criminals() {
     if (absolute_day() % crime_settings.days_between_criminals == 0) {
         send_house_criminals()
     }
-    if (game_feature("gameplay_change_protestor_hunt_nobles")) {
+    if (game_feature.gameplay_change_protestor_hunt_nobles) {
         send_protestor()
     }
-    if (game_feature("gameplay_change_robber_remake")) {
+    if (game_feature.gameplay_change_robber_remake) {
         rob_mansion_from_afar()
     }
 }

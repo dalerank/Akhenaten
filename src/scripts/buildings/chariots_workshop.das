@@ -54,7 +54,7 @@ struct ChariotsWorkshop : Workshop {
 
     function update_animation() {
         b.base_update_animation()
-        let needs_weapons = game_feature("gameplay_chariots_workshop_needs_weapons")
+        let needs_weapons = game_feature.gameplay_chariots_workshop_needs_weapons
         b.second_input = needs_weapons ? b.params().input.resource_second : Resource.none
         if (b.play_animation && !self.can_work()) {
             b.play_animation = false

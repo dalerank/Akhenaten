@@ -74,7 +74,7 @@ function recruit_tower_sentry(recruiter_id : int) : bool {
 function batalion_in_need(b : Building) : int {
     let has_weapons = b.stored_resource(Resource.weapons) > 0
     let has_chariots = b.stored_resource(Resource.chariots) > 0
-    let nearest_only = game_feature("gameplay_change_recruit_nearest_fort")
+    let nearest_only = game_feature.gameplay_change_recruit_nearest_fort
     var found = 0
     var best_rank = 0
     var closest = settings.farthest
@@ -128,7 +128,7 @@ function recruit_soldier(var b : Building) : bool {
 }
 
 function tower_in_need(b : Building) : int {
-    let any_network = game_feature("gameplay_change_tower_sentries_go_offroad")
+    let any_network = game_feature.gameplay_change_tower_sentries_go_offroad
     var found = 0
     for (kind in towers) {
         each_building(kind, $(var tower : Building) {

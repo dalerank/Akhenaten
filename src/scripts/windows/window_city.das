@@ -104,7 +104,7 @@ struct WindowCity : WindowBase {
 }
 
 function saves_allowed(action : string) : bool {
-    if (game_feature("gameopt_ironwill")) {
+    if (game_feature.gameopt_ironwill) {
         city_show_warning("#ironwill_{action}_blocked")
         return false
     }

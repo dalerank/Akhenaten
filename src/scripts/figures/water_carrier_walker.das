@@ -72,7 +72,7 @@ struct WaterCarrierWalker : HomeWalker {
         if (blood_river_active()) {
             return 0
         }
-        if (game_feature("gameplay_brewery_requires_water")) {
+        if (game_feature.gameplay_brewery_requires_water) {
             self.fill_breweries()
         }
         return f.cover_inhabited_houses(HouseCoverage.water_supply)

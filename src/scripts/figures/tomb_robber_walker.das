@@ -58,7 +58,7 @@ let settings = Config()
 let raid_settings = RaidConfig()
 
 function is_raid() : bool {
-    return game_feature("gameplay_change_tomb_robber_remake")
+    return game_feature.gameplay_change_tomb_robber_remake
 }
 
 function take_closer(var target : Target; b : Building; distance : int; threat : bool) {

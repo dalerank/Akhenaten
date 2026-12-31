@@ -60,7 +60,7 @@ struct JewelsWorkshop : Workshop {
 
     function input_consumed(resource : int) : int {
         let load = b.base_input_consumed(resource)
-        if (!game_feature("gameplay_change_jeweler_nearby_discount")) {
+        if (!game_feature.gameplay_change_jeweler_nearby_discount) {
             return load
         }
         let discount = b.count_adjacent_buildings(BuildingType.jewels_workshop) * settings.discount_per_nearby_workshop

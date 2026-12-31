@@ -56,7 +56,7 @@ struct Brewery : Workshop {
     }
 
     function needs_water() : bool {
-        return game_feature("gameplay_brewery_requires_water")
+        return game_feature.gameplay_brewery_requires_water
     }
 
     function has_water() : bool {

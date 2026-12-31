@@ -2,7 +2,6 @@ module difficulty_options_window
 
 require modal_window
 
-let GODS_OPTION = "gameopt_gods_enabled"
 let DIFFICULTY_NAMES = fixed_array("very_easy", "easy", "normal", "hard", "very_hard")
 
 [window(kind=modal_window)]
@@ -60,7 +59,7 @@ struct DifficultyOptionsWindow : ModalWindow {
 
     function draw_background() {
         w.difficulty_value.text = "#difficulty_{DIFFICULTY_NAMES[game_difficulty()]}"
-        w.btn_gods.text = game_feature(GODS_OPTION) ? "ON" : "OFF"
+        w.btn_gods.text = game_feature.gameopt_gods_enabled ? "ON" : "OFF"
     }
 
     function on_easier() {
@@ -76,6 +75,6 @@ struct DifficultyOptionsWindow : ModalWindow {
     }
 
     function on_toggle_gods() {
-        set_game_feature(GODS_OPTION, !game_feature(GODS_OPTION))
+        game_feature.gameopt_gods_enabled := !game_feature.gameopt_gods_enabled
     }
 }

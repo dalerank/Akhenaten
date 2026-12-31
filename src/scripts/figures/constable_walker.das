@@ -117,7 +117,7 @@ struct ConstableWalker : LawWalker {
     }
 
     function look_for_tomb_robber() {
-        if (!game_feature("gameplay_change_tomb_robber_remake") || f.in_attack || !self.on_patrol()) {
+        if (!game_feature.gameplay_change_tomb_robber_remake || f.in_attack || !self.on_patrol()) {
             return
         }
         var robber = f.nearby_hostile(settings.tomb_robber_arrest_distance)

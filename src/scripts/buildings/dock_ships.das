@@ -279,7 +279,7 @@ function moor_at(var ship : Figure; berth : Berth) : bool {
 }
 
 function ship_routes_by_goods() : bool {
-    return game_feature("gameplay_change_dock_smart_routing")
+    return game_feature.gameplay_change_dock_smart_routing
 }
 
 function seek_free_dock(var ship : Figure) : bool {

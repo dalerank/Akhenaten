@@ -209,7 +209,7 @@ struct FishingWharf : Wharf {
     }
 
     function update_count() {
-        if (b.num_workers > 0 && b.has_open_water_access && !game_feature("gameplay_fishing_wharf_spawn_boats")
+        if (b.num_workers > 0 && b.has_open_water_access && !game_feature.gameplay_fishing_wharf_spawn_boats
                 && b.slot_figure(BuildingSlot.boat) == null) {
             request_fishing_boat()
         }
@@ -263,10 +263,10 @@ struct FishingWharf : Wharf {
             return
         }
         b.common_spawn_labor_seeker(int(b.params().min_houses_coverage))
-        if (game_feature("gameplay_fishing_wharf_spawn_boats")) {
+        if (game_feature.gameplay_fishing_wharf_spawn_boats) {
             self.spawn_boat()
         }
-        if (game_feature("gameplay_change_fishing_boat_remake")) {
+        if (game_feature.gameplay_change_fishing_boat_remake) {
             b.spawn_goods_cartpusher()
         } else {
             self.send_catch()

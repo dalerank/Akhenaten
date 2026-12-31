@@ -209,7 +209,7 @@ struct PlaguedCitizenWalker : ServiceWalker {
     }
 
     function image() {
-        if (int(f.action_state) == ACTION_CORPSE && !game_feature("gameplay_change_plagued_citizen_remake")) {
+        if (int(f.action_state) == ACTION_CORPSE && !game_feature.gameplay_change_plagued_citizen_remake) {
             f.main_image_id = uint16(f.first_image("death") + corpse_frame(int(f.wait_ticks)))
         } else {
             f.set_default_image()

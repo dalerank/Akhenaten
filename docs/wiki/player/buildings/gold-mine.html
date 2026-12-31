@@ -271,7 +271,7 @@ struct GoldMine : Mine {
     }
 
     function produce_uptick_per_day() {
-        let reduced = game_feature("gameplay_change_goldmine_reduced_production")
+        let reduced = game_feature.gameplay_change_goldmine_reduced_production
         self.set_uptick(reduced ? max(b.num_workers / 10, 1) : b.num_workers, self.ptah_complex_bonus())
     }
 }</pre>
@@ -283,7 +283,7 @@ struct GoldMine : Mine {
           <div class="details-body">
             <p>The handler is shared by the gold, copper and gemstone mines and fires before a collapse:</p>
 <pre>    function on_before_collapse() {
-        if (game_feature("gameplay_change_random_mine_or_pit_collapses_take_money")) {
+        if (game_feature.gameplay_change_random_mine_or_pit_collapses_take_money) {
             finance_request(FinanceRequestType.requests_and_festivals, 250)
         }
     }</pre>

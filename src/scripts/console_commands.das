@@ -426,7 +426,7 @@ function house_down() {
 
 [console_command]
 function plague_start(var args : ConsoleArgs) {
-    if (!game_feature("gameplay_change_remake_disease")) {
+    if (!game_feature.gameplay_change_remake_disease) {
         infect_city()
         return
     }

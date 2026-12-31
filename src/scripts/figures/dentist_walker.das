@@ -44,7 +44,7 @@ struct DentistWalker : HomeWalker {
     }
 
     function reached_monthly_cap() : bool {
-        return (game_feature("gameplay_change_dentist_service_cap")
+        return (game_feature.gameplay_change_dentist_service_cap
             && f.home.data(type<DentistData>).residents_served_this_month >= int(f.home.params().max_serve_clients))
     }
 
@@ -73,7 +73,7 @@ struct DentistWalker : HomeWalker {
     }
 
     function action() {
-        if (!game_feature("gameplay_change_dentist_toothache")) {
+        if (!game_feature.gameplay_change_dentist_toothache) {
             return
         }
         let state = int(f.action_state)
@@ -96,7 +96,7 @@ struct DentistWalker : HomeWalker {
     }
 
     function provide_service() : int {
-        if (!game_feature("gameplay_change_dentist_service_cap")) {
+        if (!game_feature.gameplay_change_dentist_service_cap) {
             return f.cover_inhabited_houses(HouseCoverage.dentist)
         }
         if (f.home.building_type != BuildingType.dentist || self.reached_monthly_cap()) {

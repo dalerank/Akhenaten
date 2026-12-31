@@ -44,7 +44,7 @@ struct Well : BuildingBase {
     }
 
     function water_radius() : int {
-        if (game_feature("gameplay_change_well_radius_depends_moisture")) {
+        if (game_feature.gameplay_change_well_radius_depends_moisture) {
             return clamp(b.tile.moisture() / settings.moisture_per_radius, 1, settings.radius_max)
         }
         return settings.range_radius
@@ -73,7 +73,7 @@ struct Well : BuildingBase {
     }
 
     function ghost_preview(var p : PlannerPreview) {
-        if (game_feature("gameui_show_water_structure_range")) {
+        if (game_feature.gameui_show_water_structure_range) {
             p.draw_range(p.tile, 1, settings.range_radius)
         }
         p.draw_ghost(p.pixel, building_params(BuildingType.well).first_image("preview"))

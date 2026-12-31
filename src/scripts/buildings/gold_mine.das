@@ -34,7 +34,7 @@ struct GoldMine : Mine {
     }
 
     function produce_uptick_per_day() {
-        let reduced = game_feature("gameplay_change_goldmine_reduced_production")
+        let reduced = game_feature.gameplay_change_goldmine_reduced_production
         self.set_uptick(reduced ? max(b.num_workers / 10, 1) : b.num_workers, self.ptah_complex_bonus())
     }
 }

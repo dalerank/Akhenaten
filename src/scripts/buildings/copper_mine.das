@@ -43,7 +43,7 @@ struct CopperMine : Mine {
     }
 
     function planner_needs(var needs : building_planner_need_rule) {
-        if (game_feature("gameplay_copper_mine_can_build_near_mountains")) {
+        if (game_feature.gameplay_copper_mine_can_build_near_mountains) {
             needs.ore = false
         }
     }

@@ -348,7 +348,7 @@ function switch_building(building : BuildingType; on : bool) {
 [script_call]
 function build_menu_enabled(building : BuildingType) : bool {
     for (entry in FEATURE_BUILDINGS) {
-        if (entry.building == building && !game_feature(entry.feature)) {
+        if (entry.building == building && !feature_enabled(entry.feature)) {
             return false
         }
     }
@@ -360,7 +360,7 @@ function build_menu_enabled(building : BuildingType) : bool {
 
 function temple_complex_finished() : bool {
     let id = city_temple_complex_id(0)
-    if (id == 0 || game_feature("gameplay_change_multiple_temple_complexes")) {
+    if (id == 0 || game_feature.gameplay_change_multiple_temple_complexes) {
         return false
     }
     var complex & = unsafe(get_building(id))
@@ -482,7 +482,7 @@ function hide_building(building : BuildingType; hidden : bool) {
 }
 
 function update_temple_complexes() {
-    if (game_feature("gameplay_change_multiple_temple_complexes")) {
+    if (game_feature.gameplay_change_multiple_temple_complexes) {
         return
     }
     let id = city_temple_complex_id(0)
@@ -509,7 +509,7 @@ function update_temple_complexes() {
 
 function use_feature_buildings() {
     for (entry in FEATURE_BUILDINGS) {
-        use_building(entry.building, game_feature(entry.feature))
+        use_building(entry.building, feature_enabled(entry.feature))
     }
 }
 

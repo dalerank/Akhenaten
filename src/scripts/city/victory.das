@@ -57,7 +57,7 @@ function city_end_year() : int {
 function state_by_time(goals : GoalCount) : VictoryState {
     let goals_met = goals.total > 0 && goals.missed == 0
     let survival = win_criteria().survival_time.enabled
-    let fixed_events = game_feature("gameplay_fix_editor_events")
+    let fixed_events = game_feature.gameplay_fix_editor_events
     if (goals_met && !survival && !fixed_events) {
         return VictoryState.won
     }
@@ -131,7 +131,7 @@ function defeat_shows_popup() : bool {
 [script_call]
 function victory_handle_outcome() {
     let state = city_victory().state
-    if (state == VictoryState.none || game_feature("gameopt_disable_victory")) {
+    if (state == VictoryState.none || game_feature.gameopt_disable_victory) {
         return
     }
     city_planner_reset()

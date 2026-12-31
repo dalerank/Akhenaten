@@ -11,11 +11,11 @@ function on_rotate(ev : event_rotate_building) {
         return
     }
     let building = city_planner().build_type
-    if (building_params(building).flags.is_statue && !game_feature("gameplay_change_statue_variants")) {
+    if (building_params(building).flags.is_statue && !game_feature.gameplay_change_statue_variants) {
         city_planner_next_building_variant()
         return
     }
-    if (building_params(building).flags.allow_rotate || game_feature("gameui_rotate_manually")) {
+    if (building_params(building).flags.allow_rotate || game_feature.gameui_rotate_manually) {
         turn_planner()
     }
     city_planner_update_orientations()

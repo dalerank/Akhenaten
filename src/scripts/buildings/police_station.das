@@ -58,7 +58,7 @@ struct PoliceStation : AnimatedServiceBuilding {
     }
 
     function uses_weapons() : bool {
-        return game_feature("gameplay_change_police_weapons")
+        return game_feature.gameplay_change_police_weapons
     }
 
     function send_constable(action : LawWalkerAction) : Figure? {

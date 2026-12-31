@@ -20,11 +20,11 @@ function as_resource(value : int) : Resource {
 }
 
 function fetch_load(resource : Resource) : int {
-    if (game_feature("gameplay_og_warehouseman")) {
+    if (game_feature.gameplay_og_warehouseman) {
         let big = resource.needs_big_cart || resource == Resource.weapons || resource == Resource.chariots
         return big ? store_settings.og_big_load : store_settings.og_load
     }
-    return game_feature("gameplay_change_granaries_get_double") ? store_settings.double_load : store_settings.small_load
+    return game_feature.gameplay_change_granaries_get_double ? store_settings.double_load : store_settings.small_load
 }
 
 struct Shipment {
@@ -96,7 +96,7 @@ function consider_food(var search : StoreSearch; var home, store : Building) {
 }
 
 function granary_food_source(var granary : Building) : int {
-    let any_road = game_feature("gameplay_change_getting_granaries_go_offroad")
+    let any_road = game_feature.gameplay_change_getting_granaries_go_offroad
     var search = StoreSearch()
     for (kind in food_stores) {
         each_building(kind, $(var store : Building) {
@@ -112,7 +112,7 @@ function granary_food_source(var granary : Building) : int {
 }
 
 function mill_food_source(var mill : Building) : int {
-    let any_road = game_feature("gameplay_change_getting_granaries_go_offroad")
+    let any_road = game_feature.gameplay_change_getting_granaries_go_offroad
     var search = StoreSearch()
     for (kind in food_stores) {
         each_building(kind, $(var store : Building) {

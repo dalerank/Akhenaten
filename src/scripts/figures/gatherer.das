@@ -44,7 +44,7 @@ struct Gatherer : ServiceWalker {
             f.tile.deplete_vegetation()
             f.advance_action(next_action)
         }
-        let progress = game_feature("gameplay_change_multiple_gatherers") ? f.tile.gatherers_count() : 1
+        let progress = game_feature.gameplay_change_multiple_gatherers ? f.tile.gatherers_count() : 1
         f.wait_ticks = int16(int(f.wait_ticks) + progress)
     }
 }

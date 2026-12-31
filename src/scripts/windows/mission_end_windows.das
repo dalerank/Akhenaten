@@ -14,7 +14,6 @@ let LOST_HEIGHT = 16
 let CUSTOM_VICTORY_TEXT = 53
 let SCORE_TEXTS = 148
 let LOST_TEXTS = 62
-let VICTORY_VIDEO = "gameopt_victory_video"
 let RECORD_TEXTS = fixed_array(0, 10, 11, 12, 13, 14, 16)
 let DIFFICULTY_NAMES = fixed_array("very_easy", "easy", "normal", "hard", "very_hard")
 
@@ -143,8 +142,8 @@ struct WindowMissionWon : WindowBase {
         } elif (campaign_ends_with(mission().id)) {
             w.play_victory_video("smk/win_game.smk", "video_done")
         } else {
-            set_game_feature(VICTORY_VIDEO, !game_feature(VICTORY_VIDEO))
-            w.play_victory_video(game_feature(VICTORY_VIDEO) ? "smk/victory_balcony.smk" : "smk/victory_senate.smk",
+            game_feature.gameopt_victory_video := !game_feature.gameopt_victory_video
+            w.play_victory_video(game_feature.gameopt_victory_video ? "smk/victory_balcony.smk" : "smk/victory_senate.smk",
                 "video_done")
         }
     }

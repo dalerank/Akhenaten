@@ -21,7 +21,7 @@ let haul_settings = HaulConfig()
 
 function haul_amount() : int {
     let og_haul = haul_settings.loads_per_trip * haul_settings.load
-    return game_feature("gameplay_change_dock_double_haul") ? 2 * og_haul : og_haul
+    return game_feature.gameplay_change_dock_double_haul ? 2 * og_haul : og_haul
 }
 
 function whole_loads(amount : int) : int {

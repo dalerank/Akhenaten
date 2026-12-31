@@ -29,11 +29,11 @@ struct Dike : BuildingBase {
 
     function can_construction_start(var p : PlannerPreview) {
         let start = p.drag_start
-        p.allow = game_feature("gameplay_enhanced_flood_basins") && start.can_place_dike() && find_build_route(RoutedMode.dike, start)
+        p.allow = game_feature.gameplay_enhanced_flood_basins && start.can_place_dike() && find_build_route(RoutedMode.dike, start)
     }
 
     function place(var p : PlannerPreview) : bool {
-        if (!game_feature("gameplay_enhanced_flood_basins")) {
+        if (!game_feature.gameplay_enhanced_flood_basins) {
             return false
         }
         restore_map_before_build(false)

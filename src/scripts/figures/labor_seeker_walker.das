@@ -57,7 +57,7 @@ struct LaborSeekerWalker : ServiceWalker {
     }
 
     function provide_service() : int {
-        return f.count_inhabited_houses(game_feature("gameplay_change_nobles_dont_provide_labor"))
+        return f.count_inhabited_houses(game_feature.gameplay_change_nobles_dont_provide_labor)
     }
 
     function phrase_key() : string {

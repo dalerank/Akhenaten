@@ -42,7 +42,7 @@ struct FireOverlay : OverlayBase {
 
     function column_height() : int {
         let b = o.building
-        if (game_feature("gameui_overlay_show_gray_buildings") || !b.valid) {
+        if (game_feature.gameui_overlay_show_gray_buildings || !b.valid) {
             return COLUMN_NONE
         }
         if (b.prev_part_building_id != uint16(0) || b.fire_proof) {

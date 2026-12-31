@@ -34,7 +34,7 @@ struct RawSite : Industry {
     }
 
     function remake_rate(divisor : int) : int {
-        if (!game_feature("gameplay_change_industry_remake_rates")) {
+        if (!game_feature.gameplay_change_industry_remake_rates) {
             return b.num_workers
         }
         return max(b.num_workers / divisor, 1)

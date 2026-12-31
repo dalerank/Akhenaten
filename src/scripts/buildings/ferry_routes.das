@@ -13,7 +13,7 @@ let FORWARD = fixed_array(int2(0, -1), int2(1, 0), int2(0, 1), int2(-1, 0))
 let SIDEWAYS = fixed_array(int2(1, 0), int2(0, 1), int2(1, 0), int2(0, 1))
 
 function follows_remake() : bool {
-    return game_feature("gameplay_change_ferry_remake")
+    return game_feature.gameplay_change_ferry_remake
 }
 
 function opposite(orientation : int) : int {

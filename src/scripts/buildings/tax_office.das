@@ -22,7 +22,7 @@ struct TaxOffice : ServiceBuilding {
 
     function update_month() {
         b.base_update_month()
-        if (!game_feature("gameplay_change_new_tax_collection_system") || b.has_figure(BuildingSlot.cartpusher)) {
+        if (!game_feature.gameplay_change_new_tax_collection_system || b.has_figure(BuildingSlot.cartpusher)) {
             return
         }
         let deben = int(b.deben_storage)

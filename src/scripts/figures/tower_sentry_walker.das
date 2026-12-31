@@ -252,7 +252,7 @@ struct TowerSentryWalker : GuardWalker {
     }
 
     function walk_to_tower() {
-        let prefers_roads = game_feature("gameplay_change_tower_sentries_go_offroad")
+        let prefers_roads = game_feature.gameplay_change_tower_sentries_go_offroad
         f.terrain_usage = uint8(int(prefers_roads ? TerrainUsage.prefer_roads : TerrainUsage.any))
         f.set_flag(FIGURE_FLAG_INVISIBLE, false)
         f.height_adjusted_ticks = uint8(0)

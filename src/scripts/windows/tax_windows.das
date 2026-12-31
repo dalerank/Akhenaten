@@ -126,7 +126,7 @@ struct TaxcollectorInfoWindow : TaxRateWindow {
     function init(bid : int) {
         let b & = get_building(bid)
         let group = b.meta_text_id
-        let stored = game_feature("gameplay_change_new_tax_collection_system")
+        let stored = game_feature.gameplay_change_new_tax_collection_system
         let amount = stored ? int(b.deben_storage) : int(b.tax_income_or_storage)
         w.money_text.text = "{loc(group, 2)} {amount} {loc("#debens")}"
         w.warning_text.text = b.has_road_access ? loc(group, 0) : loc("#building_no_road_access")

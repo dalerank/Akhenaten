@@ -14,7 +14,7 @@ function draw_number(mark : string; value : int; pos : int2) {
 
 [on_event]
 function draw_fps(ev : event_draw_hud) {
-    if (!game_feature("gameui_draw_fps") || !(window_is_city_view() || ui_window_is("window_sliding_sidebar"))) {
+    if (!game_feature.gameui_draw_fps || !(window_is_city_view() || ui_window_is("window_sliding_sidebar"))) {
         return
     }
     begin_widget(int2(0, screen_height() - BOTTOM_MARGIN))

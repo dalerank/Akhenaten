@@ -282,7 +282,7 @@ struct FloodplainWindow : TerrainInfoWindow {
         w.describe.text = loc(177, text_id)
         let basin = basin_note(map_basin_id_at(map_tile_at_grid_offset(grid_offset)), "")
         let floods = (
-            game_feature("gameui_enhanced_nilometer") && city().nilometer_shown
+            game_feature.gameui_enhanced_nilometer && city().nilometer_shown
             ? "{flood_phase_text()}\n{next_flood_text()}" : ""
         )
         w.basin_status.text = empty(basin) || empty(floods) ? "{basin}{floods}" : "{basin}\n{floods}"
@@ -394,7 +394,7 @@ struct TerrainInfoDike : TerrainInfoWindow {
 }
 
 function basin_note(basin : int; no_basin : string) : string {
-    if (!game_feature("gameplay_enhanced_flood_basins")) {
+    if (!game_feature.gameplay_enhanced_flood_basins) {
         return ""
     }
     if (basin == 0) {

@@ -138,7 +138,7 @@ struct FiremanWalker : HomeWalker {
         }
         f.wait_ticks_missile = uint8(settings.look_ticks)
         f.advance_action(int(FiremanAction.returning))
-        if (!game_feature("gameplay_change_fireman_returning") && !self.look_for_fire()) {
+        if (!game_feature.gameplay_change_fireman_returning && !self.look_for_fire()) {
             f.poof()
         }
     }
@@ -178,7 +178,7 @@ struct FiremanWalker : HomeWalker {
     }
 
     function provide_service() : int {
-        let original = game_feature("gameplay_og_fireman")
+        let original = game_feature.gameplay_og_fireman
         var firehouse = f.home
         var seen = 0
         let served = f.each_building_near($(var part : Building) {

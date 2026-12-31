@@ -177,7 +177,7 @@ struct InfoWindowShrine : SanctuaryWindow {
             : 8
         )
         self.show_god(shrine)
-        let show_text = game_feature("gameui_enhanced_shrine_info")
+        let show_text = game_feature.gameui_enhanced_shrine_info
         w.title.enabled = show_text
         w.warning_text.enabled = show_text
         if (show_text) {

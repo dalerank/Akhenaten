@@ -32,7 +32,7 @@ struct InfoWindowPoliceStation : BuildingInfoWindow {
     function init(bid : int) {
         let b & = get_building(bid)
         w.warning_text.text = walker_state(b)
-        let weapons = game_feature("gameplay_change_police_weapons")
+        let weapons = game_feature.gameplay_change_police_weapons
         w.weapon_icon.enabled = weapons
         w.weapon_stored.enabled = weapons
         w.weapon_stored.text = "{b.stored_resource(Resource.weapons)}"

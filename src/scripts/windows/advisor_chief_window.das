@@ -97,7 +97,7 @@ struct AdvisorChiefWindow : AdvisorWindow {
             return
         }
         self.add_topic(topic)
-        if (game_feature("gameui_enhanced_nilometer") && city().nilometer_shown) {
+        if (game_feature.gameui_enhanced_nilometer && city().nilometer_shown) {
             self.add_text(flood_phase_text(), Font.normal_black_on_dark, topic)
             self.add_text("{loc("#nilometer_last_prefix")} {flood_quality_text(city().floods_last_quality)}",
                 Font.normal_black_on_dark, topic)

@@ -73,9 +73,9 @@ function give_goods(var bazaar, house : Building; reserve : int; note_demand : b
 
 function hand_out_market_goods(var walker : Figure) : int {
     var bazaar = walker.home
-    let by_level = game_feature("gameplay_change_market_distribute_remake")
-    let note_demand = game_feature("gameplay_change_bazaar_demand_from_trader")
-    let goods_per_level = (game_feature("gameplay_houses_stockpile_more") ? hand_out.by_level_more_goods
+    let by_level = game_feature.gameplay_change_market_distribute_remake
+    let note_demand = game_feature.gameplay_change_bazaar_demand_from_trader
+    let goods_per_level = (game_feature.gameplay_houses_stockpile_more ? hand_out.by_level_more_goods
         : hand_out.by_level_goods)
     return walker.each_inhabited_house_near($(var house : Building) {
         if (by_level) {

@@ -105,14 +105,14 @@ struct WorkCamp : BuildingBase {
     }
 
     function spawn_figure() {
-        if (!game_feature("gameplay_change_work_camp_destination_at_spawn")) {
+        if (!game_feature.gameplay_change_work_camp_destination_at_spawn) {
             b.work_camp_spawn_laborer()
             return
         }
         if (!b.common_spawn_figure_trigger(int(b.params().min_houses_coverage), BuildingSlot.service)) {
             return
         }
-        if (game_feature("gameplay_change_work_camp_one_worker_per_month") && b.spawned_worker_this_month) {
+        if (game_feature.gameplay_change_work_camp_one_worker_per_month && b.spawned_worker_this_month) {
             return
         }
         self.spawn_with_destination()

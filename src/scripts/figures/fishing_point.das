@@ -115,7 +115,7 @@ struct FishingPoint : FigureRecord {
         f.terrain_usage = uint8(TerrainUsage.any)
         f.use_cross_country = true
         let animation_finished = f.animation_frame == 0
-        if (game_feature("gameplay_change_fishing_points_drift")) {
+        if (game_feature.gameplay_change_fishing_points_drift) {
             self.drift(animation_finished)
         }
         if (!animation_finished) {

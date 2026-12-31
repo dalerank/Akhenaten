@@ -129,7 +129,7 @@ struct HerbalistWalker : HomeWalker {
 
     function provide_service() : int {
         f.lower_malaria_risk_nearby(settings.malaria_risk_reduction)
-        let houses = game_feature("gameplay_change_apothecary_remake") ? self.serve_remake() : self.serve()
+        let houses = game_feature.gameplay_change_apothecary_remake ? self.serve_remake() : self.serve()
         f.min_max_seen = uint8(d.see_low_health)
         return houses
     }

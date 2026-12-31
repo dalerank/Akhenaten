@@ -62,7 +62,7 @@ function managed_industry_id(office_id, index : int) : int {
 [script_call]
 function industry_office_is_active(office_id : int) : bool {
     let office & = get_building(office_id)
-    return (game_feature("gameplay_enhanced_industry_office")
+    return (game_feature.gameplay_enhanced_industry_office
         && office.building_type == BuildingType.industry_office
         && office.state == BuildingState.valid
         && office.num_workers > 0

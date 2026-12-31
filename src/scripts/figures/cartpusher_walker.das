@@ -22,7 +22,7 @@ function takes_gold(palace : Building; network : int) : bool {
 
 function is_near_enough(home, store : Building) : bool {
     let delivers_close = home.is_farm || home.building_type == BuildingType.fishing_wharf
-    return (!delivers_close || !game_feature("gameplay_change_farms_deliver_close")
+    return (!delivers_close || !game_feature.gameplay_change_farms_deliver_close
         || route_length(home, store) < settings.farm_reach)
 }
 

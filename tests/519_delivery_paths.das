@@ -46,6 +46,6 @@ function run_test() {
     check(!game_feature_default_bool(SHOWN), "the paths are not shown by default")
     for (shown in fixed_array(true, false)) {
         set_feature(SHOWN, shown)
-        check_equal(game_feature(SHOWN), shown, "the paths are shown")
+        check_equal(feature_enabled(SHOWN), shown, "the paths are shown")
     }
 }

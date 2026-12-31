@@ -95,7 +95,7 @@ struct Statue : BuildingBase {
     }
 
     function og_variants() : bool {
-        return !game_feature("gameplay_change_statue_variants")
+        return !game_feature.gameplay_change_statue_variants
     }
 
     function next_og_look(var p : PlannerPreview) {

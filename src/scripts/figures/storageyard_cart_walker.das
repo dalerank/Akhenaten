@@ -77,7 +77,7 @@ struct StorageyardCartWalker : CartWalker {
 
     function plan_food_trip(var home : Building) {
         if (f.resource == Resource.none) {
-            let any_way = game_feature("gameplay_change_getting_granaries_go_offroad")
+            let any_way = game_feature.gameplay_change_getting_granaries_go_offroad
             if (!self.go_for_goods(food_source(home), WarehouseCartAction.getting_food, any_way)) {
                 f.poof()
             }
@@ -127,7 +127,7 @@ struct StorageyardCartWalker : CartWalker {
 
     function choose_consumer(home : Building) : int {
         var shipment = self.current_shipment(home)
-        var target = game_feature("gameplay_og_warehouseman") ? 0 : self.special_consumer(shipment)
+        var target = game_feature.gameplay_og_warehouseman ? 0 : self.special_consumer(shipment)
         if (target == 0 && shipment.resource == Resource.weapons) {
             target = shipment.to_consumer(BuildingType.recruiter)
         }
@@ -150,7 +150,7 @@ struct StorageyardCartWalker : CartWalker {
         if (f.resource != Resource.none) {
             self.go_to(self.choose_consumer(home), WarehouseCartAction.delivering_resource)
         } elif (!self.go_for_goods(goods_source(home, f.collecting_item), WarehouseCartAction.getting_resource, true)) {
-            if (game_feature("gameplay_og_warehouseman")) {
+            if (game_feature.gameplay_og_warehouseman) {
                 f.poof()
             } else {
                 f.advance_action(int(WarehouseCartAction.returning_empty))
@@ -239,7 +239,7 @@ struct StorageyardCartWalker : CartWalker {
     }
 
     function take_goods(done_action : WarehouseCartAction) {
-        let og = game_feature("gameplay_og_warehouseman")
+        let og = game_feature.gameplay_og_warehouseman
         f.wait_ticks = int16(int(f.wait_ticks) + 1)
         f.set_animation_frame(0)
         if (int(f.wait_ticks) < (og ? settings.og_take_ticks : settings.take_ticks)) {

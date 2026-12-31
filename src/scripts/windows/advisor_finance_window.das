@@ -154,7 +154,7 @@ struct AdvisorFinancialWindow : AdvisorWindow {
 }
 
 function historical_economy() : bool {
-    return game_feature("gameplay_enhanced_historical_economy")
+    return game_feature.gameplay_enhanced_historical_economy
 }
 
 function signed(value : int; sign : string) : string {

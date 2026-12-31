@@ -74,14 +74,14 @@ struct Mortuary : ServiceBuilding {
     }
 
     function spawn_figure() {
-        if (game_feature("gameplay_change_mortuary_mothballed_linen") && resource_is_mothballed(Resource.linen)) {
+        if (game_feature.gameplay_change_mortuary_mothballed_linen && resource_is_mothballed(Resource.linen)) {
             return
         }
         self.spawn_stock_walker(FigureType.embalmer, Resource.linen, self.walker_cost(), settings.spawn_delays)
     }
 
     function use_up_linen() {
-        if (!game_feature("gameplay_change_mortuary_linen_upkeep") || b.num_workers <= 0 || !b.has_road_access) {
+        if (!game_feature.gameplay_change_mortuary_linen_upkeep || b.num_workers <= 0 || !b.has_road_access) {
             return
         }
         let upkeep = settings.monthly_linen_consumption * b.worker_percentage / 100

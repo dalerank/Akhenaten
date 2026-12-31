@@ -79,7 +79,7 @@ function treasury_warning(b : Building) : string {
 }
 
 function is_robber_remake() : bool {
-    return game_feature("gameplay_change_robber_remake")
+    return game_feature.gameplay_change_robber_remake
 }
 
 function robbery_message(key : string; amount : int; place : Tile) {
@@ -179,7 +179,7 @@ function create_criminal(var house : Building; tomb_robber : bool) {
     if (!road.valid) {
         return
     }
-    let robs_tombs = tomb_robber && !game_feature("gameplay_change_tomb_robber_remake")
+    let robs_tombs = tomb_robber && !game_feature.gameplay_change_tomb_robber_remake
     var f = figure_create(robs_tombs ? FigureType.tomb_rober : FigureType.robber, road, DIR_BOTTOM_LEFT)
     if (!f.alive) {
         return

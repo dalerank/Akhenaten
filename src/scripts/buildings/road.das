@@ -64,7 +64,7 @@ struct Road : RoutedBuilding {
             return
         }
         p.items = place_routed(RoutedMode.road, p.drag_start, p.tile)
-        if (game_feature("gameui_road_preview_in_map_order")) {
+        if (game_feature.gameui_road_preview_in_map_order) {
             for (i in range(p.path_length)) {
                 p.path_tile(i).add_terrain(TERRAIN_PLANER_FUTURE)
             }
@@ -128,7 +128,7 @@ struct Road : RoutedBuilding {
         let road = self.look(p, tile, on_path)
         if (road.blocked) {
             p.draw_blocked(tile.pixel(), 1)
-        } elif (!on_path || !game_feature("gameui_road_preview_in_map_order")) {
+        } elif (!on_path || !game_feature.gameui_road_preview_in_map_order) {
             p.draw_ghost(tile.pixel(), road.image)
         }
     }

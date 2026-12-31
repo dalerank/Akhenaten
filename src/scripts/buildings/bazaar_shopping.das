@@ -85,7 +85,7 @@ function can_shop_at(bazaar : Building; store : Building) : bool {
 }
 
 function mills_are_used() : bool {
-    return game_feature("gameplay_enhanced_food_mill") && !kingdom_supplies_grain()
+    return game_feature.gameplay_enhanced_food_mill && !kingdom_supplies_grain()
 }
 
 function comes_by_import(food : Resource) : bool {
@@ -294,7 +294,7 @@ function buyers_out(bazaar : Building) : BuyersOut {
 }
 
 function needs_food_variety(bazaar : Building) : bool {
-    if (!game_feature("gameplay_enhanced_food_mill")) {
+    if (!game_feature.gameplay_enhanced_food_mill) {
         return false
     }
     var possible = 0

@@ -138,7 +138,7 @@ struct AdvisorRatingsWindow : AdvisorWindow {
 
     function draw_column(pos : int2; value, goal : int) {
         let reached = value >= goal
-        let shown = reached && value < 25 && game_feature("gameui_complete_ratings_columns") ? 25 : value * 3 / 4
+        let shown = reached && value < 25 && game_feature.gameui_complete_ratings_columns ? 25 : value * 3 / 4
         let base_image = image_id(Pack.general, 189, 0)
         let body = image_id(Pack.general, 189, 1)
         var y = image_size(base_image).y

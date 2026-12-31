@@ -68,7 +68,7 @@ function start_uprising() {
 }
 
 function start_asp_raid() : bool {
-    return (game_feature("gameplay_seth_asp_raid")
+    return (game_feature.gameplay_seth_asp_raid
         && start_beast_raid(FigureType.asp, fixed_array(BuildingType.temple_seth, BuildingType.temple_complex_seth)))
 }
 

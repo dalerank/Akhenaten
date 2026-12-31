@@ -12,7 +12,7 @@ struct Config {
 let settings = Config()
 
 function returns_alone() : bool {
-    return game_feature("gameplay_change_delivery_boy_goes_to_market_alone")
+    return game_feature.gameplay_change_delivery_boy_goes_to_market_alone
 }
 
 [figure(type=delivery_boy)]
