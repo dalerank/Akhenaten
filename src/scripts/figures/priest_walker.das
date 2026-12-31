@@ -53,7 +53,7 @@ let cults = fixed_array(
 function line_file(cult : Cult; line : Line) : string {
     if (cult.god == God.god_ptah && line.key == "city_is_good") {
         return "09"
-    } elif (cult.god == God.god_bast && line.key == "low_entertainment") {
+    } elif (cult.god == God.god_bast && line.key == "need_entertainment") {
         return "e03"
     } elif (cult.god == God.god_bast && line.key == "disease_in_city") {
         return "e04"
@@ -61,8 +61,17 @@ function line_file(cult : Cult; line : Line) : string {
     return line.file
 }
 
-function add_line(var sounds : figure_sounds_t; name, key, file : string) {
-    fill(sounds.add(key), Sound(file = "priest_{name}_{file}.wav", text = "#{name}_{key}"))
+function line_text(cult : Cult; line : Line) : string {
+    if (cult.god != God.god_bast && line.key == "disease_in_city") {
+        return "city_low_health"
+    } elif (cult.god != God.god_bast && line.key == "need_entertainment") {
+        return "low_entertainment"
+    }
+    return line.key
+}
+
+function add_line(var sounds : figure_sounds_t; name, key, file, text : string) {
+    fill(sounds.add(key), Sound(file = "priest_{name}_{file}.wav", text = "#{name}_{text}"))
 }
 
 function add_cult(var p : figure_priest_static_params; cult : Cult) {
@@ -78,7 +87,7 @@ function add_cult(var p : figure_priest_static_params; cult : Cult) {
         }
 
         for (line in priest_lines) {
-            priest.sounds.add_line(cult.name, line.key, line_file(cult, line))
+            priest.sounds.add_line(cult.name, line.key, line_file(cult, line), line_text(cult, line))
         }
     }
 }

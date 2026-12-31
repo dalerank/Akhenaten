@@ -1894,8 +1894,6 @@ localization_sp = [
   {key:"#osiris_city_is_amazing", text:"Osiris se enorgullece de ser adorado en una ciudad tan hermosa."},
   {key:"#osiris_god_love_festival", text:"Los festivales alegran el corazón de Osiris."},
   {key:"#osiris_city_low_mood", text:"Osiris podría castigar a la ciudad por su descuido con una crecida escasa."},
-  {key:"#osiris_disease_in_city", text:"La enfermedad recorre las calles. Osiris vigila a los vivos y a los muertos."},
-  {key:"#osiris_need_entertainment", text:"Un poco de música elevaría las plegarias y también los ánimos."},
 
   {key:"#ra_city_low_health", text:"La gente que acude al templo no parece sana. Espero que la enfermedad no empeore."},
   {key:"#ra_no_food_in_city", text:"¡No tengo comida suficiente para alimentar a Ra ni a mí mismo!"},
@@ -1909,8 +1907,6 @@ localization_sp = [
   {key:"#ra_city_is_amazing", text:"El único lugar mejor que esta ciudad es el Campo de Juncos."},
   {key:"#ra_god_love_festival", text:"A Ra le encanta ver a su pueblo durante el festival."},
   {key:"#ra_city_low_mood", text:"Nuestra ciudad es una vergüenza para el resto del Reino."},
-  {key:"#ra_disease_in_city", text:"La enfermedad se extiende bajo el sol de Ra. Los templos deben ayudar."},
-  {key:"#ra_need_entertainment", text:"Hasta los sacerdotes de Ra necesitan distracción tras largos días de rituales."},
 
   {key:"#ptah_city_low_health", text:"La mala salud podría derivar en peste si no se mejoran las condiciones de la ciudad."},
   {key:"#ptah_no_food_in_city", text:"El rugido de mi estómago vacío me distrae de mis deberes para con Ptah."},
@@ -1924,8 +1920,6 @@ localization_sp = [
   {key:"#ptah_city_is_amazing", text:"¡Esta es la ciudad mejor construida de todo Egipto!"},
   {key:"#ptah_god_love_festival", text:"Ptah sabe que los días festivos hacen más felices a los trabajadores."},
   {key:"#ptah_city_low_mood", text:"La mano guía de Ptah solo puede hacer hasta cierto punto. ¡Las industrias de esta ciudad necesitan más trabajadores!"},
-  {key:"#ptah_disease_in_city", text:"La peste amenaza los talleres. Ptah no puede forjar salud a partir del descuido."},
-  {key:"#ptah_need_entertainment", text:"Artesanos y sacerdotes necesitan algo más que trabajo y oración."},
 
   {key:"#seth_city_low_health", text:"Una peste podría asolar la ciudad si la salud no mejora."},
   {key:"#seth_no_food_in_city", text:"Todo el día lucho contra el hambre. Necesito más comida."},
@@ -1939,8 +1933,6 @@ localization_sp = [
   {key:"#seth_city_is_amazing", text:"¡Esta ciudad no tiene rival en todo Egipto!"},
   {key:"#seth_god_love_festival", text:"Incluso los guerreros de Seth necesitan algún festival de vez en cuando."},
   {key:"#seth_city_low_mood", text:"¡La gloria está en el horizonte! Los enemigos se acercan rápidamente a la ciudad."},
-  {key:"#seth_disease_in_city", text:"La enfermedad debilita a los guerreros. Seth no puede defender una ciudad enferma por sí solo."},
-  {key:"#seth_need_entertainment", text:"Incluso los sacerdotes de Seth necesitan algo más que ejercicios y presagios."},
 
   {key:"#bast_city_low_health", text:"Bast llora al ver a tanta gente enferma. Espero que la peste no golpee."},
   {key:"#bast_no_food_in_city", text:"Es difícil conseguir suficiente comida en esta ciudad. El hambre golpea a todos."},

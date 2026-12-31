@@ -1366,8 +1366,6 @@ localization_it = [
   {key:"#osiris_city_is_amazing", text:"Osiride è fiero di essere venerato in una città così bella."}
   {key:"#osiris_god_love_festival", text:"Le festività scaldano il cuore di Osiride."}
   {key:"#osiris_city_low_mood", text:"Osiride potrebbe punire la città per la sua negligenza con una piena scarsa."}
-  {key:"#osiris_disease_in_city", text:"La malattia cammina per le strade. Osiride veglia sui vivi e sui morti."}
-  {key:"#osiris_need_entertainment", text:"Un po' di musica solleverebbe le preghiere oltre che gli animi."}
   {key:"#ra_city_low_health", text:"Chi viene al Tempio non sembra in salute. Spero che la malattia non peggiori."}
   {key:"#ra_no_food_in_city", text:"Non ho cibo a sufficienza per nutrire Ra né me stesso!"}
   {key:"#ra_city_not_safety", text:"Vorrei che toccasse a Ra difendere la nostra città. Non credo che questa città lo faccia bene."}
@@ -1380,8 +1378,6 @@ localization_it = [
   {key:"#ra_city_is_amazing", text:"L'unico posto migliore di questa città è il Campo dei Giunchi."}
   {key:"#ra_god_love_festival", text:"Ra ama vedere il suo popolo durante la festività."}
   {key:"#ra_city_low_mood", text:"La nostra città è una vergogna per il resto del Regno."}
-  {key:"#ra_disease_in_city", text:"La malattia si diffonde sotto il sole di Ra. I templi devono intervenire."}
-  {key:"#ra_need_entertainment", text:"Anche i sacerdoti di Ra hanno bisogno di svago dopo lunghe giornate di riti."}
   {key:"#ptah_city_low_health", text:"La cattiva salute potrebbe portare alla peste, se non si fa nulla per le condizioni della città."}
   {key:"#ptah_no_food_in_city", text:"I brontolii del mio stomaco vuoto mi distraggono dai miei doveri verso Ptah."}
   {key:"#ptah_city_not_safety", text:"Le nostre difese piene di falle saranno inutili se qualcuno decidesse di attaccarci."}
@@ -1394,8 +1390,6 @@ localization_it = [
   {key:"#ptah_city_is_amazing", text:"Questa è la città meglio costruita di tutto l'Egitto!"}
   {key:"#ptah_god_love_festival", text:"Ptah sa che le festività rendono più felici i lavoratori."}
   {key:"#ptah_city_low_mood", text:"La mano di Ptah può fare solo fino a un certo punto. Le industrie di questa città hanno bisogno di più lavoratori!"}
-  {key:"#ptah_disease_in_city", text:"La pestilenza minaccia le botteghe. Ptah non può forgiare salute dall'incuria."}
-  {key:"#ptah_need_entertainment", text:"Artigiani e sacerdoti hanno bisogno di più che lavoro e preghiera."}
   {key:"#seth_city_low_health", text:"Una pestilenza potrebbe devastare la città se la salute non migliora."}
   {key:"#seth_no_food_in_city", text:"Tutto il giorno combatto contro la fame. Mi serve più cibo."}
   {key:"#seth_city_not_safety", text:"Dovremo affidarci a Seth per proteggerci in battaglia. La città non è preparata a difendersi."}
@@ -1408,8 +1402,6 @@ localization_it = [
   {key:"#seth_city_is_amazing", text:"Questa città non ha rivali in tutto l'Egitto!"}
   {key:"#seth_god_love_festival", text:"Anche i guerrieri di Seth hanno bisogno di qualche festività."}
   {key:"#seth_city_low_mood", text:"La gloria è all'orizzonte! I nemici si avvicinano rapidamente alla città."}
-  {key:"#seth_disease_in_city", text:"La malattia indebolisce i guerrieri. Seth non può difendere da solo una città malata."}
-  {key:"#seth_need_entertainment", text:"Anche i sacerdoti di Seth hanno bisogno di più che esercitazioni e presagi."}
   {key:"#bast_city_low_health", text:"Bast piange nel vedere tanta gente malata. Spero che la pestilenza non colpisca."}
   {key:"#bast_no_food_in_city", text:"È difficile trovare cibo a sufficienza in questa città. La fame colpisce tutti."}
   {key:"#bast_city_not_safety", text:"Le misere difese della nostra città invitano i nemici ad attaccarci."}

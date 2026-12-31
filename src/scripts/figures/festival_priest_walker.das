@@ -227,11 +227,11 @@ struct FestivalPriestWalker : ServiceWalker {
             }
 
             sounds {
-                Sound osiris_god_love_festival { file = "priest_osiris_e01.wav"; group = 230 }
-                Sound ra_god_love_festival { file = "priest_ra_e01.wav"; group = 231 }
-                Sound ptah_god_love_festival { file = "priest_ptah_e01.wav"; group = 232 }
-                Sound seth_god_love_festival { file = "priest_seth_e01.wav"; group = 233 }
-                Sound bast_god_love_festival { file = "priest_bast_e01.wav"; group = 234 }
+                Sound osiris_god_love_festival { file = "priest_osiris_e01.wav"; text = "#osiris_god_love_festival" }
+                Sound ra_god_love_festival { file = "priest_ra_e01.wav"; text = "#ra_god_love_festival" }
+                Sound ptah_god_love_festival { file = "priest_ptah_e01.wav"; text = "#ptah_god_love_festival" }
+                Sound seth_god_love_festival { file = "priest_seth_e01.wav"; text = "#seth_god_love_festival" }
+                Sound bast_god_love_festival { file = "priest_bast_e01.wav"; text = "#bast_god_love_festival" }
                 Sound juggler_i_like_festivals { file = "juggler_e01.wav" }
                 Sound musician_i_like_festivals { file = "musician_e01.wav" }
                 Sound dancer_i_like_festivals { file = "dancer_e01.wav" }

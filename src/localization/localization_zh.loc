@@ -1272,7 +1272,6 @@ localization_zh = [
     { key:"#religion_access_three", text:"此住宅可接触 3 位不同神明的神庙" }
     { key:"#religion_access_two", text:"此住宅可接触 2 位不同神明的神庙" }
     { key:"#seller_much_unemployments", text:"闲人到处晃，可钱包都是空的。" }
-    { key:"#seth_need_entertainment", text:"连赛特的祭司也需要操练和占卜之外的消遣。" }
     { key:"#tomb_artisan_disease_risk", text:"墓道里有热病。手抖可画不好。" }
     { key:"#warship_well_fight_to_the_death", text:"我们血战到底！为了法老和这条河！" }
     { key:"#worker_no_food_in_city", text:"我饿坏了。空着肚子干活真难受。" }
@@ -1294,7 +1293,6 @@ localization_zh = [
     { key:"#immigrant_heard_there_is_a_job_here", text:"我听说这里有份工作，谁想要都行。" }
     { key:"#marketboy_these_baskets_are_too_heavy", text:"这些篮子对我这么小的孩子太重了！" }
     { key:"#mummy_city_is_bad", text:"法老的恩宠消退。我的裹尸布因喜悦而收紧。" }
-    { key:"#osiris_need_entertainment", text:"一点音乐能提振祷告，也能提振精神。" }
     { key:"#teacher_much_unemployments", text:"这么多失业的人。至少他们有时间学习。" }
     { key:"#water_need_workers", text:"到处是活儿，却没工人来干。" }
     { key:"#brick_work_statue", text:"抹点灰浆，这雕像又能神气起来。" }
@@ -1317,7 +1315,6 @@ localization_zh = [
     { key:"#osiris_no_food_in_city", text:"奥西里斯的祭司不该挨饿！" }
     { key:"#policeman_enemies_are_coming_2", text:"这些恶棍休想在我的眼皮底下夺城！" }
     { key:"#policeman_low_entertainment", text:"这座城市真闷。找不到好看的表演。" }
-    { key:"#ra_disease_in_city", text:"疾病在拉的阳光下蔓延。神庙必须出手。" }
     { key:"#religion_access_one", text:"此住宅仅可接触一位神明的神庙" }
     { key:"#seller_too_much_unemployments", text:"失业的人太多。饿肚子的人买不起东西。" }
     { key:"#senet_i_like_festivals", text:"庆典棋赛最棒了。人人都想来一局。" }
@@ -1449,7 +1446,6 @@ localization_zh = [
     { key:"#policeman_city_is_amazing", text:"要是集市卖甜甜圈，这城市就完美了。" }
     { key:"#policeman_iam_too_busy_that_talk", text:"我现在实在忙得没空说话——晚点再问我。" }
     { key:"#ra_city_is_amazing", text:"唯一比这城市更好的地方，就是芦苇之田。" }
-    { key:"#ra_need_entertainment", text:"连拉的祭司在漫长仪式后也需要消遣。" }
     { key:"#recruiter_no_some_workers", text:"我还在找几个工人填补岗位。" }
     { key:"#taxman_no_food_in_city", text:"真希望人们能用食物交税。我好饿！" }
     { key:"#teacher_city_much_better", text:"这里比我读过的那些城市好多了。" }
@@ -1481,7 +1477,6 @@ localization_zh = [
     { key:"#magistrate_need_embalmers", text:"希望到时候我能赢得一场送葬队伍。" }
     { key:"#malaria_outbreak_could_strike", text:"若不采取措施，可能爆发疟疾。" }
     { key:"#mission4_goal_scribal_school", text:"2/4 建造书吏学校，然后在堆场存 100 莎草纸" }
-    { key:"#ptah_need_entertainment", text:"工匠和祭司都需要劳作与祈祷之外的消遣。" }
     { key:"#teacher_low_rating", text:"我们在法老面前地位很低。历史不会善待我们。" }
     { key:"#teacher_need_workers", text:"我们需要更多工人——光靠教育填不满所有岗位。" }
     { key:"#beer_stocks_low", text:"此住宅有限的存酒很快就会喝完" }
@@ -1544,7 +1539,6 @@ localization_zh = [
     { key:"#scriber_no_food_in_city", text:"我饿坏了。空着肚子连卷轴都拿不起来。" }
     { key:"#seller_gods_are_angry", text:"神明面露怒色。再好的买卖也安抚不了他们。" }
     { key:"#seth_city_low_mood", text:"荣光就在眼前！敌人正快速逼近城市。" }
-    { key:"#seth_disease_in_city", text:"疾病削弱战士。赛特一人守不住病城。" }
     { key:"#teacher_gods_are_angry", text:"神明面露怒色。连最睿智的典籍都警告他们的怒火。" }
     { key:"#worker_low_entertainment", text:"我就只会干活。这城里没别的事可做。" }
     { key:"#beer_stocks_medium", text:"此住宅的存酒至少够下个月喝" }
@@ -1593,7 +1587,6 @@ localization_zh = [
     { key:"#magistrate_i_am_overwhelmed", text:"我案子都快管不过来了，街上还是不安全。" }
     { key:"#magistrate_streets_still_arent_safety", text:"我案子都快管不过来了，街上还是不安全。" }
     { key:"#marketboy_disease_risk", text:"大家都在咳嗽。我能放下篮子洗个手吗？" }
-    { key:"#osiris_disease_in_city", text:"疫病在街上蔓延。奥西里斯注视着生者与死者。" }
     { key:"#ptah_city_not_safety", text:"我们的破烂防御，谁想打都能得手。" }
     { key:"#seth_gods_are_angry", text:"这座城市该停止以无所作为激怒神明。" }
     { key:"#teacher_desease_can_start_at_any_moment", text:"街上有病。孩子们发烧时很难教书。" }
@@ -1647,7 +1640,6 @@ localization_zh = [
     { key:"#marketboy_low_entertainment", text:"好久没有庆典了。至少游行能让这趟路短些。" }
     { key:"#mortuary_access_low", text:"除非很快有防腐师经过，否则此住宅将失去殡仪馆覆盖" }
     { key:"#musician_need_workers", text:"我的演出全是独奏。这城市工人不够。" }
-    { key:"#ptah_disease_in_city", text:"瘟疫威胁作坊。普塔无法从忽视中创造健康。" }
     { key:"#ptah_need_workers", text:"看到产业因缺工而停摆，普塔感到痛心。" }
     { key:"#TR_CONFIG_FOG_OF_WAR", text:"增强：战争迷雾（未探索之地为黑色，无人监视之地为暗色）" }
     { key:"#TR_FIGURE_NO_NAME", text:"无名" }

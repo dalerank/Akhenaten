@@ -1324,7 +1324,7 @@ localization_de = [
   { key: "#ptah_city_not_safety", text: "Unsere löchrigen Verteidigungen werden nutzlos sein, wenn sich jemand entscheidet, uns anzugreifen." }
   { key: "#ptah_need_workers", text: "Es macht Ptah traurig, Industrien wegen des Arbeitermangels untätig zu sehen." }
   { key: "#ptah_gods_are_angry", text: "Die Götter könnten eine gerechte Vergeltung herbeiführen, wenn die Stadt sie weiter ignoriert." }
-  { key: "#seth_low_sentiment", text: "Unser schlechter Ruf könnte Invasoren ermutigen." }
+  { key: "#ptah_low_sentiment", text: "Unser schlechter Ruf könnte Invasoren ermutigen." }
   { key: "#ptah_much_unemployments", text: "Ptah wünscht, dass alle Arbeitslosen in der Stadt produktive Arbeit finden könnten." }
   { key: "#ptah_low_entertainment", text: "Ich mag es, eine gute Zeit zu haben, wie jeder andere auch. Ich wünschte, es gäbe mehr Unterhalter in dieser Stadt." }
   { key: "#ptah_city_is_good", text: "Diese Stadt hat ihre Probleme, aber es ist ein guter Ort zum Leben." }
@@ -1350,15 +1350,15 @@ localization_de = [
   { key: "#bast_city_not_safety", text: "Die jämmerlichen Verteidigungen unserer Stadt laden unsere Feinde ein, uns anzugreifen." }
   { key: "#bast_need_workers", text: "Unsere Stadt kann unmöglich gut laufen mit so vielen offenen Stellen." }
   { key: "#bast_gods_are_angry", text: "Die Götter kehren dieser Stadt den Rücken zu. Wir sollten ihnen mehr Respekt zollen." }
-  { key: "#seth_low_sentiment", text: "Der Ruf der Stadt ist schrecklich. Eine Invasion könnte jederzeit kommen." }
-  { key: "#seth_much_unemployments", text: "Nicht einmal Bastet kann die Herzen so vieler arbeitsloser Menschen erleichtern." }
-  { key: "#seth_low_entertainment", text: "Bastet ist entsetzt über den Mangel an Unterhaltung in dieser Stadt." }
-  { key: "#seth_city_is_good", text: "Diese Stadt ist kein schlechter Ort zum Leben." }
-  { key: "#seth_city_is_amazing", text: "Diese Stadt ist die größte!" }
-  { key: "#seth_god_love_festival", text: "Bastet liebt ein gutes Fest." }
-  { key: "#seth_low_sentiment_2", text: "Die Menschen in der Stadt sind zutiefst unglücklich. Sie könnten sich bald dem Verbrechen zuwenden." }
-  { key: "#seth_low_entertainment_2", text: "Was soll eine Priesterin tun? Es gibt hier so wenig Ablenkung." }
-  { key: "#seth_city_low_mood_2", text: "Bastet gewährt mir die Kraft, die Kranken zu heilen, bevor sie ihre Krankheit verbreiten." }
+  { key: "#bast_low_sentiment", text: "Der Ruf der Stadt ist schrecklich. Eine Invasion könnte jederzeit kommen." }
+  { key: "#bast_much_unemployments", text: "Nicht einmal Bastet kann die Herzen so vieler arbeitsloser Menschen erleichtern." }
+  { key: "#bast_low_entertainment", text: "Bastet ist entsetzt über den Mangel an Unterhaltung in dieser Stadt." }
+  { key: "#bast_city_is_good", text: "Diese Stadt ist kein schlechter Ort zum Leben." }
+  { key: "#bast_city_is_amazing", text: "Diese Stadt ist die größte!" }
+  { key: "#bast_god_love_festival", text: "Bastet liebt ein gutes Fest." }
+  { key: "#bast_city_low_mood", text: "Die Menschen in der Stadt sind zutiefst unglücklich. Sie könnten sich bald dem Verbrechen zuwenden." }
+  { key: "#bast_need_entertainment", text: "Was soll eine Priesterin tun? Es gibt hier so wenig Ablenkung." }
+  { key: "#bast_disease_in_city", text: "Bastet gewährt mir die Kraft, die Kranken zu heilen, bevor sie ihre Krankheit verbreiten." }
 
   { key: "#antelope_hunter_hunting", text: "Antilopen sind uns nicht gewachsen!" }
   { key: "#antelope_hunter_back", text: "Heute Abend wird es für alle Steaks geben." }

@@ -1837,8 +1837,6 @@ localization_hu = [
   { key: "#osiris_city_is_amazing", text: "Ozirisz büszke rá, hogy egy ilyen nagyszerű városban imádják." }
   { key: "#osiris_god_love_festival", text: "Az ünnepségek megmelengetik Ozirisz szívét." }
   { key: "#osiris_city_low_mood", text: "Ozirisz alacsony áradással büntetheti a várost az elhanyagoltság miatt." }
-  { key: "#osiris_disease_in_city", text: "Betegség járja az utcákat. Ozirisz az élőket és a holtakat egyaránt figyeli." }
-  { key: "#osiris_need_entertainment", text: "Egy kis zene a fohászokat és a lelkeket is felemelné." }
 
   { key: "#ra_city_low_health", text: "A templomba érkező emberek nem tűnnek egészségesnek. Remélem, a betegség nem súlyosbodik." }
   { key: "#ra_no_food_in_city", text: "Nincs elég ételem sem Rá, sem saját magam táplálására!" }
@@ -1852,8 +1850,6 @@ localization_hu = [
   { key: "#ra_city_is_amazing", text: "Az egyetlen hely, ami jobb ennél a városnál, az Iarumező." }
   { key: "#ra_god_love_festival", text: "Rá örömmel látja népét az ünnepségen." }
   { key: "#ra_city_low_mood", text: "Városunk szégyent hoz az egész Királyságra." }
-  { key: "#ra_disease_in_city", text: "Betegség terjed Ré napja alatt. A templomoknak segíteniük kell." }
-  { key: "#ra_need_entertainment", text: "Még Ré papjainak is szükségük van egy kis kikapcsolódásra a hosszú rituálék után." }
 
   { key: "#ptah_city_low_health", text: "A rossz egészségügyi helyzet járványhoz vezethet, ha nem javítunk a város állapotán." }
   { key: "#ptah_no_food_in_city", text: "Üres gyomrom korgása elvonja a figyelmemet Ptah szolgálatától." }
@@ -1861,15 +1857,12 @@ localization_hu = [
   { key: "#ptah_need_workers", text: "Elszomorítja Ptahot, hogy a munkaerőhiány miatt iparágak állnak tétlenül." }
   { key: "#ptah_gods_are_angry", text: "Az istenek jogos megtorlást mérhetnek ránk, ha a város továbbra is semmibe veszi őket." }
   { key: "#ptah_low_sentiment", text: "Rossz hírünk bátoríthatja a betolakodókat." }
-  { key: "#seth_low_sentiment", text: "Rossz hírnevünk támadásra ösztönözheti a betolakodókat." }
   { key: "#ptah_much_unemployments", text: "Ptah azt kívánja, bárcsak a város minden munkanélküli lakója hasznos munkát találna." }
   { key: "#ptah_low_entertainment", text: "Én is szeretek jól szórakozni, mint bárki más. Bárcsak több szórakoztató lenne ebben a városban." }
   { key: "#ptah_city_is_good", text: "Ennek a városnak vannak problémái, de jó hely az életre." }
   { key: "#ptah_city_is_amazing", text: "Ez Egyiptom legkiválóbb városa!" }
   { key: "#ptah_god_love_festival", text: "Ptah tudja, hogy az ünnepek boldogabbá teszik a dolgozókat." }
   { key: "#ptah_city_low_mood", text: "Ptah segítő keze csak ennyit tehet. Ennek a városnak több dolgozóra van szüksége az iparágakhoz!" }
-  { key: "#ptah_disease_in_city", text: "Járvány fenyegeti a műhelyeket. Ptah elhanyagolásból nem tud egészséget kovácsolni." }
-  { key: "#ptah_need_entertainment", text: "A kézműveseknek és a papoknak egyaránt többre van szükségük munkánál és imánál." }
 
   { key: "#seth_city_low_health", text: "Járvány pusztíthat a városban, ha az egészségügyi helyzet nem javul." }
   { key: "#seth_no_food_in_city", text: "Egész nap az éhségemmel küzdök. Több élelemre van szükségem." }
@@ -1883,8 +1876,6 @@ localization_hu = [
   { key: "#seth_city_is_amazing", text: "Egész Egyiptomban nincs párja ennek a városnak!" }
   { key: "#seth_god_love_festival", text: "Még Szeth harcosainak is szükségük van néha egy ünnepségre." }
   { key: "#seth_city_low_mood", text: "A dicsőség a láthatáron! Az ellenség gyorsan közeledik a városhoz." }
-  { key: "#seth_disease_in_city", text: "A betegség meggyengíti a harcosokat. Seth egyedül nem tud megvédeni egy beteg várost." }
-  { key: "#seth_need_entertainment", text: "Még Seth papjainak is szükségük van többre a gyakorlatozásnál és a jóslatoknál." }
 
   { key: "#bast_city_low_health", text: "Bast sírva látja ezt a sok beteg embert. Remélem, nem tör ki járvány." }
   { key: "#bast_no_food_in_city", text: "Nehéz elég élelmet szerezni ebben a városban. Az éhség mindenkit sújt." }
@@ -1900,12 +1891,6 @@ localization_hu = [
   { key: "#bast_god_love_festival", text: "Bast imádja a jó ünnepségeket." }
   { key: "#bast_city_low_mood", text: "A város lakói mélységesen boldogtalanok. Hamarosan akár a bűnözés felé fordulhatnak." }
   { key: "#bast_disease_in_city", text: "Bast erőt ad, hogy meggyógyítsam a betegeket, mielőtt továbbterjesztenék a kórt." }
-  { key: "#seth_low_sentiment", text: "A város hírneve borzalmas. Bármikor támadás érhet minket." }
-  { key: "#seth_much_unemployments", text: "Még Bast sem tudja felvidítani ennyi munkanélküli szívét." }
-  { key: "#seth_low_entertainment", text: "Bast elborzad a város szórakozási lehetőségeinek hiányától." }
-  { key: "#seth_city_is_good", text: "Ez a város nem rossz hely az életre." }
-  { key: "#seth_city_is_amazing", text: "Ez a város a legnagyszerűbb!" }
-  { key: "#seth_god_love_festival", text: "Bast szereti a jó ünnepségeket." }
 
   { key: "#hunt_bird_birds_are_wily", text: "Ezek a madarak ravaszak!" }
   { key: "#hunt_bird_birds_ready_for_roasting", text: "Ezek a madarak készen állnak a sütésre!" }

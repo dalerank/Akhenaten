@@ -1468,8 +1468,6 @@ localization_fr = [
   { key:"#osiris_city_is_amazing", text:"Seul l'au-delà est comparable à cette ville." }
   { key:"#osiris_god_love_festival", text:"Osiris aime contempler son peuple pendant les fêtes." }
   { key:"#osiris_city_low_mood", text:"Notre ville est la honte du Royaume." }
-  { key:"#osiris_disease_in_city", text:"La maladie arpente les rues. Osiris veille sur les vivants et les morts." }
-  { key:"#osiris_need_entertainment", text:"Un peu de musique élèverait les prières autant que les esprits." }
   { key:"#ra_city_low_health", text:"Les gens qui viennent au temple paraissent malades. J'espère qu'il ne s'agit pas d'une épidémie." }
   { key:"#ra_no_food_in_city", text:"Je n'ai pas assez de nourriture pour Rê ou moi-même !" }
   { key:"#ra_city_not_safety", text:"Si seulement Rê pouvait défendre notre ville. Le gouverneur semble incapable de le faire." }
@@ -1482,8 +1480,6 @@ localization_fr = [
   { key:"#ra_city_is_amazing", text:"Seul l'au-delà est comparable à cette ville." }
   { key:"#ra_god_love_festival", text:"Rê aime contempler son peuple pendant les fêtes." }
   { key:"#ra_city_low_mood", text:"Notre ville est la honte du Royaume." }
-  { key:"#ra_disease_in_city", text:"La maladie se répand sous le soleil de Rê. Les temples doivent aider." }
-  { key:"#ra_need_entertainment", text:"Même les prêtres de Rê ont besoin de divertissement après de longues journées de rituels." }
   { key:"#ptah_city_low_health", text:"Les mauvaises conditions d'hygiène risquent de provoquer la peste si elles ne s'améliorent pas." }
   { key:"#ptah_no_food_in_city", text:"Le bruit de mon estomac vide m'empêche de faire mon devoir envers Ptah." }
   { key:"#ptah_city_not_safety", text:"Nos défenses seront inutiles en cas d'attaque ennemie." }
@@ -1496,8 +1492,6 @@ localization_fr = [
   { key:"#ptah_city_is_amazing", text:"C'est la meilleure cité de toute l'Egypte !" }
   { key:"#ptah_god_love_festival", text:"Ptah sait que les ouvriers aiment les vacances." }
   { key:"#ptah_city_low_mood", text:"La main de Ptah ne peut pas plus. Les industries de cette cité ont besoin d'une main-d'œuvre supplémentaire !" }
-  { key:"#ptah_disease_in_city", text:"La peste menace les ateliers. Ptah ne peut pas façonner la santé à partir de la négligence." }
-  { key:"#ptah_need_entertainment", text:"Artisans et prêtres ont besoin de plus que du travail et des prières." }
   { key:"#seth_city_low_health", text:"La peste risque de faire des ravages dans la cité si l'hygiène ne s'améliore pas." }
   { key:"#seth_no_food_in_city", text:"Je meurs de faim toute la journée. Il me faut de la nourriture." }
   { key:"#seth_city_not_safety", text:"Nous devons compter sur Seth pour nous protéger au combat. Notre cité n'est pas prête à se défendre." }
@@ -1510,8 +1504,6 @@ localization_fr = [
   { key:"#seth_city_is_amazing", text:"Cette cité n'a pas d'égal dans toute l'Egypte !" }
   { key:"#seth_god_love_festival", text:"Même les guerriers de Seth ont besoin d'une fête de temps en temps." }
   { key:"#seth_city_low_mood", text:"Gloire à l'horizon ! Les ennemis approchent de la ville à grands pas." }
-  { key:"#seth_disease_in_city", text:"La maladie affaiblit les guerriers. Seth ne peut pas défendre seul une cité malade." }
-  { key:"#seth_need_entertainment", text:"Même les prêtres de Seth ont besoin de plus que d'exercices et de présages." }
   { key:"#bast_city_low_health", text:"Bastet hait de voir tant de gens malades. Pourvu que la peste de s'installe pas." }
   { key:"#bast_no_food_in_city", text:"C'est difficile de trouver de la nourriture dans cette cité. La famine touche tout le monde." }
   { key:"#bast_city_not_safety", text:"Les pauvres défenses de notre cité incitent nos ennemis à nous attaquer." }

@@ -2217,8 +2217,6 @@ localization_po = [
   { key: "#osiris_city_is_amazing", text: "Ozyrys jest dumny, że czci się go w tak wspaniałym mieście." }
   { key: "#osiris_god_love_festival", text: "Festiwale radują serce Ozyrysa." }
   { key: "#osiris_city_low_mood", text: "Ozyrys może ukarać zaniedbujące go miasto niskim wylewem." }
-  { key: "#osiris_disease_in_city", text: "Choroba krąży po ulicach. Ozyrys czuwa nad żywymi i umarłymi." }
-  { key: "#osiris_need_entertainment", text: "Odrobina muzyki podniosłaby na duchu i uskrzydliła modlitwy." }
 
   { key: "#ra_city_low_health", text: "Ludzie przychodzący do świątyni nie wyglądają zdrowo. Oby choroba się nie rozprzestrzeniła." }
   { key: "#ra_no_food_in_city", text: "Nie mam dość jedzenia, by nakarmić Ra ani siebie!" }
@@ -2232,8 +2230,6 @@ localization_po = [
   { key: "#ra_city_is_amazing", text: "Jedyne miejsce lepsze od tego miasta to Pola Trzcin." }
   { key: "#ra_god_love_festival", text: "Ra uwielbia patrzeć na swój lud podczas festiwalu." }
   { key: "#ra_city_low_mood", text: "Nasze miasto to wstyd dla reszty Królestwa." }
-  { key: "#ra_disease_in_city", text: "Choroba szerzy się pod słońcem Ra. Świątynie muszą pomóc." }
-  { key: "#ra_need_entertainment", text: "Nawet kapłani Ra potrzebują rozrywki po długich dniach obrzędów." }
 
   { key: "#ptah_city_low_health", text: "Jeśli w mieście nic się nie zmieni, kiepskie zdrowie może skończyć się zarazą." }
   { key: "#ptah_no_food_in_city", text: "Burczenie w pustym brzuchu odrywa mnie od obowiązków wobec Ptaha." }
@@ -2247,8 +2243,6 @@ localization_po = [
   { key: "#ptah_city_is_amazing", text: "To najkunsztowniej zbudowane miasto w całym Egipcie!" }
   { key: "#ptah_god_love_festival", text: "Ptah wie, że święta cieszą robotników." }
   { key: "#ptah_city_low_mood", text: "Przewodnia dłoń Ptaha nie zdziała wszystkiego. Warsztaty w tym mieście potrzebują więcej rąk!" }
-  { key: "#ptah_disease_in_city", text: "Zaraza zagraża warsztatom. Ptah nie wykuje zdrowia z zaniedbania." }
-  { key: "#ptah_need_entertainment", text: "Rzemieślnikom i kapłanom trzeba czegoś więcej niż pracy i modlitwy." }
 
   { key: "#seth_city_low_health", text: "Jeśli zdrowie się nie poprawi, zaraza może spustoszyć miasto." }
   { key: "#seth_no_food_in_city", text: "Cały dzień walczę z głodem. Potrzebuję więcej jedzenia." }
@@ -2262,8 +2256,6 @@ localization_po = [
   { key: "#seth_city_is_amazing", text: "To miasto nie ma sobie równych w całym Egipcie!" }
   { key: "#seth_god_love_festival", text: "Nawet wojownicy Setha potrzebują czasem festiwalu." }
   { key: "#seth_city_low_mood", text: "Chwała jest już blisko! Wrogowie szybko zbliżają się do miasta." }
-  { key: "#seth_disease_in_city", text: "Choroba osłabia wojowników. Seth sam nie obroni chorego miasta." }
-  { key: "#seth_need_entertainment", text: "Nawet kapłanom Setha trzeba czegoś więcej niż musztry i wróżb." }
 
   { key: "#bast_city_low_health", text: "Bastet płacze, widząc tylu schorowanych. Oby nie uderzyła zaraza." }
   { key: "#bast_no_food_in_city", text: "Trudno w tym mieście o dość jedzenia. Głód dotyka wszystkich." }

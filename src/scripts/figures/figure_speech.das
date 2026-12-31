@@ -117,7 +117,9 @@ function figure_speech(var speech : figure_speech_t) {
     speech.add_voices(229, "senet", 10, 1)
     speech.add_voices(230, "priest_osiris", 10, 2)
     speech.add_voices(231, "priest_ra", 10, 2)
-    speech.add_voices(232, "priest_ptah", 10, 2)
+    speech.add_files(232, ["priest_ptah_g01.wav", "priest_ptah_g02.wav", "priest_ptah_g03.wav", "priest_ptah_g04.wav",
+        "priest_ptah_g05.wav", "priest_ptah_g06.wav", "priest_ptah_g07.wav", "priest_ptah_g08.wav", "priest_ptah_09.wav",
+        "priest_ptah_g10.wav", "priest_ptah_e01.wav", "priest_ptah_e02.wav"])
     speech.add_voices(233, "priest_seth", 10, 2)
     speech.add_voices(234, "priest_bast", 10, 4)
     speech.add_voices(235, "teacher", 10, 1)

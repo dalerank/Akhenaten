@@ -2262,8 +2262,6 @@ localization_en = [
   { key: "#osiris_city_is_amazing", text: "Osiris is proud to be worshiped in such a fine city." }
   { key: "#osiris_god_love_festival", text: "Festivals warm Osiris' heart." }
   { key: "#osiris_city_low_mood", text: "Osiris could punish the city for its neglect with a low flood." }
-  { key: "#osiris_disease_in_city", text: "Disease walks the streets. Osiris watches the living and the dead." }
-  { key: "#osiris_need_entertainment", text: "A little music would lift prayers as well as spirits." }
 
   { key: "#ra_city_low_health", text: "The people coming to the Temple don't look healthy. I hope the illness doesn't escalate." }
   { key: "#ra_no_food_in_city", text: "I don't have enough food to feed Ra or myself!" }
@@ -2277,8 +2275,6 @@ localization_en = [
   { key: "#ra_city_is_amazing", text: "The only place better than this city is the Field of Reeds." }
   { key: "#ra_god_love_festival", text: "Ra loves to see his people during the festival." }
   { key: "#ra_city_low_mood", text: "Our city is an embarrassment to the rest of the Kingdom." }
-  { key: "#ra_disease_in_city", text: "Illness spreads under Ra's sun. The temples must help." }
-  { key: "#ra_need_entertainment", text: "Even Ra's priests need diversion after long days of ritual." }
 
   { key: "#ptah_city_low_health", text: "Poor health could result in plague if nothing is done about conditions in the city." }
   { key: "#ptah_no_food_in_city", text: "The rumbling of my empty stomach distracts me from my duties to Ptah." }
@@ -2292,8 +2288,6 @@ localization_en = [
   { key: "#ptah_city_is_amazing", text: "This is the best crafted city in all of Egypt!" }
   { key: "#ptah_god_love_festival", text: "Ptah knows that holidays make workers happier." }
   { key: "#ptah_city_low_mood", text: "Ptah's guiding hand can do only so much. The industries in this city need more workers!" }
-  { key: "#ptah_disease_in_city", text: "Plague threatens the workshops. Ptah cannot craft health from neglect." }
-  { key: "#ptah_need_entertainment", text: "Craftsmen and priests alike need more than labor and prayer." }
 
   { key: "#seth_city_low_health", text: "A plague may wreak havoc on the city if health does not improve." }
   { key: "#seth_no_food_in_city", text: "All day, I battle my hunger. I need more food." }
@@ -2307,8 +2301,6 @@ localization_en = [
   { key: "#seth_city_is_amazing", text: "This city is unrivaled in all Egypt!" }
   { key: "#seth_god_love_festival", text: "Even Seth's warriors need the occasional festival." }
   { key: "#seth_city_low_mood", text: "Glory is on the horizon! Enemies are fast approaching the city." }
-  { key: "#seth_disease_in_city", text: "Disease weakens warriors. Seth cannot defend a sick city alone." }
-  { key: "#seth_need_entertainment", text: "Even Seth's priests need more than drills and omens." }
 
   { key: "#bast_city_low_health", text: "Bast cries to see so many sickly people. I hope the plague doesn't strike." }
   { key: "#bast_no_food_in_city", text: "It's hard to get enough food in this city. Hunger strikes everyone." }
