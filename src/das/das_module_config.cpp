@@ -318,6 +318,25 @@ namespace das {
         }
     };
 
+    struct AnimContextAnnotation : ManagedStructureAnnotation<animation_context, false, false> {
+        AnimContextAnnotation(ModuleLibrary& ml) : ManagedStructureAnnotation("AnimContext", ml) {
+            addField<DAS_BIND_MANAGED_FIELD(key)>("key", "key");
+            addField<DAS_BIND_MANAGED_FIELD(base)>("base", "base");
+            addField<DAS_BIND_MANAGED_FIELD(offset)>("offset", "offset");
+            addField<DAS_BIND_MANAGED_FIELD(hashtime)>("hashtime", "hashtime");
+            addField<DAS_BIND_MANAGED_FIELD(pos)>("pos", "pos");
+            addField<DAS_BIND_MANAGED_FIELD(frame_duration)>("frame_duration", "frame_duration");
+            addField<DAS_BIND_MANAGED_FIELD(max_frames)>("max_frames", "max_frames");
+            addField<DAS_BIND_MANAGED_FIELD(frame)>("frame", "frame");
+            addField<DAS_BIND_MANAGED_FIELD(can_reverse)>("can_reverse", "can_reverse");
+            addField<DAS_BIND_MANAGED_FIELD(loop)>("loop", "loop");
+            addField<DAS_BIND_MANAGED_FIELD(is_reverse)>("is_reverse", "is_reverse");
+            addField<DAS_BIND_MANAGED_FIELD(was_finished)>("was_finished", "was_finished");
+            addProperty<DAS_BIND_MANAGED_PROP(valid)>("valid", "valid");
+            addProperty<DAS_BIND_MANAGED_PROP(start_frame)>("start_frame", "start_frame");
+        }
+    };
+
     struct ImageDescAnnotation : ManagedStructureAnnotation<image_desc, false, false> {
         ImageDescAnnotation(ModuleLibrary& ml) : ManagedStructureAnnotation("image_desc", ml) {
             addField<DAS_BIND_MANAGED_FIELD(pack)>("pack", "pack");
@@ -629,6 +648,12 @@ das::string das_config_type_name(pcstr cpp_name) {
     return name;
 }
 
+void das_bind_values(das::Module& module, das::ModuleLibrary& lib) {
+    module.addAnnotation(new das::XStringAnnotation(lib));
+    module.addAnnotation(new das::Vec2iAnnotation(lib));
+    module.addAnnotation(new das::AnimContextAnnotation(lib));
+}
+
 void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
     using namespace das;
 
@@ -638,8 +663,8 @@ void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
       {typeid(svector<vec2i, 8>), "point_list"}, {typeid(mission_timeline_t::event_rows), "mission_events"}};
     types.own_row_functions = {typeid(mission_timeline_t::scenario_rows), typeid(mission_timeline_t::event_rows),
       typeid(mission_timeline_t::raid_rows), typeid(mission_timeline_t::gate_rows)};
-    types.add_custom<xstring, XStringAnnotation>();
-    types.add_custom<vec2i, Vec2iAnnotation>();
+    types.custom.emplace(std::type_index(typeid(xstring)), (TypeAnnotation*)module.findAnnotation("xstring"));
+    types.custom.emplace(std::type_index(typeid(vec2i)), (TypeAnnotation*)module.findAnnotation("vec2i"));
     types.add_custom<image_desc, ImageDescAnnotation>();
     types.add_custom<int_dcy, IntDcyAnnotation>();
     types.add_custom<int8_dcy, Int8DcyAnnotation>();

@@ -5,6 +5,7 @@
 
 #include "building/building.h"
 #include "city/city_finance.h"
+#include "core/animation.h"
 #include "core/point.h"
 #include "das/das_vm.h"
 #include "figure/figure.h"
@@ -20,6 +21,7 @@ MAKE_TYPE_FACTORY(Tile, tile2i);
 MAKE_TYPE_FACTORY(Figure, figure);
 MAKE_TYPE_FACTORY(Building, building);
 MAKE_TYPE_FACTORY(Formation, formation);
+MAKE_TYPE_FACTORY(AnimContext, animation_context);
 
 DAS_BASE_BIND_ENUM_FACTORY(e_figure_type, "FigureType")
 DAS_BASE_BIND_ENUM_CAST(e_figure_type, "FigureType")
@@ -101,6 +103,7 @@ private:
 };
 
 void das_bind_enums(das::Module& module);
+void das_bind_values(das::Module& module, das::ModuleLibrary& lib);
 das::EnumerationPtr das_enum_for(const std::type_info& type);
 das::string das_config_type_name(pcstr cpp_name);
 void das_bind_config(das::Module& module, das::ModuleLibrary& lib);

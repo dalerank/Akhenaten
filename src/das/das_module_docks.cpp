@@ -227,6 +227,8 @@ namespace das {
             addField<DAS_BIND_MANAGED_FIELD(failed_dock_attempts)>("failed_dock_attempts", "failed_dock_attempts");
             addField<DAS_BIND_MANAGED_FIELD(ship_dock_index)>("ship_dock_index", "ship_dock_index");
             addField<DAS_BIND_MANAGED_FIELD(amount_bought)>("amount_bought", "amount_bought");
+            addField<DAS_BIND_MANAGED_FIELD(trader.handle)>("trader_id", "trader.handle");
+            addField<DAS_BIND_MANAGED_FIELD(empire_city.handle)>("empire_city_id", "empire_city.handle");
             addField<DAS_BIND_MANAGED_FIELD(import_budgets)>("import_budgets", "import_budgets");
         }
     };

@@ -211,7 +211,8 @@ struct FishingWharf : Wharf {
     function draw_ornaments() {
         if (b.anim.valid) {
             let frame = int(d.docker_frame) / int(b.anim.frame_duration)
-            b.draw_ornament_sprite(b.anim.start_frame + frame * settings.docker_images_per_frame, b.anim.pos)
+            b.draw_ornament_sprite(b.anim.start_frame + frame * settings.docker_images_per_frame,
+                int2(b.anim.pos.x, b.anim.pos.y))
         }
     }
 
