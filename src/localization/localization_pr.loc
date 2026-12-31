@@ -204,25 +204,25 @@ localization_pr = [
      { key: "#hunter_ostrich_low_entertainment", text: "Há tempos sem festas. Um banquete de avestruz animaria todos." }
      { key: "#hunter_ostrich_city_is_good", text: "Esta cidade é fantástica!" }
      { key: "#hunter_ostrich_city_is_amazing", text: "A melhor cidade para a qual já cacei. Que continue assim!" }
-     { key: "#pharaoh_need_workers", text: "Há oficinas paradas na minha cidade. Encontrem gente para elas, e depressa." }
-     { key: "#pharaoh_city_is_bad", text: "Esta cidade desonra o meu reino. O governador vai me prestar contas." }
+     { key: "#pharaoh_need_workers", text: "Há oficinas paradas na minha cidade. Encontrem mãos para elas, e depressa." }
+     { key: "#pharaoh_city_is_bad", text: "Esta cidade não honra o meu reino. O governador responderá a mim." }
      { key: "#pharaoh_much_unemployment", text: "Meu povo está ocioso. Que construa, e assim glorificará meu nome." }
-     { key: "#plagued_need_workers", text: "Precisam de trabalhadores... Eu mal fico em pé. Peçam a quem está sem febre." }
+     { key: "#plagued_need_workers", text: "Precisam de trabalhadores... Eu mal fico em pé. Peçam a quem não arde em febre." }
      { key: "#plagued_city_is_bad", text: "Até o faraó nos virou as costas... Quem vai ajudar os doentes agora?" }
      { key: "#plagued_much_unemployment", text: "Tantos procuram trabalho... Eu só procuro um lugar para me deitar." }
-     { key: "#protestor_need_workers", text: "Imploram por trabalhadores, mas nunca perguntam por que ninguém quer trabalhar aqui!" }
+     { key: "#protestor_need_workers", text: "Imploram por trabalhadores, mas não perguntam por que ninguém quer trabalhar aqui!" }
      { key: "#protestor_city_is_bad", text: "Até o faraó tem vergonha desta cidade! Exigimos governantes melhores!" }
-     { key: "#protestor_much_unemployment", text: "Metade da cidade está sem trabalho! Só vamos para casa quando houver!" }
-     { key: "#rioter_need_workers", text: "Faltam trabalhadores? Depois de nós, nem oficina vai sobrar!" }
-     { key: "#rioter_city_is_bad", text: "O faraó despreza esta cidade! Nem vai chorar quando ela queimar!" }
-     { key: "#rioter_much_unemployment", text: "Vocês nos deixaram sem trabalho! Vejam o que gente ociosa pode quebrar!" }
-     { key: "#robber_need_workers", text: "Procuram trabalhadores por toda parte? Nem olhem para mim, só trabalho à noite." }
+     { key: "#protestor_much_unemployment", text: "Metade da cidade está sem trabalho! Não vamos para casa enquanto não houver!" }
+     { key: "#rioter_need_workers", text: "Faltam trabalhadores? Quando acabarmos, vão faltar oficinas também!" }
+     { key: "#rioter_city_is_bad", text: "O faraó despreza esta cidade! Não vai chorar quando ela queimar!" }
+     { key: "#rioter_much_unemployment", text: "Vocês nos deixaram sem trabalho! Vejam o que mãos ociosas podem quebrar!" }
+     { key: "#robber_need_workers", text: "Procuram trabalhadores por toda parte? Não olhem para mim, só trabalho à noite." }
      { key: "#robber_city_is_bad", text: "A fama desta cidade é pior que a minha. Quase fico orgulhoso." }
      { key: "#robber_much_unemployment", text: "Quanta gente sem trabalho. Logo terei rivais em cada rua." }
-     { key: "#slave_need_workers", text: "Faltam trabalhadores? Nem contem conosco. Já arrastamos a última pedra!" }
+     { key: "#slave_need_workers", text: "Faltam trabalhadores? Não contem conosco. Já arrastamos a última pedra!" }
      { key: "#slave_city_is_bad", text: "O faraó virou as costas para os nossos senhores. Chegou a nossa hora!" }
      { key: "#slave_much_unemployment", text: "Os livres ficam à toa enquanto penamos acorrentados. Chega!" }
-     { key: "#soldier_need_workers", text: "Poucos trabalhadores. Quem vai forjar nossas lâminas com as oficinas vazias?" }
+     { key: "#soldier_need_workers", text: "Poucos trabalhadores. Quem vai forjar nossas lâminas se as oficinas estão vazias?" }
      { key: "#soldier_city_is_bad", text: "O faraó está descontente conosco. Eu odiaria enfrentar o exército dele." }
      { key: "#soldier_much_unemployment", text: "Gente ociosa causa problemas. Deem trabalho a eles, ou deem lanças." }
      { key: "#tower_sentry_need_workers", text: "Daqui de cima vejo a cidade inteira: muito trabalho e poucos trabalhadores." }
@@ -232,11 +232,12 @@ localization_pr = [
      { key: "#stonemason_city_is_bad", text: "Nem o melhor monumento esconde do faraó a má fama de uma cidade." }
      { key: "#stonemason_much_unemployment", text: "Costas fortes sem trabalho por toda parte. Minhas pedras as ocupariam por anos." }
      { key: "#reed_need_workers", text: "O pântano está cheio de juncos, mas há poucos braços para cortá-los." }
+     { key: "#reed_will_make_some_fine_papyrus", text: "Estes juncos vão dar um ótimo papiro." }
      { key: "#reed_city_is_bad", text: "Nosso nome no reino afundou mais que meus pés nesta lama." }
      { key: "#reed_much_unemployment", text: "Tanta gente sem trabalho, e tantos juncos ainda por cortar." }
-     { key: "#noble_need_workers", text: "Como podem uns poucos trabalhadores atender bem às minhas necessidades?" }
-     { key: "#noble_city_is_bad", text: "Tenho vergonha de morar aqui. Tomara que nossa má fama nunca ajude os inimigos!" }
-     { key: "#noble_much_unemployment", text: "Olhe só quantos vadios! Por que eles nunca arranjam trabalho?" }
+     { key: "#noble_need_workers", text: "Como tão poucos trabalhadores podem atender bem às minhas necessidades?" }
+     { key: "#noble_city_is_bad", text: "Tenho vergonha de morar aqui. Espero que os inimigos não se aproveitem da nossa reputação!" }
+     { key: "#noble_much_unemployment", text: "Olhe só todos esses vadios! Por que não arranjam trabalho?" }
      { key: "#noble_disease_risk", text: "A peste pode irromper a qualquer momento! Espero que ela fique nos bairros pobres!" }
      { key: "#noble_no_food_in_city", text: "Que uma pessoa da minha categoria possa conhecer a fome é um escândalo!" }
      { key: "#noble_city_have_no_army", text: "Não creio que esta cidade resista a um ataque, e eu tenho tanto a perder." }
@@ -324,17 +325,17 @@ localization_pr = [
      { key: "#musician_i_like_festivals", text: "Estes festivais são ótimos! Todo mundo canta junto." }
      { key: "#senet_i_like_festivals", text: "Olha a cerveja! Cerveja quente, choca e refrescante! Com pouca borra!" }
      { key: "#brick_need_workers", text: "Há poucos trabalhadores nesta cidade. Quem vai me trazer os tijolos aqui em cima?" }
-     { key: "#brick_city_is_bad", text: "Nosso bom nome se esfarela como tijolo cru. O faraó está descontente." }
-     { key: "#brick_much_unemployment", text: "Quantos braços ociosos! Se fossem cavar argila, nunca me faltariam tijolos." }
+     { key: "#brick_city_is_bad", text: "Nosso bom nome se esfarela como tijolo cru. O faraó não está contente." }
+     { key: "#brick_much_unemployment", text: "Quantas mãos ociosas! Mande-as cavar argila, e eu nunca esperaria por tijolos." }
      { key: "#carpenter_need_workers", text: "Há boa madeira sem serrar. Faltam braços nesta cidade para tanto trabalho." }
-     { key: "#carpenter_city_is_bad", text: "A fama desta cidade é madeira podre. Nenhum verniz esconde isso do faraó." }
-     { key: "#carpenter_much_unemployment", text: "Gente sem trabalho em cada esquina. Eu preferia ver todos com um serrote." }
+     { key: "#carpenter_city_is_bad", text: "A reputação desta cidade é madeira podre. Nenhum verniz esconde isso do faraó." }
+     { key: "#carpenter_much_unemployment", text: "Gente sem trabalho em cada esquina. Eu preferia ver serrotes nessas mãos." }
      { key: "#cartpusher_need_workers", text: "Ninguém para carregar, ninguém para descarregar. Faltam trabalhadores na cidade." }
      { key: "#cartpusher_city_is_bad", text: "Dizem que o faraó está descontente. Más notícias andam mais rápido que minha carroça." }
      { key: "#cartpusher_much_unemployment", text: "Tanta gente sem trabalho, e ninguém se oferece para empurrar esta carroça." }
      { key: "#docker_need_workers", text: "A carga se acumula no cais. Esta cidade precisa de mais braços." }
-     { key: "#docker_city_is_bad", text: "Todo barco que chega diz o mesmo: nossa cidade tem má fama ao longo do Nilo." }
-     { key: "#docker_much_unemployment", text: "Todo dia o cais se enche de gente pedindo trabalho. Sorte a minha ter o meu." }
+     { key: "#docker_city_is_bad", text: "Toda tripulação diz o mesmo: nossa cidade tem má fama ao longo do Nilo." }
+     { key: "#docker_much_unemployment", text: "Toda manhã o cais se enche de gente pedindo trabalho. Sorte a minha ter o meu." }
      { key: "#cartpusher_have_no_place_for_goods", text: "Não levo estes suprimentos mais adiante enquanto não houver alguém para descarregá-los." }
      { key: "#cartpusher_i_have_time_for_rest", text: "Ninguém pode receber estas mercadorias! Tudo bem, um descanso me faz bem." }
      { key: "#cartpusher_road_too_long", text: "Tenho de atravessar a cidade inteira com estas mercadorias. Vai levar o dia todo!" }
@@ -437,15 +438,15 @@ localization_pr = [
      { key: "#ferry_boat_much_unemployment", text: "Levo as pessoas para procurar trabalho na outra margem, e depois as trago de volta." }
      { key: "#governor_need_workers", text: "Tenho grandes planos para esta cidade, mas faltam trabalhadores para realizá-los." }
      { key: "#governor_city_is_bad", text: "O faraó ouve poucas coisas boas da minha cidade. Preciso recuperar seu favor." }
-     { key: "#governor_much_unemployment", text: "Há gente demais sem trabalho na minha cidade. O palácio vai levar a culpa." }
+     { key: "#governor_much_unemployment", text: "Muitos dos meus estão sem trabalho. Vão pôr a culpa no palácio." }
      { key: "#herbalist_need_workers", text: "Tenho uma erva para cada febre, mas nenhuma para a falta de trabalhadores." }
-     { key: "#herbalist_city_is_bad", text: "Nenhuma erva cura a má fama. O faraó pensa mal desta cidade." }
-     { key: "#herbalist_much_unemployment", text: "A ociosidade adoece as pessoas. O melhor remédio para elas seria o trabalho." }
-     { key: "#lumberjack_need_workers", text: "Árvores há de sobra. O que falta nesta cidade é gente para trabalhar." }
+     { key: "#herbalist_city_is_bad", text: "Nenhuma erva cura a má fama. O faraó não tem boa opinião desta cidade." }
+     { key: "#herbalist_much_unemployment", text: "A ociosidade adoece as pessoas. Elas precisam de trabalho, não dos meus remédios." }
+     { key: "#lumberjack_need_workers", text: "Árvores há de sobra. O que falta nesta cidade são trabalhadores." }
      { key: "#lumberjack_city_is_bad", text: "O bom nome desta cidade foi derrubado há tempos. Leva anos para crescer outro." }
      { key: "#lumberjack_much_unemployment", text: "Quanta gente sem trabalho! Deem machados a eles, e eu teria companhia." }
      { key: "#tomb_robber_need_workers", text: "Faltam trabalhadores? Ótimo. Menos olhos perto das tumbas." }
-     { key: "#tomb_robber_city_is_bad", text: "O bom nome desta cidade morreu, como todos os que eu visito." }
+     { key: "#tomb_robber_city_is_bad", text: "O bom nome desta cidade está tão morto quanto as pessoas que visito." }
      { key: "#tomb_robber_much_unemployment", text: "Ninguém tem trabalho? Logo terei de dividir minhas tumbas." }
      { key: "#hunt_bird_birds_are_wily", text: "Estas aves são astutas!" }
      { key: "#hunt_bird_birds_ready_for_roasting", text: "Estas aves estão prontas para assar!" }
