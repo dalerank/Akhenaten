@@ -317,10 +317,10 @@ static int __test_spearman_fire_initial_missile(int fid) {
     if (!missile) {
         return 0;
     }
-    if (missile->runtime_data().shooter_id != fid) {
+    if (figure_missile::data(*missile).shooter_id != fid) {
         return 0;
     }
-    if (missile->base.tile != f->tile) {
+    if (missile->tile != f->tile) {
         return 0;
     }
     return 1;
@@ -377,7 +377,7 @@ static int __test_missile_create(int shooter_fid, e_figure_type type, int dst_x,
     }
     tile2i dst(dst_x, dst_y);
     auto* missile = figure_missile::create(shooter_fid, dst, dst, (e_figure_type)type);
-    return missile ? missile->id() : 0;
+    return missile ? missile->id : 0;
 }
 ANK_FUNCTION(__test_missile_create);
 

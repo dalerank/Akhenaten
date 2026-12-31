@@ -95,7 +95,7 @@ void figure_enemy_archer::enemy_initial(formation *m) {
             }
             auto *missile = figure_missile::create(id(), tile(), dst, missilet);
             if (missile) {
-                missile->runtime_data().missile_attack_value = missile_attack_value();
+                figure_missile::data(*missile).missile_attack_value = missile_attack_value();
             }
             m->record_missile_fired();
         }

@@ -13,7 +13,6 @@ struct missile_rules_t {
     int16_t max_defense = 20;
     int16_t damage_base = 30;
     int16_t arrow_image_offset = 16;
-    int16_t bolt_image_offset = 32;
     int16_t image_directions = 16;
     int16_t spear_image_directions = 32;
     int16_t spear_orientation_mult = 4;
@@ -23,10 +22,9 @@ struct missile_rules_t {
     int16_t attack_timeout = 6;
     int16_t docked_warship_bonus = 2;
 };
-ANK_CONFIG_STRUCT(missile_rules_t,
-    speed, flight_ticks, max_defense, damage_base, arrow_image_offset, bolt_image_offset, image_directions,
-    spear_image_directions, spear_orientation_mult, facing_away_penalty, single_line_bonus, mop_up_penalty,
-    attack_timeout, docked_warship_bonus)
+ANK_CONFIG_STRUCT(missile_rules_t, speed, flight_ticks, max_defense, damage_base, arrow_image_offset, image_directions,
+  spear_image_directions, spear_orientation_mult, facing_away_penalty, single_line_bonus, mop_up_penalty,
+  attack_timeout, docked_warship_bonus)
 
 extern missile_rules_t missile_rules;
 
@@ -46,8 +44,7 @@ int missile_og_damage(int attack, int defense);
 
 class figure_missile : public figure_impl {
 public:
-    figure_missile(figure *f) : figure_impl(f) {}
-    virtual figure_missile* dcast_missile() override { return this; }
+    figure_missile(figure* f) : figure_impl(f) {}
 
     struct runtime_data_t {
         int8_t missile_attack_value;
@@ -67,7 +64,8 @@ public:
     void set_image_direction(vec2i src, vec2i dst);
     figure* shooter() const;
 
-    static figure_missile* create(figure_id building_id, tile2i tile, tile2i dst, e_figure_type type);
+    static runtime_data_t& data(figure& missile) { return *(runtime_data_t*)missile.runtime_data; }
+    static figure* create(figure_id building_id, tile2i tile, tile2i dst, e_figure_type type);
 };
 
 // OG FIG_HUNTER_SPEAR (74): marks herd prey HUNTED, does not apply HP damage.

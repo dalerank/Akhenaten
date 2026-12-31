@@ -28,41 +28,42 @@ REPLICATE_STATIC_PARAMS_FROM_CONFIG(figure_arrow);
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(figure_spear);
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(figure_antelope_hunter_javelin);
 
-figure_missile* figure_missile::create(figure_id fid, tile2i src, tile2i dst, e_figure_type type) {
-    auto f = figure_create(type, src, DIR_0_TOP_RIGHT);
-    auto missile = f->dcast<figure_missile>();
-    if (missile) {
-        if (figure* sound_shooter = figure_get(fid)) {
-            sound_shooter->play_hit_sound();
-        }
-        missile->set_home(0);
-        missile->base.missile_damage = (type == FIGURE_BOLT ? 60 : 10);
-        missile->base.destination_tile = dst;
-        missile->base.set_cross_country_direction(missile->base.cc_coords.x, missile->base.cc_coords.y, 15 * dst.x(), 15 * dst.y(), 1);
-        // on_create ran inside figure_create before shooter_id existed — set then refresh.
-        auto &d = missile->runtime_data();
-        d.shooter_id = fid;
-        // OG arrow/bolt/spear: figure_properties[type].missile_attack (spear ships use shooter type at hit).
-        int attack = figure_static_params::get(type).missile_attack_value;
-        if (attack <= 0) {
-            attack = 10;
-        }
-        if (type != FIGURE_ARROW && type != FIGURE_BOLT && type != FIGURE_SPEAR) {
-            if (figure *shooter = figure_get(fid)) {
-                if (auto archer = smart_cast<figure_enemy_archer>(shooter)) {
-                    attack = archer->missile_attack_value();
-                } else if (auto spearman = smart_cast<figure_enemy_spearman>(shooter)) {
-                    attack = spearman->missile_attack_value();
-                } else if (auto warship = smart_cast<figure_warship>(shooter)) {
-                    attack = warship->missile_attack_value();
-                } else if (shooter->is_soldier()) {
-                    int value = figure_static_params::get(shooter->type).missile_attack_value;
-                    attack = value > 0 ? value : shooter->attack_value();
-                }
+figure* figure_missile::create(figure_id fid, tile2i src, tile2i dst, e_figure_type type) {
+    figure* missile = figure_create(type, src, DIR_0_TOP_RIGHT);
+    if (!missile->id) {
+        return nullptr;
+    }
+
+    if (figure* sound_shooter = figure_get(fid)) {
+        sound_shooter->play_hit_sound();
+    }
+    missile->set_home(0);
+    missile->missile_damage = (type == FIGURE_BOLT ? 60 : 10);
+    missile->destination_tile = dst;
+    missile->set_cross_country_direction(missile->cc_coords.x, missile->cc_coords.y, 15 * dst.x(), 15 * dst.y(), 1);
+    // on_create ran inside figure_create before shooter_id existed — set then refresh.
+    auto& d = data(*missile);
+    d.shooter_id = fid;
+    // OG arrow/bolt/spear: figure_properties[type].missile_attack (spear ships use shooter type at hit).
+    int attack = figure_static_params::get(type).missile_attack_value;
+    if (attack <= 0) {
+        attack = 10;
+    }
+    if (type != FIGURE_ARROW && type != FIGURE_BOLT && type != FIGURE_SPEAR) {
+        if (figure* shooter = figure_get(fid)) {
+            if (auto archer = smart_cast<figure_enemy_archer>(shooter)) {
+                attack = archer->missile_attack_value();
+            } else if (auto spearman = smart_cast<figure_enemy_spearman>(shooter)) {
+                attack = spearman->missile_attack_value();
+            } else if (auto warship = smart_cast<figure_warship>(shooter)) {
+                attack = warship->missile_attack_value();
+            } else if (shooter->is_soldier()) {
+                int value = figure_static_params::get(shooter->type).missile_attack_value;
+                attack = value > 0 ? value : shooter->attack_value();
             }
         }
-        d.missile_attack_value = attack;
     }
+    d.missile_attack_value = attack;
 
     return missile;
 }

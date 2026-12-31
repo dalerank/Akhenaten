@@ -8,6 +8,7 @@
 #include "city/campaign_carry.h"
 #include "city/city_animals.h"
 #include "city/city_buildings.h"
+#include "city/city_figures.h"
 #include "city/city_fog_of_war.h"
 #include "city/military.h"
 #include "das/das_types.h"
@@ -15,6 +16,7 @@
 #include "figure/enemy_army.h"
 #include "figure/figure.h"
 #include "figure/formation.h"
+#include "figuretype/figure_javelin.h"
 #include "figuretype/figure_missile.h"
 #include "game/undo.h"
 #include "grid/building.h"
@@ -45,6 +47,18 @@ namespace {
         static void fire_missile(figure& f, const tile2i& target, e_figure_type missile) {
             figure_missile::create(f.id, f.tile, target, missile);
         }
+
+        static figure* attack_target_at(const tile2i& tile) {
+            const figure_id id = javelin_find_attack_target(tile);
+            return id ? figure_get(id) : nullptr;
+        }
+
+        static int32_t missile_damage(figure& target, int32_t attack, int32_t defense) {
+            formation* legion = formations().get(target.formation_id);
+            return missile_og_damage(attack, missile_og_defense(&target, legion, defense));
+        }
+
+        static void update_morale_after_death(formation& m) { m.update_morale_after_death(); }
 
         static void stand_at(figure& f, const tile2i& tile) {
             f.map_figure_remove();
@@ -183,6 +197,13 @@ void das_bind_military(das::Module& module, das::ModuleLibrary& lib) {
       ->args({"f", "range"});
     addExtern<DAS_BIND_FUN(B::fire_missile)>(module, lib, "fire_missile", change, "B::fire_missile")
       ->args({"f", "target", "missile"});
+    addExtern<DAS_BIND_FUN(B::attack_target_at)>(module, lib, "attack_target_at", read, "B::attack_target_at")
+      ->args({"tile"});
+    addExtern<DAS_BIND_FUN(B::missile_damage)>(module, lib, "missile_damage", read, "B::missile_damage")
+      ->args({"target", "attack", "defense"});
+    addExtern<DAS_BIND_FUN(B::update_morale_after_death)>(module, lib, "update_morale_after_death", change,
+      "B::update_morale_after_death")
+      ->args({"m"});
     addExtern<DAS_BIND_FUN(B::stand_at)>(module, lib, "stand_at", change, "B::stand_at")->args({"f", "tile"});
     addExtern<DAS_BIND_FUN(B::current_height)>(module, lib, ".`current_height", read, "B::current_height")->args({"f"});
     addExtern<DAS_BIND_FUN(B::set_current_height)>(module, lib, ".`current_height`clone", modify,

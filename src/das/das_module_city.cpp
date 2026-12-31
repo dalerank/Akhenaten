@@ -528,6 +528,7 @@ namespace das {
             addField<DAS_BIND_MANAGED_FIELD(previous_tile_direction)>("previous_tile_direction",
               "previous_tile_direction");
             addField<DAS_BIND_MANAGED_FIELD(speed_multiplier)>("speed_multiplier", "speed_multiplier");
+            addField<DAS_BIND_MANAGED_FIELD(faction_id)>("faction_id", "faction_id");
             addField<DAS_BIND_MANAGED_FIELD(formation_id)>("formation_id", "formation_id");
             addField<DAS_BIND_MANAGED_FIELD(index_in_formation)>("index_in_formation", "index_in_formation");
             addField<DAS_BIND_MANAGED_FIELD(formation_at_rest)>("formation_at_rest", "formation_at_rest");

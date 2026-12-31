@@ -18,7 +18,6 @@ class figure_enemy_fast_sword;
 class figure_enemy_spearman;
 class figure_enemy_warship;
 class figure_enemy_transport;
-class figure_missile;
 class figure_priest;
 class figure_animal;
 class figure_bricklayer;

@@ -144,7 +144,7 @@ static int __test_hunter_force_shot(int hunter_fid) {
     }
 
     auto missile = figure_missile::create(hunter->id, hunter->tile, prey->tile, FIGURE_HUNTER_SPEAR);
-    return missile ? missile->id() : 0;
+    return missile ? missile->id : 0;
 }
 ANK_FUNCTION(__test_hunter_force_shot);
 
@@ -154,8 +154,8 @@ static int __test_missile_image_frame(e_figure_type type, int src_x, int src_y, 
     if (!missile) {
         return -1;
     }
-    missile->main_image_update();
-    const int frame = (uint16_t)(missile->base.main_image_id - missile->anim(animkeys().walk).first_img());
+    missile->dcast()->main_image_update();
+    const int frame = (uint16_t)(missile->main_image_id - missile->params().first_img(animkeys().walk));
     missile->poof();
     return frame;
 }
