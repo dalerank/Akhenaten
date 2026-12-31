@@ -69,7 +69,7 @@ bool fonts_t::same_letter_styles(const font_letter_style& a, const font_letter_s
 }
 
 bool fonts_t::same_tables(const font_tables_t& a, const font_tables_t& b) {
-    return a.empty == b.empty && a.sg3_glyphs == b.sg3_glyphs
+    return a.empty == b.empty && a.sg3_glyphs == b.sg3_glyphs && a.sg3_lookalikes == b.sg3_lookalikes
            && std::equal(a.definitions.begin(), a.definitions.end(), b.definitions.begin(), same_definitions)
            && std::equal(a.letter_styles.begin(), a.letter_styles.end(), b.letter_styles.begin(), same_letter_styles);
 }
@@ -100,11 +100,18 @@ void fonts_t::add_font_shadow(e_font font, uint32_t color, vec2i offset, int bit
 
 void fonts_t::add_glyph(uint32_t code, int glyph, const xstring& hint) {
     if (code >= _loaded_tables.sg3_glyphs.size()) {
-        logs::warn("font: glyph of code %d \"%s\" is ignored, codes are below %d", (int)code, hint.c_str(),
-          (int)_loaded_tables.sg3_glyphs.size());
+        _loaded_tables.sg3_lookalikes[code] = glyph;
         return;
     }
     _loaded_tables.sg3_glyphs[code] = glyph;
+}
+
+int font_tables_t::sg3_glyph(uint32_t code) const {
+    if (code < sg3_glyphs.size()) {
+        return sg3_glyphs[code];
+    }
+    const auto it = sg3_lookalikes.find(code);
+    return it != sg3_lookalikes.end() ? it->second : 0;
 }
 
 void fonts_t::apply_tables() {
@@ -136,24 +143,8 @@ void fonts_t::resolve_letter_styles() {
     }
 }
 
-int fonts_t::image_y_offset(const uint8_t* c, int image_height, int line_height) const {
-    int offset = image_height - line_height;
-    if (offset < 0) {
-        offset = 0;
-    }
-
-    const bool use_utf_font = _ttf_layout;
-    // UTF-8 lead bytes of Latin-1 letters (U+0080..U+00FF) sit on the same baseline as ASCII in the bitmap font.
-    const bool latin1_lead = (*c == 0xC2 || *c == 0xC3);
-    if ((*c < 0x80 || *c == 0xE7 || latin1_lead) && !use_utf_font) {
-        offset = 0;
-    }
-
-    if ((*c > 0x80 && !latin1_lead) || use_utf_font) {
-        offset = -line_height;
-    }
-
-    return offset;
+int fonts_t::image_y_offset(int line_height) const {
+    return _ttf_layout ? -line_height : 0;
 }
 
 const font_definition* fonts_t::definition(e_font font) const {
@@ -197,10 +188,10 @@ font_glyph fonts_t::letter_id(const font_definition* def, const uint8_t* str, in
         return { 0xffffffff, -1 };
     } else if (*str >= 0x80) {
         const uint32_t code = encoding_utf8_decode(str, num_bytes);
-        if (code < 256 && _tables.sg3_glyphs[code]) {
+        if (const int glyph = _tables.sg3_glyph(code)) {
             font_glyph r;
             r.code = code;
-            r.imagid = _tables.sg3_glyphs[code] + def->image_offset - 1;
+            r.imagid = glyph + def->image_offset - 1;
             return r;
         }
     } else {

@@ -12,6 +12,7 @@
 #include <stdint.h>
 #include <unordered_map>
 #include <array>
+#include <map>
 #include <memory>
 #include <set>
 #include <string>
@@ -72,9 +73,12 @@ struct font_letter_style {
 
 struct font_tables_t {
     std::array<int, 256> sg3_glyphs{};
+    std::map<uint32_t, int> sg3_lookalikes;
     std::array<font_definition, FONT_TYPES_MAX> definitions{};
     std::array<font_letter_style, FONT_TYPES_MAX> letter_styles{};
     bool empty = true;
+
+    int sg3_glyph(uint32_t code) const;
 };
 
 class fonts_t {
@@ -107,12 +111,10 @@ public:
 
     /**
      * Returns the height offset for the specified character
-     * @param c Character
-     * @param image_height Height of the letter image
      * @param line_height Line height for the font
      * @return Offset to subtract from y coordinate
      */
-    int image_y_offset(const uint8_t* c, int image_height, int line_height) const;
+    int image_y_offset(int line_height) const;
 
     // True while glyphs sit on the TTF baseline (non-English, English with --font, or no Pharaoh_Fonts.sg3).
     bool ttf_layout() const { return _ttf_layout; }

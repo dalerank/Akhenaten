@@ -359,7 +359,8 @@ int text_draw(painter &ctx, const uint8_t* str, int x, int y, e_font font, color
             }
 
             if (glyph.imagid < 0) {
-                glyph = fonts().letter_id(def, (uint8_t*)"?", &num_bytes);
+                int question_bytes = 1;
+                glyph = fonts().letter_id(def, (const uint8_t*)"?", &question_bytes);
             }
 
             if (*str == ' ' || *str == '_') {
@@ -367,7 +368,7 @@ int text_draw(painter &ctx, const uint8_t* str, int x, int y, e_font font, color
             } else {
                 const image_t* img = image_letter(glyph.imagid);
                 if (img != nullptr) {
-                    int height = fonts().image_y_offset(str, img->height, def->line_height);
+                    int height = fonts().image_y_offset(def->line_height);
                     ctx.img_letter(img, font, glyph.imagid,
                       vec2i{current_x, y - height - glyph.bearing.y + def->y_offset}, color, scale);
                     // get_word_width()/get_letter_width() count spacing only between letters of a word.
