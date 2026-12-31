@@ -883,7 +883,7 @@ localization_de = [
   {key: "#figure_tomb_artisan", group:64, id:108 }
   {key: "#figure_mummy", group:64, id:109 }
   {key: "#figure_pharaoh", group:64, id:110 }
-  {key: "#figure_governor", group:64, id:111 }
+  {key: "#figure_governor", text: "Gouverneur" }
   {key: "#figure_drunkard", group:64, id:112 }
 
   {key: "#figure_barbarian_archer", text : "Feindlicher Barbaren-Bogenschütze" }

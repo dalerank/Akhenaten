@@ -1095,7 +1095,7 @@ localization_hu = [
   { key: "#mummy_city_is_good", text: "Rendezett város. Kár, hogy porrá kell válnia." }
   { key: "#mummy_city_is_amazing", text: "Micsoda pompa! Minden ragyogó utcát kísérteni fogok." }
   {key: "#figure_pharaoh", group:64, id:110 }
-  {key: "#figure_governor", group:64, id:111 }
+  {key: "#figure_governor", text: "Kormányzó" }
   {key: "#figure_drunkard", group:64, id:112 }
   {key: "#figure_barbarian_archer", text : "Ellenséges barbár íjász" }
   {key: "#figure_barbarian_sword", text : "Ellenséges barbár kardforgató" }

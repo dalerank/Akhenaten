@@ -1445,7 +1445,7 @@ localization_po = [
   { key: "#mummy_city_is_good", text: "Schludne miasto. Szkoda, że musi obrócić się w pył." }
   { key: "#mummy_city_is_amazing", text: "Cóż za przepych! Będę straszyć na każdej wspaniałej ulicy." }
   {key: "#figure_pharaoh", group:64, id:110 }
-  {key: "#figure_governor", group:64, id:111 }
+  {key: "#figure_governor", text: "Rządca" }
   {key: "#figure_drunkard", group:64, id:112 }
 
   {key: "#figure_barbarian_archer", text : "Wrogi łucznik barbarzyński" }

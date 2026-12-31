@@ -800,6 +800,7 @@ localization_fr = [
   { key:"#mummy_low_entertainment", text:"Pas de fêtes ? Alors ma procession fera l'affaire." }
   { key:"#mummy_city_is_good", text:"Une cité bien rangée. Dommage qu'elle doive retourner à la poussière." }
   { key:"#mummy_city_is_amazing", text:"Quelle gloire ! Je hanterai chacune de ces splendides rues." }
+  { key:"#figure_governor", text:"Gouverneur" }
   { key:"#figure_barbarian_archer", text:"Archer barbare ennemi" }
   { key:"#figure_barbarian_sword", text:"Épéiste barbare ennemi" }
   { key:"#figure_barbarian_transport_ship", text:"Navire de transport barbare ennemi" }

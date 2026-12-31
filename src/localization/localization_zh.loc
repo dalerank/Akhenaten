@@ -1005,6 +1005,7 @@ localization_zh = [
     { key:"#enemy_chariot_for_glory", text:"为了荣耀与掠夺！" }
     { key:"#enemy_warship_for_glory", text:"为了荣耀与大海！" }
     { key:"#figure_assyrian_chariot", text:"敌方亚述战车" }
+    { key:"#figure_governor", text:"总督" }
     { key:"#figure_barbarian_archer", text:"敌方蛮族弓箭手" }
     { key:"#figure_canaanite_archer", text:"敌方迦南弓箭手" }
     { key:"#figure_hittite_spearman", text:"敌方赫梯长矛兵" }

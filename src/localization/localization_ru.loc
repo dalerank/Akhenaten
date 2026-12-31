@@ -1414,6 +1414,7 @@ localization_ru = [
     { key: "#mummy_city_is_good", text: "Аккуратный город. Жаль, что ему суждено обернуться прахом." }
     { key: "#mummy_city_is_amazing", text: "Какая слава! Я буду бродить по каждой великолепной улице." }
     { key: "#figure_pharaoh", text: "Фараон" }
+    { key: "#figure_governor", text: "Губернатор" }
     { key: "#hunt_bird_birds_are_wily", text: "Эти птицы хитрые!" }
     { key: "#hunt_bird_birds_ready_for_roasting", text: "Эти птицы готовы к жарке!" }
 

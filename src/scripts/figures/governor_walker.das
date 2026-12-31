@@ -27,7 +27,7 @@ struct GovernorWalker : ServiceWalker {
             animations {
                 Anim walk { pack = Pack.spr_main; id = 189; max_frames = 12 }
                 Anim death { pack = Pack.spr_main; id = 190; max_frames = 8; loop = false }
-                Anim big_image { pack = Pack.unloaded; id = 25; offset = int(FigureType.governor) }
+                Anim big_image { pack = Pack.unloaded; id = 3; offset = 13 }
             }
 
             sounds {
