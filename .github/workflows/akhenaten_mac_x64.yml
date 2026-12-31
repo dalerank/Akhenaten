@@ -13,14 +13,14 @@ concurrency:
 jobs:
   build:
     name: run on mac x86_64
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     steps:
     - uses: actions/checkout@v6
       with:
         fetch-depth: 0
 
-    # OpenH264 is skipped on this job: macos-latest is arm64 and meson builds
-    # libopenh264.a for arm64, which fails to link into the x86_64 binary.
+    # OpenH264 is skipped on this job: meson builds libopenh264.a for the architecture of the
+    # runner, and on an arm64 one it fails to link into the x86_64 binary.
     - name: update-workspace
       run: |
         export CXXFLAGS=-stdlib=libc++
