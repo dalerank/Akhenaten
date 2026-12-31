@@ -1,21 +1,10 @@
 #include "building/building_fort.h"
 
-#include "city/city_buildings.h"
-#include "figure/figure.h"
-#include "figure/formation.h"
 #include "graphics/view/lookup.h"
 #include "graphics/view/view.h"
 #include "grid/property.h"
-#include "io/io_buffer.h"
-#include "core/config_registry.h"
 #include "widget/city/ornaments.h"
 #include "widget/widget_city.h"
-
-BUILDING_RUNTIME_DATA_IMPL(building_fort)
-REPLICATE_STATIC_PARAMS_FROM_CONFIG(building_fort_charioteers);
-REPLICATE_STATIC_PARAMS_FROM_CONFIG(building_fort_archers);
-REPLICATE_STATIC_PARAMS_FROM_CONFIG(building_fort_infantry);
-REPLICATE_STATIC_PARAMS_FROM_CONFIG(building_fort_ground);
 
 bool building_fort::draw_ornaments_and_animations_height(painter &ctx, vec2i point, tile2i tile, color color_mask) {
     if (map_property_is_draw_tile(tile.grid_offset())) {
@@ -44,13 +33,4 @@ bool building_fort::draw_ornaments_and_animations_height(painter &ctx, vec2i poi
     }
 
     return true;
-}
-
-void building_fort::bind_dynamic(io_buffer* iob) {
-    auto &d = runtime_data();
-    iob->bind(BIND_SIGNATURE_UINT16, &d.figure_type);
-}
-
-bool building_fort_ground::target_route_tile_blocked(int grid_offset) const {
-    return false;
 }

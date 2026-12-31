@@ -8,7 +8,6 @@ require ../figures/batalions.das
 require ../figures/walker_actions.das
 
 struct FortData {
-    formation : uint8
     soldier : uint16
 }
 
@@ -176,6 +175,10 @@ struct MilitarySite : BuildingBase {
 
 struct Fort : MilitarySite {
     d : FortData?
+
+    function saved_bytes() : int {
+        return typeinfo sizeof(type<FortData>)
+    }
 
     function fort_config(var p : building_static_params; picture : int) {
         self.military_config(p)
@@ -349,6 +352,8 @@ struct FortGround : MilitarySite {
             building_size = 4
             fire_risk = 0
             damage_risk = 0
+
+            flags { walk_through = true }
         }
     }
 }

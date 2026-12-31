@@ -6,7 +6,6 @@
 #include "building/building_bazaar.h"
 #include "building/building_farm.h"
 #include "building/building_food_mill.h"
-#include "building/building_fort.h"
 #include "building/building_granary.h"
 #include "building/building_house.h"
 #include "building/building_shipyard.h"

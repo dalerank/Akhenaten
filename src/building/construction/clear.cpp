@@ -141,7 +141,7 @@ static int clear_land_confirmed(bool measure_only, clear_confirm_t confirm) {
                     continue;
                 }
 
-                if (b->dcast_fort_ground() || b->dcast_fort()) {
+                if (b->params().flags.is_fort) {
                     if (!measure_only && confirm.fort_confirmed != 1) {
                         continue;
                     }
@@ -287,7 +287,7 @@ int building_construction_clear_land(bool measure_only, tile2i start, tile2i end
     map_grid_area_foreach(area, [&] (tile2i tile) {
         int building_id = map_building_at(tile);
         building *b = building_get(building_id);
-        ask_confirm_fort |= (building_id && (b->dcast_fort() || b->dcast_fort_ground()));
+        ask_confirm_fort |= (building_id && b->params().flags.is_fort);
         ask_confirm_bridge |= map_is_bridge(tile);
     });
 

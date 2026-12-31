@@ -17,7 +17,6 @@
 #include "city/city_animals.h"
 #include "grid/grid.h"
 #include "game/game_config.h"
-#include "building/building_fort.h"
 #include "scenario/distant_battle.h"
 #include "scenario/invasion_auto_resolve.h"
 #include "core/config_registry.h"

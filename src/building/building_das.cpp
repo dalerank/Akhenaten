@@ -3,6 +3,7 @@
 #include "building/building.h"
 #include "building/building_entertainment.h"
 #include "building/building_farm.h"
+#include "building/building_fort.h"
 #include "building/building_impl.h"
 #include "building/building_industry.h"
 #include "building/building_model.h"
@@ -38,6 +39,7 @@ namespace {
       {"Industry", &create<building_industry>},
       {"Entertainment", &create<building_entertainment>},
       {"Farm", &create<building_farm>},
+      {"Fort", &create<building_fort>},
       {"Wharf", &create<building_wharf>},
       {"Monument", &create<building_monument>},
     };
