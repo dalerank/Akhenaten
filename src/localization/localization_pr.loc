@@ -450,6 +450,209 @@ localization_pr = [
      { key: "#tomb_robber_much_unemployment", text: "Ninguém tem trabalho? Logo terei de dividir minhas tumbas." }
      { key: "#hunt_bird_birds_are_wily", text: "Estas aves são astutas!" }
      { key: "#hunt_bird_birds_ready_for_roasting", text: "Estas aves estão prontas para assar!" }
+     { key: "#marketboy_these_baskets_are_too_heavy", text: "Estes cestos são pesados demais para uma criança como eu!" }
+     { key: "#marketboy_bossy_lady_makes_me_carry_goods", text: "Aquela mulher mandona me faz carregar mercadorias o dia todo!" }
+     { key: "#marketboy_one_day_ill_run_the_bazaar", text: "Agora eu só carrego cestos, mas um dia vou mandar no bazar." }
+     { key: "#dentist_concerned_about_plague", text: "As pessoas andam tão preocupadas em pegar a peste que se descuidam dos dentes." }
+     { key: "#dentist_no_food_in_city", text: "Tenho comido tão pouco ultimamente... que triste desperdício de dentes perfeitos." }
+     { key: "#dentist_defenses_are_weak", text: "As defesas da cidade estão cheias de falhas. Nossos inimigos fariam conosco o que quisessem." }
+     { key: "#dentist_need_more_workers", text: "A força de trabalho desta cidade é como a boca de um velho. Quantos buracos por preencher!" }
+     { key: "#dentist_gods_are_angry", text: "Estou preocupado com os molares desta cidade... quer dizer, com a moral! Precisamos respeitar mais os deuses." }
+     { key: "#dentist_reputation_is_low", text: "Nossa reputação está podre. Poderíamos ser atacados." }
+     { key: "#dentist_much_unemployments", text: "Nunca vi tanta gente sem trabalho!" }
+     { key: "#dentist_low_entertainment", text: "Que tédio! Acho que vou escovar os dentes de novo." }
+     { key: "#dentist_city_is_ok", text: "Esta cidade vai bem. Só umas poucas cáries!" }
+     { key: "#dentist_city_is_amazing", text: "Esta cidade tem o sorriso mais brilhante de todo o Egito." }
+     { key: "#embalmer_health_worsening", text: "A saúde parece piorar em toda a cidade." }
+     { key: "#embalmer_concerned_about_plague", text: "Pelo número de doentes nesta cidade, logo posso ter muito trabalho nas mãos!" }
+     { key: "#embalmer_no_food_in_city", text: "Estou faminto. Daqui a pouco vou estar mais magro que uma múmia!" }
+     { key: "#embalmer_defenses_weak", text: "A cidade não está bem enfaixada em defesas. Um inimigo nos derrotaria facilmente." }
+     { key: "#embalmer_need_more_workers", text: "Se algum dia eu quis largar o embalsamamento, a hora é esta. Quantas vagas abertas!" }
+     { key: "#embalmer_gods_are_angry", text: "Os deuses podem logo desenrolar a nossa cidade se não os respeitarmos mais." }
+     { key: "#embalmer_reputation_is_low", text: "A má reputação da cidade pode ser a morte de todos nós. Poderíamos ser atacados a qualquer momento." }
+     { key: "#embalmer_unemployment_is_high", text: "Quando vejo tanta gente sem trabalho, fico feliz por ter um emprego." }
+     { key: "#embalmer_low_entertainment", text: "Esta cidade está tão morta quanto os corpos com que trabalho o dia todo. Quem dera tivesse vida e diversão." }
+     { key: "#embalmer_city_is_ok", text: "Posso muito bem morar aqui. É quase tão bom quanto qualquer outro lugar." }
+     { key: "#embalmer_city_is_the_best", text: "Sinto muita pena dos meus clientes. Eles não estão mais aqui para aproveitar esta cidade incrível!" }
+     { key: "#emigrant_no_job_in_city", text: "Não consigo encontrar emprego aqui. Vou procurar em outro lugar." }
+     { key: "#emigrant_no_food_in_city", text: "Não há comida suficiente para mim. Vou-me embora deste deserto!" }
+     { key: "#emigrant_tax_too_high", text: "Os impostos aqui são altos demais. Até me espanta não me cobrarem imposto por partir." }
+     { key: "#emigrant_salary_too_low", text: "Não consigo viver com o que me pagam aqui." }
+     { key: "#emigrant_no_house_for_me", text: "As casas que vi estão abarrotadas de gente. Não posso ficar aqui sem um lugar para morar." }
+     { key: "#osiris_god_love_festival", text: "Os festivais aquecem o coração de Osíris." }
+     { key: "#ra_god_love_festival", text: "Rá adora ver seu povo durante o festival." }
+     { key: "#ptah_god_love_festival", text: "Ptah sabe que os feriados deixam os trabalhadores mais felizes." }
+     { key: "#seth_god_love_festival", text: "Até os guerreiros de Seth precisam de um festival de vez em quando." }
+     { key: "#bast_god_love_festival", text: "Bastet adora um bom festival." }
+     { key: "#fireman_fighting_fire", text: "Não posso falar agora. Estou ocupado apagando este incêndio." }
+     { key: "#fireman_going_to_fire", text: "Este fogo pode queimar a cidade inteira se eu não agir depressa!" }
+     { key: "#fireman_fighting_fire_also", text: "Ui, como queima!" }
+     { key: "#fireman_desease_can_start_at_any_moment", text: "Espero que não irrompa uma peste. As pestes podem se espalhar como fogo na palha." }
+     { key: "#fireman_no_food_in_city", text: "Mesmo quando há incêndios, só consigo pensar na fome que sinto." }
+     { key: "#fireman_city_not_safety_workers_leaving", text: "Se nossos inimigos invadirem, a cidade inteira pode virar cinzas." }
+     { key: "#fireman_need_workers", text: "Temo que alguns destes prédios meio vazios peguem fogo. Quem dera houvesse mais trabalhadores." }
+     { key: "#fireman_gods_are_angry", text: "A ira ardente dos deuses vai cair sobre nós se não mostrarmos mais respeito." }
+     { key: "#fireman_hight_fire_level", text: "Eu nem sonharia em deixar minha reputação cair tanto. A má reputação da nossa cidade é um convite ao ataque." }
+     { key: "#fireman_need_more_workers", text: "Cada vez mais gente se oferece como voluntário para apagar incêndios. Essas pessoas precisam de emprego." }
+     { key: "#fireman_low_entertainment", text: "Apagar incêndios é trabalho duro, e eu adoraria me refrescar com um bom espetáculo. Isso é raro por aqui." }
+     { key: "#fireman_gods_are_pleasures", text: "Estou satisfeito com esta cidade." }
+     { key: "#fireman_city_is_amazing", text: "Esta cidade é um refresco." }
+     { key: "#governor_city_left_much_nobles", text: "Nobres demais estão deixando esta cidade!" }
+     { key: "#governor_festival_was_near", text: "Ah, aquele festival foi esplêndido! As ruas ainda guardam o seu calor." }
+     { key: "#malaria_not_a_problem", text: "A malária não parece ser um problema aqui." }
+     { key: "#malaria_outbreak_could_strike", text: "Um surto de malária pode nos atingir se nada for feito." }
+     { key: "#homeless_i_cant_find_a_place_to_live", text: "Não consigo encontrar um lugar para morar!" }
+     { key: "#homeless_i_was_kicked_out_of_my_home", text: "Fui expulso da minha casa, e sem culpa nenhuma." }
+     { key: "#immigrant_im_new_here", text: "Sou novo aqui. O que será que a cidade tem a oferecer a alguém como eu?" }
+     { key: "#immigrant_heard_there_is_a_job_here", text: "Ouvi dizer que aqui há trabalho para quem quiser." }
+     { key: "#immigrant_city_has_plenty_of_food", text: "Dizem que nesta cidade há comida de sobra para todos." }
+     { key: "#juggler_i_like_festivals", text: "Adoro trabalhar para o público destes festivais. Todo mundo fica tão feliz!" }
+     { key: "#juggler_disease_in_city", text: "Nunca vi tanta gente doente. Espero que não irrompa uma peste." }
+     { key: "#juggler_city_low_sentiment", text: "É difícil apanhar estas clavas quando a gente se dobra de fome." }
+     { key: "#juggler_city_not_safety_workers_leaving", text: "Talvez eu possa atirar estas clavas no inimigo se ele atacar. Pouca coisa mais defende esta cidade." }
+     { key: "#juggler_salary_too_low", text: "Vejo vagas de trabalho por toda parte! Será que eu conseguiria fazer malabarismo com mais de um emprego?" }
+     { key: "#juggler_gods_are_angry", text: "Estou esperando o pior. Os deuses devem achar que nos esquecemos deles." }
+     { key: "#juggler_city_verylow_sentiment", text: "Esta cidade tem uma reputação pior que a minha. Espero que ninguém nos ataque." }
+     { key: "#juggler_much_unemployments", text: "Quem dera houvesse mais empregos nesta cidade. Ninguém que eu divirto pode me pagar." }
+     { key: "#juggler_low_entertainment", text: "Meu malabarismo tem limite. Quem dera houvesse outros artistas na cidade." }
+     { key: "#juggler_city_is_good", text: "Esta cidade não é tão ruim." }
+     { key: "#juggler_city_is_amazing", text: "Não há lugar onde eu prefira fazer malabarismo." }
+     { key: "#library_read_about_festivals", text: "Já li sobre festivais em cidades distantes. Um deles nos cairia bem aqui." }
+     { key: "#lumberjack_hunting", text: "Lá vou eu para um dia duro cortando lenha." }
+     { key: "#lumberjack_back", text: "Esta madeira terá bom uso, tenho certeza." }
+     { key: "#magistrate_i_hope_we_are_ready", text: "Espero merecer um cortejo fúnebre quando chegar a minha hora." }
+     { key: "#magistrate_no_criminals_in_city", text: "Tudo está calmo no tribunal. Aqui não há crimes." }
+     { key: "#magistrate_all_good_in_city", text: "Só tenho julgado casos pequenos. Nada muito sério!" }
+     { key: "#magistrate_streets_still_arent_safety", text: "Mal dou conta dos meus processos, e as ruas continuam inseguras." }
+     { key: "#magistrate_disease_in_city", text: "As condições de saúde nesta cidade são um crime. A peste é o castigo à altura." }
+     { key: "#magistrate_no_food_in_city", text: "Estou com tanta fome que uma boa refeição compra de mim qualquer sentença." }
+     { key: "#magistrate_city_not_safety", text: "Que defesas lamentáveis! Nossos inimigos poderiam simplesmente entrar na cidade e tomá-la." }
+     { key: "#magistrate_need_workers", text: "Nunca vi tantas vagas de trabalho!" }
+     { key: "#magistrate_gods_are_angry", text: "Os deuses vão nos julgar culpados de descaso se não começarmos a lhes dar mais atenção." }
+     { key: "#magistrate_no_entertainment_need", text: "Esta cidade é culpada de oferecer pouca diversão!" }
+     { key: "#magistrate_city_not_bad", text: "Esta cidade é equilibrada: nada bom demais, mas nada ruim demais." }
+     { key: "#magistrate_city_is_amazing", text: "Julgo que esta cidade é a melhor." }
+     { key: "#goods_are_finished", text: "Meus artigos venderam como pão quente! Vou voltar ao bazar para buscar mais." }
+     { key: "#we_are_selling_goods", text: "Faço o possível para dar ao povo o que ele quer." }
+     { key: "#musician_city_heath_too_low", text: "Se a saúde não melhorar nesta cidade, só vou tocar marchas fúnebres." }
+     { key: "#musician_no_food_in_city", text: "Eu cantaria em troca do jantar, mas esta cidade não tem comida suficiente." }
+     { key: "#musician_city_not_safety_workers_leaving", text: "Talvez eu possa bater na cabeça dos invasores com o meu sistro. A cidade não está bem defendida." }
+     { key: "#musician_need_workers", text: "Todas as minhas apresentações são solos. Esta cidade não tem trabalhadores suficientes." }
+     { key: "#musician_gods_are_angry", text: "Espero que a minha música acalme os deuses. A ira deles pode logo desabar sobre nós." }
+     { key: "#musician_city_is_bad_reputation", text: "Nossa péssima reputação pode provocar um ataque!" }
+     { key: "#musician_much_unemployments", text: "Pela última vez, não estou contratando mais ajudantes! Tanta gente procura trabalho." }
+     { key: "#musician_no_entertainment_need", text: "Até um artista gosta de se divertir! Não há muito que fazer por aqui." }
+     { key: "#musician_city_not_bad", text: "Esta cidade podia ser bem pior, suponho." }
+     { key: "#musician_city_is_good", text: "Espero que continuemos a fazer boa música nesta cidade por muito tempo." }
+     { key: "#pharaoh_inspecting_city", text: "Caminho entre o meu povo. Que vejam o seu faraó." }
+     { key: "#doctor_plague_could_strike_us_dead", text: "A peste pode nos matar a qualquer momento!" }
+     { key: "#doctor_concerned_about_plague", text: "Com a saúde da cidade tão péssima, sou um homem ocupado. Mesmo assim, a peste ameaça." }
+     { key: "#doctor_no_food_in_city", text: "Passar fome o tempo todo não me faz bem." }
+     { key: "#doctor_defenses_are_weak", text: "Eu aconselharia esta cidade a reforçar suas defesas, para que os inimigos não nos causem danos." }
+     { key: "#doctor_need_more_workers", text: "Vi muitos trabalhadores levados ao limite. Esta cidade precisa de mais gente trabalhando." }
+     { key: "#doctor_gods_are_angry", text: "Não creio que estejamos respeitando os deuses o bastante. É um comportamento muito arriscado." }
+     { key: "#doctor_reputation_is_low", text: "Nossa baixa reputação convida os outros a atacar." }
+     { key: "#doctor_unemployment_is_high", text: "Ficar à toa esperando emprego faz mal à saúde do nosso povo!" }
+     { key: "#doctor_low_entertainment", text: "Já veio gente se consultar só porque não tinha nada melhor para fazer!" }
+     { key: "#doctor_city_is_ok", text: "Esta cidade é boa o bastante, acho." }
+     { key: "#doctor_city_is_the_best", text: "Não consigo imaginar um lugar mais saudável para viver." }
+     { key: "#senet_disease_in_city", text: "A saúde do povo corre perigo. O risco de peste é grande." }
+     { key: "#senet_city_low_sentiment", text: "Estou com fome de hipopótamo, mas quase não se acha comida." }
+     { key: "#senet_city_not_safety_workers_leaving", text: "Eu devia aprender a arte da guerra. Com defesas tão fracas, corremos perigo." }
+     { key: "#senet_salary_too_low", text: "A falta de trabalhadores pode causar sérios problemas à cidade." }
+     { key: "#senet_gods_are_angry", text: "Para dizer a verdade, eu não ousaria tratar os deuses tão mal." }
+     { key: "#senet_city_verylow_sentiment", text: "A reputação desta cidade tem mais casas pretas que brancas. Poderíamos ser atacados." }
+     { key: "#senet_much_unemployments", text: "Para a maioria, procurar trabalho nesta cidade é um jogo que termina em derrota." }
+     { key: "#senet_low_entertainment", text: "Esta cidade devia se dar conta de que falta diversão!" }
+     { key: "#senet_city_is_good", text: "Não me arrependo de morar aqui." }
+     { key: "#senet_city_is_amazing", text: "Esta cidade tem o monopólio do meu coração. Adoro morar aqui!" }
+     { key: "#trader_city_not_trades", text: "Nossa longa e perigosa jornada até aqui foi em vão! Esta cidade não quer comerciar." }
+     { key: "#trader_buy_for_less_sell_for_more", text: "Comprar barato, vender caro. Esse é o meu lema!" }
+     { key: "#trader_its_my_life", text: "Vida de mercador é comigo mesmo!" }
+     { key: "#trader_i_ll_be_a_hero", text: "Vou ser um herói quando levar estas mercadorias para a minha terra." }
+     { key: "#trader_you_talk_a_fine_bargain", text: "Você sabe pechinchar, meu amigo. Mal vou recuperar o que gastei." }
+     { key: "#barge_have_no_place_for_dock", text: "Será que esta cidade tem algo que eu possa visitar enquanto descarregam o meu navio?" }
+     { key: "#barge_docked_wait_for_dockpushers", text: "Estamos esperando uma carga ser entregue ao nosso navio." }
+     { key: "#barge_city_not_trades", text: "Não sei por que viemos. Esta cidade nunca comercia, e a folga em terra é um tédio." }
+     { key: "#barge_i_like_to_trage", text: "Adoro a arte de negociar! Mal posso esperar para trocar as minhas mercadorias." }
+     { key: "#barge_amazing_trades", text: "Que viagem proveitosa!" }
+     { key: "#water_desease_can_start_at_any_moment", text: "Tenho medo de entrar em alguns bairros. As pessoas estão doentes, e não quero pegar nada." }
+     { key: "#water_no_food_in_city", text: "Estou sem forças de tanta fome. Quase desabo sob o peso de toda esta água." }
+     { key: "#water_city_have_no_army", text: "Parece que vai caber aos cidadãos defender esta cidade se ela for atacada." }
+     { key: "#water_need_workers", text: "Vagas e mais vagas por toda parte, e nem um trabalhador para preenchê-las." }
+     { key: "#water_gods_are_angry", text: "Se eu fosse um deus, não ficaria contente com a falta de atenção desta cidade." }
+     { key: "#water_city_is_bad", text: "Ouvi dizer que outras cidades riem de nós e planejam nos invadir." }
+     { key: "#water_much_unemployments", text: "Vejo muita gente sem trabalho quando faço as minhas entregas." }
+     { key: "#water_low_entertainment", text: "Carregar água não é diversão. Quem dera tivéssemos bons passatempos aqui." }
+     { key: "#water_city_is_good", text: "Gosto de morar aqui, mas se eu mandasse na cidade faria algumas coisas de outro jeito." }
+     { key: "#water_city_is_amazing", text: "Não há lugar melhor nesta terra." }
+     { key: "#worker_going_to_workplace", text: "Estou pronto para trabalhar!" }
+     { key: "#worker_desease_can_start_at_any_moment", text: "Tanta gente está doente. Espero que as coisas não piorem." }
+     { key: "#worker_no_food_in_city", text: "Estou faminto. É difícil trabalhar de estômago vazio." }
+     { key: "#worker_enemies_in_city", text: "Espero que nossos inimigos não saibam como seria fácil nos invadir." }
+     { key: "#worker_need_workers", text: "Há vagas por toda parte! Talvez eu consiga um emprego de bombeiro!" }
+     { key: "#worker_gods_are_angry", text: "Espero que os deuses não soltem a sua fúria." }
+     { key: "#worker_city_is_bad", text: "Ouvi dizer que nossa cidade não tem boa reputação. Poderíamos ser atacados!" }
+     { key: "#worker_much_unemployments", text: "Vou me agarrar a este emprego com todas as forças. Conheço muita gente sem trabalho." }
+     { key: "#worker_low_entertainment", text: "Só faço trabalhar. Não há mais nada para fazer nesta cidade." }
+     { key: "#worker_city_is_good", text: "Gosto daqui, mas sempre há o que melhorar." }
+     { key: "#worker_city_is_amazing", text: "Espero morar aqui para sempre!" }
+     { key: "#osiris_city_low_health", text: "A cidade está inundada de doentes. Espero que não irrompa uma peste." }
+     { key: "#osiris_no_food_in_city", text: "Nenhum sacerdote de Osíris deveria passar fome!" }
+     { key: "#osiris_city_not_safety", text: "Nossa cidade está quase indefesa. Espero que ninguém ataque." }
+     { key: "#osiris_need_workers", text: "Sem trabalhadores, talvez não possamos prestar a Osíris o respeito que ele merece." }
+     { key: "#osiris_gods_are_angry", text: "Osíris não é o único deus irritado com o descaso." }
+     { key: "#osiris_low_sentiment", text: "Nossa cidade é a piada do Egito. Estamos maduros para um ataque." }
+     { key: "#osiris_much_unemployments", text: "O desemprego é um problema sério nesta cidade. Espero que logo surjam mais vagas." }
+     { key: "#osiris_low_entertainment", text: "Até um sacerdote precisa de mais do que orações para se divertir." }
+     { key: "#osiris_city_is_good", text: "Esta cidade é razoável." }
+     { key: "#osiris_city_is_amazing", text: "Osíris tem orgulho de ser adorado numa cidade tão bela." }
+     { key: "#osiris_city_low_mood", text: "Osíris pode castigar o descaso da cidade com uma cheia fraca." }
+     { key: "#ra_city_low_health", text: "As pessoas que vêm ao templo não parecem saudáveis. Espero que a doença não se agrave." }
+     { key: "#ra_no_food_in_city", text: "Não tenho comida suficiente nem para Rá nem para mim!" }
+     { key: "#ra_city_not_safety", text: "Quem dera coubesse a Rá defender nossa cidade. Não acho que ela saiba fazer isso." }
+     { key: "#ra_need_workers", text: "Espero que esta cidade logo encontre mais trabalhadores. Os serviços podem sofrer em breve." }
+     { key: "#ra_gods_are_angry", text: "Esta cidade faria bem em respeitar mais os deuses." }
+     { key: "#ra_low_sentiment", text: "A reputação é importante. Sem ela, a cidade fica exposta a uma conquista inimiga." }
+     { key: "#ra_much_unemployments", text: "Nunca ouvi tanta gente perguntar a Rá se vai enfim arranjar um emprego." }
+     { key: "#ra_low_entertainment", text: "Preciso de mais diversão. Agradar a Rá o dia todo não é fácil, e eu preciso relaxar." }
+     { key: "#ra_city_is_good", text: "Não tenho grandes queixas desta cidade." }
+     { key: "#ra_city_is_amazing", text: "O único lugar melhor que esta cidade é o Campo de Juncos." }
+     { key: "#ra_city_low_mood", text: "Nossa cidade é uma vergonha para o resto do Reino." }
+     { key: "#ptah_city_low_health", text: "A saúde ruim pode virar peste se nada for feito pelas condições da cidade." }
+     { key: "#ptah_no_food_in_city", text: "O ronco do meu estômago vazio me distrai dos meus deveres para com Ptah." }
+     { key: "#ptah_city_not_safety", text: "Nossas defesas esburacadas serão inúteis se alguém resolver nos atacar." }
+     { key: "#ptah_need_workers", text: "Entristece Ptah ver oficinas paradas por falta de trabalhadores." }
+     { key: "#ptah_gods_are_angry", text: "Os deuses podem impor um castigo justo se a cidade continuar a ignorá-los." }
+     { key: "#ptah_low_sentiment", text: "Nossa má fama pode encorajar invasores." }
+     { key: "#ptah_much_unemployments", text: "Ptah deseja que todos os desempregados da cidade encontrem um trabalho produtivo." }
+     { key: "#ptah_low_entertainment", text: "Gosto de me divertir, como qualquer um. Quem dera houvesse mais artistas nesta cidade." }
+     { key: "#ptah_city_is_good", text: "Esta cidade tem seus problemas, mas é um bom lugar para viver." }
+     { key: "#ptah_city_is_amazing", text: "Esta é a cidade mais bem-feita de todo o Egito!" }
+     { key: "#ptah_city_low_mood", text: "A mão de Ptah, que nos guia, não pode tudo. As oficinas desta cidade precisam de mais trabalhadores!" }
+     { key: "#seth_city_low_health", text: "Uma peste pode devastar a cidade se a saúde não melhorar." }
+     { key: "#seth_no_food_in_city", text: "O dia todo luto contra a fome. Preciso de mais comida." }
+     { key: "#seth_city_not_safety", text: "Teremos de contar com Seth para nos proteger na batalha. A cidade não está preparada para se defender." }
+     { key: "#seth_need_workers", text: "Os serviços sofrem porque não se encontram trabalhadores!" }
+     { key: "#seth_gods_are_angry", text: "Esta cidade devia parar de provocar a ira dos deuses com a sua inércia." }
+     { key: "#seth_low_sentiment", text: "Logo podemos descobrir como os outros desprezam a nossa cidade, quando vierem destruí-la." }
+     { key: "#seth_much_unemployments", text: "As legiões de desempregados entopem as ruas." }
+     { key: "#seth_low_entertainment", text: "É difícil acreditar em como aqui é chato!" }
+     { key: "#seth_city_is_good", text: "Esta cidade me serve bastante bem." }
+     { key: "#seth_city_is_amazing", text: "Esta cidade não tem rival em todo o Egito!" }
+     { key: "#seth_city_low_mood", text: "A glória está no horizonte! Os inimigos se aproximam depressa da cidade." }
+     { key: "#bast_city_low_health", text: "Bastet chora ao ver tanta gente doente. Espero que a peste não nos atinja." }
+     { key: "#bast_no_food_in_city", text: "É difícil conseguir comida suficiente nesta cidade. A fome atinge a todos." }
+     { key: "#bast_city_not_safety", text: "As defesas lamentáveis da nossa cidade convidam os inimigos a nos atacar." }
+     { key: "#bast_gods_are_angry", text: "Os deuses estão virando as costas para esta cidade. Devíamos respeitá-los mais." }
+     { key: "#bast_low_sentiment", text: "A reputação da cidade é terrível. Uma invasão pode vir a qualquer momento." }
+     { key: "#bast_much_unemployments", text: "Nem mesmo Bastet consegue aliviar o coração de tanta gente sem emprego." }
+     { key: "#bast_low_entertainment", text: "Bastet está horrorizada com a falta de diversão nesta cidade." }
+     { key: "#bast_need_entertainment", text: "O que uma sacerdotisa pode fazer? Há tão pouca distração aqui." }
+     { key: "#bast_city_is_good", text: "Esta cidade não é um lugar ruim para viver." }
+     { key: "#bast_city_is_amazing", text: "Esta cidade é a melhor de todas!" }
+     { key: "#bast_city_low_mood", text: "O povo da cidade está profundamente infeliz. Logo pode partir para o crime." }
+     { key: "#bast_disease_in_city", text: "Bastet me concede o poder de curar os doentes antes que espalhem a sua doença." }
      { key:"#must_build_on_explored_land", text:"Só é possível construir em terreno explorado" }
      { key:"#TR_CONFIG_FOG_OF_WAR", text:"Enhanced: névoa de guerra (terra inexplorada preta, terra não vigiada escura)" }
      { key:"#TR_FIGURE_NO_NAME", text:"Sem nome" }
