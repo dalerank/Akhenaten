@@ -45,16 +45,14 @@ struct HunterMissile : Missile {
     }
 
     function flight(step : int) {
-        if (step == int(FlightStep.expired)) {
-            f.poof()
-            return
-        }
         let prey_id = self.prey_here()
         if (prey_id != 0) {
             self.catch_prey(prey_id)
             f.poof()
         } elif (step == int(FlightStep.landed)) {
             hunter_spear_miss(int(d.shooter_id))
+            f.poof()
+        } elif (step == int(FlightStep.expired)) {
             f.poof()
         }
     }

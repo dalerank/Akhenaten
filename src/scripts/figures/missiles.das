@@ -90,7 +90,7 @@ struct Missile : FigureRecord {
     }
 
     function flight(step : int) {
-        if (step == int(FlightStep.expired) || self.strike() || step == int(FlightStep.landed)) {
+        if (self.strike() || step != int(FlightStep.crossing)) {
             f.poof()
         }
     }

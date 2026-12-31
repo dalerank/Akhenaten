@@ -623,12 +623,12 @@ bool figure::move_ticks_cross_country(int num_ticks) {
 e_flight_step figure::fly_cross_country(int speed, int max_ticks) {
     use_cross_country = true;
     progress_on_tile++;
-    if (progress_on_tile > max_ticks) {
-        return FLIGHT_STEP_EXPIRED;
-    }
-
     if (move_ticks_cross_country(speed)) {
         return FLIGHT_STEP_LANDED;
+    }
+
+    if (progress_on_tile > max_ticks) {
+        return FLIGHT_STEP_EXPIRED;
     }
 
     const bool alone = map_figure_id_get(tile) == id && !next_figure;
