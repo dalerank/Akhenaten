@@ -1,7 +1,6 @@
 ﻿#include "road_canal.h"
 
 #include "building/building.h"
-#include "building/building_irrigation_ditch.h"
 #include "building/building_type.h"
 #include "city/city_buildings.h"
 #include "grid/building.h"
@@ -14,9 +13,9 @@
 static void canal_image_split_layers(int rel_image_id, int &layer_base, int &connection) {
     layer_base = 0;
     connection = rel_image_id;
-    if (connection >= building_irrigation_ditch::image_set::IMAGE_FULL_OFFSET) {
-        layer_base += building_irrigation_ditch::image_set::IMAGE_FULL_OFFSET;
-        connection -= building_irrigation_ditch::image_set::IMAGE_FULL_OFFSET;
+    if (connection >= IMAGE_CANAL_FULL_OFFSET) {
+        layer_base += IMAGE_CANAL_FULL_OFFSET;
+        connection -= IMAGE_CANAL_FULL_OFFSET;
     }
     if ((connection >= 15 && connection <= 16) || (connection >= 42 && connection <= 43)) {
         return;
@@ -84,7 +83,7 @@ bool map_can_place_canal_on_road(tile2i tile) {
 }
 
 int map_get_canal_with_road_image(int grid_offset) {
-    int water_start_image = building_irrigation_ditch::images().begin;
+    int water_start_image = map_canal_first_image();
     int layer_base = 0;
     int connection = 0;
     canal_image_split_layers(map_image_at(grid_offset) - water_start_image, layer_base, connection);

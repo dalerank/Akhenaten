@@ -10,7 +10,6 @@
 #include "building/building_granary.h"
 #include "building/building_guild_carpenters.h"
 #include "building/building_house.h"
-#include "building/building_irrigation_ditch.h"
 #include "building/building_ship_bridge.h"
 #include "building/building_shipyard.h"
 #include "building/building_static_params.h"
@@ -114,7 +113,6 @@ MAKE_TYPE_FACTORY(figure_sound_t, figure_sound_t);
 MAKE_TYPE_FACTORY(building_granary_static_params, building_granary::static_params);
 MAKE_TYPE_FACTORY(building_shipyard_static_params, building_shipyard::static_params);
 MAKE_TYPE_FACTORY(building_ferry_static_params, building_ferry::static_params);
-MAKE_TYPE_FACTORY(building_irrigation_ditch_static_params, building_irrigation_ditch::static_params);
 MAKE_TYPE_FACTORY(building_bazaar_static_params, building_bazaar::static_params);
 MAKE_TYPE_FACTORY(building_food_mill_static_params, building_food_mill::static_params);
 MAKE_TYPE_FACTORY(building_low_bridge_static_params, building_low_bridge::static_params);
@@ -692,7 +690,6 @@ void das_bind_config(das::Module& module, das::ModuleLibrary& lib) {
     add_class_params<building_granary>(types, "granary");
     add_class_params<building_shipyard>(types, "shipyard");
     add_class_params<building_ferry>(types, "ferry");
-    add_class_params<building_irrigation_ditch>(types, "irrigation_ditch");
     add_class_params<building_bazaar>(types, "bazaar");
     add_class_params<building_food_mill>(types, "food_mill");
     add_class_params<building_low_bridge>(types, "low_bridge");

@@ -4,7 +4,6 @@
 
 #include "building/building.h"
 #include "building/building_water_lift.h"
-#include "building/building_irrigation_ditch.h"
 #include "core/calc.h"
 #include "core/profiler.h"
 #include "core/xvalue.h"
@@ -145,16 +144,8 @@ void irrigation_value_t::update_water_lifts() {
 }
 
 void irrigation_value_t::update_canals() {
-    // Get multiplier from irrigation_ditch config
-    const auto &ditch_params = building_static_params::get(BUILDING_IRRIGATION_DITCH);
-    int multiplier = 2; // default
-    // Cast to static_params (safe because we know it's irrigation_ditch)
-    const auto &ditch_static = static_cast<const building_irrigation_ditch::static_params&>(ditch_params);
-    multiplier = ditch_static.canal_irrigation_value_multiplier;
-    if (multiplier == 0) {
-        multiplier = 2; // default
-    }
-    
+    // Canals carry no water level (OG: wet or dry); a wet one spreads like a lift.
+    const building_irrigation_rule& canal = building_static_params::get(BUILDING_IRRIGATION_DITCH).irrigation;
     int grid_offset = scenario_map_data()->start_offset;
     for (int y = 0; y < scenario_map_data()->height; y++, grid_offset += scenario_map_data()->border_size) {
         for (int x = 0; x < scenario_map_data()->width; x++, grid_offset++) {
@@ -166,13 +157,7 @@ void irrigation_value_t::update_canals() {
                 continue;
             }
 
-            // Canals carry no water level (OG: wet or dry); a wet one spreads like a lift, over the OG radius 2.
-            constexpr int wet_canal_level = 16;
-            constexpr int range = 2;
-            const int base_value = wet_canal_level * multiplier;
-
-            tile2i tile(grid_offset);
-            add_irrigation(tile, 1, base_value, range);
+            add_irrigation(tile2i(grid_offset), 1, canal.value, canal.radius);
         }
     }
 }

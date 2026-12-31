@@ -1,6 +1,7 @@
 #pragma once
 
 #define IMAGE_CANAL_FLOODPLAIN_OFFSET 21
+#define IMAGE_CANAL_FULL_OFFSET       48
 
 #include "grid/image_context.h"
 #include "core/point.h"
@@ -30,5 +31,6 @@ void map_irrigation_restamp_from_wet_canals(void);
 void map_canal_update_all_tiles(int include_construction);
 void map_tiles_set_canal_image(int grid_offset);
 
+int map_canal_first_image();
 int get_canal_image(int grid_offset, bool is_road, int terrain, const terrain_image img);
 terrain_image map_image_context_get_canal(int grid_offset);

@@ -84,7 +84,6 @@ grid/building_tiles.cpp -> building/monuments.h
 grid/building_tiles.cpp -> city/city_buildings.h
 grid/building_tiles.h -> building/building.h
 grid/canals.cpp -> building/building.h
-grid/canals.cpp -> building/building_irrigation_ditch.h
 grid/canals.cpp -> building/building_road.h
 grid/canals.cpp -> city/city_buildings.h
 grid/canals.cpp -> game/game_config.h
@@ -106,7 +105,6 @@ grid/image_context.cpp -> building/building_wall.h
 grid/image_context.cpp -> city/city_buildings.h
 grid/image_context.cpp -> scenario/earthquake.h
 grid/irrigation_value.cpp -> building/building.h
-grid/irrigation_value.cpp -> building/building_irrigation_ditch.h
 grid/irrigation_value.cpp -> building/building_water_lift.h
 grid/irrigation_value.cpp -> city/city_buildings.h
 grid/irrigation_value.cpp -> game/game_config.h
@@ -127,7 +125,6 @@ grid/road_access.cpp -> city/city_buildings.h
 grid/road_access.cpp -> city/map.h
 grid/road_access.cpp -> game/game_config.h
 grid/road_canal.cpp -> building/building.h
-grid/road_canal.cpp -> building/building_irrigation_ditch.h
 grid/road_canal.cpp -> city/city_buildings.h
 grid/road_network.cpp -> city/map.h
 grid/routing/routing.cpp -> building/building_dike.h

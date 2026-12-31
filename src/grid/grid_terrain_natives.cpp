@@ -18,7 +18,6 @@
 #include "grid/irrigation_value.h"
 #include "grid/routing/routing.h"
 #include "grid/building.h"
-#include "building/building_irrigation_ditch.h"
 #include "city/city.h"
 #include "city/city_flood_basins.h"
 #include "core/profiler.h"
@@ -65,7 +64,7 @@ int __map_tiles_set_canal(tile2i tile) {
 ANK_FUNCTION(__map_tiles_set_canal)
 
 int __terrain_canal_image_begin() {
-    return building_irrigation_ditch::images().begin;
+    return map_canal_first_image();
 }
 ANK_FUNCTION(__terrain_canal_image_begin)
 

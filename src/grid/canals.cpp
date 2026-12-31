@@ -12,7 +12,6 @@
 #include "grid/basin.h"
 #include "building/building.h"
 #include "building/building_road.h"
-#include "building/building_irrigation_ditch.h"
 #include "city/city_buildings.h"
 #include "grid/building.h"
 #include "grid/image_context.h"
@@ -108,8 +107,7 @@ void map_canals_reset_water_supply() {
     const bool basins = game_features::gameplay_enhanced_flood_basins.to_bool();
     const bool hold_pass = basins && basin_hold_pass_now();
 
-    const int image_without_water
-      = building_irrigation_ditch::images().begin + building_irrigation_ditch::image_set::IMAGE_FULL_OFFSET;
+    const int image_without_water = map_canal_first_image() + IMAGE_CANAL_FULL_OFFSET;
     int grid_offset = scenario_map_data()->start_offset;
     for (int y = 0; y < scenario_map_data()->height; y++, grid_offset += scenario_map_data()->border_size) {
         for (int x = 0; x < scenario_map_data()->width; x++, grid_offset++) {
@@ -133,7 +131,7 @@ void map_canals_reset_water_supply() {
             }
             const int image_id = map_image_at(grid_offset);
             if (image_id < image_without_water) {
-                map_image_set(grid_offset, image_id + building_irrigation_ditch::image_set::IMAGE_FULL_OFFSET);
+                map_image_set(grid_offset, image_id + IMAGE_CANAL_FULL_OFFSET);
             }
         }
     }
@@ -145,8 +143,7 @@ void map_canal_fill_from_offset(tile2i tile) {
         return;
     }
 
-    const int image_without_water
-      = building_irrigation_ditch::images().begin + building_irrigation_ditch::image_set::IMAGE_FULL_OFFSET;
+    const int image_without_water = map_canal_first_image() + IMAGE_CANAL_FULL_OFFSET;
     const std::array<int, 4> cardinal_delta
       = {GRID_OFFSET(0, -1), GRID_OFFSET(1, 0), GRID_OFFSET(0, 1), GRID_OFFSET(-1, 0)};
     const bool basins = game_features::gameplay_enhanced_flood_basins.to_bool();
@@ -165,7 +162,7 @@ void map_canal_fill_from_offset(tile2i tile) {
         map_tiles_set_canal_image(grid_offset);
         const int image_id = map_image_at(grid_offset);
         if (image_id >= image_without_water) {
-            map_image_set(grid_offset, image_id - building_irrigation_ditch::image_set::IMAGE_FULL_OFFSET);
+            map_image_set(grid_offset, image_id - IMAGE_CANAL_FULL_OFFSET);
         }
 
         int next_offset = -1;
@@ -261,13 +258,18 @@ terrain_image map_image_context_get_canal(int grid_offset) {
     return map_image_context_get_terrain_image(CONTEXT_CANAL, tiles);
 }
 
+int map_canal_first_image() {
+    static const xstring canal_set("set_begin");
+    return building_static_params::get(BUILDING_IRRIGATION_DITCH).first_img(canal_set);
+}
+
 int get_canal_image(int grid_offset, bool is_road, int terrain, const terrain_image img) {
     if (map_terrain_is(grid_offset, TERRAIN_WATER)) {
         return 0;
     }
 
-    int image_canal_set_begin = building_irrigation_ditch::images().begin; // 119 C3
-    int water_offset = (map_canal_at(grid_offset) > 0) ? 0 : building_irrigation_ditch::image_set::IMAGE_FULL_OFFSET;
+    int image_canal_set_begin = map_canal_first_image(); // 119 C3
+    int water_offset = (map_canal_at(grid_offset) > 0) ? 0 : IMAGE_CANAL_FULL_OFFSET;
 
     // floodplains
     int floodplains_offset = 0;

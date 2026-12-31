@@ -8,13 +8,10 @@ struct IrrigationDitch : RoutedBuilding {
         self.routed_config(p)
         p {
             cost = (2, 4, 7, 10, 15)
+            irrigation { value = 32; radius = 2 }
 
             animations {
                 Anim set_begin { pack = Pack.terrain; id = 9 }
-            }
-
-            irrigation_ditch {
-                canal_irrigation_value_multiplier = 2
             }
         }
     }

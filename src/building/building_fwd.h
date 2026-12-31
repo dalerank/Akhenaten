@@ -170,6 +170,12 @@ struct building_crime_t {
 };
 ANK_CONFIG_STRUCT(building_crime_t, value, step, step_size, radius)
 
+struct building_irrigation_rule {
+    uint8_t value = 0;
+    uint8_t radius = 0;
+};
+ANK_CONFIG_STRUCT(building_irrigation_rule, value, radius)
+
 enum e_building_state : uint8_t {
     BUILDING_STATE_UNUSED = 0,
     BUILDING_STATE_VALID = 1,

@@ -3,7 +3,6 @@
 
 #include "building/building_bridge.h"
 #include "building/building_dike.h"
-#include "building/building_irrigation_ditch.h"
 #include "building/building_road.h"
 #include "building/construction/build_planner.h"
 #include "building/construction/routed.h"
@@ -107,7 +106,7 @@ namespace {
         static bool tile_can_place_road_under_canal(const tile2i& tile) { return map_can_place_road_under_canal(tile); }
         static bool tile_can_place_canal_on_road(const tile2i& tile) { return map_can_place_canal_on_road(tile); }
         static int32_t tile_canal_with_road_image(const tile2i& tile) {
-            return building_irrigation_ditch::images().begin + map_get_canal_with_road_image(tile.grid_offset());
+            return map_canal_first_image() + map_get_canal_with_road_image(tile.grid_offset());
         }
         static int32_t tile_canal_image(const tile2i& tile) {
             const terrain_image img = map_image_context_get_canal(tile.grid_offset());
