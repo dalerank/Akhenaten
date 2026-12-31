@@ -90,12 +90,18 @@ struct GovernorWalker : ServiceWalker {
         }
     }
 
+    function festival_held_lately() : bool {
+        let months = city().months_since_festival
+        let months_in_city = abs(city().year - city().start_year) * 12 + city().month
+        return months <= months_in_city && months < phrase_limits.months_after_festival
+    }
+
     function phrase_key() : string {
         var keys : array<string>
         let sentiment = city().sentiment
         let nobles = city().people_in_manors
         keys.add_if(nobles > 0 && 100 * city().nobles_left_this_year / nobles > 10, "governor_city_left_much_nobles")
-        keys.add_if(city().months_since_festival < 6, "governor_festival_was_near")
+        keys.add_if(self.festival_held_lately(), "governor_festival_was_near")
         keys.add_if(city().health < 30, "governor_disease_risk")
         keys.add_if(mood_is(LowMoodReason.no_food), "governor_no_food_in_city")
         keys.add_if(mood_is(LowMoodReason.no_jobs), "governor_much_unemployment")
@@ -106,7 +112,7 @@ struct GovernorWalker : ServiceWalker {
         keys.add_if(low_entertainment(), "governor_low_entertainment")
         keys.add_if(sentiment > 50, "governor_city_is_good")
         keys.add_if(sentiment > 90, "governor_city_is_amazing")
-        keys.add_if(empty(keys), "governor_festival_was_near")
+        keys.add_if(empty(keys), "governor_city_is_good")
         return keys.pick("")
     }
 }
