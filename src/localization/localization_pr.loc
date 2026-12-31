@@ -184,6 +184,9 @@ localization_pr = [
      { key: "#antelope_hunter_hunting", text: "Antílopes não são páreo para nós!" }
      { key: "#antelope_hunter_back", text: "Esta noite haverá bifes para todos." }
      { key: "#antelope_hunter_city_is_good", text: "Esta cidade é boa!" }
+     { key: "#bast_need_workers", text: "Nossa cidade não pode funcionar bem com tantas vagas de trabalho abertas." }
+     { key: "#magistrate_city_bad_reputation", text: "Nossa cidade é considerada uma das piores do Reino. Temo a execução da nossa punição." }
+     { key: "#magistrate_much_unemployments", text: "Os desempregados têm tempo livre demais, e isso é perigoso." }
      { key: "#hunter_ostrich_investigate", text: "Pegadas na areia... uma avestruz passou há pouco." }
      { key: "#hunter_ostrich_chase", text: "Lá vai ela! As pernas são rápidas, mas minhas flechas são mais." }
      { key: "#hunter_ostrich_hunting", text: "Avestruzes quase desaparecem quando enfiam a cabeça na areia." }
