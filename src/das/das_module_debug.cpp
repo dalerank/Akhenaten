@@ -35,6 +35,7 @@ MAKE_TYPE_FACTORY(CityMigration, city_migration_t);
 MAKE_TYPE_FACTORY(CloudsConfig, clouds_config);
 MAKE_TYPE_FACTORY(EnemyArmy, enemy_army);
 MAKE_TYPE_FACTORY(SoundChannel, sound_channel);
+MAKE_TYPE_FACTORY(vec2i, vec2i);
 
 namespace {
 
@@ -123,6 +124,11 @@ namespace {
         }
         static void text_row(const char* label, const char* value) {
             game_debug_show_property(text(label), text(value));
+        }
+        static bool button_row(const char* label) {
+            bool pressed = false;
+            game_debug_show_property(text(label), [&pressed] { pressed = true; });
+            return pressed;
         }
         static bool bool_row(const char* label, bool value) {
             game_debug_show_property(text(label), value);
@@ -364,6 +370,7 @@ static void das_bind_imgui(das::Module& module, das::ModuleLibrary& lib) {
     add_debug_call<DAS_BIND_FUN(G::edit_row<float>)>(module, lib, "edit_row", {"label", "field"}, edit);
     add_debug_call<DAS_BIND_FUN(G::edit_row<bool>)>(module, lib, "edit_row", {"label", "field"}, edit);
     add_debug_call<DAS_BIND_FUN(G::edit_type_row)>(module, lib, "edit_row", {"label", "field"}, edit);
+    add_debug_call<DAS_BIND_FUN(G::edit_row<vec2i>)>(module, lib, "edit_row", {"label", "field"}, edit);
 
     add_debug_call<DAS_BIND_FUN(G::int_row)>(module, lib, "show_row", {"label", "value"}, draw);
     add_debug_call<DAS_BIND_FUN(G::number_row<int8_t>)>(module, lib, "show_row", {"label", "value"}, draw);
@@ -376,6 +383,7 @@ static void das_bind_imgui(das::Module& module, das::ModuleLibrary& lib) {
     add_debug_call<DAS_BIND_FUN(G::text_row)>(module, lib, "show_row", {"label", "value"}, draw);
     add_debug_call<DAS_BIND_FUN(G::setting_row)>(module, lib, "show_row", {"label", "value"}, draw);
     add_debug_call<DAS_BIND_FUN(G::bool_row)>(module, lib, "check_row", {"label", "value"}, draw);
+    add_debug_call<DAS_BIND_FUN(G::button_row)>(module, lib, "button_row", {"label"}, draw);
 }
 
 void das_bind_debug(das::Module& module, das::ModuleLibrary& lib) {
