@@ -338,18 +338,18 @@ struct TombRobberWalker : MalcontentWalker {
             sounds {
                 Sound tomb_robber_gold_should_be_for_living { file = "robber_e01.wav"; text = "#tomb_robber_gold_should_be_for_living" }
                 Sound tomb_robber_just_think_of_the_fortune { file = "robber_e02.wav"; text = "#tomb_robber_just_think_of_the_fortune" }
-                Sound tomb_robber_tax_too_high { file = "robber_tax_too_high.wav"; text = "#tomb_robber_tax_too_high" }
-                Sound tomb_robber_wages_too_low { file = "robber_wages_too_low.wav"; text = "#tomb_robber_wages_too_low" }
-                Sound tomb_robber_no_jobs { file = "robber_no_jobs.wav"; text = "#tomb_robber_no_jobs" }
-                Sound tomb_robber_no_food_in_city { file = "robber_no_food_in_city.wav"; text = "#tomb_robber_no_food_in_city" }
-                Sound tomb_robber_city_have_no_army { file = "robber_city_have_no_army.wav"; text = "#tomb_robber_city_have_no_army" }
+                Sound tomb_robber_tax_too_high { file = "tomb_robber_tax_too_high.wav"; text = "#tomb_robber_tax_too_high" }
+                Sound tomb_robber_wages_too_low { file = "tomb_robber_wages_too_low.wav"; text = "#tomb_robber_wages_too_low" }
+                Sound tomb_robber_no_jobs { file = "tomb_robber_no_jobs.wav"; text = "#tomb_robber_no_jobs" }
+                Sound tomb_robber_no_food_in_city { file = "tomb_robber_no_food_in_city.wav"; text = "#tomb_robber_no_food_in_city" }
+                Sound tomb_robber_city_have_no_army { file = "tomb_robber_city_have_no_army.wav"; text = "#tomb_robber_city_have_no_army" }
                 Sound tomb_robber_need_workers { file = "tomb_robber_need_workers.wav"; text = "#tomb_robber_need_workers" }
-                Sound tomb_robber_gods_are_angry { file = "robber_gods_are_angry.wav"; text = "#tomb_robber_gods_are_angry" }
+                Sound tomb_robber_gods_are_angry { file = "tomb_robber_gods_are_angry.wav"; text = "#tomb_robber_gods_are_angry" }
                 Sound tomb_robber_city_is_bad { file = "tomb_robber_city_is_bad.wav"; text = "#tomb_robber_city_is_bad" }
                 Sound tomb_robber_much_unemployment { file = "tomb_robber_much_unemployment.wav"; text = "#tomb_robber_much_unemployment" }
-                Sound tomb_robber_low_entertainment { file = "robber_low_entertainment.wav"; text = "#tomb_robber_low_entertainment" }
-                Sound tomb_robber_city_is_good { file = "robber_city_is_good.wav"; text = "#tomb_robber_city_is_good" }
-                Sound tomb_robber_city_is_amazing { file = "robber_city_is_amazing.wav"; text = "#tomb_robber_city_is_amazing" }
+                Sound tomb_robber_low_entertainment { file = "tomb_robber_low_entertainment.wav"; text = "#tomb_robber_low_entertainment" }
+                Sound tomb_robber_city_is_good { file = "tomb_robber_city_is_good.wav"; text = "#tomb_robber_city_is_good" }
+                Sound tomb_robber_city_is_amazing { file = "tomb_robber_city_is_amazing.wav"; text = "#tomb_robber_city_is_amazing" }
             }
         }
     }

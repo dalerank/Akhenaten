@@ -116,15 +116,15 @@ struct TowerSentryWalker : GuardWalker {
                 Sound tower_sentry_ready_approaching_enemy { file = "guard_e02.wav"; text = "#tower_sentry_ready_approaching_enemy" }
                 Sound tower_sentry_no_trouble_defeating_army { file = "guard_e03.wav"; text = "#tower_sentry_no_trouble_defeating_army" }
                 Sound tower_sentry_enemy_is_fierce { file = "guard_e04.wav"; text = "#tower_sentry_enemy_is_fierce" }
-                Sound tower_sentry_disease_risk { file = "soldier_disease_risk.wav"; text = "#tower_sentry_disease_risk" }
-                Sound tower_sentry_no_food_in_city { file = "soldier_no_food_in_city.wav"; text = "#tower_sentry_no_food_in_city" }
+                Sound tower_sentry_disease_risk { file = "tower_sentry_disease_risk.wav"; text = "#tower_sentry_disease_risk" }
+                Sound tower_sentry_no_food_in_city { file = "tower_sentry_no_food_in_city.wav"; text = "#tower_sentry_no_food_in_city" }
                 Sound tower_sentry_need_workers { file = "tower_sentry_need_workers.wav"; text = "#tower_sentry_need_workers" }
-                Sound tower_sentry_gods_are_angry { file = "soldier_gods_are_angry.wav"; text = "#tower_sentry_gods_are_angry" }
+                Sound tower_sentry_gods_are_angry { file = "tower_sentry_gods_are_angry.wav"; text = "#tower_sentry_gods_are_angry" }
                 Sound tower_sentry_city_is_bad { file = "tower_sentry_city_is_bad.wav"; text = "#tower_sentry_city_is_bad" }
                 Sound tower_sentry_much_unemployment { file = "tower_sentry_much_unemployment.wav"; text = "#tower_sentry_much_unemployment" }
-                Sound tower_sentry_low_entertainment { file = "soldier_low_entertainment.wav"; text = "#tower_sentry_low_entertainment" }
-                Sound tower_sentry_city_is_good { file = "soldier_city_is_good.wav"; text = "#tower_sentry_city_is_good" }
-                Sound tower_sentry_city_is_amazing { file = "soldier_city_is_amazing.wav"; text = "#tower_sentry_city_is_amazing" }
+                Sound tower_sentry_low_entertainment { file = "tower_sentry_low_entertainment.wav"; text = "#tower_sentry_low_entertainment" }
+                Sound tower_sentry_city_is_good { file = "tower_sentry_city_is_good.wav"; text = "#tower_sentry_city_is_good" }
+                Sound tower_sentry_city_is_amazing { file = "tower_sentry_city_is_amazing.wav"; text = "#tower_sentry_city_is_amazing" }
             }
         }
     }
