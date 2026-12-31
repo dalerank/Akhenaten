@@ -176,7 +176,6 @@ struct formation {
     void change_morale(int amount);
     void update_morale_after_death();
     void record_missile_fired() { missile_fired = 6; }
-    void record_missile_attack(int from_formation_id);
     void record_fight() { recent_fight = 6; }
     void decrease_monthly_counters();
     void clear_monthly_counters();

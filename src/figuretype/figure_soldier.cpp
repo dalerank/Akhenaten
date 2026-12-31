@@ -58,7 +58,7 @@ static void soldier_throw_missile(figure *f) {
     if (!target || !target->is_valid()) {
         return;
     }
-    figure_missile::create(f->id, f->tile, target->tile, FIGURE_JAVELIN);
+    missile_create(f->id, f->tile, target->tile, FIGURE_JAVELIN);
     formations().get(f->formation_id)->record_missile_fired();
 }
 

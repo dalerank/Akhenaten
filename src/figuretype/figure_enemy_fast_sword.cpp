@@ -7,7 +7,6 @@
 #include "city/map.h"
 #include "city/sound.h"
 #include "figure/combat.h"
-#include "figuretype/figure_missile.h"
 #include "figure/formation_layout.h"
 #include "figure/formation.h"
 #include "scenario/invasion_auto_resolve.h"

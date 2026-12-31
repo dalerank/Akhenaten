@@ -93,9 +93,9 @@ void figure_enemy_archer::enemy_initial(formation *m) {
             if (!dst.valid()) {
                 map_point_get_last_result(dst);
             }
-            auto *missile = figure_missile::create(id(), tile(), dst, missilet);
+            auto* missile = missile_create(id(), tile(), dst, missilet);
             if (missile) {
-                figure_missile::data(*missile).missile_attack_value = missile_attack_value();
+                missile_data_t::of(*missile).attack_value = missile_attack_value();
             }
             m->record_missile_fired();
         }

@@ -312,11 +312,11 @@ static int __test_spearman_fire_initial_missile(int fid) {
     }
 
     // Same create args as fixed figure_enemy_spearman::enemy_initial.
-    auto* missile = figure_missile::create(fid, f->tile, target.tile, want);
+    auto* missile = missile_create(fid, f->tile, target.tile, want);
     if (!missile) {
         return 0;
     }
-    if (figure_missile::data(*missile).shooter_id != fid) {
+    if (missile_data_t::of(*missile).shooter_id != fid) {
         return 0;
     }
     if (missile->tile != f->tile) {
@@ -375,7 +375,7 @@ static int __test_missile_create(int shooter_fid, e_figure_type type, int dst_x,
         return 0;
     }
     tile2i dst(dst_x, dst_y);
-    auto* missile = figure_missile::create(shooter_fid, dst, dst, (e_figure_type)type);
+    auto* missile = missile_create(shooter_fid, dst, dst, (e_figure_type)type);
     return missile ? missile->id : 0;
 }
 ANK_FUNCTION(__test_missile_create);

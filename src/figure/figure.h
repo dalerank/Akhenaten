@@ -250,7 +250,6 @@ public:
 
     bool is_herd();
     bool is_citizen();
-    bool is_non_citizen();
     bool is_fighting_friendly();
     bool is_fighting_enemy();
     e_minimap_figure_color get_figure_color();

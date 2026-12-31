@@ -1,10 +1,6 @@
 ﻿#include "figure_missile.h"
-#include "grid/orientation.h"
 
 #include "grid/figure.h"
-#include "game/sound_effect.h"
-#include "core/animkeys.h"
-#include "city/city_buildings.h"
 #include "city/city_figures.h"
 #include "das/das_vm.h"
 #include "figure/combat.h"
@@ -12,21 +8,11 @@
 #include "figuretype/figure_enemy_archer.h"
 #include "figuretype/figure_enemy_spearman.h"
 #include "figuretype/figure_war_ship.h"
-#include "SDL_stdinc.h"
-#include "figuretype/figure_animal.h"
-#include "game/game_events.h"
 #include "core/config_registry.h"
 
-#include <cmath>
-#include "scenario/scenario.h"
-
 missile_rules_t DAS_CONFIG_TABLE(missile_rules);
-hunter_spear_rules_t DAS_CONFIG_TABLE(hunter_spear_rules);
 
-REPLICATE_STATIC_PARAMS_FROM_CONFIG(figure_hunter_spear);
-REPLICATE_STATIC_PARAMS_FROM_CONFIG(figure_antelope_hunter_javelin);
-
-figure* figure_missile::create(figure_id fid, tile2i src, tile2i dst, e_figure_type type) {
+figure* missile_create(figure_id fid, tile2i src, tile2i dst, e_figure_type type) {
     figure* missile = figure_create(type, src, DIR_0_TOP_RIGHT);
     if (!missile->id) {
         return nullptr;
@@ -40,7 +26,7 @@ figure* figure_missile::create(figure_id fid, tile2i src, tile2i dst, e_figure_t
     missile->destination_tile = dst;
     missile->set_cross_country_direction(missile->cc_coords.x, missile->cc_coords.y, 15 * dst.x(), 15 * dst.y(), 1);
     // on_create ran inside figure_create before shooter_id existed — set then refresh.
-    auto& d = data(*missile);
+    auto& d = missile_data_t::of(*missile);
     d.shooter_id = fid;
     // OG arrow/bolt/spear: figure_properties[type].missile_attack (spear ships use shooter type at hit).
     int attack = figure_static_params::get(type).missile_attack_value;
@@ -61,80 +47,9 @@ figure* figure_missile::create(figure_id fid, tile2i src, tile2i dst, e_figure_t
             }
         }
     }
-    d.missile_attack_value = attack;
+    d.attack_value = attack;
 
     return missile;
-}
-
-void figure_missile::on_create() {
-    // Default; create() refreshes from shooter after shooter_id is assigned.
-    runtime_data().missile_attack_value = 10;
-}
-
-void figure_missile::figure_before_action() {
-
-}
-
-figure_id figure_missile::get_non_citizen_on_tile() {
-    return map_figure_foreach_until(tile(), TEST_SEARCH_NON_CITIZEN);
-}
-
-void figure_missile::set_image_direction(vec2i src, vec2i dst) {
-    float dx = dst.x - src.x;
-    float dy = src.y - dst.y;
-    float angle_rad = atan2(dy, dx);
-    float angle_deg = angle_rad * 180.0f / M_PI;
-    if (angle_deg < 0) {
-        angle_deg += 360.0f;
-    }
-    angle_deg = angle_deg - 22.5f - 90.f;
-    if (angle_deg < 0) {
-        angle_deg += 360.0f;
-    }
-    int index = (int)(angle_deg / 11.25f + 0.5f) % 32;
-    runtime_data().image_direction = (32 - index) % 32;
-}
-
-figure *figure_missile::shooter() const { 
-    return figure_get(runtime_data().shooter_id); 
-}
-
-void figure_missile::figure_action() {
-    base.use_cross_country = true;
-    base.progress_on_tile++;
-    if (base.progress_on_tile > 120) {
-        poof();
-    }
-
-    bool should_die = base.move_ticks_cross_country(4);
-    figure_id target_id = get_non_citizen_on_tile();
-    if (target_id && target_id != runtime_data().shooter_id) {
-        missile_hit_figure(target_id, FIGURE_INFANTRY);
-        return;
-    }
-
-    // Check if missile has reached destination tile and is close to center
-    // Center of tile in cross-country coordinates is around 7-8 (out of 0-14)
-    bool at_destination_center = (base.tile == base.destination_tile) &&
-                                  (base.cc_coords.x % 15 >= 6 && base.cc_coords.x % 15 <= 9) &&
-                                  (base.cc_coords.y % 15 >= 6 && base.cc_coords.y % 15 <= 9);
-
-    if (at_destination_center || should_die) {
-        building* b = city_buildings().at(base.destination_tile);
-        if (b->is_valid()) {
-            missile_hit_building(b->id);
-            return;
-        }
-    }
-
-    if (should_die) {
-        poof();
-    }
-}
-
-void figure_missile::main_image_update() {
-    set_image_direction(base.tile.to_view(), base.destination_tile.to_view());
-    base.main_image_id = anim(animkeys().walk).first_img() + runtime_data().image_direction;
 }
 
 // OG map_figure_find_target / is_attack_target (military.c figure_javelin_action).
@@ -246,157 +161,4 @@ int missile_og_damage(int attack, int defense) {
     const auto &r = missile_rules;
     const int damage = ((r.damage_base - defense) / r.max_defense) * attack;
     return damage < 0 ? 0 : damage;
-}
-
-void figure_missile::cart_image_update() {
-    // nothing
-}
-
-void figure_missile::missile_hit_building(building_id target_id) {
-    building *b = building_get(target_id);
-
-    if (!b->is_valid()) {
-        return;
-    }
-
-    b->force_damage(e_damage_enemy, runtime_data().missile_attack_value);
-
-    poof();
-}
-
-void figure_missile::missile_hit_figure(figure_id target_id, int legionary_type) {
-    figure* target = figure_get(target_id);
-
-    while (target->id) {
-        if (target->is_dead()) {
-            target = figure_get(target->next_figure);
-            continue;
-        }
-        break;
-    }
-
-    auto &d = runtime_data();
-    int target_max_damage = target->max_damage();
-    int damage_inflicted = d.missile_attack_value - target->missile_defense_value();
-
-    formation* m = formations().get(target->formation_id);
-    if (damage_inflicted < 0) {
-        damage_inflicted = 0;
-    }
-
-    if (target->type == legionary_type && m->is_halted && m->layout == FORMATION_COLUMN) {
-        damage_inflicted = 1;
-    }
-
-    target->apply_damage(damage_inflicted, d.shooter_id);
-    if (target->damage >= target_max_damage) {
-        target->damage = target_max_damage + 1;
-        target->kill();
-        target->wait_ticks = 0;
-        target->play_die_sound();
-        m->update_morale_after_death();
-    }
-
-    poof();
-
-    int missile_formation = shooter()->formation_id;
-    m->record_missile_attack(missile_formation);
-}
-
-static figure_id hunter_spear_prey_on_tile(tile2i tile) {
-    int fid = map_figure_id_get(tile);
-    while (fid > 0) {
-        figure *f = figure_get(fid);
-        if (!f) {
-            break;
-        }
-        const e_figure_type type = f->type;
-        if ((type == FIGURE_ANTELOPE || type == FIGURE_BIRDS || type == FIGURE_OSTRICH)
-            && !figure_animal::is_downed(*f)) {
-            return fid;
-        }
-        if (fid == f->next_figure) {
-            break;
-        }
-        fid = f->next_figure;
-    }
-    return 0;
-}
-
-static void hunter_spear_mark_hunted(figure *prey) {
-    prey->advance_action(ACTION_12_HERD_HUNTED);
-    prey->wait_ticks = 0;
-}
-
-void hunter_spear_figure_action(figure_missile *missile) {
-    const auto &r = hunter_spear_rules;
-    auto &base = missile->base;
-    base.use_cross_country = true;
-    base.progress_on_tile++;
-    if (base.progress_on_tile > r.flight_ticks) {
-        missile->poof();
-        missile->main_image_update();
-        return;
-    }
-
-    const bool landed = base.move_ticks_cross_country(r.speed);
-    const figure_id prey_id = hunter_spear_prey_on_tile(missile->tile());
-    figure *hunter = missile->shooter();
-
-    if (prey_id) {
-        figure *prey = figure_get(prey_id);
-        hunter_spear_mark_hunted(prey);
-        das_vm().script_call("hunter_spear_hit", {bvariant((int32_t)hunter->id), bvariant((int32_t)prey_id)});
-        missile->poof();
-        missile->main_image_update();
-        return;
-    }
-
-    if (landed) {
-        das_vm().script_call("hunter_spear_miss", {bvariant((int32_t)hunter->id)});
-        missile->poof();
-    }
-
-    missile->main_image_update();
-}
-
-void hunter_spear_main_image_update(figure_missile *missile) {
-    const auto &r = hunter_spear_rules;
-    // direction() is a 16-step missile direction (0 = map -y); the sheet has 32 frames, frame k pointing
-    // (k+1) * 11.25 deg clockwise from the map's -x,-y corner, so -y is frame 3.
-    int dir = 2 * missile->direction() + 3 - r.orientation_mult * map_view_orientation();
-    if (dir < 0) {
-        dir += r.image_directions;
-    }
-    dir %= r.image_directions;
-    missile->base.main_image_id = missile->anim(animkeys().walk).first_img() + dir;
-    const int shadow = missile->anim("shadow").first_img();
-    if (shadow) {
-        missile->base.cart_image_id = shadow + dir;
-    }
-}
-
-void figure_hunter_spear::figure_action() {
-    hunter_spear_figure_action(this);
-}
-
-void figure_hunter_spear::main_image_update() {
-    // OG: central climate uses frame-only stick (no 32-dir shadow); others SpeAmbient spear+shadow.
-    if (scenario().climate == CLIMATE_CENTRAL) {
-        const int central = anim("central").first_img();
-        if (central) {
-            base.main_image_id = central + (base.progress_on_tile % 5);
-            base.cart_image_id = 0;
-            return;
-        }
-    }
-    hunter_spear_main_image_update(this);
-}
-
-void figure_antelope_hunter_javelin::figure_action() {
-    hunter_spear_figure_action(this);
-}
-
-void figure_antelope_hunter_javelin::main_image_update() {
-    hunter_spear_main_image_update(this);
 }

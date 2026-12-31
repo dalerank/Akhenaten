@@ -55,7 +55,6 @@ function go_to_prey(var f : Figure; prey_id : int) {
     scare_herds(figure_view(prey_id).tile, settings.scare_radius)
 }
 
-[script_call]
 function hunter_spear_hit(hunter_id, prey_id : int) {
     var hunter & = unsafe(get_figure(hunter_id))
     if (!hunter.is_hunter()) {
@@ -66,7 +65,6 @@ function hunter_spear_hit(hunter_id, prey_id : int) {
     hunter.go_to_prey(prey_id)
 }
 
-[script_call]
 function hunter_spear_miss(hunter_id : int) {
     var hunter & = unsafe(get_figure(hunter_id))
     if (!hunter.is_hunter() || hunter.carries_prey() || hunter.is_action(OstrichHunterAction.going_to_pickup_point)

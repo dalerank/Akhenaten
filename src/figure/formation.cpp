@@ -169,11 +169,6 @@ formation* formations_t::get(int formation_id) {
     return &formations[formation_id];
 }
 
-void formation::record_missile_attack(int from_formation_id) {
-    missile_attack_timeout = 6;
-    missile_attack_formation_id = from_formation_id;
-}
-
 int formations_t::grid_offset_for_invasion(int invasion_sequence) const {
     for (int i = 1; i < MAX_FORMATIONS; i++) {
         const formation* m = &formations[i];

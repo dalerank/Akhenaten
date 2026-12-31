@@ -45,7 +45,7 @@ namespace {
         }
 
         static void fire_missile(figure& f, const tile2i& target, e_figure_type missile) {
-            figure_missile::create(f.id, f.tile, target, missile);
+            missile_create(f.id, f.tile, target, missile);
         }
 
         static figure* attack_target_at(const tile2i& tile) {

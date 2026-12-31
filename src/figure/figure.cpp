@@ -487,23 +487,6 @@ bool figure::is_citizen() {
     return 0;
 }
 
-bool figure::is_non_citizen() {
-    if (action_state == FIGURE_ACTION_149_CORPSE)
-        return 0;
-
-    if (is_enemy()) {
-        return id;
-    }
-
-    if (type == FIGURE_INDIGENOUS_NATIVE && is_enemy())
-        return id;
-
-    if (/*type == FIGURE_WOLF*/ type == FIGURE_OSTRICH || type == FIGURE_BIRDS || type == FIGURE_ANTELOPE)
-        return id;
-
-    return 0;
-}
-
 bool figure::has_home(building* b) {
     return (b == home());
 }

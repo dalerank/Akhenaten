@@ -3,6 +3,7 @@ module animal
 require game/map
 
 enum AnimalAction {
+    hunted = 12
     herd_moved = 14
     move_to = 16
     herd_rest = 196

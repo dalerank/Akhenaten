@@ -76,9 +76,9 @@ void figure_enemy_spearman::enemy_initial(formation *m) {
                 map_point_get_last_result(dst);
             }
             // Julius: figure_create_missile(f->id, f->x, f->y, tile.x, tile.y, …)
-            auto *missile = figure_missile::create(id(), tile(), dst, missilet);
+            auto* missile = missile_create(id(), tile(), dst, missilet);
             if (missile) {
-                figure_missile::data(*missile).missile_attack_value = missile_attack_value();
+                missile_data_t::of(*missile).attack_value = missile_attack_value();
             }
             m->record_missile_fired();
         }
@@ -153,9 +153,9 @@ void figure_enemy_spearman::enemy_fighting(formation *m) {
         float dist = tile().dist(b->tile);
         if (dist < attack_distance()) {
             base.direction = calc_missile_shooter_direction(tile(), b->tile);
-            auto *missile = figure_missile::create(id(), tile(), b->tile, missile_type());
+            auto* missile = missile_create(id(), tile(), b->tile, missile_type());
             if (missile) {
-                figure_missile::data(*missile).missile_attack_value = missile_attack_value();
+                missile_data_t::of(*missile).attack_value = missile_attack_value();
             }
             base.wait_ticks = missile_delay();
             advance_action(ACTION_155_ENEMY_SPEARMAN_RELOAD);

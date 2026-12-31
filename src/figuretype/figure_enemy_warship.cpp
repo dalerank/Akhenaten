@@ -11,6 +11,7 @@
 #include "figure/route.h"
 #include "figuretype/figure_enemy_transport.h"
 #include "figuretype/figure_missile.h"
+#include "game/sound_effect.h"
 #include "figuretype/figure_transport_ship.h"
 #include "figuretype/figure_war_ship.h"
 #include "game/simulation_time.h"
@@ -268,7 +269,7 @@ figure_id figure_enemy_warship::find_target(int range) const {
 
 void figure_enemy_warship::fire_missile_at(tile2i target) {
     if (base.attack_image_offset == 1 && target.valid()) {
-        figure_missile::create(id(), base.tile, target, FIGURE_SPEAR);
+        missile_create(id(), base.tile, target, FIGURE_SPEAR);
     }
     if (++base.attack_image_offset > enemy_warship_rules.shoot_ticks) {
         base.attack_image_offset = 0;

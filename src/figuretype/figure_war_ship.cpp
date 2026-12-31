@@ -198,7 +198,7 @@ void figure_warship::fire_missile(figure_id target_id) {
         return;
     }
     if (base.attack_image_offset == 1) {
-        figure_missile::create(id(), base.tile, target->tile, FIGURE_JAVELIN);
+        missile_create(id(), base.tile, target->tile, FIGURE_JAVELIN);
     }
     if (++base.attack_image_offset > current_params().shoot_ticks) {
         base.attack_image_offset = 0;

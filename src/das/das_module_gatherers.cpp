@@ -72,7 +72,7 @@ namespace {
 
         static void throw_spear(figure& f, const tile2i& target, e_figure_type spear) {
             f.play_hunter_shot_sound();
-            figure_missile::create(f.id, f.tile, target, spear);
+            missile_create(f.id, f.tile, target, spear);
         }
 
         static int32_t closest_by_land(figure& f, e_figure_type type, int32_t limit,

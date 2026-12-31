@@ -142,14 +142,14 @@ static int __test_hunter_force_shot(int hunter_fid) {
         return 0;
     }
 
-    auto missile = figure_missile::create(hunter->id, hunter->tile, prey->tile, FIGURE_HUNTER_SPEAR);
+    auto missile = missile_create(hunter->id, hunter->tile, prey->tile, FIGURE_HUNTER_SPEAR);
     return missile ? missile->id : 0;
 }
 ANK_FUNCTION(__test_hunter_force_shot);
 
 // Frame index (from the walk animation's first image) a fresh missile of `type` shows flying src -> dst.
 static int __test_missile_image_frame(e_figure_type type, int src_x, int src_y, int dst_x, int dst_y) {
-    auto missile = figure_missile::create(0, tile2i(src_x, src_y), tile2i(dst_x, dst_y), (e_figure_type)type);
+    auto missile = missile_create(0, tile2i(src_x, src_y), tile2i(dst_x, dst_y), (e_figure_type)type);
     if (!missile) {
         return -1;
     }
