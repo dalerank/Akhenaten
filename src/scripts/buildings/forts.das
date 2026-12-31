@@ -5,6 +5,7 @@ require building_config
 require building_data
 require ghost_tiles
 require ../figures/batalions.das
+require ../figures/standard_bearer.das
 require ../figures/walker_actions.das
 
 struct FortData {
@@ -107,6 +108,7 @@ function raise_batalion(var fort : Building; yard : Building; soldier : FigureTy
     m.standard_figure_id = bearer.id
     bearer.formation_id = int16(id)
     bearer.set_home(fort)
+    wave_flag(*bearer)
     return id
 }
 

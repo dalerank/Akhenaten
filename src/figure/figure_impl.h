@@ -64,8 +64,6 @@ public:
     virtual const animations_t& anim() const { return params().animations; }
     virtual void kill();
     virtual void on_action_changed(int saved_action) {}
-    virtual void on_config_reload() {}
-    virtual void on_update_home() {}
     virtual xstring action_tip() const {
         static xstring tip("");
         return tip;

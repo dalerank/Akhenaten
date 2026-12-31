@@ -174,7 +174,6 @@ void city_buildings_t::generate_figures() {
 
 void city_reload_objects() {
     city_building_stats().reload_objects();
-    city_figures().reload_objects();
 }
 
 void city_on_post_load() {

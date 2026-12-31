@@ -24,7 +24,6 @@ struct city_figures_t {
     void update();
     void add_animal();
     void init_figures();
-    void reload_objects();
 
     void add_enemy();
     void add_attacking_native();

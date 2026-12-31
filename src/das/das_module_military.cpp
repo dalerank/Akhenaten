@@ -66,6 +66,13 @@ namespace {
             f.map_figure_add();
         }
 
+        static void stand_in_center(figure& f, const tile2i& tile) {
+            f.map_figure_remove();
+            f.tile = tile;
+            f.cc_coords = {15 * tile.x() + 7, 15 * tile.y() + 7};
+            f.map_figure_add();
+        }
+
         static int32_t current_height(const figure& f) { return f.current_height; }
         static void set_current_height(figure& f, int32_t height) { f.current_height = (uint8_t)height; }
         static tile2i source_tile(const figure& f) { return tile_copy(f.source_tile); }
@@ -116,6 +123,8 @@ namespace {
         }
 
         static void count_formation_figures() { formations().calculate_figures(); }
+
+        static tile2i standing_tile(const formation& m) { return tile_copy(m.standing_tile()); }
 
         static void settle(formation& m, const tile2i& tile) {
             m.home = tile;
@@ -205,6 +214,11 @@ void das_bind_military(das::Module& module, das::ModuleLibrary& lib) {
       "B::update_morale_after_death")
       ->args({"m"});
     addExtern<DAS_BIND_FUN(B::stand_at)>(module, lib, "stand_at", change, "B::stand_at")->args({"f", "tile"});
+    addExtern<DAS_BIND_FUN(B::stand_in_center)>(module, lib, "stand_in_center", change, "B::stand_in_center")
+      ->args({"f", "tile"});
+    addExtern<DAS_BIND_FUN(B::standing_tile), SimNode_ExtFuncCallAndCopyOrMove>(module, lib, ".`standing_tile", read,
+      "B::standing_tile")
+      ->args({"m"});
     addExtern<DAS_BIND_FUN(B::current_height)>(module, lib, ".`current_height", read, "B::current_height")->args({"f"});
     addExtern<DAS_BIND_FUN(B::set_current_height)>(module, lib, ".`current_height`clone", modify,
       "B::set_current_height")

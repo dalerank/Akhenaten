@@ -454,9 +454,6 @@ building* figure::destination() {
 
 void figure::set_home(int _id) {
     home_building_id = _id;
-    if (figure_impl* impl = dcast()) {
-        impl->on_update_home();
-    }
 };
 
 void figure::set_destination(building_id _id) {
