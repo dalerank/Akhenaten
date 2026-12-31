@@ -224,9 +224,10 @@ struct Javelin : Missile {
             image_shadow = true
 
             animations {
-                Anim walk { pack = Pack.spr_ambient; id = 44; max_frames = 32 }
-                Anim shadow { pack = Pack.spr_ambient; id = 43; max_frames = 32 }
-                Anim tower { pack = Pack.spr_main; id = 198; max_frames = 32 }
+                Anim walk { pack = Pack.spr_main; id = 0; max_frames = 32 }
+                Anim shadow { pack = Pack.spr_main; id = 1; max_frames = 32 }
+                Anim tower { pack = Pack.spr_ambient; id = 44; max_frames = 32 }
+                Anim tower_shadow { pack = Pack.spr_ambient; id = 43; max_frames = 32 }
                 Anim big_image { pack = Pack.unloaded; id = 25; offset = int(FigureType.javelin) }
             }
         }

@@ -336,7 +336,12 @@ void figure_impl::directed_image_update() {
     const int frame = (base.direction - directions / 8 * map_view_orientation() + directions) % directions;
     base.main_image_id = anim(base.animctx.key).first_img() + p.image_offset + frame;
 
-    const int shadow = p.image_shadow ? anim(animkeys().shadow).first_img() : 0;
+    if (!p.image_shadow) {
+        return;
+    }
+
+    const bool tower = base.animctx.key == animkeys().tower;
+    const int shadow = anim(tower ? animkeys().tower_shadow : animkeys().shadow).first_img();
     if (shadow) {
         base.cart_image_id = shadow + frame;
     }
