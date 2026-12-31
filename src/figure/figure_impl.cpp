@@ -315,6 +315,10 @@ void figure_impl::drop_route_if_heading_into_non_ferry_water() {
     route_remove();
 }
 
+void figure_impl::start_animation() {
+    image_set_animation(animkeys().walk);
+}
+
 void figure_impl::main_image_update() {
     OZZY_PROFILER_FUNCTION();
     if (params().image_directions) {

@@ -651,6 +651,8 @@ const std::array<das_hook_spec, DAS_FIGURE_HOOKS> das_figure_hook_specs = {{
   {"destroy", 0},
   {"kill", 0},
   {"dying_action", 0},
+  {"start_animation", 0},
+  {"flight", 1},
 }};
 
 const std::array<das_hook_spec, DAS_BUILDING_HOOKS> das_building_hook_specs = {{

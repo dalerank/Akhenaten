@@ -44,9 +44,8 @@ struct HunterMissile : Missile {
         hunter_spear_hit(int(d.shooter_id), prey_id)
     }
 
-    function action() {
-        let step = f.fly_cross_country(hunter_flight.speed, hunter_flight.flight_ticks)
-        if (step == FlightStep.expired) {
+    function flight(step : int) {
+        if (step == int(FlightStep.expired)) {
             f.poof()
             return
         }
@@ -54,11 +53,10 @@ struct HunterMissile : Missile {
         if (prey_id != 0) {
             self.catch_prey(prey_id)
             f.poof()
-        } elif (step == FlightStep.landed) {
+        } elif (step == int(FlightStep.landed)) {
             hunter_spear_miss(int(d.shooter_id))
             f.poof()
         }
-        self.image()
     }
 
     function image() {
@@ -81,6 +79,8 @@ struct HunterSpear : HunterMissile {
             max_damage = 100
             missile_attack_value = 6
             terrain_usage = TerrainUsage.any
+            flight_speed = hunter_flight.speed
+            flight_ticks = hunter_flight.flight_ticks
 
             animations {
                 Anim walk { pack = Pack.spr_ambient; id = 44; max_frames = 32 }
@@ -110,6 +110,8 @@ struct AntelopeHunterJavelin : HunterMissile {
             max_damage = 100
             missile_attack_value = 6
             terrain_usage = TerrainUsage.any
+            flight_speed = hunter_flight.speed
+            flight_ticks = hunter_flight.flight_ticks
 
             animations {
                 Anim walk { pack = Pack.spr_ambient; id = 44; max_frames = 12 }

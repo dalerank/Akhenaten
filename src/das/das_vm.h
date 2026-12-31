@@ -56,6 +56,8 @@ enum e_das_figure_hook : uint8_t {
     DAS_FIGURE_DESTROY,
     DAS_FIGURE_KILL,
     DAS_FIGURE_DYING,
+    DAS_FIGURE_START_ANIMATION,
+    DAS_FIGURE_FLIGHT,
 
     DAS_FIGURE_HOOKS
 };

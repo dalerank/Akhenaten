@@ -162,7 +162,7 @@ void figure::action_perform() {
         max_roam_length = params.max_roam_length;
         apply_params_speed_multiplier();
         if (!this->animctx.key) {
-            image_set_animation(animkeys().walk);
+            dcast()->start_animation();
         }
 
         // check for building being alive (at the start of the action)

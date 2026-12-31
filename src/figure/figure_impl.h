@@ -59,6 +59,7 @@ public:
     virtual void cart_image_update();
     int cart_load_offset() const;
     void set_cart_offset(int direction) const;
+    virtual void start_animation();
     virtual void main_image_update();
     void directed_image_update();
     virtual e_minimap_figure_color minimap_color() const;

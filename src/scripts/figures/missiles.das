@@ -89,12 +89,8 @@ struct Missile : FigureRecord {
         }
     }
 
-    function fly() {
-        let step = f.fly_cross_country(settings.speed, settings.flight_ticks)
-        if (step == FlightStep.flying) {
-            return
-        }
-        if (step == FlightStep.expired || self.strike() || step == FlightStep.landed) {
+    function flight(step : int) {
+        if (step == int(FlightStep.expired) || self.strike() || step == int(FlightStep.landed)) {
             f.poof()
         }
     }
@@ -112,6 +108,8 @@ struct Arrow : Missile {
             max_damage = 100
             missile_attack_value = 6
             terrain_usage = TerrainUsage.any
+            flight_speed = settings.speed
+            flight_ticks = settings.flight_ticks
             image_directions = 16
             image_offset = 16
 
@@ -138,10 +136,6 @@ struct Arrow : Missile {
         self.remember_shooter(formation)
         return true
     }
-
-    function action() {
-        self.fly()
-    }
 }
 
 [figure(type=spear)]
@@ -152,6 +146,8 @@ struct Spear : Missile {
             max_damage = 100
             missile_attack_value = 20
             terrain_usage = TerrainUsage.any
+            flight_speed = settings.speed
+            flight_ticks = settings.flight_ticks
             image_directions = 32
             image_shadow = true
 
@@ -208,11 +204,6 @@ struct Spear : Missile {
         }
         return true
     }
-
-    function action() {
-        self.fly()
-        f.set_default_image()
-    }
 }
 
 [figure(type=javelin)]
@@ -223,6 +214,8 @@ struct Javelin : Missile {
             max_damage = 100
             missile_attack_value = 5
             terrain_usage = TerrainUsage.any
+            flight_speed = settings.speed
+            flight_ticks = settings.flight_ticks
             image_directions = 32
             image_shadow = true
 
@@ -292,12 +285,10 @@ struct Javelin : Missile {
         return true
     }
 
-    function action() {
-        self.fly()
+    function start_animation() {
         let shooter = unsafe(get_figure(int(d.shooter_id))).figure_type
         let from_tower = shooter == FigureType.tower_sentry || shooter == FigureType.ballista
         f.set_animation(from_tower ? "tower" : "walk")
-        f.set_default_image()
     }
 }
 
@@ -309,6 +300,8 @@ struct Bolt : Missile {
             max_damage = 100
             missile_attack_value = 100
             terrain_usage = TerrainUsage.any
+            flight_speed = settings.speed
+            flight_ticks = settings.flight_ticks
             image_directions = 16
             image_offset = 32
 
@@ -331,10 +324,5 @@ struct Bolt : Missile {
             self.lose_morale(int(target.formation_id))
         }
         return true
-    }
-
-    function action() {
-        self.fly()
-        f.set_default_image()
     }
 }

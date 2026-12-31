@@ -56,6 +56,15 @@ public:
     }
 
     virtual void figure_action() override {
+        const auto& p = this->params();
+        if (p.flight_ticks > 0) {
+            const e_flight_step step = this->base.fly_cross_country(p.flight_speed, p.flight_ticks);
+            if (step != FLIGHT_STEP_FLYING) {
+                das_vm().figure_call(DAS_FIGURE_FLIGHT, this->base, step);
+            }
+            return;
+        }
+
         OZZY_PROFILER_FUNCTION();
         das_vm().figure_call(DAS_FIGURE_ACTION, this->base);
     }
@@ -69,6 +78,12 @@ public:
     virtual void update_animation() override {
         if (!das_vm().figure_call(DAS_FIGURE_ANIMATION, this->base)) {
             Base::update_animation();
+        }
+    }
+
+    virtual void start_animation() override {
+        if (!das_vm().figure_call(DAS_FIGURE_START_ANIMATION, this->base)) {
+            Base::start_animation();
         }
     }
 
