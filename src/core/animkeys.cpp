@@ -18,6 +18,7 @@ const xstring id_anim_t::none = "none";
 const xstring id_anim_t::fire = "fire";
 const xstring id_anim_t::poof = "poof";
 const xstring id_anim_t::walk = "walk";
+const xstring id_anim_t::shadow = "shadow";
 const xstring id_anim_t::death = "death";
 const xstring id_anim_t::swim = "swim";
 const xstring id_anim_t::fight = "fight";

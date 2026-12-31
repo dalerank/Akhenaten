@@ -20,6 +20,7 @@ struct id_anim_t {
     static const xstring fire;
     static const xstring poof;
     static const xstring walk;
+    static const xstring shadow;
     static const xstring death;
     static const xstring swim;
     static const xstring fight;

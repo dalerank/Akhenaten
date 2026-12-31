@@ -8,20 +8,13 @@ struct formation;
 
 // OG missiles.c / missiles.h combat + image constants.
 struct missile_rules_t {
-    int16_t speed = 4;
-    int16_t flight_ticks = 120;
     int16_t max_defense = 20;
     int16_t damage_base = 30;
-    int16_t spear_image_directions = 32;
-    int16_t spear_orientation_mult = 4;
     int16_t facing_away_penalty = 4;
     int16_t single_line_bonus = 4;
     int16_t mop_up_penalty = 2;
-    int16_t attack_timeout = 6;
-    int16_t docked_warship_bonus = 2;
 };
-ANK_CONFIG_STRUCT(missile_rules_t, speed, flight_ticks, max_defense, damage_base, spear_image_directions,
-  spear_orientation_mult, facing_away_penalty, single_line_bonus, mop_up_penalty, attack_timeout, docked_warship_bonus)
+ANK_CONFIG_STRUCT(missile_rules_t, max_defense, damage_base, facing_away_penalty, single_line_bonus, mop_up_penalty)
 
 extern missile_rules_t missile_rules;
 
@@ -71,15 +64,6 @@ class figure_hunter_spear : public figure_missile {
 public:
     FIGURE_METAINFO(FIGURE_HUNTER_SPEAR, figure_hunter_spear)
     figure_hunter_spear(figure *f) : figure_missile(f) {}
-
-    virtual void figure_action() override;
-    virtual void main_image_update() override;
-};
-
-class figure_spear : public figure_missile {
-public:
-    FIGURE_METAINFO(FIGURE_SPEAR, figure_spear)
-    figure_spear(figure *f) : figure_missile(f) {}
 
     virtual void figure_action() override;
     virtual void main_image_update() override;
