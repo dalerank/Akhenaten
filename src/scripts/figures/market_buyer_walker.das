@@ -186,7 +186,7 @@ struct MarketBuyerWalker : ServiceWalker {
                 Sound buyer_city_has_low_health { file = "mkt_buyer_g01.wav"; text = "#buyer_city_has_low_health" }
                 Sound buyer_no_food_in_city { file = "mkt_buyer_g02.wav"; text = "#buyer_no_food_in_city" }
                 Sound buyer_city_have_no_army { file = "mkt_buyer_g03.wav"; text = "#buyer_city_have_no_army" }
-                Sound buyer_much_unemployments { file = "mkt_buyer_g04.wav"; text = "#buyer_much_unemployments" }
+                Sound buyer_need_workers { file = "mkt_buyer_g04.wav"; text = "#buyer_need_workers" }
                 Sound buyer_gods_are_angry { file = "mkt_buyer_g05.wav"; text = "#buyer_gods_are_angry" }
                 Sound buyer_city_is_bad_reputation { file = "mkt_buyer_g06.wav"; text = "#buyer_city_is_bad_reputation" }
                 Sound buyer_too_much_unemployments { file = "mkt_buyer_g07.wav"; text = "#buyer_too_much_unemployments" }
@@ -254,11 +254,11 @@ struct MarketBuyerWalker : ServiceWalker {
         let sentiment = city().sentiment
         keys.add_if(city().health < 30, "buyer_city_has_low_health")
         keys.add_if(mood_is(LowMoodReason.no_food), "buyer_no_food_in_city")
-        keys.add_if(mood_is(LowMoodReason.no_jobs), "buyer_much_unemployments")
+        keys.add_if(need_workers(), "buyer_need_workers")
         keys.add_if(no_army(), "buyer_city_have_no_army")
         keys.add_if(gods_are_angry(), "buyer_gods_are_angry")
         keys.add_if(low_reputation(), "buyer_city_is_bad_reputation")
-        keys.add_if(high_unemployment(), "buyer_too_much_unemployments")
+        keys.add_if(high_unemployment() || mood_is(LowMoodReason.no_jobs), "buyer_too_much_unemployments")
         keys.add_if(low_entertainment(), "buyer_low_entertainment")
         if (sentiment > 90) {
             keys.push("buyer_city_is_amazing")

@@ -22,7 +22,7 @@ struct TeacherWalker : ServiceWalker {
 
             sounds {
                 Sound teacher_festival_info { file = "teacher_e01.wav"; text = "#teacher_festival_info" }
-                Sound teacher_low_entertainment { file = "teacher_e01.wav"; text = "#teacher_low_entertainment" }
+                Sound teacher_low_entertainment { file = "teacher_g08.wav"; text = "#teacher_low_entertainment" }
                 Sound teacher_desease_can_start_at_any_moment { file = "teacher_g01.wav"; text = "#teacher_desease_can_start_at_any_moment" }
                 Sound teacher_no_food_in_city { file = "teacher_g02.wav"; text = "#teacher_no_food_in_city" }
                 Sound teacher_city_not_safety { file = "teacher_g03.wav"; text = "#teacher_city_not_safety" }
@@ -30,7 +30,7 @@ struct TeacherWalker : ServiceWalker {
                 Sound teacher_gods_are_angry { file = "teacher_g05.wav"; text = "#teacher_gods_are_angry" }
                 Sound teacher_low_rating { file = "teacher_g06.wav"; text = "#teacher_low_rating" }
                 Sound teacher_much_unemployments { file = "teacher_g07.wav"; text = "#teacher_much_unemployments" }
-                Sound teacher_city_is_good { file = "teacher_g08.wav"; text = "#teacher_city_is_good" }
+                Sound teacher_city_is_good { file = "teacher_g09.wav"; text = "#teacher_city_is_good" }
                 Sound teacher_city_much_better { file = "teacher_g09.wav"; text = "#teacher_city_much_better" }
                 Sound teacher_city_is_amazing { file = "teacher_g10.wav"; text = "#teacher_city_is_amazing" }
             }

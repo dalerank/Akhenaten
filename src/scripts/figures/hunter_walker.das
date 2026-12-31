@@ -325,8 +325,8 @@ struct AntelopeHunterWalker : HunterWalker {
             sounds {
                 Sound hunter_investigate { file = "hunter_antelope_investigate.wav"; text = "#hunter_antelope_investigate" }
                 Sound hunter_chase { file = "hunter_antelope_chase.wav"; text = "#hunter_antelope_chase" }
-                Sound hunter_hunting { file = "hunter_antelope_hunting.wav"; text = "#hunter_antelope_hunting" }
-                Sound hunter_back { file = "hunter_antelope_back.wav"; text = "#hunter_antelope_back" }
+                Sound hunter_hunting { file = "hunt_ant_e01.wav"; text = "#hunter_antelope_hunting" }
+                Sound hunter_back { file = "hunt_ant_e02.wav"; text = "#hunter_antelope_back" }
                 Sound hunter_reroute_packed { file = "hunter_antelope_reroute_packed.wav"; text = "#hunter_antelope_reroute_packed" }
                 Sound hunter_look_packed { file = "hunter_antelope_look_packed.wav"; text = "#hunter_antelope_look_packed" }
                 Sound hunter_unloading { file = "hunter_antelope_unloading.wav"; text = "#hunter_antelope_unloading" }

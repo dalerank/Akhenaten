@@ -4958,11 +4958,11 @@ localization_base_de = [
     { group:201, id:7, text: "Generic8" }
     { group:201, id:8, text: "Generic9" }
     { group:201, id:9, text: "Generic10" }        
-    { group:205, id:0, text: "Vielleicht wird ein Diebstahl aus seiner Schatzkammer die Aufmerksamkeit dieses falschen Bartes erlangen! // Karrensch ieber" }
+    { group:205, id:0, text: "Vielleicht wird ein Diebstahl aus seiner Schatzkammer die Aufmerksamkeit dieses falschen Bartes erlangen!" }
     { group:205, id:1, text: "Ich nehme mir, was ich will! Versucht nicht, mich aufzuhalten!" }
     { group:205, id:2, text: "Diebstahl ist viel profitabler als andere Jobs in dieser Stadt!" }
     { group:205, id:3, text: "Nehmen, nehmen, nehmen. Das ist alles, was ich jemals tue." }
-    { group:206, id:0, text: "Ohhh, mein Magen! Oh, mein Kopf! 											// Arbeitsuchender" }
+    { group:206, id:0, text: "Ohhh, mein Magen! Oh, mein Kopf!" }
     { group:207, id:0, text: "Eine Seuche könnte jederzeit ausbrechen! Ich hoffe, sie bleibt in den armen Teilen der Stadt!" }
     { group:207, id:1, text: "Dass eine Person meiner Qualität Hunger kennen könnte, ist skandalös!" }
     { group:207, id:2, text: "Ich glaube nicht, dass diese Stadt einen Angriff bewältigen könnte, und ich habe so sehr viel zu verlieren." }

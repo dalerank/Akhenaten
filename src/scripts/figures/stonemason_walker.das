@@ -21,12 +21,12 @@ struct StonemasonWalker : ServiceWalker {
             }
 
             sounds {
-                Sound stonemason_ready { file = "stone_e01.wav"; text = "#stonemason_ready" }
+                Sound stonemason_ready { file = "stone_e02.wav"; text = "#stonemason_ready" }
                 Sound stonemason_going_to_work { file = "stone_e01.wav"; text = "#stonemason_going_to_work" }
                 Sound stonemason_working_ground { file = "stone_e02.wav"; text = "#stonemason_working_ground" }
                 Sound stonemason_working_wall { file = "stone_e02.wav"; text = "#stonemason_working_wall" }
                 Sound stonemason_work_complete { file = "stone_e02.wav"; text = "#stonemason_work_complete" }
-                Sound stonemason_looking_for_work { file = "stone_e01.wav"; text = "#stonemason_looking_for_work" }
+                Sound stonemason_looking_for_work { file = "stone_e02.wav"; text = "#stonemason_looking_for_work" }
                 Sound stonemason_disease_risk { file = "stonemason_disease_risk.wav"; text = "#stonemason_disease_risk" }
                 Sound stonemason_no_food_in_city { file = "stonemason_no_food_in_city.wav"; text = "#stonemason_no_food_in_city" }
                 Sound stonemason_city_have_no_army { file = "stonemason_city_have_no_army.wav"; text = "#stonemason_city_have_no_army" }

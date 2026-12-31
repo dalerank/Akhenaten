@@ -244,6 +244,85 @@ localization_pr = [
      { key: "#noble_low_entertainment", text: "Como posso levar uma vida de luxo se ninguém me entretém como se deve?" }
      { key: "#noble_city_is_good", text: "Esta cidade passa na inspeção, suponho." }
      { key: "#noble_city_is_amazing", text: "Esta cidade não poderia ser melhor!" }
+     { key: "#teacher_festival_info", text: "Num festival se aprende muito sobre a natureza humana." }
+     { key: "#teacher_low_entertainment", text: "Chata, sem graça, tediosa, monótona, sonolenta. Esta cidade é tudo isso." }
+     { key: "#teacher_desease_can_start_at_any_moment", text: "A cidade logo pode aprender que saúde ruim leva a uma peste terrível." }
+     { key: "#teacher_no_food_in_city", text: "Minha mente se alimenta do saber, mas meu corpo tem fome de comida." }
+     { key: "#teacher_city_not_safety", text: "Invasores não teriam dificuldade em atravessar nossas escassas defesas!" }
+     { key: "#teacher_need_workers", text: "A falta de trabalhadores repercute por toda a cidade e limita seus serviços." }
+     { key: "#teacher_gods_are_angry", text: "Os modos sacrílegos da cidade podem fazer os deuses nos fulminar!" }
+     { key: "#teacher_low_rating", text: "Ah, reputação, reputação. Nossa reputação escandalosa convida ao ataque." }
+     { key: "#teacher_much_unemployments", text: "Nem a educação resolve o problema do desemprego nesta cidade." }
+     { key: "#teacher_city_is_good", text: "Esta cidade é absolutamente mediana." }
+     { key: "#teacher_city_much_better", text: "Esta cidade é absolutamente mediana." }
+     { key: "#teacher_city_is_amazing", text: "Esta cidade merece a nota máxima!" }
+     { key: "#buyer_goto_store", text: "O bazar precisa de alguns artigos, e eu vou buscá-los." }
+     { key: "#buyer_back_to_market", text: "Estas mercadorias serão bem-vindas no bazar." }
+     { key: "#buyer_city_has_low_health", text: "Tanta gente adoeceu. Espero que sarem logo, senão pode começar uma peste." }
+     { key: "#buyer_no_food_in_city", text: "Estou morrendo de fome. Quase todos os meus fregueses querem comida, e eu mal consigo me alimentar." }
+     { key: "#buyer_city_have_no_army", text: "Nossas defesas são frágeis. Poderíamos ser invadidos facilmente." }
+     { key: "#buyer_need_workers", text: "É melhor eu tratar muito bem meus ajudantes. Com tantas vagas na cidade, posso perdê-los facilmente." }
+     { key: "#buyer_gods_are_angry", text: "Se não mostrarmos logo mais respeito aos deuses, eles vão nos dar um castigo terrível." }
+     { key: "#buyer_city_is_bad_reputation", text: "Eu nem sonharia em deixar minha reputação cair tanto quanto a desta cidade. Logo poderemos pagar o preço." }
+     { key: "#buyer_too_much_unemployments", text: "Tenho sorte de ter um emprego. Conheço muita gente que está sem trabalho." }
+     { key: "#buyer_low_entertainment", text: "Não acontece absolutamente nada aqui. Queria que houvesse mais espetáculos para ver." }
+     { key: "#buyer_city_is_good", text: "Não vou reclamar desta cidade... mas bem que eu podia." }
+     { key: "#buyer_city_is_amazing", text: "Esta cidade é o máximo!" }
+     { key: "#zookeeper_danger_of_plague", text: "O perigo de doença é tão grande que até as hienas risonhas estão tristes." }
+     { key: "#zookeeper_no_food_in_city", text: "Como vamos alimentar os animais se não conseguimos alimentar a nós mesmos?" }
+     { key: "#zookeeper_defenses_are_weak", text: "Nossas defesas são terrivelmente fracas. Será que devo treinar o hipopótamo para lutar?" }
+     { key: "#zookeeper_need_more_workers", text: "Nem um elefante se lembra de uma falta de trabalhadores pior que esta." }
+     { key: "#zookeeper_gods_are_angry", text: "Quando um deus está zangado, ninguém quer o pescoço esticado como o de uma girafa!" }
+     { key: "#zookeeper_reputation_is_low", text: "O faraó está tão descontente. Espero que não precisem dos animais do zoológico como presentes exóticos!" }
+     { key: "#zookeeper_high_unemployment", text: "Arranjar emprego nesta cidade é mais difícil que capturar um leão selvagem." }
+     { key: "#zookeeper_low_entertainment", text: "A diversão nesta cidade cheira pior que as jaulas dos macacos." }
+     { key: "#zookeeper_city_is_ok", text: "Morar aqui é melhor que dormir na toca dos leões." }
+     { key: "#zookeeper_city_is_amazing", text: "Sou mais feliz morando nesta cidade que um hipopótamo coberto de lama." }
+     { key: "#warship_well_fight_to_the_death", text: "Lutaremos até a morte para defender nossa bela cidade!" }
+     { key: "#warship_enemy_is_too_much_for_us", text: "O inimigo é demais para nós! Se escaparmos, estaremos prontos para lutar outro dia." }
+     { key: "#warship_enemies_coming_this_way", text: "Inimigos vindo para cá!" }
+     { key: "#warship_ready_to_attack_invaders", text: "Somos perigosos como um crocodilo, prontos para atacar os invasores quando chegarem." }
+     { key: "#warship_ready_if_foes_come", text: "Se e quando os inimigos vierem, estaremos prontos para eles." }
+     { key: "#transport_must_protect_our_ship", text: "Remem com mais força! Temos de proteger nosso navio a todo custo!" }
+     { key: "#transport_enemy_is_here", text: "O inimigo chegou! Todos a postos para as manobras." }
+     { key: "#transport_were_prepared", text: "Que venha o ataque! Estamos preparados." }
+     { key: "#transport_ready_if_need_arises", text: "Estamos prontos para servir, se for preciso." }
+     { key: "#fishing_boat_ready", text: "Mais depressa! Só podemos voltar ao trabalho depois que vocês nos descarregarem." }
+     { key: "#fishing_boat_going_to_fish", text: "Mais um dia perfeito para a pesca. Espero que a rede venha cheia como sempre." }
+     { key: "#fishing_boat_fishing", text: "Mais um dia perfeito para a pesca. Espero que a rede venha cheia como sempre." }
+     { key: "#fishing_boat_going_to_wharf", text: "Nosso porão está transbordando, mas vocês precisavam ver o que escapou!" }
+     { key: "#fishing_boat_at_wharf", text: "Mais depressa! Só podemos voltar ao trabalho depois que vocês nos descarregarem." }
+     { key: "#fishing_boat_returning_with_fish", text: "Nosso porão está transbordando, mas vocês precisavam ver o que escapou!" }
+     { key: "#stonemason_ready", text: "Minha obra em pedra vai resistir aos séculos." }
+     { key: "#stonemason_going_to_work", text: "Vou ao monumento dar forma às pedras." }
+     { key: "#stonemason_working_ground", text: "Minha obra em pedra vai resistir aos séculos." }
+     { key: "#stonemason_working_wall", text: "Minha obra em pedra vai resistir aos séculos." }
+     { key: "#stonemason_work_complete", text: "Minha obra em pedra vai resistir aos séculos." }
+     { key: "#stonemason_looking_for_work", text: "Minha obra em pedra vai resistir aos séculos." }
+     { key: "#carpenter_work_my_tools_need_for_monument", text: "Precisam dos meus serviços no monumento!" }
+     { key: "#carpenter_this_monument_will_be_short", text: "Este monumento seria bem baixinho sem as minhas rampas e andaimes." }
+     { key: "#brick_bricklaying_time_at_monument", text: "É hora de assentar tijolos no monumento!" }
+     { key: "#brick_monument_will_be_strong", text: "Com os meus tijolos, este monumento será forte." }
+     { key: "#tomb_artisan_going_to_work", text: "Precisam da minha pintura e do meu reboco no monumento!" }
+     { key: "#tomb_artisan_decorating", text: "Eu registro as histórias do Egito nas paredes dos túmulos reais." }
+     { key: "#robber_maybe_stealing_will_get_attention", text: "Quem sabe, roubando o tesouro dele, eu chame a atenção daquele barba-postiça!" }
+     { key: "#robber_i_take_what_i_want", text: "Eu pego o que quero! Não tentem me impedir!" }
+     { key: "#robber_more_profitable_than_other_jobs", text: "Roubar dá muito mais lucro do que os outros trabalhos desta cidade!" }
+     { key: "#robber_take_take_take", text: "Pegar, pegar, pegar. É só o que eu faço." }
+     { key: "#tomb_robber_gold_should_be_for_living", text: "O ouro devia ser dos vivos, não dos mortos!" }
+     { key: "#tomb_robber_just_think_of_the_fortune", text: "Imagine só a fortuna que terei quando vender todos esses tesouros!" }
+     { key: "#tower_sentry_no_enemies_sighted", text: "Nenhum inimigo à vista, mas estamos prontos mesmo assim." }
+     { key: "#tower_sentry_ready_approaching_enemy", text: "Estamos enrolados como uma áspide, ansiosos para dar o bote no inimigo que se aproxima." }
+     { key: "#tower_sentry_no_trouble_defeating_army", text: "Vocês chamam isso de exército?! Não teremos dificuldade em derrotar esse bando." }
+     { key: "#tower_sentry_enemy_is_fierce", text: "Este inimigo é feroz! Estou fazendo tudo o que posso para derrotá-lo." }
+     { key: "#plagued_i_feel_awful", text: "Ai, meu estômago! Ai, minha cabeça!" }
+     { key: "#reed_to_the_marsh_i_march", text: "Ao pântano eu vou, buscar os juncos de que precisamos." }
+     { key: "#hunter_birds_hunting", text: "As aves são espertas. Voam embora se a gente não chega do jeito certo." }
+     { key: "#hunter_birds_back", text: "Olhem que aves lindas, prontas para assar!" }
+     { key: "#hunter_antelope_hunting", text: "Os antílopes não são páreo para nós!" }
+     { key: "#hunter_antelope_back", text: "Hoje à noite vai ter carne para todo mundo." }
+     { key: "#musician_i_like_festivals", text: "Estes festivais são ótimos! Todo mundo canta junto." }
+     { key: "#senet_i_like_festivals", text: "Olha a cerveja! Cerveja quente, choca e refrescante! Com pouca borra!" }
      { key: "#brick_need_workers", text: "Há poucos trabalhadores nesta cidade. Quem vai me trazer os tijolos aqui em cima?" }
      { key: "#brick_city_is_bad", text: "Nosso bom nome se esfarela como tijolo cru. O faraó está descontente." }
      { key: "#brick_much_unemployment", text: "Quantos braços ociosos! Se fossem cavar argila, nunca me faltariam tijolos." }

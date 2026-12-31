@@ -5135,11 +5135,11 @@ localization_base_hu = [
     { group:201, id:7, text: "Általános8" }
     { group:201, id:8, text: "Általános9" }
     { group:201, id:9, text: "Általános10" }
-    { group:205, id:0, text: "Talán ha meglopnám a kincstárát, az felkeltené annak a hamis szakállasnak a figyelmét! // kocsitoló" }
+    { group:205, id:0, text: "Talán ha meglopnám a kincstárát, az felkeltené annak a hamis szakállasnak a figyelmét!" }
     { group:205, id:1, text: "Elveszem, amit akarok! Ne próbálj megállítani!" }
     { group:205, id:2, text: "A tolvajlás sokkal jövedelmezőbb, mint a többi munka ebben a városban!" }
     { group:205, id:3, text: "Elvenni, elvenni, elvenni. Egész életemben csak ezt csinálom." }
-    { group:206, id:0, text: "Óóó, a gyomrom! Ó, a fejem! // munkakereső" }
+    { group:206, id:0, text: "Óóó, a gyomrom! Ó, a fejem!" }
     { group:207, id:0, text: "Bármikor kitörhet a pestis! Remélem, a város szegényebb részein marad!" }
     { group:207, id:1, text: "Botrányos, hogy egy hozzám hasonló ember éhezhet!" }
     { group:207, id:2, text: "Nem hiszem, hogy ez a város elbírna egy támadást, és nekem olyan sok vesztenivalóm van." }

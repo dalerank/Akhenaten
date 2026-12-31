@@ -426,13 +426,13 @@ struct FishingBoat : Boat {
             }
 
             sounds {
-                Sound fishing_boat_ready { file = "fishing_e01.wav"; text = "#fishing_boat_ready" }
-                Sound fishing_boat_going_to_fish { file = "fishing_e02.wav"; text = "#fishing_boat_going_to_fish" }
-                Sound fishing_boat_fishing { file = "fishing_e03.wav"; text = "#fishing_boat_fishing" }
-                Sound fishing_boat_going_to_wharf { file = "fishing_e01.wav"; text = "#fishing_boat_going_to_wharf" }
-                Sound fishing_boat_at_wharf { file = "fishing_e01.wav"; text = "#fishing_boat_at_wharf" }
+                Sound fishing_boat_ready { file = "fishing_e03.wav"; text = "#fishing_boat_ready" }
+                Sound fishing_boat_going_to_fish { file = "fishing_e01.wav"; text = "#fishing_boat_going_to_fish" }
+                Sound fishing_boat_fishing { file = "fishing_e01.wav"; text = "#fishing_boat_fishing" }
+                Sound fishing_boat_going_to_wharf { file = "fishing_e02.wav"; text = "#fishing_boat_going_to_wharf" }
+                Sound fishing_boat_at_wharf { file = "fishing_e03.wav"; text = "#fishing_boat_at_wharf" }
                 Sound fishing_boat_returning_with_fish { file = "fishing_e02.wav"; text = "#fishing_boat_returning_with_fish" }
-                Sound fishing_boat_looking_for_spot { file = "fishing_e02.wav"; text = "#fishing_boat_looking_for_spot" }
+                Sound fishing_boat_looking_for_spot { file = "fishing_boat_looking_for_spot.wav"; text = "#fishing_boat_looking_for_spot" }
                 Sound fishing_boat_disease_risk { file = "fishing_boat_disease_risk.wav"; text = "#fishing_boat_disease_risk" }
                 Sound fishing_boat_no_food_in_city { file = "fishing_boat_no_food_in_city.wav"; text = "#fishing_boat_no_food_in_city" }
                 Sound fishing_boat_city_have_no_army { file = "fishing_boat_city_have_no_army.wav"; text = "#fishing_boat_city_have_no_army" }

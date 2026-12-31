@@ -1250,7 +1250,7 @@ localization_po = [
   { key: "#pharaoh_city_is_good", text: "Zacne miasto. Ład, chleb i wierność — tak być powinno." }
   { key: "#pharaoh_city_is_amazing", text: "To miasto lśni jak Nil o świcie. Sam Egipt jest dumny!" }
 
-  { key: "#plagued_i_feel_awful", text: "Czuję się okropnie... wszystko wiruje, a ja cały płonę." }
+  { key: "#plagued_i_feel_awful", group:206, id:0 }
   { key: "#plagued_fever_spreads", text: "Gorączka się szerzy. Odsuń się — nie mogę się zatrzymać." }
   { key: "#plagued_no_food_in_city", text: "Puste spichlerze i paląca gorączka. Ładnie tak umierać z głodu." }
   { key: "#plagued_city_have_no_army", text: "Brak fortów? Zaraza weźmie to miasto szybciej niż wróg." }
@@ -1290,10 +1290,10 @@ localization_po = [
   { key: "#rioter_city_is_good", text: "Dobre miasto? Dla bogaczy. Nie dla nas!" }
   { key: "#rioter_city_is_amazing", text: "Wspaniałe ulice do spalenia. Dziś w nocy rozbłysną!" }
 
-  { key: "#robber_maybe_stealing_will_get_attention", text: "Może jak coś ukradnę, ktoś mnie zauważy!" }
-  { key: "#robber_i_take_what_i_want", text: "Biorę, co chcę!" }
-  { key: "#robber_more_profitable_than_other_jobs", text: "Bardziej się opłaca niż inne zajęcia w tym mieście." }
-  { key: "#robber_take_take_take", text: "Brać, brać, brać!" }
+  { key: "#robber_maybe_stealing_will_get_attention", group:205, id:0 }
+  { key: "#robber_i_take_what_i_want", group:205, id:1 }
+  { key: "#robber_more_profitable_than_other_jobs", group:205, id:2 }
+  { key: "#robber_take_take_take", group:205, id:3 }
   { key: "#robber_tax_too_high", text: "Podatki zabierają tobie — ja zabieram pałacowi!" }
   { key: "#robber_wages_too_low", text: "Za niskie płace? Moje ręce znajdą lepszy zarobek." }
   { key: "#robber_no_jobs", text: "Nie ma uczciwej pracy? Trudno. Nieuczciwa popłaca." }
@@ -1335,10 +1335,10 @@ localization_po = [
   { key: "#soldier_city_is_good", text: "Porządne miasto. Warto go bronić." }
   { key: "#soldier_city_is_amazing", text: "Najlepsze miasto, jakiego strzegłem. Za faraona!" }
 
-  { key: "#tower_sentry_no_enemies_sighted", text: "Wroga nie widać. Na murze spokój." }
-  { key: "#tower_sentry_ready_approaching_enemy", text: "Gotuj się! Wróg nadchodzi — wypuścić strzały!" }
-  { key: "#tower_sentry_no_trouble_defeating_army", text: "Z wieży rozbijemy tę armię bez trudu." }
-  { key: "#tower_sentry_enemy_is_fierce", text: "To zażarty wróg. Utrzymać mur dla faraona!" }
+  { key: "#tower_sentry_no_enemies_sighted", group:252, id:0 }
+  { key: "#tower_sentry_ready_approaching_enemy", group:252, id:1 }
+  { key: "#tower_sentry_no_trouble_defeating_army", group:252, id:2 }
+  { key: "#tower_sentry_enemy_is_fierce", group:252, id:3 }
   { key: "#tower_sentry_disease_risk", text: "Gorączka na murach. Trudno czuwać, gdy ręce drżą." }
   { key: "#tower_sentry_no_food_in_city", text: "Puste spichlerze? Głodny wartownik marnie pilnuje." }
   { key: "#tower_sentry_need_workers", text: "Z góry widzę całe miasto: pracy mnóstwo, a robotników za mało." }
@@ -1349,12 +1349,12 @@ localization_po = [
   { key: "#tower_sentry_city_is_good", text: "Porządne miasto. Warto go strzec z tej wieży." }
   { key: "#tower_sentry_city_is_amazing", text: "Najlepsze miasto, nad jakim czuwałem. Za faraona!" }
 
-  { key: "#stonemason_ready", text: "Kamień gotowy. Czas wznosić monument!" }
-  { key: "#stonemason_going_to_work", text: "Idę na budowę — te bloki same się nie ułożą." }
-  { key: "#stonemason_working_ground", text: "Kładę kamień na twardym gruncie. Powolutku." }
-  { key: "#stonemason_working_wall", text: "Na mur z kolejną warstwą kamienia!" }
-  { key: "#stonemason_work_complete", text: "Na razie robota skończona. Wracam do gildii." }
-  { key: "#stonemason_looking_for_work", text: "Szukam następnego miejsca na kamień." }
+  { key: "#stonemason_ready", group:218, id:1 }
+  { key: "#stonemason_going_to_work", group:218, id:0 }
+  { key: "#stonemason_working_ground", group:218, id:1 }
+  { key: "#stonemason_working_wall", group:218, id:1 }
+  { key: "#stonemason_work_complete", group:218, id:1 }
+  { key: "#stonemason_looking_for_work", group:218, id:1 }
   { key: "#stonemason_disease_risk", text: "Gorączka na budowie. Trudno dźwigać kamień, gdy ręce drżą." }
   { key: "#stonemason_no_food_in_city", text: "Puste spichlerze? Głodny kamieniarz kładzie krzywe warstwy." }
   { key: "#stonemason_city_have_no_army", text: "Brak fortów? Jeden najazd i z monumentu zostanie gruz." }
@@ -1366,7 +1366,7 @@ localization_po = [
   { key: "#stonemason_city_is_good", text: "To solidne miasto! Dobre fundamenty pod wielkie monumenty." }
   { key: "#stonemason_city_is_amazing", text: "Najlepsze miasto, dla jakiego budowałem. Te kamienie przetrwają wieki!" }
 
-  { key: "#reed_to_the_marsh_i_march", text: "Na mokradła maszeruję!" }
+  { key: "#reed_to_the_marsh_i_march", group:215, id:0 }
   { key: "#reed_will_make_some_fine_papyrus", text: "Ta trzcina przemieni się we wspaniały papirus." }
   { key: "#reed_disease_risk", text: "Gorączka na moczarach. Trudno ciąć trzcinę, gdy ręce drżą." }
   { key: "#reed_no_food_in_city", text: "Puste spichlerze? Głodny zbieracz trzciny wiąże krzywe snopki." }
@@ -1753,18 +1753,18 @@ localization_po = [
   { key: "#homeless_city_bad_reputation", text: "Reputacja tego miasta jest tak marna jak moje posłanie." }
   { key: "#homeless_city_is_good", text: "Innym to miasto chyba służy. Ja potrzebuję tylko drzwi, które się przede mną otworzą." }
 
-  { key: "#buyer_goto_store", text: "Ruszam do spichlerza i magazynu. Życzcie mi mocnych nóg!" }
-  { key: "#buyer_back_to_market", text: "Wracam na bazar z pełnym ładunkiem. Nie guzdrać się, chłopcy!" }
-  { key: "#buyer_city_has_low_health", text: "Ludzie chorują — a i tak chcą świeżego jedzenia na stole." }
-  { key: "#buyer_no_food_in_city", text: "Puste spichlerze! Czym mam napełnić te kosze?" }
-  { key: "#buyer_city_have_no_army", text: "Żadnych fortów? Rabusie mogą porwać każdy kosz na drodze." }
-  { key: "#buyer_much_unemployments", text: "Tyle bezczynnych rąk, a nikt nie pomoże mi nosić towaru." }
-  { key: "#buyer_gods_are_angry", text: "Bogowie się gniewają. Z nimi nawet na bazarze nic się nie utarguje." }
-  { key: "#buyer_city_is_bad_reputation", text: "To miasto ma tak złą reputację, że kupcy boją się tu przysyłać wozy." }
-  { key: "#buyer_too_much_unemployments", text: "Duże bezrobocie. A głodny to marny klient." }
-  { key: "#buyer_low_entertainment", text: "Od wieków nie było festiwalu. Trochę muzyki skróciłoby mi drogę." }
-  { key: "#buyer_city_is_good", text: "Dobre to miasto — krótkie drogi i pełne półki." }
-  { key: "#buyer_city_is_amazing", text: "Najlepsze miasto dla handlarki z bazaru! Wszystko, czego trzeba, mam tuż za rogiem." }
+  { key: "#buyer_goto_store", group:219, id:10 }
+  { key: "#buyer_back_to_market", group:219, id:11 }
+  { key: "#buyer_city_has_low_health", group:219, id:0 }
+  { key: "#buyer_no_food_in_city", group:219, id:1 }
+  { key: "#buyer_city_have_no_army", group:219, id:2 }
+  { key: "#buyer_need_workers", group:219, id:3 }
+  { key: "#buyer_gods_are_angry", group:219, id:4 }
+  { key: "#buyer_city_is_bad_reputation", group:219, id:5 }
+  { key: "#buyer_too_much_unemployments", group:219, id:6 }
+  { key: "#buyer_low_entertainment", group:219, id:7 }
+  { key: "#buyer_city_is_good", group:219, id:8 }
+  { key: "#buyer_city_is_amazing", group:219, id:9 }
 
   { key: "#marketboy_these_baskets_are_too_heavy", text: "Te kosze są za ciężkie dla takiego malca jak ja!" }
   { key: "#marketboy_bossy_lady_makes_me_carry_goods", text: "Ta rządzicha każe mi cały dzień dźwigać towary!" }
@@ -1798,8 +1798,8 @@ localization_po = [
   { key: "#engineer_so_many_places_in_poor_condition", text: "Tyle miejsc jest w kiepskim stanie, że ledwo nadążam." }
   { key: "#engineer_city_is_amazing", text: "To miasto ma wszystko, czego serce architekta zapragnie!" }
 
-  { key: "#brick_bricklaying_time_at_monument", text: "Pora układać cegły na monumencie!" }
-  { key: "#brick_monument_will_be_strong", text: "Ten monument będzie mocny!" }
+  { key: "#brick_bricklaying_time_at_monument", group:217, id:0 }
+  { key: "#brick_monument_will_be_strong", group:217, id:1 }
   { key: "#brick_waiting_for_bricks", text: "Wciąż czekam na te cegły. Ruszać się, chłopi!" }
   { key: "#brick_looking_for_spot", text: "Szukam kolejnego odcinka muru do postawienia." }
   { key: "#brick_work_statue", text: "Trochę zaprawy i ten posąg znów będzie dumnie stał." }
@@ -1816,8 +1816,8 @@ localization_po = [
   { key: "#brick_city_is_good", text: "Solidne miasto! Dobre fundamenty pod wielkie monumenty." }
   { key: "#brick_city_is_amazing", text: "Najlepsze miasto, w jakim budowałem. Te mury będą stać wiecznie!" }
 
-  { key: "#carpenter_work_my_tools_need_for_monument", text: "Moje narzędzia są potrzebne przy monumencie!" }
-  { key: "#carpenter_this_monument_will_be_short", text: "Z tym monumentem szybko pójdzie — drewno już gotowe." }
+  { key: "#carpenter_work_my_tools_need_for_monument", group:216, id:0 }
+  { key: "#carpenter_this_monument_will_be_short", group:216, id:1 }
   { key: "#carpenter_work_wall", text: "Najpierw rusztowanie. Prawdziwa robota zaczyna się na górze." }
   { key: "#carpenter_looking_for_spot", text: "Szukam kolejnej belki do osadzenia." }
   { key: "#carpenter_return_to_guild", text: "Wracam do gildii. Znów mam trociny we włosach." }
@@ -1985,12 +1985,12 @@ localization_po = [
   { key: "#governor_city_is_good", text: "Solidne miasto! Porządek na ulicach i pełny skarbiec." }
   { key: "#governor_city_is_amazing", text: "Najwspanialsze miasto, jakim zarządzałem. Sam faraon byłby dumny!" }
 
-  { key: "#fishing_boat_ready", text: "Łódź gotowa przy przystani. Załoga czeka na przypływ." }
-  { key: "#fishing_boat_going_to_fish", text: "Wypływamy na łowiska." }
-  { key: "#fishing_boat_fishing", text: "Wyciągamy ryby. Trzymać mocno sieci!" }
-  { key: "#fishing_boat_going_to_wharf", text: "Wracamy na przystań z pustą ładownią." }
-  { key: "#fishing_boat_at_wharf", text: "Cumujemy przy przystani. Szykujemy się do kolejnego rejsu." }
-  { key: "#fishing_boat_returning_with_fish", text: "Wracamy z pełnym połowem!" }
+  { key: "#fishing_boat_ready", group:211, id:2 }
+  { key: "#fishing_boat_going_to_fish", group:211, id:0 }
+  { key: "#fishing_boat_fishing", group:211, id:0 }
+  { key: "#fishing_boat_going_to_wharf", group:211, id:1 }
+  { key: "#fishing_boat_at_wharf", group:211, id:2 }
+  { key: "#fishing_boat_returning_with_fish", group:211, id:1 }
   { key: "#fishing_boat_looking_for_spot", text: "Szukam łowiska. Zdradliwe te wody." }
   { key: "#fishing_boat_disease_risk", text: "Port cuchnie chorobą. Ciężko łowić, gdy załoga słaba." }
   { key: "#fishing_boat_no_food_in_city", text: "Spichlerze w mieście puste? Dobrze — będą chcieli naszych ryb." }
@@ -2070,7 +2070,7 @@ localization_po = [
 
   { key: "#hunter_antelope_investigate", text: "Ślady kopyt w pyle... przechodziła tędy antylopa." }
   { key: "#hunter_antelope_chase", text: "Tam gna susami! Szybka jak wiatr, ale mój oszczep jest szybszy." }
-  { key: "#hunter_antelope_hunting", text: "Antylopy nie mają z nami szans! Rogi ich nie uratują." }
+  { key: "#hunter_antelope_hunting", text: "Antylopy nie mają z nami szans!" }
   { key: "#hunter_antelope_back", text: "Dziś wieczorem każdy dostanie kawał mięsa." }
   { key: "#hunter_antelope_reroute_packed", text: "Zdobycz ciężka, a droga nie ta. Poszukam innej do chaty myśliwych." }
   { key: "#hunter_antelope_look_packed", text: "Z tą antylopą na barkach potrzebuję wolnej drogi do domu." }
@@ -2088,8 +2088,8 @@ localization_po = [
 
   { key: "#hunter_birds_investigate", text: "Pióra w trzcinach... żerowało tu stado." }
   { key: "#hunter_birds_chase", text: "Poderwały się! Moje strzały strącą parę z nich." }
-  { key: "#hunter_birds_hunting", text: "Chytre te ptaki!" }
-  { key: "#hunter_birds_back", text: "Te ptaki aż proszą się na rożen!" }
+  { key: "#hunter_birds_hunting", group:210, id:0 }
+  { key: "#hunter_birds_back", group:210, id:1 }
   { key: "#hunter_birds_reroute_packed", text: "Ciężka sieć ptaków, zła ścieżka. Znajdę inną drogę powrotną." }
   { key: "#hunter_birds_look_packed", text: "Z tą zdobyczą potrzebuję wolnej drogi do chaty myśliwych." }
   { key: "#hunter_birds_unloading", text: "Świeże ptactwo do chaty myśliwych. Kucharze będą mieli robotę." }
@@ -2114,7 +2114,7 @@ localization_po = [
   { key: "#lumberjack_city_is_good", text: "Solidne miasto! Dobre drewno zasługuje na dobre fundamenty." }
   { key: "#lumberjack_city_is_amazing", text: "Najlepsze miasto, dla którego rąbałem drewno. Te belki wytrzymają wiecznie!" }
 
-  { key: "#musician_i_like_festivals", text: "Te festiwalowe tłumy są cudowne! Wszyscy śpiewają razem z nami." }
+  { key: "#musician_i_like_festivals", group:227, id:10 }
 
   { key: "#musician_city_heath_too_low", text: "Jeśli zdrowie w mieście się nie poprawi, będę grał same pieśni żałobne." }
   { key: "#musician_no_food_in_city", text: "Zaśpiewałbym za kolację, ale w tym mieście brakuje jedzenia." }
@@ -2150,7 +2150,7 @@ localization_po = [
   { key: "#senet_low_entertainment", group:229, id:7 }
   { key: "#senet_city_is_good", group:229, id:8 }
   { key: "#senet_city_is_amazing", group:229, id:9 }
-  { key: "#senet_i_like_festivals", text: "Festiwalowe rozgrywki są najlepsze. Każdy chce zagrać partię." }
+  { key: "#senet_i_like_festivals", group:229, id:10 }
 
 
   
@@ -2396,22 +2396,22 @@ localization_po = [
   { key: "#scriber_city_is_ok", group:207, id:8 }
   { key: "#scriber_city_is_amazing", group:207, id:9 }
 
-  { key: "#teacher_festival_info", text: "Festiwale uczą nie mniej niż papirusy — miastu przydałby się następny." }
-  { key: "#teacher_low_entertainment", text: "Od wieków żadnych występów. Nawet uczniom nudzą się same hieroglify." }
-  { key: "#teacher_desease_can_start_at_any_moment", text: "Choroba na ulicach. Trudno uczyć, gdy młodych trawi gorączka." }
-  { key: "#teacher_no_food_in_city", text: "Puste spichlerze? Głodny uczeń słabo się uczy." }
-  { key: "#teacher_city_not_safety", text: "Żadnych fortów? Szkoła to marne schronienie przed najeźdźcą." }
-  { key: "#teacher_need_workers", text: "Potrzeba nam więcej pracowników — sama nauka nie obsadzi wszystkich posad." }
-  { key: "#teacher_gods_are_angry", text: "Bogowie wyglądają na zagniewanych. Nawet najmędrsze teksty ostrzegają przed ich gniewem." }
-  { key: "#teacher_low_rating", text: "Mamy kiepskie notowania u faraona. Dzieje nie będą dla nas łaskawe." }
-  { key: "#teacher_much_unemployments", text: "Tylu bezrobotnych. Przynajmniej mają czas na naukę." }
-  { key: "#teacher_city_is_good", text: "Niezłe to miasto, żeby się uczyć i nauczać." }
-  { key: "#teacher_city_much_better", text: "Tu jest o wiele lepiej niż w miastach, o których czytałem." }
-  { key: "#teacher_city_is_amazing", text: "Nie uczyłem w lepszym mieście. Ci uczniowie będą tworzyć historię!" }
+  { key: "#teacher_festival_info", group:235, id:10 }
+  { key: "#teacher_low_entertainment", group:235, id:7 }
+  { key: "#teacher_desease_can_start_at_any_moment", group:235, id:0 }
+  { key: "#teacher_no_food_in_city", group:235, id:1 }
+  { key: "#teacher_city_not_safety", group:235, id:2 }
+  { key: "#teacher_need_workers", group:235, id:3 }
+  { key: "#teacher_gods_are_angry", group:235, id:4 }
+  { key: "#teacher_low_rating", group:235, id:5 }
+  { key: "#teacher_much_unemployments", group:235, id:6 }
+  { key: "#teacher_city_is_good", group:235, id:8 }
+  { key: "#teacher_city_much_better", group:235, id:8 }
+  { key: "#teacher_city_is_amazing", group:235, id:9 }
 
   { key: "#tomb_artisan_ready", text: "Glina i farba gotowe. Czas przystroić grobowiec!" }
-  { key: "#tomb_artisan_going_to_work", text: "Idę do grobowca — ściany czekają na barwy." }
-  { key: "#tomb_artisan_decorating", text: "Pewną ręką. Te ściany będą przemawiać przez wieczność." }
+  { key: "#tomb_artisan_going_to_work", group:247, id:0 }
+  { key: "#tomb_artisan_decorating", group:247, id:1 }
   { key: "#tomb_artisan_return_home", text: "Na razie koniec zdobienia. Wracam do gildii." }
   { key: "#tomb_artisan_disease_risk", text: "W szybach panuje gorączka. Trudno malować drżącą ręką." }
   { key: "#tomb_artisan_no_food_in_city", text: "Puste spichlerze? Głodny rzemieślnik maluje krzywe kreski." }
@@ -2421,8 +2421,8 @@ localization_po = [
   { key: "#tomb_artisan_city_is_good", text: "Solidne to miasto! Piękne grobowce dla wielkich władców." }
   { key: "#tomb_artisan_city_is_amazing", text: "Nie malowałem w lepszym mieście. Te ściany przetrwają wieki!" }
 
-  { key: "#tomb_robber_gold_should_be_for_living", text: "Złoto w grobowcach? Powinno służyć żywym!" }
-  { key: "#tomb_robber_just_think_of_the_fortune", text: "Pomyśl tylko, jaka fortuna czeka w tym grobowcu!" }
+  { key: "#tomb_robber_gold_should_be_for_living", group:248, id:0 }
+  { key: "#tomb_robber_just_think_of_the_fortune", group:248, id:1 }
   { key: "#tomb_robber_tax_too_high", text: "Podatki okradają ciebie — ja okradam umarłych!" }
   { key: "#tomb_robber_wages_too_low", text: "Niskie płace? Grobowce płacą lepiej niż uczciwa praca." }
   { key: "#tomb_robber_no_jobs", text: "Nie ma uczciwej pracy? Trudno. Rabowanie grobów się opłaca." }
@@ -2447,27 +2447,27 @@ localization_po = [
   { key: "#dentist_city_is_ok", text: "To miasto jest w porządku. Tylko parę dziurek!" }
   { key: "#dentist_city_is_amazing", text: "To miasto ma najpiękniejszy uśmiech w całym Egipcie." }
 
-  { key: "#zookeeper_danger_of_plague", text: "Zaraza na ulicach? Nie zaryzykuję przyniesienia choroby zwierzętom." }
-  { key: "#zookeeper_no_food_in_city", text: "Puste spichlerze dla ludzi — a zwierzęta w klatkach wciąż trzeba karmić. Tak dłużej być nie może." }
-  { key: "#zookeeper_defenses_are_weak", text: "Wrogowie u bram? Klatki na zamek, a goście pod dach." }
-  { key: "#zookeeper_need_more_workers", text: "Wszędzie szukają ludzi — nawet w zoo przydałoby się więcej dozorców." }
-  { key: "#zookeeper_gods_are_angry", text: "Gniew bogów niepokoi zwierzęta. Powinniśmy okazywać bogom więcej czci." }
-  { key: "#zookeeper_reputation_is_low", text: "O naszym mieście krążą opowieści dziksze niż głodny lew. Mogą nas zaatakować." }
-  { key: "#zookeeper_high_unemployment", text: "Tyle bezczynnych rąk. Zwierzęta przynajmniej nie narzekają na nadgodziny." }
-  { key: "#zookeeper_low_entertainment", text: "Od wieków żadnych festiwali. Zoo to ostatnie widowisko w mieście." }
-  { key: "#zookeeper_city_is_ok", text: "Niezłe to miasto — zwierzęta wyglądają na zadowolone, i ja też." }
-  { key: "#zookeeper_city_is_amazing", text: "Lepszego miasta dozorca nie mógłby chcieć. Nawet lwy mruczą na cześć faraona!" }
+  { key: "#zookeeper_danger_of_plague", group:309, id:0 }
+  { key: "#zookeeper_no_food_in_city", group:309, id:1 }
+  { key: "#zookeeper_defenses_are_weak", group:309, id:2 }
+  { key: "#zookeeper_need_more_workers", group:309, id:3 }
+  { key: "#zookeeper_gods_are_angry", group:309, id:4 }
+  { key: "#zookeeper_reputation_is_low", group:309, id:5 }
+  { key: "#zookeeper_high_unemployment", group:309, id:6 }
+  { key: "#zookeeper_low_entertainment", group:309, id:7 }
+  { key: "#zookeeper_city_is_ok", group:309, id:8 }
+  { key: "#zookeeper_city_is_amazing", group:309, id:9 }
 
-  { key: "#warship_well_fight_to_the_death", text: "Będziemy walczyć na śmierć i życie! Za faraona i rzekę!" }
-  { key: "#warship_enemy_is_too_much_for_us", text: "Ten wróg to dla nas za wiele. Odwrót do przystani!" }
-  { key: "#warship_enemies_coming_this_way", text: "Wróg płynie w naszą stronę! Łucznicy, gotuj broń!" }
-  { key: "#warship_ready_to_attack_invaders", text: "Gotowi uderzyć na najeźdźców. Nil jest nasz." }
-  { key: "#warship_ready_if_foes_come", text: "Jesteśmy gotowi na wroga. Nasz kadłub jest mocny." }
+  { key: "#warship_well_fight_to_the_death", group:249, id:0 }
+  { key: "#warship_enemy_is_too_much_for_us", group:249, id:1 }
+  { key: "#warship_enemies_coming_this_way", group:249, id:2 }
+  { key: "#warship_ready_to_attack_invaders", group:249, id:3 }
+  { key: "#warship_ready_if_foes_come", group:249, id:4 }
 
-  { key: "#transport_must_protect_our_ship", text: "Musimy chronić nasz statek i wojsko na pokładzie." }
-  { key: "#transport_enemy_is_here", text: "Wróg tu jest! Chronić transportowiec!" }
-  { key: "#transport_were_prepared", text: "Jesteśmy gotowi. Wojsko może wejść na pokład na rozkaz." }
-  { key: "#transport_ready_if_need_arises", text: "Gotowi w razie potrzeby. Żołnierze faraona czekają." }
+  { key: "#transport_must_protect_our_ship", group:250, id:0 }
+  { key: "#transport_enemy_is_here", group:250, id:1 }
+  { key: "#transport_were_prepared", group:250, id:2 }
+  { key: "#transport_ready_if_need_arises", group:250, id:3 }
 
   { key: "#embalmer_concerned_about_plague", text: "Sądząc po liczbie chorych ludzi w tym mieście, wkrótce mogę mieć pełne ręce roboty!" }
   { key: "#embalmer_no_food_in_city", text: "Jestem bardzo głodny. Niebawem będę chudszy od mumii!" }

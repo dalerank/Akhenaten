@@ -4953,11 +4953,11 @@ localization_base_en = [
     { group:201, id:7, text: "Generic8" }
     { group:201, id:8, text: "Generic9" }
     { group:201, id:9, text: "Generic10" }        
-    { group:205, id:0, text: "Maybe stealing from his treasury will get that false beard's attention! // cart_pusher" }
+    { group:205, id:0, text: "Maybe stealing from his treasury will get that false beard's attention!" }
     { group:205, id:1, text: "I take what I want! Don't try to stop me!" }
     { group:205, id:2, text: "Thievery is a lot more profitable than other jobs in this city!" }
     { group:205, id:3, text: "Take, take, take. That's all I ever do." }
-    { group:206, id:0, text: "Ohhh, my stomach! Oh, my head! 											// labor seeker" }
+    { group:206, id:0, text: "Ohhh, my stomach! Oh, my head!" }
     { group:207, id:0, text: "Plague could break out at any time! I hope it stays in the poor parts of town!" }
     { group:207, id:1, text: "That a person of my quality could know hunger is scandalous!" }
     { group:207, id:2, text: "I don't think this city could handle an attack, and I have so very much to lose." }
