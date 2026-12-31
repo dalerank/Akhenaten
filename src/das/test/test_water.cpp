@@ -15,7 +15,6 @@
 #include "figure/figure_impl.h"
 #include "figure/formation.h"
 #include "figure/route.h"
-#include "figuretype/figure_plagued_citizen.h"
 #include "figuretype/figure_trader_ship.h"
 #include "game/resource.h"
 #include "grid/figure.h"

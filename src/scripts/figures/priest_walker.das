@@ -1,6 +1,7 @@
 module priest_walker
 
 require service_walker
+require plague_cure
 require figure_config
 
 struct Line {

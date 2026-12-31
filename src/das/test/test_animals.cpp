@@ -23,7 +23,6 @@
 #include "figure/formation_layout.h"
 #include "figuretype/figure_animal.h"
 #include "figuretype/figure_missile.h"
-#include "figuretype/figure_plagued_citizen.h"
 #include "grid/grid.h"
 #include "grid/road_access.h"
 #include "grid/routing/routing.h"

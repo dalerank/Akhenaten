@@ -428,8 +428,8 @@ int figure::roam_ticks(int num_ticks) {
             int came_from_direction = (previous_tile_direction + 4) % 8;
             int road_tiles[8];
             e_permission permission = get_permission_for_figure();
-            const bool ignore_roadblocks = dcast() && dcast()->ignores_roadblocks();
-            int adjacent_road_tiles = map_get_adjacent_road_tiles_for_roaming(tile.grid_offset(), road_tiles, permission, ignore_roadblocks);
+            int adjacent_road_tiles = map_get_adjacent_road_tiles_for_roaming(tile.grid_offset(), road_tiles,
+              permission, params().ignores_roadblocks);
             if (adjacent_road_tiles == 3 && map_get_diagonal_road_tiles_for_roaming(tile.grid_offset(), road_tiles) >= 5) {
                 // go in the straight direction of a double-wide road
                 adjacent_road_tiles = 2;

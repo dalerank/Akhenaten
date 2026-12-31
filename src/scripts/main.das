@@ -32,6 +32,7 @@ require figures/rioter_walker
 require figures/protestor_walker
 require figures/drunkard_walker
 require figures/plagued_citizen_walker
+require figures/plague_cure
 require figures/architect_walker
 require figures/fireman_walker
 require figures/lumberjack_walker

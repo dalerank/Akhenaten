@@ -13,7 +13,6 @@
 #include "figure/figure.h"
 #include "figure/figure_impl.h"
 #include "figure/formation.h"
-#include "figuretype/figure_plagued_citizen.h"
 #include "game/game_events.h"
 #include "core/animkeys.h"
 #include "game/resource.h"

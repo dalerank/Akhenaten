@@ -81,6 +81,7 @@ struct city_health_t {
     int32_t malaria_message_building;
 
     static void infect_house(building& main);
+    static void create_plague_carrier(const building& house);
     static void lower_disease_risk(building& b, int amount);
     static void lower_malaria_risk(building& b, int amount);
 

@@ -3,11 +3,11 @@
 
 #include "core/calc.h"
 #include "city/city_figures.h"
+#include "das/das_vm.h"
 #include "figure/formation.h"
 #include "figure/movement.h"
 #include "figure/route.h"
 #include "figuretype/figure_enemy_transport.h"
-#include "figuretype/figure_plagued_citizen.h"
 #include "figuretype/figure_soldier.h"
 #include "game/difficulty.h"
 #include "game/resource.h"
@@ -622,7 +622,11 @@ void figure::figure_combat_attack_figure_at(int grid_offset) {
         else if (my_category == figure_category_hostile && opponent_category == figure_category_animal)
             attack = true;
 
-        if (figure_plagued_citizen::cure_on_meeting(*this, *opponent)) {
+        const bool meets_plague = has_type(FIGURE_PLAGUED_CITIZEN) || opponent->has_type(FIGURE_PLAGUED_CITIZEN);
+        if (meets_plague
+            && das_vm()
+              .script_call("cure_on_meeting", {bvariant((int32_t)id), bvariant((int32_t)opponent_id_tile)})
+              .as_bool()) {
             return;
         }
 

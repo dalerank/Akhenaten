@@ -21,7 +21,6 @@
 #include "city/coverage.h"
 #include "city/city_message.h"
 #include "core/random.h"
-#include "figuretype/figure_plagued_citizen.h"
 #include "scenario/scenario.h"
 #include "game/simulation.h"
 #include "game/simulation_time.h"
@@ -152,6 +151,10 @@ void city_health_t::lower_malaria_risk(building& b, int amount) {
     d.malaria_risk = (uint16_t)std::max(0, d.malaria_risk - amount);
 }
 
+void city_health_t::create_plague_carrier(const building& house) {
+    das_vm().script_call("create_plagued_citizen", {bvariant((int32_t)house.id)});
+}
+
 bool city_health_t::start_plague(bool random_house) {
     building_house* chosen = nullptr;
     int best_risk = 0;
@@ -181,7 +184,7 @@ bool city_health_t::start_plague(bool random_house) {
     }
 
     infect_house(chosen->base);
-    figure_plagued_citizen::create_at_house(chosen->base);
+    create_plague_carrier(chosen->base);
     plague_message_building = chosen->id();
     return true;
 }
@@ -394,7 +397,7 @@ void city_health_t::start_disease(int total_people, bool force, int plague_peopl
         people_to_plague -= house->house_population();
         city_health_t::infect_house(main->base);
         if (!!game_features::gameplay_change_plagued_citizen_remake) {
-            figure_plagued_citizen::create_at_house(main->base);
+            city_health_t::create_plague_carrier(main->base);
         }
     };
 
@@ -455,7 +458,7 @@ void city_health_t::start_disease(int total_people, bool force, int plague_peopl
 
     // OG city_health_start_plague_at_house: one carrier from the outbreak's house.
     if (!game_features::gameplay_change_plagued_citizen_remake.to_bool()) {
-        figure_plagued_citizen::create_at_house(*warn_building);
+        create_plague_carrier(*warn_building);
     }
 
     change(10);

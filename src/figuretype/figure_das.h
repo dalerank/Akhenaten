@@ -49,6 +49,12 @@ public:
         }
     }
 
+    virtual void figure_dying_action() override {
+        if (!das_vm().figure_call(DAS_FIGURE_DYING, this->base)) {
+            Base::figure_dying_action();
+        }
+    }
+
     virtual void figure_action() override {
         OZZY_PROFILER_FUNCTION();
         das_vm().figure_call(DAS_FIGURE_ACTION, this->base);

@@ -45,8 +45,6 @@ public:
     void setup_phrase();
 
     virtual int provide_service() { return 0; }
-    // Plague carriers pass roadblocks freely (original Pharaoh).
-    virtual bool ignores_roadblocks() const { return false; }
     virtual bool sets_own_height() const { return false; }
     virtual void update_animation();
     virtual void update_day() {}

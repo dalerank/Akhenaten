@@ -229,6 +229,7 @@ namespace {
         static void figure_set_flag(figure& f, int32_t flag, bool value) { f.set_flag((e_figure_flag)flag, value); }
         static bool figure_in_attack(const figure& f) { return f.in_attack(); }
         static void figure_fight(figure& f) { f.figure_combat_handle_attack(); }
+        static void figure_rot_corpse(figure& f) { f.figure_combat_handle_corpse(); }
         static void figure_poof(figure& f) { f.poof(); }
         static void figure_play_attack_sound(figure& f) { f.play_attack_sound(); }
         static void figure_play_die_sound(figure& f) { f.play_die_sound(); }
@@ -637,6 +638,7 @@ const std::array<das_hook_spec, DAS_FIGURE_HOOKS> das_figure_hook_specs = {{
   {"provide_service", 0, nullptr, das::Type::tInt},
   {"destroy", 0},
   {"kill", 0},
+  {"dying_action", 0},
 }};
 
 const std::array<das_hook_spec, DAS_BUILDING_HOOKS> das_building_hook_specs = {{
@@ -1612,6 +1614,9 @@ public:
           ->args({"f"});
         addExtern<DAS_BIND_FUN(das_city_bindings::figure_fight)>(*this, lib, "fight",
           SideEffects::modifyArgumentAndExternal, "das_city_bindings::figure_fight")
+          ->args({"f"});
+        addExtern<DAS_BIND_FUN(das_city_bindings::figure_rot_corpse)>(*this, lib, "rot_corpse",
+          SideEffects::modifyArgumentAndExternal, "das_city_bindings::figure_rot_corpse")
           ->args({"f"});
         addExtern<DAS_BIND_FUN(das_city_bindings::figure_poof)>(*this, lib, "poof",
           SideEffects::modifyArgumentAndExternal, "das_city_bindings::figure_poof")

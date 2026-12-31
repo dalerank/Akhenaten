@@ -25,7 +25,6 @@
 #include "figure/figure_impl.h"
 #include "figure/formation.h"
 #include "figuretype/figure_cartpusher.h"
-#include "figuretype/figure_plagued_citizen.h"
 #include "game/simulation_time.h"
 #include "game/game_events.h"
 #include "game/resource.h"

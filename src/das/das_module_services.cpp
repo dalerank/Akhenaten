@@ -11,7 +11,6 @@
 #include "figure/figure.h"
 #include "figure/service.h"
 #include "figure/visited_houses.h"
-#include "figuretype/figure_plagued_citizen.h"
 #include "grid/road_access.h"
 #include "grid/terrain.h"
 #include "scenario/scenario.h"
@@ -159,10 +158,6 @@ namespace {
               [&](building* b, figure*) { city_health_t::lower_malaria_risk(*b, amount); });
         }
 
-        static void cure_plagued_nearby(figure& f, int32_t radius) {
-            figure_plagued_citizen::cure_nearby(f.tile, radius);
-        }
-
         static void cure_plague(building& b) {
             if (b.has_plague) {
                 b.has_plague = false;
@@ -252,9 +247,6 @@ void das_bind_services(das::Module& module, das::ModuleLibrary& lib) {
     addExtern<DAS_BIND_FUN(B::lower_malaria_risk_nearby)>(module, lib, "lower_malaria_risk_nearby", change,
       "B::lower_malaria_risk_nearby")
       ->args({"f", "amount"});
-    addExtern<DAS_BIND_FUN(B::cure_plagued_nearby)>(module, lib, "cure_plagued_nearby", change,
-      "B::cure_plagued_nearby")
-      ->args({"f", "radius"});
     addExtern<DAS_BIND_FUN(B::cure_plague)>(module, lib, "cure_plague", SideEffects::modifyArgument, "B::cure_plague")
       ->args({"b"});
     addExtern<DAS_BIND_FUN(B::blood_river_active)>(module, lib, "blood_river_active", read, "B::blood_river_active");

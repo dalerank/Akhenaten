@@ -40,11 +40,6 @@ let corpse_frames = fixed_array(
     CorpseFrame(from_tick = 288, frame = 0)
 )
 
-let temple_complexes = fixed_array(
-    BuildingType.temple_complex_osiris, BuildingType.temple_complex_ra, BuildingType.temple_complex_ptah,
-    BuildingType.temple_complex_seth, BuildingType.temple_complex_bast
-)
-
 function advance_action(var f : Figure; action : Action) {
     f.advance_action(int(action))
 }
@@ -58,21 +53,6 @@ function corpse_frame(ticks : int) : int {
         frame = row.frame
     }
     return frame
-}
-
-function bast_complex_has_altar() : bool {
-    for (complex in temple_complexes) {
-        if (temple_complex_id(complex) != 0) {
-            return complex == BuildingType.temple_complex_bast && temple_complex_has_altar(complex)
-        }
-    }
-    return false
-}
-
-function cures_plague(var healer : Figure) : bool {
-    let kind = healer.figure_type
-    return (kind == FigureType.herbalist
-        || kind == FigureType.priest && healer.home_god == int(God.god_bast) && bast_complex_has_altar())
 }
 
 [script_call]
@@ -91,15 +71,6 @@ function create_plagued_citizen(house_id : int) : int {
     return int(f.id)
 }
 
-[script_call]
-function cure_carrier(carrier_id, healer_id : int) : bool {
-    if (!cures_plague(figure_record(healer_id))) {
-        return false
-    }
-    figure_record(carrier_id).poof()
-    return true
-}
-
 [figure(type=plagued_citizen)]
 struct PlaguedCitizenWalker : ServiceWalker {
     function config(var p : figure_static_params) {
@@ -107,6 +78,7 @@ struct PlaguedCitizenWalker : ServiceWalker {
             category = FigureCategory.citizen
             max_damage = 10
             terrain_usage = TerrainUsage.roads
+            ignores_roadblocks = true
 
             animations {
                 Anim walk { pack = Pack.spr_main; id = 203; max_frames = 12 }
@@ -202,6 +174,12 @@ struct PlaguedCitizenWalker : ServiceWalker {
     }
 
     function roaming() {
+    }
+
+    function dying_action() {
+        if (game_feature.gameplay_change_plagued_citizen_remake) {
+            f.rot_corpse()
+        }
     }
 
     function animation() {

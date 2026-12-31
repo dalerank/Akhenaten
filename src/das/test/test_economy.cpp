@@ -41,7 +41,6 @@
 #include "figuretype/figure_enemy_transport.h"
 #include "figuretype/figure_enemy_warship.h"
 #include "figuretype/figure_kingdome_trader.h"
-#include "figuretype/figure_plagued_citizen.h"
 #include "figuretype/figure_trader_ship.h"
 #include "figuretype/figure_transport_ship.h"
 #include "figuretype/figure_war_ship.h"

@@ -29,7 +29,6 @@
 #include "empire/trader_handler.h"
 #include "figure/figure.h"
 #include "figure/figure_impl.h"
-#include "figuretype/figure_plagued_citizen.h"
 #include "game/autosave_module.h"
 #include "app/game.h"
 #include "game/game_pace.h"

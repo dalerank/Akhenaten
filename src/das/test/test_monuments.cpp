@@ -30,7 +30,6 @@
 #include "figuretype/figure_bricklayer.h"
 #include "figuretype/figure_sled.h"
 #include "figuretype/figure_carpenter.h"
-#include "figuretype/figure_plagued_citizen.h"
 #include "figuretype/figure_stonemason.h"
 #include "figuretype/figure_worker.h"
 #include "game/resource.h"

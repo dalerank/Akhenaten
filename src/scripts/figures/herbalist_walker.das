@@ -1,6 +1,7 @@
 module herbalist_walker
 
 require service_walker
+require plague_cure
 require walker_actions
 require figure_config
 require figure_data
