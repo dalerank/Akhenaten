@@ -2,6 +2,14 @@ module native
 
 require walker_actions
 require figure_config
+require figure_data
+
+enum TraderAction {
+    going_to_yard = 160
+    returning = 161
+    created = 162
+    at_yard = 163
+}
 
 struct Config {
     roam_length : int = 800
@@ -9,7 +17,18 @@ struct Config {
     start_spread_mask : int = 3
 }
 
+struct TraderConfig {
+    wait_ticks : int = 10
+    capacity : int = 200
+    bought_per_deal : int = 300
+}
+
+struct TraderData {
+    amount_bought : uint16
+}
+
 let settings = Config()
+let trader_settings = TraderConfig()
 
 [figure(type=indigenous_native)]
 struct Native : FigureRecord {
@@ -153,6 +172,8 @@ struct Native : FigureRecord {
 
 [figure(type=native_trader)]
 struct NativeTrader : FigureRecord {
+    d : TraderData?
+
     function config(var p : figure_static_params) {
         p {
             category = FigureCategory.native
@@ -163,6 +184,83 @@ struct NativeTrader : FigureRecord {
                 Anim body { pack = Pack.spr_main; id = 43 }
                 Anim corpse { pack = Pack.spr_main; id = 44 }
                 Anim cart { pack = Pack.spr_main; id = 52; max_frames = 1 }
+            }
+        }
+    }
+
+    function head_to_yard() : bool {
+        if (!f.head_to_city_yard(int(d.amount_bought), trader_settings.capacity)) {
+            return false
+        }
+        f.advance_action(int(TraderAction.going_to_yard))
+        return true
+    }
+
+    function has_waited() : bool {
+        f.set_animation_frame(0)
+        f.wait_ticks = int16(int(f.wait_ticks) + 1)
+        if (int(f.wait_ticks) <= trader_settings.wait_ticks) {
+            return false
+        }
+        f.wait_ticks = int16(0)
+        return true
+    }
+
+    function walk_to_yard() {
+        f.move_ticks(1)
+        let direction = int(f.direction)
+        if (direction == DIR_NONE) {
+            f.advance_action(int(TraderAction.at_yard))
+        } elif (direction == DIR_REROUTE) {
+            f.route_remove()
+        } elif (direction == DIR_CAN_NOT_REACH) {
+            f.poof()
+        }
+        if (get_building(int(f.destination_building_id)).state != BuildingState.valid) {
+            f.poof()
+        }
+    }
+
+    function walk_home() {
+        f.move_ticks(1)
+        let direction = int(f.direction)
+        if (direction == DIR_NONE || direction == DIR_CAN_NOT_REACH) {
+            f.poof()
+        } elif (direction == DIR_REROUTE) {
+            f.route_remove()
+        }
+    }
+
+    function trade() {
+        if (f.can_buy_from_city(int(d.amount_bought), trader_settings.capacity)) {
+            f.buy_from_city()
+            d.amount_bought = uint16(int(d.amount_bought) + trader_settings.bought_per_deal)
+        } elif (!self.head_to_yard()) {
+            f.advance_action(int(TraderAction.returning))
+            f.set_destination(f.source_tile)
+        }
+    }
+
+    function before_action() {
+        if (f.home.state != BuildingState.valid || !f.home.slot_holds(BuildingSlot.service, *f)) {
+            f.poof()
+        }
+    }
+
+    function action() {
+        f.use_cart = true
+        let state = int(f.action_state)
+        if (state == int(TraderAction.going_to_yard)) {
+            self.walk_to_yard()
+        } elif (state == int(TraderAction.returning)) {
+            self.walk_home()
+        } elif (state == int(TraderAction.created)) {
+            if (self.has_waited() && !self.head_to_yard()) {
+                f.poof()
+            }
+        } elif (state == int(TraderAction.at_yard)) {
+            if (self.has_waited()) {
+                self.trade()
             }
         }
     }

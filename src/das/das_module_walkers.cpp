@@ -2,10 +2,12 @@
 #include "daScript/ast/ast_handle.h"
 
 #include "building/building_dock.h"
+#include "building/building_storage.h"
 #include "building/monument_pyramid_figure.h"
 #include "city/city_figures.h"
 #include "core/calc.h"
 #include "das/das_types.h"
+#include "empire/empire.h"
 #include "figure/figure.h"
 #include "figure/figure_names.h"
 #include "figuretype/figure_kingdome_trader.h"
@@ -56,6 +58,32 @@ namespace {
         static bool figure_can_buy_at_destination(figure& f) {
             figure_trade_caravan* caravan = f.dcast<figure_trade_caravan>();
             return caravan && caravan->can_buy(caravan->destination(), caravan->empire_city());
+        }
+
+        static trader_bag_t city_trader_bag(figure& f, int32_t bought, int32_t capacity) {
+            return {{}, bought, f.get_carrying_amount(), capacity};
+        }
+
+        static bool can_buy_from_city(figure& f, int32_t bought, int32_t capacity) {
+            return city_trader_bag(f, bought, capacity).can_buy(f.destination(), {empire().ourcity().name_id});
+        }
+
+        static void buy_from_city(figure& f) {
+            empire_trader_handle session;
+            session.record_bought_resource(
+              session.get_buy_resource(f.destination(), {empire().ourcity().name_id}, UNITS_PER_LOAD));
+        }
+
+        static bool head_to_city_yard(figure& f, int32_t bought, int32_t capacity) {
+            tile2i yard;
+            const int id
+              = city_trader_bag(f, bought, capacity).closest_storageyard(yard, {empire().ourcity().name_id}, -1, yard);
+            if (!id) {
+                return false;
+            }
+            f.set_destination(id);
+            f.destination_tile = yard;
+            return true;
         }
 
         static bool figure_can_sell_at_destination(figure& f) {
@@ -117,6 +145,11 @@ void das_bind_walkers(das::Module& module, das::ModuleLibrary& lib) {
       ->args({"f", "distance"});
     addExtern<DAS_BIND_FUN(B::figure_has_traded)>(module, lib, ".`has_traded", read, "B::figure_has_traded")
       ->args({"f"});
+    addExtern<DAS_BIND_FUN(B::can_buy_from_city)>(module, lib, "can_buy_from_city", read, "B::can_buy_from_city")
+      ->args({"f", "bought", "capacity"});
+    addExtern<DAS_BIND_FUN(B::buy_from_city)>(module, lib, "buy_from_city", change, "B::buy_from_city")->args({"f"});
+    addExtern<DAS_BIND_FUN(B::head_to_city_yard)>(module, lib, "head_to_city_yard", change, "B::head_to_city_yard")
+      ->args({"f", "bought", "capacity"});
     addExtern<DAS_BIND_FUN(B::figure_can_buy_at_destination)>(module, lib, ".`can_buy_at_destination", read,
       "B::figure_can_buy_at_destination")
       ->args({"f"});

@@ -103,7 +103,7 @@ figure_trade_caravan* figure_trade_caravan::leading(figure& f) {
 void figure_trade_caravan::go_to_next_storageyard(tile2i src_tile, int distance_to_entry) {
     tile2i dst;
     auto& d = runtime_data();
-    int warehouse_id = get_closest_storageyard(src_tile, d.empire_city, distance_to_entry, dst);
+    int warehouse_id = bag().closest_storageyard(src_tile, d.empire_city, distance_to_entry, dst);
     if (warehouse_id && warehouse_id != base.destinationID()) {
         set_destination(warehouse_id);
         advance_action(ACTION_1_TRADE_CARAVAN_ARRIVING, dst);

@@ -10,15 +10,14 @@
 #include "grid/road_access.h"
 #include "empire/trader_handler.h"
 
-bool figure_trader::can_buy(building* b, empire_city_handle city) const {
+bool trader_bag_t::can_buy(building* b, empire_city_handle city) const {
     building_storage_yard *warehouse = b->dcast_storage_yard();
     if (!warehouse) {
         return false;
     }
 
-    empire_trader_handle session = trade_session();
     // Per-good mode drops the total bag only for real empire traders (native keeps max_capacity).
-    if (!(empire_trader_ignore_total_bag() && session.valid()) && total_bought() >= max_capacity()) {
+    if (!(empire_trader_ignore_total_bag() && session.valid()) && bought >= capacity) {
         return false;
     }
 
@@ -107,12 +106,12 @@ bool figure_trader::can_sell(building* b, empire_city_handle city) const {
     return false;
 }
 
-int figure_trader::get_closest_storageyard(tile2i tile, empire_city_handle city, int distance_from_entry, tile2i &warehouse) {
-    empire_trader_handle session = trade_session();
+int trader_bag_t::closest_storageyard(tile2i tile, empire_city_handle city, int distance_from_entry,
+  tile2i& warehouse) const {
     const bool drop_total = empire_trader_ignore_total_bag() && session.valid();
 
     resource_list exportable;
-    if (drop_total || total_bought() < max_capacity()) {
+    if (drop_total || bought < capacity) {
         exportable = empire().exportable_resources_from_city(city.handle);
         for (auto &entry : exportable) {
             if (entry.value && session.buy_full(entry.type)) {
@@ -122,7 +121,7 @@ int figure_trader::get_closest_storageyard(tile2i tile, empire_city_handle city,
     }
 
     resource_list importable;
-    if (drop_total || base.get_carrying_amount() < max_capacity()) {
+    if (drop_total || carried < capacity) {
         importable = empire().importable_resources_from_city(city.handle);
         for (auto &entry : importable) {
             if (entry.value && session.sell_full(entry.type)) {
