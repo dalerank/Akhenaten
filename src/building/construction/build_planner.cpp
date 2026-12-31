@@ -18,7 +18,6 @@
 #include "building/building_pavilion.h"
 #include "building/building_farm.h"
 #include "building/building_fishing_wharf.h"
-#include "building/building_festival_square.h"
 #include "building/building_bridge.h"
 #include "city/city_industry.h"
 #include "building/building_ferry.h"

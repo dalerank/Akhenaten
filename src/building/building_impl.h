@@ -113,7 +113,7 @@ public:
     virtual void remove_worker(figure_id fid) {}
     virtual void add_workers(figure_id fid) {}
     virtual bool get_route_citizen_land_type(int grid_offset, int &land_result) const { return false; }
-    virtual bool target_route_tile_blocked(int grid_offset) const { return true; }
+    virtual bool target_route_tile_blocked(int grid_offset) const { return !current_params().flags.walk_through; }
 
 #define ALLOW_SMART_CAST_BUILDING_I(type) virtual building_##type *dcast_##type() { return nullptr; }
     BUILDING_CLASS_LIST(ALLOW_SMART_CAST_BUILDING_I)

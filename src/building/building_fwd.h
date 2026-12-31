@@ -36,7 +36,6 @@ class building;
     X(temple)                  \
     X(roadblock)               \
     X(pyramid_entry_tile)      \
-    X(festival_square)         \
     X(bandstand)               \
     X(routeblock)              \
     X(industry)                \
@@ -148,19 +147,20 @@ struct building_flags_rule {
     bool need_nearby_houses_for_work;
     // OG checks these with their own site test, so map_building_tiles_shrub_fits never sees them.
     bool no_map_edge_margin;
+    bool walk_through;
 };
 ANK_CONFIG_STRUCT(building_flags_rule, is_monument, is_extractor, is_harvester, is_farm, is_fort, is_education,
   is_palace, is_temple, is_shrine, is_tax_collector, is_statue, is_administration, is_water_crossing, is_infrastructure,
   is_beautification, is_guild, is_industry, is_workshop, takes_input, is_house, is_wall, is_defense, is_gatehouse,
   is_temple_complex, is_religion, is_military, is_entertainment, is_food, allow_rotate, auto_cycle_variant,
   no_road_access, non_deletable, keeps_visitor_paths, perimeter_access, draw_normal_anim, work_anim,
-  need_nearby_houses_for_work, no_map_edge_margin)
+  need_nearby_houses_for_work, no_map_edge_margin, walk_through)
 ANK_CONFIG_PROPERTY(building_flags_rule, is_monument, is_extractor, is_harvester, is_farm, is_fort, is_education,
   is_palace, is_temple, is_shrine, is_tax_collector, is_statue, is_administration, is_water_crossing, is_infrastructure,
   is_beautification, is_guild, is_industry, is_workshop, takes_input, is_house, is_wall, is_defense, is_gatehouse,
   is_temple_complex, is_religion, is_military, is_entertainment, is_food, allow_rotate, auto_cycle_variant,
   no_road_access, non_deletable, keeps_visitor_paths, perimeter_access, draw_normal_anim, work_anim,
-  need_nearby_houses_for_work, no_map_edge_margin)
+  need_nearby_houses_for_work, no_map_edge_margin, walk_through)
 
 struct building_crime_t {
     svector<int8_t, 6> value;

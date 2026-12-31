@@ -6,15 +6,21 @@ require venue
 require building_config
 
 struct SquareData {
-    corner : int
     num_shows : uint8
     juggler_visited : uint8
     musician_visited : uint8
     dancer_visited : uint8
+    corner : int
 }
 
 [building(type=festival_square)]
 struct FestivalSquare : BuildingBase {
+    d : SquareData?
+
+    function saved_bytes() : int {
+        return typeinfo sizeof(type<SquareData>)
+    }
+
     function config(var p : building_static_params) {
         p {
             building_size = 5
@@ -24,7 +30,7 @@ struct FestivalSquare : BuildingBase {
             damage_proof = true
 
             meta { text_id = 188; help_link = "message_building_festival_square" }
-            flags { no_map_edge_margin = true; is_religion = true }
+            flags { no_map_edge_margin = true; is_religion = true; walk_through = true }
             desirability { value = 16; step = 2; step_size = -3; radius = 5 }
             planner_update_rule { unique_building = true }
 
@@ -62,8 +68,7 @@ struct FestivalSquare : BuildingBase {
     }
 
     function on_place_update_tiles(orientation, style : int) {
-        var square = b.data(type<SquareData>)
-        square.corner = b.tile.grid_offset
+        d.corner = b.tile.grid_offset
         b.orientation = orientation
         if (b.tile.fits(b.size)) {
             place_plaza(*b)
@@ -72,18 +77,17 @@ struct FestivalSquare : BuildingBase {
 
     function update_day() {
         b.base_update_day()
-        var square = b.data(type<SquareData>)
-        square.num_shows = uint8(show_goes_on(square.juggler_visited) + show_goes_on(square.musician_visited)
-            + show_goes_on(square.dancer_visited))
+        d.num_shows = uint8(show_goes_on(d.juggler_visited) + show_goes_on(d.musician_visited)
+            + show_goes_on(d.dancer_visited))
     }
 
     function on_undo() {
-        claim_plaza(*b, tile_at_offset(b.data(type<SquareData>).corner))
+        claim_plaza(*b, tile_at_offset(d.corner))
     }
 
     function update_map_orientation(orientation : int) {
         if (b.is_main) {
-            turn_plaza(*b, tile_at_offset(b.data(type<SquareData>).corner), true)
+            turn_plaza(*b, tile_at_offset(d.corner), true)
         }
     }
 }
