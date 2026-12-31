@@ -653,6 +653,399 @@ localization_pr = [
      { key: "#bast_city_is_amazing", text: "Esta cidade é a melhor de todas!" }
      { key: "#bast_city_low_mood", text: "O povo da cidade está profundamente infeliz. Logo pode partir para o crime." }
      { key: "#bast_disease_in_city", text: "Bastet me concede o poder de curar os doentes antes que espalhem a sua doença." }
+     { key: "#brick_waiting_for_bricks", text: "Ainda à espera dos tijolos. Depressa, camponeses!" }
+     { key: "#brick_looking_for_spot", text: "Procurando o próximo trecho de muro para erguer." }
+     { key: "#brick_work_statue", text: "Um pouco de argamassa e esta estátua volta a ter orgulho." }
+     { key: "#brick_return_to_guild", text: "De volta à guilda. Meus braços pedem descanso." }
+     { key: "#brick_leaving_site", text: "Não há mais nada a fazer aqui. Vou deixar a obra." }
+     { key: "#brick_disease_risk", text: "Este lugar cheira a doença. É difícil assentar tijolos com as mãos tremendo." }
+     { key: "#brick_no_food_in_city", text: "Celeiros vazios? Pedreiro com fome levanta muro torto." }
+     { key: "#brick_city_have_no_army", text: "Sem fortes? Um ataque e este monumento vira entulho antes de ficar pronto." }
+     { key: "#brick_gods_are_angry", text: "Os deuses parecem zangados. Até os tijolos racham sob o olhar deles." }
+     { key: "#brick_low_entertainment", text: "Há tempos sem festas. Até pedreiro precisa de um dia longe do andaime." }
+     { key: "#brick_city_is_good", text: "Esta cidade é sólida! Bons alicerces para grandes monumentos." }
+     { key: "#brick_city_is_amazing", text: "A melhor cidade para a qual já construí. Estas paredes vão durar para sempre!" }
+     { key: "#carpenter_work_wall", text: "Primeiro os andaimes. O trabalho de verdade começa lá em cima." }
+     { key: "#carpenter_looking_for_spot", text: "Procurando a próxima viga para assentar." }
+     { key: "#carpenter_return_to_guild", text: "De volta à guilda. Serragem no cabelo outra vez." }
+     { key: "#carpenter_work_garden", text: "Um pouco de marcenaria e este jardim fica apresentável." }
+     { key: "#carpenter_disease_risk", text: "Este lugar cheira a doença. É difícil segurar o formão com as mãos tremendo." }
+     { key: "#carpenter_no_food_in_city", text: "Celeiros vazios? Carpinteiro com fome corta madeira torta." }
+     { key: "#carpenter_city_have_no_army", text: "Sem fortes? Um ataque e estes andaimes viram lenha." }
+     { key: "#carpenter_gods_are_angry", text: "Os deuses parecem zangados. Até o bom cedro empena sob o olhar deles." }
+     { key: "#carpenter_low_entertainment", text: "Há tempos sem festas. Até carpinteiro precisa de um dia longe do andaime." }
+     { key: "#carpenter_city_is_good", text: "Esta cidade é sólida! Boa madeira merece bons alicerces." }
+     { key: "#carpenter_city_is_amazing", text: "A melhor cidade para a qual já construí. Estas vigas vão durar para sempre!" }
+     { key: "#cartpusher_disease_risk", text: "Este lugar cheira a doença. É difícil empurrar a carroça com febre." }
+     { key: "#cartpusher_no_food_in_city", text: "Celeiros vazios? Então para que eu carrego tudo isto?" }
+     { key: "#cartpusher_city_have_no_army", text: "Sem fortes? Um ataque e a minha carroça vira despojo de guerra." }
+     { key: "#cartpusher_gods_are_angry", text: "Os deuses parecem zangados. Até as rodas rangem como um mau presságio." }
+     { key: "#cartpusher_low_entertainment", text: "Há tempos sem festas. As costas de um carregador também precisam de folga." }
+     { key: "#cartpusher_city_is_good", text: "Esta cidade é sólida! Caminhos curtos e armazéns cheios." }
+     { key: "#cartpusher_city_is_amazing", text: "A melhor cidade para a qual já carreguei. Estas cargas quase andam sozinhas!" }
+     { key: "#marketboy_runaway", text: "Ela me deixou para trás! Tudo bem, eu mesmo levo estes cestos para casa." }
+     { key: "#marketboy_disease_risk", text: "Todo mundo está tossindo. Posso largar os cestos e lavar as mãos?" }
+     { key: "#marketboy_no_food_in_city", text: "Celeiros vazios? Então por que eu carrego comida pela cidade inteira?" }
+     { key: "#marketboy_city_have_no_army", text: "Sem fortes? Se os saqueadores vierem, vão pegar primeiro os meus cestos!" }
+     { key: "#marketboy_need_workers", text: "O bazar precisa de mais mãos. As minhas já estão cheias!" }
+     { key: "#marketboy_gods_are_angry", text: "Os deuses parecem zangados. Vai ver que eles também não gostam de fruta amassada." }
+     { key: "#marketboy_city_is_bad", text: "Esta cidade é má. Até os cachorros latem para os meus cestos." }
+     { key: "#marketboy_much_unemployment", text: "Tanta gente à toa, e ninguém se oferece para carregar!" }
+     { key: "#marketboy_low_entertainment", text: "Há tempos sem festas. Um desfile pelo menos encurtaria esta caminhada." }
+     { key: "#marketboy_city_is_good", text: "Esta cidade é legal. Ruas curtas e uma compradora que sabe o caminho." }
+     { key: "#marketboy_city_is_amazing", text: "A melhor cidade para correr com cestos! Um dia a banca vai ser minha." }
+     { key: "#docker_disease_risk", text: "Este cais cheira a doença. É difícil carregar com um ar tão ruim." }
+     { key: "#docker_no_food_in_city", text: "Celeiros vazios? Os navios chegam com fome, e nós também." }
+     { key: "#docker_city_have_no_army", text: "Sem fortes? Um ataque e este porto vira saque." }
+     { key: "#docker_gods_are_angry", text: "Os deuses parecem zangados. Até o rio parece puxar para o lado errado." }
+     { key: "#docker_low_entertainment", text: "Há tempos sem festas. Estivador também precisa de folga em terra." }
+     { key: "#docker_city_is_good", text: "Este porto funciona bem! Trajetos curtos e armazéns cheios." }
+     { key: "#docker_city_is_amazing", text: "O melhor porto em que já trabalhei. Os caixotes quase desembarcam sozinhos!" }
+     { key: "#drunkard_need_drink", text: "Estou seco como o deserto. Hora de beber!" }
+     { key: "#drunkard_going_to_tavern", text: "Casa de Senet, aqui vou eu! Não comecem sem mim." }
+     { key: "#drunkard_time_for_beer", text: "Ah, cerveja! O único rio em que não me importo de me afogar." }
+     { key: "#drunkard_feeling_dizzy", text: "A rua não para de se mexer. Ou sou só eu?" }
+     { key: "#drunkard_oh_my_stomach", text: "Ai... meu estômago. Cerveja demais, juízo de menos." }
+     { key: "#drunkard_going_home", text: "Para casa... se eu lembrar qual porta é a minha." }
+     { key: "#drunkard_disease_risk", text: "Está todo mundo doente. Cerveja é o único remédio em que confio." }
+     { key: "#drunkard_no_food_in_city", text: "Não há comida na cidade? Tudo bem, com boa vontade cerveja também é refeição." }
+     { key: "#drunkard_city_have_no_army", text: "Sem fortes? Se vierem invasores, me escondam atrás de um jarro de cerveja." }
+     { key: "#drunkard_need_workers", text: "Faltam trabalhadores? Me contratem, que eu busco a cerveja." }
+     { key: "#drunkard_gods_are_angry", text: "Os deuses estão zangados. Sirvam uma rodada para eles, talvez se acalmem." }
+     { key: "#drunkard_city_is_bad", text: "A reputação desta cidade é pior que a minha ressaca." }
+     { key: "#drunkard_much_unemployment", text: "Tanta gente à toa. Companhia perfeita para beber!" }
+     { key: "#drunkard_low_entertainment", text: "Sem festas? Então a Casa de Senet é o único espetáculo da cidade." }
+     { key: "#drunkard_city_is_good", text: "Esta cidade não é ruim. Caminho curto até a cerveja, longo até em casa." }
+     { key: "#drunkard_city_is_amazing", text: "A melhor cidade para um beberrão! Que os jarros nunca sequem." }
+     { key: "#emigrant_disease_risk", text: "Este lugar fede a doença. Não vou ficar esperando a peste." }
+     { key: "#emigrant_city_have_no_army", text: "Sem fortes? Um ataque e não sobraria nada de nós. Fui." }
+     { key: "#emigrant_need_workers", text: "Imploram por trabalhadores, mas para mim não há trabalho. Hora de partir." }
+     { key: "#emigrant_gods_are_angry", text: "Os deuses parecem furiosos. Prefiro rezar num lugar mais seguro." }
+     { key: "#emigrant_city_is_bad", text: "O nome desta cidade está na lama. Não vou ser enterrado com a reputação dela." }
+     { key: "#emigrant_low_entertainment", text: "Há tempos sem festas. Até a estrada para fora da cidade é mais animada." }
+     { key: "#emigrant_city_is_good", text: "Uma cidade boa o bastante... para os outros. Minha carroça está carregada." }
+     { key: "#emigrant_city_is_amazing", text: "Cidade incrível, dizem. Nem assim fico aqui." }
+     { key: "#ferry_boat_ready", text: "Pronto no embarcadouro. Quem vai atravessar?" }
+     { key: "#ferry_boat_going", text: "Soltar as amarras! Rumo à outra margem." }
+     { key: "#ferry_boat_at_destination", text: "Chegamos. Cuidado ao pisar no cais." }
+     { key: "#ferry_boat_returning", text: "Voltando. Fiquem longe da correnteza." }
+     { key: "#ferry_boat_waiting", text: "À espera de um embarcadouro do outro lado do rio." }
+     { key: "#ferry_boat_disease_risk", text: "Esta travessia cheira a doença. É difícil remar com um ar tão ruim." }
+     { key: "#ferry_boat_no_food_in_city", text: "Celeiros vazios? Passageiros com fome também querem atravessar." }
+     { key: "#ferry_boat_city_have_no_army", text: "Sem fortes? Um ataque e esta balsa vira saque." }
+     { key: "#ferry_boat_gods_are_angry", text: "Os deuses parecem zangados. Até a correnteza puxa para o lado errado." }
+     { key: "#ferry_boat_low_entertainment", text: "Há tempos sem festas. Barqueiro também precisa de folga em terra." }
+     { key: "#ferry_boat_city_is_good", text: "Esta travessia vai bem! Viagens curtas e embarcadouros cheios." }
+     { key: "#ferry_boat_city_is_amazing", text: "A melhor balsa em que já trabalhei. Os embarcadouros quase nos dão boas-vindas!" }
+     { key: "#fishing_boat_looking_for_spot", text: "Procurando um ponto de pesca. Estas águas são traiçoeiras." }
+     { key: "#fishing_boat_disease_risk", text: "O porto fede a doença. É difícil pescar com a tripulação fraca." }
+     { key: "#fishing_boat_no_food_in_city", text: "Os celeiros da cidade estão vazios? Ótimo, vão querer o nosso peixe." }
+     { key: "#fishing_boat_city_have_no_army", text: "Sem fortes? Os saqueadores poderiam tomar todos os barcos desta margem." }
+     { key: "#fishing_boat_need_workers", text: "Os embarcadouros precisam de braços. Um barco sozinho não alimenta a cidade." }
+     { key: "#fishing_boat_gods_are_angry", text: "Os deuses estão zangados. Até os peixes fogem das nossas redes." }
+     { key: "#fishing_boat_city_is_bad", text: "O favor do faraó virou cinzas. Nenhuma frota vai chorar por este lugar." }
+     { key: "#fishing_boat_much_unemployment", text: "Gente à toa em terra, e ainda faltam tripulantes para os barcos." }
+     { key: "#fishing_boat_low_entertainment", text: "Há tempos sem festas. Pescador também precisa de folga em terra." }
+     { key: "#fishing_boat_city_is_good", text: "Águas boas e um cais movimentado. Não é um mau ancoradouro." }
+     { key: "#fishing_boat_city_is_amazing", text: "A melhor pesca que já vi. As redes se enchem antes do meio-dia!" }
+     { key: "#funeral_walker_ready", text: "O cortejo está pronto. Caminhamos pelos mortos honrados." }
+     { key: "#funeral_walker_going_to_tomb", text: "Para a tumba. Mantenham o caminho livre e as lâmpadas firmes." }
+     { key: "#funeral_walker_arrived", text: "Chegamos. Que a tumba os receba em paz." }
+     { key: "#funeral_walker_lost_path", text: "O caminho nos falhou. Temos de tentar outra vez." }
+     { key: "#funeral_walker_disease_risk", text: "A doença anda pelas ruas. Até um funeral parece lotado." }
+     { key: "#funeral_walker_no_food_in_city", text: "Celeiros vazios, e continuamos a enterrar. Os vivos emagrecem." }
+     { key: "#funeral_walker_city_have_no_army", text: "Sem fortes? Saqueadores poderiam profanar todas as tumbas de que cuidamos." }
+     { key: "#funeral_walker_need_workers", text: "Faltam mãos. Os cortejos esperam e os monumentos ficam inacabados." }
+     { key: "#funeral_walker_gods_are_angry", text: "Os deuses estão zangados. Que enterro pode acalmá-los agora?" }
+     { key: "#funeral_walker_city_is_bad", text: "O favor do faraó virou cinzas. Até as tumbas parecem abandonadas." }
+     { key: "#funeral_walker_much_unemployment", text: "Tanta gente à toa, e poucos querem trilhar o caminho dos mortos." }
+     { key: "#funeral_walker_low_entertainment", text: "Há tempos sem festas. O luto enche todas as praças." }
+     { key: "#funeral_walker_city_is_good", text: "Uma bela cidade para os vivos, e um descanso digno para os mortos." }
+     { key: "#funeral_walker_city_is_amazing", text: "Que esplendor! Até as tumbas brilham de honra." }
+     { key: "#governor_disease_risk", text: "Doença nas ruas. A cidade de um governador não devia cheirar a febre." }
+     { key: "#governor_no_food_in_city", text: "Celeiros vazios? Os nobres não ficam onde falta pão." }
+     { key: "#governor_city_have_no_army", text: "Sem fortes? Um ataque e este palácio vira saque." }
+     { key: "#governor_gods_are_angry", text: "Os deuses parecem zangados. Até a corte cochicha sobre maus presságios." }
+     { key: "#governor_low_entertainment", text: "Há tempos sem festas. Até governadores precisam de distração." }
+     { key: "#governor_city_is_good", text: "Uma cidade sólida! Ordem nas ruas e moedas nos cofres." }
+     { key: "#governor_city_is_amazing", text: "A melhor cidade que já governei. O próprio faraó teria orgulho!" }
+     { key: "#herbalist_no_food_in_city", text: "Celeiros vazios? É difícil curar quando a cidade passa fome." }
+     { key: "#herbalist_city_have_no_army", text: "Sem fortes? Um ataque e as minhas ervas viram cinzas." }
+     { key: "#herbalist_gods_are_angry", text: "Os deuses parecem zangados. Até bons remédios falham sob o olhar deles." }
+     { key: "#herbalist_low_entertainment", text: "Há tempos sem festas. Até herborista precisa de um dia longe da ronda." }
+     { key: "#herbalist_city_is_good", text: "Esta cidade tem boa saúde! Caminhos curtos e casas firmes." }
+     { key: "#herbalist_city_is_amazing", text: "A melhor cidade de que já cuidei. Estas ruas quase se curam sozinhas!" }
+     { key: "#homeless_no_job_in_city", text: "Sem trabalho e sem teto. Esta cidade não tem nada para mim." }
+     { key: "#homeless_no_food_in_city", text: "Estou com fome e sem casa. Não posso ficar aqui." }
+     { key: "#homeless_tax_too_high", text: "Os impostos levaram a minha casa. Agora querem o que resta da minha dignidade." }
+     { key: "#homeless_salary_too_low", text: "Os salários daqui não pagam nem um canto para dormir." }
+     { key: "#homeless_found_new_house", text: "Uma casa com lugar! Talvez a minha sorte esteja mudando." }
+     { key: "#homeless_no_house_for_me", text: "Não sobrou lugar para mim nesta cidade. Vou embora." }
+     { key: "#homeless_need_workers", text: "Precisam de trabalhadores, mas eu durmo na rua. Vá entender." }
+     { key: "#homeless_city_is_bad", text: "O favor do faraó virou cinzas. Não admira que eu tenha perdido a casa." }
+     { key: "#homeless_gods_are_angry", text: "Os deuses estão zangados. Primeiro sofrem os templos, depois gente como eu." }
+     { key: "#homeless_city_bad_reputation", text: "A reputação desta cidade é tão vazia quanto a minha esteira." }
+     { key: "#homeless_city_is_good", text: "A cidade parece boa para os outros. Eu só preciso de uma porta que se abra para mim." }
+     { key: "#hunter_antelope_investigate", text: "Marcas de cascos na poeira... um antílope passou por aqui." }
+     { key: "#hunter_antelope_chase", text: "Lá vai ele aos saltos! Rápido como o vento, mas meu dardo é mais." }
+     { key: "#hunter_antelope_reroute_packed", text: "Carcaça pesada, caminho errado. Acho outro jeito de chegar à cabana." }
+     { key: "#hunter_antelope_look_packed", text: "Preciso de um caminho livre para casa com este antílope nos ombros." }
+     { key: "#hunter_antelope_unloading", text: "Antílope fresco para a cabana. Os cozinheiros vão gostar." }
+     { key: "#hunter_antelope_disease_risk", text: "Este lugar cheira a doença. Até as manadas ficam longe." }
+     { key: "#hunter_antelope_no_food_in_city", text: "Celeiros vazios? Então é melhor eu trazer um antílope gordo." }
+     { key: "#hunter_antelope_city_have_no_army", text: "Sem fortes? Um ataque e esta cidade está perdida como uma gazela encurralada." }
+     { key: "#hunter_antelope_gods_are_angry", text: "Os deuses parecem zangados. As manadas também andam inquietas." }
+     { key: "#hunter_antelope_low_entertainment", text: "Há tempos sem festas. Um banquete de antílope animaria todos." }
+     { key: "#hunter_antelope_city_is_good", text: "Esta cidade é boa! Há ótimos campos de caça por perto." }
+     { key: "#hunter_antelope_city_is_amazing", text: "A melhor cidade para a qual já cacei. Os antílopes quase pulam para dentro da panela!" }
+     { key: "#hunter_birds_investigate", text: "Penas entre os juncos... um bando se alimentou aqui." }
+     { key: "#hunter_birds_chase", text: "Lá vão elas! Minhas flechas vão derrubar algumas." }
+     { key: "#hunter_birds_reroute_packed", text: "Rede pesada de aves, caminho errado. Acho outro jeito de voltar." }
+     { key: "#hunter_birds_look_packed", text: "Preciso de um trilho livre até a cabana com esta caça." }
+     { key: "#hunter_birds_unloading", text: "Aves frescas para a cabana. Os cozinheiros vão ter trabalho." }
+     { key: "#hunter_birds_disease_risk", text: "Este lugar cheira a doença. Até as aves ficam longe." }
+     { key: "#hunter_birds_no_food_in_city", text: "Celeiros vazios? Então é melhor eu trazer um saco cheio de aves." }
+     { key: "#hunter_birds_city_have_no_army", text: "Sem fortes? Um ataque e esta cidade fica indefesa como uma ave no chão." }
+     { key: "#hunter_birds_gods_are_angry", text: "Os deuses parecem zangados. Os bandos também andam inquietos." }
+     { key: "#hunter_birds_low_entertainment", text: "Há tempos sem festas. Um banquete de aves assadas animaria todos." }
+     { key: "#hunter_birds_city_is_good", text: "Esta cidade é boa! Há ótimos pântanos por perto para caçar aves." }
+     { key: "#hunter_birds_city_is_amazing", text: "A melhor cidade para a qual já cacei. As aves quase voam para dentro da panela!" }
+     { key: "#immigrant_disease_risk", text: "Doença nas ruas? Eu esperava uma cidade mais saudável." }
+     { key: "#immigrant_city_have_no_army", text: "Sem fortes? Deixei o perigo para trás... ou assim pensava." }
+     { key: "#immigrant_need_workers", text: "Tantas oficinas vazias. Ótimo, isso quer dizer trabalho para mim." }
+     { key: "#immigrant_gods_are_angry", text: "Até os deuses parecem inquietos. Mau presságio para quem chega." }
+     { key: "#immigrant_city_is_bad", text: "O favor do faraó parece escasso. Será que vim para a cidade errada?" }
+     { key: "#immigrant_much_unemployment", text: "Multidões à toa. Será que ainda haverá lugar para mim?" }
+     { key: "#immigrant_low_entertainment", text: "Há tempos sem festas. Que recepção sem graça para quem chega." }
+     { key: "#immigrant_city_is_good", text: "Parece um bom lugar para recomeçar!" }
+     { key: "#immigrant_city_is_amazing", text: "Que cidade! Fico feliz por ter feito a viagem." }
+     { key: "#recruiter_no_some_workers", text: "Ainda procuro mais alguns trabalhadores para preencher as vagas." }
+     { key: "#lumberjack_disease_risk", text: "Febre na cidade. É difícil manejar o machado com as mãos tremendo." }
+     { key: "#lumberjack_no_food_in_city", text: "Celeiros vazios? Lenhador com fome corta madeira torta." }
+     { key: "#lumberjack_city_have_no_army", text: "Sem fortes? Um ataque e estas árvores viram lenha para os invasores." }
+     { key: "#lumberjack_gods_are_angry", text: "Os deuses parecem zangados. Até o bom cedro empena sob o olhar deles." }
+     { key: "#lumberjack_low_entertainment", text: "Há tempos sem festas. Até lenhador precisa de um dia longe das árvores." }
+     { key: "#lumberjack_city_is_good", text: "Esta cidade é sólida! Boa madeira merece bons alicerces." }
+     { key: "#lumberjack_city_is_amazing", text: "A melhor cidade para a qual já cortei madeira. Estas vigas vão durar para sempre!" }
+     { key: "#seller_city_has_low_health", text: "O povo está doente. É difícil vender quando ninguém quer sair de casa." }
+     { key: "#seller_no_food_in_city", text: "Prateleiras vazias e estômagos vazios. O que é que eu vou vender?" }
+     { key: "#seller_city_have_no_army", text: "Sem fortes? Os saqueadores vão pilhar este bazar antes que eu termine a ronda." }
+     { key: "#seller_much_unemployments", text: "Há gente à toa por aí, mas de bolsa vazia." }
+     { key: "#seller_gods_are_angry", text: "Os deuses parecem zangados. Nem as melhores pechinchas vão acalmá-los." }
+     { key: "#seller_city_is_bad_reputation", text: "A reputação desta cidade é tão baixa que os fregueses desconfiam dos preços." }
+     { key: "#seller_too_much_unemployments", text: "Gente demais sem trabalho. Quem tem fome é mau freguês." }
+     { key: "#seller_low_entertainment", text: "Há tempos sem festas. Um desfile traria fregueses para os meus cestos." }
+     { key: "#seller_city_is_good", text: "Esta cidade vai bem: ruas curtas e fregueses fiéis." }
+     { key: "#seller_city_is_amazing", text: "A melhor cidade para vender! Meus cestos se esvaziam sozinhos." }
+     { key: "#mummy_risen", text: "O selo foi quebrado. Eu caminho outra vez." }
+     { key: "#mummy_walks_streets", text: "Estas ruas vão conhecer a maldição." }
+     { key: "#mummy_attacking", text: "A carne é macia. As ataduras se lembram de como golpear." }
+     { key: "#mummy_disease_risk", text: "Sua cidade já fede a tumba. Eu me sinto em casa." }
+     { key: "#mummy_no_food_in_city", text: "Celeiros vazios? Os vivos passam fome; os mortos resistem." }
+     { key: "#mummy_city_have_no_army", text: "Sem fortes? Então nada se interpõe entre mim e as suas casas." }
+     { key: "#mummy_need_workers", text: "Tão poucos trabalhadores... e tantas tumbas ainda vazias." }
+     { key: "#mummy_gods_are_angry", text: "Os deuses se afastam. Tempo perfeito para uma maldição." }
+     { key: "#mummy_city_is_bad", text: "O favor do faraó se apaga. Minhas ataduras se apertam de alegria." }
+     { key: "#mummy_much_unemployment", text: "Mãos ociosas? Almas ociosas? Umas e outras me servem." }
+     { key: "#mummy_low_entertainment", text: "Sem festas? Então terá de bastar o meu desfile." }
+     { key: "#mummy_city_is_good", text: "Uma cidade arrumada. Pena que vá virar pó." }
+     { key: "#mummy_city_is_amazing", text: "Quanta glória! Vou assombrar cada rua esplêndida." }
+     { key: "#noble_taking_a_stroll", text: "Um passeio sem pressa. A gente comum devia abrir caminho." }
+     { key: "#noble_returning_home", text: "De volta à minha mansão. Estas ruas poeirentas cansam uma pessoa de categoria." }
+     { key: "#pharaoh_disease_risk", text: "Febre nas minhas ruas? Meus médicos vão resolver isso." }
+     { key: "#pharaoh_no_food_in_city", text: "Celeiros vazios no meu reinado? Isso não vai ficar assim." }
+     { key: "#pharaoh_city_have_no_army", text: "Sem fortes? Um ataque e a minha cidade cai. Ergam os estandartes." }
+     { key: "#pharaoh_gods_are_angry", text: "Os deuses nos olham com desagrado. Até o faraó deve ouvir os templos." }
+     { key: "#pharaoh_low_entertainment", text: "Há tempos sem festas. Meu povo merece música e vinho." }
+     { key: "#pharaoh_city_is_good", text: "Uma bela cidade. Ordem, pão e lealdade, como deve ser." }
+     { key: "#pharaoh_city_is_amazing", text: "Esta cidade brilha como o Nilo ao amanhecer. O próprio Egito se orgulha!" }
+     { key: "#plagued_fever_spreads", text: "A febre se espalha. Afastem-se... não consigo parar de andar." }
+     { key: "#plagued_no_food_in_city", text: "Celeiros vazios e uma febre que arde. Que jeito de morrer de fome." }
+     { key: "#plagued_city_have_no_army", text: "Sem fortes? A doença vai tomar esta cidade antes de qualquer inimigo." }
+     { key: "#plagued_gods_are_angry", text: "Os deuses estão zangados. Será a maldição deles que rasteja em mim?" }
+     { key: "#plagued_low_entertainment", text: "Há tempos sem festas... só se ouve tosse nas ruas." }
+     { key: "#plagued_city_is_good", text: "A cidade parecia bem. Por que esta febre me escolheu?" }
+     { key: "#plagued_city_is_amazing", text: "Dizem que esta é a melhor cidade... então por que estou morrendo nas ruas dela?" }
+     { key: "#protestor_we_want_justice", text: "Queremos justiça! Ouçam a nossa voz na rua!" }
+     { key: "#protestor_tax_too_high", text: "Estes impostos nos sangram! Chega!" }
+     { key: "#protestor_wages_too_low", text: "Nosso salário não compra pão. Salário justo ou daqui não saímos!" }
+     { key: "#protestor_no_jobs", text: "Sem trabalho, sem esperança... e vocês esperam silêncio?" }
+     { key: "#protestor_no_food_in_city", text: "Celeiros vazios! Até quando vamos passar fome calados?" }
+     { key: "#protestor_city_have_no_army", text: "Sem fortes? Eles nos deixam sem defesa e cheios de impostos!" }
+     { key: "#protestor_gods_are_angry", text: "Até os deuses reprovam. Esta cidade perdeu o rumo!" }
+     { key: "#protestor_low_entertainment", text: "Sem festas, só fome e impostos. Que vida é esta?" }
+     { key: "#protestor_city_is_good", text: "Dizem que a cidade vai bem. Bem para quem?" }
+     { key: "#protestor_city_is_amazing", text: "Cidade incrível? Digam isso aos estômagos e às bolsas vazias!" }
+     { key: "#reed_disease_risk", text: "Febre nos pântanos. É difícil cortar juncos com as mãos tremendo." }
+     { key: "#reed_no_food_in_city", text: "Celeiros vazios? Colhedor com fome faz feixe torto." }
+     { key: "#reed_city_have_no_army", text: "Sem fortes? Um ataque e estes pântanos passam aos invasores." }
+     { key: "#reed_gods_are_angry", text: "Os deuses parecem zangados. Até bons juncos murcham sob o olhar deles." }
+     { key: "#reed_low_entertainment", text: "Há tempos sem festas. Até quem trabalha no pântano precisa de um dia longe da lama." }
+     { key: "#reed_city_is_good", text: "Esta cidade é sólida! Bons juncos para um papiro fino." }
+     { key: "#reed_city_is_amazing", text: "A melhor cidade para a qual já colhi. Estes juncos vão dar rolos de papiro para sempre!" }
+     { key: "#rioter_burn_it_down", text: "Queimem tudo! O fogo esta cidade vai ouvir!" }
+     { key: "#rioter_tax_too_high", text: "Primeiro os coletores de impostos, depois o resto desta linda cidade!" }
+     { key: "#rioter_wages_too_low", text: "Se nos matam de fome com migalhas, quebramos o que não podemos comprar!" }
+     { key: "#rioter_no_jobs", text: "Não há trabalho? Então fazemos o nosso... com tochas!" }
+     { key: "#rioter_no_food_in_city", text: "Celeiros vazios! Vamos tirar dos seus armazéns o que nos falta!" }
+     { key: "#rioter_city_have_no_army", text: "Sem fortes? Nada se interpõe entre nós e o palácio!" }
+     { key: "#rioter_gods_are_angry", text: "Os deuses estão furiosos, e nós também! Derrubem tudo!" }
+     { key: "#rioter_low_entertainment", text: "Sem festas? Aqui vai um espetáculo: vejam os prédios caírem!" }
+     { key: "#rioter_city_is_good", text: "Cidade boa? Boa para os ricos. Não para nós!" }
+     { key: "#rioter_city_is_amazing", text: "Ruas incríveis para queimar. Vejam como brilham esta noite!" }
+     { key: "#robber_tax_too_high", text: "Os impostos tiram de vocês. Eu tiro do palácio!" }
+     { key: "#robber_wages_too_low", text: "Salários baixos demais? Minhas mãos acham paga melhor." }
+     { key: "#robber_no_jobs", text: "Não há trabalho honesto? Tudo bem. O desonesto paga." }
+     { key: "#robber_no_food_in_city", text: "Celeiros vazios? O ouro ainda enche os bolsos." }
+     { key: "#robber_city_have_no_army", text: "Sem fortes? Ruas fáceis para um ladrão silencioso." }
+     { key: "#robber_gods_are_angry", text: "Deuses zangados? Bom disfarce: culpem o céu, não a mim." }
+     { key: "#robber_low_entertainment", text: "Sem festas? Roubar é a minha diversão." }
+     { key: "#robber_city_is_good", text: "Boa cidade. Boas bolsas para aliviar." }
+     { key: "#robber_city_is_amazing", text: "A melhor cidade para roubar: bolsas gordas por toda parte!" }
+     { key: "#slave_break_our_chains", text: "Quebrem as correntes! Chega de senhores!" }
+     { key: "#slave_tax_too_high", text: "A vocês cobram impostos, a nós dão chicotadas. Levantem-se!" }
+     { key: "#slave_wages_too_low", text: "Os livres passam fome com migalhas. Os escravos tomam o que precisam!" }
+     { key: "#slave_no_jobs", text: "Não há trabalho para os livres? Então que se juntem à revolta!" }
+     { key: "#slave_no_food_in_city", text: "Celeiros vazios, e nós com fome e acorrentados. Basta!" }
+     { key: "#slave_city_have_no_army", text: "Sem fortes? Nada nos separa do palácio!" }
+     { key: "#slave_gods_are_angry", text: "Até os deuses odeiam esta cidade. Lutem conosco!" }
+     { key: "#slave_low_entertainment", text: "Para os escravos não há festas, só a tocha!" }
+     { key: "#slave_city_is_good", text: "Boa cidade para os livres. Agora tomamos a nossa parte!" }
+     { key: "#slave_city_is_amazing", text: "Ruas incríveis para libertar... ou para queimar!" }
+     { key: "#soldier_no_enemies_sighted", text: "Nenhum inimigo à vista. A vigília está calma." }
+     { key: "#soldier_ready_approaching_enemy", text: "Prontos! Inimigo se aproximando... manter a formação!" }
+     { key: "#soldier_no_trouble_defeating_army", text: "Não teremos dificuldade em derrotar este exército." }
+     { key: "#soldier_enemy_is_fierce", text: "Este inimigo é feroz. Firmes, pelo faraó!" }
+     { key: "#soldier_disease_risk", text: "Febre nas fileiras. É difícil marchar com as mãos tremendo." }
+     { key: "#soldier_no_food_in_city", text: "Celeiros vazios? Soldado com fome luta mal." }
+     { key: "#soldier_gods_are_angry", text: "Os deuses parecem zangados. Mau presságio antes da batalha." }
+     { key: "#soldier_low_entertainment", text: "Há tempos sem festas. Até soldado precisa de um dia sem guarda." }
+     { key: "#soldier_city_is_good", text: "Uma cidade sólida. Vale a pena defendê-la." }
+     { key: "#soldier_city_is_amazing", text: "A melhor cidade que já guardei. Pelo faraó!" }
+     { key: "#stonemason_disease_risk", text: "Febre na obra. É difícil erguer pedra com as mãos tremendo." }
+     { key: "#stonemason_no_food_in_city", text: "Celeiros vazios? Canteiro com fome assenta fileira torta." }
+     { key: "#stonemason_city_have_no_army", text: "Sem fortes? Um ataque e este monumento vira entulho." }
+     { key: "#stonemason_gods_are_angry", text: "Os deuses parecem zangados. Até a boa pedra racha sob o olhar deles." }
+     { key: "#stonemason_low_entertainment", text: "Há tempos sem festas. Até canteiro precisa de um dia longe do andaime." }
+     { key: "#stonemason_city_is_good", text: "Esta cidade é sólida! Bons alicerces para grandes monumentos." }
+     { key: "#stonemason_city_is_amazing", text: "A melhor cidade para a qual já construí. Estas pedras vão durar para sempre!" }
+     { key: "#tomb_robber_tax_too_high", text: "Os impostos tiram de vocês. Eu tiro dos mortos!" }
+     { key: "#tomb_robber_wages_too_low", text: "Salários baixos demais? As tumbas pagam melhor que trabalho honesto." }
+     { key: "#tomb_robber_no_jobs", text: "Não há trabalho honesto? Tudo bem. Roubar tumbas paga." }
+     { key: "#tomb_robber_no_food_in_city", text: "Celeiros vazios? O ouro ainda enche os bolsos." }
+     { key: "#tomb_robber_city_have_no_army", text: "Sem fortes? Noites fáceis entre as tumbas." }
+     { key: "#tomb_robber_gods_are_angry", text: "Deuses zangados? Bom disfarce: culpem o céu, não a mim." }
+     { key: "#tomb_robber_low_entertainment", text: "Sem festas? Saquear tumbas é a minha diversão." }
+     { key: "#tomb_robber_city_is_good", text: "Boa cidade. Boas tumbas para aliviar." }
+     { key: "#tomb_robber_city_is_amazing", text: "A melhor cidade para roubar: tumbas gordas por toda parte!" }
+     { key: "#tower_sentry_disease_risk", text: "Febre nas muralhas. É difícil vigiar com as mãos tremendo." }
+     { key: "#tower_sentry_no_food_in_city", text: "Celeiros vazios? Sentinela com fome vigia mal." }
+     { key: "#tower_sentry_gods_are_angry", text: "Os deuses parecem zangados. Mau presságio para a guarda." }
+     { key: "#tower_sentry_low_entertainment", text: "Há tempos sem festas. Até sentinela precisa de um dia longe da muralha." }
+     { key: "#tower_sentry_city_is_good", text: "Uma cidade sólida. Vale a pena vigiá-la desta torre." }
+     { key: "#tower_sentry_city_is_amazing", text: "A melhor cidade que já vigiei. Pelo faraó!" }
+     { key: "#donkey_cicero_breathe", text: "Enquanto respiro, tenho esperança. E também enquanto carrego cerâmica." }
+     { key: "#donkey_cicero_books", text: "Uma sala sem livros é como um corpo sem alma. Uma caravana sem grãos é pior." }
+     { key: "#donkey_cicero_garden", text: "Se você tem um jardim e uma biblioteca, tem tudo de que precisa. Eu tenho uma sela. É quase isso." }
+     { key: "#donkey_cicero_gratitude", text: "A gratidão é a mãe de todas as virtudes. Uma cenoura também ajudaria." }
+     { key: "#donkey_cicero_friendship", text: "A amizade aumenta a felicidade e alivia a tristeza. Andar mais devagar que o chefe da caravana também." }
+     { key: "#donkey_cicero_money", text: "Nada é tão firme que o dinheiro não possa destruir. Perguntem às feridas da minha sela." }
+     { key: "#donkey_cicero_memory", text: "A vida dos mortos está na memória dos vivos. Ainda me lembro daquele oásis." }
+     { key: "#donkey_cicero_moderation", text: "Nunca caia no excesso, que a moderação seja o seu guia. Principalmente no peso da carga." }
+     { key: "#donkey_cicero_mistakes", text: "Qualquer um pode errar, mas só um idiota insiste no erro. Eu peguei o caminho errado uma vez. Uma." }
+     { key: "#donkey_cicero_history", text: "Ignorar o que aconteceu antes de você nascer é ser sempre criança. Ou burro. Espera aí." }
+     { key: "#donkey_cicero_laws", text: "As leis se calam em tempo de guerra. Os burros, não. Hi-hó." }
+     { key: "#donkey_cicero_not_alone", text: "Não nascemos só para nós mesmos. É claro. Eu nasci para esta carga." }
+     { key: "#donkey_cicero_meta", text: "Dizem que sou uma besta de carga, mas eu cito Cícero. Quem é o filósofo agora?" }
+     { key: "#donkey_cicero_runaway", text: "Fujo, logo existo. Cícero entenderia. Provavelmente." }
+     { key: "#flotsam_plato_unexamined", text: "Uma vida sem reflexão não vale a pena ser vivida. Uma correnteza sem reflexão me trouxe até aqui." }
+     { key: "#flotsam_plato_cave", text: "Os prisioneiros da caverna só veem sombras. Eu vejo a margem do rio, de cabeça para baixo." }
+     { key: "#flotsam_plato_wise", text: "Os sábios falam porque têm algo a dizer. A madeira à deriva só flutua." }
+     { key: "#flotsam_plato_courage", text: "Coragem é saber o que não temer. Eu não temo o Nilo. Eu sou do Nilo." }
+     { key: "#flotsam_plato_knowledge", text: "O saber imposto à força não se fixa. A carga também não, pelo visto." }
+     { key: "#flotsam_plato_opinion", text: "A opinião é o meio-termo entre o saber e a ignorância. Eu sou o meio-termo entre o navio e a margem." }
+     { key: "#flotsam_plato_love", text: "Tocado pelo amor, qualquer um vira poeta. Tocado por um recife, qualquer um vira destroço." }
+     { key: "#flotsam_plato_justice", text: "A justiça mora primeiro no coração dos cidadãos. E cortiça também ajuda." }
+     { key: "#flotsam_plato_music", text: "A música dá alma ao universo. O Nilo me dá um destino que não escolhi." }
+     { key: "#flotsam_plato_ignorance", text: "A ignorância é a raiz de todo mal. A calafetagem malfeita também." }
+     { key: "#flotsam_plato_excess", text: "O excesso provoca uma mudança no sentido contrário. Perguntem a este barril." }
+     { key: "#flotsam_plato_war", text: "Só os mortos viram o fim da guerra. Nós, os outros, vimos o fim do casco." }
+     { key: "#flotsam_plato_meta", text: "Dizem que sou entulho. Eu cito Platão. Quem é o filósofo agora?" }
+     { key: "#frog_joke_ribbit", text: "Croac. É só isso. Não, espera: e a sua casa agora é minha." }
+     { key: "#frog_joke_plague", text: "Chamam isto de praga. Eu chamo de reunião de família." }
+     { key: "#frog_joke_pad", text: "Pedi uma vitória-régia. Me deram um tijolo de barro. É quase isso." }
+     { key: "#frog_joke_pharaoh", text: "O faraó manda a gente se mexer aos pulos. Azar o dele, eu já pulo." }
+     { key: "#frog_joke_flies", text: "O que o sapo pede no bazar? Qualquer coisa que tenha mosca." }
+     { key: "#frog_joke_happy", text: "Por que os sapos são tão felizes? Eles engolem tudo o que os incomoda. Duas vezes." }
+     { key: "#frog_joke_croak", text: "Vim aqui coaxar e mastigar moscas. E as moscas acabaram." }
+     { key: "#frog_joke_swarm", text: "Um sapo é fofo. Dez são uma reunião. Vinte são política." }
+     { key: "#frog_joke_happiness", text: "A felicidade da cidade acaba de cair. De nada." }
+     { key: "#frog_joke_nile", text: "O Nilo sobe. Eu também. Quase sempre na sua porta." }
+     { key: "#frog_joke_amphibious", text: "Anfíbio quer dizer terra e água. Sua despensa conta como as duas." }
+     { key: "#frog_joke_meta", text: "Sou um presságio bíblico com veia de comediante. Croac." }
+     { key: "#enemy_chariot_attacking", text: "Avante! Esmaguem-nos sob as rodas!" }
+     { key: "#enemy_chariot_marching", text: "A poeira das nossas rodas vai sufocar esta cidade." }
+     { key: "#enemy_chariot_waiting", text: "Segurem a linha. A carga vem logo." }
+     { key: "#enemy_chariot_leaving", text: "Recuar! Vivos, atacaremos outra vez." }
+     { key: "#enemy_chariot_city_will_fall", text: "Suas muralhas não param carros de guerra." }
+     { key: "#enemy_chariot_no_match", text: "A infantaria não é páreo para nós!" }
+     { key: "#enemy_chariot_for_glory", text: "Pela glória e pelo saque!" }
+     { key: "#enemy_archer_shooting", text: "Atirar! Encham o céu de flechas!" }
+     { key: "#enemy_archer_marching", text: "Arcos prontos. As ruas deles vão ficar vermelhas." }
+     { key: "#enemy_archer_waiting", text: "Esperem. Deixem que cheguem ao alcance." }
+     { key: "#enemy_archer_leaving", text: "Recuar! Guardem as flechas para outro dia." }
+     { key: "#enemy_archer_city_will_fall", text: "Suas muralhas não são nada contra uma chuva de flechas." }
+     { key: "#enemy_archer_arrows_ready", text: "Flecha no arco. Quem morre primeiro?" }
+     { key: "#enemy_archer_for_glory", text: "Pela glória... e por um tiro certeiro!" }
+     { key: "#enemy_sword_attacking", text: "Aço e sangue! Acabem com eles!" }
+     { key: "#enemy_sword_marching", text: "Em frente. A cidade deles vai arder antes do anoitecer." }
+     { key: "#enemy_sword_waiting", text: "Esperem. Quando vier o sinal, atacamos." }
+     { key: "#enemy_sword_leaving", text: "Recuar! Voltaremos com mais lâminas." }
+     { key: "#enemy_sword_no_army", text: "Sem fortes? Esta cidade já é nossa." }
+     { key: "#enemy_sword_no_food", text: "Eles passam fome. Alvos fracos são saque fácil." }
+     { key: "#enemy_sword_disease", text: "As ruas deles fedem a doença. Mais fácil ainda." }
+     { key: "#enemy_sword_need_workers", text: "Não têm gente nem para as oficinas. Patético." }
+     { key: "#enemy_sword_gods_angry", text: "Os deuses deles viraram as costas. Nós também viraremos, depois de levar o ouro." }
+     { key: "#enemy_sword_city_is_bad", text: "O favor do faraó virou cinzas. Ninguém vai chorar por este lugar." }
+     { key: "#enemy_sword_low_entertainment", text: "Sem festas, sem ânimo. Vão ceder na primeira carga." }
+     { key: "#enemy_sword_city_is_good", text: "Uma cidade arrumada. Pena que viemos destruí-la." }
+     { key: "#enemy_sword_city_is_amazing", text: "Quanta prosperidade. O saque vai ser magnífico." }
+     { key: "#enemy_sword_for_glory", text: "Pela glória e pela espada!" }
+     { key: "#enemy_spearman_shooting", text: "Lançar! Que as lanças acertem o alvo!" }
+     { key: "#enemy_spearman_marching", text: "Avançar. Nossas lanças vão abrir as fileiras deles." }
+     { key: "#enemy_spearman_waiting", text: "Esperem. Preparem o próximo lançamento." }
+     { key: "#enemy_spearman_leaving", text: "Recuar! Guardem as lanças para outro dia." }
+     { key: "#enemy_spearman_city_will_fall", text: "Esta cidade vai cair sob as nossas lanças." }
+     { key: "#enemy_spearman_spears_ready", text: "Lanças prontas! Ninguém ficará de pé." }
+     { key: "#enemy_spearman_for_glory", text: "Pela glória e pela lança!" }
+     { key: "#enemy_transport_created", text: "Soltar as amarras! A costa deles será nossa." }
+     { key: "#enemy_transport_sailing", text: "Firmes nos remos. Logo chegamos a terra." }
+     { key: "#enemy_transport_disembarking", text: "À margem! Esvaziem o porão de aço!" }
+     { key: "#enemy_transport_idle", text: "O casco espera. As tropas estão prontas para a praia." }
+     { key: "#enemy_transport_no_army", text: "Nenhum navio de guerra deles? Estas águas são nossas." }
+     { key: "#enemy_transport_no_food", text: "Uma cidade com fome. Nosso desembarque vai ser fácil." }
+     { key: "#enemy_transport_disease", text: "Doença no cais deles. Presa fácil em terra." }
+     { key: "#enemy_transport_need_workers", text: "Não têm gente nem para os estaleiros. Que porto patético." }
+     { key: "#enemy_transport_gods_angry", text: "Os deuses deles os abandonam. A maré está a nosso favor." }
+     { key: "#enemy_transport_city_is_bad", text: "O favor do faraó virou cinzas. Nenhuma frota vai salvá-los." }
+     { key: "#enemy_transport_low_entertainment", text: "Sem festas, sem ânimo. Vão ceder na praia." }
+     { key: "#enemy_transport_city_is_good", text: "Um belo porto. Pena que viemos tomá-lo." }
+     { key: "#enemy_transport_city_is_amazing", text: "Um cais rico. O saque vai encher nossos porões." }
+     { key: "#enemy_transport_for_glory", text: "Pela glória... e por uma praia conquistada!" }
+     { key: "#enemy_warship_created", text: "Içar as velas! O porto deles é nosso." }
+     { key: "#enemy_warship_idle", text: "Manter posição. Atenção à frota deles." }
+     { key: "#enemy_warship_pursuing", text: "Atrás deles! Nenhum navio escapa." }
+     { key: "#enemy_warship_attacking", text: "Fogo! Abalroem e afundem todos!" }
+     { key: "#enemy_warship_no_army", text: "Sem fortes na margem? O cais deles está indefeso." }
+     { key: "#enemy_warship_no_food", text: "Eles passam fome. Um saque fácil nos espera." }
+     { key: "#enemy_warship_disease", text: "Peste na cidade deles. Presa fácil." }
+     { key: "#enemy_warship_need_workers", text: "Faltam trabalhadores. As muralhas deles vão ruir." }
+     { key: "#enemy_warship_gods_angry", text: "Até os deuses deles viraram as costas." }
+     { key: "#enemy_warship_city_is_bad", text: "Uma cidade fraca. Perfeita para um ataque." }
+     { key: "#enemy_warship_low_entertainment", text: "Sem festas. O ânimo deles já se quebrou." }
+     { key: "#enemy_warship_city_is_good", text: "Um cais rico. Há boa carga pela frente." }
+     { key: "#enemy_warship_city_is_amazing", text: "Quanta prosperidade. O saque vai ser magnífico." }
+     { key: "#enemy_warship_for_glory", text: "Pela glória e pelo mar!" }
      { key:"#must_build_on_explored_land", text:"Só é possível construir em terreno explorado" }
      { key:"#TR_CONFIG_FOG_OF_WAR", text:"Enhanced: névoa de guerra (terra inexplorada preta, terra não vigiada escura)" }
      { key:"#TR_FIGURE_NO_NAME", text:"Sem nome" }
