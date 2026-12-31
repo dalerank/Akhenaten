@@ -1031,16 +1031,16 @@ localization_hu = [
   { key: "#reed_city_is_amazing", text: "A legjobb város, amelynek gyűjtöttem. Ezekből a nádakból örökké tekercsek készülnek!" }
   { key: "#noble_taking_a_stroll", text: "Kellemes séta. A köznépnek félre kellene állnia." }
   { key: "#noble_returning_home", text: "Vissza a kúriámba. Ezek a poros utcák kifárasztják az embert, ha valaki rangos." }
-  { key: "#noble_disease_risk", text: "Láz az utcákon? Tartsátok távol a csőcseléket az udvaromtól." }
-  { key: "#noble_no_food_in_city", text: "Üres magtárak? Egy nemesnek soha nem szabad kifogásokkal jóllaknia." }
-  { key: "#noble_city_have_no_army", text: "Nincsenek erődök? Egyetlen rajtaütés, és a birtokom hamuvá lesz. Elfogadhatatlan." }
+  { key: "#noble_disease_risk", group:207, id:0 }
+  { key: "#noble_no_food_in_city", group:207, id:1 }
+  { key: "#noble_city_have_no_army", group:207, id:2 }
   { key: "#noble_need_workers", group:207, id:3 }
-  { key: "#noble_gods_are_angry", text: "Az istenek haragosnak tűnnek. Még a lenvászon és az arany sem vesztegetheti meg az eget." }
+  { key: "#noble_gods_are_angry", group:207, id:4 }
   { key: "#noble_city_is_bad", group:207, id:5 }
   { key: "#noble_much_unemployment", group:207, id:6 }
-  { key: "#noble_low_entertainment", text: "Már régóta nem volt ünnepség. Egy nemesnek zene, bor és látványosság kell." }
-  { key: "#noble_city_is_good", text: "Tisztességes város. A szomszédaim már-már tekintélyesnek tűnnek." }
-  { key: "#noble_city_is_amazing", text: "A legkiválóbb város egy kúriához! Még a fáraó is irigyelné ezeket az utcákat." }
+  { key: "#noble_low_entertainment", group:207, id:7 }
+  { key: "#noble_city_is_good", group:207, id:8 }
+  { key: "#noble_city_is_amazing", group:207, id:9 }
   {key: "#figure_indigenous_native", text:"Őslakos" }
   {key: "#figure_tower_sentry", group:64, id:42 }
   {key: "#figure_enemy_egyptian_spear", group:64, id:43 }
@@ -2001,18 +2001,18 @@ localization_hu = [
   { key: "#seller_city_is_amazing", text: "A legjobb város, ahol árulni lehet! A kosaraim szinte maguktól kiürülnek." }
 
   { key: "#scriber_dicease_can_start", text: "Az emberek betegek. Orvosi papiruszaim szerint a betegség hamarosan járvánnyá súlyosbodhat!" }
-  { key: "#scriber_these_festivals", text: "Ezek az ünnepségek! Olvastam már pompásabbakról is – elkelne itt még egy ilyen." }
-  { key: "#scriber_plague_could_break_out", text: "Betegek az emberek. Az orvosi papiruszaim szerint a betegség hamarosan járvánnyá fajulhat!" }
-  { key: "#scriber_no_food_in_city", text: "Éhezem. Nehéz üres gyomorral felemelni a tekercseimet." }
-  { key: "#scriber_defenses_are_weak", text: "Még a legegyszerűbb ellenség is átjuthatna a védelmünkön!" }
-  { key: "#scriber_need_more_workers", text: "Ha hamarosan nem érkezik több dolgozó, a város biztosan megsínyli." }
-  { key: "#scriber_gods_are_angry", text: "Az irodalom tele van a haragos istenekről és bosszújukról szóló történetekkel." }
-  { key: "#scriber_reputation_is_low", text: "A történelem azt mutatja, hogy egy hozzánk hasonló város súlyos következményeket szenved rossz hírneve miatt." }
+  { key: "#scriber_these_festivals", group:207, id:10 }
+  { key: "#scriber_plague_could_break_out", group:207, id:0 }
+  { key: "#scriber_no_food_in_city", group:207, id:1 }
+  { key: "#scriber_defenses_are_weak", group:207, id:2 }
+  { key: "#scriber_need_more_workers", group:207, id:3 }
+  { key: "#scriber_gods_are_angry", group:207, id:4 }
+  { key: "#scriber_reputation_is_low", group:207, id:5 }
   { key: "#scriber_much_unemployments", text: "Sok munkanélküli van a városban. Legalább sok idejük van olvasni." }
-  { key: "#scriber_high_unemployment", text: "Sok a munkanélküli a városban. Legalább rengeteg idejük van olvasni." }
-  { key: "#scriber_low_entertainment", text: "Néha a szemem szeretne mást is látni a hieroglifákon kívül. El akarok menni egy előadásra!" }
-  { key: "#scriber_city_is_ok", text: "Ez a város hasonló azokhoz, amelyekről olvastam." }
-  { key: "#scriber_city_is_amazing", text: "Ez a város a legnagyszerűbb, amit a történelem valaha ismert!" }
+  { key: "#scriber_high_unemployment", group:207, id:6 }
+  { key: "#scriber_low_entertainment", group:207, id:7 }
+  { key: "#scriber_city_is_ok", group:207, id:8 }
+  { key: "#scriber_city_is_amazing", group:207, id:9 }
   { key: "#teacher_festival_info", text: "Az ünnepségek éppúgy tanítanak, mint a papiruszok – elkelne még egy a városban." }
   { key: "#teacher_low_entertainment", text: "Már régóta nincs előadás. Még a tanítványok is megunják a hieroglifákat." }
   { key: "#teacher_desease_can_start_at_any_moment", text: "Betegség az utcákon. Nehéz tanítani, amikor a fiatalok láztól szenvednek." }
@@ -2325,16 +2325,16 @@ localization_hu = [
   { key: "#library_access_medium", text: "Ennek a háznak van hozzáférése könyvtárhoz" }
   { key: "#library_access_low", text: "Ha hamarosan nem jár erre egy könyvtáros, ez a ház elveszíti a könyvtárhoz való hozzáférést" }
   { key: "#library_read_about_festivals", text: "Olvastam a távoli városok ünnepségeiről. Elkelne itt is egy." }
-  { key: "#library_people_are_sick", text: "Betegek az emberek. Még az orvosi papiruszok is aggódni látszanak." }
-  { key: "#library_no_food_in_city", text: "Nehéz a tekercsekre figyelni, amikor a város éhezik." }
-  { key: "#library_defenses_are_weak", text: "A védelmünk olyan vékony, mint a papirusz. Egyetlen portya, és a könyvtár lángokban áll." }
-  { key: "#library_need_more_workers", text: "Több munkás nélkül még a polcokon lévő tekercseket sem fogják elolvasni." }
-  { key: "#library_gods_are_angry", text: "A szövegek dühös istenekre figyelmeztetnek. Hallgatnunk kell rájuk." }
-  { key: "#library_reputation_is_low", text: "Egy rossz hírű város ritkán őrzi meg sokáig a könyvtárait." }
-  { key: "#library_high_unemployment", text: "Olyan sok a tétlen kéz. Legalább van idejük kölcsönözni egy tekercset." }
-  { key: "#library_low_entertainment", text: "Néha a szemnek is pihennie kell a hieroglifáktól. Látni akarok egy előadást!" }
-  { key: "#library_city_is_ok", text: "Ez a város rendben van – hasonló azokhoz, amelyeket már katalogizáltam." }
-  { key: "#library_city_is_amazing", text: "Ennek a városnak a legnagyszerűbb történetekben a helye!" }
+  { key: "#library_people_are_sick", text: "Betegek az emberek. Az orvosi papiruszaim szerint a betegség hamarosan járvánnyá fajulhat!" }
+  { key: "#library_no_food_in_city", text: "Éhezem. Nehéz üres gyomorral felemelni a tekercseimet." }
+  { key: "#library_defenses_are_weak", text: "Még a legegyszerűbb ellenség is átjuthatna a védelmünkön!" }
+  { key: "#library_need_more_workers", text: "Ha hamarosan nem érkezik több dolgozó, a város biztosan megsínyli." }
+  { key: "#library_gods_are_angry", text: "Az irodalom tele van a haragos istenekről és bosszújukról szóló történetekkel." }
+  { key: "#library_reputation_is_low", text: "A történelem azt mutatja, hogy egy hozzánk hasonló város súlyos következményeket szenved rossz hírneve miatt." }
+  { key: "#library_high_unemployment", text: "Sok munkanélküli van a városban. Legalább sok idejük van olvasni." }
+  { key: "#library_low_entertainment", text: "Néha a szemem szeretne mást is látni a hieroglifákon kívül. El akarok menni egy előadásra!" }
+  { key: "#library_city_is_ok", text: "Ez a város hasonló azokhoz, amelyekről olvastam." }
+  { key: "#library_city_is_amazing", text: "Ez a város a legnagyszerűbb, amit a történelem valaha ismert!" }
   { key: "#library_info", group:87, id:1 }
   { key: "#library_info_idle", group:87, id:2 }
   { key: "#library_info_ok", group:87, id:3 }

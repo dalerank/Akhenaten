@@ -689,16 +689,16 @@ localization_it = [
   {key:"#reed_city_is_amazing", text:"La città migliore per cui abbia mai raccolto. Queste canne diventeranno rotoli per sempre!"}
   {key:"#noble_taking_a_stroll", text:"Una passeggiata tranquilla. Il popolino faccia largo."}
   {key:"#noble_returning_home", text:"Torno alla mia residenza. Queste strade polverose stancano una persona di rango."}
-  {key:"#noble_disease_risk", text:"Febbre per le strade? Tenete la plebaglia lontana dal mio cortile."}
-  {key:"#noble_no_food_in_city", text:"Granai vuoti? Un nobile non dovrebbe mai cenare a scuse."}
-  {key:"#noble_city_have_no_army", text:"Nessun forte? Una scorreria e la mia tenuta è cenere. Inaccettabile."}
+  {key:"#noble_disease_risk", group:207, id:0}
+  {key:"#noble_no_food_in_city", group:207, id:1}
+  {key:"#noble_city_have_no_army", group:207, id:2}
   {key:"#noble_need_workers", group:207, id:3}
-  {key:"#noble_gods_are_angry", text:"Gli dèi sembrano adirati. Nemmeno tela e oro possono corrompere il cielo."}
+  {key:"#noble_gods_are_angry", group:207, id:4}
   {key:"#noble_city_is_bad", group:207, id:5}
   {key:"#noble_much_unemployment", group:207, id:6}
-  {key:"#noble_low_entertainment", text:"Nessuna festività da secoli. Un nobile ha bisogno di musica, vino e spettacolo."}
-  {key:"#noble_city_is_good", text:"Una città decorosa. I miei vicini sembrano quasi rispettabili."}
-  {key:"#noble_city_is_amazing", text:"La città migliore per una villa! Persino il Faraone invidierebbe queste strade."}
+  {key:"#noble_low_entertainment", group:207, id:7}
+  {key:"#noble_city_is_good", group:207, id:8}
+  {key:"#noble_city_is_amazing", group:207, id:9}
   {key:"#figure_antelope_hunter", text:"Cacciatore di antilopi"}
   {key:"#figure_antelope_hunter_javelin", text:"Giavellotto del cacciatore"}
   {key:"#figure_birds_hunter", text:"Cacciatore di uccelli"}
@@ -1516,18 +1516,18 @@ localization_it = [
   {key:"#seller_city_is_good", text:"Questa città va bene — strade corte e clienti costanti."}
   {key:"#seller_city_is_amazing", text:"La città migliore in cui vendere! I miei cesti si svuotano da soli."}
   {key:"#scriber_dicease_can_start", text:"La gente è malata. I miei papiri medici dicono che il male potrebbe presto trasformarsi in peste!"}
-  {key:"#scriber_these_festivals", text:"Queste festività! Ne ho lette di più grandiose: qui ce ne vorrebbe un'altra."}
-  {key:"#scriber_plague_could_break_out", text:"La gente è malata. I miei papiri medici dicono che la malattia potrebbe presto trasformarsi in peste!"}
-  {key:"#scriber_no_food_in_city", text:"Sono affamato. È dura sollevare i miei rotoli a stomaco vuoto."}
-  {key:"#scriber_defenses_are_weak", text:"Persino il nemico più sprovveduto riuscirebbe a superare le nostre difese!"}
-  {key:"#scriber_need_more_workers", text:"Se non arrivano presto altri lavoratori, la città ne soffrirà di sicuro."}
-  {key:"#scriber_gods_are_angry", text:"La letteratura è piena di storie di dèi adirati e delle loro vendette."}
-  {key:"#scriber_reputation_is_low", text:"La storia insegna che una città come la nostra pagherà gravi conseguenze per la sua cattiva reputazione."}
+  {key:"#scriber_these_festivals", group:207, id:10}
+  {key:"#scriber_plague_could_break_out", group:207, id:0}
+  {key:"#scriber_no_food_in_city", group:207, id:1}
+  {key:"#scriber_defenses_are_weak", group:207, id:2}
+  {key:"#scriber_need_more_workers", group:207, id:3}
+  {key:"#scriber_gods_are_angry", group:207, id:4}
+  {key:"#scriber_reputation_is_low", group:207, id:5}
   {key:"#scriber_much_unemployments", text:"Ci sono molti disoccupati in città. Almeno hanno tutto il tempo per leggere."}
-  {key:"#scriber_high_unemployment", text:"Ci sono molti disoccupati in città. Almeno hanno tutto il tempo per leggere."}
-  {key:"#scriber_low_entertainment", text:"A volte i miei occhi vorrebbero posarsi su qualcosa che non siano geroglifici. Voglio vedere uno spettacolo!"}
-  {key:"#scriber_city_is_ok", text:"Questa città è paragonabile ad altre di cui ho letto."}
-  {key:"#scriber_city_is_amazing", text:"Questa città è la migliore che la storia abbia mai conosciuto!"}
+  {key:"#scriber_high_unemployment", group:207, id:6}
+  {key:"#scriber_low_entertainment", group:207, id:7}
+  {key:"#scriber_city_is_ok", group:207, id:8}
+  {key:"#scriber_city_is_amazing", group:207, id:9}
   {key:"#teacher_festival_info", text:"Le festività insegnano quanto il papiro: alla città ne servirebbe un'altra."}
   {key:"#teacher_low_entertainment", text:"Nessuno spettacolo da secoli. Anche gli allievi si stancano dei soli geroglifici."}
   {key:"#teacher_desease_can_start_at_any_moment", text:"Malattia per le strade. È difficile insegnare quando i ragazzi hanno la febbre."}
@@ -1761,16 +1761,16 @@ localization_it = [
   {key:"#library_access_medium", text:"Questa casa ha accesso alla Biblioteca"}
   {key:"#library_access_low", text:"Se un libraio non passa presto, questa casa perderà l'accesso alla Biblioteca"}
   {key:"#library_read_about_festivals", text:"Ho letto di festività in città lontane. Ce ne vorrebbe una anche qui."}
-  {key:"#library_people_are_sick", text:"La gente è malata. Persino i papiri medici sembrano preoccupati."}
-  {key:"#library_no_food_in_city", text:"È difficile concentrarsi sui rotoli quando la città ha fame."}
-  {key:"#library_defenses_are_weak", text:"Le nostre difese sono sottili come il papiro. Una scorreria e la biblioteca brucia."}
-  {key:"#library_need_more_workers", text:"Senza più lavoratori, nemmeno gli scaffali verranno letti."}
-  {key:"#library_gods_are_angry", text:"I testi avvertono che gli dèi sono adirati. Faremmo bene ad ascoltarli."}
-  {key:"#library_reputation_is_low", text:"Una città con una cattiva reputazione conserva di rado a lungo le sue biblioteche."}
-  {key:"#library_high_unemployment", text:"Quante mani inoperose. Almeno hanno il tempo di prendere in prestito un rotolo."}
-  {key:"#library_low_entertainment", text:"A volte gli occhi hanno bisogno di riposarsi dai geroglifici. Voglio uno spettacolo!"}
-  {key:"#library_city_is_ok", text:"Questa città va bene: paragonabile ad altre che ho catalogato."}
-  {key:"#library_city_is_amazing", text:"Questa città merita un posto nelle storie migliori!"}
+  {key:"#library_people_are_sick", text:"La gente è malata. I miei papiri medici dicono che la malattia potrebbe presto trasformarsi in peste!"}
+  {key:"#library_no_food_in_city", text:"Sono affamato. È dura sollevare i miei rotoli a stomaco vuoto."}
+  {key:"#library_defenses_are_weak", text:"Persino il nemico più sprovveduto riuscirebbe a superare le nostre difese!"}
+  {key:"#library_need_more_workers", text:"Se non arrivano presto altri lavoratori, la città ne soffrirà di sicuro."}
+  {key:"#library_gods_are_angry", text:"La letteratura è piena di storie di dèi adirati e delle loro vendette."}
+  {key:"#library_reputation_is_low", text:"La storia insegna che una città come la nostra pagherà gravi conseguenze per la sua cattiva reputazione."}
+  {key:"#library_high_unemployment", text:"Ci sono molti disoccupati in città. Almeno hanno tutto il tempo per leggere."}
+  {key:"#library_low_entertainment", text:"A volte i miei occhi vorrebbero posarsi su qualcosa che non siano geroglifici. Voglio vedere uno spettacolo!"}
+  {key:"#library_city_is_ok", text:"Questa città è paragonabile ad altre di cui ho letto."}
+  {key:"#library_city_is_amazing", text:"Questa città è la migliore che la storia abbia mai conosciuto!"}
   {key:"#academy_access_none", text:"Questa casa non ha accesso a un'Accademia"}
   {key:"#academy_access_high", text:"Da questa casa è passato di recente un insegnante. Avrà accesso all'accademia per molto tempo"}
   {key:"#academy_access_medium", text:"Questa casa ha accesso all'Accademia"}

@@ -237,6 +237,13 @@ localization_pr = [
      { key: "#noble_need_workers", text: "Como podem uns poucos trabalhadores atender bem às minhas necessidades?" }
      { key: "#noble_city_is_bad", text: "Tenho vergonha de morar aqui. Tomara que nossa má fama nunca ajude os inimigos!" }
      { key: "#noble_much_unemployment", text: "Olhe só quantos vadios! Por que eles nunca arranjam trabalho?" }
+     { key: "#noble_disease_risk", text: "A peste pode irromper a qualquer momento! Espero que ela fique nos bairros pobres!" }
+     { key: "#noble_no_food_in_city", text: "Que uma pessoa da minha categoria possa conhecer a fome é um escândalo!" }
+     { key: "#noble_city_have_no_army", text: "Não creio que esta cidade resista a um ataque, e eu tenho tanto a perder." }
+     { key: "#noble_gods_are_angry", text: "Sou muito mais bem tratado que os deuses! Espero que eles não nos castiguem." }
+     { key: "#noble_low_entertainment", text: "Como posso levar uma vida de luxo se ninguém me entretém como se deve?" }
+     { key: "#noble_city_is_good", text: "Esta cidade passa na inspeção, suponho." }
+     { key: "#noble_city_is_amazing", text: "Esta cidade não poderia ser melhor!" }
      { key: "#brick_need_workers", text: "Há poucos trabalhadores nesta cidade. Quem vai me trazer os tijolos aqui em cima?" }
      { key: "#brick_city_is_bad", text: "Nosso bom nome se esfarela como tijolo cru. O faraó está descontente." }
      { key: "#brick_much_unemployment", text: "Quantos braços ociosos! Se fossem cavar argila, nunca me faltariam tijolos." }
@@ -316,6 +323,27 @@ localization_pr = [
      { key: "#policeman_low_entertainment", text: "Esta cidade é sem graça. Não encontro nenhum bom espetáculo para ver." }
      { key: "#policeman_city_is_good", text: "Esta cidade não é perfeita, mas que cidade é?" }
      { key: "#policeman_city_is_amazing", text: "Se ao menos o bazar vendesse rosquinhas, esta cidade seria perfeita." }
+     { key: "#library_people_are_sick", text: "As pessoas estão doentes. Meus papiros médicos dizem que a doença logo pode virar peste!" }
+     { key: "#library_no_food_in_city", text: "Estou faminto. É difícil erguer meus rolos de papiro de estômago vazio." }
+     { key: "#library_defenses_are_weak", text: "Até o inimigo mais simples conseguiria passar pelas nossas defesas!" }
+     { key: "#library_need_more_workers", text: "Se não chegarem logo mais trabalhadores, a cidade certamente vai sofrer." }
+     { key: "#library_gods_are_angry", text: "A literatura está repleta de histórias de deuses irados e da sua vingança." }
+     { key: "#library_reputation_is_low", text: "A história mostra que uma cidade como a nossa paga caro pela má reputação." }
+     { key: "#library_high_unemployment", text: "Há muitos desempregados na cidade. Pelo menos eles têm tempo de sobra para ler." }
+     { key: "#library_low_entertainment", text: "Às vezes meus olhos gostam de descansar em algo que não sejam hieróglifos. Quero ver um espetáculo!" }
+     { key: "#library_city_is_ok", text: "Esta cidade é comparável a outras sobre as quais já li." }
+     { key: "#library_city_is_amazing", text: "Esta cidade é a melhor que a história já conheceu!" }
+     { key: "#scriber_these_festivals", text: "Estes festivais seriam muito melhores se fossem só para convidados." }
+     { key: "#scriber_plague_could_break_out", text: "A peste pode irromper a qualquer momento! Espero que ela fique nos bairros pobres!" }
+     { key: "#scriber_no_food_in_city", text: "Que uma pessoa da minha categoria possa conhecer a fome é um escândalo!" }
+     { key: "#scriber_defenses_are_weak", text: "Não creio que esta cidade resista a um ataque, e eu tenho tanto a perder." }
+     { key: "#scriber_need_more_workers", text: "Como tão poucos trabalhadores podem atender bem às minhas necessidades?" }
+     { key: "#scriber_gods_are_angry", text: "Sou muito mais bem tratado que os deuses! Espero que eles não nos castiguem." }
+     { key: "#scriber_reputation_is_low", text: "Tenho vergonha de morar aqui. Espero que os inimigos não se aproveitem da nossa reputação!" }
+     { key: "#scriber_high_unemployment", text: "Olhe só todos esses vadios! Por que não arranjam trabalho?" }
+     { key: "#scriber_low_entertainment", text: "Como posso levar uma vida de luxo se ninguém me entretém como se deve?" }
+     { key: "#scriber_city_is_ok", text: "Esta cidade passa na inspeção, suponho." }
+     { key: "#scriber_city_is_amazing", text: "Esta cidade não poderia ser melhor!" }
      { key: "#ferry_boat_need_workers", text: "As duas margens chamam por trabalhadores, e meu barco cruza meio vazio." }
      { key: "#ferry_boat_city_is_bad", text: "Meus passageiros cochicham que o faraó está descontente. Vêm águas agitadas." }
      { key: "#ferry_boat_much_unemployment", text: "Levo as pessoas para procurar trabalho na outra margem, e depois as trago de volta." }

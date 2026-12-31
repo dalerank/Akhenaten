@@ -22,16 +22,16 @@ struct NobleWalker : ServiceWalker {
             sounds {
                 Sound noble_taking_a_stroll { file = "noble_taking_a_stroll.wav"; text = "#noble_taking_a_stroll" }
                 Sound noble_returning_home { file = "noble_returning_home.wav"; text = "#noble_returning_home" }
-                Sound noble_disease_risk { file = "noble_disease_risk.wav"; text = "#noble_disease_risk" }
-                Sound noble_no_food_in_city { file = "noble_no_food_in_city.wav"; text = "#noble_no_food_in_city" }
-                Sound noble_city_have_no_army { file = "noble_city_have_no_army.wav"; text = "#noble_city_have_no_army" }
+                Sound noble_disease_risk { file = "scribe_g01.wav"; text = "#noble_disease_risk" }
+                Sound noble_no_food_in_city { file = "scribe_g02.wav"; text = "#noble_no_food_in_city" }
+                Sound noble_city_have_no_army { file = "scribe_g03.wav"; text = "#noble_city_have_no_army" }
                 Sound noble_need_workers { file = "scribe_g04.wav"; text = "#noble_need_workers" }
-                Sound noble_gods_are_angry { file = "noble_gods_are_angry.wav"; text = "#noble_gods_are_angry" }
+                Sound noble_gods_are_angry { file = "scribe_g05.wav"; text = "#noble_gods_are_angry" }
                 Sound noble_city_is_bad { file = "scribe_g06.wav"; text = "#noble_city_is_bad" }
                 Sound noble_much_unemployment { file = "scribe_g07.wav"; text = "#noble_much_unemployment" }
-                Sound noble_low_entertainment { file = "noble_low_entertainment.wav"; text = "#noble_low_entertainment" }
-                Sound noble_city_is_good { file = "noble_city_is_good.wav"; text = "#noble_city_is_good" }
-                Sound noble_city_is_amazing { file = "noble_city_is_amazing.wav"; text = "#noble_city_is_amazing" }
+                Sound noble_low_entertainment { file = "scribe_g08.wav"; text = "#noble_low_entertainment" }
+                Sound noble_city_is_good { file = "scribe_g09.wav"; text = "#noble_city_is_good" }
+                Sound noble_city_is_amazing { file = "scribe_g10.wav"; text = "#noble_city_is_amazing" }
             }
         }
     }

@@ -1426,16 +1426,16 @@ localization_en = [
 
   { key: "#noble_taking_a_stroll", text: "A leisurely stroll. The common folk should make way." }
   { key: "#noble_returning_home", text: "Back to my manor. These dusty streets tire a person of quality." }
-  { key: "#noble_disease_risk", text: "Fever in the streets? Keep the rabble away from my courtyard." }
-  { key: "#noble_no_food_in_city", text: "Empty granaries? A noble should never dine on excuses." }
-  { key: "#noble_city_have_no_army", text: "No forts? One raid and my estate is ashes. Unacceptable." }
+  { key: "#noble_disease_risk", group:207, id:0 }
+  { key: "#noble_no_food_in_city", group:207, id:1 }
+  { key: "#noble_city_have_no_army", group:207, id:2 }
   { key: "#noble_need_workers", group:207, id:3 }
-  { key: "#noble_gods_are_angry", text: "The gods look angry. Even linen and gold cannot bribe heaven." }
+  { key: "#noble_gods_are_angry", group:207, id:4 }
   { key: "#noble_city_is_bad", group:207, id:5 }
   { key: "#noble_much_unemployment", group:207, id:6 }
-  { key: "#noble_low_entertainment", text: "No festivals for ages. A noble needs music, wine, and spectacle." }
-  { key: "#noble_city_is_good", text: "A decent city. My neighbors almost look respectable." }
-  { key: "#noble_city_is_amazing", text: "Finest city for a manor! Even Pharaoh would envy these streets." }
+  { key: "#noble_low_entertainment", group:207, id:7 }
+  { key: "#noble_city_is_good", group:207, id:8 }
+  { key: "#noble_city_is_amazing", group:207, id:9 }
   {key: "#figure_indigenous_native", text:"Native" }
   {key: "#figure_tower_sentry", group:64, id:42 }
   {key: "#figure_enemy_egyptian_spear", group:64, id:43 }
@@ -2428,18 +2428,18 @@ localization_en = [
 
 
   { key: "#scriber_dicease_can_start", text: "People are sick. My medical papyri tell me that the illness could soon escalate to plague!" }
-  { key: "#scriber_these_festivals", text: "These festivals! I've read of grander ones — we could use another here." }
-  { key: "#scriber_plague_could_break_out", text: "People are sick. My medical papyri tell me that the illness could soon escalate to plague!" }
-  { key: "#scriber_no_food_in_city", text: "I'm famished. It's hard to lift my scrolls on an empty stomach." }
-  { key: "#scriber_defenses_are_weak", text: "Even the simplest enemy could manage to get through our defenses!" }
-  { key: "#scriber_need_more_workers", text: "Unless more workers arrive soon, the city will surely suffer." }
-  { key: "#scriber_gods_are_angry", text: "The literature is replete with stories of angry gods and their vengeance." }
-  { key: "#scriber_reputation_is_low", text: "History shows that a city like ours will pay serious consequences for its poor reputation." }
+  { key: "#scriber_these_festivals", group:207, id:10 }
+  { key: "#scriber_plague_could_break_out", group:207, id:0 }
+  { key: "#scriber_no_food_in_city", group:207, id:1 }
+  { key: "#scriber_defenses_are_weak", group:207, id:2 }
+  { key: "#scriber_need_more_workers", group:207, id:3 }
+  { key: "#scriber_gods_are_angry", group:207, id:4 }
+  { key: "#scriber_reputation_is_low", group:207, id:5 }
   { key: "#scriber_much_unemployments", text: "There are a lot of unemployed in the city. At least they have plenty of time to read." }
-  { key: "#scriber_high_unemployment", text: "There are a lot of unemployed in the city. At least they have plenty of time to read." }
-  { key: "#scriber_low_entertainment", text: "Sometimes my eyes like to rest on something other than hieroglyphs. I want to see a show!" }
-  { key: "#scriber_city_is_ok", text: "This city is comparable to others I've read about." }
-  { key: "#scriber_city_is_amazing", text: "This city is the best that history has ever known!" }
+  { key: "#scriber_high_unemployment", group:207, id:6 }
+  { key: "#scriber_low_entertainment", group:207, id:7 }
+  { key: "#scriber_city_is_ok", group:207, id:8 }
+  { key: "#scriber_city_is_amazing", group:207, id:9 }
 
   { key: "#teacher_festival_info", text: "Festivals teach as much as papyrus — the city could use another." }
   { key: "#teacher_low_entertainment", text: "No shows for ages. Even pupils tire of only hieroglyphs." }
@@ -2764,16 +2764,16 @@ localization_en = [
   { key: "#library_access_medium", text: "This house has Library access" }
   { key: "#library_access_low", text: "Unless a librarian passes it soon, this house will lose Library access" }
   { key: "#library_read_about_festivals", text: "I've read about festivals in far-off cities. We could use one here." }
-  { key: "#library_people_are_sick", text: "People are sick. Even the medical papyri look worried." }
-  { key: "#library_no_food_in_city", text: "It's hard to focus on scrolls when the city is hungry." }
-  { key: "#library_defenses_are_weak", text: "Our defenses are as thin as papyrus. One raid and the library burns." }
-  { key: "#library_need_more_workers", text: "Without more workers, even the shelves will go unread." }
-  { key: "#library_gods_are_angry", text: "The texts warn of angry gods. We should heed them." }
-  { key: "#library_reputation_is_low", text: "A city with a poor reputation seldom keeps its libraries long." }
-  { key: "#library_high_unemployment", text: "So many idle hands. At least they have time to borrow a scroll." }
-  { key: "#library_low_entertainment", text: "Sometimes the eyes need rest from hieroglyphs. I want a show!" }
-  { key: "#library_city_is_ok", text: "This city is fine — comparable to others I've catalogued." }
-  { key: "#library_city_is_amazing", text: "This city belongs in the finest histories!" }
+  { key: "#library_people_are_sick", text: "People are sick. My medical papyri tell me that the illness could soon escalate to plague!" }
+  { key: "#library_no_food_in_city", text: "I'm famished. It's hard to lift my scrolls on an empty stomach." }
+  { key: "#library_defenses_are_weak", text: "Even the simplest enemy could manage to get through our defenses!" }
+  { key: "#library_need_more_workers", text: "Unless more workers arrive soon, the city will surely suffer." }
+  { key: "#library_gods_are_angry", text: "The literature is replete with stories of angry gods and their vengeance." }
+  { key: "#library_reputation_is_low", text: "History shows that a city like ours will pay serious consequences for its poor reputation." }
+  { key: "#library_high_unemployment", text: "There are a lot of unemployed in the city. At least they have plenty of time to read." }
+  { key: "#library_low_entertainment", text: "Sometimes my eyes like to rest on something other than hieroglyphs. I want to see a show!" }
+  { key: "#library_city_is_ok", text: "This city is comparable to others I've read about." }
+  { key: "#library_city_is_amazing", text: "This city is the best that history has ever known!" }
   { key: "#library_info", group:87, id:1 }
   { key: "#library_info_idle", group:87, id:2 }
   { key: "#library_info_ok", group:87, id:3 }

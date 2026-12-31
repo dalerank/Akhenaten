@@ -1381,16 +1381,16 @@ localization_po = [
 
   { key: "#noble_taking_a_stroll", text: "Niespieszna przechadzka. Pospólstwo powinno ustępować z drogi." }
   { key: "#noble_returning_home", text: "Wracam do swojego dworu. Te zakurzone ulice męczą człowieka z klasą." }
-  { key: "#noble_disease_risk", text: "Gorączka na ulicach? Trzymać hołotę z dala od mojego dziedzińca." }
-  { key: "#noble_no_food_in_city", text: "Puste spichlerze? Szlachetnie urodzonego nie karmi się wymówkami." }
-  { key: "#noble_city_have_no_army", text: "Brak fortów? Jeden najazd i mój majątek pójdzie z dymem. Niedopuszczalne." }
+  { key: "#noble_disease_risk", group:207, id:0 }
+  { key: "#noble_no_food_in_city", group:207, id:1 }
+  { key: "#noble_city_have_no_army", group:207, id:2 }
   { key: "#noble_need_workers", group:207, id:3 }
-  { key: "#noble_gods_are_angry", text: "Bogowie się gniewają. Nawet płótnem i złotem nie przekupisz niebios." }
+  { key: "#noble_gods_are_angry", group:207, id:4 }
   { key: "#noble_city_is_bad", group:207, id:5 }
   { key: "#noble_much_unemployment", group:207, id:6 }
-  { key: "#noble_low_entertainment", text: "Od wieków nie było festiwalu. Wielmoża potrzebuje muzyki, wina i widowisk." }
-  { key: "#noble_city_is_good", text: "Przyzwoite miasto. Moi sąsiedzi wyglądają niemal porządnie." }
-  { key: "#noble_city_is_amazing", text: "Najwspanialsze miasto, by mieć w nim dwór! Sam faraon pozazdrościłby tych ulic." }
+  { key: "#noble_low_entertainment", group:207, id:7 }
+  { key: "#noble_city_is_good", group:207, id:8 }
+  { key: "#noble_city_is_amazing", group:207, id:9 }
   {key: "#figure_indigenous_native", text:"Tubylec" }
   {key: "#figure_tower_sentry", group:64, id:42 }
   {key: "#figure_enemy_egyptian_spear", group:64, id:43 }
@@ -2383,18 +2383,18 @@ localization_po = [
 
 
   { key: "#scriber_dicease_can_start", text: "Ludzie chorują. Z moich papirusów medycznych wynika, że choroba może wkrótce przerodzić się w zarazę!" }
-  { key: "#scriber_these_festivals", text: "Ach, te festiwale! Czytałem o wspanialszych — przydałby się nam następny." }
-  { key: "#scriber_plague_could_break_out", text: "Ludzie chorują. Z moich papirusów medycznych wynika, że choroba może wkrótce przerodzić się w zarazę!" }
-  { key: "#scriber_no_food_in_city", text: "Umieram z głodu. Z pustym brzuchem trudno dźwigać zwoje." }
-  { key: "#scriber_defenses_are_weak", text: "Nawet najlichszy wróg zdołałby przedrzeć się przez naszą obronę!" }
-  { key: "#scriber_need_more_workers", text: "Jeśli wkrótce nie przybędzie pracowników, miasto na pewno ucierpi." }
-  { key: "#scriber_gods_are_angry", text: "Księgi pełne są opowieści o gniewnych bogach i ich zemście." }
-  { key: "#scriber_reputation_is_low", text: "Dzieje uczą, że miasto takie jak nasze drogo płaci za złą sławę." }
+  { key: "#scriber_these_festivals", group:207, id:10 }
+  { key: "#scriber_plague_could_break_out", group:207, id:0 }
+  { key: "#scriber_no_food_in_city", group:207, id:1 }
+  { key: "#scriber_defenses_are_weak", group:207, id:2 }
+  { key: "#scriber_need_more_workers", group:207, id:3 }
+  { key: "#scriber_gods_are_angry", group:207, id:4 }
+  { key: "#scriber_reputation_is_low", group:207, id:5 }
   { key: "#scriber_much_unemployments", text: "Mnóstwo w mieście bezrobotnych. Przynajmniej mają dużo czasu na czytanie." }
-  { key: "#scriber_high_unemployment", text: "Mnóstwo w mieście bezrobotnych. Przynajmniej mają dużo czasu na czytanie." }
-  { key: "#scriber_low_entertainment", text: "Czasem oczy chciałyby popatrzeć na coś innego niż hieroglify. Chcę zobaczyć występ!" }
-  { key: "#scriber_city_is_ok", text: "To miasto dorównuje innym, o których czytałem." }
-  { key: "#scriber_city_is_amazing", text: "To najlepsze miasto, jakie znają dzieje!" }
+  { key: "#scriber_high_unemployment", group:207, id:6 }
+  { key: "#scriber_low_entertainment", group:207, id:7 }
+  { key: "#scriber_city_is_ok", group:207, id:8 }
+  { key: "#scriber_city_is_amazing", group:207, id:9 }
 
   { key: "#teacher_festival_info", text: "Festiwale uczą nie mniej niż papirusy — miastu przydałby się następny." }
   { key: "#teacher_low_entertainment", text: "Od wieków żadnych występów. Nawet uczniom nudzą się same hieroglify." }
@@ -2719,16 +2719,16 @@ localization_po = [
   { key: "#library_access_medium", text: "Mieszkańcy mają dostęp do biblioteki" }
   { key: "#library_access_low", text: "Jeśli wkrótce nie przejdzie tędy bibliotekarz, mieszkańcy stracą dostęp do biblioteki" }
   { key: "#library_read_about_festivals", text: "Czytałem o festiwalach w dalekich miastach. Przydałby się i tutaj." }
-  { key: "#library_people_are_sick", text: "Ludzie chorują. Nawet papirusy medyczne wyglądają na zmartwione." }
-  { key: "#library_no_food_in_city", text: "Trudno skupić się na zwojach, gdy miasto głoduje." }
-  { key: "#library_defenses_are_weak", text: "Nasza obrona jest cienka jak papirus. Jeden najazd i biblioteka spłonie." }
-  { key: "#library_need_more_workers", text: "Bez nowych pracowników nawet zwoje na półkach pozostaną nieprzeczytane." }
-  { key: "#library_gods_are_angry", text: "Teksty ostrzegają przed gniewem bogów. Lepiej ich posłuchajmy." }
-  { key: "#library_reputation_is_low", text: "Miasto o złej sławie rzadko długo cieszy się swymi bibliotekami." }
-  { key: "#library_high_unemployment", text: "Tyle bezczynnych rąk. Przynajmniej mają czas, by wypożyczyć zwój." }
-  { key: "#library_low_entertainment", text: "Czasem oczy muszą odpocząć od hieroglifów. Chcę zobaczyć występ!" }
-  { key: "#library_city_is_ok", text: "Dobre to miasto — nie gorsze od innych, które skatalogowałem." }
-  { key: "#library_city_is_amazing", text: "To miasto zasługuje na miejsce w najznakomitszych kronikach!" }
+  { key: "#library_people_are_sick", text: "Ludzie chorują. Z moich papirusów medycznych wynika, że choroba może wkrótce przerodzić się w zarazę!" }
+  { key: "#library_no_food_in_city", text: "Umieram z głodu. Z pustym brzuchem trudno dźwigać zwoje." }
+  { key: "#library_defenses_are_weak", text: "Nawet najlichszy wróg zdołałby przedrzeć się przez naszą obronę!" }
+  { key: "#library_need_more_workers", text: "Jeśli wkrótce nie przybędzie pracowników, miasto na pewno ucierpi." }
+  { key: "#library_gods_are_angry", text: "Księgi pełne są opowieści o gniewnych bogach i ich zemście." }
+  { key: "#library_reputation_is_low", text: "Dzieje uczą, że miasto takie jak nasze drogo płaci za złą sławę." }
+  { key: "#library_high_unemployment", text: "Mnóstwo w mieście bezrobotnych. Przynajmniej mają dużo czasu na czytanie." }
+  { key: "#library_low_entertainment", text: "Czasem oczy chciałyby popatrzeć na coś innego niż hieroglify. Chcę zobaczyć występ!" }
+  { key: "#library_city_is_ok", text: "To miasto dorównuje innym, o których czytałem." }
+  { key: "#library_city_is_amazing", text: "To najlepsze miasto, jakie znają dzieje!" }
   { key: "#library_info", group:87, id:1 }
   { key: "#library_info_idle", group:87, id:2 }
   { key: "#library_info_ok", group:87, id:3 }
