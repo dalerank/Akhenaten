@@ -4,7 +4,6 @@
 #include "city/city_figures.h"
 #include "das/das_vm.h"
 #include "figure/formation.h"
-#include "figuretype/figure_native.h"
 #include "core/animkeys.h"
 #include "grid/figure.h"
 #include "core/config_registry.h"

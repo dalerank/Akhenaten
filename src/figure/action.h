@@ -153,6 +153,11 @@ enum e_warehouse_cart_action {
     ACTION_51_WAREHOUSECART_DELIVERING_RESOURCE = 51,
 };
 
+enum e_native_action {
+    ACTION_10_NATIVE_CREATED = 10,
+    ACTION_11_NATIVE_ATTACKING = 11,
+};
+
 enum e_ostrich_hunter_action : uint16_t {
     ACTION_0_OSTRICH_HUNTER_NONE = 0,
     ACTION_8_OSTRICH_HUNTER_RECALCULATE = 8,

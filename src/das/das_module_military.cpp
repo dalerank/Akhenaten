@@ -105,6 +105,9 @@ namespace {
                                                                                  : tile2i::invalid;
         }
 
+        static bool native_attack_active() { return city_military().is_native_attack_active(); }
+        static void count_attacking_native() { city_figures().add_attacking_native(); }
+
         static bool has_tower_sentry_request() { return city_military().has_tower_sentry_request(); }
 
         static int32_t next_formation(int32_t id) {
@@ -245,6 +248,11 @@ void das_bind_military(das::Module& module, das::ModuleLibrary& lib) {
     addExtern<DAS_BIND_FUN(B::wall_near), SimNode_ExtFuncCallAndCopyOrMove>(module, lib, "wall_near", read,
       "B::wall_near")
       ->args({"x", "y", "radius"});
+
+    addExtern<DAS_BIND_FUN(B::native_attack_active)>(module, lib, "native_attack_active", read,
+      "B::native_attack_active");
+    addExtern<DAS_BIND_FUN(B::count_attacking_native)>(module, lib, "count_attacking_native",
+      SideEffects::modifyExternal, "B::count_attacking_native");
 
     addConstant(module, "FORMATION_FIGURES", (int32_t)formation::max_figures_count);
     addExtern<DAS_BIND_FUN(B::has_tower_sentry_request)>(module, lib, "has_tower_sentry_request", read,

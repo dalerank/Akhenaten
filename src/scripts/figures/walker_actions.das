@@ -44,6 +44,9 @@ enum LawWalkerAction {
 }
 
 enum NativeAction {
+    going_to_meeting = 8
+    returning = 9
+    created = 10
     attacking = 11
 }
 

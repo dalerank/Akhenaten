@@ -591,6 +591,8 @@ namespace das {
             addField<DAS_BIND_MANAGED_FIELD(tax_income_or_storage)>("tax_income_or_storage", "tax_income_or_storage");
             addField<DAS_BIND_MANAGED_FIELD(curse_days_left)>("curse_days_left", "curse_days_left");
             addField<DAS_BIND_MANAGED_FIELD(distance_from_entry)>("distance_from_entry", "distance_from_entry");
+            addField<DAS_BIND_MANAGED_FIELD(native_meeting_center_id)>("native_meeting_center_id",
+              "native_meeting_center_id");
             addField<DAS_BIND_MANAGED_FIELD(residents_served_this_month)>("residents_served_this_month",
               "residents_served_this_month");
             addField<DAS_BIND_MANAGED_FIELD(buildings_served_this_month)>("buildings_served_this_month",
@@ -1534,6 +1536,8 @@ public:
         addConstant(*this, "FIGURE_DATA_SIZE", (int32_t)sizeof(figure::runtime_data));
         addConstant(*this, "BUILDING_DATA_SIZE", (int32_t)sizeof(building::runtime_data));
         addConstant(*this, "FIGURE_CATEGORY_INACTIVE", (int32_t)figure_category_inactive);
+        addConstant(*this, "FIGURE_FLAG_ENEMY", (int32_t)e_figure_flag_enemy);
+        addConstant(*this, "FIGURE_FLAG_FRIENDLY", (int32_t)e_figure_flag_friendly);
         addConstant(*this, "FIGURE_FLAG_IN_ATTACK", (int32_t)e_figure_flag_inattack);
         addConstant(*this, "FIGURE_FLAG_INVISIBLE", (int32_t)e_figure_flag_invisible);
         addConstant(*this, "FIGURE_FLAG_SCARED", (int32_t)e_figure_flag_scared);
@@ -1544,6 +1548,7 @@ public:
         addConstant(*this, "DIR_NONE", (int32_t)DIR_FIGURE_NONE);
         addConstant(*this, "DIR_REROUTE", (int32_t)DIR_FIGURE_REROUTE);
         addConstant(*this, "DIR_CAN_NOT_REACH", (int32_t)DIR_FIGURE_CAN_NOT_REACH);
+        addConstant(*this, "DIR_ATTACK", (int32_t)DIR_FIGURE_ATTACK);
         addConstant(*this, "HERD_LAYOUT_SPOTS", (int32_t)FORMATION_LAYOUT_SPOTS);
         addConstant(*this, "TERRAIN_USAGE_AMPHIBIA", (int32_t)TERRAIN_USAGE_AMPHIBIA);
         addConstant(*this, "TERRAIN_USAGE_ANIMAL", (int32_t)TERRAIN_USAGE_ANIMAL);
