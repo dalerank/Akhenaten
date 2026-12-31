@@ -67,10 +67,10 @@ struct HerbalistWalker : HomeWalker {
                 Sound malaria_outbreak_could_strike { file = "apothecary_e03.wav"; text = "#malaria_outbreak_could_strike" }
                 Sound herbalist_no_food_in_city { file = "herbalist_no_food_in_city.wav"; text = "#herbalist_no_food_in_city" }
                 Sound herbalist_city_have_no_army { file = "herbalist_city_have_no_army.wav"; text = "#herbalist_city_have_no_army" }
-                Sound herbalist_need_workers { file = "hunter_ostrich_need_workers.wav"; text = "#hunter_ostrich_need_workers" }
+                Sound herbalist_need_workers { file = "herbalist_need_workers.wav"; text = "#herbalist_need_workers" }
                 Sound herbalist_gods_are_angry { file = "herbalist_gods_are_angry.wav"; text = "#herbalist_gods_are_angry" }
-                Sound herbalist_city_is_bad { file = "hunter_ostrich_city_is_bad.wav"; text = "#hunter_ostrich_city_is_bad" }
-                Sound herbalist_much_unemployment { file = "hunter_ostrich_much_unemployment.wav"; text = "#hunter_ostrich_much_unemployment" }
+                Sound herbalist_city_is_bad { file = "herbalist_city_is_bad.wav"; text = "#herbalist_city_is_bad" }
+                Sound herbalist_much_unemployment { file = "herbalist_much_unemployment.wav"; text = "#herbalist_much_unemployment" }
                 Sound herbalist_low_entertainment { file = "herbalist_low_entertainment.wav"; text = "#herbalist_low_entertainment" }
                 Sound herbalist_city_is_good { file = "herbalist_city_is_good.wav"; text = "#herbalist_city_is_good" }
                 Sound herbalist_city_is_amazing { file = "herbalist_city_is_amazing.wav"; text = "#herbalist_city_is_amazing" }

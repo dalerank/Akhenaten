@@ -1287,7 +1287,10 @@ localization_en = [
   { key: "#pharaoh_disease_risk", text: "Fever in my streets? My physicians will put this right." }
   { key: "#pharaoh_no_food_in_city", text: "Empty granaries under my rule? That will not stand." }
   { key: "#pharaoh_city_have_no_army", text: "No forts? One raid and my city falls. Raise the banners." }
+  { key: "#pharaoh_need_workers", text: "Workshops stand idle in my city. Find hands for them, and quickly." }
   { key: "#pharaoh_gods_are_angry", text: "The gods frown upon us. Even Pharaoh must heed the temples." }
+  { key: "#pharaoh_city_is_bad", text: "This city brings no honour to my Kingdom. Its governor will answer to me." }
+  { key: "#pharaoh_much_unemployment", text: "My people stand idle. Let them build, and they will glorify my name." }
   { key: "#pharaoh_low_entertainment", text: "No festival for ages. My people deserve music and wine." }
   { key: "#pharaoh_city_is_good", text: "A fine city. Order, bread, and loyalty — as it should be." }
   { key: "#pharaoh_city_is_amazing", text: "This city shines like the Nile at dawn. Egypt itself is proud!" }
@@ -1296,7 +1299,10 @@ localization_en = [
   { key: "#plagued_fever_spreads", text: "The fever spreads. Stay back — I cannot stop walking." }
   { key: "#plagued_no_food_in_city", text: "Empty granaries and a burning fever. What a way to starve." }
   { key: "#plagued_city_have_no_army", text: "No forts? Disease will take this city before any enemy can." }
+  { key: "#plagued_need_workers", text: "They need workers... I can barely stand. Ask someone who isn't burning up." }
   { key: "#plagued_gods_are_angry", text: "The gods are angry. Is this their curse crawling through me?" }
+  { key: "#plagued_city_is_bad", text: "Even Pharaoh has turned away from us... Who will help the sick now?" }
+  { key: "#plagued_much_unemployment", text: "So many seek work... All I seek is a place to lie down." }
   { key: "#plagued_low_entertainment", text: "No festival for ages... only coughing in the streets." }
   { key: "#plagued_city_is_good", text: "The city seemed fine. Why did this fever choose me?" }
   { key: "#plagued_city_is_amazing", text: "They call this the best city — then why am I dying in its streets?" }
@@ -1307,7 +1313,10 @@ localization_en = [
   { key: "#protestor_no_jobs", text: "No work, no hope — and you expect silence?" }
   { key: "#protestor_no_food_in_city", text: "Empty granaries! How long must we starve quietly?" }
   { key: "#protestor_city_have_no_army", text: "No forts? They leave us undefended and overtaxed!" }
+  { key: "#protestor_need_workers", text: "They beg for workers, but never ask why nobody wants to work here!" }
   { key: "#protestor_gods_are_angry", text: "Even the gods frown. This city has lost its way!" }
+  { key: "#protestor_city_is_bad", text: "Even Pharaoh is ashamed of this city! We demand better rulers!" }
+  { key: "#protestor_much_unemployment", text: "Half the city is out of work! We won't go home until there are jobs!" }
   { key: "#protestor_low_entertainment", text: "No festivals, only hunger and taxes. What kind of life is this?" }
   { key: "#protestor_city_is_good", text: "They say the city is fine. Fine for whom?" }
   { key: "#protestor_city_is_amazing", text: "Amazing city? Tell that to empty stomachs and empty purses!" }
@@ -1318,7 +1327,10 @@ localization_en = [
   { key: "#rioter_no_jobs", text: "No work? Then we make our own work — with torches!" }
   { key: "#rioter_no_food_in_city", text: "Empty granaries! We'll take what we need from your stores!" }
   { key: "#rioter_city_have_no_army", text: "No forts? Nothing stands between us and the palace!" }
+  { key: "#rioter_need_workers", text: "Short of workers? You'll be short of workshops too when we're done!" }
   { key: "#rioter_gods_are_angry", text: "The gods rage — so do we! Tear it all down!" }
+  { key: "#rioter_city_is_bad", text: "Pharaoh despises this city! He won't weep when it burns!" }
+  { key: "#rioter_much_unemployment", text: "You left us idle! Now see what idle hands can smash!" }
   { key: "#rioter_low_entertainment", text: "No festivals? Here's a show — watch the buildings fall!" }
   { key: "#rioter_city_is_good", text: "Good city? Good for the rich. Not for us!" }
   { key: "#rioter_city_is_amazing", text: "Amazing streets to burn. Watch them glow tonight!" }
@@ -1332,7 +1344,10 @@ localization_en = [
   { key: "#robber_no_jobs", text: "No honest work? Fine. Dishonest work pays." }
   { key: "#robber_no_food_in_city", text: "Empty granaries? Gold still fills pockets." }
   { key: "#robber_city_have_no_army", text: "No forts? Easy streets for a quiet thief." }
+  { key: "#robber_need_workers", text: "Workers wanted everywhere? Don't look at me, I only work nights." }
   { key: "#robber_gods_are_angry", text: "Gods angry? Good cover — blame heaven, not me." }
+  { key: "#robber_city_is_bad", text: "This city's reputation is worse than mine. I'm almost proud." }
+  { key: "#robber_much_unemployment", text: "So many out of work. Soon I'll have rivals on every street." }
   { key: "#robber_low_entertainment", text: "No festivals? Stealing is my entertainment." }
   { key: "#robber_city_is_good", text: "Nice city. Nice purses to lighten." }
   { key: "#robber_city_is_amazing", text: "Best city to rob — fat purses everywhere!" }
@@ -1343,7 +1358,10 @@ localization_en = [
   { key: "#slave_no_jobs", text: "No work for freemen? Then freemen join the revolt!" }
   { key: "#slave_no_food_in_city", text: "Empty granaries while we starve in chains. Enough!" }
   { key: "#slave_city_have_no_army", text: "No forts? Nothing stops us from the palace!" }
+  { key: "#slave_need_workers", text: "Not enough workers? Count us out too. We've hauled our last stone!" }
   { key: "#slave_gods_are_angry", text: "Even the gods hate this city. Strike with us!" }
+  { key: "#slave_city_is_bad", text: "Pharaoh has turned his back on our masters. This is our hour!" }
+  { key: "#slave_much_unemployment", text: "Free men sit idle while we toil in chains. No more!" }
   { key: "#slave_low_entertainment", text: "No festivals for slaves — only the torch!" }
   { key: "#slave_city_is_good", text: "Good city for the free. We take our share now!" }
   { key: "#slave_city_is_amazing", text: "Amazing streets to free — or to burn!" }
@@ -1354,7 +1372,10 @@ localization_en = [
   { key: "#soldier_enemy_is_fierce", text: "This enemy is fierce. Stand firm for Pharaoh!" }
   { key: "#soldier_disease_risk", text: "Fever in the ranks. Hard to march with shaky hands." }
   { key: "#soldier_no_food_in_city", text: "Empty granaries? A hungry soldier fights poorly." }
+  { key: "#soldier_need_workers", text: "Too few workers. Who will forge our blades if the workshops stand empty?" }
   { key: "#soldier_gods_are_angry", text: "The gods look angry. Bad omen before battle." }
+  { key: "#soldier_city_is_bad", text: "Pharaoh is displeased with us. I'd hate to face his army." }
+  { key: "#soldier_much_unemployment", text: "Idle men cause trouble. Give them work, or give them spears." }
   { key: "#soldier_low_entertainment", text: "No festivals for ages. Even soldiers need a day off watch." }
   { key: "#soldier_city_is_good", text: "A solid city. Worth defending." }
   { key: "#soldier_city_is_amazing", text: "Best city I've guarded. For Pharaoh!" }
@@ -1365,7 +1386,10 @@ localization_en = [
   { key: "#tower_sentry_enemy_is_fierce", text: "This enemy is fierce. Hold the wall for Pharaoh!" }
   { key: "#tower_sentry_disease_risk", text: "Fever on the walls. Hard to keep watch with shaky hands." }
   { key: "#tower_sentry_no_food_in_city", text: "Empty granaries? A hungry sentry watches poorly." }
+  { key: "#tower_sentry_need_workers", text: "I can see the whole city from up here: plenty of work, too few workers." }
   { key: "#tower_sentry_gods_are_angry", text: "The gods look angry. Bad omen for the watch." }
+  { key: "#tower_sentry_city_is_bad", text: "Pharaoh is angry with us. I watch the road for his army too." }
+  { key: "#tower_sentry_much_unemployment", text: "From the wall I count more idlers than workers. That bodes ill." }
   { key: "#tower_sentry_low_entertainment", text: "No festivals for ages. Even sentries need a day off the wall." }
   { key: "#tower_sentry_city_is_good", text: "A solid city. Worth guarding from this tower." }
   { key: "#tower_sentry_city_is_amazing", text: "Best city I've watched over. For Pharaoh!" }
@@ -1379,7 +1403,10 @@ localization_en = [
   { key: "#stonemason_disease_risk", text: "Fever on the site. Hard to lift stone with shaky hands." }
   { key: "#stonemason_no_food_in_city", text: "Empty granaries? A hungry mason lays crooked courses." }
   { key: "#stonemason_city_have_no_army", text: "No forts? One raid and this monument is rubble." }
+  { key: "#stonemason_need_workers", text: "The blocks are waiting, and there aren't enough hands to haul them." }
   { key: "#stonemason_gods_are_angry", text: "The gods look angry. Even good stone cracks under their gaze." }
+  { key: "#stonemason_city_is_bad", text: "Even a fine monument can't hide a city's bad name from Pharaoh." }
+  { key: "#stonemason_much_unemployment", text: "Strong backs without work everywhere. My stones would keep them busy for years." }
   { key: "#stonemason_low_entertainment", text: "No festivals for ages. Even masons need a day off the scaffold." }
   { key: "#stonemason_city_is_good", text: "This city is solid! Good foundations for great monuments." }
   { key: "#stonemason_city_is_amazing", text: "Best city I've built for. These stones will stand forever!" }
@@ -1389,7 +1416,10 @@ localization_en = [
   { key: "#reed_disease_risk", text: "Fever in the marshes. Hard to cut reeds with shaky hands." }
   { key: "#reed_no_food_in_city", text: "Empty granaries? A hungry reed gatherer cuts crooked bundles." }
   { key: "#reed_city_have_no_army", text: "No forts? One raid and these marshes belong to invaders." }
+  { key: "#reed_need_workers", text: "The marsh is full of reeds, but there are too few hands to cut them." }
   { key: "#reed_gods_are_angry", text: "The gods look angry. Even good reeds wilt under their gaze." }
+  { key: "#reed_city_is_bad", text: "Our name in the Kingdom has sunk deeper than my feet in this mud." }
+  { key: "#reed_much_unemployment", text: "So many people without work, and so many reeds still standing." }
   { key: "#reed_low_entertainment", text: "No festivals for ages. Even marsh workers need a day off the mud." }
   { key: "#reed_city_is_good", text: "This city is solid! Good reeds for fine papyrus." }
   { key: "#reed_city_is_amazing", text: "Best city I've gathered for. These reeds will make scrolls forever!" }
@@ -1399,7 +1429,10 @@ localization_en = [
   { key: "#noble_disease_risk", text: "Fever in the streets? Keep the rabble away from my courtyard." }
   { key: "#noble_no_food_in_city", text: "Empty granaries? A noble should never dine on excuses." }
   { key: "#noble_city_have_no_army", text: "No forts? One raid and my estate is ashes. Unacceptable." }
+  { key: "#noble_need_workers", group:207, id:3 }
   { key: "#noble_gods_are_angry", text: "The gods look angry. Even linen and gold cannot bribe heaven." }
+  { key: "#noble_city_is_bad", group:207, id:5 }
+  { key: "#noble_much_unemployment", group:207, id:6 }
   { key: "#noble_low_entertainment", text: "No festivals for ages. A noble needs music, wine, and spectacle." }
   { key: "#noble_city_is_good", text: "A decent city. My neighbors almost look respectable." }
   { key: "#noble_city_is_amazing", text: "Finest city for a manor! Even Pharaoh would envy these streets." }
@@ -1819,7 +1852,10 @@ localization_en = [
   { key: "#brick_disease_risk", text: "This place smells of sickness. Hard to lay bricks when your hands shake." }
   { key: "#brick_no_food_in_city", text: "Empty granaries? A hungry bricklayer lays crooked walls." }
   { key: "#brick_city_have_no_army", text: "No forts? One raid and this monument is rubble before it's finished." }
+  { key: "#brick_need_workers", text: "Too few workers in this city. Who will carry the bricks up to me?" }
   { key: "#brick_gods_are_angry", text: "The gods look angry. Even mudbricks crack under their gaze." }
+  { key: "#brick_city_is_bad", text: "Our good name is crumbling like unfired brick. Pharaoh is not pleased." }
+  { key: "#brick_much_unemployment", text: "So many idle hands! Send them to the clay pits, and I'd never wait for bricks." }
   { key: "#brick_low_entertainment", text: "No festivals for ages. Even bricklayers need a day off the scaffold." }
   { key: "#brick_city_is_good", text: "This city is solid! Good foundations for great monuments." }
   { key: "#brick_city_is_amazing", text: "Best city I've built for. These walls will stand forever!" }
@@ -1833,7 +1869,10 @@ localization_en = [
   { key: "#carpenter_disease_risk", text: "This place smells of sickness. Hard to hold a chisel with shaky hands." }
   { key: "#carpenter_no_food_in_city", text: "Empty granaries? A hungry carpenter cuts crooked timber." }
   { key: "#carpenter_city_have_no_army", text: "No forts? One raid and this scaffolding is firewood." }
+  { key: "#carpenter_need_workers", text: "Good timber lies uncut. This city doesn't have enough hands for its work." }
   { key: "#carpenter_gods_are_angry", text: "The gods look angry. Even good cedar warps under their gaze." }
+  { key: "#carpenter_city_is_bad", text: "This city's reputation is rotten wood. No varnish will hide it from Pharaoh." }
+  { key: "#carpenter_much_unemployment", text: "Idle men on every corner. I'd rather see saws in those hands." }
   { key: "#carpenter_low_entertainment", text: "No festivals for ages. Even carpenters need a day off the scaffold." }
   { key: "#carpenter_city_is_good", text: "This city is solid! Good timber work deserves good foundations." }
   { key: "#carpenter_city_is_amazing", text: "Best city I've built for. These beams will hold forever!" }
@@ -1861,7 +1900,10 @@ localization_en = [
   { key: "#cartpusher_disease_risk", text: "This place smells of sickness. Hard to push a cart when you feel feverish." }
   { key: "#cartpusher_no_food_in_city", text: "Empty granaries? Then what am I hauling all this for?" }
   { key: "#cartpusher_city_have_no_army", text: "No forts? One raid and my cart is spoils of war." }
+  { key: "#cartpusher_need_workers", text: "Nobody to load, nobody to unload. This city is short of workers." }
   { key: "#cartpusher_gods_are_angry", text: "The gods look angry. Even the wheels squeak like an omen." }
+  { key: "#cartpusher_city_is_bad", text: "They say Pharaoh frowns on us. Bad news travels faster than my cart." }
+  { key: "#cartpusher_much_unemployment", text: "So many people without work, and not one of them offers to push this cart." }
   { key: "#cartpusher_low_entertainment", text: "No festivals for ages. A cartpusher's back needs a holiday too." }
   { key: "#cartpusher_city_is_good", text: "This city is solid! Short roads and full warehouses." }
   { key: "#cartpusher_city_is_amazing", text: "Best city I've hauled for. These loads practically roll themselves!" }
@@ -1872,7 +1914,10 @@ localization_en = [
   { key: "#docker_disease_risk", text: "This dock smells of sickness. Hard to haul cargo when the air is foul." }
   { key: "#docker_no_food_in_city", text: "Empty granaries? Ships come in hungry, and so do we." }
   { key: "#docker_city_have_no_army", text: "No forts? One raid and this harbor is loot." }
+  { key: "#docker_need_workers", text: "Cargo piles up on the pier. This city needs more hands." }
   { key: "#docker_gods_are_angry", text: "The gods look angry. Even the river seems to pull the wrong way." }
+  { key: "#docker_city_is_bad", text: "Every ship's crew tells me the same: our city has a bad name along the Nile." }
+  { key: "#docker_much_unemployment", text: "Every morning the pier is full of men begging for work. I'm lucky to have mine." }
   { key: "#docker_low_entertainment", text: "No festivals for ages. Dockers need a shore leave too." }
   { key: "#docker_city_is_good", text: "This harbor runs smooth! Short hauls and full warehouses." }
   { key: "#docker_city_is_amazing", text: "Best port I've worked. These crates practically walk ashore!" }
@@ -1963,7 +2008,10 @@ localization_en = [
   { key: "#ferry_boat_disease_risk", text: "This crossing smells of sickness. Hard to pole when the air is foul." }
   { key: "#ferry_boat_no_food_in_city", text: "Empty granaries? Hungry passengers still want across." }
   { key: "#ferry_boat_city_have_no_army", text: "No forts? One raid and this ferry is loot." }
+  { key: "#ferry_boat_need_workers", text: "Both banks are calling for workers, and my boat crosses half empty." }
   { key: "#ferry_boat_gods_are_angry", text: "The gods look angry. Even the current pulls the wrong way." }
+  { key: "#ferry_boat_city_is_bad", text: "My passengers whisper that Pharaoh is displeased. Rough water ahead." }
+  { key: "#ferry_boat_much_unemployment", text: "I carry people across to look for work, and then I carry them back again." }
   { key: "#ferry_boat_low_entertainment", text: "No festivals for ages. Ferrymen need a shore leave too." }
   { key: "#ferry_boat_city_is_good", text: "This crossing runs smooth! Short trips and full landings." }
   { key: "#ferry_boat_city_is_amazing", text: "Best ferry I've worked. These landings practically greet you!" }
@@ -1973,7 +2021,10 @@ localization_en = [
   { key: "#governor_disease_risk", text: "Sickness in the streets. A governor's city should not smell of fever." }
   { key: "#governor_no_food_in_city", text: "Empty granaries? Nobles will not stay where bread runs short." }
   { key: "#governor_city_have_no_army", text: "No forts? One raid and this palace is loot." }
+  { key: "#governor_need_workers", text: "I have great plans for this city, but not enough workers to carry them out." }
   { key: "#governor_gods_are_angry", text: "The gods look angry. Even the court whispers of ill omens." }
+  { key: "#governor_city_is_bad", text: "Pharaoh hears little good of my city. I must win back his favour." }
+  { key: "#governor_much_unemployment", text: "Too many of my people have no work. They will blame the palace for it." }
   { key: "#governor_low_entertainment", text: "No festivals for ages. Even governors need diversion." }
   { key: "#governor_city_is_good", text: "A solid city! Order in the streets and coin in the coffers." }
   { key: "#governor_city_is_amazing", text: "Finest city I've governed. Pharaoh himself would be proud!" }
@@ -2017,7 +2068,10 @@ localization_en = [
 
   { key: "#herbalist_no_food_in_city", text: "Empty granaries? Hard to heal when the city starves." }
   { key: "#herbalist_city_have_no_army", text: "No forts? One raid and my herbs are ash." }
+  { key: "#herbalist_need_workers", text: "I have a herb for every fever, but none for a shortage of workers." }
   { key: "#herbalist_gods_are_angry", text: "The gods look angry. Even good remedies fail under their gaze." }
+  { key: "#herbalist_city_is_bad", text: "No herb can cure a bad name. Pharaoh thinks poorly of this city." }
+  { key: "#herbalist_much_unemployment", text: "Idleness makes people ill. What they need is work, not my remedies." }
   { key: "#herbalist_low_entertainment", text: "No festivals for ages. Even herbalists need a day off the rounds." }
   { key: "#herbalist_city_is_good", text: "This city is healthy enough! Short walks and strong houses." }
   { key: "#herbalist_city_is_amazing", text: "Best city I've tended. These streets almost heal themselves!" }
@@ -2098,7 +2152,10 @@ localization_en = [
   { key: "#lumberjack_disease_risk", text: "Fever in the city. Hard to swing an axe with shaky hands." }
   { key: "#lumberjack_no_food_in_city", text: "Empty granaries? A hungry woodcutter cuts crooked timber." }
   { key: "#lumberjack_city_have_no_army", text: "No forts? One raid and these trees are firewood for invaders." }
+  { key: "#lumberjack_need_workers", text: "There are trees enough here. It's workers this city lacks." }
   { key: "#lumberjack_gods_are_angry", text: "The gods look angry. Even good cedar warps under their gaze." }
+  { key: "#lumberjack_city_is_bad", text: "This city's good name was felled long ago. It takes years to grow a new one." }
+  { key: "#lumberjack_much_unemployment", text: "All these people without work! Give them axes, and I'd have some company." }
   { key: "#lumberjack_low_entertainment", text: "No festivals for ages. Even woodcutters need a day off the trees." }
   { key: "#lumberjack_city_is_good", text: "This city is solid! Good timber deserves good foundations." }
   { key: "#lumberjack_city_is_amazing", text: "Best city I've logged for. These beams will hold forever!" }
@@ -2425,7 +2482,10 @@ localization_en = [
   { key: "#tomb_robber_no_jobs", text: "No honest work? Fine. Tomb-robbing pays." }
   { key: "#tomb_robber_no_food_in_city", text: "Empty granaries? Gold still fills pockets." }
   { key: "#tomb_robber_city_have_no_army", text: "No forts? Easy nights among the tombs." }
+  { key: "#tomb_robber_need_workers", text: "Not enough workers? Good. Fewer eyes around the tombs." }
   { key: "#tomb_robber_gods_are_angry", text: "Gods angry? Good cover — blame heaven, not me." }
+  { key: "#tomb_robber_city_is_bad", text: "This city's good name is as dead as the folk I visit." }
+  { key: "#tomb_robber_much_unemployment", text: "No work for anyone? Soon I'll have to share my tombs." }
   { key: "#tomb_robber_low_entertainment", text: "No festivals? Plundering tombs is my entertainment." }
   { key: "#tomb_robber_city_is_good", text: "Nice city. Nice tombs to lighten." }
   { key: "#tomb_robber_city_is_amazing", text: "Best city to rob — fat tombs everywhere!" }

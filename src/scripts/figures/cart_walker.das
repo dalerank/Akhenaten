@@ -47,10 +47,10 @@ function cart_config(var p : auto) {
             Sound cartpusher_disease_risk { file = "cartpusher_disease_risk.wav"; text = "#cartpusher_disease_risk" }
             Sound cartpusher_no_food_in_city { file = "cartpusher_no_food_in_city.wav"; text = "#cartpusher_no_food_in_city" }
             Sound cartpusher_city_have_no_army { file = "cartpusher_city_have_no_army.wav"; text = "#cartpusher_city_have_no_army" }
-            Sound cartpusher_need_workers { file = "hunter_ostrich_need_workers.wav"; text = "#hunter_ostrich_need_workers" }
+            Sound cartpusher_need_workers { file = "cartpusher_need_workers.wav"; text = "#cartpusher_need_workers" }
             Sound cartpusher_gods_are_angry { file = "cartpusher_gods_are_angry.wav"; text = "#cartpusher_gods_are_angry" }
-            Sound cartpusher_city_is_bad { file = "hunter_ostrich_city_is_bad.wav"; text = "#hunter_ostrich_city_is_bad" }
-            Sound cartpusher_much_unemployment { file = "hunter_ostrich_much_unemployment.wav"; text = "#hunter_ostrich_much_unemployment" }
+            Sound cartpusher_city_is_bad { file = "cartpusher_city_is_bad.wav"; text = "#cartpusher_city_is_bad" }
+            Sound cartpusher_much_unemployment { file = "cartpusher_much_unemployment.wav"; text = "#cartpusher_much_unemployment" }
             Sound cartpusher_low_entertainment { file = "cartpusher_low_entertainment.wav"; text = "#cartpusher_low_entertainment" }
             Sound cartpusher_city_is_good { file = "cartpusher_city_is_good.wav"; text = "#cartpusher_city_is_good" }
             Sound cartpusher_city_is_amazing { file = "cartpusher_city_is_amazing.wav"; text = "#cartpusher_city_is_amazing" }

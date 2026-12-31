@@ -34,10 +34,10 @@ struct PharaohWalker : ServiceWalker {
                 Sound pharaoh_disease_risk { file = "pharaoh_disease_risk.wav"; text = "#pharaoh_disease_risk" }
                 Sound pharaoh_no_food_in_city { file = "pharaoh_no_food_in_city.wav"; text = "#pharaoh_no_food_in_city" }
                 Sound pharaoh_city_have_no_army { file = "pharaoh_city_have_no_army.wav"; text = "#pharaoh_city_have_no_army" }
-                Sound pharaoh_need_workers { file = "hunter_ostrich_need_workers.wav"; text = "#hunter_ostrich_need_workers" }
+                Sound pharaoh_need_workers { file = "pharaoh_need_workers.wav"; text = "#pharaoh_need_workers" }
                 Sound pharaoh_gods_are_angry { file = "pharaoh_gods_are_angry.wav"; text = "#pharaoh_gods_are_angry" }
-                Sound pharaoh_city_is_bad { file = "hunter_ostrich_city_is_bad.wav"; text = "#hunter_ostrich_city_is_bad" }
-                Sound pharaoh_much_unemployment { file = "hunter_ostrich_much_unemployment.wav"; text = "#hunter_ostrich_much_unemployment" }
+                Sound pharaoh_city_is_bad { file = "pharaoh_city_is_bad.wav"; text = "#pharaoh_city_is_bad" }
+                Sound pharaoh_much_unemployment { file = "pharaoh_much_unemployment.wav"; text = "#pharaoh_much_unemployment" }
                 Sound pharaoh_low_entertainment { file = "pharaoh_low_entertainment.wav"; text = "#pharaoh_low_entertainment" }
                 Sound pharaoh_city_is_good { file = "pharaoh_city_is_good.wav"; text = "#pharaoh_city_is_good" }
                 Sound pharaoh_city_is_amazing { file = "pharaoh_city_is_amazing.wav"; text = "#pharaoh_city_is_amazing" }

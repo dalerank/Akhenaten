@@ -571,6 +571,9 @@ localization_ru_f = [
     { key: "#cartpusher_i_have_no_destination", text: "Mы paбoтaeм бoльшe чeм дoлжны. Mы нyждaeмcя в пoмoщи."}
     { key: "#cartpusher_back_to_home", text: "Я бyдy ждaть здecь, пoкa нe пpeдocтaвитcя cвoбoднoe мecтo для этoгo тoвapa."}
     { key: "#cartpusher_delivering_items", text: "Я eщe тyт? Я нe мoгy тaщить эти тoвapы дaльшe."}
+    { key: "#cartpusher_need_workers", text: "Некому грузить, некому разгружать. Городу не хватает рабочих." }
+    { key: "#cartpusher_city_is_bad", text: "Говорят, фараон нами недоволен. Дурные вести обгоняют мою тележку." }
+    { key: "#cartpusher_much_unemployment", text: "Столько людей без работы, и хоть бы кто помог толкать тележку." }
 
     { key: "#malaria_problem", text: "(Не используется)" }
     { key: "#malaria_not_a_problem", text: "Малярия, похоже, здесь не проблема." }
@@ -613,8 +616,66 @@ localization_ru_f = [
     { key: "#hunter_ostrich_city_is_good", text: "Этот город классный." }
     { key: "#hunter_ostrich_city_is_amazing", text: "Лучший город, для которого я охотился. Так и держите!" }
 
+    { key: "#pharaoh_need_workers", text: "Мастерские в моём городе простаивают. Найдите для них рабочих, и поскорее." }
+    { key: "#pharaoh_city_is_bad", text: "Этот город не делает чести моему королевству. Его правитель ответит передо мной." }
+    { key: "#pharaoh_much_unemployment", text: "Мой народ сидит без дела. Пусть строит и тем прославит моё имя." }
+    { key: "#plagued_need_workers", text: "Им нужны рабочие... А я едва стою. Спросите того, кто не горит в жару." }
+    { key: "#plagued_city_is_bad", text: "Даже фараон от нас отвернулся... Кто теперь поможет больным?" }
+    { key: "#plagued_much_unemployment", text: "Столько людей ищут работу... А я ищу, где бы прилечь." }
+    { key: "#protestor_need_workers", text: "Им нужны рабочие, но никто не спросит, почему здесь не хотят работать!" }
+    { key: "#protestor_city_is_bad", text: "Даже фараон стыдится этого города! Требуем других правителей!" }
+    { key: "#protestor_much_unemployment", text: "Полгорода без работы! Мы не разойдёмся, пока её не будет!" }
+    { key: "#rioter_need_workers", text: "Не хватает рабочих? После нас и мастерских не хватит!" }
+    { key: "#rioter_city_is_bad", text: "Фараон презирает этот город! Он и не заплачет, когда всё сгорит!" }
+    { key: "#rioter_much_unemployment", text: "Вы оставили нас без дела! Смотрите, что крушат праздные руки!" }
+    { key: "#robber_need_workers", text: "Везде нужны рабочие? На меня не смотрите, я работаю только по ночам." }
+    { key: "#robber_city_is_bad", text: "У этого города слава хуже моей. Я почти горжусь." }
+    { key: "#robber_much_unemployment", text: "Сколько людей без работы! Скоро на каждой улице будут соперники." }
+    { key: "#slave_need_workers", text: "Не хватает рабочих? И на нас не рассчитывайте. Хватит таскать ваши камни!" }
+    { key: "#slave_city_is_bad", text: "Фараон отвернулся от наших хозяев. Настал наш час!" }
+    { key: "#slave_much_unemployment", text: "Свободные сидят без дела, а мы гнём спину в цепях. Довольно!" }
+    { key: "#soldier_need_workers", text: "Мало рабочих. Кто скуёт нам клинки, если мастерские пусты?" }
+    { key: "#soldier_city_is_bad", text: "Фараон нами недоволен. Не хотел бы я встретиться с его войском." }
+    { key: "#soldier_much_unemployment", text: "От безделья одни беды. Дайте этим людям работу или копья." }
+    { key: "#tower_sentry_need_workers", text: "Отсюда виден весь город: работы полно, а рабочих мало." }
+    { key: "#tower_sentry_city_is_bad", text: "Фараон на нас гневается. Слежу за дорогой: не идёт ли и его войско." }
+    { key: "#tower_sentry_much_unemployment", text: "Со стены я насчитал больше бездельников, чем рабочих. Не к добру это." }
+    { key: "#stonemason_need_workers", text: "Глыбы ждут, а тащить их некому: рабочих рук не хватает." }
+    { key: "#stonemason_city_is_bad", text: "Даже прекрасный памятник не скроет от фараона дурную славу города." }
+    { key: "#stonemason_much_unemployment", text: "Столько крепких спин без работы. Моих камней им хватило бы на годы." }
+    { key: "#reed_need_workers", text: "Болото полно тростника, но резать его почти некому." }
+    { key: "#reed_city_is_bad", text: "Наше имя в королевстве увязло глубже, чем мои ноги в этой грязи." }
+    { key: "#reed_much_unemployment", text: "Столько людей без работы, и столько тростника ещё не срезано." }
+    { key: "#noble_need_workers", group:207, id:3 }
+    { key: "#noble_city_is_bad", group:207, id:5 }
+    { key: "#noble_much_unemployment", group:207, id:6 }
+    { key: "#brick_need_workers", text: "Рабочих в городе не хватает. Кто подаст мне кирпичи наверх?" }
+    { key: "#brick_city_is_bad", text: "Наше доброе имя крошится, как сырой кирпич. Фараон недоволен." }
+    { key: "#brick_much_unemployment", text: "Столько праздных рук! Отправьте их месить глину, и мне не придётся ждать кирпичей." }
+    { key: "#carpenter_need_workers", text: "Хороший лес лежит нераспиленным. Городу не хватает рабочих рук." }
+    { key: "#carpenter_city_is_bad", text: "Репутация города — гнилая доска. Никакой лак не скроет этого от фараона." }
+    { key: "#carpenter_much_unemployment", text: "На каждом углу люди без дела. Лучше бы дать им в руки пилы." }
+    { key: "#docker_need_workers", text: "Груз копится на причале. Городу нужно больше рабочих рук." }
+    { key: "#docker_city_is_bad", text: "Каждая команда твердит одно: о нашем городе по всему Нилу идёт дурная слава." }
+    { key: "#docker_much_unemployment", text: "Каждое утро на причале толпа просит работы. Мне повезло, что у меня она есть." }
+    { key: "#ferry_boat_need_workers", text: "Оба берега зовут рабочих, а моя лодка ходит полупустой." }
+    { key: "#ferry_boat_city_is_bad", text: "Пассажиры шепчут, что фараон недоволен. Впереди бурная вода." }
+    { key: "#ferry_boat_much_unemployment", text: "Вожу людей на тот берег искать работу, а потом везу их обратно." }
+    { key: "#governor_need_workers", text: "У меня большие планы на этот город, но рабочих для них не хватает." }
+    { key: "#governor_city_is_bad", text: "Фараон слышит о моём городе мало хорошего. Я должен вернуть его милость." }
+    { key: "#governor_much_unemployment", text: "Слишком много моих людей без работы. Винить в этом будут дворец." }
+    { key: "#herbalist_need_workers", text: "У меня есть травы от любой лихорадки, но не от нехватки рабочих." }
+    { key: "#herbalist_city_is_bad", text: "Дурную славу травами не вылечить. Фараон невысокого мнения о городе." }
+    { key: "#herbalist_much_unemployment", text: "От безделья люди болеют. Им нужны не мои снадобья, а работа." }
+    { key: "#tomb_robber_need_workers", text: "Не хватает рабочих? Отлично. Меньше глаз возле гробниц." }
+    { key: "#tomb_robber_city_is_bad", text: "Доброе имя этого города мертвее тех, к кому я хожу в гости." }
+    { key: "#tomb_robber_much_unemployment", text: "Ни у кого нет работы? Скоро придётся делиться гробницами." }
+
     { key: "#lumberjack_hunting", text: "Я отправляюсь на тяжёлый день лесозаготовок." }
     { key: "#lumberjack_back", text: "Эта древесина будет хорошо использована, я уверен." }
+    { key: "#lumberjack_need_workers", text: "Деревьев здесь хватает. А вот рабочих городу недостаёт." }
+    { key: "#lumberjack_city_is_bad", text: "Доброе имя города давно срублено под корень. Новое растёт годами." }
+    { key: "#lumberjack_much_unemployment", text: "Столько людей без работы! Дайте им топоры, и мне будет веселее." }
 
     { key: "#musician_city_heath_too_low", text: "Если здоровье не улучшится в этом городе, я буду играть только похоронные песни." }
     { key: "#musician_no_food_in_city", text: "Я бы пела за еду, но в этом городе недостаточно еды." }

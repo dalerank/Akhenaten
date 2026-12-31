@@ -78,10 +78,10 @@ struct DockerWalker : ServiceWalker {
                 Sound docker_disease_risk { file = "docker_disease_risk.wav"; text = "#docker_disease_risk" }
                 Sound docker_no_food_in_city { file = "docker_no_food_in_city.wav"; text = "#docker_no_food_in_city" }
                 Sound docker_city_have_no_army { file = "docker_city_have_no_army.wav"; text = "#docker_city_have_no_army" }
-                Sound docker_need_workers { file = "hunter_ostrich_need_workers.wav"; text = "#hunter_ostrich_need_workers" }
+                Sound docker_need_workers { file = "docker_need_workers.wav"; text = "#docker_need_workers" }
                 Sound docker_gods_are_angry { file = "docker_gods_are_angry.wav"; text = "#docker_gods_are_angry" }
-                Sound docker_city_is_bad { file = "hunter_ostrich_city_is_bad.wav"; text = "#hunter_ostrich_city_is_bad" }
-                Sound docker_much_unemployment { file = "hunter_ostrich_much_unemployment.wav"; text = "#hunter_ostrich_much_unemployment" }
+                Sound docker_city_is_bad { file = "docker_city_is_bad.wav"; text = "#docker_city_is_bad" }
+                Sound docker_much_unemployment { file = "docker_much_unemployment.wav"; text = "#docker_much_unemployment" }
                 Sound docker_low_entertainment { file = "docker_low_entertainment.wav"; text = "#docker_low_entertainment" }
                 Sound docker_city_is_good { file = "docker_city_is_good.wav"; text = "#docker_city_is_good" }
                 Sound docker_city_is_amazing { file = "docker_city_is_amazing.wav"; text = "#docker_city_is_amazing" }

@@ -221,10 +221,10 @@ struct RobberWalker : MalcontentWalker {
                 Sound robber_no_jobs { file = "robber_no_jobs.wav"; text = "#robber_no_jobs" }
                 Sound robber_no_food_in_city { file = "robber_no_food_in_city.wav"; text = "#robber_no_food_in_city" }
                 Sound robber_city_have_no_army { file = "robber_city_have_no_army.wav"; text = "#robber_city_have_no_army" }
-                Sound robber_need_workers { file = "hunter_ostrich_need_workers.wav"; text = "#hunter_ostrich_need_workers" }
+                Sound robber_need_workers { file = "robber_need_workers.wav"; text = "#robber_need_workers" }
                 Sound robber_gods_are_angry { file = "robber_gods_are_angry.wav"; text = "#robber_gods_are_angry" }
-                Sound robber_city_is_bad { file = "hunter_ostrich_city_is_bad.wav"; text = "#hunter_ostrich_city_is_bad" }
-                Sound robber_much_unemployment { file = "hunter_ostrich_much_unemployment.wav"; text = "#hunter_ostrich_much_unemployment" }
+                Sound robber_city_is_bad { file = "robber_city_is_bad.wav"; text = "#robber_city_is_bad" }
+                Sound robber_much_unemployment { file = "robber_much_unemployment.wav"; text = "#robber_much_unemployment" }
                 Sound robber_low_entertainment { file = "robber_low_entertainment.wav"; text = "#robber_low_entertainment" }
                 Sound robber_city_is_good { file = "robber_city_is_good.wav"; text = "#robber_city_is_good" }
                 Sound robber_city_is_amazing { file = "robber_city_is_amazing.wav"; text = "#robber_city_is_amazing" }

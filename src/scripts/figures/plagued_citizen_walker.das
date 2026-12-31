@@ -91,10 +91,10 @@ struct PlaguedCitizenWalker : ServiceWalker {
                 Sound plagued_fever_spreads { file = "plagued_fever_spreads.wav"; text = "#plagued_fever_spreads" }
                 Sound plagued_no_food_in_city { file = "plagued_no_food_in_city.wav"; text = "#plagued_no_food_in_city" }
                 Sound plagued_city_have_no_army { file = "plagued_city_have_no_army.wav"; text = "#plagued_city_have_no_army" }
-                Sound plagued_need_workers { file = "hunter_ostrich_need_workers.wav"; text = "#hunter_ostrich_need_workers" }
+                Sound plagued_need_workers { file = "plagued_need_workers.wav"; text = "#plagued_need_workers" }
                 Sound plagued_gods_are_angry { file = "plagued_gods_are_angry.wav"; text = "#plagued_gods_are_angry" }
-                Sound plagued_city_is_bad { file = "hunter_ostrich_city_is_bad.wav"; text = "#hunter_ostrich_city_is_bad" }
-                Sound plagued_much_unemployment { file = "hunter_ostrich_much_unemployment.wav"; text = "#hunter_ostrich_much_unemployment" }
+                Sound plagued_city_is_bad { file = "plagued_city_is_bad.wav"; text = "#plagued_city_is_bad" }
+                Sound plagued_much_unemployment { file = "plagued_much_unemployment.wav"; text = "#plagued_much_unemployment" }
                 Sound plagued_low_entertainment { file = "plagued_low_entertainment.wav"; text = "#plagued_low_entertainment" }
                 Sound plagued_city_is_good { file = "plagued_city_is_good.wav"; text = "#plagued_city_is_good" }
                 Sound plagued_city_is_amazing { file = "plagued_city_is_amazing.wav"; text = "#plagued_city_is_amazing" }

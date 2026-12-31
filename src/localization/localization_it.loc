@@ -560,7 +560,10 @@ localization_it = [
   {key:"#pharaoh_disease_risk", text:"Febbre nelle mie strade? I miei medici sistemeranno la cosa."}
   {key:"#pharaoh_no_food_in_city", text:"Granai vuoti sotto il mio regno? Non lo tollererò."}
   {key:"#pharaoh_city_have_no_army", text:"Nessun forte? Una sola incursione e la mia città cade. Alzate gli stendardi."}
+  {key:"#pharaoh_need_workers", text:"Nella mia città ci sono officine ferme. Trovate chi ci lavori, e in fretta."}
   {key:"#pharaoh_gods_are_angry", text:"Gli dei ci guardano con disappunto. Anche il Faraone deve ascoltare i templi."}
+  {key:"#pharaoh_city_is_bad", text:"Questa città non fa onore al mio Regno. Il suo governatore ne risponderà a me."}
+  {key:"#pharaoh_much_unemployment", text:"Il mio popolo sta in ozio. Che costruisca, e renderà gloria al mio nome."}
   {key:"#pharaoh_low_entertainment", text:"Nessuna festività da un'eternità. Il mio popolo merita musica e vino."}
   {key:"#pharaoh_city_is_good", text:"Una bella città. Ordine, pane e lealtà: come dev'essere."}
   {key:"#pharaoh_city_is_amazing", text:"Questa città splende come il Nilo all'alba. L'Egitto stesso ne è fiero!"}
@@ -568,7 +571,10 @@ localization_it = [
   {key:"#plagued_fever_spreads", text:"La febbre si diffonde. State indietro, non posso fermarmi."}
   {key:"#plagued_no_food_in_city", text:"Granai vuoti e febbre alta. Che modo di morire di fame."}
   {key:"#plagued_city_have_no_army", text:"Nessun forte? La malattia prenderà questa città prima di qualunque nemico."}
+  {key:"#plagued_need_workers", text:"Cercano lavoratori... Io mi reggo appena in piedi. Chiedete a chi non brucia di febbre."}
   {key:"#plagued_gods_are_angry", text:"Gli dei sono adirati. È la loro maledizione che mi striscia dentro?"}
+  {key:"#plagued_city_is_bad", text:"Anche il Faraone ci ha voltato le spalle... Chi aiuterà i malati adesso?"}
+  {key:"#plagued_much_unemployment", text:"Tanti cercano lavoro... Io cerco solo un posto dove sdraiarmi."}
   {key:"#plagued_low_entertainment", text:"Nessuna festività da un'eternità... solo colpi di tosse per le strade."}
   {key:"#plagued_city_is_good", text:"La città sembrava a posto. Perché questa febbre ha scelto me?"}
   {key:"#plagued_city_is_amazing", text:"La chiamano la città migliore: e allora perché sto morendo per le sue strade?"}
@@ -578,7 +584,10 @@ localization_it = [
   {key:"#protestor_no_jobs", text:"Niente lavoro, niente speranza: e pretendi il silenzio?"}
   {key:"#protestor_no_food_in_city", text:"Granai vuoti! Per quanto ancora dovremo patire la fame in silenzio?"}
   {key:"#protestor_city_have_no_army", text:"Nessun forte? Ci lasciano indifesi e oberati di tasse!"}
+  {key:"#protestor_need_workers", text:"Implorano lavoratori, ma non si chiedono perché qui nessuno voglia lavorare!"}
   {key:"#protestor_gods_are_angry", text:"Persino gli dèi sono corrucciati. Questa città ha perso la retta via!"}
+  {key:"#protestor_city_is_bad", text:"Persino il Faraone si vergogna di questa città! Vogliamo governanti migliori!"}
+  {key:"#protestor_much_unemployment", text:"Mezza città è senza lavoro! Non torneremo a casa finché non ce ne sarà!"}
   {key:"#protestor_low_entertainment", text:"Niente festività, solo fame e tasse. Che vita è questa?"}
   {key:"#protestor_city_is_good", text:"Dicono che la città vada bene. Bene per chi?"}
   {key:"#protestor_city_is_amazing", text:"Città meravigliosa? Ditelo agli stomaci vuoti e alle borse vuote!"}
@@ -588,7 +597,10 @@ localization_it = [
   {key:"#rioter_no_jobs", text:"Niente lavoro? Allora ce lo creiamo noi — con le torce!"}
   {key:"#rioter_no_food_in_city", text:"Granai vuoti! Prenderemo ciò che ci serve dalle tue scorte!"}
   {key:"#rioter_city_have_no_army", text:"Nessun forte? Niente si frappone tra noi e il palazzo!"}
+  {key:"#rioter_need_workers", text:"Vi mancano lavoratori? Quando avremo finito vi mancheranno anche le officine!"}
   {key:"#rioter_gods_are_angry", text:"Gli dèi sono adirati, e anche noi! Abbattiamo tutto!"}
+  {key:"#rioter_city_is_bad", text:"Il Faraone disprezza questa città! Non piangerà quando brucerà!"}
+  {key:"#rioter_much_unemployment", text:"Ci avete lasciati senza lavoro! Guardate cosa sanno spaccare le mani oziose!"}
   {key:"#rioter_low_entertainment", text:"Niente festività? Ecco uno spettacolo: guardate cadere gli edifici!"}
   {key:"#rioter_city_is_good", text:"Bella città? Bella per i ricchi. Non per noi!"}
   {key:"#rioter_city_is_amazing", text:"Che strade stupende da bruciare. Stanotte le vedrai ardere!"}
@@ -601,7 +613,10 @@ localization_it = [
   {key:"#robber_no_jobs", text:"Niente lavoro onesto? Bene. Quello disonesto rende."}
   {key:"#robber_no_food_in_city", text:"Granai vuoti? L'oro riempie ancora le tasche."}
   {key:"#robber_city_have_no_army", text:"Nessun forte? Strade facili per un ladro silenzioso."}
+  {key:"#robber_need_workers", text:"Cercano lavoratori dappertutto? Non guardate me, io lavoro solo di notte."}
   {key:"#robber_gods_are_angry", text:"Gli dèi sono adirati? Ottima copertura: la colpa è del cielo, non mia."}
+  {key:"#robber_city_is_bad", text:"Questa città ha una fama peggiore della mia. Quasi ne vado fiero."}
+  {key:"#robber_much_unemployment", text:"Quanta gente senza lavoro. Presto avrò rivali in ogni strada."}
   {key:"#robber_low_entertainment", text:"Niente festività? Rubare è il mio intrattenimento."}
   {key:"#robber_city_is_good", text:"Bella città. E belle borse da alleggerire."}
   {key:"#robber_city_is_amazing", text:"La miglior città da derubare, borse gonfie ovunque!"}
@@ -611,7 +626,10 @@ localization_it = [
   {key:"#slave_no_jobs", text:"Niente lavoro per gli uomini liberi? Allora gli uomini liberi si uniscono alla rivolta!"}
   {key:"#slave_no_food_in_city", text:"Granai vuoti mentre noi moriamo di fame in catene. Basta!"}
   {key:"#slave_city_have_no_army", text:"Nessun forte? Niente ci separa dal palazzo!"}
+  {key:"#slave_need_workers", text:"Mancano lavoratori? Non contate su di noi. Abbiamo trascinato l'ultima pietra!"}
   {key:"#slave_gods_are_angry", text:"Persino gli dèi odiano questa città. Ribellatevi con noi!"}
+  {key:"#slave_city_is_bad", text:"Il Faraone ha voltato le spalle ai nostri padroni. È la nostra ora!"}
+  {key:"#slave_much_unemployment", text:"Gli uomini liberi oziano mentre noi fatichiamo in catene. Basta!"}
   {key:"#slave_low_entertainment", text:"Niente festività per gli schiavi, solo la torcia!"}
   {key:"#slave_city_is_good", text:"Bella città, per chi è libero. Ora ci prendiamo la nostra parte!"}
   {key:"#slave_city_is_amazing", text:"Strade splendide da liberare — o da bruciare!"}
@@ -621,7 +639,10 @@ localization_it = [
   {key:"#soldier_enemy_is_fierce", text:"Questo nemico è feroce. Tenete duro per il Faraone!"}
   {key:"#soldier_disease_risk", text:"Febbre tra i ranghi. Difficile marciare con le mani che tremano."}
   {key:"#soldier_no_food_in_city", text:"Granai vuoti? Un soldato affamato combatte male."}
+  {key:"#soldier_need_workers", text:"Troppo pochi lavoratori. Chi forgerà le nostre lame, se le officine restano vuote?"}
   {key:"#soldier_gods_are_angry", text:"Gli dèi sembrano adirati. Cattivo presagio prima della battaglia."}
+  {key:"#soldier_city_is_bad", text:"Il Faraone è scontento di noi. Non vorrei affrontare il suo esercito."}
+  {key:"#soldier_much_unemployment", text:"Gli oziosi portano guai. Date loro un lavoro, o date loro una lancia."}
   {key:"#soldier_low_entertainment", text:"Nessuna festività da secoli. Anche i soldati hanno bisogno di un giorno libero dalla guardia."}
   {key:"#soldier_city_is_good", text:"Una città solida. Vale la pena difenderla."}
   {key:"#soldier_city_is_amazing", text:"La città migliore che abbia mai difeso. Per il Faraone!"}
@@ -631,7 +652,10 @@ localization_it = [
   {key:"#tower_sentry_enemy_is_fierce", text:"Questo nemico è feroce. Tenete le mura per il Faraone!"}
   {key:"#tower_sentry_disease_risk", text:"Febbre sulle mura. Difficile fare la guardia con le mani che tremano."}
   {key:"#tower_sentry_no_food_in_city", text:"Granai vuoti? Una sentinella affamata fa la guardia male."}
+  {key:"#tower_sentry_need_workers", text:"Da quassù vedo tutta la città: tanto lavoro, troppo pochi lavoratori."}
   {key:"#tower_sentry_gods_are_angry", text:"Gli dèi sembrano adirati. Cattivo presagio per la guardia."}
+  {key:"#tower_sentry_city_is_bad", text:"Il Faraone è adirato con noi. Sorveglio la strada anche per il suo esercito."}
+  {key:"#tower_sentry_much_unemployment", text:"Dal muro conto più oziosi che lavoratori. Non promette nulla di buono."}
   {key:"#tower_sentry_low_entertainment", text:"Non si celebrano festività da secoli. Anche le sentinelle hanno bisogno di un giorno lontano dalle mura."}
   {key:"#tower_sentry_city_is_good", text:"Una città solida. Vale la pena vegliarla da questa torre."}
   {key:"#tower_sentry_city_is_amazing", text:"La città migliore che abbia sorvegliato. Per il Faraone!"}
@@ -644,7 +668,10 @@ localization_it = [
   {key:"#stonemason_disease_risk", text:"Febbre nel cantiere. Difficile sollevare pietre con le mani che tremano."}
   {key:"#stonemason_no_food_in_city", text:"Granai vuoti? Uno scalpellino affamato posa i blocchi storti."}
   {key:"#stonemason_city_have_no_army", text:"Nessun forte? Un'incursione e questo monumento sarà macerie."}
+  {key:"#stonemason_need_workers", text:"I blocchi aspettano, e non ci sono abbastanza braccia per trascinarli."}
   {key:"#stonemason_gods_are_angry", text:"Gli dèi sembrano adirati. Anche la pietra buona si crepa sotto il loro sguardo."}
+  {key:"#stonemason_city_is_bad", text:"Nemmeno un bel monumento nasconde al Faraone la cattiva fama di una città."}
+  {key:"#stonemason_much_unemployment", text:"Ovunque schiene robuste senza lavoro. Le mie pietre le terrebbero occupate per anni."}
   {key:"#stonemason_low_entertainment", text:"Niente festività da secoli. Anche gli scalpellini hanno bisogno di un giorno lontano dalle impalcature."}
   {key:"#stonemason_city_is_good", text:"Questa città è solida! Buone fondamenta per grandi monumenti."}
   {key:"#stonemason_city_is_amazing", text:"La città migliore per cui abbia lavorato. Queste pietre dureranno per sempre!"}
@@ -653,7 +680,10 @@ localization_it = [
   {key:"#reed_disease_risk", text:"Febbre nelle paludi. Difficile tagliare le canne con le mani che tremano."}
   {key:"#reed_no_food_in_city", text:"Granai vuoti? Un raccoglitore di canne affamato taglia fasci storti."}
   {key:"#reed_city_have_no_army", text:"Nessun forte? Un'incursione e queste paludi saranno degli invasori."}
+  {key:"#reed_need_workers", text:"La palude è piena di canne, ma ci sono troppe poche mani per tagliarle."}
   {key:"#reed_gods_are_angry", text:"Gli dèi sembrano adirati. Perfino le canne migliori appassiscono sotto il loro sguardo."}
+  {key:"#reed_city_is_bad", text:"Il nostro nome nel Regno è affondato più dei miei piedi in questo fango."}
+  {key:"#reed_much_unemployment", text:"Tanta gente senza lavoro, e tante canne ancora da tagliare."}
   {key:"#reed_low_entertainment", text:"Nessuna festività da secoli. Anche chi lavora nella palude ha bisogno di un giorno lontano dal fango."}
   {key:"#reed_city_is_good", text:"Questa città è solida! Buone canne per un papiro pregiato."}
   {key:"#reed_city_is_amazing", text:"La città migliore per cui abbia mai raccolto. Queste canne diventeranno rotoli per sempre!"}
@@ -662,7 +692,10 @@ localization_it = [
   {key:"#noble_disease_risk", text:"Febbre per le strade? Tenete la plebaglia lontana dal mio cortile."}
   {key:"#noble_no_food_in_city", text:"Granai vuoti? Un nobile non dovrebbe mai cenare a scuse."}
   {key:"#noble_city_have_no_army", text:"Nessun forte? Una scorreria e la mia tenuta è cenere. Inaccettabile."}
+  {key:"#noble_need_workers", group:207, id:3}
   {key:"#noble_gods_are_angry", text:"Gli dèi sembrano adirati. Nemmeno tela e oro possono corrompere il cielo."}
+  {key:"#noble_city_is_bad", group:207, id:5}
+  {key:"#noble_much_unemployment", group:207, id:6}
   {key:"#noble_low_entertainment", text:"Nessuna festività da secoli. Un nobile ha bisogno di musica, vino e spettacolo."}
   {key:"#noble_city_is_good", text:"Una città decorosa. I miei vicini sembrano quasi rispettabili."}
   {key:"#noble_city_is_amazing", text:"La città migliore per una villa! Persino il Faraone invidierebbe queste strade."}
@@ -985,7 +1018,10 @@ localization_it = [
   {key:"#brick_disease_risk", text:"Questo posto puzza di malattia. È difficile posare mattoni con le mani che tremano."}
   {key:"#brick_no_food_in_city", text:"Granai vuoti? Un muratore affamato tira su muri storti."}
   {key:"#brick_city_have_no_army", text:"Nessun forte? Una sola incursione e questo monumento sarà macerie prima di essere finito."}
+  {key:"#brick_need_workers", text:"Troppo pochi lavoratori in questa città. Chi mi porterà su i mattoni?"}
   {key:"#brick_gods_are_angry", text:"Gli dèi sembrano adirati. Persino i mattoni di fango si crepano sotto il loro sguardo."}
+  {key:"#brick_city_is_bad", text:"Il nostro buon nome si sbriciola come un mattone crudo. Il Faraone non è contento."}
+  {key:"#brick_much_unemployment", text:"Quante mani oziose! Mandatele a scavare argilla, e non aspetterei più i mattoni."}
   {key:"#brick_low_entertainment", text:"Niente festività da secoli. Anche i muratori hanno bisogno di un giorno lontano dall'impalcatura."}
   {key:"#brick_city_is_good", text:"Questa città è solida! Buone fondamenta per grandi monumenti."}
   {key:"#brick_city_is_amazing", text:"La città migliore per cui abbia costruito. Queste mura dureranno per sempre!"}
@@ -998,7 +1034,10 @@ localization_it = [
   {key:"#carpenter_disease_risk", text:"Questo posto sa di malattia. Difficile tenere lo scalpello con le mani che tremano."}
   {key:"#carpenter_no_food_in_city", text:"Granai vuoti? Un carpentiere affamato taglia il legname storto."}
   {key:"#carpenter_city_have_no_army", text:"Nessun forte? Un'incursione e questa impalcatura è legna da ardere."}
+  {key:"#carpenter_need_workers", text:"C'è buon legname ancora da segare. In città mancano braccia per tutto il lavoro."}
   {key:"#carpenter_gods_are_angry", text:"Gli dèi sembrano adirati. Persino il buon cedro si deforma sotto il loro sguardo."}
+  {key:"#carpenter_city_is_bad", text:"La reputazione di questa città è legno marcio. Nessuna vernice lo nasconde al Faraone."}
+  {key:"#carpenter_much_unemployment", text:"Gente senza lavoro a ogni angolo. Preferirei vederla con una sega in mano."}
   {key:"#carpenter_low_entertainment", text:"Non si celebrano festività da secoli. Anche i carpentieri hanno bisogno di un giorno lontano dall'impalcatura."}
   {key:"#carpenter_city_is_good", text:"Questa città è solida! Un buon lavoro di carpenteria merita buone fondamenta."}
   {key:"#carpenter_city_is_amazing", text:"La città migliore per cui abbia lavorato. Queste travi dureranno per sempre!"}
@@ -1024,7 +1063,10 @@ localization_it = [
   {key:"#cartpusher_disease_risk", text:"Questo posto puzza di malattia. Difficile spingere un carro con la febbre addosso."}
   {key:"#cartpusher_no_food_in_city", text:"Granai vuoti? Allora per cosa sto trasportando tutto questo?"}
   {key:"#cartpusher_city_have_no_army", text:"Nessun forte? Basta un'incursione e il mio carro è bottino di guerra."}
+  {key:"#cartpusher_need_workers", text:"Nessuno che carica, nessuno che scarica. A questa città mancano lavoratori."}
   {key:"#cartpusher_gods_are_angry", text:"Gli dèi sembrano adirati. Persino le ruote cigolano come un presagio."}
+  {key:"#cartpusher_city_is_bad", text:"Dicono che il Faraone ce l'abbia con noi. Le cattive notizie corrono più del mio carro."}
+  {key:"#cartpusher_much_unemployment", text:"Tanta gente senza lavoro, e nessuno si offre di spingere questo carro."}
   {key:"#cartpusher_low_entertainment", text:"Niente festività da un'eternità. Anche la schiena di un carrettiere ha bisogno di riposo."}
   {key:"#cartpusher_city_is_good", text:"Questa città è solida! Strade brevi e depositi pieni."}
   {key:"#cartpusher_city_is_amazing", text:"La miglior città per cui abbia trasportato. Questi carichi quasi si spingono da soli!"}
@@ -1034,7 +1076,10 @@ localization_it = [
   {key:"#docker_disease_risk", text:"Questo molo puzza di malattia. Difficile trasportare il carico con quest'aria malsana."}
   {key:"#docker_no_food_in_city", text:"Granai vuoti? Le navi arrivano affamate, e anche noi."}
   {key:"#docker_city_have_no_army", text:"Nessun forte? Basta un'incursione e questo porto diventa bottino."}
+  {key:"#docker_need_workers", text:"Il carico si ammucchia sul molo. Questa città ha bisogno di più braccia."}
   {key:"#docker_gods_are_angry", text:"Gli dèi sembrano adirati. Persino il fiume tira dalla parte sbagliata."}
+  {key:"#docker_city_is_bad", text:"Tutti gli equipaggi dicono lo stesso: la nostra città ha una cattiva fama lungo il Nilo."}
+  {key:"#docker_much_unemployment", text:"Ogni mattina il molo è pieno di gente che cerca lavoro. Fortuna che io ce l'ho."}
   {key:"#docker_low_entertainment", text:"Niente festività da secoli. Anche i portuali hanno bisogno di una licenza."}
   {key:"#docker_city_is_good", text:"Questo porto funziona a meraviglia! Trasporti brevi e depositi pieni."}
   {key:"#docker_city_is_amazing", text:"Il porto migliore in cui abbia lavorato. Queste casse sbarcano quasi da sole!"}
@@ -1109,7 +1154,10 @@ localization_it = [
   {key:"#ferry_boat_disease_risk", text:"Questa traversata sa di malattia. Difficile spingere con la pertica in un'aria così viziata."}
   {key:"#ferry_boat_no_food_in_city", text:"Granai vuoti? I passeggeri affamati vogliono comunque attraversare."}
   {key:"#ferry_boat_city_have_no_army", text:"Nessun forte? Un'incursione e questo traghetto diventa bottino."}
+  {key:"#ferry_boat_need_workers", text:"Entrambe le rive chiedono lavoratori, e la mia barca va mezza vuota."}
   {key:"#ferry_boat_gods_are_angry", text:"Gli dèi sembrano adirati. Perfino la corrente tira dalla parte sbagliata."}
+  {key:"#ferry_boat_city_is_bad", text:"I passeggeri sussurrano che il Faraone è scontento. Ci aspettano acque agitate."}
+  {key:"#ferry_boat_much_unemployment", text:"Porto la gente di là a cercare lavoro, e poi la riporto indietro."}
   {key:"#ferry_boat_low_entertainment", text:"Nessuna festività da secoli. Anche i traghettatori hanno diritto a una licenza a terra."}
   {key:"#ferry_boat_city_is_good", text:"Questa traversata fila liscia! Viaggi brevi e approdi pieni."}
   {key:"#ferry_boat_city_is_amazing", text:"Il miglior traghetto su cui abbia lavorato. Questi approdi ti salutano quasi!"}
@@ -1118,7 +1166,10 @@ localization_it = [
   {key:"#governor_disease_risk", text:"Malattia per le strade. La città di un governatore non dovrebbe puzzare di febbre."}
   {key:"#governor_no_food_in_city", text:"Granai vuoti? I nobili non restano dove scarseggia il pane."}
   {key:"#governor_city_have_no_army", text:"Nessun forte? Una scorreria e questo palazzo è bottino."}
+  {key:"#governor_need_workers", text:"Ho grandi progetti per questa città, ma non abbastanza lavoratori per realizzarli."}
   {key:"#governor_gods_are_angry", text:"Gli dèi sembrano adirati. Perfino a corte si sussurra di cattivi presagi."}
+  {key:"#governor_city_is_bad", text:"Il Faraone sente poco di buono sulla mia città. Devo riconquistare il suo favore."}
+  {key:"#governor_much_unemployment", text:"Troppi dei miei cittadini non hanno lavoro. Daranno la colpa al palazzo."}
   {key:"#governor_low_entertainment", text:"Nessuna festività da secoli. Anche i governatori hanno bisogno di svago."}
   {key:"#governor_city_is_good", text:"Una città solida! Ordine nelle strade e monete nelle casse."}
   {key:"#governor_city_is_amazing", text:"La città più bella che abbia mai governato. Il Faraone stesso ne andrebbe fiero!"}
@@ -1158,7 +1209,10 @@ localization_it = [
   {key:"#malaria_outbreak_could_strike", text:"Un'epidemia di malaria potrebbe scoppiare se non si fa qualcosa."}
   {key:"#herbalist_no_food_in_city", text:"Granai vuoti? Difficile curare quando la città muore di fame."}
   {key:"#herbalist_city_have_no_army", text:"Nessun forte? Una scorreria e le mie erbe sono cenere."}
+  {key:"#herbalist_need_workers", text:"Ho un'erba per ogni febbre, ma nessuna contro la mancanza di lavoratori."}
   {key:"#herbalist_gods_are_angry", text:"Gli dèi sembrano adirati. Perfino i buoni rimedi falliscono sotto il loro sguardo."}
+  {key:"#herbalist_city_is_bad", text:"Nessuna erba cura una cattiva fama. Il Faraone pensa male di questa città."}
+  {key:"#herbalist_much_unemployment", text:"L'ozio fa ammalare. A questa gente serve un lavoro, non i miei rimedi."}
   {key:"#herbalist_low_entertainment", text:"Nessuna festività da secoli. Anche gli erboristi hanno bisogno di un giorno senza giro."}
   {key:"#herbalist_city_is_good", text:"Questa città è abbastanza sana! Percorsi brevi e case robuste."}
   {key:"#herbalist_city_is_amazing", text:"La città migliore che abbia mai curato. Queste strade guariscono quasi da sole!"}
@@ -1234,7 +1288,10 @@ localization_it = [
   {key:"#lumberjack_disease_risk", text:"Febbre in città. Difficile menare l'ascia con le mani che tremano."}
   {key:"#lumberjack_no_food_in_city", text:"Granai vuoti? Un taglialegna affamato taglia legname storto."}
   {key:"#lumberjack_city_have_no_army", text:"Nessun forte? Basta un'incursione e questi alberi diventano legna da ardere per gli invasori."}
+  {key:"#lumberjack_need_workers", text:"Di alberi ce n'è abbastanza. Sono i lavoratori che mancano in città."}
   {key:"#lumberjack_gods_are_angry", text:"Gli dèi sembrano adirati. Perfino il buon cedro si deforma sotto il loro sguardo."}
+  {key:"#lumberjack_city_is_bad", text:"Il buon nome di questa città è stato abbattuto da tempo. Ci vorranno anni perché ricresca."}
+  {key:"#lumberjack_much_unemployment", text:"Quanta gente senza lavoro! Date loro un'ascia, e avrei un po' di compagnia."}
   {key:"#lumberjack_low_entertainment", text:"Niente festività da un'eternità. Anche i boscaioli hanno bisogno di un giorno lontano dagli alberi."}
   {key:"#lumberjack_city_is_good", text:"Questa città è solida! Il buon legname merita buone fondamenta."}
   {key:"#lumberjack_city_is_amazing", text:"La miglior città per cui abbia tagliato legna. Queste travi dureranno per sempre!"}
@@ -1510,7 +1567,10 @@ localization_it = [
   {key:"#tomb_robber_no_jobs", text:"Niente lavoro onesto? Bene. Saccheggiare tombe rende."}
   {key:"#tomb_robber_no_food_in_city", text:"Granai vuoti? L'oro riempie comunque le tasche."}
   {key:"#tomb_robber_city_have_no_army", text:"Nessun forte? Notti facili tra le tombe."}
+  {key:"#tomb_robber_need_workers", text:"Mancano lavoratori? Bene. Meno occhi intorno alle tombe."}
   {key:"#tomb_robber_gods_are_angry", text:"Dèi adirati? Ottima copertura: la colpa è del cielo, non mia."}
+  {key:"#tomb_robber_city_is_bad", text:"Il buon nome di questa città è morto quanto la gente che vado a trovare."}
+  {key:"#tomb_robber_much_unemployment", text:"Nessuno ha lavoro? Presto dovrò dividere le mie tombe."}
   {key:"#tomb_robber_low_entertainment", text:"Niente festività? Saccheggiare tombe è il mio intrattenimento."}
   {key:"#tomb_robber_city_is_good", text:"Bella città. Belle tombe da alleggerire."}
   {key:"#tomb_robber_city_is_amazing", text:"La città migliore da depredare — tombe ricche ovunque!"}

@@ -31,10 +31,10 @@ struct CarpenterWalker : ServiceWalker {
                 Sound carpenter_disease_risk { file = "carpenter_disease_risk.wav"; text = "#carpenter_disease_risk" }
                 Sound carpenter_no_food_in_city { file = "carpenter_no_food_in_city.wav"; text = "#carpenter_no_food_in_city" }
                 Sound carpenter_city_have_no_army { file = "carpenter_city_have_no_army.wav"; text = "#carpenter_city_have_no_army" }
-                Sound carpenter_need_workers { file = "hunter_ostrich_need_workers.wav"; text = "#hunter_ostrich_need_workers" }
+                Sound carpenter_need_workers { file = "carpenter_need_workers.wav"; text = "#carpenter_need_workers" }
                 Sound carpenter_gods_are_angry { file = "carpenter_gods_are_angry.wav"; text = "#carpenter_gods_are_angry" }
-                Sound carpenter_city_is_bad { file = "hunter_ostrich_city_is_bad.wav"; text = "#hunter_ostrich_city_is_bad" }
-                Sound carpenter_much_unemployment { file = "hunter_ostrich_much_unemployment.wav"; text = "#hunter_ostrich_much_unemployment" }
+                Sound carpenter_city_is_bad { file = "carpenter_city_is_bad.wav"; text = "#carpenter_city_is_bad" }
+                Sound carpenter_much_unemployment { file = "carpenter_much_unemployment.wav"; text = "#carpenter_much_unemployment" }
                 Sound carpenter_low_entertainment { file = "carpenter_low_entertainment.wav"; text = "#carpenter_low_entertainment" }
                 Sound carpenter_city_is_good { file = "carpenter_city_is_good.wav"; text = "#carpenter_city_is_good" }
                 Sound carpenter_city_is_amazing { file = "carpenter_city_is_amazing.wav"; text = "#carpenter_city_is_amazing" }

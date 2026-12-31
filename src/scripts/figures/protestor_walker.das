@@ -202,10 +202,10 @@ struct ProtestorWalker : MalcontentWalker {
                 Sound protestor_no_jobs { file = "protestor_no_jobs.wav"; text = "#protestor_no_jobs" }
                 Sound protestor_no_food_in_city { file = "protestor_no_food_in_city.wav"; text = "#protestor_no_food_in_city" }
                 Sound protestor_city_have_no_army { file = "protestor_city_have_no_army.wav"; text = "#protestor_city_have_no_army" }
-                Sound protestor_need_workers { file = "hunter_ostrich_need_workers.wav"; text = "#hunter_ostrich_need_workers" }
+                Sound protestor_need_workers { file = "protestor_need_workers.wav"; text = "#protestor_need_workers" }
                 Sound protestor_gods_are_angry { file = "protestor_gods_are_angry.wav"; text = "#protestor_gods_are_angry" }
-                Sound protestor_city_is_bad { file = "hunter_ostrich_city_is_bad.wav"; text = "#hunter_ostrich_city_is_bad" }
-                Sound protestor_much_unemployment { file = "hunter_ostrich_much_unemployment.wav"; text = "#hunter_ostrich_much_unemployment" }
+                Sound protestor_city_is_bad { file = "protestor_city_is_bad.wav"; text = "#protestor_city_is_bad" }
+                Sound protestor_much_unemployment { file = "protestor_much_unemployment.wav"; text = "#protestor_much_unemployment" }
                 Sound protestor_low_entertainment { file = "protestor_low_entertainment.wav"; text = "#protestor_low_entertainment" }
                 Sound protestor_city_is_good { file = "protestor_city_is_good.wav"; text = "#protestor_city_is_good" }
                 Sound protestor_city_is_amazing { file = "protestor_city_is_amazing.wav"; text = "#protestor_city_is_amazing" }

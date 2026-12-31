@@ -25,10 +25,10 @@ struct NobleWalker : ServiceWalker {
                 Sound noble_disease_risk { file = "noble_disease_risk.wav"; text = "#noble_disease_risk" }
                 Sound noble_no_food_in_city { file = "noble_no_food_in_city.wav"; text = "#noble_no_food_in_city" }
                 Sound noble_city_have_no_army { file = "noble_city_have_no_army.wav"; text = "#noble_city_have_no_army" }
-                Sound noble_need_workers { file = "hunter_ostrich_need_workers.wav"; text = "#hunter_ostrich_need_workers" }
+                Sound noble_need_workers { file = "scribe_g04.wav"; text = "#noble_need_workers" }
                 Sound noble_gods_are_angry { file = "noble_gods_are_angry.wav"; text = "#noble_gods_are_angry" }
-                Sound noble_city_is_bad { file = "hunter_ostrich_city_is_bad.wav"; text = "#hunter_ostrich_city_is_bad" }
-                Sound noble_much_unemployment { file = "hunter_ostrich_much_unemployment.wav"; text = "#hunter_ostrich_much_unemployment" }
+                Sound noble_city_is_bad { file = "scribe_g06.wav"; text = "#noble_city_is_bad" }
+                Sound noble_much_unemployment { file = "scribe_g07.wav"; text = "#noble_much_unemployment" }
                 Sound noble_low_entertainment { file = "noble_low_entertainment.wav"; text = "#noble_low_entertainment" }
                 Sound noble_city_is_good { file = "noble_city_is_good.wav"; text = "#noble_city_is_good" }
                 Sound noble_city_is_amazing { file = "noble_city_is_amazing.wav"; text = "#noble_city_is_amazing" }

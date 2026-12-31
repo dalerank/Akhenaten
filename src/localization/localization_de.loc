@@ -1120,6 +1120,9 @@ localization_de = [
   { key: "#cartpusher_i_have_no_destination", text: "Wir tun mehr als unseren Anteil an Arbeit. Wir brauchen mehr Hilfe."}
   { key: "#cartpusher_back_to_home", text: "Ich werde hier warten, bis etwas Platz für dieses Zeug frei wird."}
   { key: "#cartpusher_delivering_items", text: "Bin ich schon da? Ich kann diese Waren nicht viel weiter schleppen."}
+  { key: "#cartpusher_need_workers", text: "Keiner da zum Aufladen, keiner zum Abladen. Dieser Stadt fehlen Arbeiter." }
+  { key: "#cartpusher_city_is_bad", text: "Es heißt, der Pharao grollt uns. Schlechte Nachrichten sind schneller als mein Karren." }
+  { key: "#cartpusher_much_unemployment", text: "So viele Leute ohne Arbeit, und keiner bietet an, diesen Karren zu schieben." }
   
   { key: "#malaria_problem", text: "(Nicht verwendet)" }
   { key: "#malaria_not_a_problem", text: "Malaria scheint hier kein Problem zu sein." }
@@ -1162,8 +1165,66 @@ localization_de = [
   { key: "#hunter_ostrich_city_is_good", text: "Diese Stadt ist fantastisch!" }
   { key: "#hunter_ostrich_city_is_amazing", text: "Beste Stadt, für die ich je gejagt habe. So bleibt es hoffentlich!" }
 
+  { key: "#pharaoh_need_workers", text: "In meiner Stadt stehen Werkstätten still. Findet Arbeiter für sie, und zwar schnell." }
+  { key: "#pharaoh_city_is_bad", text: "Diese Stadt macht meinem Königreich keine Ehre. Ihr Statthalter wird mir Rede stehen." }
+  { key: "#pharaoh_much_unemployment", text: "Mein Volk sitzt müßig herum. Lasst es bauen, und es wird meinen Namen rühmen." }
+  { key: "#plagued_need_workers", text: "Sie brauchen Arbeiter... Ich kann kaum stehen. Fragt jemanden, der nicht vor Fieber glüht." }
+  { key: "#plagued_city_is_bad", text: "Selbst der Pharao hat sich von uns abgewandt... Wer hilft jetzt den Kranken?" }
+  { key: "#plagued_much_unemployment", text: "So viele suchen Arbeit... Ich suche nur einen Platz, um mich hinzulegen." }
+  { key: "#protestor_need_workers", text: "Sie betteln um Arbeiter, aber keiner fragt, warum hier niemand arbeiten will!" }
+  { key: "#protestor_city_is_bad", text: "Selbst der Pharao schämt sich für diese Stadt! Wir verlangen bessere Herrscher!" }
+  { key: "#protestor_much_unemployment", text: "Die halbe Stadt ist ohne Arbeit! Wir gehen erst heim, wenn es welche gibt!" }
+  { key: "#rioter_need_workers", text: "Euch fehlen Arbeiter? Wenn wir fertig sind, fehlen euch auch die Werkstätten!" }
+  { key: "#rioter_city_is_bad", text: "Der Pharao verachtet diese Stadt! Er weint ihr nicht nach, wenn sie brennt!" }
+  { key: "#rioter_much_unemployment", text: "Ihr habt uns ohne Arbeit gelassen! Seht, was müßige Hände zerschlagen können!" }
+  { key: "#robber_need_workers", text: "Überall werden Arbeiter gesucht? Seht mich nicht an, ich arbeite nur nachts." }
+  { key: "#robber_city_is_bad", text: "Der Ruf dieser Stadt ist schlechter als meiner. Fast bin ich stolz darauf." }
+  { key: "#robber_much_unemployment", text: "So viele ohne Arbeit. Bald habe ich in jeder Straße Konkurrenz." }
+  { key: "#slave_need_workers", text: "Nicht genug Arbeiter? Rechnet auch nicht mit uns. Wir schleppen keinen Stein mehr!" }
+  { key: "#slave_city_is_bad", text: "Der Pharao hat unseren Herren den Rücken gekehrt. Unsere Stunde ist da!" }
+  { key: "#slave_much_unemployment", text: "Freie Männer sitzen müßig, während wir in Ketten schuften. Schluss damit!" }
+  { key: "#soldier_need_workers", text: "Zu wenige Arbeiter. Wer schmiedet unsere Klingen, wenn die Werkstätten leer stehen?" }
+  { key: "#soldier_city_is_bad", text: "Der Pharao ist unzufrieden mit uns. Seinem Heer möchte ich nicht gegenüberstehen." }
+  { key: "#soldier_much_unemployment", text: "Müßige Männer machen Ärger. Gebt ihnen Arbeit, oder gebt ihnen Speere." }
+  { key: "#tower_sentry_need_workers", text: "Von hier oben sehe ich die ganze Stadt: viel Arbeit, zu wenige Arbeiter." }
+  { key: "#tower_sentry_city_is_bad", text: "Der Pharao zürnt uns. Ich halte auch nach seinem Heer Ausschau." }
+  { key: "#tower_sentry_much_unemployment", text: "Von der Mauer aus zähle ich mehr Müßiggänger als Arbeiter. Das verheißt nichts Gutes." }
+  { key: "#stonemason_need_workers", text: "Die Blöcke warten, aber es fehlen Hände, um sie zu ziehen." }
+  { key: "#stonemason_city_is_bad", text: "Selbst ein prächtiges Monument verbirgt den schlechten Ruf der Stadt nicht vor dem Pharao." }
+  { key: "#stonemason_much_unemployment", text: "Überall kräftige Leute ohne Arbeit. Meine Steine gäben ihnen jahrelang zu tun." }
+  { key: "#reed_need_workers", text: "Der Sumpf steht voller Schilf, aber es fehlen Hände, um es zu schneiden." }
+  { key: "#reed_city_is_bad", text: "Unser Ruf im Königreich ist tiefer gesunken als meine Füße in diesem Schlamm." }
+  { key: "#reed_much_unemployment", text: "So viele Leute ohne Arbeit, und so viel Schilf ist noch nicht geschnitten." }
+  { key: "#noble_need_workers", group:207, id:3 }
+  { key: "#noble_city_is_bad", group:207, id:5 }
+  { key: "#noble_much_unemployment", group:207, id:6 }
+  { key: "#brick_need_workers", text: "Zu wenige Arbeiter in dieser Stadt. Wer trägt mir die Ziegel herauf?" }
+  { key: "#brick_city_is_bad", text: "Unser guter Name bröckelt wie ein ungebrannter Ziegel. Der Pharao ist verstimmt." }
+  { key: "#brick_much_unemployment", text: "So viele müßige Hände! Schickt sie in die Lehmgruben, dann warte ich nie auf Ziegel." }
+  { key: "#carpenter_need_workers", text: "Gutes Holz liegt ungesägt herum. Der Stadt fehlen Hände für all die Arbeit." }
+  { key: "#carpenter_city_is_bad", text: "Der Ruf dieser Stadt ist morsches Holz. Kein Lack verbirgt das vor dem Pharao." }
+  { key: "#carpenter_much_unemployment", text: "An jeder Ecke Leute ohne Arbeit. Ich sähe lieber Sägen in ihren Händen." }
+  { key: "#docker_need_workers", text: "Die Fracht stapelt sich am Kai. Diese Stadt braucht mehr Hände." }
+  { key: "#docker_city_is_bad", text: "Jede Schiffsmannschaft sagt dasselbe: Unsere Stadt hat am Nil einen schlechten Ruf." }
+  { key: "#docker_much_unemployment", text: "Jeden Morgen betteln am Kai Männer um Arbeit. Zum Glück habe ich meine." }
+  { key: "#ferry_boat_need_workers", text: "Beide Ufer rufen nach Arbeitern, und mein Boot fährt halb leer." }
+  { key: "#ferry_boat_city_is_bad", text: "Meine Fahrgäste flüstern, der Pharao sei verstimmt. Vor uns liegt raues Wasser." }
+  { key: "#ferry_boat_much_unemployment", text: "Ich bringe Leute zur Arbeitssuche hinüber, und dann bringe ich sie wieder zurück." }
+  { key: "#governor_need_workers", text: "Ich habe große Pläne für diese Stadt, aber nicht genug Arbeiter dafür." }
+  { key: "#governor_city_is_bad", text: "Der Pharao hört wenig Gutes über meine Stadt. Ich muss seine Gunst zurückgewinnen." }
+  { key: "#governor_much_unemployment", text: "Zu viele meiner Leute haben keine Arbeit. Dem Palast werden sie die Schuld geben." }
+  { key: "#herbalist_need_workers", text: "Ich habe ein Kraut gegen jedes Fieber, aber keines gegen Arbeitermangel." }
+  { key: "#herbalist_city_is_bad", text: "Gegen einen schlechten Ruf wächst kein Kraut. Der Pharao hält wenig von dieser Stadt." }
+  { key: "#herbalist_much_unemployment", text: "Müßiggang macht krank. Die Leute brauchen Arbeit, nicht meine Heilmittel." }
+  { key: "#tomb_robber_need_workers", text: "Nicht genug Arbeiter? Gut. Dann wachen weniger Augen über die Gräber." }
+  { key: "#tomb_robber_city_is_bad", text: "Der gute Name dieser Stadt ist so tot wie die Leute, die ich besuche." }
+  { key: "#tomb_robber_much_unemployment", text: "Niemand hat Arbeit? Bald muss ich mir die Gräber mit anderen teilen." }
+
   { key: "#lumberjack_hunting", text: "Ich bin unterwegs zu einem harten Tag beim Holzfällen." }
   { key: "#lumberjack_back", text: "Dieses Holz wird gut eingesetzt werden, da bin ich sicher." }
+  { key: "#lumberjack_need_workers", text: "Bäume gibt es hier genug. Was der Stadt fehlt, sind Arbeiter." }
+  { key: "#lumberjack_city_is_bad", text: "Der gute Name dieser Stadt ist längst gefällt. Ein neuer wächst nur langsam nach." }
+  { key: "#lumberjack_much_unemployment", text: "So viele Leute ohne Arbeit! Gebt ihnen Äxte, dann hätte ich Gesellschaft." }
 
   { key: "#musician_city_heath_too_low", text: "Wenn sich die Gesundheit in dieser Stadt nicht verbessert, werde ich nur noch Trauerlieder spielen." }
   { key: "#musician_no_food_in_city", text: "Ich würde für mein Abendessen singen, aber diese Stadt hat nicht genug Nahrung." }

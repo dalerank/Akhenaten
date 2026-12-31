@@ -38,10 +38,10 @@ struct RioterWalker : MalcontentWalker {
                 Sound rioter_no_jobs { file = "rioter_no_jobs.wav"; text = "#rioter_no_jobs" }
                 Sound rioter_no_food_in_city { file = "rioter_no_food_in_city.wav"; text = "#rioter_no_food_in_city" }
                 Sound rioter_city_have_no_army { file = "rioter_city_have_no_army.wav"; text = "#rioter_city_have_no_army" }
-                Sound rioter_need_workers { file = "hunter_ostrich_need_workers.wav"; text = "#hunter_ostrich_need_workers" }
+                Sound rioter_need_workers { file = "rioter_need_workers.wav"; text = "#rioter_need_workers" }
                 Sound rioter_gods_are_angry { file = "rioter_gods_are_angry.wav"; text = "#rioter_gods_are_angry" }
-                Sound rioter_city_is_bad { file = "hunter_ostrich_city_is_bad.wav"; text = "#hunter_ostrich_city_is_bad" }
-                Sound rioter_much_unemployment { file = "hunter_ostrich_much_unemployment.wav"; text = "#hunter_ostrich_much_unemployment" }
+                Sound rioter_city_is_bad { file = "rioter_city_is_bad.wav"; text = "#rioter_city_is_bad" }
+                Sound rioter_much_unemployment { file = "rioter_much_unemployment.wav"; text = "#rioter_much_unemployment" }
                 Sound rioter_low_entertainment { file = "rioter_low_entertainment.wav"; text = "#rioter_low_entertainment" }
                 Sound rioter_city_is_good { file = "rioter_city_is_good.wav"; text = "#rioter_city_is_good" }
                 Sound rioter_city_is_amazing { file = "rioter_city_is_amazing.wav"; text = "#rioter_city_is_amazing" }

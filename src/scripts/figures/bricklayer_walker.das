@@ -31,10 +31,10 @@ struct BricklayerWalker : ServiceWalker {
                 Sound brick_disease_risk { file = "brick_disease_risk.wav"; text = "#brick_disease_risk" }
                 Sound brick_no_food_in_city { file = "brick_no_food_in_city.wav"; text = "#brick_no_food_in_city" }
                 Sound brick_city_have_no_army { file = "brick_city_have_no_army.wav"; text = "#brick_city_have_no_army" }
-                Sound brick_need_workers { file = "hunter_ostrich_need_workers.wav"; text = "#hunter_ostrich_need_workers" }
+                Sound brick_need_workers { file = "brick_need_workers.wav"; text = "#brick_need_workers" }
                 Sound brick_gods_are_angry { file = "brick_gods_are_angry.wav"; text = "#brick_gods_are_angry" }
-                Sound brick_city_is_bad { file = "hunter_ostrich_city_is_bad.wav"; text = "#hunter_ostrich_city_is_bad" }
-                Sound brick_much_unemployment { file = "hunter_ostrich_much_unemployment.wav"; text = "#hunter_ostrich_much_unemployment" }
+                Sound brick_city_is_bad { file = "brick_city_is_bad.wav"; text = "#brick_city_is_bad" }
+                Sound brick_much_unemployment { file = "brick_much_unemployment.wav"; text = "#brick_much_unemployment" }
                 Sound brick_low_entertainment { file = "brick_low_entertainment.wav"; text = "#brick_low_entertainment" }
                 Sound brick_city_is_good { file = "brick_city_is_good.wav"; text = "#brick_city_is_good" }
                 Sound brick_city_is_amazing { file = "brick_city_is_amazing.wav"; text = "#brick_city_is_amazing" }

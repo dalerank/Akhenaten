@@ -185,10 +185,10 @@ struct FerryBoat : ServiceWalker {
                 Sound ferry_boat_disease_risk { file = "ferry_boat_disease_risk.wav"; text = "#ferry_boat_disease_risk" }
                 Sound ferry_boat_no_food_in_city { file = "ferry_boat_no_food_in_city.wav"; text = "#ferry_boat_no_food_in_city" }
                 Sound ferry_boat_city_have_no_army { file = "ferry_boat_city_have_no_army.wav"; text = "#ferry_boat_city_have_no_army" }
-                Sound ferry_boat_need_workers { file = "hunter_ostrich_need_workers.wav"; text = "#hunter_ostrich_need_workers" }
+                Sound ferry_boat_need_workers { file = "ferry_boat_need_workers.wav"; text = "#ferry_boat_need_workers" }
                 Sound ferry_boat_gods_are_angry { file = "ferry_boat_gods_are_angry.wav"; text = "#ferry_boat_gods_are_angry" }
-                Sound ferry_boat_city_is_bad { file = "hunter_ostrich_city_is_bad.wav"; text = "#hunter_ostrich_city_is_bad" }
-                Sound ferry_boat_much_unemployment { file = "hunter_ostrich_much_unemployment.wav"; text = "#hunter_ostrich_much_unemployment" }
+                Sound ferry_boat_city_is_bad { file = "ferry_boat_city_is_bad.wav"; text = "#ferry_boat_city_is_bad" }
+                Sound ferry_boat_much_unemployment { file = "ferry_boat_much_unemployment.wav"; text = "#ferry_boat_much_unemployment" }
                 Sound ferry_boat_low_entertainment { file = "ferry_boat_low_entertainment.wav"; text = "#ferry_boat_low_entertainment" }
                 Sound ferry_boat_city_is_good { file = "ferry_boat_city_is_good.wav"; text = "#ferry_boat_city_is_good" }
                 Sound ferry_boat_city_is_amazing { file = "ferry_boat_city_is_amazing.wav"; text = "#ferry_boat_city_is_amazing" }

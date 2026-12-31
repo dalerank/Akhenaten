@@ -1242,7 +1242,10 @@ localization_po = [
   { key: "#pharaoh_disease_risk", text: "Gorączka na moich ulicach? Moi medycy to naprawią." }
   { key: "#pharaoh_no_food_in_city", text: "Puste spichlerze za moich rządów? Nie ścierpię tego." }
   { key: "#pharaoh_city_have_no_army", text: "Brak fortów? Jeden najazd i miasto padnie. Wznieść sztandary!" }
+  { key: "#pharaoh_need_workers", text: "W moim mieście warsztaty stoją puste. Znajdźcie do nich ludzi, i to szybko." }
   { key: "#pharaoh_gods_are_angry", text: "Bogowie patrzą na nas krzywo. Nawet faraon musi dbać o świątynie." }
+  { key: "#pharaoh_city_is_bad", text: "To miasto nie przynosi chluby memu Królestwu. Jego zarządca odpowie przede mną." }
+  { key: "#pharaoh_much_unemployment", text: "Mój lud siedzi bezczynnie. Niech buduje i sławi tym moje imię." }
   { key: "#pharaoh_low_entertainment", text: "Od wieków nie było festiwalu. Mój lud zasłużył na muzykę i wino." }
   { key: "#pharaoh_city_is_good", text: "Zacne miasto. Ład, chleb i wierność — tak być powinno." }
   { key: "#pharaoh_city_is_amazing", text: "To miasto lśni jak Nil o świcie. Sam Egipt jest dumny!" }
@@ -1251,7 +1254,10 @@ localization_po = [
   { key: "#plagued_fever_spreads", text: "Gorączka się szerzy. Odsuń się — nie mogę się zatrzymać." }
   { key: "#plagued_no_food_in_city", text: "Puste spichlerze i paląca gorączka. Ładnie tak umierać z głodu." }
   { key: "#plagued_city_have_no_army", text: "Brak fortów? Zaraza weźmie to miasto szybciej niż wróg." }
+  { key: "#plagued_need_workers", text: "Potrzebują robotników... A ja ledwo stoję. Spytajcie kogoś, kogo nie trawi gorączka." }
   { key: "#plagued_gods_are_angry", text: "Bogowie się gniewają. Czy to ich klątwa we mnie pełza?" }
+  { key: "#plagued_city_is_bad", text: "Nawet faraon się od nas odwrócił... Kto teraz pomoże chorym?" }
+  { key: "#plagued_much_unemployment", text: "Tylu szuka pracy... Ja szukam tylko miejsca, by się położyć." }
   { key: "#plagued_low_entertainment", text: "Dawno nie było festiwalu... na ulicach tylko kaszel." }
   { key: "#plagued_city_is_good", text: "Miasto wydawało się w porządku. Czemu ta gorączka wybrała mnie?" }
   { key: "#plagued_city_is_amazing", text: "Mówią, że to najlepsze miasto — to czemu umieram na jego ulicach?" }
@@ -1262,7 +1268,10 @@ localization_po = [
   { key: "#protestor_no_jobs", text: "Ni pracy, ni nadziei — i mamy milczeć?" }
   { key: "#protestor_no_food_in_city", text: "Puste spichlerze! Jak długo mamy głodować po cichu?" }
   { key: "#protestor_city_have_no_army", text: "Brak fortów? Zostawiają nas bez obrony i jeszcze łupią podatkami!" }
+  { key: "#protestor_need_workers", text: "Błagają o robotników, ale nie pytają, czemu nikt nie chce tu pracować!" }
   { key: "#protestor_gods_are_angry", text: "Nawet bogowie się krzywią. To miasto zbłądziło!" }
+  { key: "#protestor_city_is_bad", text: "Nawet faraon wstydzi się tego miasta! Żądamy lepszych władców!" }
+  { key: "#protestor_much_unemployment", text: "Pół miasta nie ma pracy! Nie rozejdziemy się, dopóki się nie znajdzie!" }
   { key: "#protestor_low_entertainment", text: "Żadnych festiwali, tylko głód i podatki. Co to za życie?" }
   { key: "#protestor_city_is_good", text: "Mówią, że w mieście dobrze. Komu dobrze?" }
   { key: "#protestor_city_is_amazing", text: "Wspaniałe miasto? Powiedz to pustym brzuchom i pustym sakiewkom!" }
@@ -1273,7 +1282,10 @@ localization_po = [
   { key: "#rioter_no_jobs", text: "Nie ma pracy? To sami ją sobie znajdziemy — z pochodniami!" }
   { key: "#rioter_no_food_in_city", text: "Puste spichlerze! Sami weźmiemy z waszych zapasów, co nam trzeba!" }
   { key: "#rioter_city_have_no_army", text: "Brak fortów? Nic nas nie dzieli od pałacu!" }
+  { key: "#rioter_need_workers", text: "Brak wam robotników? Jak skończymy, zabraknie wam też warsztatów!" }
   { key: "#rioter_gods_are_angry", text: "Bogowie szaleją — my też! Zburzyć wszystko!" }
+  { key: "#rioter_city_is_bad", text: "Faraon gardzi tym miastem! Nie zapłacze, gdy spłonie!" }
+  { key: "#rioter_much_unemployment", text: "Zostawiliście nas bez pracy! Patrzcie, co potrafią rozbić bezczynne ręce!" }
   { key: "#rioter_low_entertainment", text: "Nie ma festiwali? Oto widowisko — patrzcie, jak padają domy!" }
   { key: "#rioter_city_is_good", text: "Dobre miasto? Dla bogaczy. Nie dla nas!" }
   { key: "#rioter_city_is_amazing", text: "Wspaniałe ulice do spalenia. Dziś w nocy rozbłysną!" }
@@ -1287,7 +1299,10 @@ localization_po = [
   { key: "#robber_no_jobs", text: "Nie ma uczciwej pracy? Trudno. Nieuczciwa popłaca." }
   { key: "#robber_no_food_in_city", text: "Puste spichlerze? Złoto i tak napełnia kieszenie." }
   { key: "#robber_city_have_no_army", text: "Brak fortów? Łatwe ulice dla cichego złodzieja." }
+  { key: "#robber_need_workers", text: "Wszędzie szukają robotników? Nie patrzcie na mnie, ja pracuję tylko nocą." }
   { key: "#robber_gods_are_angry", text: "Bogowie źli? Świetna przykrywka — wińcie niebiosa, nie mnie." }
+  { key: "#robber_city_is_bad", text: "To miasto ma gorszą sławę niż ja. Jestem prawie dumny." }
+  { key: "#robber_much_unemployment", text: "Tylu ludzi bez pracy. Wkrótce na każdej ulicy będę miał rywali." }
   { key: "#robber_low_entertainment", text: "Nie ma festiwali? Kradzież to moja rozrywka." }
   { key: "#robber_city_is_good", text: "Ładne miasto. Ładne sakiewki do opróżnienia." }
   { key: "#robber_city_is_amazing", text: "Najlepsze miasto do rabowania — wszędzie tłuste sakiewki!" }
@@ -1298,7 +1313,10 @@ localization_po = [
   { key: "#slave_no_jobs", text: "Nie ma pracy dla wolnych ludzi? To i oni dołączą do buntu!" }
   { key: "#slave_no_food_in_city", text: "Puste spichlerze, a my głodujemy w łańcuchach. Dość!" }
   { key: "#slave_city_have_no_army", text: "Brak fortów? Nic nas nie zatrzyma w drodze do pałacu!" }
+  { key: "#slave_need_workers", text: "Za mało robotników? Na nas też nie liczcie. Dość dźwigania waszych kamieni!" }
   { key: "#slave_gods_are_angry", text: "Nawet bogowie nienawidzą tego miasta. Uderzcie z nami!" }
+  { key: "#slave_city_is_bad", text: "Faraon odwrócił się od naszych panów. Wybiła nasza godzina!" }
+  { key: "#slave_much_unemployment", text: "Wolni siedzą bezczynnie, a my harujemy w łańcuchach. Dość tego!" }
   { key: "#slave_low_entertainment", text: "Nie ma festiwali dla niewolników — zostaje pochodnia!" }
   { key: "#slave_city_is_good", text: "Dobre miasto dla wolnych ludzi. Teraz bierzemy swoją część!" }
   { key: "#slave_city_is_amazing", text: "Wspaniałe ulice — wyzwolić albo spalić!" }
@@ -1309,7 +1327,10 @@ localization_po = [
   { key: "#soldier_enemy_is_fierce", text: "To zażarty wróg. Stać twardo za faraona!" }
   { key: "#soldier_disease_risk", text: "Gorączka w szeregach. Trudno maszerować, gdy ręce drżą." }
   { key: "#soldier_no_food_in_city", text: "Puste spichlerze? Głodny żołnierz marnie walczy." }
+  { key: "#soldier_need_workers", text: "Za mało robotników. Kto wykuje nam ostrza, gdy warsztaty stoją puste?" }
   { key: "#soldier_gods_are_angry", text: "Bogowie wyglądają na zagniewanych. Zły omen przed bitwą." }
+  { key: "#soldier_city_is_bad", text: "Faraon jest z nas niezadowolony. Nie chciałbym stanąć naprzeciw jego armii." }
+  { key: "#soldier_much_unemployment", text: "Bezczynni ludzie to kłopoty. Dajcie im pracę albo dajcie im włócznie." }
   { key: "#soldier_low_entertainment", text: "Od wieków nie było festiwalu. Nawet żołnierz musi odpocząć od warty." }
   { key: "#soldier_city_is_good", text: "Porządne miasto. Warto go bronić." }
   { key: "#soldier_city_is_amazing", text: "Najlepsze miasto, jakiego strzegłem. Za faraona!" }
@@ -1320,7 +1341,10 @@ localization_po = [
   { key: "#tower_sentry_enemy_is_fierce", text: "To zażarty wróg. Utrzymać mur dla faraona!" }
   { key: "#tower_sentry_disease_risk", text: "Gorączka na murach. Trudno czuwać, gdy ręce drżą." }
   { key: "#tower_sentry_no_food_in_city", text: "Puste spichlerze? Głodny wartownik marnie pilnuje." }
+  { key: "#tower_sentry_need_workers", text: "Z góry widzę całe miasto: pracy mnóstwo, a robotników za mało." }
   { key: "#tower_sentry_gods_are_angry", text: "Bogowie wyglądają na zagniewanych. Zły omen dla warty." }
+  { key: "#tower_sentry_city_is_bad", text: "Faraon gniewa się na nas. Wypatruję na drodze także jego armii." }
+  { key: "#tower_sentry_much_unemployment", text: "Z muru naliczyłem więcej próżniaków niż robotników. To zły znak." }
   { key: "#tower_sentry_low_entertainment", text: "Od wieków nie było festiwalu. Nawet wartownik musi czasem zejść z muru." }
   { key: "#tower_sentry_city_is_good", text: "Porządne miasto. Warto go strzec z tej wieży." }
   { key: "#tower_sentry_city_is_amazing", text: "Najlepsze miasto, nad jakim czuwałem. Za faraona!" }
@@ -1334,7 +1358,10 @@ localization_po = [
   { key: "#stonemason_disease_risk", text: "Gorączka na budowie. Trudno dźwigać kamień, gdy ręce drżą." }
   { key: "#stonemason_no_food_in_city", text: "Puste spichlerze? Głodny kamieniarz kładzie krzywe warstwy." }
   { key: "#stonemason_city_have_no_army", text: "Brak fortów? Jeden najazd i z monumentu zostanie gruz." }
+  { key: "#stonemason_need_workers", text: "Bloki czekają, a brakuje rąk, by je przyciągnąć." }
   { key: "#stonemason_gods_are_angry", text: "Bogowie się gniewają. Pod ich wzrokiem pęka nawet dobry kamień." }
+  { key: "#stonemason_city_is_bad", text: "Nawet piękny monument nie ukryje przed faraonem złej sławy miasta." }
+  { key: "#stonemason_much_unemployment", text: "Wszędzie krzepcy ludzie bez pracy. Moje kamienie zajęłyby ich na lata." }
   { key: "#stonemason_low_entertainment", text: "Od wieków nie było festiwalu. Nawet kamieniarz musi czasem zejść z rusztowania." }
   { key: "#stonemason_city_is_good", text: "To solidne miasto! Dobre fundamenty pod wielkie monumenty." }
   { key: "#stonemason_city_is_amazing", text: "Najlepsze miasto, dla jakiego budowałem. Te kamienie przetrwają wieki!" }
@@ -1344,7 +1371,10 @@ localization_po = [
   { key: "#reed_disease_risk", text: "Gorączka na moczarach. Trudno ciąć trzcinę, gdy ręce drżą." }
   { key: "#reed_no_food_in_city", text: "Puste spichlerze? Głodny zbieracz trzciny wiąże krzywe snopki." }
   { key: "#reed_city_have_no_army", text: "Brak fortów? Jeden najazd i te moczary przejmą najeźdźcy." }
+  { key: "#reed_need_workers", text: "Na moczarach pełno trzciny, ale za mało rąk, by ją ścinać." }
   { key: "#reed_gods_are_angry", text: "Bogowie się gniewają. Pod ich wzrokiem więdnie nawet dobra trzcina." }
+  { key: "#reed_city_is_bad", text: "Nasze imię w Królestwie ugrzęzło głębiej niż moje nogi w tym błocie." }
+  { key: "#reed_much_unemployment", text: "Tylu ludzi bez pracy, a tyle trzciny wciąż czeka na ścięcie." }
   { key: "#reed_low_entertainment", text: "Od wieków nie było festiwalu. Nawet zbieracz trzciny musi czasem odpocząć od błota." }
   { key: "#reed_city_is_good", text: "To solidne miasto! Dobra trzcina na przedni papirus." }
   { key: "#reed_city_is_amazing", text: "Najlepsze miasto, dla jakiego zbieram. Zwoje z tej trzciny przetrwają po wsze czasy!" }
@@ -1354,7 +1384,10 @@ localization_po = [
   { key: "#noble_disease_risk", text: "Gorączka na ulicach? Trzymać hołotę z dala od mojego dziedzińca." }
   { key: "#noble_no_food_in_city", text: "Puste spichlerze? Szlachetnie urodzonego nie karmi się wymówkami." }
   { key: "#noble_city_have_no_army", text: "Brak fortów? Jeden najazd i mój majątek pójdzie z dymem. Niedopuszczalne." }
+  { key: "#noble_need_workers", group:207, id:3 }
   { key: "#noble_gods_are_angry", text: "Bogowie się gniewają. Nawet płótnem i złotem nie przekupisz niebios." }
+  { key: "#noble_city_is_bad", group:207, id:5 }
+  { key: "#noble_much_unemployment", group:207, id:6 }
   { key: "#noble_low_entertainment", text: "Od wieków nie było festiwalu. Wielmoża potrzebuje muzyki, wina i widowisk." }
   { key: "#noble_city_is_good", text: "Przyzwoite miasto. Moi sąsiedzi wyglądają niemal porządnie." }
   { key: "#noble_city_is_amazing", text: "Najwspanialsze miasto, by mieć w nim dwór! Sam faraon pozazdrościłby tych ulic." }
@@ -1774,7 +1807,10 @@ localization_po = [
   { key: "#brick_disease_risk", text: "Cuchnie tu chorobą. Ciężko kłaść cegły, gdy ręce drżą." }
   { key: "#brick_no_food_in_city", text: "Puste spichlerze? Głodny murarz stawia krzywe mury." }
   { key: "#brick_city_have_no_army", text: "Żadnych fortów? Jeden najazd i z monumentu zostaną gruzy, zanim go skończymy." }
+  { key: "#brick_need_workers", text: "Za mało robotników w tym mieście. Kto mi poda cegły na górę?" }
   { key: "#brick_gods_are_angry", text: "Bogowie się gniewają. Pod ich wzrokiem pękają nawet cegły z mułu." }
+  { key: "#brick_city_is_bad", text: "Nasze dobre imię kruszy się jak surowa cegła. Faraon nie jest zadowolony." }
+  { key: "#brick_much_unemployment", text: "Tyle bezczynnych rąk! Niech kopią glinę, a nigdy nie będę czekał na cegły." }
   { key: "#brick_low_entertainment", text: "Od wieków nie było festiwalu. Nawet murarz musi czasem zejść z rusztowania." }
   { key: "#brick_city_is_good", text: "Solidne miasto! Dobre fundamenty pod wielkie monumenty." }
   { key: "#brick_city_is_amazing", text: "Najlepsze miasto, w jakim budowałem. Te mury będą stać wiecznie!" }
@@ -1788,7 +1824,10 @@ localization_po = [
   { key: "#carpenter_disease_risk", text: "Cuchnie tu chorobą. Ciężko trzymać dłuto, gdy ręce drżą." }
   { key: "#carpenter_no_food_in_city", text: "Puste spichlerze? Głodny cieśla krzywo tnie drewno." }
   { key: "#carpenter_city_have_no_army", text: "Żadnych fortów? Jeden najazd i to rusztowanie pójdzie na opał." }
+  { key: "#carpenter_need_workers", text: "Dobre drewno leży nieprzetarte. Miastu brakuje rąk do pracy." }
   { key: "#carpenter_gods_are_angry", text: "Bogowie się gniewają. Pod ich wzrokiem paczy się nawet dobry cedr." }
+  { key: "#carpenter_city_is_bad", text: "Reputacja tego miasta to spróchniałe drewno. Żaden lakier nie ukryje tego przed faraonem." }
+  { key: "#carpenter_much_unemployment", text: "Na każdym rogu ludzie bez pracy. Wolałbym widzieć w ich rękach piły." }
   { key: "#carpenter_low_entertainment", text: "Od wieków nie było festiwalu. Nawet cieśla musi czasem zejść z rusztowania." }
   { key: "#carpenter_city_is_good", text: "Solidne miasto! Dobra ciesiółka zasługuje na dobre fundamenty." }
   { key: "#carpenter_city_is_amazing", text: "Najlepsze miasto, w jakim budowałem. Te belki wytrzymają wiecznie!" }
@@ -1816,7 +1855,10 @@ localization_po = [
   { key: "#cartpusher_disease_risk", text: "Cuchnie tu chorobą. Ciężko pchać wózek w gorączce." }
   { key: "#cartpusher_no_food_in_city", text: "Puste spichlerze? To po co ja to wszystko wożę?" }
   { key: "#cartpusher_city_have_no_army", text: "Żadnych fortów? Jeden najazd i mój wózek stanie się łupem." }
+  { key: "#cartpusher_need_workers", text: "Nie ma komu ładować, nie ma komu wyładować. Miastu brakuje robotników." }
   { key: "#cartpusher_gods_are_angry", text: "Bogowie się gniewają. Nawet koła skrzypią jak zła wróżba." }
+  { key: "#cartpusher_city_is_bad", text: "Mówią, że faraon krzywo na nas patrzy. Złe wieści są szybsze niż mój wózek." }
+  { key: "#cartpusher_much_unemployment", text: "Tylu ludzi bez pracy, a żaden nie pomoże mi pchać tego wózka." }
   { key: "#cartpusher_low_entertainment", text: "Od wieków nie było festiwalu. Grzbiet dostawcy też potrzebuje święta." }
   { key: "#cartpusher_city_is_good", text: "Solidne miasto! Krótkie drogi i pełne magazyny." }
   { key: "#cartpusher_city_is_amazing", text: "Najlepsze miasto, po jakim woziłem towary. Te ładunki prawie toczą się same!" }
@@ -1827,7 +1869,10 @@ localization_po = [
   { key: "#docker_disease_risk", text: "Ten dok cuchnie chorobą. Ciężko dźwigać ładunki w takim smrodzie." }
   { key: "#docker_no_food_in_city", text: "Puste spichlerze? Statki przypływają z głodną załogą, a i nam burczy w brzuchach." }
   { key: "#docker_city_have_no_army", text: "Żadnych fortów? Jeden najazd i ten port padnie łupem." }
+  { key: "#docker_need_workers", text: "Towar piętrzy się na nabrzeżu. To miasto potrzebuje więcej rąk do pracy." }
   { key: "#docker_gods_are_angry", text: "Bogowie się gniewają. Nawet rzeka jakby ciągnęła w złą stronę." }
+  { key: "#docker_city_is_bad", text: "Każda załoga mówi to samo: nasze miasto ma złą sławę wzdłuż całego Nilu." }
+  { key: "#docker_much_unemployment", text: "Co rano tłum na nabrzeżu błaga o pracę. Całe szczęście, że ja swoją mam." }
   { key: "#docker_low_entertainment", text: "Od wieków nie było festiwalu. Dokerzy też potrzebują wolnego." }
   { key: "#docker_city_is_good", text: "W tym porcie wszystko idzie gładko! Krótkie kursy i pełne magazyny." }
   { key: "#docker_city_is_amazing", text: "Najlepszy port, w jakim pracowałem. Te skrzynie prawie same schodzą na ląd!" }
@@ -1918,7 +1963,10 @@ localization_po = [
   { key: "#ferry_boat_disease_risk", text: "Ta przeprawa cuchnie chorobą. Ciężko odpychać się tyką w takim smrodzie." }
   { key: "#ferry_boat_no_food_in_city", text: "Puste spichlerze? Głodni pasażerowie też chcą na drugi brzeg." }
   { key: "#ferry_boat_city_have_no_army", text: "Żadnych fortów? Jeden najazd i ten prom padnie łupem." }
+  { key: "#ferry_boat_need_workers", text: "Oba brzegi wołają o robotników, a moja łódź pływa w połowie pusta." }
   { key: "#ferry_boat_gods_are_angry", text: "Bogowie się gniewają. Nawet prąd ciągnie w złą stronę." }
+  { key: "#ferry_boat_city_is_bad", text: "Pasażerowie szepczą, że faraon jest niezadowolony. Przed nami wzburzona woda." }
+  { key: "#ferry_boat_much_unemployment", text: "Wożę ludzi na drugi brzeg szukać pracy, a potem wożę ich z powrotem." }
   { key: "#ferry_boat_low_entertainment", text: "Od wieków nie było festiwalu. Przewoźnicy też potrzebują wolnego." }
   { key: "#ferry_boat_city_is_good", text: "Ta przeprawa działa gładko! Krótkie kursy i pełne przystanie." }
   { key: "#ferry_boat_city_is_amazing", text: "Najlepszy prom, na jakim pracowałem. Te przystanie aż witają człowieka!" }
@@ -1928,7 +1976,10 @@ localization_po = [
   { key: "#governor_disease_risk", text: "Choroby na ulicach. Miasto zarządcy nie powinno cuchnąć gorączką." }
   { key: "#governor_no_food_in_city", text: "Puste spichlerze? Możni nie zostaną tam, gdzie brakuje chleba." }
   { key: "#governor_city_have_no_army", text: "Żadnych fortów? Jeden najazd i ten pałac padnie łupem." }
+  { key: "#governor_need_workers", text: "Mam wielkie plany wobec tego miasta, ale za mało robotników, by je spełnić." }
   { key: "#governor_gods_are_angry", text: "Bogowie się gniewają. Nawet na dworze szepcze się o złych znakach." }
+  { key: "#governor_city_is_bad", text: "Faraon słyszy o moim mieście niewiele dobrego. Muszę odzyskać jego łaskę." }
+  { key: "#governor_much_unemployment", text: "Zbyt wielu moich ludzi nie ma pracy. Winą obarczą pałac." }
   { key: "#governor_low_entertainment", text: "Od wieków nie było festiwalu. Nawet zarządca potrzebuje rozrywki." }
   { key: "#governor_city_is_good", text: "Solidne miasto! Porządek na ulicach i pełny skarbiec." }
   { key: "#governor_city_is_amazing", text: "Najwspanialsze miasto, jakim zarządzałem. Sam faraon byłby dumny!" }
@@ -1972,7 +2023,10 @@ localization_po = [
 
   { key: "#herbalist_no_food_in_city", text: "Puste spichlerze? Ciężko leczyć, gdy miasto głoduje." }
   { key: "#herbalist_city_have_no_army", text: "Żadnych fortów? Jeden najazd i z moich ziół zostanie popiół." }
+  { key: "#herbalist_need_workers", text: "Mam zioło na każdą gorączkę, ale żadnego na brak robotników." }
   { key: "#herbalist_gods_are_angry", text: "Bogowie się gniewają. Pod ich wzrokiem zawodzą nawet dobre leki." }
+  { key: "#herbalist_city_is_bad", text: "Na złą sławę nie ma ziela. Faraon nisko ceni to miasto." }
+  { key: "#herbalist_much_unemployment", text: "Od bezczynności ludzie chorują. Potrzebują pracy, nie moich leków." }
   { key: "#herbalist_low_entertainment", text: "Od wieków nie było festiwalu. Nawet zielarz musi czasem odpocząć od obchodu." }
   { key: "#herbalist_city_is_good", text: "To miasto jest dość zdrowe! Krótkie spacery i mocne domy." }
   { key: "#herbalist_city_is_amazing", text: "Najlepsze miasto, o jakie dbałem. Te ulice prawie leczą się same!" }
@@ -2053,7 +2107,10 @@ localization_po = [
   { key: "#lumberjack_disease_risk", text: "Gorączka w mieście. Ciężko machać siekierą, gdy ręce drżą." }
   { key: "#lumberjack_no_food_in_city", text: "Puste spichlerze? Głodny drwal krzywo tnie drewno." }
   { key: "#lumberjack_city_have_no_army", text: "Żadnych fortów? Jeden najazd i te drzewa pójdą wrogom na opał." }
+  { key: "#lumberjack_need_workers", text: "Drzew tu nie brakuje. Brakuje za to robotników." }
   { key: "#lumberjack_gods_are_angry", text: "Bogowie się gniewają. Pod ich wzrokiem paczy się nawet dobry cedr." }
+  { key: "#lumberjack_city_is_bad", text: "Dobre imię tego miasta dawno już ścięto. Nowe będzie rosło latami." }
+  { key: "#lumberjack_much_unemployment", text: "Tylu ludzi bez pracy! Dajcie im topory, a miałbym towarzystwo." }
   { key: "#lumberjack_low_entertainment", text: "Od wieków nie było festiwalu. Nawet drwal musi czasem odpocząć od drzew." }
   { key: "#lumberjack_city_is_good", text: "Solidne miasto! Dobre drewno zasługuje na dobre fundamenty." }
   { key: "#lumberjack_city_is_amazing", text: "Najlepsze miasto, dla którego rąbałem drewno. Te belki wytrzymają wiecznie!" }
@@ -2380,7 +2437,10 @@ localization_po = [
   { key: "#tomb_robber_no_jobs", text: "Nie ma uczciwej pracy? Trudno. Rabowanie grobów się opłaca." }
   { key: "#tomb_robber_no_food_in_city", text: "Puste spichlerze? Złoto i tak napełni kieszenie." }
   { key: "#tomb_robber_city_have_no_army", text: "Żadnych fortów? Spokojne noce wśród grobowców." }
+  { key: "#tomb_robber_need_workers", text: "Za mało robotników? Dobrze. Mniej oczu wokół grobowców." }
   { key: "#tomb_robber_gods_are_angry", text: "Bogowie źli? Dobra przykrywka — wińcie niebiosa, nie mnie." }
+  { key: "#tomb_robber_city_is_bad", text: "Dobre imię tego miasta jest równie martwe jak ci, których odwiedzam." }
+  { key: "#tomb_robber_much_unemployment", text: "Nikt nie ma pracy? Wkrótce przyjdzie mi dzielić się grobowcami." }
   { key: "#tomb_robber_low_entertainment", text: "Brak festiwali? Plądrowanie grobów to moja rozrywka." }
   { key: "#tomb_robber_city_is_good", text: "Ładne miasto. Ładne grobowce do opróżnienia." }
   { key: "#tomb_robber_city_is_amazing", text: "Najlepsze miasto do rabowania — wszędzie tłuste grobowce!" }

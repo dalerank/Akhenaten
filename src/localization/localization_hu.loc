@@ -902,7 +902,10 @@ localization_hu = [
   { key: "#pharaoh_disease_risk", text: "Láz az utcáimon? Orvosaim rendbe teszik ezt." }
   { key: "#pharaoh_no_food_in_city", text: "Üres magtárak az uralmam alatt? Ez nem maradhat így." }
   { key: "#pharaoh_city_have_no_army", text: "Nincsenek erődök? Egyetlen rajtaütés, és a városom elesik. Emeljétek fel a zászlókat!" }
+  { key: "#pharaoh_need_workers", text: "Műhelyek állnak üresen a városomban. Kerítsetek beléjük munkásokat, de gyorsan." }
   { key: "#pharaoh_gods_are_angry", text: "Az istenek rosszallóan tekintenek ránk. Még a fáraónak is hallgatnia kell a templomokra." }
+  { key: "#pharaoh_city_is_bad", text: "Ez a város nem válik Királyságom becsületére. A kormányzója felelni fog előttem." }
+  { key: "#pharaoh_much_unemployment", text: "Népem tétlenül ül. Építsen hát, és ezzel dicsőítse a nevemet." }
   { key: "#pharaoh_low_entertainment", text: "Már régóta nem volt ünnepség. Népem megérdemli a zenét és a bort." }
   { key: "#pharaoh_city_is_good", text: "Szép város. Rend, kenyér és hűség – így kell ennek lennie." }
   { key: "#pharaoh_city_is_amazing", text: "Ez a város úgy ragyog, mint a Nílus hajnalban. Maga Egyiptom is büszke rá!" }
@@ -910,7 +913,10 @@ localization_hu = [
   { key: "#plagued_fever_spreads", text: "A láz terjed. Maradjatok távol – nem tudom abbahagyni a járkálást." }
   { key: "#plagued_no_food_in_city", text: "Üres magtárak és égő láz. Micsoda módja ez az éhezésnek." }
   { key: "#plagued_city_have_no_army", text: "Nincsenek erődök? A betegség előbb elragadja ezt a várost, mint bármely ellenség." }
+  { key: "#plagued_need_workers", text: "Munkások kellenek nekik... Én alig állok a lábamon. Kérjetek mást, akit nem éget a láz." }
   { key: "#plagued_gods_are_angry", text: "Az istenek haragszanak. Talán ez az ő átkuk kúszik végig rajtam?" }
+  { key: "#plagued_city_is_bad", text: "Már a fáraó is elfordult tőlünk... Ki segít most a betegeken?" }
+  { key: "#plagued_much_unemployment", text: "Annyian keresnek munkát... Én csak egy helyet keresek, ahol lefekhetek." }
   { key: "#plagued_low_entertainment", text: "Már régóta nem volt ünnepség... csak köhögés hallatszik az utcákon." }
   { key: "#plagued_city_is_good", text: "A város jónak tűnt. Miért éppen engem választott ez a láz?" }
   { key: "#plagued_city_is_amazing", text: "Ezt nevezik a legjobb városnak – akkor miért haldoklom az utcáin?" }
@@ -920,7 +926,10 @@ localization_hu = [
   { key: "#protestor_no_jobs", text: "Nincs munka, nincs remény – és azt várjátok, hogy csendben maradjunk?" }
   { key: "#protestor_no_food_in_city", text: "Üres magtárak! Meddig kell még csendben éheznünk?" }
   { key: "#protestor_city_have_no_army", text: "Nincsenek erődök? Védtelenül és túladóztatva hagynak minket!" }
+  { key: "#protestor_need_workers", text: "Munkásokért könyörögnek, de azt nem kérdezik, miért nem akar itt dolgozni senki!" }
   { key: "#protestor_gods_are_angry", text: "Még az istenek is rosszallóan néznek ránk. Ez a város letért a helyes útról!" }
+  { key: "#protestor_city_is_bad", text: "Már a fáraó is szégyelli ezt a várost! Jobb vezetőket követelünk!" }
+  { key: "#protestor_much_unemployment", text: "A fél városnak nincs munkája! Addig nem megyünk haza, amíg nem lesz!" }
   { key: "#protestor_low_entertainment", text: "Nincsenek ünnepségek, csak éhezés és adók. Miféle élet ez?" }
   { key: "#protestor_city_is_good", text: "Azt mondják, a város rendben van. De kinek?" }
   { key: "#protestor_city_is_amazing", text: "Csodálatos város? Ezt mondd az üres gyomroknak és üres erszényeknek!" }
@@ -930,7 +939,10 @@ localization_hu = [
   { key: "#rioter_no_jobs", text: "Nincs munka? Akkor teremtünk magunknak – fáklyákkal!" }
   { key: "#rioter_no_food_in_city", text: "Üres magtárak! Elvesszük, amire szükségünk van a raktáraitokból!" }
   { key: "#rioter_city_have_no_army", text: "Nincsenek erődök? Semmi sem áll köztünk és a palota között!" }
+  { key: "#rioter_need_workers", text: "Kevés a munkás? Ha végzünk, műhelyetek sem marad!" }
   { key: "#rioter_gods_are_angry", text: "Az istenek tombolnak – és mi is! Döntsétek romba az egészet!" }
+  { key: "#rioter_city_is_bad", text: "A fáraó megveti ezt a várost! Nem fogja megsiratni, ha leég!" }
+  { key: "#rioter_much_unemployment", text: "Munka nélkül hagytatok minket! Lássátok, mit zúz szét a tétlen kéz!" }
   { key: "#rioter_low_entertainment", text: "Nincsenek ünnepségek? Akkor itt egy műsor – nézzétek, ahogy ledőlnek az épületek!" }
   { key: "#rioter_city_is_good", text: "Jó város? A gazdagoknak jó. Nekünk nem!" }
   { key: "#rioter_city_is_amazing", text: "Csodálatos utcák, amiket fel lehet gyújtani. Nézzétek, ahogy ma este ragyognak!" }
@@ -943,7 +955,10 @@ localization_hu = [
   { key: "#robber_no_jobs", text: "Nincs tisztességes munka? Rendben. A tisztességtelen munka fizet." }
   { key: "#robber_no_food_in_city", text: "Üres magtárak? Az arany még mindig megtölti a zsebeket." }
   { key: "#robber_city_have_no_army", text: "Nincsenek erődök? Könnyű préda ez egy csendes tolvajnak." }
+  { key: "#robber_need_workers", text: "Mindenhova munkás kell? Rám ne nézzetek, én csak éjjel dolgozom." }
   { key: "#robber_gods_are_angry", text: "Haragszanak az istenek? Jó ürügy – fogd az égiekre, ne rám." }
+  { key: "#robber_city_is_bad", text: "Ennek a városnak rosszabb a híre, mint nekem. Szinte büszke vagyok rá." }
+  { key: "#robber_much_unemployment", text: "Ennyi munkanélküli! Hamarosan minden utcában lesz vetélytársam." }
   { key: "#robber_low_entertainment", text: "Nincsenek ünnepségek? A lopás az én szórakozásom." }
   { key: "#robber_city_is_good", text: "Szép város. Szép erszények, amiket meg lehet könnyíteni." }
   { key: "#robber_city_is_amazing", text: "A legjobb város a lopáshoz – mindenütt dagadnak az erszények!" }
@@ -953,7 +968,10 @@ localization_hu = [
   { key: "#slave_no_jobs", text: "Nincs munka a szabadoknak? Akkor a szabadok csatlakozzanak a lázadáshoz!" }
   { key: "#slave_no_food_in_city", text: "Üres magtárak, miközben mi láncra verve éhezünk. Elég volt!" }
   { key: "#slave_city_have_no_army", text: "Nincsenek erődök? Semmi sem állít meg minket a palotáig!" }
+  { key: "#slave_need_workers", text: "Nincs elég munkás? Ránk se számítsatok. Nem cipelünk több követ!" }
   { key: "#slave_gods_are_angry", text: "Még az istenek is gyűlölik ezt a várost. Csatlakozzatok hozzánk!" }
+  { key: "#slave_city_is_bad", text: "A fáraó hátat fordított urainknak. Eljött a mi óránk!" }
+  { key: "#slave_much_unemployment", text: "A szabadok tétlenül ülnek, mi meg láncra verve robotolunk. Elég volt!" }
   { key: "#slave_low_entertainment", text: "Nincsenek ünnepségek a rabszolgáknak – csak a fáklya!" }
   { key: "#slave_city_is_good", text: "Jó város a szabadoknak. Most kivesszük a részünket!" }
   { key: "#slave_city_is_amazing", text: "Csodálatos utcák, amelyeket felszabadíthatunk – vagy felégethetünk!" }
@@ -963,7 +981,10 @@ localization_hu = [
   { key: "#soldier_enemy_is_fierce", text: "Ez az ellenség kemény. Tartsátok magatokat a fáraóért!" }
   { key: "#soldier_disease_risk", text: "Láz a soraink között. Nehéz menetelni remegő kézzel." }
   { key: "#soldier_no_food_in_city", text: "Üres magtárak? Az éhes katona rosszul harcol." }
+  { key: "#soldier_need_workers", text: "Kevés a munkás. Ki kovácsolja a pengéinket, ha üresek a műhelyek?" }
   { key: "#soldier_gods_are_angry", text: "Az istenek haragosnak tűnnek. Rossz előjel a csata előtt." }
+  { key: "#soldier_city_is_bad", text: "A fáraó elégedetlen velünk. Nem szívesen néznék szembe a seregével." }
+  { key: "#soldier_much_unemployment", text: "A tétlen emberrel csak baj van. Adjatok nekik munkát, vagy adjatok lándzsát." }
   { key: "#soldier_low_entertainment", text: "Már régóta nem volt ünnepség. Még a katonáknak is kell egy szabadnap az őrségből." }
   { key: "#soldier_city_is_good", text: "Erős város. Érdemes megvédeni." }
   { key: "#soldier_city_is_amazing", text: "A legjobb város, amit valaha őriztem. A fáraóért!" }
@@ -973,7 +994,10 @@ localization_hu = [
   { key: "#tower_sentry_enemy_is_fierce", text: "Ez az ellenség kemény. Tartsátok a falat a fáraóért!" }
   { key: "#tower_sentry_disease_risk", text: "Láz a falakon. Nehéz őrséget állni remegő kézzel." }
   { key: "#tower_sentry_no_food_in_city", text: "Üres magtárak? Az éhes őrszem rosszul figyel." }
+  { key: "#tower_sentry_need_workers", text: "Innen fentről az egész várost látom: rengeteg a munka, kevés a munkás." }
   { key: "#tower_sentry_gods_are_angry", text: "Az istenek haragosnak tűnnek. Rossz előjel az őrség számára." }
+  { key: "#tower_sentry_city_is_bad", text: "A fáraó haragszik ránk. Az ő seregét is figyelem az úton." }
+  { key: "#tower_sentry_much_unemployment", text: "A falról több tétlenkedőt számolok, mint munkást. Ez nem jelent jót." }
   { key: "#tower_sentry_low_entertainment", text: "Már régóta nem volt ünnepség. Még az őrszemeknek is kell egy szabadnap a falról." }
   { key: "#tower_sentry_city_is_good", text: "Erős város. Érdemes őrizni ebből a toronyból." }
   { key: "#tower_sentry_city_is_amazing", text: "A legjobb város, amelyre valaha vigyáztam. A fáraóért!" }
@@ -986,7 +1010,10 @@ localization_hu = [
   { key: "#stonemason_disease_risk", text: "Láz az építkezésen. Nehéz követ emelni remegő kézzel." }
   { key: "#stonemason_no_food_in_city", text: "Üres magtárak? Az éhes kőműves ferdén rakja a kősorokat." }
   { key: "#stonemason_city_have_no_army", text: "Nincsenek erődök? Egyetlen rajtaütés, és ez az emlékmű romhalmaz lesz." }
+  { key: "#stonemason_need_workers", text: "A kőtömbök várnak, de nincs elég kéz, hogy elhúzza őket." }
   { key: "#stonemason_gods_are_angry", text: "Az istenek haragosnak tűnnek. Még a jó kő is megreped a tekintetük alatt." }
+  { key: "#stonemason_city_is_bad", text: "A legszebb emlékmű sem rejti el a fáraó elől a város rossz hírét." }
+  { key: "#stonemason_much_unemployment", text: "Mindenütt erős hátú emberek munka nélkül. A köveim évekig adnának nekik dolgot." }
   { key: "#stonemason_low_entertainment", text: "Már régóta nem volt ünnepség. Még a kőműveseknek is kell egy szabadnap az állványzatról." }
   { key: "#stonemason_city_is_good", text: "Ez a város szilárd! Nagyszerű alap a nagy emlékművekhez." }
   { key: "#stonemason_city_is_amazing", text: "A legjobb város, amelynek építésén dolgoztam. Ezek a kövek örökké állni fognak!" }
@@ -995,7 +1022,10 @@ localization_hu = [
   { key: "#reed_disease_risk", text: "Láz a mocsarakban. Nehéz remegő kézzel nádat vágni." }
   { key: "#reed_no_food_in_city", text: "Üres magtárak? Az éhes nádvágó görbe kötegeket készít." }
   { key: "#reed_city_have_no_army", text: "Nincsenek erődök? Egyetlen rajtaütés, és ezek a mocsarak a megszállók kezére kerülnek." }
+  { key: "#reed_need_workers", text: "Tele van a mocsár náddal, de kevés a kéz, amely levágja." }
   { key: "#reed_gods_are_angry", text: "Az istenek haragosnak tűnnek. Még a jó nád is elhervad a tekintetük alatt." }
+  { key: "#reed_city_is_bad", text: "A hírnevünk mélyebbre süllyedt a Királyságban, mint a lábam ebben a sárban." }
+  { key: "#reed_much_unemployment", text: "Mennyi ember munka nélkül, és mennyi nád áll még vágatlanul." }
   { key: "#reed_low_entertainment", text: "Már régóta nem volt ünnepség. Még a mocsári munkásoknak is kell egy szabadnap a sárból." }
   { key: "#reed_city_is_good", text: "Ez a város szilárd! Kiváló nád a finom papiruszhoz." }
   { key: "#reed_city_is_amazing", text: "A legjobb város, amelynek gyűjtöttem. Ezekből a nádakból örökké tekercsek készülnek!" }
@@ -1004,7 +1034,10 @@ localization_hu = [
   { key: "#noble_disease_risk", text: "Láz az utcákon? Tartsátok távol a csőcseléket az udvaromtól." }
   { key: "#noble_no_food_in_city", text: "Üres magtárak? Egy nemesnek soha nem szabad kifogásokkal jóllaknia." }
   { key: "#noble_city_have_no_army", text: "Nincsenek erődök? Egyetlen rajtaütés, és a birtokom hamuvá lesz. Elfogadhatatlan." }
+  { key: "#noble_need_workers", group:207, id:3 }
   { key: "#noble_gods_are_angry", text: "Az istenek haragosnak tűnnek. Még a lenvászon és az arany sem vesztegetheti meg az eget." }
+  { key: "#noble_city_is_bad", group:207, id:5 }
+  { key: "#noble_much_unemployment", group:207, id:6 }
   { key: "#noble_low_entertainment", text: "Már régóta nem volt ünnepség. Egy nemesnek zene, bor és látványosság kell." }
   { key: "#noble_city_is_good", text: "Tisztességes város. A szomszédaim már-már tekintélyesnek tűnnek." }
   { key: "#noble_city_is_amazing", text: "A legkiválóbb város egy kúriához! Még a fáraó is irigyelné ezeket az utcákat." }
@@ -1416,7 +1449,10 @@ localization_hu = [
   { key: "#brick_disease_risk", text: "Ennek a helynek betegségtől bűzlik a levegője. Nehéz téglát rakni, amikor remeg a kezed." }
   { key: "#brick_no_food_in_city", text: "Üres magtárak? Az éhes kőműves görbe falakat rak." }
   { key: "#brick_city_have_no_army", text: "Nincsenek erődök? Egyetlen portya, és ez az emlékmű romhalmaz lesz, még mielőtt elkészülne." }
+  { key: "#brick_need_workers", text: "Kevés a munkás ebben a városban. Ki hordja fel nekem a téglákat?" }
   { key: "#brick_gods_are_angry", text: "Az istenek dühösnek tűnnek. Még a vályogtéglák is megrepednek a tekintetük alatt." }
+  { key: "#brick_city_is_bad", text: "Jó hírünk úgy morzsolódik, mint a nyers tégla. A fáraó nem örül neki." }
+  { key: "#brick_much_unemployment", text: "Mennyi tétlen kéz! Küldjétek őket agyagot ásni, és sosem kellene téglára várnom." }
   { key: "#brick_low_entertainment", text: "Már régóta nincs ünnepség. Még a kőműveseknek is kell egy szabadnap az állványzaton." }
   { key: "#brick_city_is_good", text: "Ez a város szilárd! Jó alapok a nagyszerű emlékművekhez." }
   { key: "#brick_city_is_amazing", text: "A legjobb város, ahol valaha dolgoztam. Ezek a falak örökké állni fognak!" }
@@ -1429,7 +1465,10 @@ localization_hu = [
   { key: "#carpenter_disease_risk", text: "Ennek a helynek betegségtől bűzlik a levegője. Nehéz vésőt fogni remegő kézzel." }
   { key: "#carpenter_no_food_in_city", text: "Üres magtárak? Az éhes ács görbe gerendákat vág." }
   { key: "#carpenter_city_have_no_army", text: "Nincsenek erődök? Egyetlen portya, és ez az állványzat tűzifává válik." }
+  { key: "#carpenter_need_workers", text: "Jó faanyag hever fűrészeletlenül. Nincs elég kéz ennyi munkához a városban." }
   { key: "#carpenter_gods_are_angry", text: "Az istenek dühösnek tűnnek. Még a jó cédrusfa is megvetemedik a tekintetük alatt." }
+  { key: "#carpenter_city_is_bad", text: "A város hírneve korhadt fa. Semmilyen lakk nem rejti el a fáraó elől." }
+  { key: "#carpenter_much_unemployment", text: "Minden sarkon munka nélküli emberek. Szívesebben látnék fűrészt a kezükben." }
   { key: "#carpenter_low_entertainment", text: "Már régóta nincs ünnepség. Még az ácsoknak is kell egy szabadnap az állványzaton." }
   { key: "#carpenter_city_is_good", text: "Ez a város szilárd! A jó ácsmunkához jó alapok kellenek." }
   { key: "#carpenter_city_is_amazing", text: "A legjobb város, ahol valaha dolgoztam. Ezek a gerendák örökké tartani fognak!" }
@@ -1457,7 +1496,10 @@ localization_hu = [
   { key: "#cartpusher_disease_risk", text: "Ennek a helynek betegségtől bűzlik a levegője. Nehéz kocsit tolni, amikor lázasnak érzed magad." }
   { key: "#cartpusher_no_food_in_city", text: "Üres magtárak? Akkor minek cipelem ezt az egészet?" }
   { key: "#cartpusher_city_have_no_army", text: "Nincsenek erődök? Egyetlen portya, és a kocsim hadi zsákmány lesz." }
+  { key: "#cartpusher_need_workers", text: "Nincs, aki felrakodjon, és nincs, aki lerakodjon. Kevés a munkás a városban." }
   { key: "#cartpusher_gods_are_angry", text: "Az istenek dühösnek tűnnek. Még a kerekek is úgy nyikorognak, mintha rossz előjel lenne." }
+  { key: "#cartpusher_city_is_bad", text: "Azt beszélik, a fáraó neheztel ránk. A rossz hír gyorsabb, mint a kocsim." }
+  { key: "#cartpusher_much_unemployment", text: "Mennyi ember munka nélkül, és egy sem ajánlja fel, hogy tolja ezt a kocsit." }
   { key: "#cartpusher_low_entertainment", text: "Már régóta nincs ünnepség. A kocsitoló hátának is jár egy kis pihenés." }
   { key: "#cartpusher_city_is_good", text: "Ez a város szilárd! Rövid utak és teli raktárak." }
   { key: "#cartpusher_city_is_amazing", text: "A legjobb város, ahová valaha szállítottam. Ezek a rakományok szinte maguktól gurulnak!" }
@@ -1467,7 +1509,10 @@ localization_hu = [
   { key: "#docker_disease_risk", text: "Ennek a kikötőnek betegségtől bűzlik a levegője. Nehéz rakományt cipelni, amikor büdös a levegő." }
   { key: "#docker_no_food_in_city", text: "Üres magtárak? A hajók éhesen érkeznek, és mi is." }
   { key: "#docker_city_have_no_army", text: "Nincsenek erődök? Egyetlen portya, és ez a kikötő zsákmány lesz." }
+  { key: "#docker_need_workers", text: "Gyűlik a rakomány a mólón. Több munkáskéz kell ennek a városnak." }
   { key: "#docker_gods_are_angry", text: "Az istenek dühösnek tűnnek. Még a folyó is mintha rossz irányba sodorna." }
+  { key: "#docker_city_is_bad", text: "Minden hajó legénysége ugyanazt mondja: városunknak rossz híre van a Nílus mentén." }
+  { key: "#docker_much_unemployment", text: "Reggelente munkáért könyörgők lepik el a mólót. Szerencsém, hogy nekem van." }
   { key: "#docker_low_entertainment", text: "Már régóta nincs ünnepség. A kikötői munkásoknak is jár egy kis partra szállás." }
   { key: "#docker_city_is_good", text: "Ez a kikötő remekül működik! Rövid utak és teli raktárak." }
   { key: "#docker_city_is_amazing", text: "A legjobb kikötő, ahol valaha dolgoztam. Ezek a ládák szinte maguktól partra sétálnak!" }
@@ -1549,7 +1594,10 @@ localization_hu = [
   { key: "#ferry_boat_disease_risk", text: "Ennek az átkelőnek betegségtől bűzlik a levegője. Nehéz evezni, amikor büdös a levegő." }
   { key: "#ferry_boat_no_food_in_city", text: "Üres magtárak? Az éhes utasok akkor is át akarnak kelni." }
   { key: "#ferry_boat_city_have_no_army", text: "Nincsenek erődök? Egyetlen portya, és ez a komp zsákmány lesz." }
+  { key: "#ferry_boat_need_workers", text: "Mindkét part munkásokért kiált, a csónakom mégis félig üresen jár." }
   { key: "#ferry_boat_gods_are_angry", text: "Az istenek dühösnek tűnnek. Még az áramlás is rossz irányba sodor." }
+  { key: "#ferry_boat_city_is_bad", text: "Az utasaim azt suttogják, hogy a fáraó elégedetlen. Zavaros vizek jönnek." }
+  { key: "#ferry_boat_much_unemployment", text: "Átviszem az embereket munkát keresni, aztán hozom is vissza őket." }
   { key: "#ferry_boat_low_entertainment", text: "Már régóta nincs ünnepség. A révészeknek is jár egy kis partra szállás." }
   { key: "#ferry_boat_city_is_good", text: "Ez az átkelő remekül működik! Rövid utak és teli kikötők." }
   { key: "#ferry_boat_city_is_amazing", text: "A legjobb komp, ahol valaha dolgoztam. Ezek a kikötők szinte maguktól üdvözölnek!" }
@@ -1558,7 +1606,10 @@ localization_hu = [
   { key: "#governor_disease_risk", text: "Betegség az utcákon. Egy kormányzó városának nem szabad láztól bűzlenie." }
   { key: "#governor_no_food_in_city", text: "Üres magtárak? A nemesek nem maradnak ott, ahol fogytán a kenyér." }
   { key: "#governor_city_have_no_army", text: "Nincsenek erődök? Egyetlen portya, és ez a palota zsákmány lesz." }
+  { key: "#governor_need_workers", text: "Nagy terveim vannak ezzel a várossal, de nincs hozzájuk elég munkás." }
   { key: "#governor_gods_are_angry", text: "Az istenek dühösnek tűnnek. Még az udvar is rossz előjelekről suttog." }
+  { key: "#governor_city_is_bad", text: "A fáraó kevés jót hall a városomról. Vissza kell nyernem a kegyét." }
+  { key: "#governor_much_unemployment", text: "Túl sok emberemnek nincs munkája. A palotát fogják hibáztatni érte." }
   { key: "#governor_low_entertainment", text: "Már régóta nincs ünnepség. Még a kormányzóknak is kell egy kis szórakozás." }
   { key: "#governor_city_is_good", text: "Szilárd város! Rend az utcákon és pénz a kincstárban." }
   { key: "#governor_city_is_amazing", text: "A legszebb város, amit valaha kormányoztam. Maga a fáraó is büszke lenne rá!" }
@@ -1599,7 +1650,10 @@ localization_hu = [
   { key: "#malaria_outbreak_could_strike", text: "Maláriajárvány törhet ki, ha nem teszünk valamit." }
   { key: "#herbalist_no_food_in_city", text: "Üres magtárak? Nehéz gyógyítani, amikor a város éhezik." }
   { key: "#herbalist_city_have_no_army", text: "Nincsenek erődök? Egyetlen portya, és a gyógynövényeim hamuvá lesznek." }
+  { key: "#herbalist_need_workers", text: "Minden lázra van füvem, de a munkáshiányra egy sincs." }
   { key: "#herbalist_gods_are_angry", text: "Az istenek dühösnek tűnnek. Még a jó gyógymódok is kudarcot vallanak a tekintetük alatt." }
+  { key: "#herbalist_city_is_bad", text: "A rossz hírre nincs gyógyfű. A fáraó nem tartja sokra ezt a várost." }
+  { key: "#herbalist_much_unemployment", text: "A tétlenség megbetegít. Ezeknek az embereknek munka kell, nem orvosság." }
   { key: "#herbalist_low_entertainment", text: "Már régóta nincs ünnepség. Még a füvesembereknek is kell egy szabadnap a körjáratokból." }
   { key: "#herbalist_city_is_good", text: "Ez a város elég egészséges! Rövid séták és erős házak." }
   { key: "#herbalist_city_is_amazing", text: "A legjobb város, amit valaha gondoztam. Ezek az utcák szinte magukat gyógyítják!" }
@@ -1678,7 +1732,10 @@ localization_hu = [
   { key: "#lumberjack_disease_risk", text: "Láz a városban. Nehéz fejszét forgatni remegő kézzel." }
   { key: "#lumberjack_no_food_in_city", text: "Üres magtárak? Az éhes favágó görbe fát vág." }
   { key: "#lumberjack_city_have_no_army", text: "Nincsenek erődök? Egyetlen portya, és ezek a fák a betolakodók tűzifájává válnak." }
+  { key: "#lumberjack_need_workers", text: "Fából van itt elég. Munkásból van hiány a városban." }
   { key: "#lumberjack_gods_are_angry", text: "Az istenek dühösnek tűnnek. Még a jó cédrusfa is megvetemedik a tekintetük alatt." }
+  { key: "#lumberjack_city_is_bad", text: "A város jó hírét rég kivágták. Évekbe telik, mire új nő a helyére." }
+  { key: "#lumberjack_much_unemployment", text: "Mennyi ember munka nélkül! Adjatok nekik fejszét, és lenne társaságom." }
   { key: "#lumberjack_low_entertainment", text: "Már régóta nincs ünnepség. Még a favágóknak is kell egy szabadnap a fák közül." }
   { key: "#lumberjack_city_is_good", text: "Ez a város szilárd! A jó faanyaghoz jó alapok kellenek." }
   { key: "#lumberjack_city_is_amazing", text: "A legjobb város, amelynek valaha termeltem. Ezek a gerendák örökké tartani fognak!" }
@@ -2002,7 +2059,10 @@ localization_hu = [
   { key: "#tomb_robber_no_jobs", text: "Nincs tisztességes munka? Rendben. A sírrablás fizet." }
   { key: "#tomb_robber_no_food_in_city", text: "Üres magtárak? Az arany akkor is megtölti a zsebeket." }
   { key: "#tomb_robber_city_have_no_army", text: "Nincsenek erődök? Könnyű éjszakák várnak a sírok között." }
+  { key: "#tomb_robber_need_workers", text: "Nincs elég munkás? Remek. Kevesebb szem figyeli a sírokat." }
   { key: "#tomb_robber_gods_are_angry", text: "Dühösek az istenek? Jó ürügy – az égiekre foghatom, nem rám." }
+  { key: "#tomb_robber_city_is_bad", text: "Ennek a városnak a jó híre olyan halott, mint akiket látogatni szoktam." }
+  { key: "#tomb_robber_much_unemployment", text: "Senkinek sincs munkája? A végén még osztoznom kell a sírokon." }
   { key: "#tomb_robber_low_entertainment", text: "Nincs ünnepség? A sírok kifosztása az én szórakozásom." }
   { key: "#tomb_robber_city_is_good", text: "Szép város. Szép sírok, amiket könnyű megdézsmálni." }
   { key: "#tomb_robber_city_is_amazing", text: "A legjobb város a rabláshoz – mindenütt kövér sírok!" }

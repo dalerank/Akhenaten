@@ -38,10 +38,10 @@ struct LumberjackWalker : Gatherer {
                 Sound lumberjack_disease_risk { file = "lumberjack_disease_risk.wav"; text = "#lumberjack_disease_risk" }
                 Sound lumberjack_no_food_in_city { file = "lumberjack_no_food_in_city.wav"; text = "#lumberjack_no_food_in_city" }
                 Sound lumberjack_city_have_no_army { file = "lumberjack_city_have_no_army.wav"; text = "#lumberjack_city_have_no_army" }
-                Sound lumberjack_need_workers { file = "hunter_ostrich_need_workers.wav"; text = "#hunter_ostrich_need_workers" }
+                Sound lumberjack_need_workers { file = "lumberjack_need_workers.wav"; text = "#lumberjack_need_workers" }
                 Sound lumberjack_gods_are_angry { file = "lumberjack_gods_are_angry.wav"; text = "#lumberjack_gods_are_angry" }
-                Sound lumberjack_city_is_bad { file = "hunter_ostrich_city_is_bad.wav"; text = "#hunter_ostrich_city_is_bad" }
-                Sound lumberjack_much_unemployment { file = "hunter_ostrich_much_unemployment.wav"; text = "#hunter_ostrich_much_unemployment" }
+                Sound lumberjack_city_is_bad { file = "lumberjack_city_is_bad.wav"; text = "#lumberjack_city_is_bad" }
+                Sound lumberjack_much_unemployment { file = "lumberjack_much_unemployment.wav"; text = "#lumberjack_much_unemployment" }
                 Sound lumberjack_low_entertainment { file = "lumberjack_low_entertainment.wav"; text = "#lumberjack_low_entertainment" }
                 Sound lumberjack_city_is_good { file = "lumberjack_city_is_good.wav"; text = "#lumberjack_city_is_good" }
                 Sound lumberjack_city_is_amazing { file = "lumberjack_city_is_amazing.wav"; text = "#lumberjack_city_is_amazing" }

@@ -17,10 +17,10 @@ function soldier_config(var p : auto) {
             Sound soldier_enemy_is_fierce { file = "guard_e04.wav"; text = "#soldier_enemy_is_fierce" }
             Sound soldier_disease_risk { file = "soldier_disease_risk.wav"; text = "#soldier_disease_risk" }
             Sound soldier_no_food_in_city { file = "soldier_no_food_in_city.wav"; text = "#soldier_no_food_in_city" }
-            Sound soldier_need_workers { file = "hunter_ostrich_need_workers.wav"; text = "#hunter_ostrich_need_workers" }
+            Sound soldier_need_workers { file = "soldier_need_workers.wav"; text = "#soldier_need_workers" }
             Sound soldier_gods_are_angry { file = "soldier_gods_are_angry.wav"; text = "#soldier_gods_are_angry" }
-            Sound soldier_city_is_bad { file = "hunter_ostrich_city_is_bad.wav"; text = "#hunter_ostrich_city_is_bad" }
-            Sound soldier_much_unemployment { file = "hunter_ostrich_much_unemployment.wav"; text = "#hunter_ostrich_much_unemployment" }
+            Sound soldier_city_is_bad { file = "soldier_city_is_bad.wav"; text = "#soldier_city_is_bad" }
+            Sound soldier_much_unemployment { file = "soldier_much_unemployment.wav"; text = "#soldier_much_unemployment" }
             Sound soldier_low_entertainment { file = "soldier_low_entertainment.wav"; text = "#soldier_low_entertainment" }
             Sound soldier_city_is_good { file = "soldier_city_is_good.wav"; text = "#soldier_city_is_good" }
             Sound soldier_city_is_amazing { file = "soldier_city_is_amazing.wav"; text = "#soldier_city_is_amazing" }

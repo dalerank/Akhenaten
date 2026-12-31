@@ -38,10 +38,10 @@ struct ReedGathererWalker : Gatherer {
                 Sound reed_disease_risk { file = "reed_disease_risk.wav"; text = "#reed_disease_risk" }
                 Sound reed_no_food_in_city { file = "reed_no_food_in_city.wav"; text = "#reed_no_food_in_city" }
                 Sound reed_city_have_no_army { file = "reed_city_have_no_army.wav"; text = "#reed_city_have_no_army" }
-                Sound reed_need_workers { file = "hunter_ostrich_need_workers.wav"; text = "#hunter_ostrich_need_workers" }
+                Sound reed_need_workers { file = "reed_need_workers.wav"; text = "#reed_need_workers" }
                 Sound reed_gods_are_angry { file = "reed_gods_are_angry.wav"; text = "#reed_gods_are_angry" }
-                Sound reed_city_is_bad { file = "hunter_ostrich_city_is_bad.wav"; text = "#hunter_ostrich_city_is_bad" }
-                Sound reed_much_unemployment { file = "hunter_ostrich_much_unemployment.wav"; text = "#hunter_ostrich_much_unemployment" }
+                Sound reed_city_is_bad { file = "reed_city_is_bad.wav"; text = "#reed_city_is_bad" }
+                Sound reed_much_unemployment { file = "reed_much_unemployment.wav"; text = "#reed_much_unemployment" }
                 Sound reed_low_entertainment { file = "reed_low_entertainment.wav"; text = "#reed_low_entertainment" }
                 Sound reed_city_is_good { file = "reed_city_is_good.wav"; text = "#reed_city_is_good" }
                 Sound reed_city_is_amazing { file = "reed_city_is_amazing.wav"; text = "#reed_city_is_amazing" }

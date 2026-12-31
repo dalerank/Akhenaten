@@ -681,7 +681,10 @@ localization_fr = [
   { key:"#pharaoh_disease_risk", text:"La fièvre dans mes rues ? Mes médecins vont y remédier." }
   { key:"#pharaoh_no_food_in_city", text:"Des greniers vides sous mon règne ? C'est inacceptable." }
   { key:"#pharaoh_city_have_no_army", text:"Pas de forts ? Un seul raid et ma cité tombe. Levez les étendards." }
+  { key:"#pharaoh_need_workers", text:"Des ateliers sont à l'arrêt dans ma cité. Trouvez-leur des bras, et vite." }
   { key:"#pharaoh_gods_are_angry", text:"Les dieux nous désapprouvent. Même Pharaon doit écouter les temples." }
+  { key:"#pharaoh_city_is_bad", text:"Cette cité ne fait pas honneur à mon Royaume. Son gouverneur m'en répondra." }
+  { key:"#pharaoh_much_unemployment", text:"Mon peuple est oisif. Qu'il bâtisse, et il glorifiera mon nom." }
   { key:"#pharaoh_low_entertainment", text:"Pas de fête depuis une éternité. Mon peuple mérite musique et vin." }
   { key:"#pharaoh_city_is_good", text:"Une belle cité. Ordre, pain et loyauté — comme il se doit." }
   { key:"#pharaoh_city_is_amazing", text:"Cette cité brille comme le Nil à l'aube. L'Égypte entière en est fière !" }
@@ -689,7 +692,10 @@ localization_fr = [
   { key:"#plagued_fever_spreads", text:"La fièvre se répand. Écartez-vous — je ne peux pas m'arrêter de marcher." }
   { key:"#plagued_no_food_in_city", text:"Des greniers vides et une fièvre brûlante. Quelle façon de mourir de faim." }
   { key:"#plagued_city_have_no_army", text:"Pas de forts ? La maladie aura cette cité avant n'importe quel ennemi." }
+  { key:"#plagued_need_workers", text:"Il leur faut des ouvriers... Je tiens à peine debout. Voyez quelqu'un sans fièvre." }
   { key:"#plagued_gods_are_angry", text:"Les dieux sont en colère. Est-ce leur malédiction qui rampe en moi ?" }
+  { key:"#plagued_city_is_bad", text:"Même Pharaon s'est détourné de nous... Qui aidera les malades maintenant ?" }
+  { key:"#plagued_much_unemployment", text:"Tant de gens cherchent du travail... Moi, je cherche juste un endroit où m'allonger." }
   { key:"#plagued_low_entertainment", text:"Pas de fête depuis une éternité... seulement des toux dans les rues." }
   { key:"#plagued_city_is_good", text:"La cité semblait aller bien. Pourquoi cette fièvre m'a-t-elle choisi ?" }
   { key:"#plagued_city_is_amazing", text:"On dit que c'est la meilleure cité — alors pourquoi je meurs dans ses rues ?" }
@@ -699,7 +705,10 @@ localization_fr = [
   { key:"#protestor_no_jobs", text:"Pas de travail, pas d'espoir — et vous voulez qu'on se taise ?" }
   { key:"#protestor_no_food_in_city", text:"Des greniers vides ! Combien de temps devrons-nous mourir de faim en silence ?" }
   { key:"#protestor_city_have_no_army", text:"Pas de forts ? On nous laisse sans défense et écrasés d'impôts !" }
+  { key:"#protestor_need_workers", text:"Ils réclament des ouvriers, sans demander pourquoi personne ne veut travailler ici !" }
   { key:"#protestor_gods_are_angry", text:"Même les dieux désapprouvent. Cette cité a perdu son chemin !" }
+  { key:"#protestor_city_is_bad", text:"Même Pharaon a honte de cette cité ! Nous exigeons de meilleurs dirigeants !" }
+  { key:"#protestor_much_unemployment", text:"La moitié de la cité est sans travail ! Nous resterons ici tant qu'il n'y en aura pas !" }
   { key:"#protestor_low_entertainment", text:"Pas de fêtes, seulement la faim et les impôts. Quelle vie est-ce là ?" }
   { key:"#protestor_city_is_good", text:"On dit que la cité va bien. Bien pour qui ?" }
   { key:"#protestor_city_is_amazing", text:"Une cité magnifique ? Dites-le aux ventres vides et aux bourses vides !" }
@@ -709,7 +718,10 @@ localization_fr = [
   { key:"#rioter_no_jobs", text:"Pas de travail ? Alors on s'en fait un — avec des torches !" }
   { key:"#rioter_no_food_in_city", text:"Des greniers vides ! Nous prendrons ce qu'il nous faut dans vos réserves !" }
   { key:"#rioter_city_have_no_army", text:"Pas de forts ? Plus rien entre nous et le palais !" }
+  { key:"#rioter_need_workers", text:"Vous manquez d'ouvriers ? Bientôt, vous manquerez aussi d'ateliers !" }
   { key:"#rioter_gods_are_angry", text:"Les dieux enragent — nous aussi ! Détruisons tout !" }
+  { key:"#rioter_city_is_bad", text:"Pharaon méprise cette cité ! Il ne la pleurera pas quand elle brûlera !" }
+  { key:"#rioter_much_unemployment", text:"Vous nous avez laissés sans travail ! Voyez ce que des mains oisives peuvent casser !" }
   { key:"#rioter_low_entertainment", text:"Pas de fêtes ? Voilà le spectacle — regardez les bâtiments tomber !" }
   { key:"#rioter_city_is_good", text:"Une bonne cité ? Bonne pour les riches. Pas pour nous !" }
   { key:"#rioter_city_is_amazing", text:"De superbes rues à brûler. Regardez-les flamber ce soir !" }
@@ -722,7 +734,10 @@ localization_fr = [
   { key:"#robber_no_jobs", text:"Pas de travail honnête ? Très bien. Le travail malhonnête paie." }
   { key:"#robber_no_food_in_city", text:"Des greniers vides ? L'or remplit toujours les poches." }
   { key:"#robber_city_have_no_army", text:"Pas de forts ? Les rues sont tranquilles pour un voleur discret." }
+  { key:"#robber_need_workers", text:"On cherche des ouvriers partout ? Ne me regardez pas, je ne travaille que la nuit." }
   { key:"#robber_gods_are_angry", text:"Les dieux en colère ? Parfait — on accusera le ciel, pas moi." }
+  { key:"#robber_city_is_bad", text:"La réputation de cette cité est pire que la mienne. J'en suis presque fier." }
+  { key:"#robber_much_unemployment", text:"Tant de gens sans travail. Bientôt, j'aurai des rivaux dans chaque rue." }
   { key:"#robber_low_entertainment", text:"Pas de fêtes ? Voler, c'est mon divertissement." }
   { key:"#robber_city_is_good", text:"Jolie cité. Jolies bourses à alléger." }
   { key:"#robber_city_is_amazing", text:"La meilleure cité à dévaliser — des bourses bien pleines partout !" }
@@ -732,7 +747,10 @@ localization_fr = [
   { key:"#slave_no_jobs", text:"Pas de travail pour les hommes libres ? Alors qu'ils rejoignent la révolte !" }
   { key:"#slave_no_food_in_city", text:"Des greniers vides pendant que nous crevons de faim enchaînés. Assez !" }
   { key:"#slave_city_have_no_army", text:"Pas de forts ? Rien ne nous empêche d'atteindre le palais !" }
+  { key:"#slave_need_workers", text:"Pas assez d'ouvriers ? Ne comptez plus sur nous. Nous avons traîné notre dernière pierre !" }
   { key:"#slave_gods_are_angry", text:"Même les dieux haïssent cette cité. Frappez avec nous !" }
+  { key:"#slave_city_is_bad", text:"Pharaon a tourné le dos à nos maîtres. Notre heure est venue !" }
+  { key:"#slave_much_unemployment", text:"Les hommes libres se reposent pendant que nous peinons enchaînés. Assez !" }
   { key:"#slave_low_entertainment", text:"Pas de fêtes pour les esclaves — seulement la torche !" }
   { key:"#slave_city_is_good", text:"Bonne cité pour les hommes libres. Nous prenons notre part maintenant !" }
   { key:"#slave_city_is_amazing", text:"De superbes rues à libérer — ou à brûler !" }
@@ -742,7 +760,10 @@ localization_fr = [
   { key:"#soldier_enemy_is_fierce", text:"Cet ennemi est redoutable. Tenez bon pour Pharaon !" }
   { key:"#soldier_disease_risk", text:"La fièvre dans les rangs. Dur de marcher avec les mains qui tremblent." }
   { key:"#soldier_no_food_in_city", text:"Des greniers vides ? Un soldat affamé se bat mal." }
+  { key:"#soldier_need_workers", text:"Trop peu d'ouvriers. Qui forgera nos lames si les ateliers restent vides ?" }
   { key:"#soldier_gods_are_angry", text:"Les dieux semblent en colère. Mauvais présage avant la bataille." }
+  { key:"#soldier_city_is_bad", text:"Pharaon est mécontent de nous. Je n'aimerais pas affronter son armée." }
+  { key:"#soldier_much_unemployment", text:"Les oisifs créent des ennuis. Donnez-leur du travail, ou donnez-leur des lances." }
   { key:"#soldier_low_entertainment", text:"Pas de fête depuis une éternité. Même les soldats ont besoin d'un jour de repos." }
   { key:"#soldier_city_is_good", text:"Une cité solide. Elle mérite d'être défendue." }
   { key:"#soldier_city_is_amazing", text:"La meilleure cité que j'aie gardée. Pour Pharaon !" }
@@ -752,7 +773,10 @@ localization_fr = [
   { key:"#tower_sentry_enemy_is_fierce", text:"Cet ennemi est redoutable. Tenez le rempart pour Pharaon !" }
   { key:"#tower_sentry_disease_risk", text:"La fièvre sur les remparts. Dur de monter la garde avec les mains qui tremblent." }
   { key:"#tower_sentry_no_food_in_city", text:"Des greniers vides ? Une sentinelle affamée surveille mal." }
+  { key:"#tower_sentry_need_workers", text:"D'ici, je vois toute la cité : beaucoup de travail, et trop peu d'ouvriers." }
   { key:"#tower_sentry_gods_are_angry", text:"Les dieux semblent en colère. Mauvais présage pour la garde." }
+  { key:"#tower_sentry_city_is_bad", text:"Pharaon est en colère contre nous. Je guette aussi son armée sur la route." }
+  { key:"#tower_sentry_much_unemployment", text:"Du haut du mur, je compte plus d'oisifs que de travailleurs. Mauvais signe." }
   { key:"#tower_sentry_low_entertainment", text:"Pas de fête depuis une éternité. Même les sentinelles ont besoin d'un jour loin du rempart." }
   { key:"#tower_sentry_city_is_good", text:"Une cité solide. Elle mérite d'être gardée depuis cette tour." }
   { key:"#tower_sentry_city_is_amazing", text:"La meilleure cité que j'aie surveillée. Pour Pharaon !" }
@@ -765,7 +789,10 @@ localization_fr = [
   { key:"#stonemason_disease_risk", text:"La fièvre sur le chantier. Dur de soulever la pierre avec les mains qui tremblent." }
   { key:"#stonemason_no_food_in_city", text:"Des greniers vides ? Un maçon affamé pose des assises de travers." }
   { key:"#stonemason_city_have_no_army", text:"Pas de forts ? Un seul raid et ce monument n'est plus que gravats." }
+  { key:"#stonemason_need_workers", text:"Les blocs attendent, et il n'y a pas assez de bras pour les tirer." }
   { key:"#stonemason_gods_are_angry", text:"Les dieux semblent en colère. Même la bonne pierre se fend sous leur regard." }
+  { key:"#stonemason_city_is_bad", text:"Même un beau monument ne cache pas à Pharaon la mauvaise réputation d'une cité." }
+  { key:"#stonemason_much_unemployment", text:"Partout, des dos solides sans travail. Mes pierres les occuperaient des années." }
   { key:"#stonemason_low_entertainment", text:"Pas de fête depuis une éternité. Même les maçons ont besoin d'un jour loin de l'échafaudage." }
   { key:"#stonemason_city_is_good", text:"Cette cité est solide ! De bonnes fondations pour de grands monuments." }
   { key:"#stonemason_city_is_amazing", text:"La meilleure cité pour laquelle j'aie bâti. Ces pierres tiendront pour l'éternité !" }
@@ -774,7 +801,10 @@ localization_fr = [
   { key:"#reed_disease_risk", text:"La fièvre dans les marais. Dur de couper les roseaux avec les mains qui tremblent." }
   { key:"#reed_no_food_in_city", text:"Des greniers vides ? Un cueilleur de roseaux affamé fait des bottes de travers." }
   { key:"#reed_city_have_no_army", text:"Pas de forts ? Un seul raid et ces marais appartiendront aux envahisseurs." }
+  { key:"#reed_need_workers", text:"Le marais est plein de roseaux, mais il y a trop peu de bras pour les couper." }
   { key:"#reed_gods_are_angry", text:"Les dieux semblent en colère. Même les bons roseaux se fanent sous leur regard." }
+  { key:"#reed_city_is_bad", text:"Notre nom dans le Royaume s'est enfoncé plus bas que mes pieds dans cette boue." }
+  { key:"#reed_much_unemployment", text:"Tant de gens sans travail, et tant de roseaux encore debout." }
   { key:"#reed_low_entertainment", text:"Pas de fête depuis une éternité. Même les travailleurs des marais ont besoin d'un jour loin de la boue." }
   { key:"#reed_city_is_good", text:"Cette cité est solide ! De bons roseaux pour un beau papyrus." }
   { key:"#reed_city_is_amazing", text:"La meilleure cité pour laquelle j'aie récolté. Ces roseaux feront des rouleaux pour l'éternité !" }
@@ -783,7 +813,10 @@ localization_fr = [
   { key:"#noble_disease_risk", text:"La fièvre dans les rues ? Tenez la populace loin de ma cour." }
   { key:"#noble_no_food_in_city", text:"Des greniers vides ? Un noble ne devrait jamais dîner d'excuses." }
   { key:"#noble_city_have_no_army", text:"Pas de forts ? Un seul raid et mon domaine part en cendres. Inacceptable." }
+  { key:"#noble_need_workers", group:207, id:3 }
   { key:"#noble_gods_are_angry", text:"Les dieux semblent en colère. Ni le lin ni l'or ne peuvent soudoyer le ciel." }
+  { key:"#noble_city_is_bad", group:207, id:5 }
+  { key:"#noble_much_unemployment", group:207, id:6 }
   { key:"#noble_low_entertainment", text:"Pas de fête depuis une éternité. Un noble a besoin de musique, de vin et de spectacle." }
   { key:"#noble_city_is_good", text:"Une cité correcte. Mes voisins ont presque l'air respectables." }
   { key:"#noble_city_is_amazing", text:"La plus belle cité pour un manoir ! Même Pharaon envierait ces rues." }
@@ -1103,7 +1136,10 @@ localization_fr = [
   { key:"#brick_disease_risk", text:"Cet endroit sent la maladie. Dur de poser des briques quand les mains tremblent." }
   { key:"#brick_no_food_in_city", text:"Des greniers vides ? Un briquetier affamé monte des murs de travers." }
   { key:"#brick_city_have_no_army", text:"Pas de forts ? Un seul raid et ce monument sera en ruine avant d'être fini." }
+  { key:"#brick_need_workers", text:"Trop peu d'ouvriers dans cette cité. Qui me montera les briques ?" }
   { key:"#brick_gods_are_angry", text:"Les dieux semblent en colère. Même les briques crues se fendent sous leur regard." }
+  { key:"#brick_city_is_bad", text:"Notre bon renom s'effrite comme une brique crue. Pharaon n'est pas content." }
+  { key:"#brick_much_unemployment", text:"Tant de bras inoccupés ! Envoyez-les extraire l'argile, et je n'attendrai plus mes briques." }
   { key:"#brick_low_entertainment", text:"Pas de fête depuis une éternité. Même les briquetiers ont besoin d'un jour loin de l'échafaudage." }
   { key:"#brick_city_is_good", text:"Cette cité est solide ! De bonnes fondations pour de grands monuments." }
   { key:"#brick_city_is_amazing", text:"La meilleure cité pour laquelle j'aie bâti. Ces murs tiendront pour l'éternité !" }
@@ -1116,7 +1152,10 @@ localization_fr = [
   { key:"#carpenter_disease_risk", text:"Cet endroit sent la maladie. Dur de tenir un ciseau avec les mains qui tremblent." }
   { key:"#carpenter_no_food_in_city", text:"Des greniers vides ? Un charpentier affamé coupe le bois de travers." }
   { key:"#carpenter_city_have_no_army", text:"Pas de forts ? Un seul raid et cet échafaudage finira en bois de chauffage." }
+  { key:"#carpenter_need_workers", text:"Du bon bois attend la scie. Cette cité manque de bras pour tout ce travail." }
   { key:"#carpenter_gods_are_angry", text:"Les dieux semblent en colère. Même le bon cèdre gauchit sous leur regard." }
+  { key:"#carpenter_city_is_bad", text:"La réputation de cette cité, c'est du bois pourri. Aucun vernis ne le cachera à Pharaon." }
+  { key:"#carpenter_much_unemployment", text:"Des désœuvrés à chaque coin de rue. Je préférerais leur voir une scie en main." }
   { key:"#carpenter_low_entertainment", text:"Pas de fête depuis une éternité. Même les charpentiers ont besoin d'un jour loin de l'échafaudage." }
   { key:"#carpenter_city_is_good", text:"Cette cité est solide ! Un bon travail du bois mérite de bonnes fondations." }
   { key:"#carpenter_city_is_amazing", text:"La meilleure cité pour laquelle j'aie bâti. Ces poutres tiendront pour l'éternité !" }
@@ -1142,7 +1181,10 @@ localization_fr = [
   { key:"#cartpusher_disease_risk", text:"Cet endroit sent la maladie. Dur de pousser une charrette quand on a de la fièvre." }
   { key:"#cartpusher_no_food_in_city", text:"Des greniers vides ? Alors pourquoi je transporte tout ça ?" }
   { key:"#cartpusher_city_have_no_army", text:"Pas de forts ? Un seul raid et ma charrette devient butin de guerre." }
+  { key:"#cartpusher_need_workers", text:"Personne pour charger, personne pour décharger. Cette cité manque d'ouvriers." }
   { key:"#cartpusher_gods_are_angry", text:"Les dieux semblent en colère. Même les roues grincent comme un présage." }
+  { key:"#cartpusher_city_is_bad", text:"On dit que Pharaon nous en veut. Les mauvaises nouvelles vont plus vite que ma charrette." }
+  { key:"#cartpusher_much_unemployment", text:"Tant de gens sans travail, et pas un ne propose de pousser cette charrette." }
   { key:"#cartpusher_low_entertainment", text:"Pas de fête depuis une éternité. Le dos d'un charretier a aussi besoin de vacances." }
   { key:"#cartpusher_city_is_good", text:"Cette cité est solide ! Routes courtes et entrepôts pleins." }
   { key:"#cartpusher_city_is_amazing", text:"La meilleure cité pour laquelle j'aie transporté. Ces charges roulent presque toutes seules !" }
@@ -1152,7 +1194,10 @@ localization_fr = [
   { key:"#docker_disease_risk", text:"Ce quai sent la maladie. Dur de décharger quand l'air est vicié." }
   { key:"#docker_no_food_in_city", text:"Des greniers vides ? Les navires arrivent affamés, et nous aussi." }
   { key:"#docker_city_have_no_army", text:"Pas de forts ? Un seul raid et ce port est pillé." }
+  { key:"#docker_need_workers", text:"Les marchandises s'entassent sur le quai. Cette cité a besoin de bras." }
   { key:"#docker_gods_are_angry", text:"Les dieux semblent en colère. Même le fleuve semble couler dans le mauvais sens." }
+  { key:"#docker_city_is_bad", text:"Tous les équipages le disent : notre cité a mauvaise réputation le long du Nil." }
+  { key:"#docker_much_unemployment", text:"Chaque matin, on vient mendier du travail sur le quai. J'ai la chance d'avoir le mien." }
   { key:"#docker_low_entertainment", text:"Pas de fête depuis une éternité. Les dockers ont aussi besoin d'une permission à terre." }
   { key:"#docker_city_is_good", text:"Ce port tourne bien ! Courts trajets et entrepôts pleins." }
   { key:"#docker_city_is_amazing", text:"Le meilleur port où j'aie travaillé. Ces caisses débarquent presque toutes seules !" }
@@ -1228,7 +1273,10 @@ localization_fr = [
   { key:"#ferry_boat_disease_risk", text:"Cette traversée sent la maladie. Dur de manier la perche quand l'air est vicié." }
   { key:"#ferry_boat_no_food_in_city", text:"Des greniers vides ? Les passagers affamés veulent quand même traverser." }
   { key:"#ferry_boat_city_have_no_army", text:"Pas de forts ? Un seul raid et ce bac est pillé." }
+  { key:"#ferry_boat_need_workers", text:"Les deux rives réclament des ouvriers, et ma barque traverse à moitié vide." }
   { key:"#ferry_boat_gods_are_angry", text:"Les dieux semblent en colère. Même le courant tire dans le mauvais sens." }
+  { key:"#ferry_boat_city_is_bad", text:"Mes passagers murmurent que Pharaon est mécontent. Des eaux agitées nous attendent." }
+  { key:"#ferry_boat_much_unemployment", text:"J'emmène les gens chercher du travail sur l'autre rive, puis je les ramène." }
   { key:"#ferry_boat_low_entertainment", text:"Pas de fête depuis une éternité. Les passeurs ont aussi besoin d'une permission à terre." }
   { key:"#ferry_boat_city_is_good", text:"Cette traversée tourne bien ! Courts trajets et embarcadères pleins." }
   { key:"#ferry_boat_city_is_amazing", text:"Le meilleur bac où j'aie travaillé. Ces embarcadères vous accueillent presque !" }
@@ -1237,7 +1285,10 @@ localization_fr = [
   { key:"#governor_disease_risk", text:"La maladie dans les rues. La cité d'un gouverneur ne devrait pas sentir la fièvre." }
   { key:"#governor_no_food_in_city", text:"Des greniers vides ? Les nobles ne resteront pas là où le pain manque." }
   { key:"#governor_city_have_no_army", text:"Pas de forts ? Un seul raid et ce palais est pillé." }
+  { key:"#governor_need_workers", text:"J'ai de grands projets pour cette cité, mais pas assez d'ouvriers pour les réaliser." }
   { key:"#governor_gods_are_angry", text:"Les dieux semblent en colère. Même la cour murmure de mauvais présages." }
+  { key:"#governor_city_is_bad", text:"Pharaon entend peu de bien de ma cité. Je dois regagner sa faveur." }
+  { key:"#governor_much_unemployment", text:"Trop de mes gens sont sans travail. C'est au palais qu'ils s'en prendront." }
   { key:"#governor_low_entertainment", text:"Pas de fête depuis une éternité. Même les gouverneurs ont besoin de divertissement." }
   { key:"#governor_city_is_good", text:"Une cité solide ! L'ordre dans les rues et des pièces dans les coffres." }
   { key:"#governor_city_is_amazing", text:"La plus belle cité que j'aie gouvernée. Pharaon lui-même en serait fier !" }
@@ -1277,7 +1328,10 @@ localization_fr = [
   { key:"#malaria_outbreak_could_strike", text:"Si rien n'est fait, nous risquons une épidémie de malaria." }
   { key:"#herbalist_no_food_in_city", text:"Des greniers vides ? Dur de soigner quand la cité meurt de faim." }
   { key:"#herbalist_city_have_no_army", text:"Pas de forts ? Un seul raid et mes herbes partent en cendres." }
+  { key:"#herbalist_need_workers", text:"J'ai une herbe pour chaque fièvre, mais aucune contre le manque d'ouvriers." }
   { key:"#herbalist_gods_are_angry", text:"Les dieux semblent en colère. Même les bons remèdes échouent sous leur regard." }
+  { key:"#herbalist_city_is_bad", text:"Aucune herbe ne soigne une mauvaise réputation. Pharaon a piètre opinion de cette cité." }
+  { key:"#herbalist_much_unemployment", text:"L'oisiveté rend malade. Ces gens ont besoin de travail, pas de mes remèdes." }
   { key:"#herbalist_low_entertainment", text:"Pas de fête depuis une éternité. Même les herboristes ont besoin d'un jour sans tournée." }
   { key:"#herbalist_city_is_good", text:"Cette cité est assez saine ! Courtes tournées et maisons solides." }
   { key:"#herbalist_city_is_amazing", text:"La meilleure cité que j'aie soignée. Ces rues guérissent presque toutes seules !" }
@@ -1336,7 +1390,10 @@ localization_fr = [
   { key:"#lumberjack_disease_risk", text:"La fièvre dans la cité. Dur de manier la hache avec les mains qui tremblent." }
   { key:"#lumberjack_no_food_in_city", text:"Des greniers vides ? Un bûcheron affamé coupe le bois de travers." }
   { key:"#lumberjack_city_have_no_army", text:"Pas de forts ? Un seul raid et ces arbres serviront de bois de chauffage aux envahisseurs." }
+  { key:"#lumberjack_need_workers", text:"Des arbres, il y en a assez. Ce sont les ouvriers qui manquent à cette cité." }
   { key:"#lumberjack_gods_are_angry", text:"Les dieux semblent en colère. Même le bon cèdre gauchit sous leur regard." }
+  { key:"#lumberjack_city_is_bad", text:"Le bon renom de la cité est abattu depuis longtemps. Il mettra des années à repousser." }
+  { key:"#lumberjack_much_unemployment", text:"Tous ces gens sans travail ! Donnez-leur des haches, j'aurai de la compagnie." }
   { key:"#lumberjack_low_entertainment", text:"Pas de fête depuis une éternité. Même les bûcherons ont besoin d'un jour loin des arbres." }
   { key:"#lumberjack_city_is_good", text:"Cette cité est solide ! Du bon bois mérite de bonnes fondations." }
   { key:"#lumberjack_city_is_amazing", text:"La meilleure cité pour laquelle j'aie coupé du bois. Ces poutres tiendront pour l'éternité !" }
@@ -1610,7 +1667,10 @@ localization_fr = [
   { key:"#tomb_robber_no_jobs", text:"Pas de travail honnête ? Très bien. Piller les tombes, ça paie." }
   { key:"#tomb_robber_no_food_in_city", text:"Des greniers vides ? L'or remplit toujours les poches." }
   { key:"#tomb_robber_city_have_no_army", text:"Pas de forts ? Des nuits tranquilles parmi les tombes." }
+  { key:"#tomb_robber_need_workers", text:"Pas assez d'ouvriers ? Tant mieux. Moins de regards autour des tombeaux." }
   { key:"#tomb_robber_gods_are_angry", text:"Les dieux en colère ? Parfait — on accusera le ciel, pas moi." }
+  { key:"#tomb_robber_city_is_bad", text:"Le bon renom de cette cité est aussi mort que les gens à qui je rends visite." }
+  { key:"#tomb_robber_much_unemployment", text:"Du travail pour personne ? Bientôt, il faudra que je partage mes tombeaux." }
   { key:"#tomb_robber_low_entertainment", text:"Pas de fêtes ? Piller les tombes, c'est mon divertissement." }
   { key:"#tomb_robber_city_is_good", text:"Jolie cité. Jolies tombes à alléger." }
   { key:"#tomb_robber_city_is_amazing", text:"La meilleure cité à piller — des tombes bien garnies partout !" }

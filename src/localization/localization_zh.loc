@@ -630,7 +630,10 @@ localization_zh = [
     { key:"#pharaoh_disease_risk", text:"我的街道上竟有热病？医师们会把这事办妥的。" }
     { key:"#pharaoh_no_food_in_city", text:"在我的治下粮仓空虚？绝不容许。" }
     { key:"#pharaoh_city_have_no_army", text:"没有堡垒？一次袭击我的城市就会陷落。举起军旗。" }
+    { key:"#pharaoh_need_workers", text:"我的城里有作坊空着。给它们找人手，要快。" }
     { key:"#pharaoh_gods_are_angry", text:"神明已对我们皱眉。连法老也须聆听神庙之意。" }
+    { key:"#pharaoh_city_is_bad", text:"这座城没有给我的王国增光。它的总督要向我交代。" }
+    { key:"#pharaoh_much_unemployment", text:"我的子民无所事事。让他们去建造，颂扬我的名字。" }
     { key:"#pharaoh_low_entertainment", text:"许久没有庆典了。我的人民理应享有音乐与美酒。" }
     { key:"#pharaoh_city_is_good", text:"好一座城。秩序、面包与忠诚 — 本该如此。" }
     { key:"#pharaoh_city_is_amazing", text:"此城如黎明时的尼罗河般闪耀。连埃及亦为之骄傲！" }
@@ -638,7 +641,10 @@ localization_zh = [
     { key:"#plagued_fever_spreads", text:"热病在蔓延。离我远点 — 我停不下脚步。" }
     { key:"#plagued_no_food_in_city", text:"空空的粮仓加上高烧。这也算一种饿死法。" }
     { key:"#plagued_city_have_no_army", text:"没有堡垒？不必等敌人，疾病就会夺走此城。" }
+    { key:"#plagued_need_workers", text:"他们要工人……我连站都站不稳。去问没发烧的人吧。" }
     { key:"#plagued_gods_are_angry", text:"神明发怒了。这是他们的诅咒在我体内爬行吗？" }
+    { key:"#plagued_city_is_bad", text:"连法老都不理我们了……现在谁来救病人？" }
+    { key:"#plagued_much_unemployment", text:"那么多人在找活干……我只想找个地方躺下。" }
     { key:"#plagued_low_entertainment", text:"许久没有庆典……街上只有咳嗽声。" }
     { key:"#plagued_city_is_good", text:"这城本来不错。为什么这热病偏偏挑上我？" }
     { key:"#plagued_city_is_amazing", text:"他们说这是最好的城市 — 那我为何死在它的街上？" }
@@ -648,7 +654,10 @@ localization_zh = [
     { key:"#protestor_no_jobs", text:"没有工作，没有指望 — 你还想要安静？" }
     { key:"#protestor_no_food_in_city", text:"粮仓空空！我们还要默默挨饿多久？" }
     { key:"#protestor_city_have_no_army", text:"没有堡垒？他们既不设防，还横征暴敛！" }
+    { key:"#protestor_need_workers", text:"他们求着要工人，却从不问为什么没人愿意在这里干活！" }
     { key:"#protestor_gods_are_angry", text:"连神明都皱眉。这城市已迷失了方向！" }
+    { key:"#protestor_city_is_bad", text:"连法老都以这座城为耻！我们要更好的统治者！" }
+    { key:"#protestor_much_unemployment", text:"半座城的人没活干！没有工作，我们就不回家！" }
     { key:"#protestor_low_entertainment", text:"没有庆典，只有饥饿和税。这算什么日子？" }
     { key:"#protestor_city_is_good", text:"他们说这城很好。对谁好？" }
     { key:"#protestor_city_is_amazing", text:"了不起的城市？去跟空肚皮和空钱袋说吧！" }
@@ -658,7 +667,10 @@ localization_zh = [
     { key:"#rioter_no_jobs", text:"没活干？那我们就自己找活 — 用火把！" }
     { key:"#rioter_no_food_in_city", text:"粮仓空空！我们要从你的仓库里拿需要的东西！" }
     { key:"#rioter_city_have_no_army", text:"没有堡垒？我们和宫殿之间空无一物！" }
+    { key:"#rioter_need_workers", text:"缺工人？等我们闹完，你们连作坊也没了！" }
     { key:"#rioter_gods_are_angry", text:"神明在怒吼 — 我们也是！全砸了！" }
+    { key:"#rioter_city_is_bad", text:"法老瞧不起这座城！它烧起来，他也不会掉泪！" }
+    { key:"#rioter_much_unemployment", text:"你们让我们没活干！看看闲着的手能砸烂什么！" }
     { key:"#rioter_low_entertainment", text:"没有庆典？来场好戏 — 看房子塌下来！" }
     { key:"#rioter_city_is_good", text:"好城市？对富人好吧。对我们不是！" }
     { key:"#rioter_city_is_amazing", text:"了不得的街道，正好烧。今晚看它们发光！" }
@@ -671,7 +683,10 @@ localization_zh = [
     { key:"#robber_no_jobs", text:"没有正经活计？行。不正经的活计也给钱。" }
     { key:"#robber_no_food_in_city", text:"粮仓空空？金子照样能装满口袋。" }
     { key:"#robber_city_have_no_army", text:"没有堡垒？对安静的贼来说，这街道真好走。" }
+    { key:"#robber_need_workers", text:"到处都要工人？别看我，我只在夜里干活。" }
     { key:"#robber_gods_are_angry", text:"神明发怒？正好作掩护 — 怪天，别怪我。" }
+    { key:"#robber_city_is_bad", text:"这座城的名声比我还差。我都快感到骄傲了。" }
+    { key:"#robber_much_unemployment", text:"这么多人没活干。很快每条街都有我的对手了。" }
     { key:"#robber_low_entertainment", text:"没有庆典？偷东西就是我的消遣。" }
     { key:"#robber_city_is_good", text:"不错的城市。不错的钱袋，正好减减重。" }
     { key:"#robber_city_is_amazing", text:"最适合下手的好城市 — 到处是鼓鼓的钱袋！" }
@@ -681,7 +696,10 @@ localization_zh = [
     { key:"#slave_no_jobs", text:"自由人没活干？那就一起反了！" }
     { key:"#slave_no_food_in_city", text:"我们在锁链里挨饿，粮仓却空着。够了！" }
     { key:"#slave_city_have_no_army", text:"没有堡垒？没什么能拦住我们冲向宫殿！" }
+    { key:"#slave_need_workers", text:"工人不够？也别指望我们。我们再也不搬你们的石头了！" }
     { key:"#slave_gods_are_angry", text:"连神明都厌恶此城。和我们一起动手！" }
+    { key:"#slave_city_is_bad", text:"法老已经不理我们的主人了。我们的时刻到了！" }
+    { key:"#slave_much_unemployment", text:"自由人闲坐着，我们却戴着锁链干活。受够了！" }
     { key:"#slave_low_entertainment", text:"奴隶没有庆典 — 只有火把！" }
     { key:"#slave_city_is_good", text:"对自由人是好城市。现在轮到我们分一份！" }
     { key:"#slave_city_is_amazing", text:"了不得的街道，该被解放 — 或被烧掉！" }
@@ -691,7 +709,10 @@ localization_zh = [
     { key:"#soldier_enemy_is_fierce", text:"这股敌人凶悍。为法老站稳阵脚！" }
     { key:"#soldier_disease_risk", text:"队伍里有人发热。手发抖可不好行军。" }
     { key:"#soldier_no_food_in_city", text:"粮仓空空？饿着肚子的士兵打不好仗。" }
+    { key:"#soldier_need_workers", text:"工人太少。作坊空着，谁来给我们打造刀剑？" }
     { key:"#soldier_gods_are_angry", text:"神明面带怒色。战前不祥之兆。" }
+    { key:"#soldier_city_is_bad", text:"法老对我们不满。我可不想跟他的军队交手。" }
+    { key:"#soldier_much_unemployment", text:"闲人爱惹事。给他们活干，要不就给他们长矛。" }
     { key:"#soldier_low_entertainment", text:"许久没有庆典了。连士兵也该有一天不下岗。" }
     { key:"#soldier_city_is_good", text:"一座坚实的城市。值得守卫。" }
     { key:"#soldier_city_is_amazing", text:"我守过最好的城市。为了法老！" }
@@ -701,7 +722,10 @@ localization_zh = [
     { key:"#tower_sentry_enemy_is_fierce", text:"这股敌人凶悍。为法老守住城墙！" }
     { key:"#tower_sentry_disease_risk", text:"城墙上有人发热。手发抖可不好值哨。" }
     { key:"#tower_sentry_no_food_in_city", text:"粮仓空空？饿着肚子的哨兵看不好哨。" }
+    { key:"#tower_sentry_need_workers", text:"从上面看得见整座城：活多，工人少。" }
     { key:"#tower_sentry_gods_are_angry", text:"神明面带怒色。值守的不祥之兆。" }
+    { key:"#tower_sentry_city_is_bad", text:"法老对我们发怒。我也盯着路，看他的军队来不来。" }
+    { key:"#tower_sentry_much_unemployment", text:"从城墙上数，闲人比工人还多。这不是好兆头。" }
     { key:"#tower_sentry_low_entertainment", text:"许久没有庆典了。连哨兵也该有一天不下墙。" }
     { key:"#tower_sentry_city_is_good", text:"一座坚实的城市。值得从这座箭塔上守护。" }
     { key:"#tower_sentry_city_is_amazing", text:"我守望过最好的城市。为了法老！" }
@@ -714,7 +738,10 @@ localization_zh = [
     { key:"#stonemason_disease_risk", text:"工地上有人发热。手发抖可抬不动石头。" }
     { key:"#stonemason_no_food_in_city", text:"粮仓空空？饿着肚子的石匠砌得歪。" }
     { key:"#stonemason_city_have_no_army", text:"没有堡垒？一次袭击这纪念碑就成瓦砾。" }
+    { key:"#stonemason_need_workers", text:"石块等在那里，却没有足够的人手去拖。" }
     { key:"#stonemason_gods_are_angry", text:"神明面带怒色。再好的石头也经不住他们的注视。" }
+    { key:"#stonemason_city_is_bad", text:"再好的纪念碑，也遮不住这座城在法老眼里的坏名声。" }
+    { key:"#stonemason_much_unemployment", text:"到处都是没活干的壮丁。我的石头够他们忙上好几年。" }
     { key:"#stonemason_low_entertainment", text:"许久没有庆典了。连石匠也该有一天离开脚手架。" }
     { key:"#stonemason_city_is_good", text:"这城市够坚实！是伟大纪念碑的好地基。" }
     { key:"#stonemason_city_is_amazing", text:"我建过最好的城市。这些石头将永世长存！" }
@@ -723,7 +750,10 @@ localization_zh = [
     { key:"#reed_disease_risk", text:"沼泽里有热病。手发抖可割不好芦苇。" }
     { key:"#reed_no_food_in_city", text:"粮仓空空？饿着肚子的采苇人捆得歪。" }
     { key:"#reed_city_have_no_army", text:"没有堡垒？一次袭击这片沼泽就归了入侵者。" }
+    { key:"#reed_need_workers", text:"沼泽里满是芦苇，割芦苇的人手却太少。" }
     { key:"#reed_gods_are_angry", text:"神明面带怒色。再好的芦苇也在他们注视下枯萎。" }
+    { key:"#reed_city_is_bad", text:"我们在王国里的名声，陷得比我踩在泥里的脚还深。" }
+    { key:"#reed_much_unemployment", text:"这么多人没活干，这么多芦苇还没割。" }
     { key:"#reed_low_entertainment", text:"许久没有庆典了。连沼泽工人也该有一天离开泥泞。" }
     { key:"#reed_city_is_good", text:"这城市够坚实！好芦苇能造出好纸莎草。" }
     { key:"#reed_city_is_amazing", text:"我采集过最好的城市。这些芦苇将写就千秋卷册！" }
@@ -1115,7 +1145,10 @@ localization_zh = [
     { key:"#ra_no_food_in_city", text:"我连喂拉和自己的食物都不够！" }
     { key:"#seth_no_food_in_city", text:"我整天都在和饥饿抗争。我需要更多食物。" }
     { key:"#teacher_no_food_in_city", text:"粮仓空空？饥饿的学生学不好。" }
+    { key:"#tomb_robber_need_workers", text:"工人不够？好。陵墓周围就少了几双眼睛。" }
     { key:"#tomb_robber_gods_are_angry", text:"神明发怒？正好当借口——怪老天，别怪我。" }
+    { key:"#tomb_robber_city_is_bad", text:"这座城的好名声，和我拜访的那些人一样死透了。" }
+    { key:"#tomb_robber_much_unemployment", text:"谁都没活干？很快我就得跟别人分陵墓了。" }
     { key:"#top_menu_help_tooltip", text:"获取帮助、提示与游戏信息" }
     { key:"#damage_risk_negligible", text:"此建筑的倒塌风险可忽略。" }
     { key:"#dentist_reputation_is_low", text:"我们名声很臭。可能会挨打。" }
@@ -1340,7 +1373,10 @@ localization_zh = [
     { key:"#brick_city_is_amazing", text:"我建造过的最好的城市。这些墙会永存！" }
     { key:"#brick_city_is_good", text:"这座城市真扎实！是建造伟大纪念建筑的好基础。" }
     { key:"#buyer_no_food_in_city", text:"粮仓空空！我拿什么装满这些篮子？" }
+    { key:"#cartpusher_need_workers", text:"没人装货，也没人卸货。这座城缺工人。" }
     { key:"#cartpusher_gods_are_angry", text:"神明面露怒色。连车轮都吱呀得像凶兆。" }
+    { key:"#cartpusher_city_is_bad", text:"听说法老对我们不满。坏消息跑得比我的车还快。" }
+    { key:"#cartpusher_much_unemployment", text:"这么多人没活干，却没一个肯来推这辆车。" }
     { key:"#damage_risk_critical", text:"此建筑不稳定，可能很快倒塌" }
     { key:"#docker_city_is_good", text:"这港口运转顺畅！短程搬运，仓库满满。" }
     { key:"#drunkard_no_food_in_city", text:"城里没食物？行——眯起眼，啤酒也算一顿。" }
@@ -1364,10 +1400,16 @@ localization_zh = [
     { key:"#donkey_cicero_runaway", text:"我逃跑，故我在。西塞罗会懂的。大概吧。" }
     { key:"#entertainment_access_excellent", text:"此住宅有极佳的娱乐场所覆盖" }
     { key:"#entertainment_access_very_good", text:"此住宅有很好的娱乐场所覆盖" }
+    { key:"#ferry_boat_need_workers", text:"两岸都在喊缺工人，我的船却半空着过河。" }
     { key:"#ferry_boat_gods_are_angry", text:"神明面露怒色。连水流都往错的方向拉。" }
+    { key:"#ferry_boat_city_is_bad", text:"乘客们低声说法老不高兴了。前面水急浪大。" }
+    { key:"#ferry_boat_much_unemployment", text:"我把人送到对岸找活干，然后又把他们送回来。" }
     { key:"#governor_city_is_amazing", text:"我治理过的最好的城市。法老本人都会自豪！" }
     { key:"#governor_festival_was_near", text:"啊，那庆典真棒！街上还留着暖意。" }
+    { key:"#governor_need_workers", text:"我对这座城有宏大的计划，却没有足够的工人去实现。" }
     { key:"#governor_gods_are_angry", text:"神明面露怒色。连法庭都在低语凶兆。" }
+    { key:"#governor_city_is_bad", text:"法老很少听到我这座城的好话。我必须重获他的欢心。" }
+    { key:"#governor_much_unemployment", text:"我的百姓太多人没活干。他们会怪到宫殿头上。" }
     { key:"#hunter_antelope_disease_risk", text:"这地方闻着就有病。连兽群都躲开。" }
     { key:"#hunter_antelope_look_packed", text:"肩上扛着羚羊，得有条畅通的路回家。" }
     { key:"#hunter_ostrich_look_packed", text:"背上驮着鸟，得有条畅通的小路回小屋。" }
@@ -1380,7 +1422,10 @@ localization_zh = [
     { key:"#recruiter_living_here", text:"我不介意住这儿。情况当然可能更糟。" }
     { key:"#teacher_city_is_amazing", text:"我教过的最好的城市。这些学生会写进历史！" }
     { key:"#tomb_artisan_city_is_amazing", text:"我彩绘过的最好的城市。这些墙会永存！" }
+    { key:"#brick_need_workers", text:"城里工人太少。谁来把砖给我搬上去？" }
     { key:"#brick_gods_are_angry", text:"神明面露怒色。连土砖都在他们的注视下开裂。" }
+    { key:"#brick_city_is_bad", text:"我们的好名声像生砖一样碎裂。法老很不高兴。" }
+    { key:"#brick_much_unemployment", text:"这么多闲着的手！让他们去挖泥，我就不用再等砖了。" }
     { key:"#dancer_salary_too_low", text:"我想这座城市和其他城市差不多吧。" }
     { key:"#docker_need_more_help", text:"我们干的活超出了份额。需要更多人手。" }
     { key:"#enemy_sword_low_entertainment", text:"没有庆典，没有士气。他们一冲就垮。" }
@@ -1412,7 +1457,10 @@ localization_zh = [
     { key:"#bast_low_entertainment", text:"巴斯特对这座城市缺乏娱乐感到震惊。" }
     { key:"#bast_need_entertainment", text:"女祭司能怎么办呢？这里消遣太少。" }
     { key:"#bast_need_workers", text:"这么多职位空缺，我们的城市不可能运转良好。" }
+    { key:"#carpenter_need_workers", text:"好木料还没锯开。城里的人手干不完这些活。" }
     { key:"#carpenter_gods_are_angry", text:"神明面露怒色。连好雪松都在他们注视下变形。" }
+    { key:"#carpenter_city_is_bad", text:"这座城的名声是块朽木。再好的木工也补不好它。" }
+    { key:"#carpenter_much_unemployment", text:"每个街角都有人没活干。我宁愿看见他们手里拿着锯子。" }
     { key:"#cartpusher_i_have_no_destination", text:"我们干的活超出了份额。需要更多人手。" }
     { key:"#docker_city_is_amazing", text:"我干过的最好的港口。这些箱子简直自己走上岸！" }
     { key:"#drunkard_city_is_good", text:"这城市不赖。到啤酒近，回家远。" }
@@ -1425,7 +1473,10 @@ localization_zh = [
     { key:"#hunter_antelope_chase", text:"它蹦起来了！快如风，但我的标枪更快。" }
     { key:"#hunter_ostrich_unloading", text:"新鲜野味送往小屋。闻着就比大麦香。" }
     { key:"#lost_dentist_access", text:"此住宅将很快降级，因为失去了牙医覆盖。" }
+    { key:"#lumberjack_need_workers", text:"树这里多得是。这座城缺的是工人。" }
     { key:"#lumberjack_gods_are_angry", text:"神明面露怒色。连好雪松都在他们注视下变形。" }
+    { key:"#lumberjack_city_is_bad", text:"这座城的好名声早就被砍倒了。再长出来要好多年。" }
+    { key:"#lumberjack_much_unemployment", text:"这么多人没活干！给他们斧头，我也有个伴。" }
     { key:"#magistrate_i_hope_we_are_ready", text:"希望到时候我能赢得一场送葬队伍。" }
     { key:"#magistrate_need_embalmers", text:"希望到时候我能赢得一场送葬队伍。" }
     { key:"#malaria_outbreak_could_strike", text:"若不采取措施，可能爆发疟疾。" }
@@ -1449,7 +1500,10 @@ localization_zh = [
     { key:"#magistrate_city_not_bad", text:"这座城市很均衡：没有太好，也没有太坏。" }
     { key:"#magistrate_no_food_in_city", text:"我太饿了，一顿好饭能让你想要任何判决。" }
     { key:"#no_bazaar_access", text:"此住宅将很快降级，因为失去了集市覆盖。" }
+    { key:"#noble_need_workers", group:207, id:3 }
     { key:"#noble_gods_are_angry", text:"神明面露怒色。连亚麻和黄金都收买不了上天。" }
+    { key:"#noble_city_is_bad", group:207, id:5 }
+    { key:"#noble_much_unemployment", group:207, id:6 }
     { key:"#policeman_gods_are_angry", text:"要是让我管事，我会更留意神明。" }
     { key:"#recruiter_no_jobs", text:"他们没活干，我没工人。这里出了毛病。" }
     { key:"#scriber_need_more_workers", text:"除非很快有更多工人来，否则城市必定受损。" }
@@ -1460,7 +1514,10 @@ localization_zh = [
     { key:"#barge_i_like_to_trage", text:"我热爱交易的艺术！等不及要卖出我的货了。" }
     { key:"#frog_joke_croak", text:"我来这儿是为了呱呱叫和吃苍蝇。苍蝇吃光了。" }
     { key:"#frog_joke_pad", text:"我要一片睡莲叶。他们给了我一块土砖。差不多吧。" }
+    { key:"#herbalist_need_workers", text:"什么热病我都有草药，唯独治不了缺工人。" }
     { key:"#herbalist_gods_are_angry", text:"神明面露怒色。连良药都在他们注视下失效。" }
+    { key:"#herbalist_city_is_bad", text:"坏名声无药可治。法老看不起这座城。" }
+    { key:"#herbalist_much_unemployment", text:"闲着会闲出病来。这些人需要的是活计，不是我的药。" }
     { key:"#immigrant_disease_risk", text:"街上有病？我原以为这城市更健康。" }
     { key:"#library_reputation_is_low", text:"名声不好的城市，图书馆也留不长。" }
     { key:"#osiris_city_low_mood", text:"奥西里斯可能因被忽视而用低泛滥惩罚城市。" }
@@ -1493,7 +1550,10 @@ localization_zh = [
     { key:"#teacher_gods_are_angry", text:"神明面露怒色。连最睿智的典籍都警告他们的怒火。" }
     { key:"#worker_low_entertainment", text:"我就只会干活。这城里没别的事可做。" }
     { key:"#beer_stocks_medium", text:"此住宅的存酒至少够下个月喝" }
+    { key:"#docker_need_workers", text:"货物在码头上堆成了山。这座城需要更多人手。" }
     { key:"#docker_gods_are_angry", text:"神明面露怒色。连河都往错的方向拉。" }
+    { key:"#docker_city_is_bad", text:"每条船的船员都这么说：我们的城市在尼罗河上名声不好。" }
+    { key:"#docker_much_unemployment", text:"每天早上码头都挤满找活干的人。幸好我有活干。" }
     { key:"#doctor_unemployment_is_high", text:"闲坐着等工作对我们的健康不利！" }
     { key:"#emigrant_disease_risk", text:"这地方散发疫病之气。我可不等瘟疫。" }
     { key:"#emigrant_low_entertainment", text:"好久没有庆典了。连出城的路都更有生气。" }

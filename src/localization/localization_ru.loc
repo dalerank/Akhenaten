@@ -825,7 +825,10 @@ localization_ru = [
     { key: "#brick_disease_risk", text: "Тут пахнет болезнью. Трудно класть кирпичи, когда трясутся руки." }
     { key: "#brick_no_food_in_city", text: "Амбары пусты? Голодный каменщик кривые стены кладёт." }
     { key: "#brick_city_have_no_army", text: "Нет фортов? Один набег — и монумент станет руинами ещё до конца стройки." }
+    { key: "#brick_need_workers", text: "Рабочих в городе не хватает. Кто подаст мне кирпичи наверх?" }
     { key: "#brick_gods_are_angry", text: "Боги злятся. Даже сырцовые кирпичи трескаются под их взглядом." }
+    { key: "#brick_city_is_bad", text: "Наше доброе имя крошится, как сырой кирпич. Фараон недоволен." }
+    { key: "#brick_much_unemployment", text: "Столько праздных рук! Отправьте их месить глину, и мне не придётся ждать кирпичей." }
     { key: "#brick_low_entertainment", text: "Праздников давно не было. Даже каменщикам нужен день без лесов." }
     { key: "#brick_city_is_good", text: "Этот город крепкий! Хороший фундамент для великих монументов." }
     { key: "#brick_city_is_amazing", text: "Лучший город, для которого я строил. Эти стены будут стоять вечно!" }
@@ -839,7 +842,10 @@ localization_ru = [
     { key: "#carpenter_disease_risk", text: "Тут пахнет болезнью. Трудно держать долото, когда трясутся руки." }
     { key: "#carpenter_no_food_in_city", text: "Амбары пусты? Голодный столяр кривой брус пилит." }
     { key: "#carpenter_city_have_no_army", text: "Нет фортов? Один набег — и эти леса станут дровами." }
+    { key: "#carpenter_need_workers", text: "Хороший лес лежит нераспиленным. Городу не хватает рабочих рук." }
     { key: "#carpenter_gods_are_angry", text: "Боги злятся. Даже хороший кедр коробится под их взглядом." }
+    { key: "#carpenter_city_is_bad", text: "Репутация города — гнилая доска. Никакой лак не скроет этого от фараона." }
+    { key: "#carpenter_much_unemployment", text: "На каждом углу люди без дела. Лучше бы дать им в руки пилы." }
     { key: "#carpenter_low_entertainment", text: "Праздников давно не было. Даже столярам нужен день без лесов." }
     { key: "#carpenter_city_is_good", text: "Этот город крепкий! Хорошая столярка любит хороший фундамент." }
     { key: "#carpenter_city_is_amazing", text: "Лучший город, для которого я строил. Эти балки будут держать вечно!" }
@@ -867,7 +873,10 @@ localization_ru = [
     { key: "#cartpusher_disease_risk", text: "Тут пахнет болезнью. Трудно толкать тележку в лихорадке." }
     { key: "#cartpusher_no_food_in_city", text: "Амбары пусты? Тогда ради чего я всё это таскаю?" }
     { key: "#cartpusher_city_have_no_army", text: "Нет фортов? Один набег — и моя тележка станет добычей." }
+    { key: "#cartpusher_need_workers", text: "Некому грузить, некому разгружать. Городу не хватает рабочих." }
     { key: "#cartpusher_gods_are_angry", text: "Боги злятся. Даже колёса скрипят, будто дурное знамение." }
+    { key: "#cartpusher_city_is_bad", text: "Говорят, фараон нами недоволен. Дурные вести обгоняют мою тележку." }
+    { key: "#cartpusher_much_unemployment", text: "Столько людей без работы, и хоть бы кто помог толкать тележку." }
     { key: "#cartpusher_low_entertainment", text: "Праздников давно не было. Спине носильщика тоже нужен выходной." }
     { key: "#cartpusher_city_is_good", text: "Этот город крепкий! Короткие дороги и полные склады." }
     { key: "#cartpusher_city_is_amazing", text: "Лучший город, для которого я таскал грузы. Эти клади сами катятся!" }
@@ -878,7 +887,10 @@ localization_ru = [
     { key: "#docker_disease_risk", text: "На пристани пахнет болезнью. Трудно таскать груз, когда воздух тяжёлый." }
     { key: "#docker_no_food_in_city", text: "Амбары пусты? Корабли приходят голодными — и мы тоже." }
     { key: "#docker_city_have_no_army", text: "Нет фортов? Один набег — и эта гавань станет добычей." }
+    { key: "#docker_need_workers", text: "Груз копится на причале. Городу нужно больше рабочих рук." }
     { key: "#docker_gods_are_angry", text: "Боги злятся. Даже река, кажется, тянет не туда." }
+    { key: "#docker_city_is_bad", text: "Каждая команда твердит одно: о нашем городе по всему Нилу идёт дурная слава." }
+    { key: "#docker_much_unemployment", text: "Каждое утро на причале толпа просит работы. Мне повезло, что у меня она есть." }
     { key: "#docker_low_entertainment", text: "Праздников давно не было. Докерам тоже нужен сход на берег." }
     { key: "#docker_city_is_good", text: "В этой гавани всё споро! Короткие рейсы и полные склады." }
     { key: "#docker_city_is_amazing", text: "Лучший порт, где я работал. Эти ящики сами выходят на берег!" }
@@ -969,7 +981,10 @@ localization_ru = [
     { key: "#ferry_boat_disease_risk", text: "На переправе пахнет хворью. Трудно грести в таком воздухе." }
     { key: "#ferry_boat_no_food_in_city", text: "Пустые амбары? Голодные пассажиры всё равно хотят на тот берег." }
     { key: "#ferry_boat_city_have_no_army", text: "Нет фортов? Один набег — и этот паром станет добычей." }
+    { key: "#ferry_boat_need_workers", text: "Оба берега зовут рабочих, а моя лодка ходит полупустой." }
     { key: "#ferry_boat_gods_are_angry", text: "Боги злятся. Даже течение тянет не туда." }
+    { key: "#ferry_boat_city_is_bad", text: "Пассажиры шепчут, что фараон недоволен. Впереди бурная вода." }
+    { key: "#ferry_boat_much_unemployment", text: "Вожу людей на тот берег искать работу, а потом везу их обратно." }
     { key: "#ferry_boat_low_entertainment", text: "Праздников давно не было. Паромщикам тоже нужен сход на берег." }
     { key: "#ferry_boat_city_is_good", text: "Эта переправа споро! Короткие рейсы и полные пристани." }
     { key: "#ferry_boat_city_is_amazing", text: "Лучший паром, где я работал. Эти причалы сами вас встречают!" }
@@ -978,7 +993,10 @@ localization_ru = [
     { key: "#pharaoh_disease_risk", text: "Лихорадка на моих улицах? Врачи всё исправят." }
     { key: "#pharaoh_no_food_in_city", text: "Пустые амбары при моём правлении? Этого не будет." }
     { key: "#pharaoh_city_have_no_army", text: "Нет фортов? Один набег — и город падёт. Поднимите знамёна." }
+    { key: "#pharaoh_need_workers", text: "Мастерские в моём городе простаивают. Найдите для них рабочих, и поскорее." }
     { key: "#pharaoh_gods_are_angry", text: "Боги хмурятся. Даже фараон должен слышать храмы." }
+    { key: "#pharaoh_city_is_bad", text: "Этот город не делает чести моему королевству. Его правитель ответит передо мной." }
+    { key: "#pharaoh_much_unemployment", text: "Мой народ сидит без дела. Пусть строит и тем прославит моё имя." }
     { key: "#pharaoh_low_entertainment", text: "Праздников давно не было. Мой народ достоин музыки и вина." }
     { key: "#pharaoh_city_is_good", text: "Славный город. Порядок, хлеб и верность — как и должно быть." }
     { key: "#pharaoh_city_is_amazing", text: "Этот город сияет, как Нил на рассвете. Египет гордится!" }
@@ -987,7 +1005,10 @@ localization_ru = [
     { key: "#plagued_fever_spreads", text: "Лихорадка расползается. Отойдите — я не могу остановиться." }
     { key: "#plagued_no_food_in_city", text: "Пустые амбары и горячий жар. Вот так голодать." }
     { key: "#plagued_city_have_no_army", text: "Нет фортов? Болезнь возьмёт город раньше любого врага." }
+    { key: "#plagued_need_workers", text: "Им нужны рабочие... А я едва стою. Спросите того, кто не горит в жару." }
     { key: "#plagued_gods_are_angry", text: "Боги злятся. Это их проклятие ползёт во мне?" }
+    { key: "#plagued_city_is_bad", text: "Даже фараон от нас отвернулся... Кто теперь поможет больным?" }
+    { key: "#plagued_much_unemployment", text: "Столько людей ищут работу... А я ищу, где бы прилечь." }
     { key: "#plagued_low_entertainment", text: "Праздников давно не было... только кашель на улицах." }
     { key: "#plagued_city_is_good", text: "Город казался нормальным. Почему эта лихорадка выбрала меня?" }
     { key: "#plagued_city_is_amazing", text: "Говорят, лучший город — так почему я умираю на его улицах?" }
@@ -998,7 +1019,10 @@ localization_ru = [
     { key: "#protestor_no_jobs", text: "Нет работы, нет надежды — и вы ждёте тишины?" }
     { key: "#protestor_no_food_in_city", text: "Пустые амбары! Как долго нам голодать молча?" }
     { key: "#protestor_city_have_no_army", text: "Нет фортов? Нас оставляют беззащитными и обложенными налогами!" }
+    { key: "#protestor_need_workers", text: "Им нужны рабочие, но никто не спросит, почему здесь не хотят работать!" }
     { key: "#protestor_gods_are_angry", text: "Даже боги хмурятся. Этот город сбился с пути!" }
+    { key: "#protestor_city_is_bad", text: "Даже фараон стыдится этого города! Требуем других правителей!" }
+    { key: "#protestor_much_unemployment", text: "Полгорода без работы! Мы не разойдёмся, пока её не будет!" }
     { key: "#protestor_low_entertainment", text: "Ни праздников, только голод и налоги. Что это за жизнь?" }
     { key: "#protestor_city_is_good", text: "Говорят, город в порядке. Для кого?" }
     { key: "#protestor_city_is_amazing", text: "Удивительный город? Скажите это пустым желудкам и пустым кошелькам!" }
@@ -1009,7 +1033,10 @@ localization_ru = [
     { key: "#rioter_no_jobs", text: "Нет работы? Тогда сделаем свою — с факелами!" }
     { key: "#rioter_no_food_in_city", text: "Пустые амбары! Возьмём нужное из ваших складов!" }
     { key: "#rioter_city_have_no_army", text: "Нет фортов? Между нами и дворцом ничего нет!" }
+    { key: "#rioter_need_workers", text: "Не хватает рабочих? После нас и мастерских не хватит!" }
     { key: "#rioter_gods_are_angry", text: "Боги в ярости — и мы тоже! Снести всё!" }
+    { key: "#rioter_city_is_bad", text: "Фараон презирает этот город! Он и не заплачет, когда всё сгорит!" }
+    { key: "#rioter_much_unemployment", text: "Вы оставили нас без дела! Смотрите, что крушат праздные руки!" }
     { key: "#rioter_low_entertainment", text: "Нет праздников? Вот вам зрелище — смотрите, как падают здания!" }
     { key: "#rioter_city_is_good", text: "Хороший город? Хорош для богатых. Не для нас!" }
     { key: "#rioter_city_is_amazing", text: "Удивительные улицы — гореть будут ярко этой ночью!" }
@@ -1023,7 +1050,10 @@ localization_ru = [
     { key: "#robber_no_jobs", text: "Нет честной работы? Ладно. Нечестная кормит." }
     { key: "#robber_no_food_in_city", text: "Пустые амбары? Золото всё равно наполняет карманы." }
     { key: "#robber_city_have_no_army", text: "Нет фортов? Лёгкие улицы для тихого вора." }
+    { key: "#robber_need_workers", text: "Везде нужны рабочие? На меня не смотрите, я работаю только по ночам." }
     { key: "#robber_gods_are_angry", text: "Боги злятся? Хорошая ширма — вините небо, не меня." }
+    { key: "#robber_city_is_bad", text: "У этого города слава хуже моей. Я почти горжусь." }
+    { key: "#robber_much_unemployment", text: "Сколько людей без работы! Скоро на каждой улице будут соперники." }
     { key: "#robber_low_entertainment", text: "Нет праздников? Воровство — моё развлечение." }
     { key: "#robber_city_is_good", text: "Хороший город. Хорошие кошельки облегчить." }
     { key: "#robber_city_is_amazing", text: "Лучший город для грабежа — тугие кошельки повсюду!" }
@@ -1034,7 +1064,10 @@ localization_ru = [
     { key: "#slave_no_jobs", text: "Нет работы для свободных? Тогда свободные в восстание!" }
     { key: "#slave_no_food_in_city", text: "Пустые амбары, а мы голодаем в цепях. Хватит!" }
     { key: "#slave_city_have_no_army", text: "Нет фортов? Ничто не остановит нас у дворца!" }
+    { key: "#slave_need_workers", text: "Не хватает рабочих? И на нас не рассчитывайте. Хватит таскать ваши камни!" }
     { key: "#slave_gods_are_angry", text: "Даже боги ненавидят этот город. Бейте с нами!" }
+    { key: "#slave_city_is_bad", text: "Фараон отвернулся от наших хозяев. Настал наш час!" }
+    { key: "#slave_much_unemployment", text: "Свободные сидят без дела, а мы гнём спину в цепях. Довольно!" }
     { key: "#slave_low_entertainment", text: "Рабам не праздники — только факел!" }
     { key: "#slave_city_is_good", text: "Хороший город для свободных. Теперь берём своё!" }
     { key: "#slave_city_is_amazing", text: "Удивительные улицы — освободить или сжечь!" }
@@ -1045,7 +1078,10 @@ localization_ru = [
     { key: "#soldier_enemy_is_fierce", text: "Этот враг свиреп. Стойко за фараона!" }
     { key: "#soldier_disease_risk", text: "Лихорадка в рядах. Трудно маршировать дрожащими руками." }
     { key: "#soldier_no_food_in_city", text: "Пустые амбары? Голодный солдат плохо дерётся." }
+    { key: "#soldier_need_workers", text: "Мало рабочих. Кто скуёт нам клинки, если мастерские пусты?" }
     { key: "#soldier_gods_are_angry", text: "Боги злятся. Дурная примета перед боем." }
+    { key: "#soldier_city_is_bad", text: "Фараон нами недоволен. Не хотел бы я встретиться с его войском." }
+    { key: "#soldier_much_unemployment", text: "От безделья одни беды. Дайте этим людям работу или копья." }
     { key: "#soldier_low_entertainment", text: "Праздников давно не было. Даже солдатам нужен день без дозора." }
     { key: "#soldier_city_is_good", text: "Крепкий город. Стоит защищать." }
     { key: "#soldier_city_is_amazing", text: "Лучший город, который я охранял. За фараона!" }
@@ -1056,7 +1092,10 @@ localization_ru = [
     { key: "#tower_sentry_enemy_is_fierce", text: "Этот враг свиреп. Держите стену за фараона!" }
     { key: "#tower_sentry_disease_risk", text: "Лихорадка на стенах. Трудно нести дозор дрожащими руками." }
     { key: "#tower_sentry_no_food_in_city", text: "Пустые амбары? Голодный часовой плохо смотрит." }
+    { key: "#tower_sentry_need_workers", text: "Отсюда виден весь город: работы полно, а рабочих мало." }
     { key: "#tower_sentry_gods_are_angry", text: "Боги злятся. Дурная примета для дозора." }
+    { key: "#tower_sentry_city_is_bad", text: "Фараон на нас гневается. Слежу за дорогой: не идёт ли и его войско." }
+    { key: "#tower_sentry_much_unemployment", text: "Со стены я насчитал больше бездельников, чем рабочих. Не к добру это." }
     { key: "#tower_sentry_low_entertainment", text: "Праздников давно не было. Даже часовым нужен день без стены." }
     { key: "#tower_sentry_city_is_good", text: "Крепкий город. Стоит стеречь с этой башни." }
     { key: "#tower_sentry_city_is_amazing", text: "Лучший город, который я стерег. За фараона!" }
@@ -1070,7 +1109,10 @@ localization_ru = [
     { key: "#stonemason_disease_risk", text: "Лихорадка на площадке. Трудно поднимать камень дрожащими руками." }
     { key: "#stonemason_no_food_in_city", text: "Пустые амбары? Голодный каменщик кладёт кривые ряды." }
     { key: "#stonemason_city_have_no_army", text: "Нет фортов? Один набег — и памятник рухнет." }
+    { key: "#stonemason_need_workers", text: "Глыбы ждут, а тащить их некому: рабочих рук не хватает." }
     { key: "#stonemason_gods_are_angry", text: "Боги злятся. Даже хороший камень трескается под их взглядом." }
+    { key: "#stonemason_city_is_bad", text: "Даже прекрасный памятник не скроет от фараона дурную славу города." }
+    { key: "#stonemason_much_unemployment", text: "Столько крепких спин без работы. Моих камней им хватило бы на годы." }
     { key: "#stonemason_low_entertainment", text: "Праздников давно не было. Даже каменщикам нужен день без лесов." }
     { key: "#stonemason_city_is_good", text: "Крепкий город! Хороший фундамент для великих памятников." }
     { key: "#stonemason_city_is_amazing", text: "Лучший город, для которого я строил. Эти камни стоят вечно!" }
@@ -1080,7 +1122,10 @@ localization_ru = [
     { key: "#reed_disease_risk", text: "Лихорадка в болотах. Трудно резать тростник дрожащими руками." }
     { key: "#reed_no_food_in_city", text: "Пустые амбары? Голодный сборщик режет корявые связки." }
     { key: "#reed_city_have_no_army", text: "Нет фортов? Один набег — и эти болота достанутся захватчикам." }
+    { key: "#reed_need_workers", text: "Болото полно тростника, но резать его почти некому." }
     { key: "#reed_gods_are_angry", text: "Боги злятся. Даже хороший тростник вянет под их взглядом." }
+    { key: "#reed_city_is_bad", text: "Наше имя в королевстве увязло глубже, чем мои ноги в этой грязи." }
+    { key: "#reed_much_unemployment", text: "Столько людей без работы, и столько тростника ещё не срезано." }
     { key: "#reed_low_entertainment", text: "Праздников давно не было. Даже болотным рабочим нужен день без грязи." }
     { key: "#reed_city_is_good", text: "Крепкий город! Хороший тростник для тонкого папируса." }
     { key: "#reed_city_is_amazing", text: "Лучший город, для которого я собирал. Эти тростники станут свитками навеки!" }
@@ -1092,7 +1137,10 @@ localization_ru = [
     { key: "#noble_disease_risk", text: "Лихорадка на улицах? Держите чернь подальше от моего двора." }
     { key: "#noble_no_food_in_city", text: "Пустые амбары? Знать не должна обедать отговорками." }
     { key: "#noble_city_have_no_army", text: "Нет фортов? Один набег — и моё имение в пепле. Недопустимо." }
+    { key: "#noble_need_workers", group:207, id:3 }
     { key: "#noble_gods_are_angry", text: "Боги хмурятся. Даже лён и золото не подкупят небо." }
+    { key: "#noble_city_is_bad", group:207, id:5 }
+    { key: "#noble_much_unemployment", group:207, id:6 }
     { key: "#noble_low_entertainment", text: "Фестивалей давно не было. Знати нужны музыка, вино и зрелища." }
     { key: "#noble_city_is_good", text: "Город приличный. Соседи почти выглядят достойно." }
     { key: "#noble_city_is_amazing", text: "Лучший город для усадьбы! Сам фараон позавидовал бы этим улицам." }
@@ -1100,7 +1148,10 @@ localization_ru = [
     { key: "#governor_disease_risk", text: "На улицах хворь. Город правителя не должен пахнуть лихорадкой." }
     { key: "#governor_no_food_in_city", text: "Пустые амбары? Знать не останется без хлеба." }
     { key: "#governor_city_have_no_army", text: "Нет фортов? Один набег — и дворец станет добычей." }
+    { key: "#governor_need_workers", text: "У меня большие планы на этот город, но рабочих для них не хватает." }
     { key: "#governor_gods_are_angry", text: "Боги злятся. Даже при дворе шепчут о дурных знамениях." }
+    { key: "#governor_city_is_bad", text: "Фараон слышит о моём городе мало хорошего. Я должен вернуть его милость." }
+    { key: "#governor_much_unemployment", text: "Слишком много моих людей без работы. Винить в этом будут дворец." }
     { key: "#governor_low_entertainment", text: "Праздников давно не было. Даже правителям нужно развлечение." }
     { key: "#governor_city_is_good", text: "Крепкий город! Порядок на улицах и монеты в казне." }
     { key: "#governor_city_is_amazing", text: "Лучший город, которым я правил. Сам фараон был бы горд!" }
@@ -1144,7 +1195,10 @@ localization_ru = [
 
     { key: "#herbalist_no_food_in_city", text: "Пустые амбары? Трудно лечить, когда город голодает." }
     { key: "#herbalist_city_have_no_army", text: "Нет фортов? Один набег — и мои травы станут пеплом." }
+    { key: "#herbalist_need_workers", text: "У меня есть травы от любой лихорадки, но не от нехватки рабочих." }
     { key: "#herbalist_gods_are_angry", text: "Боги злятся. Даже хорошие снадобья не помогают под их взглядом." }
+    { key: "#herbalist_city_is_bad", text: "Дурную славу травами не вылечить. Фараон невысокого мнения о городе." }
+    { key: "#herbalist_much_unemployment", text: "От безделья люди болеют. Им нужны не мои снадобья, а работа." }
     { key: "#herbalist_low_entertainment", text: "Праздников давно не было. Даже травникам нужен день без обхода." }
     { key: "#herbalist_city_is_good", text: "В этом городе достаточно здорово! Короткие обходы и крепкие дома." }
     { key: "#herbalist_city_is_amazing", text: "Лучший город, где я лечил. Эти улицы почти сами исцеляются!" }
@@ -1225,7 +1279,10 @@ localization_ru = [
     { key: "#lumberjack_disease_risk", text: "В городе лихорадка. С дрожащими руками топор не удержать." }
     { key: "#lumberjack_no_food_in_city", text: "Пустые амбары? Голодный дровосек рубит криво." }
     { key: "#lumberjack_city_have_no_army", text: "Нет фортов? Один набег — и эти деревья станут дровами для захватчиков." }
+    { key: "#lumberjack_need_workers", text: "Деревьев здесь хватает. А вот рабочих городу недостаёт." }
     { key: "#lumberjack_gods_are_angry", text: "Боги хмурятся. Даже хороший кедр коробится под их взглядом." }
+    { key: "#lumberjack_city_is_bad", text: "Доброе имя города давно срублено под корень. Новое растёт годами." }
+    { key: "#lumberjack_much_unemployment", text: "Столько людей без работы! Дайте им топоры, и мне будет веселее." }
     { key: "#lumberjack_low_entertainment", text: "Фестивалей давно не было. Даже дровосекам нужен день без топора." }
     { key: "#lumberjack_city_is_good", text: "Город крепкий! Хорошему лесу — хорошие основы." }
     { key: "#lumberjack_city_is_amazing", text: "Лучший город, для которого я рубил. Эти балки будут стоять вечно!" }
@@ -1479,7 +1536,10 @@ localization_ru = [
     { key: "#tomb_robber_no_jobs", text: "Нет честной работы? Ладно. Ограбление гробниц кормит." }
     { key: "#tomb_robber_no_food_in_city", text: "Пустые амбары? Золото всё равно наполняет карманы." }
     { key: "#tomb_robber_city_have_no_army", text: "Нет фортов? Лёгкие ночи среди гробниц." }
+    { key: "#tomb_robber_need_workers", text: "Не хватает рабочих? Отлично. Меньше глаз возле гробниц." }
     { key: "#tomb_robber_gods_are_angry", text: "Боги злятся? Хорошая ширма — вините небо, не меня." }
+    { key: "#tomb_robber_city_is_bad", text: "Доброе имя этого города мертвее тех, к кому я хожу в гости." }
+    { key: "#tomb_robber_much_unemployment", text: "Ни у кого нет работы? Скоро придётся делиться гробницами." }
     { key: "#tomb_robber_low_entertainment", text: "Нет праздников? Грабёж гробниц — моё развлечение." }
     { key: "#tomb_robber_city_is_good", text: "Хороший город. Хорошие гробницы облегчить." }
     { key: "#tomb_robber_city_is_amazing", text: "Лучший город для грабежа — тугие гробницы повсюду!" }

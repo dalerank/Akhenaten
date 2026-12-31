@@ -36,10 +36,10 @@ struct SlaveWalker : MalcontentWalker {
                 Sound slave_no_jobs { file = "slave_no_jobs.wav"; text = "#slave_no_jobs" }
                 Sound slave_no_food_in_city { file = "slave_no_food_in_city.wav"; text = "#slave_no_food_in_city" }
                 Sound slave_city_have_no_army { file = "slave_city_have_no_army.wav"; text = "#slave_city_have_no_army" }
-                Sound slave_need_workers { file = "hunter_ostrich_need_workers.wav"; text = "#hunter_ostrich_need_workers" }
+                Sound slave_need_workers { file = "slave_need_workers.wav"; text = "#slave_need_workers" }
                 Sound slave_gods_are_angry { file = "slave_gods_are_angry.wav"; text = "#slave_gods_are_angry" }
-                Sound slave_city_is_bad { file = "hunter_ostrich_city_is_bad.wav"; text = "#hunter_ostrich_city_is_bad" }
-                Sound slave_much_unemployment { file = "hunter_ostrich_much_unemployment.wav"; text = "#hunter_ostrich_much_unemployment" }
+                Sound slave_city_is_bad { file = "slave_city_is_bad.wav"; text = "#slave_city_is_bad" }
+                Sound slave_much_unemployment { file = "slave_much_unemployment.wav"; text = "#slave_much_unemployment" }
                 Sound slave_low_entertainment { file = "slave_low_entertainment.wav"; text = "#slave_low_entertainment" }
                 Sound slave_city_is_good { file = "slave_city_is_good.wav"; text = "#slave_city_is_good" }
                 Sound slave_city_is_amazing { file = "slave_city_is_amazing.wav"; text = "#slave_city_is_amazing" }

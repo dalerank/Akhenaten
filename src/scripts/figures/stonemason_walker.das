@@ -30,10 +30,10 @@ struct StonemasonWalker : ServiceWalker {
                 Sound stonemason_disease_risk { file = "stonemason_disease_risk.wav"; text = "#stonemason_disease_risk" }
                 Sound stonemason_no_food_in_city { file = "stonemason_no_food_in_city.wav"; text = "#stonemason_no_food_in_city" }
                 Sound stonemason_city_have_no_army { file = "stonemason_city_have_no_army.wav"; text = "#stonemason_city_have_no_army" }
-                Sound stonemason_need_workers { file = "hunter_ostrich_need_workers.wav"; text = "#hunter_ostrich_need_workers" }
+                Sound stonemason_need_workers { file = "stonemason_need_workers.wav"; text = "#stonemason_need_workers" }
                 Sound stonemason_gods_are_angry { file = "stonemason_gods_are_angry.wav"; text = "#stonemason_gods_are_angry" }
-                Sound stonemason_city_is_bad { file = "hunter_ostrich_city_is_bad.wav"; text = "#hunter_ostrich_city_is_bad" }
-                Sound stonemason_much_unemployment { file = "hunter_ostrich_much_unemployment.wav"; text = "#hunter_ostrich_much_unemployment" }
+                Sound stonemason_city_is_bad { file = "stonemason_city_is_bad.wav"; text = "#stonemason_city_is_bad" }
+                Sound stonemason_much_unemployment { file = "stonemason_much_unemployment.wav"; text = "#stonemason_much_unemployment" }
                 Sound stonemason_low_entertainment { file = "stonemason_low_entertainment.wav"; text = "#stonemason_low_entertainment" }
                 Sound stonemason_city_is_good { file = "stonemason_city_is_good.wav"; text = "#stonemason_city_is_good" }
                 Sound stonemason_city_is_amazing { file = "stonemason_city_is_amazing.wav"; text = "#stonemason_city_is_amazing" }
