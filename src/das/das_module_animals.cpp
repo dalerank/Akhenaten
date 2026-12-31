@@ -208,6 +208,7 @@ namespace das {
             addField<DAS_BIND_MANAGED_FIELD(is_at_fort)>("is_at_fort", "is_at_fort");
             addField<DAS_BIND_MANAGED_FIELD(standard_figure_id)>("standard_figure_id", "standard_figure_id");
             addField<DAS_BIND_MANAGED_FIELD(is_herd)>("is_herd", "is_herd");
+            addField<DAS_BIND_MANAGED_FIELD(reseach_radius)>("reseach_radius", "reseach_radius");
             addField<DAS_BIND_MANAGED_FIELD(orientation)>("orientation", "orientation");
             addField<DAS_BIND_MANAGED_FIELD(ticks_without_target)>("ticks_without_target", "ticks_without_target");
             addField<DAS_BIND_MANAGED_FIELD(destination_building_id)>("destination_building_id",

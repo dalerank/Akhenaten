@@ -64,7 +64,6 @@ function serve_statue(id : int) {
     }
 }
 
-[script_call]
 function statue_style(id : int) : int {
     return int(get_building(id).data(type<StatueData>).style)
 }

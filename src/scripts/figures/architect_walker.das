@@ -22,6 +22,8 @@ struct Config {
 
 let settings = Config()
 
+let COVERED_FROM = 155
+
 [figure(type=architect)]
 struct ArchitectWalker : BuildingWalker {
     function config(var p : figure_static_params) {
@@ -267,6 +269,6 @@ function city_architect_coverage(var t : architect_coverage_config_t) {
     t {
         full_value = 255
         daily_decay = 1
-        covered_from = 155
+        covered_from = COVERED_FROM
     }
 }
