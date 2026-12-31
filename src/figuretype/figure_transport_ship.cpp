@@ -7,11 +7,11 @@
 #include "city/city_figures.h"
 #include "city/city_message.h"
 #include "core/calc.h"
+#include "das/das_vm.h"
 #include "figure/formation.h"
 #include "figure/route.h"
 #include "figuretype/figure_enemy_transport.h"
 #include "figuretype/figure_enemy_warship.h"
-#include "figuretype/figure_shipwreck.h"
 #include "figuretype/figure_soldier.h"
 #include "game/game_events.h"
 #include "grid/grid.h"
@@ -1153,7 +1153,7 @@ void figure_transport_ship::kill() {
     }
     base.set_home(0);
     base.wait_ticks = 0;
-    figure_shipwreck::create(tile());
+    das_vm().script_call("spawn_shipwreck", {bvariant(tile())});
     figure_impl::kill();
 }
 

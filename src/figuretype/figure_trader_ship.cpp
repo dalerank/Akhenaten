@@ -3,7 +3,6 @@
 #include "figure/figure.h"
 #include "empire/trader_handler.h"
 #include "empire/empire_traders.h"
-#include "figure_shipwreck.h"
 #include "building/building_dock.h"
 #include "das/das_vm.h"
 #include "game/game_config.h"
@@ -170,7 +169,7 @@ void figure_trade_ship::kill() {
 
     base.set_home(0);
     base.wait_ticks = 0;
-    figure_shipwreck::create(tile());
+    das_vm().script_call("spawn_shipwreck", {bvariant(tile())});
     figure_carrier::kill();
 }
 
