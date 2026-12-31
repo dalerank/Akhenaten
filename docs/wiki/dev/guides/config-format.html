@@ -358,6 +358,7 @@ struct FortArchers : Fort {
             <tr><td><code>spawn_figure</code></td><td>The building may send out a walker (once per game day).</td></tr>
             <tr><td><code>update_animation</code>, <code>update_graphic</code></td><td>The building picks what to draw.</td></tr>
             <tr><td><code>add_resource</code></td><td>A cart pusher delivers goods.</td></tr>
+            <tr><td><code>draw_visitor_paths</code></td><td>The player holds Alt over a building with <code>keeps_visitor_paths</code>: draws the recorded walks in colours of its own. Without this hook <code>src/scripts/look/visitor_paths.das</code> draws them.</td></tr>
             <tr><td><code>on_place_checks</code></td><td>The building has been placed; show advisor warnings.</td></tr>
             <tr><td><code>ghost_preview</code>, <code>ghost_blocked</code></td><td>The planner draws the placement ghost.</td></tr>
             <tr><td><code>ghost_allow_tile</code></td><td>The planner asks whether one footprint tile is usable (set <code>p.allow</code>).</td></tr>

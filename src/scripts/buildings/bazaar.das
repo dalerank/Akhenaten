@@ -4,6 +4,7 @@ require building_base
 require building_config
 require bazaar_shopping
 require ../figures/walker_actions.das
+require ../look/visitor_paths.das
 
 struct Config {
     fancy_desirability : int = 30
@@ -227,5 +228,11 @@ struct Bazaar : BuildingBase {
         if (trader_due && stock > 0 && !self.has_trader()) {
             b.create_roaming_figure(FigureType.market_trader, int(MarketTraderAction.roaming), BuildingSlot.service)
         }
+    }
+
+    function draw_visitor_paths() {
+        b.draw_walker_paths([
+            PathLook(walker = FigureType.market_buyer, color = COLOR_MASK_RED, dots = true, shift = 5),
+            PathLook(walker = FigureType.market_trader, color = COLOR_MASK_GREEN, dots = true)])
     }
 }

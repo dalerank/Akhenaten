@@ -1,12 +1,8 @@
 module figure_lines
 
 require engine_natives
+require game/look/route_images
 
-let ROUTE_IMAGES = 1
-let ROUTE_NODE = 3
-let ROUTE_CORNER = 10
-let ROUTE_ALONG_Y = 0
-let ROUTE_ALONG_X = 1
 let STEPS = fixed_array(int2(0, -1), int2(1, -1), int2(1, 0), int2(1, 1), int2(0, 1), int2(-1, 1), int2(-1, 0), int2(-1, -1))
 
 [debug_overlay]
@@ -76,9 +72,7 @@ function draw_route(figure : FigureFields) {
         if (direction >= 0 && direction < length(STEPS)) {
             tile += STEPS[direction]
         }
-        let image = (direction == 0 || direction == 4 ? ROUTE_ALONG_Y
-            : direction == 2 || direction == 6 ? ROUTE_ALONG_X : ROUTE_CORNER)
-        draw_route_image(image, Tile(tile.x, tile.y))
+        draw_route_image(route_image(direction), Tile(tile.x, tile.y))
     }
 }
 

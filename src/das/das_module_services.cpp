@@ -5,6 +5,7 @@
 #include "building/building_ferry.h"
 #include "building/building_house.h"
 #include "building/building_impl.h"
+#include "city/city_figures.h"
 #include "city/city_health.h"
 #include "city/city_recorded_paths.h"
 #include "das/das_types.h"
@@ -57,6 +58,45 @@ namespace {
         }
 
         static void hand_path_to_home(figure& f) { hand_path_to(f, *f.home()); }
+
+        template <typename... Args>
+        static void show_path(int path, das::Context* context, das::LineInfoArg* at, const das::Block& block,
+          Args... args) {
+            hvector<tile2i, RECORDED_PATH_MAX_TILES> tiles;
+            for (uint16_t offset : recorded_paths().tiles(path)) {
+                tiles.push_back(tile2i((int)offset));
+            }
+            das::Array rows;
+            das::array_mark_locked(rows, tiles.data(), tiles.size());
+            vec4f values[] = {das::cast<Args>::from(args)..., das::cast<das::Array*>::from(&rows)};
+            context->invoke(block, values, nullptr, at);
+        }
+
+        using path_tiles = das::TTemporary<const das::TArray<tile2i>>;
+
+        static void each_recorded_path(const building& b,
+          const das::TBlock<void, int32_t, e_figure_type, path_tiles>& block, das::Context* context,
+          das::LineInfoArg* at) {
+            for (int place = 0; place < BUILDING_RECORDED_PATHS; place++) {
+                if (const int path = recorded_paths().building_path_at(b.main()->id, place)) {
+                    show_path(path, context, at, block, place, (e_figure_type)recorded_paths().figure_type(path));
+                }
+            }
+        }
+
+        static bool is_part_of(const building& part, const building& b) {
+            return part.is_valid() && part.main()->id == b.main()->id;
+        }
+
+        static void each_visitor_trail(const building& b, const das::TBlock<void, e_figure_type, path_tiles>& block,
+          das::Context* context, das::LineInfoArg* at) {
+            for (figure* f : map_figures()) {
+                if (f->trail_path_id > 0 && !f->is_dead()
+                    && (is_part_of(*f->destination(), b) || is_part_of(*f->home(), b))) {
+                    show_path(f->trail_path_id, context, at, block, f->type);
+                }
+            }
+        }
 
         static tile2i closest_road(const building& b, int32_t radius) {
             const tile2i road = map_closest_road_within_radius(b.tile, b.size, radius);
@@ -202,6 +242,10 @@ void das_bind_services(das::Module& module, das::ModuleLibrary& lib) {
     addExtern<DAS_BIND_FUN(B::hand_path_to)>(module, lib, "hand_path_to", change, "B::hand_path_to")->args({"f", "b"});
     addExtern<DAS_BIND_FUN(B::hand_path_to_home)>(module, lib, "hand_path_to_home", change, "B::hand_path_to_home")
       ->args({"f"});
+    addExtern<DAS_BIND_FUN(B::each_recorded_path)>(module, lib, "each_recorded_path", change, "B::each_recorded_path")
+      ->args({"b", "block", "context", "at"});
+    addExtern<DAS_BIND_FUN(B::each_visitor_trail)>(module, lib, "each_visitor_trail", change, "B::each_visitor_trail")
+      ->args({"b", "block", "context", "at"});
     addExtern<DAS_BIND_FUN(B::closest_road), SimNode_ExtFuncCallAndCopyOrMove>(module, lib, "closest_road", read,
       "B::closest_road")
       ->args({"b", "radius"});

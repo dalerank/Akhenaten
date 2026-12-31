@@ -118,6 +118,7 @@ void das_bind_debug_overlays(das::Module& module, das::ModuleLibrary& lib) {
     addConstant(module, "COLOR_BLUE", (uint32_t)COLOR_BLUE);
     addConstant(module, "COLOR_FONT_ORANGE_LIGHT", (uint32_t)COLOR_FONT_ORANGE_LIGHT);
     addConstant(module, "COLOR_FONT_YELLOW", (uint32_t)COLOR_FONT_YELLOW);
+    addConstant(module, "COLOR_MASK_AMBER", (uint32_t)COLOR_MASK_AMBER);
     addConstant(module, "COLOR_MASK_RED", (uint32_t)COLOR_MASK_RED);
     addConstant(module, "COLOR_MASK_GREEN", (uint32_t)COLOR_MASK_GREEN);
     addConstant(module, "COLOR_MASK_GREEN_10", (uint32_t)COLOR_MASK_GREEN_10);

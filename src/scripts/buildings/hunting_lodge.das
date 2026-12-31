@@ -2,6 +2,7 @@ module hunting_lodge
 
 require service
 require building_config
+require ../look/visitor_paths.das
 
 struct Config {
     spawn_delays : int[5] = fixed_array(1, 5, 10, 15, 30)
@@ -117,5 +118,13 @@ struct HuntingLodge : BuildingBase {
     function update_graphic() {
         b.base_update_graphic()
         b.set_animation(b.play_animation ? "work" : "none")
+    }
+
+    function draw_visitor_paths() {
+        b.draw_walker_paths([
+            PathLook(walker = FigureType.ostrich_hunter, color = COLOR_MASK_RED),
+            PathLook(walker = FigureType.antelope_hunter, color = COLOR_MASK_RED),
+            PathLook(walker = FigureType.birds_hunter, color = COLOR_MASK_RED),
+            PathLook(walker = FigureType.cart_pusher, color = COLOR_MASK_GREEN)])
     }
 }

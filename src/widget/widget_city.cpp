@@ -59,7 +59,6 @@
 #include "widget/city/fog_tile.h"
 #include "widget/city/ornaments.h"
 #include "widget/city/tile_draw.h"
-#include "widget/city/visitor_paths.h"
 #include "window/window_building_info.h"
 #include "window/window_city.h"
 #include "window/window_city_mode.h"
@@ -288,7 +287,7 @@ void screen_city_t::draw_building_road_access_marker(painter &ctx) {
     ghost_draw::draw_building_ghost(ctx, image_id_from_group(GROUP_TERRAIN_OVERLAY_COLORED) + 23, pixel, mask);
 }
 
-void screen_city_t::draw_recorded_delivery_paths(painter &ctx) {
+void screen_city_t::draw_recorded_delivery_paths() {
     if (!game_features::gameui_show_delivery_paths.to_bool()) {
         return;
     }
@@ -314,11 +313,13 @@ void screen_city_t::draw_recorded_delivery_paths(painter &ctx) {
             src = b->main();
         }
     }
-    if (!src) {
+    if (!src || !src->is_valid() || !src->params().flags.keeps_visitor_paths) {
         return;
     }
 
-    city_visitor_paths_draw(*src);
+    if (!das_vm().building_call(DAS_BUILDING_DRAW_VISITOR_PATHS, *src)) {
+        das_vm().script_call("draw_visitor_paths", {bvariant((int32_t)src->id)});
+    }
 }
 
 void screen_city_t::draw_figures(vec2i pixel, tile2i tile, painter& ctx) {
@@ -570,7 +571,7 @@ void screen_city_t::draw_placement_and_markers(painter& ctx, bool with_placement
     }
 
     draw_building_road_access_marker(ctx);
-    draw_recorded_delivery_paths(ctx);
+    draw_recorded_delivery_paths();
 }
 
 void screen_city_t::draw_debug_and_finalize(painter& ctx) {

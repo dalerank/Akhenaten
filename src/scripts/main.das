@@ -289,6 +289,7 @@ require look/cart_images
 require look/ui_images
 require look/minimap
 require look/clouds
+require look/visitor_paths
 require look/warning_panel
 require look/sidebar_relief
 require app/hotkey_defaults

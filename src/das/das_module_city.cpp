@@ -707,6 +707,7 @@ const std::array<das_hook_spec, DAS_BUILDING_HOOKS> das_building_hook_specs = {{
   {"work_tick", 1, nullptr, das::Type::tBool},
   {"on_phase_changed", 2},
   {"draw_ornaments", 0},
+  {"draw_visitor_paths", 0},
 }};
 
 const das_es_kind das_figure_es = {0, "figure", "Figure", "f", "type", "types", "FIGURE_", FIGURE_MAX,
