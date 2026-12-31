@@ -808,47 +808,10 @@ building* event_manager_t::destroy_disaster_buildings(e_building_type type, int 
 // OG city_disasters.c rules.
 constexpr int DISASTER_HAPPINESS_LOSS = 15;
 constexpr int DISASTER_TICKS_PER_AMOUNT = 816;
-constexpr int HAILSTORM_ACTION_CREATED = 8;
-constexpr int HAILSTORM_CHANCE_CREATED = 25;
-constexpr int HAILSTORM_CHANCE_FIGHTER = 50;
-constexpr int HAILSTORM_CHANCE_OTHER = 75;
 constexpr int BLOOD_RIVER_MIN_AMOUNT = 3;
 constexpr int BLOOD_RIVER_MAX_AMOUNT = 9;
 constexpr int BLOOD_RIVER_RISK = 5000;
 constexpr int BLOOD_RIVER_WATER_SUPPLY_PER_DISTANCE = 3;
-
-bool event_manager_t::hailstorm_hits_as_fighter(figure* f) {
-    if (f->is_soldier() || f->is_enemy() || f->is_boat()) {
-        return true;
-    }
-    return f->type == FIGURE_CROCODILE || f->type == FIGURE_HYENA || f->type == FIGURE_HIPPO;
-}
-
-// OG city_disasters.c city_hailstorm_start: every figure dies on a roll of 0..99 <= its chance.
-void event_manager_t::city_hailstorm_start() {
-    int killed = 0;
-    for (int id = 1; id < MAX_FIGURES; id++) {
-        figure* f = figure_get(id);
-        if (!f->is_valid()) {
-            continue;
-        }
-        random_generate_next();
-        const int roll = (uint16_t)random_short() % 100;
-        int chance = HAILSTORM_CHANCE_OTHER;
-        if (f->action_state == HAILSTORM_ACTION_CREATED) {
-            chance = HAILSTORM_CHANCE_CREATED;
-        } else if (hailstorm_hits_as_fighter(f)) {
-            chance = HAILSTORM_CHANCE_FIGHTER;
-        }
-        if (roll <= chance && f->is_alive()) {
-            f->kill();
-            killed++;
-        }
-    }
-    events::emit(event_sound_track{"plague_hailstorm"});
-    city_houses().change_happiness(-DISASTER_HAPPINESS_LOSS);
-    logs::info("[disaster] hailstorm killed=%d", killed);
-}
 
 int event_manager_t::nearest_water_distance(tile2i t, const std::vector<tile2i>& water, int limit) {
     int best = limit;
@@ -1596,7 +1559,7 @@ void event_manager_t::process_event(int id, bool via_event_trigger, int chain_ac
 
     case EVENT_TYPE_HAILSTORM:
         messages::popup("message_hailstorm", 0, 0);
-        city_hailstorm_start();
+        das_vm().script_call("start_hailstorm");
         break;
 
     case EVENT_TYPE_BLOOD_RIVER:

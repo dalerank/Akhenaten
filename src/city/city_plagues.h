@@ -6,6 +6,7 @@
 struct city_plagues_t {
     int32_t locusts_countdown;
     int32_t frogs_countdown;
+    int32_t hailstorm_countdown;
     int32_t mummies_max;
 
     void reset();

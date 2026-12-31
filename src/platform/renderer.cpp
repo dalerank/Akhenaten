@@ -29,6 +29,7 @@
 #include <algorithm>
 #include <climits>
 #include <map>
+#include <random>
 #include <set>
 #include <tuple>
 #include <vector>
@@ -284,6 +285,63 @@ void graphics_renderer_interface::fill_rect(vec2i start, vec2i size, color color
                            (color & COLOR_CHANNEL_ALPHA) >> COLOR_BITSHIFT_ALPHA);
     SDL_Rect rect = {start.x, start.y, size.x + 1, size.y + 1};
     SDL_RenderFillRect(data.renderer, &rect);
+}
+
+void graphics_renderer_interface::draw_dot_rows(vec2i start, vec2i size, int step, uint32_t seed, color color) {
+    if (step <= 0 || defer_to_sink([=] { g_render.draw_dot_rows(start, size, step, seed, color); })) {
+        return;
+    }
+    g_renderer_data.flush_sprites();
+    render_stats::note_primitive();
+    main_thread::check("graphics_renderer_interface::draw_dot_rows");
+    auto& data = g_renderer_data;
+    render_stats::note_break();
+
+    std::vector<SDL_Point> dots;
+    dots.reserve((size_t)std::max(0, size.y) * (std::max(0, size.x) / step + 1));
+    std::minstd_rand random(seed);
+    for (int y = 0; y < size.y; ++y) {
+        for (int x = (int)(random() % step); x < size.x; x += step) {
+            dots.push_back({start.x + x, start.y + y});
+        }
+    }
+    SDL_SetRenderDrawColor(data.renderer, (color & COLOR_CHANNEL_RED) >> COLOR_BITSHIFT_RED,
+      (color & COLOR_CHANNEL_GREEN) >> COLOR_BITSHIFT_GREEN, (color & COLOR_CHANNEL_BLUE) >> COLOR_BITSHIFT_BLUE,
+      (color & COLOR_CHANNEL_ALPHA) >> COLOR_BITSHIFT_ALPHA);
+    SDL_RenderDrawPoints(data.renderer, dots.data(), (int)dots.size());
+}
+
+void graphics_renderer_interface::turn_grey(vec2i start, vec2i size, int brightness, vec2i limits) {
+    if (size.x <= 0 || size.y <= 0 || defer_to_sink([=] { g_render.turn_grey(start, size, brightness, limits); })) {
+        return;
+    }
+    render_stats::note_primitive();
+    main_thread::check("graphics_renderer_interface::turn_grey");
+    auto& data = g_renderer_data;
+    render_stats::note_break();
+
+    std::vector<color> pixels((size_t)size.x * size.y);
+    if (!save_screen_buffer(pixels.data(), start.x, start.y, size.x, size.y, size.x)) {
+        return;
+    }
+    for (color& pixel : pixels) {
+        const int red = (pixel & COLOR_CHANNEL_RED) >> COLOR_BITSHIFT_RED;
+        const int blue = (pixel & COLOR_CHANNEL_BLUE) >> COLOR_BITSHIFT_BLUE;
+        const color grey = (color)std::clamp((red + blue) / 2 + brightness, limits.x, limits.y);
+        pixel = COLOR_CHANNEL_ALPHA | grey << COLOR_BITSHIFT_RED | grey << COLOR_BITSHIFT_GREEN
+                | grey << COLOR_BITSHIFT_BLUE;
+    }
+
+    SDL_Texture* texture
+      = SDL_CreateTexture(data.renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STATIC, size.x, size.y);
+    if (!texture) {
+        return;
+    }
+    SDL_UpdateTexture(texture, nullptr, pixels.data(), size.x * (int)sizeof(color));
+    SDL_SetTextureBlendMode(texture, SDL_BLENDMODE_NONE);
+    const SDL_Rect dst{start.x, start.y, size.x, size.y};
+    SDL_RenderCopy(data.renderer, texture, nullptr, &dst);
+    SDL_DestroyTexture(texture);
 }
 
 static void apply_texture_scale_mode(SDL_Texture* texture, bool linear) {

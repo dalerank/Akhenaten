@@ -78,6 +78,20 @@ namespace ui {
             }
         }
 
+        void dot_rows(vec2i pos, vec2i size, int step, uint32_t seed, color clr) {
+            record_scope rec;
+            if (rec) {
+                g_render.draw_dot_rows(pos, size, step, seed, clr);
+            }
+        }
+
+        void turn_grey(vec2i pos, vec2i size, int brightness, vec2i limits) {
+            record_scope rec;
+            if (rec) {
+                g_render.turn_grey(pos, size, brightness, limits);
+            }
+        }
+
         void line(vec2i from, vec2i to, color clr) {
             record_scope rec;
             if (rec) {

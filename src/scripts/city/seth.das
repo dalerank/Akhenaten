@@ -3,6 +3,7 @@ module seth
 require engine_natives
 require game/figures/batalions
 require game/figures/beast_raids
+require game/city/hailstorm
 
 struct SethRules {
     crushed_enemies : int = 10

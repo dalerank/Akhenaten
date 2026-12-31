@@ -77,6 +77,14 @@ void __ui_fill_rect(vec2i pos, vec2i size, unsigned int c) {
     ui::fill_rect(pos, size, (color)c);
 }
 ANK_FUNCTION(__ui_fill_rect);
+void __ui_dot_rows(vec2i pos, vec2i size, int step, unsigned int seed, unsigned int c) {
+    ui::draw::dot_rows(ui::current_offset() + pos, size, step, seed, (color)c);
+}
+ANK_FUNCTION(__ui_dot_rows);
+void __ui_turn_grey(vec2i pos, vec2i size, int brightness, vec2i limits) {
+    ui::draw::turn_grey(ui::current_offset() + pos, size, brightness, limits);
+}
+ANK_FUNCTION(__ui_turn_grey);
 void __ui_border(vec2i pos, vec2i size, unsigned int c) {
     ui::border(pos, size, (color)c);
 }

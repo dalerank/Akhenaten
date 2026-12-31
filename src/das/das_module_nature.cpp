@@ -128,6 +128,7 @@ namespace das {
         PlaguesAnnotation(ModuleLibrary& ml) : ManagedStructureAnnotation("Plagues", ml) {
             addField<DAS_BIND_MANAGED_FIELD(locusts_countdown)>("locusts_countdown", "locusts_countdown");
             addField<DAS_BIND_MANAGED_FIELD(frogs_countdown)>("frogs_countdown", "frogs_countdown");
+            addField<DAS_BIND_MANAGED_FIELD(hailstorm_countdown)>("hailstorm_countdown", "hailstorm_countdown");
             addField<DAS_BIND_MANAGED_FIELD(mummies_max)>("mummies_max", "mummies_max");
         }
     };

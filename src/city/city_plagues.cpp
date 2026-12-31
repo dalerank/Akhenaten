@@ -47,6 +47,9 @@ void city_plagues_t::decrease_countdowns() {
     if (frogs_countdown > 0) {
         frogs_countdown--;
     }
+    if (hailstorm_countdown > 0) {
+        hailstorm_countdown--;
+    }
 }
 
 void city_plagues_t::update_day() {

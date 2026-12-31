@@ -82,6 +82,8 @@ namespace ui {
         void rect(vec2i pos, vec2i size, color clr);
         void shade_rect(vec2i pos, vec2i size, int alpha);
         void line(vec2i from, vec2i to, color clr);
+        void dot_rows(vec2i pos, vec2i size, int step, uint32_t seed, color clr);
+        void turn_grey(vec2i pos, vec2i size, int brightness, vec2i limits);
         void hline(vec2i pos, int width, color clr);
         void vline(vec2i pos, int height, color clr);
         void pixel(vec2i pos, color clr);

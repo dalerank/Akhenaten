@@ -126,6 +126,7 @@ require city/ra
 require city/ptah
 require city/seth
 require city/bast
+require city/hailstorm
 require city/environment_rules
 require city/difficulty_levels
 require city/routing_rules

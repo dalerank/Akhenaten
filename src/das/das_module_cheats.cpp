@@ -87,7 +87,6 @@ namespace {
         static void start_disease(int32_t people, int32_t plague_people) {
             city_health().start_disease(people, true, plague_people);
         }
-        static void start_hailstorm() { event_manager_t::city_hailstorm_start(); }
         static void remove_figures(e_figure_type type) { city_figures().remove_figures(type); }
 
         static void population_milestone() { city_population().reached_milestone(true); }
@@ -327,7 +326,6 @@ static void das_bind_city_cheats(das::Module& module, das::ModuleLibrary& lib) {
     add_figure_cheat<DAS_BIND_FUN(B::heal_house)>(module, lib, "heal_house", {"b"});
     add_cheat<DAS_BIND_FUN(B::infect_city)>(module, lib, "infect_city");
     add_cheat<DAS_BIND_FUN(B::start_disease)>(module, lib, "start_disease", {"people", "plague_people"});
-    add_cheat<DAS_BIND_FUN(B::start_hailstorm)>(module, lib, "start_hailstorm");
     add_cheat<DAS_BIND_FUN(B::remove_figures)>(module, lib, "remove_figures", {"type"});
     add_cheat<DAS_BIND_FUN(B::population_milestone)>(module, lib, "population_milestone");
     add_cheat<DAS_BIND_FUN(B::set_prosperity_rating)>(module, lib, "set_prosperity_rating", {"value"});

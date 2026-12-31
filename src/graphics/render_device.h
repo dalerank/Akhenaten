@@ -78,6 +78,8 @@ struct graphics_renderer_interface {
     void draw_pixel(vec2i pixel, color color);
     void draw_rect(vec2i start, vec2i size, color color);
     void fill_rect(vec2i start, vec2i size, color color);
+    void draw_dot_rows(vec2i start, vec2i size, int step, uint32_t seed, color color);
+    void turn_grey(vec2i start, vec2i size, int brightness, vec2i limits);
     uint16_t material(texture_handle texture, int blend, bool linear);
     void draw_sprite(const sprite_draw_t& sprite);
     void set_sink(render_sink_t* sink);

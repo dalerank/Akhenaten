@@ -304,6 +304,8 @@ void das_bind_animals(das::Module& module, das::ModuleLibrary& lib) {
       "B::animal_can_travel")
       ->args({"from", "to"});
     addExtern<DAS_BIND_FUN(B::random_short)>(module, lib, "random_short", read, "B::random_short");
+    addExtern<DAS_BIND_FUN(random_hash)>(module, lib, "random_hash", SideEffects::none, "random_hash")
+      ->args({"a", "b", "c"});
     addExtern<DAS_BIND_FUN(B::random_crt)>(module, lib, "random_crt", change_external, "B::random_crt");
     addExtern<DAS_BIND_FUN(B::random_around_point), SimNode_ExtFuncCallAndCopyOrMove>(module, lib,
       "random_around_point", change_external, "B::random_around_point")
