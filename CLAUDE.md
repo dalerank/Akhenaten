@@ -304,10 +304,9 @@ src/
 ├── events/       typed event bus infrastructure
 ├── app/          application shell (SDL event loop, input/HUD modules)
 ├── core/         utilities (CRC32, ZIP, threading, math, logging)
-├── debug/        tile overlay / ImGui debug registration
 ├── dev/          dev tooling (console commands, event history)
 ├── das/          daScript runtime: the game VM (das_vm.h), bindings, --das-run
-├── scripts/      embedded game das (figures, buildings, missions, overlays, windows) 
+├── scripts/      embedded game das (figures, buildings, missions, overlays, windows, debug overlays) 
 ├── localization/ texts of every language (*.loc: tables read as data, never run)
 └── platform/     platform-specific code (Android, Vita, Switch)
 ```

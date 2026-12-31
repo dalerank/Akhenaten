@@ -125,5 +125,5 @@ struct DifficultyOptionsWindow : ModalWindow {
 
 - Windows must go through `window_manager()`, not drawn directly
 - Widgets called from main game loop — not modal, not pushed to window stack
-- Game UI goes through `ui::` (the game UI ImGui context); stock ImGui widgets only in debug overlays
-  (`src/debug/`), not in regular windows/widgets
+- Game UI goes through `ui::` (the game UI ImGui context); stock ImGui widgets only in the debug windows
+  (`src/scripts/debug/`, `src/dev/`), not in regular windows/widgets

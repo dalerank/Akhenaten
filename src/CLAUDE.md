@@ -24,10 +24,9 @@
 | `input/` | Mouse, keyboard, touch, hotkey handling |
 | `sound/` | Music, speech, effects, city ambient sounds |
 | `net/` | Networking / remote services |
-| `debug/` | Tile overlay / ImGui debug registration modules |
 | `dev/` | Dev tooling: the console, event history ringbuffer (console commands are `[console_command]` functions in `scripts/console_*.das`) |
 | `das/` | daScript runtime: the game VM (`das_vm.h`), modules bound to das, script reload; natives of the tests (`das/test/`) |
-| `scripts/` | Embedded game das (figures, buildings, missions, overlays, windows) |
+| `scripts/` | Embedded game das (figures, buildings, missions, overlays, windows); `scripts/debug/`: debug overlays (`[debug_overlay]` functions) and the panels of the debug window |
 | `localization/` | Texts of every language (`*.loc`): tables read as data, never run |
 | `platform/` | Platform-specific init code (Android, PS Vita, Nintendo Switch) |
 | `events/` | Typed event bus infrastructure (`g_city_events`) |
