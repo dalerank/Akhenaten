@@ -239,12 +239,22 @@ namespace {
         static void figure_default_post_load(figure& f) { f.dcast()->figure_impl::on_post_load(); }
         static void figure_set_animation_frame(figure& f, int32_t frame) { f.animctx.frame = (uint16_t)frame; }
 
+        static const xstring& animation_key(const char* text) {
+            static std::array<xstring, 1024> keys;
+            const char* wanted = text ? text : "";
+            xstring& key = keys[(uintptr_t(wanted) >> 3) % keys.size()];
+            if (!key.equal(wanted) || !key.c_str()) {
+                key = wanted;
+            }
+            return key;
+        }
+
         static void figure_set_animation(figure& f, const char* key) {
-            f.dcast()->image_set_animation(xstring(key ? key : ""));
+            f.dcast()->image_set_animation(animation_key(key));
         }
 
         static int32_t figure_first_image(figure& f, const char* key) {
-            return f.dcast()->anim(xstring(key ? key : "")).first_img();
+            return f.dcast()->anim(animation_key(key)).first_img();
         }
 
         static void* figure_runtime_data(figure& f) { return f.runtime_data; }
