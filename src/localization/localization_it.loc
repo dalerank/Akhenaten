@@ -683,6 +683,7 @@ localization_it = [
   {key:"#mummy_city_is_good", text:"Una città in ordine. Peccato che debba ridursi in polvere."}
   {key:"#mummy_city_is_amazing", text:"Che gloria! Infesterò ogni splendida strada."}
   {key:"#figure_governor", text:"Governatore"}
+  {key:"#figure_drunkard", text:"Ubriacone"}
   {key:"#figure_barbarian_archer", text:"Arciere barbaro nemico"}
   {key:"#figure_barbarian_sword", text:"Spadaccino barbaro nemico"}
   {key:"#figure_barbarian_transport_ship", text:"Nave da trasporto barbara nemica"}

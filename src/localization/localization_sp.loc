@@ -1127,7 +1127,7 @@ localization_sp = [
   {key:"#mummy_city_is_amazing", text:"¡Qué gloria! Embrujaré cada calle espléndida."},
   {key:"#figure_pharaoh", group:64, id:110},
   {key:"#figure_governor", text:"Gobernador"},
-  {key:"#figure_drunkard", group:64, id:112},
+  {key:"#figure_drunkard", text:"Borracho"},
 
   {key:"#figure_barbarian_archer", text:"Arquero bárbaro enemigo"},
   {key:"#figure_barbarian_sword", text:"Espadachín bárbaro enemigo"},

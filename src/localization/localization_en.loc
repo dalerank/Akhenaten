@@ -1491,7 +1491,7 @@ localization_en = [
   { key: "#mummy_city_is_amazing", text: "Such glory! I will haunt every splendid street." }
   {key: "#figure_pharaoh", group:64, id:110 }
   {key: "#figure_governor", text: "Governor" }
-  {key: "#figure_drunkard", group:64, id:112 }
+  {key: "#figure_drunkard", text: "Drunkard" }
 
   {key: "#figure_barbarian_archer", text : "Enemy Barbarian Archer" }
   {key: "#figure_barbarian_sword", text : "Enemy Barbarian Swordman" }

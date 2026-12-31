@@ -39,7 +39,7 @@ struct DrunkardWalker : ServiceWalker {
                 Anim back { pack = Pack.spr_main; id = 203; max_frames = 12 }
                 Anim womit { pack = Pack.spr_main; id = 204; max_frames = 12; duration = 4 }
                 Anim death { pack = Pack.spr_main; id = 205; max_frames = 8; loop = false }
-                Anim big_image { pack = Pack.unloaded; id = 25; offset = int(FigureType.drunkard) }
+                Anim big_image { pack = Pack.unloaded; id = 25; offset = int(FigureType.plagued_citizen) }
             }
 
             sounds {
