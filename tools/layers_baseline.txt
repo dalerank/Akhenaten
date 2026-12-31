@@ -24,7 +24,6 @@ building/building_impl.cpp -> widget/city/ornaments.h
 building/building_industry_office.cpp -> graphics/text.h
 building/building_industry_office.cpp -> graphics/view/view.h
 building/building_pavilion.cpp -> widget/city/ornaments.h
-building/building_ship_bridge.h -> graphics/view/view.h
 building/building_shipyard.cpp -> widget/city/ornaments.h
 building/building_storage_yard.cpp -> widget/city/ornaments.h
 building/building_wharf.cpp -> graphics/graphics.h

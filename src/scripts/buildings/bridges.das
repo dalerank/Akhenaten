@@ -31,11 +31,7 @@ struct LowBridge : Bridge {
             damage_risk = 0
 
             meta { text_id = 70; help_link = "message_game_concept_water_crossings" }
-
-            low_bridge {
-                max_length = 5
-                min_length = 2
-            }
+            span { min_length = 2; max_length = 5 }
         }
         let style = p.add_bridge_style(Pack.terrain, 63)
         p.bridge_part(style, BridgePart.ramp_dir_0, 3, int2(0, -30))
@@ -52,10 +48,7 @@ struct ShipBridge : Bridge {
     function config(var p : building_static_params) {
         self.bridge_config(p)
         p {
-            ship_bridge {
-                max_length = 40
-                min_length = 5
-            }
+            span { min_length = 5; max_length = 40 }
         }
     }
 }

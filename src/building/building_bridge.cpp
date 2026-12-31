@@ -1,6 +1,6 @@
 #include "building_bridge.h"
 
-#include "building_ship_bridge.h"
+#include "core/image_ids.h"
 #include "grid/bridge_grid.h"
 #include "grid/property.h"
 #include "grid/sprite.h"
@@ -9,23 +9,16 @@
 
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(building_low_bridge);
 
+static const building_span_rule& bridge_span(bool is_ship_bridge) {
+    return building_static_params::get(is_ship_bridge ? BUILDING_UNUSED_SHIP_BRIDGE_83 : BUILDING_LOW_BRIDGE).span;
+}
+
 int bridge_span_max_length(bool is_ship_bridge) {
-    if (is_ship_bridge) {
-        const uint8_t v = building_ship_bridge::current_params().max_length;
-        return v > 0 ? v : 40;
-    }
-    const uint8_t v = building_low_bridge::current_params().max_length;
-    // OG BRIDGE_MAX_OPEN_WATER_TILES=4 → max total span 5 (start + 3 mid + end).
-    return v > 0 ? v : 5;
+    return bridge_span(is_ship_bridge).max_length;
 }
 
 int bridge_span_min_length(bool is_ship_bridge) {
-    if (is_ship_bridge) {
-        const uint8_t v = building_ship_bridge::current_params().min_length;
-        return v > 0 ? v : 5;
-    }
-    const uint8_t v = building_low_bridge::current_params().min_length;
-    return v > 0 ? v : 2;
+    return bridge_span(is_ship_bridge).min_length;
 }
 
 const bridge_part_draw_t* bridge_style_t::find(int part) const {
@@ -43,6 +36,39 @@ static void enqueue_bridge_image(painter &ctx, int image_id, vec2i pixel, color 
     command.pixel = pixel;
     command.mask = color_mask;
     command.scale = 1.f;
+}
+
+// C3 ship-bridge frames (7–12, 14–15). Sprite 13 is undrawn (Julius). Unused in Pharaoh menus.
+static void city_draw_ship_bridge_tile(painter& ctx, int x, int y, int bridge_sprite_id, color color_mask) {
+    int image_id = image_id_from_group(GROUP_BUILDING_BRIDGE);
+    switch (bridge_sprite_id) {
+    case 7:
+        enqueue_bridge_image(ctx, image_id + 11, {x - 3, y - 50}, color_mask);
+        break;
+    case 8:
+        enqueue_bridge_image(ctx, image_id + 6, {x - 1, y - 12}, color_mask);
+        break;
+    case 9:
+        enqueue_bridge_image(ctx, image_id + 9, {x - 30, y - 12}, color_mask);
+        break;
+    case 10:
+        enqueue_bridge_image(ctx, image_id + 8, {x - 23, y - 53}, color_mask);
+        break;
+    case 11:
+        enqueue_bridge_image(ctx, image_id + 10, {x, y - 37}, color_mask);
+        break;
+    case 12:
+        enqueue_bridge_image(ctx, image_id + 7, {x + 7, y - 38}, color_mask);
+        break;
+    case 14:
+        enqueue_bridge_image(ctx, image_id + 13, {x, y - 38}, color_mask);
+        break;
+    case 15:
+        enqueue_bridge_image(ctx, image_id + 12, {x + 7, y - 38}, color_mask);
+        break;
+    default:
+        break;
+    }
 }
 
 void city_draw_bridge(vec2i pixel, tile2i point, painter &ctx) {

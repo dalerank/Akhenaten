@@ -173,6 +173,12 @@ struct building_irrigation_rule {
 };
 ANK_CONFIG_STRUCT(building_irrigation_rule, value, radius)
 
+struct building_span_rule {
+    uint8_t min_length = 0;
+    uint8_t max_length = 0;
+};
+ANK_CONFIG_STRUCT(building_span_rule, min_length, max_length)
+
 enum e_building_state : uint8_t {
     BUILDING_STATE_UNUSED = 0,
     BUILDING_STATE_VALID = 1,
