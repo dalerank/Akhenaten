@@ -216,6 +216,10 @@ namespace das {
               "destination_building_id");
             addField<DAS_BIND_MANAGED_FIELD(empire_service)>("empire_service", "empire_service");
             addField<DAS_BIND_MANAGED_FIELD(request_event_id)>("request_event_id", "request_event_id");
+            addField<DAS_BIND_MANAGED_FIELD(missile_attack_timeout)>("missile_attack_timeout",
+              "missile_attack_timeout");
+            addField<DAS_BIND_MANAGED_FIELD(missile_attack_formation_id)>("missile_attack_formation_id",
+              "missile_attack_formation_id");
             addField<DAS_BIND_MANAGED_FIELD(enemy_type)>("enemy_type", "enemy_type");
             addField<DAS_BIND_MANAGED_FIELD(enemy_batalion_index)>("enemy_batalion_index", "enemy_batalion_index");
         }

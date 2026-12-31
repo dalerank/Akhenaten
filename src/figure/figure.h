@@ -75,6 +75,13 @@ enum e_figure_flag {
     e_figure_flag_scared = 1 << 7,
 };
 
+enum e_flight_step : uint8_t {
+    FLIGHT_STEP_FLYING,
+    FLIGHT_STEP_CROSSING,
+    FLIGHT_STEP_LANDED,
+    FLIGHT_STEP_EXPIRED,
+};
+
 class figure {
 public:
     using ptr_buffer_t = char[16];
@@ -351,6 +358,7 @@ public:
     void set_cross_country_direction(int x_src, int y_src, int x_dst, int y_dst, int is_missile);
     void set_cross_country_destination(tile2i dst);
     bool move_ticks_cross_country(int num_ticks);
+    e_flight_step fly_cross_country(int speed, int max_ticks);
 
     void cross_country_update_delta();
     void cross_country_advance_x();

@@ -24,7 +24,6 @@ missile_rules_t DAS_CONFIG_TABLE(missile_rules);
 hunter_spear_rules_t DAS_CONFIG_TABLE(hunter_spear_rules);
 
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(figure_hunter_spear);
-REPLICATE_STATIC_PARAMS_FROM_CONFIG(figure_arrow);
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(figure_spear);
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(figure_antelope_hunter_javelin);
 
@@ -140,7 +139,7 @@ void figure_missile::main_image_update() {
 }
 
 // OG missile_hit_target: first non-corpse figure on tile in the citizen/ship band.
-static figure_id arrow_missile_hit_target(tile2i tile) {
+figure_id city_target_at(tile2i tile) {
     int fid = map_figure_id_get(tile);
     while (fid > 0) {
         figure *f = figure_get(fid);
@@ -205,70 +204,6 @@ int missile_og_damage(int attack, int defense) {
     const auto &r = missile_rules;
     const int damage = ((r.damage_base - defense) / r.max_defense) * attack;
     return damage < 0 ? 0 : damage;
-}
-
-void figure_arrow::figure_action() {
-    base.use_cross_country = true;
-    base.progress_on_tile++;
-    if (base.progress_on_tile > missile_rules.flight_ticks) {
-        poof();
-        return;
-    }
-
-    const bool should_die = base.move_ticks_cross_country(missile_rules.speed);
-    const figure_id target_id = arrow_missile_hit_target(tile());
-    if (!target_id) {
-        if (should_die) {
-            poof();
-        }
-        return;
-    }
-
-    figure *target = figure_get(target_id);
-    formation* m = formations().get(target->formation_id);
-    int bonus = 0;
-    if (target->faction_id == 1 && m) {
-        bonus = (m->experience + 10) / 20;
-    }
-    const int defense = missile_og_defense(target, m, target->missile_defense_value() + bonus);
-    // OG: attack from figure_properties[FIGURE_ARROW], not shooter.
-    int attack = params().missile_attack_value;
-    if (attack <= 0) {
-        attack = runtime_data().missile_attack_value;
-    }
-    const int damage = missile_og_damage(attack, defense);
-    const int max_damage = target->max_damage();
-    const int total = target->damage + damage;
-    if (total > max_damage) {
-        target->damage = max_damage + 1;
-        target->kill();
-        target->wait_ticks = 0;
-        target->play_die_sound();
-        if (m) {
-            m->update_morale_after_death();
-        }
-    } else {
-        target->damage = (uint8_t)total;
-    }
-
-    if (m && target->formation_id) {
-        m->missile_attack_timeout = missile_rules.attack_timeout;
-        figure *sh = shooter();
-        m->missile_attack_formation_id = sh ? sh->formation_id : 0;
-    }
-
-    poof();
-}
-
-void figure_arrow::main_image_update() {
-    // OG missile_set_image: arrow_image_offset + 16-dir frame.
-    const auto &r = missile_rules;
-    int dir = direction() - 2 * map_view_orientation();
-    if (dir < 0) {
-        dir += r.image_directions;
-    }
-    dir %= r.image_directions;
-    base.main_image_id = anim(animkeys().walk).first_img() + r.arrow_image_offset + dir;
 }
 
 void figure_missile::cart_image_update() {
@@ -420,7 +355,7 @@ void figure_spear::figure_action() {
     }
 
     const bool should_die = base.move_ticks_cross_country(r.speed);
-    const figure_id target_id = arrow_missile_hit_target(tile());
+    const figure_id target_id = city_target_at(tile());
     figure *sh = shooter();
     const int shooter_formation = sh ? sh->formation_id : 0;
 

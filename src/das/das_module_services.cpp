@@ -17,6 +17,8 @@
 
 DAS_BASE_BIND_ENUM_FACTORY(e_house_coverage, "HouseCoverage")
 DAS_BASE_BIND_ENUM_CAST(e_house_coverage, "HouseCoverage")
+DAS_BASE_BIND_ENUM_FACTORY(e_flight_step, "FlightStep")
+DAS_BASE_BIND_ENUM_CAST(e_flight_step, "FlightStep")
 
 namespace {
 
@@ -48,6 +50,11 @@ namespace {
         }
 
         static bool move_cross_country(figure& f, int32_t ticks) { return f.move_ticks_cross_country(ticks); }
+
+        static e_flight_step fly_cross_country(figure& f, int32_t speed, int32_t max_ticks) {
+            return f.fly_cross_country(speed, max_ticks);
+        }
+
         static void set_destination_building(figure& f, int32_t id) { f.set_destination((building_id)id); }
 
         static void hand_path_to(figure& f, building& target) {
@@ -196,6 +203,8 @@ void das_bind_services(das::Module& module, das::ModuleLibrary& lib) {
       ->args({"f", "tile"});
     addExtern<DAS_BIND_FUN(B::move_cross_country)>(module, lib, "move_cross_country", change, "B::move_cross_country")
       ->args({"f", "ticks"});
+    addExtern<DAS_BIND_FUN(B::fly_cross_country)>(module, lib, "fly_cross_country", change, "B::fly_cross_country")
+      ->args({"f", "speed", "max_ticks"});
     addExtern<DAS_BIND_FUN(B::set_destination_building)>(module, lib, "set_destination_building", change,
       "B::set_destination_building")
       ->args({"f", "id"});

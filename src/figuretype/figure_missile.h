@@ -12,8 +12,6 @@ struct missile_rules_t {
     int16_t flight_ticks = 120;
     int16_t max_defense = 20;
     int16_t damage_base = 30;
-    int16_t arrow_image_offset = 16;
-    int16_t image_directions = 16;
     int16_t spear_image_directions = 32;
     int16_t spear_orientation_mult = 4;
     int16_t facing_away_penalty = 4;
@@ -22,9 +20,8 @@ struct missile_rules_t {
     int16_t attack_timeout = 6;
     int16_t docked_warship_bonus = 2;
 };
-ANK_CONFIG_STRUCT(missile_rules_t, speed, flight_ticks, max_defense, damage_base, arrow_image_offset, image_directions,
-  spear_image_directions, spear_orientation_mult, facing_away_penalty, single_line_bonus, mop_up_penalty,
-  attack_timeout, docked_warship_bonus)
+ANK_CONFIG_STRUCT(missile_rules_t, speed, flight_ticks, max_defense, damage_base, spear_image_directions,
+  spear_orientation_mult, facing_away_penalty, single_line_bonus, mop_up_penalty, attack_timeout, docked_warship_bonus)
 
 extern missile_rules_t missile_rules;
 
@@ -41,6 +38,7 @@ extern hunter_spear_rules_t hunter_spear_rules;
 // Shared OG missiles.c combat helpers (arrow + bolt).
 int missile_og_defense(figure *target, formation *legion, int defense);
 int missile_og_damage(int attack, int defense);
+figure_id city_target_at(tile2i tile);
 
 class figure_missile : public figure_impl {
 public:
@@ -73,15 +71,6 @@ class figure_hunter_spear : public figure_missile {
 public:
     FIGURE_METAINFO(FIGURE_HUNTER_SPEAR, figure_hunter_spear)
     figure_hunter_spear(figure *f) : figure_missile(f) {}
-
-    virtual void figure_action() override;
-    virtual void main_image_update() override;
-};
-
-class figure_arrow : public figure_missile {
-public:
-    FIGURE_METAINFO(FIGURE_ARROW, figure_arrow)
-    figure_arrow(figure *f) : figure_missile(f) {}
 
     virtual void figure_action() override;
     virtual void main_image_update() override;

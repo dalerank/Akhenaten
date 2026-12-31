@@ -256,6 +256,7 @@ namespace {
             add_range<e_ferry_placement, FERRY_PLACEMENT_NONE, FERRY_PLACEMENT_FIRST_EXISTING>("e_ferry_placement");
             add_range<e_terrain_image_context, CONTEXT_WATER, CONTEXT_GRASSCORNERS>("e_terrain_image_context");
             add_range<e_cursor_look, CURSOR_LOOK_ARROW, CURSOR_LOOK_TRADE>("e_cursor_look");
+            add_range<e_flight_step, FLIGHT_STEP_FLYING, FLIGHT_STEP_EXPIRED>("e_flight_step");
 
             const std::vector<token> transport_actions
               = {{"ACTION_211_TRANSPORT_SHIP_WAITING", ACTION_211_TRANSPORT_SHIP_WAITING},

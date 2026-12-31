@@ -19,6 +19,7 @@
 #include "game/localization.h"
 #include "graphics/elements/ui.h"
 #include "grid/grid.h"
+#include "grid/orientation.h"
 #include "grid/building.h"
 #include "grid/terrain.h"
 #include "grid/bridge.h"
@@ -316,11 +317,20 @@ void figure_impl::drop_route_if_heading_into_non_ferry_water() {
 
 void figure_impl::main_image_update() {
     OZZY_PROFILER_FUNCTION();
-    if (base.state == FIGURE_STATE_DYING) {
+    if (params().image_directions) {
+        directed_image_update();
+    } else if (base.state == FIGURE_STATE_DYING) {
         base.main_image_id = base.animctx.start_frame() + base.animctx.current_frame();
     } else {
         base.main_image_id = base.animctx.start_frame() + base.figure_image_direction() + 8 * base.animctx.current_frame();
     }
+}
+
+void figure_impl::directed_image_update() {
+    const auto& p = params();
+    const int directions = p.image_directions;
+    const int frame = (base.direction - directions / 8 * map_view_orientation() + directions) % directions;
+    base.main_image_id = anim(base.animctx.key).first_img() + p.image_offset + frame;
 }
 
 void figure_impl::kill() {

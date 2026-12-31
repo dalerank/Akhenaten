@@ -60,6 +60,7 @@ public:
     int cart_load_offset() const;
     void set_cart_offset(int direction) const;
     virtual void main_image_update();
+    void directed_image_update();
     virtual e_minimap_figure_color minimap_color() const;
     virtual const animations_t& anim() const { return params().animations; }
     virtual void kill();

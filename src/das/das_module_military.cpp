@@ -53,6 +53,11 @@ namespace {
             return id ? figure_get(id) : nullptr;
         }
 
+        static figure* city_target_at(const tile2i& tile) {
+            const figure_id id = ::city_target_at(tile);
+            return id ? figure_get(id) : nullptr;
+        }
+
         static int32_t missile_damage(figure& target, int32_t attack, int32_t defense) {
             formation* legion = formations().get(target.formation_id);
             return missile_og_damage(attack, missile_og_defense(&target, legion, defense));
@@ -210,6 +215,8 @@ void das_bind_military(das::Module& module, das::ModuleLibrary& lib) {
     addExtern<DAS_BIND_FUN(B::fire_missile)>(module, lib, "fire_missile", change, "B::fire_missile")
       ->args({"f", "target", "missile"});
     addExtern<DAS_BIND_FUN(B::attack_target_at)>(module, lib, "attack_target_at", read, "B::attack_target_at")
+      ->args({"tile"});
+    addExtern<DAS_BIND_FUN(B::city_target_at)>(module, lib, "city_target_at", read, "B::city_target_at")
       ->args({"tile"});
     addExtern<DAS_BIND_FUN(B::missile_damage)>(module, lib, "missile_damage", read, "B::missile_damage")
       ->args({"target", "attack", "defense"});
