@@ -30,15 +30,16 @@ function find_water_tiles(var lift : Building) {
     }
 }
 
-function is_at_river(var lift : Building) : bool {
-    return lift.input_tile(0).has_terrain(TERRAIN_WATER) || lift.input_tile(1).has_terrain(TERRAIN_WATER)
+function gets_river_water(var lift : Building) : bool {
+    return (!blood_river_active()
+        && (lift.input_tile(0).has_terrain(TERRAIN_WATER) || lift.input_tile(1).has_terrain(TERRAIN_WATER)))
 }
 
 [script_call]
 function find_water_for_lifts() {
     each_building(BuildingType.water_lift, $(var lift : Building) {
         lift.find_water_tiles()
-        lift.has_water_access = uint8(lift.is_at_river() ? RIVER_WATER : 0)
+        lift.has_water_access = uint8(lift.gets_river_water() ? RIVER_WATER : 0)
     })
 }
 
@@ -167,7 +168,7 @@ struct WaterLift : Waterside {
     function update_day() {
         b.base_update_day()
         b.find_water_tiles()
-        if (b.is_at_river() && int(b.has_water_access) == 0) {
+        if (b.gets_river_water() && int(b.has_water_access) == 0) {
             b.has_water_access = uint8(RIVER_WATER)
         }
     }
