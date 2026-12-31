@@ -16,6 +16,7 @@
 #include <memory>
 #include <set>
 #include <string>
+#include <vector>
 
 using e_font_tokens_t = token_holder<e_font, FONT_SMALL_PLAIN, FONT_TYPES_MAX>;
 extern const e_font_tokens_t e_font_tokens;
@@ -173,9 +174,9 @@ private:
     std::array<e_font, FONT_TYPES_MAX> _raster_of;
     std::set<uint32_t> _missing_glyphs;
     std::set<uint32_t> _pending_glyphs;
+    vfs::path _symbols_font;
     std::unique_ptr<font_rasterizer> _rasterizer;
-    std::unique_ptr<font_rasterizer> _fallback_rasterizer;
-    bool _fallback_opened = false;
+    std::vector<std::unique_ptr<font_rasterizer>> _fallback_rasterizers;
     e_font_mode _mode = e_font_mode::sg3_bitmap;
     bool _ttf_layout = false;
     bool _dirty = false;

@@ -38,7 +38,7 @@ void ANK_REGISTER_CONFIG_ITERATOR(config_load_external_fonts) {
 
 const e_font_tokens_t ANK_CONFIG_ENUM(e_font_tokens);
 
-static constexpr pcstr FALLBACK_FONT = "data/NotoSansSC-Regular.ttf";
+static constexpr pcstr FALLBACK_FONTS[] = {"data/NotoSansKR-Regular.ttf", "data/NotoSansSC-Regular.ttf"};
 
 enum E_MULTIBYTE {
     MULTIBYTE_NONE = 0,
@@ -454,15 +454,14 @@ std::unique_ptr<font_rasterizer> fonts_t::open_font(const vfs::path& font, bool 
 }
 
 void fonts_t::make_rasterizer(const game_language& lang) {
-    const vfs::path symbols_font = custom_font.empty() ? lang.font.c_str() : custom_font.c_str();
+    _symbols_font = custom_font.empty() ? lang.font.c_str() : custom_font.c_str();
 
-    _rasterizer = _mode == e_font_mode::internal_glcd ? font_rasterizer_glcd() : open_font(symbols_font, true);
-    _fallback_rasterizer.reset();
-    _fallback_opened = symbols_font == FALLBACK_FONT;
+    _rasterizer = _mode == e_font_mode::internal_glcd ? font_rasterizer_glcd() : open_font(_symbols_font, true);
+    _fallback_rasterizers.clear();
 
     if (!_rasterizer) {
         // TTF missing or unreadable (common for incomplete installs) — use embedded 5x7.
-        logs::warn("font: TTF fill failed (%s) — using embedded GLCD fallback", symbols_font.c_str());
+        logs::warn("font: TTF fill failed (%s) — using embedded GLCD fallback", _symbols_font.c_str());
         _rasterizer = font_rasterizer_glcd();
     }
 }
@@ -480,14 +479,17 @@ void fonts_t::rasterize_glyph(const font_config& cfg, uint32_t codepoint, font_g
         return;
     }
 
-    if (!_fallback_opened) {
-        _fallback_opened = true;
-        _fallback_rasterizer = open_font(FALLBACK_FONT, false);
-    }
+    for (size_t i = 0; i < std::size(FALLBACK_FONTS); ++i) {
+        if (i == _fallback_rasterizers.size()) {
+            const bool is_main_font = _symbols_font == FALLBACK_FONTS[i];
+            _fallback_rasterizers.push_back(is_main_font ? nullptr : open_font(FALLBACK_FONTS[i], false));
+        }
 
-    font_glyph_bitmap other;
-    if (_fallback_rasterizer && _fallback_rasterizer->rasterize(cfg, codepoint, other)) {
-        bitmap = std::move(other);
+        font_glyph_bitmap other;
+        if (_fallback_rasterizers[i] && _fallback_rasterizers[i]->rasterize(cfg, codepoint, other)) {
+            bitmap = std::move(other);
+            return;
+        }
     }
 }
 
