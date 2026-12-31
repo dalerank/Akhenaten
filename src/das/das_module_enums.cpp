@@ -16,6 +16,7 @@
 #include "figuretype/figure_transport_ship.h"
 #include "figuretype/figure_war_ship.h"
 #include "graphics/font.h"
+#include "grid/grid.h"
 #include "grid/image_context.h"
 #include "grid/water_supply.h"
 #include "input/cursor_look.h"
@@ -335,6 +336,14 @@ void das_bind_enums(das::Module& module) {
 
     static const token_holder<e_building_state, BUILDING_STATE_UNUSED, BUILDING_STATE_COUNT> building_states;
     enums.add_holder<e_building_state>("e_building_state", building_states);
+
+    const std::vector<token> grid_ids = {
+#define AK_GRID_TOKEN(name, type) {#name, (int)e_grid_id::name},
+      AK_GRID_LIST(AK_GRID_TOKEN)
+#undef AK_GRID_TOKEN
+    };
+    enums.add(typeid(e_grid_id), "e_grid_id", (int)sizeof(e_grid_id),
+      std::is_signed_v<std::underlying_type_t<e_grid_id>>, grid_ids);
 
     enums.add_walker_actions();
     enums.add_aliases(typeid(e_event_subtype),

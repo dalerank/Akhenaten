@@ -109,6 +109,7 @@ void das_bind_reference(das::Module& module, das::ModuleLibrary& lib);
 void das_bind_city_state(das::Module& module, das::ModuleLibrary& lib);
 void das_bind_console(das::Module& module, das::ModuleLibrary& lib);
 void das_bind_debug(das::Module& module, das::ModuleLibrary& lib);
+void das_bind_debug_overlays(das::Module& module, das::ModuleLibrary& lib);
 void das_bind_cheats(das::Module& module, das::ModuleLibrary& lib);
 void das_bind_gatherers(das::Module& module, das::ModuleLibrary& lib);
 void das_bind_city_services(das::Module& module, das::ModuleLibrary& lib);

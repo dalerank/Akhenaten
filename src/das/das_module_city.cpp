@@ -1773,6 +1773,7 @@ public:
         das_bind_stores(*this, lib);
         das_bind_saved_state(*this, lib);
         das_bind_debug(*this, lib);
+        das_bind_debug_overlays(*this, lib);
         das_bind_cheats(*this, lib);
         das_bind_hooks(*this);
     }

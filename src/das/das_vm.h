@@ -4,6 +4,7 @@
 #include "core/config_reflect.h"
 #include "core/config_registry.h"
 #include "core/bstring.h"
+#include "core/point.h"
 #include "core/variant.h"
 #include "figure/figure_type.h"
 #include "overlays/city_overlay_fwd.h"
@@ -179,6 +180,8 @@ struct das_vm_t {
     bool building_preview(e_das_building_hook hook, e_building_type type, das_planner_preview& preview);
     int run_file(pcstr path);
     void console_call(pcstr name, console_args& args, console_output& out);
+    void draw_tile_overlay(const xstring& name, tile2i tile, vec2i pixel);
+    void draw_screen_overlay(const xstring& name);
     void game_event(const xstring& name, const bvariant_map& payload);
     bvariant script_call(pcstr name, std::initializer_list<bvariant> args = {});
     bvariant script_call(pcstr name, const bvariant* args, size_t count);

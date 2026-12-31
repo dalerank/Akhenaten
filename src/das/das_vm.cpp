@@ -12,6 +12,7 @@
 #include "content/mods.h"
 #include "core/log.h"
 #include "core/console_io.h"
+#include "dev/debug.h"
 #include "figure/figure.h"
 #include "platform/arguments.h"
 #include "scenario/mission_script.h"
@@ -69,6 +70,8 @@ struct das_game_t {
     };
     std::unordered_map<xstring, script_call_t> script_calls;
     std::vector<hook_t> table_loaders;
+    std::unordered_map<xstring, hook_t> tile_overlays;
+    std::unordered_map<xstring, hook_t> screen_overlays;
     std::string folder;
     std::string error;
     int depth = 0;
@@ -109,6 +112,10 @@ struct das_game_t {
                 }
                 if (decl->annotation && decl->annotation->name == "script_call") {
                     bind_script_call(fn);
+                    continue;
+                }
+                if (decl->annotation && decl->annotation->name == "debug_overlay") {
+                    bind_debug_overlay(fn);
                     continue;
                 }
                 if (decl->annotation && decl->annotation->name == "on_load") {
@@ -199,6 +206,22 @@ struct das_game_t {
             target.args.push_back(das_value_type::of(arg->type));
         }
         script_calls.emplace(fn.name.c_str(), std::move(target));
+    }
+
+    void bind_debug_overlay(const das::Function& fn) {
+        das::SimFunction* function = script->sim_function(fn);
+        if (!function) {
+            return;
+        }
+        const xstring name = fn.name.c_str();
+        if (fn.arguments.empty()) {
+            screen_overlays[name] = {function};
+            game_debug().add_render_handler(name, [name](painter&) { das_vm().draw_screen_overlay(name); });
+        } else {
+            tile_overlays[name] = {function};
+            game_debug().add_tile_render_handler(name,
+              [name](vec2i pixel, tile2i tile, painter&) { das_vm().draw_tile_overlay(name, tile, pixel); });
+        }
     }
 
     void bind_console_command(const das::Function& fn) {
@@ -600,6 +623,30 @@ void das_vm_t::console_call(pcstr name, console_args& args, console_output& out)
     game->call(command->hook, &args, "console command", 0, 0);
     if (command->hook.failed) {
         out.println("Error executing console command");
+    }
+}
+
+void das_vm_t::draw_tile_overlay(const xstring& name, tile2i tile, vec2i pixel) {
+    if (!game) {
+        return;
+    }
+    const auto it = game->tile_overlays.find(name);
+    if (it == game->tile_overlays.end()) {
+        return;
+    }
+    vec4f args[2] = {das::cast<tile2i*>::from(&tile), das::cast<das::int2>::from(das::int2(pixel.x, pixel.y))};
+    game->eval(it->second, args, "debug overlay", 0);
+    game->collect();
+}
+
+void das_vm_t::draw_screen_overlay(const xstring& name) {
+    if (!game) {
+        return;
+    }
+    const auto it = game->screen_overlays.find(name);
+    if (it != game->screen_overlays.end()) {
+        game->eval(it->second, nullptr, "debug overlay", 0);
+        game->collect();
     }
 }
 

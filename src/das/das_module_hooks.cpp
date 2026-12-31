@@ -107,10 +107,27 @@ namespace das {
         }
     };
 
+    struct DebugOverlayAnnotation : ScriptHookAnnotation {
+        DebugOverlayAnnotation() : ScriptHookAnnotation("debug_overlay") {}
+
+        bool check(const Function& func, ModuleGroup&, string& err) const override {
+            const bool draws_screen = func.arguments.empty();
+            const bool draws_tile = func.arguments.size() == 2 && func.arguments[0]->type->baseType == Type::tHandle
+                                    && func.arguments[0]->type->annotation->name == "Tile"
+                                    && func.arguments[1]->type->baseType == Type::tInt2;
+            if ((func.result && !func.result->isVoid()) || (!draws_screen && !draws_tile)) {
+                err = "debug_overlay: " + func.name + " must be (tile : Tile; pixel : int2) : void or () : void";
+                return false;
+            }
+            return true;
+        }
+    };
+
 } // namespace das
 
 void das_bind_hooks(das::Module& module) {
     module.addAnnotation(new das::OnEventAnnotation());
     module.addAnnotation(new das::ScriptCallAnnotation());
     module.addAnnotation(new das::OnLoadAnnotation());
+    module.addAnnotation(new das::DebugOverlayAnnotation());
 }
