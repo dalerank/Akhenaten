@@ -66,7 +66,8 @@ struct FigureTraderInfoWindow : FigureInfoWindow {
 
     function draw_background() {
         self.show_figure()
-        w.action.text = "({object_info().figure.action_tip})"
+        let tip = object_info().figure.action_tip
+        w.action.text = "({empty(tip) ? "#donkey_no_trader_head" : tip})"
     }
 
     function type_text(f : Figure) : string {

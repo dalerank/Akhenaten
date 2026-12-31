@@ -56,6 +56,8 @@ public:
     virtual empire_city_handle empire_city() const override { return runtime_data().empire_city; }
 
     void go_to_next_storageyard(tile2i src_tile, int distance_to_entry);
+
+    static figure_trade_caravan* leading(figure& f);
 };
 ANK_CONFIG_STRUCT(figure_trade_caravan::static_params, 
     wait_ticks_after_create, min_capacity, max_capacity, capacity_random)

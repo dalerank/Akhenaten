@@ -22,7 +22,6 @@
 #include "figure/figure_speech.h"
 #include "figure/figure_static_params.h"
 #include "figuretype/figure_bricklayer.h"
-#include "figuretype/figure_caravan_donkey.h"
 #include "figuretype/figure_carpenter.h"
 #include "figuretype/figure_cartpusher.h"
 #include "figuretype/figure_kingdome_trader.h"
@@ -171,14 +170,6 @@ namespace {
 
     bool traded_nothing(empire_trader_handle trader) {
         return !trader.has_traded();
-    }
-
-    figure* caravan_head(figure& f) {
-        if (f.type == FIGURE_TRADE_CARAVAN_DONKEY) {
-            auto* donkey = f.dcast()->dcast_caravan_donkey();
-            return donkey ? donkey->head_of_caravan() : nullptr;
-        }
-        return &f;
     }
 
     enum e_dock_activity { DOCK_NONE, DOCK_BUYING, DOCK_SELLING };
@@ -349,8 +340,7 @@ namespace {
             f.phrase_sequence = (seq > 2) ? 1 : seq;
             st.group = ADVISOR_TRADE;
             st.phrase = f.phrase_sequence + 1;
-            figure* head = caravan_head(f);
-            auto* caravan = head ? head->dcast()->dcast_trade_caravan() : nullptr;
+            auto* caravan = figure_trade_caravan::leading(f);
             if (!caravan) {
                 break;
             }

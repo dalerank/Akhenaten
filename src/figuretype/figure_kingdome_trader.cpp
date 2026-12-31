@@ -88,6 +88,18 @@ int figure::trader_total_sold() {
     return resource_amount_full;
 }
 
+figure_trade_caravan* figure_trade_caravan::leading(figure& f) {
+    constexpr int longest_train = 16;
+    figure* head = &f;
+    for (int hops = 0; head->type == FIGURE_TRADE_CARAVAN_DONKEY; ++hops) {
+        if (head->leading_figure_id <= 0 || hops == longest_train) {
+            return nullptr;
+        }
+        head = figure_get(head->leading_figure_id);
+    }
+    return head->dcast<figure_trade_caravan>();
+}
+
 void figure_trade_caravan::go_to_next_storageyard(tile2i src_tile, int distance_to_entry) {
     tile2i dst;
     auto& d = runtime_data();

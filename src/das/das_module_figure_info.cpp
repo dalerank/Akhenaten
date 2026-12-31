@@ -9,7 +9,6 @@
 #include "empire/empire_city.h"
 #include "empire/trader_handler.h"
 #include "figure/figure.h"
-#include "figuretype/figure_caravan_donkey.h"
 #include "figuretype/figure_kingdome_trader.h"
 #include "figuretype/figure_trader_ship.h"
 #include "figuretype/figure_transport_ship.h"
@@ -40,8 +39,12 @@ namespace {
             return text.empty() ? nullptr : ctx->allocateString(text.c_str(), (uint32_t)strlen(text.c_str()), at);
         }
         static char* figure_text(const figure& f, const xstring& name, das::Context* ctx, das::LineInfoArg* at) {
-            return f.is_valid() ? property_text(record(f).dcast()->get_property(tags().figure, name), ctx, at)
-                                : nullptr;
+            if (!f.is_valid()) {
+                return nullptr;
+            }
+            figure_trade_caravan* caravan = figure_trade_caravan::leading(record(f));
+            figure_impl* speaker = caravan ? caravan : record(f).dcast();
+            return property_text(speaker->get_property(tags().figure, name), ctx, at);
         }
         static char* figure_name(const figure& f, das::Context* ctx, das::LineInfoArg* at) {
             return figure_text(f, tags().name, ctx, at);
@@ -90,11 +93,7 @@ namespace {
             if (!r.is_valid()) {
                 return {};
             }
-            if (figure_caravan_donkey* donkey = r.dcast<figure_caravan_donkey>()) {
-                figure* head = donkey->head_of_caravan();
-                return session_of(head ? head->dcast<figure_trade_caravan>() : nullptr);
-            }
-            if (figure_trade_caravan* caravan = r.dcast<figure_trade_caravan>()) {
+            if (figure_trade_caravan* caravan = figure_trade_caravan::leading(r)) {
                 return session_of(caravan);
             }
             return session_of(r.dcast<figure_trade_ship>());

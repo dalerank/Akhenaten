@@ -2,6 +2,7 @@ module trade_caravan_walker
 
 require service_walker
 require figure_config
+require ferry_boat
 
 let cicero_quotes = fixed_array(
     "breathe", "books", "garden", "gratitude", "friendship", "money",
@@ -78,5 +79,67 @@ struct CaravanDonkeyWalker : ServiceWalker {
 
     function phrase_key() : string {
         return "donkey_cicero_{cicero_quotes[crt_random(length(cicero_quotes))]}"
+    }
+
+    function caravan_action() : int {
+        let head = chain_head(*f)
+        return head != 0 ? int(get_figure(head).action_state) : -1
+    }
+
+    function lost_leader() : bool {
+        return f.leading_figure_id <= 0 || int(get_figure(f.leading_figure_id).action_state) == ACTION_CORPSE
+    }
+
+    function before_action() {
+        if (int(f.action_state) != ACTION_FOLLOWER_RUNAWAY && self.lost_leader()) {
+            f.start_follower_runaway()
+        }
+    }
+
+    function keep_up() {
+        if (int(f.action_state) == ACTION_FOLLOWER_RUNAWAY) {
+            f.follower_runaway_tick()
+            return
+        }
+        if (self.lost_leader()) {
+            f.start_follower_runaway()
+            return
+        }
+        let leader & = unsafe(get_figure(f.leading_figure_id))
+        if (int(leader.action_state) == ACTION_FOLLOWER_RUNAWAY || !leader.alive) {
+            f.start_follower_runaway()
+        } elif (leader.figure_type != FigureType.trade_caravan && leader.figure_type != FigureType.trade_caravan_donkey) {
+            f.poof()
+        } else {
+            let state = self.caravan_action()
+            if (state != int(CartpusherAction.on_ferry) && state != int(CartpusherAction.wait_for_ferry)) {
+                f.follow_leader(int(f.speed_multiplier))
+            }
+        }
+    }
+
+    function walk_image() : int {
+        let facing = int(f.direction) < 8 ? int(f.direction) : int(f.previous_tile_direction)
+        let direction = facing - view_orientation()
+        return f.first_image("walk") + (direction < 0 ? direction + 8 : direction) + 8 * f.animation_frame
+    }
+
+    function action() {
+        self.keep_up()
+        let state = self.caravan_action()
+        if (state == int(CartpusherAction.on_ferry)) {
+            f.set_flag(FIGURE_FLAG_INVISIBLE, true)
+            f.main_image_id = uint16(0)
+            return
+        }
+        if (state == int(CartpusherAction.wait_for_ferry)) {
+            f.set_animation_frame(0)
+        }
+        let leader = f.leading_figure_id
+        f.set_flag(FIGURE_FLAG_INVISIBLE, leader > 0 && !get_figure(leader).is_visible)
+        f.main_image_id = uint16(self.walk_image())
+    }
+
+    function animation() {
     }
 }
