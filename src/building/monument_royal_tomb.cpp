@@ -12,7 +12,6 @@
 #include "construction/build_planner.h"
 #include "figure/figure.h"
 #include "figuretype/figure_stonemason.h"
-#include "figuretype/figure_tomb_artisan.h"
 #include "game/undo.h"
 #include "core/color.h"
 #include "graphics/image.h"

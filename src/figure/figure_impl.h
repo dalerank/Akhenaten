@@ -104,7 +104,6 @@ public:
     ALLOW_SMART_CAST_FIGURE_I(priest)
     ALLOW_SMART_CAST_FIGURE_I(animal)
     ALLOW_SMART_CAST_FIGURE_I(bricklayer)
-    ALLOW_SMART_CAST_FIGURE_I(tomb_artisan)
 
     building *home();
     e_figure_type type() const;
@@ -193,7 +192,6 @@ GENERATE_SMART_CAST_FIGURE(enemy_warship)
 GENERATE_SMART_CAST_FIGURE(enemy_transport)
 GENERATE_SMART_CAST_FIGURE(animal)
 GENERATE_SMART_CAST_FIGURE(bricklayer)
-GENERATE_SMART_CAST_FIGURE(tomb_artisan)
 
 namespace figures {
 

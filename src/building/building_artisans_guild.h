@@ -6,10 +6,6 @@ class building_artisans_guild : public building_guild {
 public:
     BUILDING_METAINFO(BUILDING_ARTISANS_GUILD, building_artisans_guild, building_guild)
 
-    struct static_params : public building_static_params {
-        uint16_t material_load = 100;
-    } BUILDING_STATIC_DATA_T;
-
     virtual void spawn_figure() override;
     virtual void update_animation() override;
 
@@ -19,4 +15,3 @@ public:
 
     static building* find_monument_task(e_resource material);
 };
-ANK_CONFIG_STRUCT(building_artisans_guild::static_params, material_load)

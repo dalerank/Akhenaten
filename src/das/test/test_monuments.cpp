@@ -32,7 +32,6 @@
 #include "figuretype/figure_carpenter.h"
 #include "figuretype/figure_plagued_citizen.h"
 #include "figuretype/figure_stonemason.h"
-#include "figuretype/figure_tomb_artisan.h"
 #include "figuretype/figure_worker.h"
 #include "game/resource.h"
 #include "graphics/render_device.h"
@@ -708,9 +707,6 @@ static int __test_royal_tomb_attach_worker(int bid, e_figure_type figure_type) {
         }
     } else if (figure_type == FIGURE_TOMB_ARTISAN) {
         f->action_state = ACTION_14_TOMB_ARTISAN_WORK;
-        if (auto* impl = smart_cast<figure_tomb_artisan>(f)) {
-            impl->runtime_data().destination_bid = part->id;
-        }
     }
     f->destination_tile = at;
     return f->id;

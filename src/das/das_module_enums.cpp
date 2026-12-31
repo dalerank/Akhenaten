@@ -11,7 +11,6 @@
 #include "core/tokenum.h"
 #include "das/das_types.h"
 #include "figuretype/figure_soldier.h"
-#include "figuretype/figure_tomb_artisan.h"
 #include "figuretype/figure_trader_ship.h"
 #include "figuretype/figure_transport_ship.h"
 #include "figuretype/figure_war_ship.h"

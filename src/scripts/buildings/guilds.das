@@ -124,9 +124,6 @@ struct ArtisansGuild : Guild {
                 }
             }
 
-            artisans_guild {
-                material_load = 100
-            }
         }
     }
 

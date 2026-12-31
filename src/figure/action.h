@@ -32,6 +32,13 @@ enum e_roamer_action {
 };
 using e_roamer_action_tokens_t = token_holder<e_roamer_action, ACTION_10_ROAMER_GOING, ACTION_127_ROAMER_MAX>;
 
+enum e_tomb_artisan_action {
+    ACTION_11_TOMB_ARTISAN_GOING = 11,
+    ACTION_12_TOMB_ARTISAN_ROAM = 12,
+    ACTION_14_TOMB_ARTISAN_WORK = 14,
+    ACTION_16_TOMB_ARTISAN_RETURN_HOME = 16,
+};
+
 enum e_lumberjack_action : uint16_t {
     ACTION_0_LUMBERJACK_CREATED = 0,
     ACTION_1_LUMBERJACK_RECALCULATE = 1,

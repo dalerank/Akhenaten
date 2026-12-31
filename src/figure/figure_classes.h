@@ -22,4 +22,3 @@ class figure_priest;
 class figure_animal;
 class figure_bricklayer;
 class figure_carpenter;
-class figure_tomb_artisan;

@@ -1,10 +1,12 @@
 #include "daScript/daScript.h"
 #include "daScript/ast/ast_handle.h"
 
+#include "building/building_artisans_guild.h"
 #include "building/building_house.h"
 #include "building/building_impl.h"
 #include "building/building_storage_yard.h"
 #include "building/monument_mastaba_engine.h"
+#include "building/monument_royal_tomb.h"
 #include "building/monuments.h"
 #include "city/buildings.h"
 #include "city/city_buildings.h"
@@ -125,6 +127,23 @@ namespace {
         }
 
         static void building_add_workers(building& b, const figure& f) { b.dcast()->add_workers(f.id); }
+        static void building_remove_worker(building& b, const figure& f) { b.dcast()->remove_worker(f.id); }
+        static building* find_artisan_site(e_resource material) {
+            return building_artisans_guild::find_monument_task(material);
+        }
+        static bool is_royal_tomb(building& b) { return b.dcast_royal_tomb() != nullptr; }
+        static bool assign_tomb_worker(building& b, figure& f) {
+            auto* tomb = b.dcast_royal_tomb();
+            return tomb && tomb->check_work_for_figure(f.type, f.id, true);
+        }
+        static bool work_on_tomb(building& b, figure& f) {
+            auto* tomb = b.dcast_royal_tomb();
+            return !tomb || tomb->work_tick(f);
+        }
+        static bool deliver_resource(building& b, e_resource resource, int32_t amount) {
+            building_monument* monument = b.dcast_monument();
+            return monument && monument->deliver_resource(resource, amount);
+        }
         static building* work_camp_nearest_farm(const building& b) { return figure_worker::nearest_farm(b); }
         static void work_camp_spawn_laborer(building& b) { figure_worker::spawn_from_camp(b); }
 
@@ -188,6 +207,18 @@ void das_bind_civic(das::Module& module, das::ModuleLibrary& lib) {
       ->args({"b", "type", "destination", "action", "slot"});
     addExtern<DAS_BIND_FUN(B::building_add_workers)>(module, lib, "add_workers", change, "B::building_add_workers")
       ->args({"b", "f"});
+    addExtern<DAS_BIND_FUN(B::building_remove_worker)>(module, lib, "remove_worker", change,
+      "B::building_remove_worker")
+      ->args({"b", "f"});
+    addExtern<DAS_BIND_FUN(B::find_artisan_site)>(module, lib, "find_artisan_site", SideEffects::modifyExternal,
+      "B::find_artisan_site")
+      ->args({"material"});
+    addExtern<DAS_BIND_FUN(B::is_royal_tomb)>(module, lib, ".`is_royal_tomb", read, "B::is_royal_tomb")->args({"b"});
+    addExtern<DAS_BIND_FUN(B::assign_tomb_worker)>(module, lib, "assign_tomb_worker", change, "B::assign_tomb_worker")
+      ->args({"b", "f"});
+    addExtern<DAS_BIND_FUN(B::work_on_tomb)>(module, lib, "work_on_tomb", change, "B::work_on_tomb")->args({"b", "f"});
+    addExtern<DAS_BIND_FUN(B::deliver_resource)>(module, lib, "deliver_resource", change, "B::deliver_resource")
+      ->args({"b", "resource", "amount"});
     addExtern<DAS_BIND_FUN(B::work_camp_nearest_farm)>(module, lib, "work_camp_nearest_farm", read,
       "B::work_camp_nearest_farm")
       ->args({"b"});

@@ -6,9 +6,9 @@
 #include "city/city.h"
 #include "city/city_figures.h"
 #include "figure/figure.h"
-#include "figuretype/figure_tomb_artisan.h"
 #include "game/resource.h"
 #include "core/config_registry.h"
+#include "das/das_vm.h"
 
 REPLICATE_STATIC_PARAMS_FROM_CONFIG(building_artisans_guild);
 
@@ -77,8 +77,7 @@ void building_artisans_guild::spawn_figure() {
         return;
     }
 
-    const auto& params = current_params();
-    common_spawn_labor_seeker(params.min_houses_coverage);
+    common_spawn_labor_seeker(current_params().min_houses_coverage);
 
     if (!can_spawn_tomb_artisan()) {
         return;
@@ -87,24 +86,12 @@ void building_artisans_guild::spawn_figure() {
 
     figure* f
       = create_roaming_figure(FIGURE_TOMB_ARTISAN, (e_figure_action)ACTION_12_TOMB_ARTISAN_ROAM, BUILDING_SLOT_SERVICE);
-    auto* artisan = smart_cast<figure_tomb_artisan>(f);
-    if (!artisan) {
+    if (!f->id) {
         return;
     }
 
     f->roam_length = 0;
     f->wait_ticks = 0;
     base.progress = 0;
-    const int load = params.material_load;
-    for (e_resource r : {RESOURCE_CLAY, RESOURCE_PAINT}) {
-        if (stored_amount(r) < load) {
-            continue;
-        }
-        building* site = find_monument_task(r);
-        if (site && artisan->assign_task(site, r)) {
-            consume_resource(r, (int16_t)load);
-            return;
-        }
-    }
-    artisan->become_ghost();
+    das_vm().script_call("send_tomb_artisan", {bvariant((int32_t)f->id)});
 }
