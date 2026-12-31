@@ -931,31 +931,29 @@ localization_it = [
   {key:"#recruiter_need_workers", text:"Senza lavoratori disponibili, il mio compito è impossibile."}
   {key:"#recruiter_gods_are_angry", text:"Spero che gli dei non scatenino la loro ira. Dobbiamo prestare loro più attenzione."}
   {key:"#recruiter_enemies_attack", text:"I nemici potrebbero attaccare da un momento all'altro. La nostra reputazione è bassa e nessuno ci rispetta."}
-  {key:"#recruiter_i_looking_for_the_workers", text:"Con tanta gente in gamba senza lavoro, il mio compito dovrebbe essere facile."}
   {key:"#recruiter_boring", text:"Che noia qui. Vorrei poter assumere più artisti."}
   {key:"#recruiter_living_here", text:"Non mi dispiace vivere qui. Le cose potrebbero certamente andare peggio."}
   {key:"#recruiter_city_is_amazing", text:"Questa città è la migliore!"}
-  {key:"#recruiter_i_want_to_leave_city", text:"Sono la persona più richiesta della città. Tanta gente cerca lavoro."}
-  {key:"#recruiter_much_unemployments", text:"La mia lista di posti vacanti è enorme e non trovo lavoratori per occuparli."}
-  {key:"#recruiter_no_jobs", text:"Niente lavoro per loro, niente lavoratori per me. Qui qualcosa non funziona."}
+  {key:"#recruiter_much_unemployments", text:"Sono la persona più richiesta della città. Tanta gente cerca lavoro."}
+  {key:"#recruiter_no_jobs", text:"Con tanta gente in gamba senza lavoro, il mio compito dovrebbe essere facile."}
   {key:"#recruiter_no_some_workers", text:"Sto ancora cercando qualche lavoratore per coprire i posti."}
-  {key:"#recruiter_need_more_workers", text:"Servono molti più lavoratori. La mia lista continua ad allungarsi."}
+  {key:"#recruiter_need_more_workers", text:"La mia lista di posti vacanti è enorme e non trovo lavoratori per occuparli."}
   {key:"#barge_have_no_place_for_dock", text:"Chissà se questa città ha qualcosa da vedere mentre scaricano la mia nave."}
   {key:"#barge_docked_wait_for_dockpushers", text:"Aspettiamo che il carico venga portato alla nostra nave."}
   {key:"#barge_city_not_trades", text:"Non so perché siamo venuti. Questa città non commercia mai, e la sosta a terra è noiosa."}
   {key:"#barge_i_like_to_trage", text:"Adoro l'arte della trattativa! Non vedo l'ora di scambiare le mie merci."}
   {key:"#barge_amazing_trades", text:"Che viaggio fruttuoso!"}
-  {key:"#dancer_i_like_festivals", text:"Molte persone si sono ammalate in città. Spero di non prendermi nulla!"}
-  {key:"#dancer_desease_can_start_at_any_moment", text:"Non riesco a saltare e volteggiare bene senza cibo a sufficienza!"}
-  {key:"#dancer_no_food_in_city", text:"Gli invasori conquisterebbero la nostra città senza fatica. Nessuno la difende."}
-  {key:"#dancer_city_not_safety_workers_leaving", text:"Un'altra compagna di danza persa per la carenza di lavoratori! Odio danzare da sola."}
-  {key:"#dancer_need_workers", text:"Dovremmo fare di più per placare gli dèi, e in fretta!"}
-  {key:"#dancer_gods_are_angry", text:"La reputazione di questa città è peggiore di quella di un giocoliere! Spero che non ci attacchino."}
-  {key:"#dancer_city_is_bad", text:"Se non fossi così leggera nei passi, inciamperei in tutti questi disoccupati!"}
-  {key:"#dancer_much_unemployments", text:"(Sbadiglio) Ho bisogno di essere intrattenuta!"}
-  {key:"#dancer_salary_too_low", text:"Questa città vale più o meno quanto qualsiasi altra, immagino."}
-  {key:"#dancer_city_is_good", text:"Questa città è fantastica!"}
-  {key:"#dancer_city_is_amazing", text:"La folla delle festività è così entusiasta che mi viene voglia di saltare più in alto."}
+  {key:"#dancer_i_like_festivals", text:"La folla delle festività è così entusiasta che mi viene voglia di saltare più in alto."}
+  {key:"#dancer_desease_can_start_at_any_moment", text:"Molte persone si sono ammalate in città. Spero di non prendermi nulla!"}
+  {key:"#dancer_no_food_in_city", text:"Non riesco a saltare e volteggiare bene senza cibo a sufficienza!"}
+  {key:"#dancer_city_not_safety_workers_leaving", text:"Gli invasori conquisterebbero la nostra città senza fatica. Nessuno la difende."}
+  {key:"#dancer_need_workers", text:"Un'altra compagna di danza persa per la carenza di lavoratori! Odio danzare da sola."}
+  {key:"#dancer_gods_are_angry", text:"Dovremmo fare di più per placare gli dèi, e in fretta!"}
+  {key:"#dancer_city_is_bad", text:"La reputazione di questa città è peggiore di quella di un giocoliere! Spero che non ci attacchino."}
+  {key:"#dancer_much_unemployments", text:"Se non fossi così leggera nei passi, inciamperei in tutti questi disoccupati!"}
+  {key:"#dancer_low_entertainment", text:"(Sbadiglio) Ho bisogno di essere intrattenuta!"}
+  {key:"#dancer_city_is_good", text:"Questa città vale più o meno quanto qualsiasi altra, immagino."}
+  {key:"#dancer_city_is_amazing", text:"Questa città è fantastica!"}
   {key:"#homeless_i_was_kicked_out_of_my_home", text:"Sono stato cacciato di casa, e non per colpa mia."}
   {key:"#homeless_i_cant_find_a_place_to_live", text:"Non riesco a trovare un posto dove vivere!"}
   {key:"#homeless_no_job_in_city", text:"Niente lavoro e niente tetto. Questa città non ha nulla per me."}
@@ -995,20 +993,22 @@ localization_it = [
   {key:"#marketboy_low_entertainment", text:"Nessuna festività da secoli. Almeno una parata renderebbe più corto questo giro."}
   {key:"#marketboy_city_is_good", text:"Questa città va bene. Strade corte e un acquirente che conosce la strada."}
   {key:"#marketboy_city_is_amazing", text:"La città migliore per correre con le ceste! Un giorno il banco sarà mio."}
-  {key:"#engineer_extreme_damage_level", text:"Molte persone sono messe molto peggio delle costruzioni. Spero che non peggiori ancora."}
-  {key:"#engineer_i_am_works", text:"Questi muri non crolleranno finché ci sono io."}
+  {key:"#engineer_extreme_damage_level", text:"Ci sono così tanti edifici in cattive condizioni che non riesco a stare dietro a tutto."}
+  {key:"#engineer_i_am_works", text:"Spero che mi venga riconosciuto il merito per l'ottimo stato di questa città."}
   {key:"#engineer_no_food_in_city", text:"La fame non intacca la solidità di questi edifici, ma di certo intacca la mia!"}
   {key:"#engineer_city_not_safety", text:"Come possiamo difenderci? Le difese della città sono ridicole."}
-  {key:"#engineer_high_damage_level", text:"Che importa se questi edifici crollano? Tanto non ci lavora nessuno."}
+  {key:"#engineer_high_damage_level", text:"Ci sono così tanti edifici in cattive condizioni che non riesco a stare dietro a tutto."}
+  {key:"#engineer_desease_can_start_at_any_moment", text:"Molte persone sono messe molto peggio delle costruzioni. Spero che non peggiori ancora."}
   {key:"#engineer_gods_are_angry", text:"Se gli dèi sono adirati, nemmeno il miglior architetto può riparare i danni che causano."}
   {key:"#engineer_city_has_bad_reputation", text:"La reputazione della nostra città è così bassa che temo l'attacco dei nemici."}
-  {key:"#engineer_need_more_workers", text:"Secondo i miei calcoli, molta gente è senza lavoro."}
+  {key:"#engineer_much_unemployments", text:"Secondo i miei calcoli, molta gente è senza lavoro."}
+  {key:"#engineer_need_more_workers", text:"Che importa se questi edifici crollano? Tanto non ci lavora nessuno."}
   {key:"#engineer_low_entertainment", text:"Che noia. Anche gli architetti vogliono un po' di svago ogni tanto."}
   {key:"#engineer_city_is_bad", text:"Si potrebbe vivere molto peggio di così."}
   {key:"#engineer_life_here_could_be_worse", text:"La vita qui potrebbe andare molto peggio."}
-  {key:"#engineer_city_is_good", text:"Questa città ha tutto ciò che il cuore di un architetto possa desiderare!"}
+  {key:"#engineer_city_is_good", text:"Si potrebbe vivere molto peggio di così."}
   {key:"#engineer_so_many_places_in_poor_condition", text:"Ci sono così tanti edifici in cattive condizioni che non riesco a stare dietro a tutto."}
-  {key:"#engineer_city_is_amazing", text:"Spero che mi venga riconosciuto il merito per l'ottimo stato di questa città."}
+  {key:"#engineer_city_is_amazing", text:"Questa città ha tutto ciò che il cuore di un architetto possa desiderare!"}
   {key:"#brick_bricklaying_time_at_monument", text:"È ora di posare mattoni al monumento!"}
   {key:"#brick_monument_will_be_strong", text:"Questo monumento sarà solido!"}
   {key:"#brick_waiting_for_bricks", text:"Aspetto ancora quei mattoni. Contadini, sbrigatevi!"}
@@ -1222,15 +1222,13 @@ localization_it = [
   {key:"#policeman_city_not_safety", text:"Se arrivano gli invasori, pare che toccherà a me difendere la città."}
   {key:"#policeman_need_workers", text:"Se non mi piacesse il pericolo del lavoro di guardia, prenderei subito uno dei tanti impieghi disponibili."}
   {key:"#policeman_gods_are_angry", text:"Se comandassi io, presterei più attenzione agli dèi."}
-  {key:"#policeman_no_army", text:"Ho sentito che la nostra città è una preda facile per gli invasori. Abbiamo una cattiva reputazione."}
+  {key:"#policeman_city_is_bad", text:"Ho sentito che la nostra città è una preda facile per gli invasori. Abbiamo una cattiva reputazione."}
   {key:"#policeman_much_unemployments", text:"Non mi piace vedere tanti disoccupati a bighellonare. Non riesco a fare il giro senza inciamparci!"}
   {key:"#policeman_low_entertainment", text:"Questa città è noiosa. Non trovo un solo spettacolo decente da vedere."}
   {key:"#policeman_city_is_good", text:"Questa città non è perfetta, ma quale città lo è?"}
-  {key:"#policeman_city_is_amazing", text:"Non mi sono mai sentito così sicuro in ronda. Questa città è straordinaria!"}
-  {key:"#policeman_very_low_crime_level", text:"Se solo il bazar vendesse ciambelle, questa città sarebbe perfetta."}
+  {key:"#policeman_city_is_amazing", text:"Se solo il bazar vendesse ciambelle, questa città sarebbe perfetta."}
   {key:"#policeman_low_crime_level", text:"Qui sono tutti cordiali. Nessuno denuncia crimini."}
   {key:"#policeman_usual_crime_level", text:"Qualche crimine qua, qualche crimine là, ma niente fuori dall'ordinario."}
-  {key:"#policeman_need_more_workers", text:"Nemmeno a me piace passare in questa parte della città!"}
   {key:"#policeman_iam_too_busy_that_talk", text:"Ho davvero troppo da fare per parlare adesso - chiedimelo di nuovo più tardi."}
   {key:"#policeman_i_hope_my_work_is_need", text:"Farò la mia parte perché questa città sia sicura!"}
   {key:"#policeman_no_army_2", text:"Combattere gli invasori non era tra i miei compiti!"}
@@ -1312,14 +1310,14 @@ localization_it = [
   {key:"#taxman_desease_can_start_at_any_moment", text:"Sembra che una malattia stia mettendo a dura prova la salute della gente. Prego che non arrivi la peste."}
   {key:"#taxman_no_food_in_city", text:"Vorrei che la gente potesse pagare le tasse in cibo. Ho una fame!"}
   {key:"#taxman_city_have_no_army", text:"La nostra città non sembra in grado di difendersi!"}
-  {key:"#taxman_need_more_tax_collectors", text:"Nessuna somma di tasse farà funzionare bene questa città. Servono più lavoratori!"}
+  {key:"#taxman_need_more_tax_collectors", text:"Questa città incasserebbe molto di più se solo assumesse qualche esattore in più."}
   {key:"#taxman_gods_are_angry", text:"Abbiamo un grande debito con gli dèi, e non voglio essere qui quando verranno a riscuotere!"}
   {key:"#taxman_city_is_bad", text:"Ho sentito che un'invasione è imminente, vista la nostra posizione in Egitto."}
   {key:"#taxman_much_unemployments", text:"Molte di queste case hanno lavoratori disoccupati! Come possono pagare le tasse?"}
   {key:"#taxman_low_entertainment", text:"Per quanto mi piaccia riscuotere le tasse, vorrei anche vedere un po' di intrattenimento professionale."}
   {key:"#taxman_city_is_good", text:"Qui non si vive poi così male."}
   {key:"#taxman_city_is_amazing", text:"Preferirei vivere qui che in qualunque altro posto!"}
-  {key:"#taxman_need_workers", text:"Questa città incasserebbe molto di più se solo assumesse qualche esattore in più."}
+  {key:"#taxman_need_workers", text:"Nessuna somma di tasse farà funzionare bene questa città. Servono più lavoratori!"}
   {key:"#taxman_high_taxes", text:"Sembra che più belle sono le case, più la gente si lamenta di pagare la propria parte."}
   {key:"#taxman_much_pooh_houses", text:"Odio riscuotere le tasse da queste case malandate. Non vale il mio tempo."}
   {key:"#worker_desease_can_start_at_any_moment", text:"C'è tanta gente malata. Spero che le cose non peggiorino."}

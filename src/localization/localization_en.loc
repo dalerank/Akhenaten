@@ -1758,15 +1758,13 @@ localization_en = [
   { key: "#recruiter_need_workers", text: "Without workers available, my job is impossible." }
   { key: "#recruiter_gods_are_angry", text: "I hope the gods don't unleash their fury. We need to pay more attention to them." }
   { key: "#recruiter_enemies_attack", text: "Enemies could attack at any time. Our reputation is low, and no one respects us." }
-  { key: "#recruiter_i_looking_for_the_workers", text: "With so many able people out of work, my job ought to be easy." }
   { key: "#recruiter_boring", text: "It's boring here. I wish I could hire more entertainers." }
   { key: "#recruiter_living_here", text: "I don't mind living here. Things could certainly be worse." }
   { key: "#recruiter_city_is_amazing", text: "This city is the best!" }
-  { key: "#recruiter_i_want_to_leave_city", text: "I'm the most popular person in the city. A lot of people need jobs." }
-  { key: "#recruiter_much_unemployments", text: "My list of job openings is huge, and I can't find any workers to fill the posts." }
-  { key: "#recruiter_no_jobs", text: "No jobs for them, no workers for me. Something's broken here." }
+  { key: "#recruiter_much_unemployments", text: "I'm the most popular person in the city. A lot of people need jobs." }
+  { key: "#recruiter_no_jobs", text: "With so many able people out of work, my job ought to be easy." }
   { key: "#recruiter_no_some_workers", text: "I'm still looking for a few more workers to fill the posts." }
-  { key: "#recruiter_need_more_workers", text: "We need many more workers. My list keeps growing." }
+  { key: "#recruiter_need_more_workers", text: "My list of job openings is huge, and I can't find any workers to fill the posts." }
 
   { key: "#barge_have_no_place_for_dock", text: "I wonder if this city has any sights I could see while they unload my ship." }
   { key: "#barge_docked_wait_for_dockpushers", text: "We're waiting for some cargo to be delivered to our ship." }
@@ -1774,17 +1772,17 @@ localization_en = [
   { key: "#barge_i_like_to_trage", text: "I love the art of the deal! I can't wait to trade my supplies." }
   { key: "#barge_amazing_trades", text: "What a bountiful journey!" }
 
-  { key: "#dancer_i_like_festivals", text: "Many people have taken ill in the city. I hope I don't catch anything!" }
-  { key: "#dancer_desease_can_start_at_any_moment", text: "I can't prance and leap very well without enough food!" }
-  { key: "#dancer_no_food_in_city", text: "Invaders would have little trouble taking over our city. Nothing defends it." }
-  { key: "#dancer_city_not_safety_workers_leaving", text: "Another dance partner lost to the worker shortage! I hate dancing alone." }
-  { key: "#dancer_need_workers", text: "We should do more to appease the gods - and quickly!" }
-  { key: "#dancer_gods_are_angry", text: "This city's reputation is worse than a juggler's! I hope we aren't attacked." }
-  { key: "#dancer_city_is_bad", text: "If I weren't so light on my feet, I would trip over all these jobless people!" }
-  { key: "#dancer_much_unemployments", text: "(Yawn) I need to be entertained!" }
-  { key: "#dancer_salary_too_low", text: "This city is just about as good as any other city, I guess." }
-  { key: "#dancer_city_is_good", text: "This city is fantastic!" }
-  { key: "#dancer_city_is_amazing", text: "These festival crowds are so enthusiastic, they make me want to leap higher." }
+  { key: "#dancer_i_like_festivals", text: "These festival crowds are so enthusiastic, they make me want to leap higher." }
+  { key: "#dancer_desease_can_start_at_any_moment", text: "Many people have taken ill in the city. I hope I don't catch anything!" }
+  { key: "#dancer_no_food_in_city", text: "I can't prance and leap very well without enough food!" }
+  { key: "#dancer_city_not_safety_workers_leaving", text: "Invaders would have little trouble taking over our city. Nothing defends it." }
+  { key: "#dancer_need_workers", text: "Another dance partner lost to the worker shortage! I hate dancing alone." }
+  { key: "#dancer_gods_are_angry", text: "We should do more to appease the gods - and quickly!" }
+  { key: "#dancer_city_is_bad", text: "This city's reputation is worse than a juggler's! I hope we aren't attacked." }
+  { key: "#dancer_much_unemployments", text: "If I weren't so light on my feet, I would trip over all these jobless people!" }
+  { key: "#dancer_low_entertainment", text: "(Yawn) I need to be entertained!" }
+  { key: "#dancer_city_is_good", text: "This city is just about as good as any other city, I guess." }
+  { key: "#dancer_city_is_amazing", text: "This city is fantastic!" }
 
   { key: "#homeless_i_was_kicked_out_of_my_home", text: "I've been kicked out of my home, and through no fault of my own." }
   { key: "#homeless_i_cant_find_a_place_to_live", text: "I can't find a place to live!" }
@@ -1828,20 +1826,22 @@ localization_en = [
   { key: "#marketboy_city_is_good", text: "This city's alright. Short roads and a buyer who knows the way." }
   { key: "#marketboy_city_is_amazing", text: "Best city to run baskets in! Someday I'll own the stall." }
 
-  { key: "#engineer_extreme_damage_level", text: "A lot of people are in much worse condition than the buildings. I hope things don't get worse." }
-  { key: "#engineer_i_am_works", text: "These walls won't collapse on my watch." }
+  { key: "#engineer_extreme_damage_level", text: "There are so many places in poor condition, I can barely keep up." }
+  { key: "#engineer_i_am_works", text: "I hope I'm credited for the great condition of this city." }
   { key: "#engineer_no_food_in_city", text: "Starvation might not affect the strength of these buildings, but it sure affects mine!" }
   { key: "#engineer_city_not_safety", text: "How are we to defend ourselves? The city's defenses are laughable." }
-  { key: "#engineer_high_damage_level", text: "Why does it matter if these buildings collapse? No workers are in them anyway." }
+  { key: "#engineer_high_damage_level", text: "There are so many places in poor condition, I can barely keep up." }
+  { key: "#engineer_desease_can_start_at_any_moment", text: "A lot of people are in much worse condition than the buildings. I hope things don't get worse." }
   { key: "#engineer_gods_are_angry", text: "If the gods are angry, not even the best architect can fix the damage they cause." }
   { key: "#engineer_city_has_bad_reputation", text: "Our city's reputation is so low, I fear our enemies will attack." }
-  { key: "#engineer_need_more_workers", text: "By my estimation, a lot of people are out of work." }
+  { key: "#engineer_much_unemployments", text: "By my estimation, a lot of people are out of work." }
+  { key: "#engineer_need_more_workers", text: "Why does it matter if these buildings collapse? No workers are in them anyway." }
   { key: "#engineer_low_entertainment", text: "Ho hum. Even architects like a little fun every now and then." }
   { key: "#engineer_city_is_bad", text: "Life here could be a lot worse." }
   { key: "#engineer_life_here_could_be_worse", text: "Life here could be a lot worse." }
-  { key: "#engineer_city_is_good", text: "This city has everything an architect's heart could desire!" }
+  { key: "#engineer_city_is_good", text: "Life here could be a lot worse." }
   { key: "#engineer_so_many_places_in_poor_condition", text: "There are so many places in poor condition, I can barely keep up." }
-  { key: "#engineer_city_is_amazing", text: "I hope I'm credited for the great condition of this city." }
+  { key: "#engineer_city_is_amazing", text: "This city has everything an architect's heart could desire!" }
 
   { key: "#brick_bricklaying_time_at_monument", text: "It's bricklaying time at the monument!" }
   { key: "#brick_monument_will_be_strong", text: "This monument will be strong!" }
@@ -2082,15 +2082,13 @@ localization_en = [
   { key: "#policeman_city_not_safety", text: "If invaders do come, it looks like it will be up to me to defend the city." }
   { key: "#policeman_need_workers", text: "If I didn't enjoy the danger of police work, I'd quickly take one of the many available jobs." }
   { key: "#policeman_gods_are_angry", text: "If I were running things, I'd pay more attention to the gods." }
-  { key: "#policeman_no_army", text: "I've heard our city is an easy mark for invaders. We have a bad reputation." }
+  { key: "#policeman_city_is_bad", text: "I've heard our city is an easy mark for invaders. We have a bad reputation." }
   { key: "#policeman_much_unemployments", text: "I don't like to see this many jobless loiterers. I can't walk my beat without tripping over them!" }
   { key: "#policeman_low_entertainment", text: "This city is dull. I can't find any good shows to see." }
   { key: "#policeman_city_is_good", text: "This city isn't perfect, but then what city is?" }
-  { key: "#policeman_city_is_amazing", text: "I've never felt safer walking a beat. This city is amazing!" }
-  { key: "#policeman_very_low_crime_level", text: "If only the Bazaar carried donuts, this city would be perfect." }
+  { key: "#policeman_city_is_amazing", text: "If only the Bazaar carried donuts, this city would be perfect." }
   { key: "#policeman_low_crime_level", text: "Everybody's friendly here. No one is reporting any crimes." }
   { key: "#policeman_usual_crime_level", text: "A few crimes here, a few crimes there, but nothing out of the ordinary." }
-  { key: "#policeman_need_more_workers", text: "Even I don't like to walk in this part of town!" }
   { key: "#policeman_iam_too_busy_that_talk", text: "I'm really too busy to talk right now - ask me again later." }
   { key: "#policeman_i_hope_my_work_is_need", text: "I'll do my part to make sure this city is safe!" }
   { key: "#policeman_no_army_2", text: "Fighting invaders wasn't in my job description!" }
@@ -2204,14 +2202,14 @@ localization_en = [
   { key: "#taxman_desease_can_start_at_any_moment", text: "It seems an illness is taxing the people's health. I pray a plague doesn't strike." }
   { key: "#taxman_no_food_in_city", text: "I wish people could pay their taxes in food. I'm so hungry!" }
   { key: "#taxman_city_have_no_army", text: "Our city doesn't seem capable of defending itself!" }
-  { key: "#taxman_need_more_tax_collectors", text: "No amount of tax money is going to make this city run smoothly. We need more workers!" }
+  { key: "#taxman_need_more_tax_collectors", text: "This city could bring in so much more revenue if they'd just hire some more tax collectors." }
   { key: "#taxman_gods_are_angry", text: "We owe the gods a great debt, and I don't want to be here when they come to collect!" }
   { key: "#taxman_city_is_bad", text: "I've heard that invasion is imminent given our standing in Egypt." }
   { key: "#taxman_much_unemployments", text: "Many of these houses have unemployed workers! How can they be expected to pay tax?" }
   { key: "#taxman_low_entertainment", text: "As much as I like collecting taxes, I'd still like to see some professional entertainment." }
   { key: "#taxman_city_is_good", text: "Life isn't too bad here." }
   { key: "#taxman_city_is_amazing", text: "I'd rather live here than anywhere else!" }
-  { key: "#taxman_need_workers", text: "This city could bring in so much more revenue if they'd just hire some more tax collectors." }
+  { key: "#taxman_need_workers", text: "No amount of tax money is going to make this city run smoothly. We need more workers!" }
   { key: "#taxman_high_taxes", text: "Seems like the nicer their houses, the more people grumble about paying their share." }
   { key: "#taxman_much_pooh_houses", text: "I hate collecting taxes from these run-down houses. It's hardly worth my time." }
 

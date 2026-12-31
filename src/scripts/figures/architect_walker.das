@@ -47,13 +47,15 @@ struct ArchitectWalker : BuildingWalker {
             sounds {
                 Sound engineer_extreme_damage_level { file = "engineer_e01.wav"; text = "#engineer_extreme_damage_level" }
                 Sound engineer_i_am_works { file = "engineer_e02.wav"; text = "#engineer_i_am_works" }
-                Sound engineer_high_damage_level { file = "engineer_g01.wav"; text = "#engineer_high_damage_level" }
+                Sound engineer_high_damage_level { file = "engineer_e01.wav"; text = "#engineer_high_damage_level" }
+                Sound engineer_desease_can_start_at_any_moment { file = "engineer_g01.wav"; text = "#engineer_desease_can_start_at_any_moment" }
                 Sound engineer_no_food_in_city { file = "engineer_g02.wav"; text = "#engineer_no_food_in_city" }
                 Sound engineer_city_not_safety { file = "engineer_g03.wav"; text = "#engineer_city_not_safety" }
                 Sound engineer_need_more_workers { file = "engineer_g04.wav"; text = "#engineer_need_more_workers" }
                 Sound engineer_gods_are_angry { file = "engineer_g05.wav"; text = "#engineer_gods_are_angry" }
                 Sound engineer_city_has_bad_reputation { file = "engineer_g06.wav"; text = "#engineer_city_has_bad_reputation" }
-                Sound engineer_city_is_good { file = "engineer_g07.wav"; text = "#engineer_city_is_good" }
+                Sound engineer_much_unemployments { file = "engineer_g07.wav"; text = "#engineer_much_unemployments" }
+                Sound engineer_city_is_good { file = "engineer_g09.wav"; text = "#engineer_city_is_good" }
                 Sound engineer_low_entertainment { file = "engineer_g08.wav"; text = "#engineer_low_entertainment" }
                 Sound engineer_city_is_bad { file = "engineer_g09.wav"; text = "#engineer_city_is_bad" }
                 Sound engineer_city_is_amazing { file = "engineer_g10.wav"; text = "#engineer_city_is_amazing" }
@@ -252,6 +254,8 @@ struct ArchitectWalker : BuildingWalker {
         keys.add_if(no_army(), "engineer_city_not_safety")
         keys.add_if(self.any_collapse_risk_above(damage_levels.high), "engineer_high_damage_level")
         keys.add_if(mood_is(LowMoodReason.no_food), "engineer_no_food_in_city")
+        keys.add_if(city().health < 20, "engineer_desease_can_start_at_any_moment")
+        keys.add_if(high_unemployment(), "engineer_much_unemployments")
         keys.add_if(need_many_workers(), "engineer_need_more_workers")
         keys.add_if(gods_are_angry(), "engineer_gods_are_angry")
         keys.add_if(sentiment < 30, "engineer_city_has_bad_reputation")

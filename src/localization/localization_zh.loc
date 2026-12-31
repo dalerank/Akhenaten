@@ -1055,7 +1055,7 @@ localization_zh = [
     { key:"#perfume_luxury", text:"香水（奢侈品）" }
     { key:"#recruiter_city_is_amazing", text:"这座城市最棒了！" }
     { key:"#top_menu_advisor_entertainment", text:"娱乐总管" }
-    { key:"#dancer_city_is_good", text:"这座城市真棒！" }
+    { key:"#dancer_city_is_good", text:"我想这座城市和其他城市差不多吧。" }
     { key:"#difficulty_right_click_to_continue", text:"右键继续" }
     { key:"#figure_assyrian_war_ship", text:"敌方亚述战船" }
     { key:"#figure_canaanite_chariot", text:"敌方迦南战车" }
@@ -1164,7 +1164,6 @@ localization_zh = [
     { key:"#mummy_city_is_amazing", text:"如此荣光！我要游荡每一条华丽街道。" }
     { key:"#policeman_city_is_good", text:"这座城市不完美，可哪座完美呢？" }
     { key:"#policeman_i_hope_my_work_is_need", text:"我会尽本分确保城市安全！" }
-    { key:"#policeman_need_more_workers", text:"连我都不喜欢在这一带巡逻！" }
     { key:"#policeman_no_army_2", text:"对抗入侵者可不在我的职责里！" }
     { key:"#ra_god_love_festival", text:"拉喜欢在庆典时见到他的子民。" }
     { key:"#seth_much_unemployments", text:"失业大军塞满了街道。" }
@@ -1206,7 +1205,7 @@ localization_zh = [
     { key:"#hunter_ostrich_need_workers", text:"我们需要更多人手。我一个人填不满所有锅。" }
     { key:"#immigrant_city_have_no_army", text:"没有要塞？我以为逃离了危险——至少我曾这么想。" }
     { key:"#osiris_gods_are_angry", text:"奥西里斯不是唯一因被忽视而发怒的神。" }
-    { key:"#recruiter_need_more_workers", text:"我们需要更多工人。我的名册越来越长。" }
+    { key:"#recruiter_need_more_workers", text:"我的职位空缺名册长得要命，却找不到工人来填。" }
     { key:"#tomb_artisan_city_have_no_army", text:"没有要塞？一次袭击这些陵墓就被洗劫。" }
     { key:"#tomb_artisan_gods_are_angry", text:"神明面露怒色。连神圣颜料都可能开裂。" }
     { key:"#tomb_robber_wages_too_low", text:"工钱太低？盗墓比正经活挣得多。" }
@@ -1217,7 +1216,7 @@ localization_zh = [
     { key:"#dentist_much_unemployments", text:"我从没见过这么多人失业！" }
     { key:"#drunkard_need_workers", text:"人手不够？雇我吧——我去拿啤酒。" }
     { key:"#drunkard_time_for_beer", text:"啊，啤酒！唯一让我甘愿溺毙的河。" }
-    { key:"#engineer_need_more_workers", text:"据我估计，很多人失业。" }
+    { key:"#engineer_need_more_workers", text:"这些建筑倒了有什么要紧？反正里面没工人。" }
     { key:"#fishing_boat_at_wharf", text:"系泊在码头。补给后准备再出一趟。" }
     { key:"#frog_joke_meta", text:"我是带脱口秀素材的圣经预兆。呱。" }
     { key:"#frog_joke_plague", text:"他们叫它瘟疫。我管它叫家庭聚会。" }
@@ -1253,7 +1252,7 @@ localization_zh = [
     { key:"#tomb_robber_low_entertainment", text:"没有庆典？盗墓就是我的娱乐。" }
     { key:"#carpenter_city_have_no_army", text:"没有要塞？一次袭击这脚手架就成了柴火。" }
     { key:"#cartpusher_city_is_good", text:"这座城市真扎实！路短，仓库满。" }
-    { key:"#dancer_need_workers", text:"我们得更多安抚神明——越快越好！" }
+    { key:"#dancer_need_workers", text:"又一个舞伴因缺工离开了！我讨厌独舞。" }
     { key:"#docker_no_food_in_city", text:"粮仓空空？船饿着来，我们也饿着。" }
     { key:"#donkey_cicero_breathe", text:"一息尚存，希望犹在。当然，还有陶器要搬。" }
     { key:"#drunkard_city_is_amazing", text:"酒鬼眼中的最佳城市！愿坛子永不干。" }
@@ -1299,7 +1298,7 @@ localization_zh = [
     { key:"#teacher_much_unemployments", text:"这么多失业的人。至少他们有时间学习。" }
     { key:"#water_need_workers", text:"到处是活儿，却没工人来干。" }
     { key:"#brick_work_statue", text:"抹点灰浆，这雕像又能神气起来。" }
-    { key:"#dancer_desease_can_start_at_any_moment", text:"吃不够我可跳不动、也蹦不起来！" }
+    { key:"#dancer_desease_can_start_at_any_moment", text:"城里好多人生病了。希望我别染上什么！" }
     { key:"#docker_cant_haul_goods_much_farther", text:"到了没？这些货我实在搬不动了。" }
     { key:"#docker_low_entertainment", text:"好久没有庆典了。码头工也该休假。" }
     { key:"#drunkard_city_have_no_army", text:"没有要塞？敌人来了就躲我到啤酒坛后。" }
@@ -1384,7 +1383,7 @@ localization_zh = [
     { key:"#education_access_school_or_library", text:"此住宅可接触书吏学校或图书馆" }
     { key:"#embalmer_no_food_in_city", text:"我饿坏了。再这样下去我会比木乃伊还瘦！" }
     { key:"#emigrant_city_is_amazing", text:"他们说这城市很棒。还是留不住我。" }
-    { key:"#engineer_city_is_amazing", text:"希望人们记得这座城市维护得多好有我的功劳。" }
+    { key:"#engineer_city_is_amazing", text:"这座城市拥有建筑师梦寐以求的一切！" }
     { key:"#ferry_boat_city_is_good", text:"这渡口运转顺畅！行程短，码头满。" }
     { key:"#funeral_walker_disease_risk", text:"疫病在街上蔓延。连葬礼都显得拥挤。" }
     { key:"#funeral_walker_no_food_in_city", text:"粮仓空空，我们却仍在安葬。活人日渐消瘦。" }
@@ -1427,10 +1426,10 @@ localization_zh = [
     { key:"#brick_gods_are_angry", text:"神明面露怒色。连土砖都在他们的注视下开裂。" }
     { key:"#brick_city_is_bad", text:"我们的好名声像生砖一样碎裂。法老很不高兴。" }
     { key:"#brick_much_unemployment", text:"这么多闲着的手！让他们去挖泥，我就不用再等砖了。" }
-    { key:"#dancer_salary_too_low", text:"我想这座城市和其他城市差不多吧。" }
+    { key:"#dancer_low_entertainment", text:"（打哈欠）我需要点娱乐！" }
     { key:"#docker_need_more_help", text:"我们干的活超出了份额。需要更多人手。" }
     { key:"#enemy_sword_low_entertainment", text:"没有庆典，没有士气。他们一冲就垮。" }
-    { key:"#engineer_city_is_good", text:"这座城市拥有建筑师梦寐以求的一切！" }
+    { key:"#engineer_city_is_good", text:"这里的生活可能糟得多。" }
     { key:"#entertainment_access_none", text:"此住宅完全无娱乐覆盖" }
     { key:"#entertainment_access_reasonable", text:"此住宅有合理的娱乐场所覆盖" }
     { key:"#fishing_boat_much_unemployment", text:"岸上闲人不少，船上却仍缺船员。" }
@@ -1447,7 +1446,7 @@ localization_zh = [
     { key:"#hunter_ostrich_much_unemployment", text:"闲人太多。至少打猎还能养活一些人。" }
     { key:"#marketboy_city_have_no_army", text:"没有要塞？掠夺者来了会先抢我的篮子！" }
     { key:"#mission5_goal_weapons", text:"5/6 生产武器——法老要求第 7 年第 3 月前交 11 件" }
-    { key:"#policeman_city_is_amazing", text:"我巡逻时从没这么安心过。这城市真棒！" }
+    { key:"#policeman_city_is_amazing", text:"要是集市卖甜甜圈，这城市就完美了。" }
     { key:"#policeman_iam_too_busy_that_talk", text:"我现在实在忙得没空说话——晚点再问我。" }
     { key:"#ra_city_is_amazing", text:"唯一比这城市更好的地方，就是芦苇之田。" }
     { key:"#ra_need_entertainment", text:"连拉的祭司在漫长仪式后也需要消遣。" }
@@ -1506,7 +1505,7 @@ localization_zh = [
     { key:"#noble_city_is_bad", group:207, id:5 }
     { key:"#noble_much_unemployment", group:207, id:6 }
     { key:"#policeman_gods_are_angry", text:"要是让我管事，我会更留意神明。" }
-    { key:"#recruiter_no_jobs", text:"他们没活干，我没工人。这里出了毛病。" }
+    { key:"#recruiter_no_jobs", text:"这么多能干的人失业，我的活该好干才对。" }
     { key:"#scriber_need_more_workers", text:"除非很快有更多工人来，否则城市必定受损。" }
     { key:"#seller_no_food_in_city", text:"空架子配空肚子。我拿什么卖？" }
     { key:"#trader_i_ll_be_a_hero", text:"我把这些货带回故土，就是英雄。" }
@@ -1523,8 +1522,6 @@ localization_zh = [
     { key:"#library_reputation_is_low", text:"名声不好的城市，图书馆也留不长。" }
     { key:"#osiris_city_low_mood", text:"奥西里斯可能因被忽视而用低泛滥惩罚城市。" }
     { key:"#policeman_desease_can_start_at_any_moment", text:"这么多人虚弱多病，我为未来担忧。" }
-    { key:"#policeman_very_low_crime_level", text:"要是集市卖甜甜圈，这城市就完美了。" }
-    { key:"#recruiter_i_looking_for_the_workers", text:"这么多能干的人失业，我的活该好干才对。" }
     { key:"#religion_access_shrine_and_all", text:"此住宅有神龛及所有神明的神庙覆盖" }
     { key:"#worker_farm_is_flooded", text:"田地被淹，如今我为不朽的荣光而劳作。" }
     { key:"#bast_much_unemployments", text:"连巴斯特都无法让这么多失业者开心起来。" }
@@ -1560,6 +1557,7 @@ localization_zh = [
     { key:"#emigrant_low_entertainment", text:"好久没有庆典了。连出城的路都更有生气。" }
     { key:"#emigrant_need_workers", text:"他们缺工人，却没我的活。该走了。" }
     { key:"#engineer_city_has_bad_reputation", text:"我们城市声誉太低，我怕敌人会来犯。" }
+    { key:"#engineer_much_unemployments", text:"据我估计，很多人失业。" }
     { key:"#food_stocks_medium", text:"此住宅的存粮至少够下个月吃" }
     { key:"#homeless_i_was_kicked_out_of_my_home", text:"我被赶出了家门，还不是我的错。" }
     { key:"#marketboy_gods_are_angry", text:"神明面露怒色。也许他们也不喜欢碰伤的水果。" }
@@ -1609,7 +1607,6 @@ localization_zh = [
     { key:"#hunter_birds_city_have_no_army", text:"没有要塞？一次袭击这城就像落地鸟一样无助。" }
     { key:"#library_read_about_festivals", text:"我在远方城市的书里读到过庆典。我们也该办一场。" }
     { key:"#mission5_goal_military_industry", text:"3/6 在第 2 年利比亚袭击前建武器坊和征兵处" }
-    { key:"#recruiter_i_want_to_leave_city", text:"我是全城最受欢迎的人。太多人需要工作。" }
     { key:"#seller_city_is_bad_reputation", text:"这城市名声太差，顾客都不信我的价格。" }
     { key:"#tax_income_not_registered", text:"此住宅未登记纳税，因此不缴任何税" }
     { key:"#academy_access_low", text:"除非很快有老师经过，否则此住宅将失去学院覆盖" }
@@ -1640,7 +1637,7 @@ localization_zh = [
     { key:"#bast_low_sentiment", text:"城市名声糟透了。入侵随时可能到来。" }
     { key:"#buyer_city_is_bad_reputation", text:"这城市名声太差，商人不愿冒风险赶车来。" }
     { key:"#carpenter_disease_risk", text:"这地方闻着就有病。手抖可握不稳凿子。" }
-    { key:"#dancer_i_like_festivals", text:"城里好多人生病了。希望我别染上什么！" }
+    { key:"#dancer_i_like_festivals", text:"庆典的人群真热情，让我想跳得更高。" }
     { key:"#docker_disease_risk", text:"这码头散发疫病之气。空气污浊时难搬货。" }
     { key:"#entertainment_access_max", text:"此住宅可接触到它想要的所有娱乐" }
     { key:"#fireman_no_food_in_city", text:"就算着火了，我满脑子也只有我有多饿。" }
@@ -1670,7 +1667,7 @@ localization_zh = [
     { key:"#brick_disease_risk", text:"这地方闻着就有病。手抖可砌不好砖。" }
     { key:"#cannot_evolve_cause_low_desirability", text:"此住宅要等本地区宜居度提升后才能升级。" }
     { key:"#cartpusher_road_too_long", text:"我得推着这些货穿越全城。得花上一整天！" }
-    { key:"#dancer_city_not_safety_workers_leaving", text:"又一个舞伴因缺工离开了！我讨厌独舞。" }
+    { key:"#dancer_city_not_safety_workers_leaving", text:"入侵者要拿下我们的城市易如反掌。毫无防备。" }
     { key:"#fireman_gods_are_angry", text:"若不更恭敬，神明的怒火会降临我们头上。" }
     { key:"#flotsam_plato_cave", text:"洞穴里的囚徒只看见影子。我看见河岸——还是倒着的。" }
     { key:"#musician_city_is_good", text:"希望我们在这城市长久地奏出美妙的音乐。" }
@@ -1763,7 +1760,7 @@ localization_zh = [
     { key:"#trader_ship_waiting_free_dock", text:"抛锚，等待空闲码头" }
     { key:"#apothecary_access_medium", text:"此住宅有药剂师覆盖" }
     { key:"#beer_stocks_none", text:"此住宅没有存酒" }
-    { key:"#dancer_much_unemployments", text:"（打哈欠）我需要点娱乐！" }
+    { key:"#dancer_much_unemployments", text:"要不是我脚步轻快，早被这些失业的人绊倒了！" }
     { key:"#enemy_archer_shooting", text:"放箭！让箭遮满天空！" }
     { key:"#enemy_warship_city_is_bad", text:"虚弱的城市。正适合突袭。" }
     { key:"#enemy_warship_city_is_good", text:"富庶的码头。前方是满船财货。" }
@@ -1827,7 +1824,7 @@ localization_zh = [
     { key:"#dentist_city_is_ok", text:"这座城市还行。只有几颗蛀牙！" }
     { key:"#enemy_sword_waiting", text:"稳住。信号一到就出击。" }
     { key:"#enemy_warship_low_entertainment", text:"没有庆典。士气早已崩溃。" }
-    { key:"#engineer_i_am_works", text:"有我看着，这些墙不会倒。" }
+    { key:"#engineer_i_am_works", text:"希望人们记得这座城市维护得多好有我的功劳。" }
     { key:"#fire_risk_negligible", text:"此建筑的起火风险可忽略" }
     { key:"#health_risk_some", text:"此建筑有一定疾病风险。" }
     { key:"#malaria_risk_some", text:"此建筑有一定疟疾风险。" }
@@ -1850,21 +1847,22 @@ localization_zh = [
     { key:"#taxman_city_is_amazing", text:"我宁愿住这里，也不想去别处！" }
     { key:"#tomb_robber_city_is_amazing", text:"最适合盗墓的城市——到处是肥陵墓！" }
     { key:"#tomb_robber_no_jobs", text:"没有正经工作？行。盗墓挣得多。" }
-    { key:"#policeman_no_army", text:"听说我们的城市很容易被入侵。我们名声很差。" }
+    { key:"#policeman_city_is_bad", text:"听说我们的城市很容易被入侵。我们名声很差。" }
     { key:"#ptah_much_unemployments", text:"普塔希望城里所有失业者都能找到像样的活。" }
     { key:"#school_access_low", text:"除非很快有学者经过，否则此住宅将失去书吏学校覆盖" }
-    { key:"#dancer_city_is_amazing", text:"庆典的人群真热情，让我想跳得更高。" }
-    { key:"#dancer_gods_are_angry", text:"这座城市的名声比杂耍艺人还差！但愿我们别挨打。" }
-    { key:"#dancer_no_food_in_city", text:"入侵者要拿下我们的城市易如反掌。毫无防备。" }
+    { key:"#dancer_city_is_amazing", text:"这座城市真棒！" }
+    { key:"#dancer_gods_are_angry", text:"我们得更多安抚神明——越快越好！" }
+    { key:"#dancer_no_food_in_city", text:"吃不够我可跳不动、也蹦不起来！" }
     { key:"#musician_city_heath_too_low", text:"若城市健康不改观，我就只能演奏挽歌了。" }
     { key:"#ptah_gods_are_angry", text:"若城市继续无视神明，神明会降下公正的惩罚。" }
     { key:"#ra_low_sentiment", text:"名声很重要。没有它，城市容易被敌接管。" }
-    { key:"#dancer_city_is_bad", text:"要不是我脚步轻快，早被这些失业的人绊倒了！" }
+    { key:"#dancer_city_is_bad", text:"这座城市的名声比杂耍艺人还差！但愿我们别挨打。" }
     { key:"#dentist_need_more_workers", text:"这座城市的劳动力像老人的嘴。到处是洞要填！" }
     { key:"#ferry_landing_ok", text:"此渡口已跨水连通且有人值守。行人可以过河。" }
     { key:"#water_low_entertainment", text:"挑水可不是娱乐。真希望这里有真正的消遣。" }
     { key:"#embalmer_defenses_weak", text:"城市没有被防御妥帖包裹。敌人能轻易击败我们。" }
-    { key:"#engineer_high_damage_level", text:"这些建筑倒了有什么要紧？反正里面没工人。" }
+    { key:"#engineer_high_damage_level", text:"状况糟糕的地方太多了，我几乎忙不过来。" }
+    { key:"#engineer_desease_can_start_at_any_moment", text:"许多人的处境比建筑糟糕得多。但愿别再恶化了。" }
     { key:"#flotsam_plato_courage", text:"勇气是知道什么不该怕。我不怕尼罗河。我就是尼罗河的一部分。" }
     { key:"#osiris_much_unemployments", text:"失业是这座城市的严重问题。但愿很快有更多岗位。" }
     { key:"#taxman_much_pooh_houses", text:"我讨厌向这些破房子收税。太不值当了。" }
@@ -1883,7 +1881,7 @@ localization_zh = [
     { key:"#mission4_goal_import_bricks", text:"3/4 佩尔瓦杰特（300 德本）只卖砖——进口 100。涅亨（550）买莎草纸" }
     { key:"#recruiter_enemies_attack", text:"敌人随时可能进攻。我们名声很低，没人敬畏我们。" }
     { key:"#recruiter_gods_are_angry", text:"但愿神明别降下怒火。我们得更留意他们。" }
-    { key:"#recruiter_much_unemployments", text:"我的职位空缺名册长得要命，却找不到工人来填。" }
+    { key:"#recruiter_much_unemployments", text:"我是全城最受欢迎的人。太多人需要工作。" }
     { key:"#water_gods_are_angry", text:"我要是神，也不会满意这城对我的漠视。" }
     { key:"#worker_city_is_bad", text:"听说我们城市名声不好。可能会挨打！" }
     { key:"#engineer_gods_are_angry", text:"若神明发怒，连最好的建筑师也修不了他们造成的破坏。" }
@@ -1916,7 +1914,7 @@ localization_zh = [
     { key:"#mission5_goal_food", text:"1/6 建狩猎小屋、粮仓和集市——食物来自野味与进口" }
     { key:"#scriber_high_unemployment", text:"城里有很多失业的人。至少他们有大把时间读书。" }
     { key:"#scriber_much_unemployments", text:"城里有很多失业的人。至少他们有大把时间读书。" }
-    { key:"#taxman_need_more_tax_collectors", text:"再多税金也换不来城市顺畅运转。我们需要更多工人！" }
+    { key:"#taxman_need_more_tax_collectors", text:"只要多雇些税吏，这座城市就能收上更多税。" }
     { key:"#worker_much_unemployments", text:"我会死死守住这份工作。我认识很多失业的人。" }
     { key:"#dentist_concerned_about_plague", text:"人们生怕染上瘟疫，连牙都不顾了。" }
     { key:"#engineer_no_food_in_city", text:"饥饿也许不影响这些建筑的强度，但肯定影响我的！" }
@@ -1955,7 +1953,7 @@ localization_zh = [
     { key:"#magistrate_city_bad_reputation", text:"我们的城市被视为王国最差之一。我害怕惩罚降临。" }
     { key:"#pavilion_access_high", text:"此住宅最近有舞者到访，将长期享有舞台覆盖。" }
     { key:"#seth_low_sentiment", text:"等别人扫荡摧毁这座城时，我们很快就会知道他们有多瞧不起我们。" }
-    { key:"#taxman_need_workers", text:"只要多雇些税吏，这座城市就能收上更多税。" }
+    { key:"#taxman_need_workers", text:"再多税金也换不来城市顺畅运转。我们需要更多工人！" }
     { key:"#cannot_evolve_needs_second_luxury", text:"要升级的话，集市必须为此住宅提供第二种奢侈品，比如" }
     { key:"#mission5_goal_win", text:"6/6 达成目标：人口 2000、繁荣度 15、王国声望 70；借娱乐升级住宅" }
     { key:"#cannot_evolve_most_primitive_water_source", text:"此住宅无法升级，因为连最基本的水源都接触不到。" }
@@ -1966,7 +1964,7 @@ localization_zh = [
     { key:"#seth_city_not_safety", text:"只好靠赛特在战场上保护我们了。这座城根本没做好防御准备。" }
     { key:"#apothecary_access_high", text:"此住宅最近有草药师到访，将长期享有药剂师覆盖。" }
     { key:"#education_access_academy_district", text:"此住宅享有书吏学校和图书馆覆盖。其子女也身处学院区。" }
-    { key:"#engineer_extreme_damage_level", text:"许多人的处境比建筑糟糕得多。但愿别再恶化了。" }
+    { key:"#engineer_extreme_damage_level", text:"状况糟糕的地方太多了，我几乎忙不过来。" }
     { key:"#flotsam_plato_opinion", text:"意见介于知识与无知之间。我介于船与岸之间。" }
     { key:"#magistrate_access_high", text:"此住宅最近有执政官到访，将长期享有法院覆盖。" }
     { key:"#water_desease_can_start_at_any_moment", text:"我不敢去某些街区。那儿的人在生病，我可不想染上什么。" }

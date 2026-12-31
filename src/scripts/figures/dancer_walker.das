@@ -29,7 +29,7 @@ struct DancerWalker : Entertainer {
                 Sound dancer_gods_are_angry { file = "dancer_g05.wav"; text = "#dancer_gods_are_angry" }
                 Sound dancer_city_is_bad { file = "dancer_g06.wav"; text = "#dancer_city_is_bad" }
                 Sound dancer_much_unemployments { file = "dancer_g07.wav"; text = "#dancer_much_unemployments" }
-                Sound dancer_salary_too_low { file = "dancer_g08.wav"; text = "#dancer_salary_too_low" }
+                Sound dancer_low_entertainment { file = "dancer_g08.wav"; text = "#dancer_low_entertainment" }
                 Sound dancer_city_is_good { file = "dancer_g09.wav"; text = "#dancer_city_is_good" }
                 Sound dancer_city_is_amazing { file = "dancer_g10.wav"; text = "#dancer_city_is_amazing" }
             }
@@ -54,7 +54,7 @@ struct DancerWalker : Entertainer {
         keys.add_if(festival_was_near(), "dancer_i_like_festivals")
         keys.add_if(city().health < 20, "dancer_desease_can_start_at_any_moment")
         keys.add_if(mood_is(LowMoodReason.no_food), "dancer_no_food_in_city")
-        keys.add_if(mood_is(LowMoodReason.low_wages), "dancer_salary_too_low")
+        keys.add_if(low_entertainment(), "dancer_low_entertainment")
         keys.add_if(mood_is(LowMoodReason.no_jobs), "dancer_much_unemployments")
         keys.add_if(no_army(), "dancer_city_not_safety_workers_leaving")
         keys.add_if(need_workers(), "dancer_need_workers")

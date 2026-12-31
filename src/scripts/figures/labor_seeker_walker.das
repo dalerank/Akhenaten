@@ -20,21 +20,19 @@ struct LaborSeekerWalker : ServiceWalker {
             }
 
             sounds {
-                Sound recruiter_disease_in_city { file = "Labor_e01.wav"; text = "#recruiter_disease_in_city" }
-                Sound recruiter_no_food_in_city { file = "Labor_e02.wav"; text = "#recruiter_no_food_in_city" }
-                Sound recruiter_city_not_safety { file = "Labor_g01.wav"; text = "#recruiter_city_not_safety" }
-                Sound recruiter_need_workers { file = "Labor_g02.wav"; text = "#recruiter_need_workers" }
-                Sound recruiter_gods_are_angry { file = "Labor_g03.wav"; text = "#recruiter_gods_are_angry" }
-                Sound recruiter_enemies_attack { file = "Labor_g04.wav"; text = "#recruiter_enemies_attack" }
-                Sound recruiter_i_looking_for_the_workers { file = "Labor_g05.wav"; text = "#recruiter_i_looking_for_the_workers" }
-                Sound recruiter_boring { file = "Labor_g06.wav"; text = "#recruiter_boring" }
-                Sound recruiter_living_here { file = "Labor_g07.wav"; text = "#recruiter_living_here" }
-                Sound recruiter_city_is_amazing { file = "Labor_g08.wav"; text = "#recruiter_city_is_amazing" }
-                Sound recruiter_i_want_to_leave_city { file = "Labor_g09.wav"; text = "#recruiter_i_want_to_leave_city" }
-                Sound recruiter_much_unemployments { file = "Labor_g10.wav"; text = "#recruiter_much_unemployments" }
-                Sound recruiter_no_jobs { file = "Labor_g10.wav"; text = "#recruiter_no_jobs" }
-                Sound recruiter_no_some_workers { file = "Labor_g05.wav"; text = "#recruiter_no_some_workers" }
-                Sound recruiter_need_more_workers { file = "Labor_g02.wav"; text = "#recruiter_need_more_workers" }
+                Sound recruiter_disease_in_city { file = "Labor_g01.wav"; text = "#recruiter_disease_in_city" }
+                Sound recruiter_no_food_in_city { file = "Labor_g02.wav"; text = "#recruiter_no_food_in_city" }
+                Sound recruiter_city_not_safety { file = "Labor_g03.wav"; text = "#recruiter_city_not_safety" }
+                Sound recruiter_need_workers { file = "Labor_g04.wav"; text = "#recruiter_need_workers" }
+                Sound recruiter_gods_are_angry { file = "Labor_g05.wav"; text = "#recruiter_gods_are_angry" }
+                Sound recruiter_enemies_attack { file = "Labor_g06.wav"; text = "#recruiter_enemies_attack" }
+                Sound recruiter_boring { file = "Labor_g08.wav"; text = "#recruiter_boring" }
+                Sound recruiter_living_here { file = "Labor_g09.wav"; text = "#recruiter_living_here" }
+                Sound recruiter_city_is_amazing { file = "Labor_g10.wav"; text = "#recruiter_city_is_amazing" }
+                Sound recruiter_much_unemployments { file = "Labor_e01.wav"; text = "#recruiter_much_unemployments" }
+                Sound recruiter_no_jobs { file = "Labor_g07.wav"; text = "#recruiter_no_jobs" }
+                Sound recruiter_no_some_workers { file = "recruiter_no_some_workers.wav"; text = "#recruiter_no_some_workers" }
+                Sound recruiter_need_more_workers { file = "Labor_e02.wav"; text = "#recruiter_need_more_workers" }
             }
         }
     }
@@ -68,11 +66,9 @@ struct LaborSeekerWalker : ServiceWalker {
         keys.add_if(city().health < 20, "recruiter_disease_in_city")
         keys.add_if(mood_is(LowMoodReason.no_jobs), "recruiter_no_jobs")
         keys.add_if(mood_is(LowMoodReason.no_food), "recruiter_no_food_in_city")
-        keys.add_if(mood_is(LowMoodReason.low_wages), "recruiter_i_want_to_leave_city")
         keys.add_if(no_army(), "recruiter_city_not_safety")
         keys.push(gods_are_angry() ? "recruiter_gods_are_angry" : "recruiter_city_is_amazing")
         keys.add_if(high_unemployment(), "recruiter_much_unemployments")
-        keys.push("recruiter_i_looking_for_the_workers")
         return keys.pick("")
     }
 }

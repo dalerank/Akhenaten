@@ -1357,15 +1357,13 @@ localization_hu = [
   { key: "#recruiter_need_workers", text: "Elérhető munkások nélkül lehetetlen a munkám." }
   { key: "#recruiter_gods_are_angry", text: "Remélem, az istenek nem zúdítják ránk haragjukat. Többet kellene törődnünk velük." }
   { key: "#recruiter_enemies_attack", text: "Az ellenség bármikor támadhat. Rossz a hírnevünk, és senki sem tisztel minket." }
-  { key: "#recruiter_i_looking_for_the_workers", text: "Ennyi munkaképes ember munkanélküliként mellett a feladatom könnyű kellene legyen." }
   { key: "#recruiter_boring", text: "Unalmas itt. Bárcsak több szórakoztatót alkalmazhatnék." }
   { key: "#recruiter_living_here", text: "Nem bánok itt élni. Bizonyára lehetne sokkal rosszabb is." }
   { key: "#recruiter_city_is_amazing", text: "Ez a város a legjobb!" }
-  { key: "#recruiter_i_want_to_leave_city", text: "Én vagyok a város legnépszerűbb embere. Sok embernek kell munka." }
-  { key: "#recruiter_much_unemployments", text: "Óriási a betöltetlen állások listája, de nem találok munkásokat." }
-  { key: "#recruiter_no_jobs", text: "Nincs nekik munka, nekem pedig nincs munkásom. Valami nincs rendben itt." }
+  { key: "#recruiter_much_unemployments", text: "Én vagyok a város legnépszerűbb embere. Sok embernek kell munka." }
+  { key: "#recruiter_no_jobs", text: "Ennyi munkaképes ember munkanélküliként mellett a feladatom könnyű kellene legyen." }
   { key: "#recruiter_no_some_workers", text: "Még mindig keresek néhány munkást, hogy betöltsék a helyeket." }
-  { key: "#recruiter_need_more_workers", text: "Sokkal több munkásra van szükségünk. A listám csak egyre nő." }
+  { key: "#recruiter_need_more_workers", text: "Óriási a betöltetlen állások listája, de nem találok munkásokat." }
 
   { key: "#barge_have_no_place_for_dock", text: "Vajon van ebben a városban valami látnivaló, amit megnézhetek, amíg kirakodják a hajómat?" }
   { key: "#barge_docked_wait_for_dockpushers", text: "Arra várunk, hogy valaki elszállítsa a hajónkra érkező rakományt." }
@@ -1373,17 +1371,17 @@ localization_hu = [
   { key: "#barge_i_like_to_trage", text: "Imádom az alkudozás művészetét! Alig várom, hogy elcseréljem a készleteimet." }
   { key: "#barge_amazing_trades", text: "Micsoda bőséges utazás!" }
 
-  { key: "#dancer_i_like_festivals", text: "Sokan megbetegedtek a városban. Remélem, nem kapok el semmit!" }
-  { key: "#dancer_desease_can_start_at_any_moment", text: "Nem tudok rendesen ugrálni és táncolni elegendő élelem nélkül!" }
-  { key: "#dancer_no_food_in_city", text: "A betolakodóknak nem lenne nehéz elfoglalniuk a városunkat. Semmi sem védi." }
-  { key: "#dancer_city_not_safety_workers_leaving", text: "Újabb táncpartner veszett el a munkaerőhiány miatt! Utálok egyedül táncolni." }
-  { key: "#dancer_need_workers", text: "Többet kellene tennünk az istenek kiengeszteléséért – méghozzá gyorsan!" }
-  { key: "#dancer_gods_are_angry", text: "Ennek a városnak rosszabb a híre, mint egy ügyetlen zsonglőrnek! Remélem, nem támadnak meg minket." }
-  { key: "#dancer_city_is_bad", text: "Ha nem lennék ilyen könnyed a lábamon, mindenhol ezekbe a munkanélküliekbe botlanék!" }
-  { key: "#dancer_much_unemployments", text: "(Ásít) Több szórakozásra van szükségem!" }
-  { key: "#dancer_salary_too_low", text: "Ez a város talán éppolyan jó, mint bármelyik másik, azt hiszem." }
-  { key: "#dancer_city_is_good", text: "Ez a város fantasztikus!" }
-  { key: "#dancer_city_is_amazing", text: "Ezek az ünnepi tömegek annyira lelkesek, hogy még magasabbra akarok ugrani." }
+  { key: "#dancer_i_like_festivals", text: "Ezek az ünnepi tömegek annyira lelkesek, hogy még magasabbra akarok ugrani." }
+  { key: "#dancer_desease_can_start_at_any_moment", text: "Sokan megbetegedtek a városban. Remélem, nem kapok el semmit!" }
+  { key: "#dancer_no_food_in_city", text: "Nem tudok rendesen ugrálni és táncolni elegendő élelem nélkül!" }
+  { key: "#dancer_city_not_safety_workers_leaving", text: "A betolakodóknak nem lenne nehéz elfoglalniuk a városunkat. Semmi sem védi." }
+  { key: "#dancer_need_workers", text: "Újabb táncpartner veszett el a munkaerőhiány miatt! Utálok egyedül táncolni." }
+  { key: "#dancer_gods_are_angry", text: "Többet kellene tennünk az istenek kiengeszteléséért – méghozzá gyorsan!" }
+  { key: "#dancer_city_is_bad", text: "Ennek a városnak rosszabb a híre, mint egy ügyetlen zsonglőrnek! Remélem, nem támadnak meg minket." }
+  { key: "#dancer_much_unemployments", text: "Ha nem lennék ilyen könnyed a lábamon, mindenhol ezekbe a munkanélküliekbe botlanék!" }
+  { key: "#dancer_low_entertainment", text: "(Ásít) Több szórakozásra van szükségem!" }
+  { key: "#dancer_city_is_good", text: "Ez a város talán éppolyan jó, mint bármelyik másik, azt hiszem." }
+  { key: "#dancer_city_is_amazing", text: "Ez a város fantasztikus!" }
 
   { key: "#homeless_i_was_kicked_out_of_my_home", text: "Elűztek az otthonomból, pedig semmi hibát nem követtem el." }
   { key: "#homeless_i_cant_find_a_place_to_live", text: "Nem találok magamnak lakhelyet!" }
@@ -1426,20 +1424,22 @@ localization_hu = [
   { key: "#marketboy_city_is_good", text: "Egész jó ez a város. Rövid utak és egy vevő, aki ismeri az utat." }
   { key: "#marketboy_city_is_amazing", text: "A legjobb város kosarakat szaladgálni! Egyszer még az enyém lesz ez a stand." }
 
-  { key: "#engineer_extreme_damage_level", text: "Sok ember sokkal rosszabb állapotban van, mint ezek az épületek. Remélem, nem romlik tovább a helyzet." }
-  { key: "#engineer_i_am_works", text: "Az én őrségem alatt ezek a falak nem fognak leomlani." }
+  { key: "#engineer_extreme_damage_level", text: "Annyi hely van rossz állapotban, hogy alig bírom követni." }
+  { key: "#engineer_i_am_works", text: "Remélem, engem is elismernek ezért a város nagyszerű állapotáért." }
   { key: "#engineer_no_food_in_city", text: "Az éhínség talán nem gyengíti ezeket az épületeket, de engem annál inkább!" }
   { key: "#engineer_city_not_safety", text: "Hogyan védhetnénk meg magunkat? A város védelme nevetséges." }
-  { key: "#engineer_high_damage_level", text: "Miért számít, ha ezek az épületek összeomlanak? Úgysem dolgozik bennük senki." }
+  { key: "#engineer_high_damage_level", text: "Annyi hely van rossz állapotban, hogy alig bírom követni." }
+  { key: "#engineer_desease_can_start_at_any_moment", text: "Sok ember sokkal rosszabb állapotban van, mint ezek az épületek. Remélem, nem romlik tovább a helyzet." }
   { key: "#engineer_gods_are_angry", text: "Ha az istenek haragszanak, még a legjobb építész sem tudja kijavítani az általuk okozott károkat." }
   { key: "#engineer_city_has_bad_reputation", text: "Városunk hírneve olyan alacsony, hogy félek, ellenségeink támadni fognak." }
-  { key: "#engineer_need_more_workers", text: "Becslésem szerint sok embernek nincs munkája." }
+  { key: "#engineer_much_unemployments", text: "Becslésem szerint sok embernek nincs munkája." }
+  { key: "#engineer_need_more_workers", text: "Miért számít, ha ezek az épületek összeomlanak? Úgysem dolgozik bennük senki." }
   { key: "#engineer_low_entertainment", text: "Hát ez unalmas. Még az építészek is szeretnek néha szórakozni." }
   { key: "#engineer_city_is_bad", text: "Az élet itt sokkal rosszabb is lehetne." }
   { key: "#engineer_life_here_could_be_worse", text: "Az élet itt sokkal rosszabb is lehetne." }
-  { key: "#engineer_city_is_good", text: "Ez a város mindenre megfelel, amire egy építész szíve vágyhat!" }
+  { key: "#engineer_city_is_good", text: "Az élet itt sokkal rosszabb is lehetne." }
   { key: "#engineer_so_many_places_in_poor_condition", text: "Annyi hely van rossz állapotban, hogy alig bírom követni." }
-  { key: "#engineer_city_is_amazing", text: "Remélem, engem is elismernek ezért a város nagyszerű állapotáért." }
+  { key: "#engineer_city_is_amazing", text: "Ez a város mindenre megfelel, amire egy építész szíve vágyhat!" }
   { key: "#brick_bricklaying_time_at_monument", text: "Itt az ideje, hogy téglát rakjunk az emlékműnél!" }
   { key: "#brick_monument_will_be_strong", text: "Ez az emlékmű erős lesz!" }
   { key: "#brick_waiting_for_bricks", text: "Még mindig a téglákra várok. Parasztok, siessetek!" }
@@ -1664,15 +1664,13 @@ localization_hu = [
   { key: "#policeman_city_not_safety", text: "Ha az ellenség valóban megtámad minket, úgy tűnik, nekem kell megvédenem a várost." }
   { key: "#policeman_need_workers", text: "Ha nem élvezném a rendőri munka veszélyeit, gyorsan elvállalnék egyet a sok szabad állás közül." }
   { key: "#policeman_gods_are_angry", text: "Ha én irányítanám a dolgokat, jobban odafigyelnék az istenekre." }
-  { key: "#policeman_no_army", text: "Azt hallottam, városunk könnyű prédája a betolakodóknak. Rossz a hírnevünk." }
+  { key: "#policeman_city_is_bad", text: "Azt hallottam, városunk könnyű prédája a betolakodóknak. Rossz a hírnevünk." }
   { key: "#policeman_much_unemployments", text: "Nem szeretem látni ezt a sok munkanélküli lézengőt. Már járőrözni sem tudok anélkül, hogy beléjük botlanék!" }
   { key: "#policeman_low_entertainment", text: "Ez a város unalmas. Nem találok egyetlen jó előadást sem." }
   { key: "#policeman_city_is_good", text: "Ez a város nem tökéletes, de hát melyik az?" }
-  { key: "#policeman_city_is_amazing", text: "Még sosem éreztem magam ilyen biztonságban járőrözés közben. Ez a város lenyűgöző!" }
-  { key: "#policeman_very_low_crime_level", text: "Ha a bazárban fánkot is árulnának, ez a város tökéletes lenne." }
+  { key: "#policeman_city_is_amazing", text: "Ha a bazárban fánkot is árulnának, ez a város tökéletes lenne." }
   { key: "#policeman_low_crime_level", text: "Mindenki barátságos errefelé. Senki sem jelent bűncselekményt." }
   { key: "#policeman_usual_crime_level", text: "Néhány bűntény itt, néhány ott, de semmi szokatlan." }
-  { key: "#policeman_need_more_workers", text: "Még én sem szeretek ennek a városrésznek ezen a részén járőrözni!" }
   { key: "#policeman_iam_too_busy_that_talk", text: "Most tényleg túl elfoglalt vagyok a beszélgetéshez – kérdezz később." }
   { key: "#policeman_i_hope_my_work_is_need", text: "Megteszem a részem, hogy ez a város biztonságos legyen!" }
   { key: "#policeman_no_army_2", text: "A betolakodók elleni harc nem szerepelt a munkaköri leírásomban!" }
@@ -1779,14 +1777,14 @@ localization_hu = [
   { key: "#taxman_desease_can_start_at_any_moment", text: "Úgy tűnik, egy betegség megterheli az emberek egészségét. Imádkozom, hogy ne törjön ki járvány." }
   { key: "#taxman_no_food_in_city", text: "Bárcsak az emberek élelemmel is fizethetnék az adójukat. Annyira éhes vagyok!" }
   { key: "#taxman_city_have_no_army", text: "Úgy tűnik, városunk képtelen megvédeni magát!" }
-  { key: "#taxman_need_more_tax_collectors", text: "Semennyi adópénz nem fogja gördülékennyé tenni a város működését. Több dolgozóra van szükségünk!" }
+  { key: "#taxman_need_more_tax_collectors", text: "Ez a város sokkal több bevételt szerezhetne, ha több adószedőt alkalmaznának." }
   { key: "#taxman_gods_are_angry", text: "Nagy tartozással tartozunk az isteneknek, és nem akarok itt lenni, amikor behajtják rajtunk!" }
   { key: "#taxman_city_is_bad", text: "Úgy hallottam, Egyiptomban elfoglalt helyzetünk miatt küszöbön áll az invázió." }
   { key: "#taxman_much_unemployments", text: "Sok házban munkanélküli dolgozók élnek! Hogyan várhatnánk tőlük, hogy adót fizessenek?" }
   { key: "#taxman_low_entertainment", text: "Bármennyire is szeretem beszedni az adókat, azért szívesen látnék néhány hivatásos előadást is." }
   { key: "#taxman_city_is_good", text: "Nem olyan rossz itt az élet." }
   { key: "#taxman_city_is_amazing", text: "Inkább élnék itt, mint bárhol máshol!" }
-  { key: "#taxman_need_workers", text: "Ez a város sokkal több bevételt szerezhetne, ha több adószedőt alkalmaznának." }
+  { key: "#taxman_need_workers", text: "Semennyi adópénz nem fogja gördülékennyé tenni a város működését. Több dolgozóra van szükségünk!" }
   { key: "#taxman_high_taxes", text: "Úgy tűnik, minél szebb a házuk, annál többen panaszkodnak a rájuk eső rész kifizetésére." }
   { key: "#taxman_much_pooh_houses", text: "Utálok ilyen lerobbant házaktól adót beszedni. Alig éri meg az időmet." }
 

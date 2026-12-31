@@ -43,18 +43,17 @@ struct ConstableWalker : LawWalker {
             sounds {
                 Sound policeman_low_crime_level { file = "police_e01.WAV"; text = "#policeman_low_crime_level" }
                 Sound policeman_usual_crime_level { file = "police_e02.WAV"; text = "#policeman_usual_crime_level" }
-                Sound policeman_very_low_crime_level { file = "police_e03.WAV"; text = "#policeman_very_low_crime_level" }
                 Sound policeman_iam_too_busy_that_talk { file = "police_e04.WAV"; text = "#policeman_iam_too_busy_that_talk" }
                 Sound policeman_i_hope_my_work_is_need { file = "police_e05.WAV"; text = "#policeman_i_hope_my_work_is_need" }
-                Sound policeman_city_not_safety { file = "police_e06.WAV"; text = "#policeman_city_not_safety" }
-                Sound policeman_need_workers { file = "police_e07.WAV"; text = "#policeman_need_workers" }
+                Sound policeman_city_not_safety { file = "police_g03.WAV"; text = "#policeman_city_not_safety" }
+                Sound policeman_need_workers { file = "police_g04.WAV"; text = "#policeman_need_workers" }
                 Sound policeman_enemies_are_coming { file = "police_e08.WAV"; text = "#policeman_enemies_are_coming" }
                 Sound policeman_desease_can_start_at_any_moment { file = "police_g01.WAV"; text = "#policeman_desease_can_start_at_any_moment" }
                 Sound policeman_no_food_in_city { file = "police_g02.WAV"; text = "#policeman_no_food_in_city" }
-                Sound policeman_no_army { file = "police_g03.WAV"; text = "#policeman_no_army" }
-                Sound policeman_need_more_workers { file = "police_g04.WAV"; text = "#policeman_need_more_workers" }
+                Sound policeman_city_is_bad { file = "police_g06.wav"; text = "#policeman_city_is_bad" }
                 Sound policeman_gods_are_angry { file = "police_g05.WAV"; text = "#policeman_gods_are_angry" }
-                Sound policeman_no_army_2 { file = "police_g06.wav"; text = "#policeman_no_army_2" }
+                Sound policeman_no_army_2 { file = "police_e06.WAV"; text = "#policeman_no_army_2" }
+                Sound policeman_enemies_are_coming_2 { file = "police_e07.WAV"; text = "#policeman_enemies_are_coming_2" }
                 Sound policeman_much_unemployments { file = "police_g07.WAV"; text = "#policeman_much_unemployments" }
                 Sound policeman_low_entertainment { file = "police_g08.WAV"; text = "#policeman_low_entertainment" }
                 Sound policeman_city_is_good { file = "police_g09.WAV"; text = "#policeman_city_is_good" }
@@ -189,8 +188,6 @@ struct ConstableWalker : LawWalker {
         let crime = int(f.min_max_seen)
         let sentiment = city().sentiment
         if (crime < 100) {
-            keys.push("policeman_very_low_crime_level")
-        } elif (crime < 200) {
             keys.push("policeman_low_crime_level")
         } else {
             keys.push("policeman_usual_crime_level")
@@ -199,11 +196,10 @@ struct ConstableWalker : LawWalker {
         if (no_army()) {
             keys.push("policeman_city_not_safety")
             keys.push("policeman_enemies_are_coming")
-            keys.push("policeman_no_army")
             keys.push("policeman_no_army_2")
         }
         keys.add_if(need_workers(), "policeman_need_workers")
-        keys.add_if(need_many_workers(), "policeman_need_more_workers")
+        keys.add_if(low_reputation(), "policeman_city_is_bad")
         keys.add_if(city().health < 20, "policeman_desease_can_start_at_any_moment")
         keys.add_if(gods_are_angry(), "policeman_gods_are_angry")
         keys.add_if(high_unemployment(), "policeman_much_unemployments")

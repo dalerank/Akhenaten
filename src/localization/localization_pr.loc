@@ -249,6 +249,73 @@ localization_pr = [
      { key: "#docker_need_workers", text: "A carga se acumula no cais. Esta cidade precisa de mais braços." }
      { key: "#docker_city_is_bad", text: "Todo barco que chega diz o mesmo: nossa cidade tem má fama ao longo do Nilo." }
      { key: "#docker_much_unemployment", text: "Todo dia o cais se enche de gente pedindo trabalho. Sorte a minha ter o meu." }
+     { key: "#dancer_i_like_festivals", text: "O público destes festivais é tão animado que me dá vontade de saltar mais alto." }
+     { key: "#dancer_desease_can_start_at_any_moment", text: "Muita gente adoeceu na cidade. Espero não pegar nada!" }
+     { key: "#dancer_no_food_in_city", text: "Não consigo saltar e rodopiar direito sem comida suficiente!" }
+     { key: "#dancer_city_not_safety_workers_leaving", text: "Invasores tomariam nossa cidade sem esforço. Nada a defende." }
+     { key: "#dancer_need_workers", text: "Perdi mais um par de dança para a falta de trabalhadores! Odeio dançar sozinha." }
+     { key: "#dancer_gods_are_angry", text: "Devíamos fazer mais para acalmar os deuses, e depressa!" }
+     { key: "#dancer_city_is_bad", text: "A reputação desta cidade é pior que a de um malabarista! Espero que não nos ataquem." }
+     { key: "#dancer_much_unemployments", text: "Se eu não tivesse os pés tão leves, tropeçaria em toda essa gente sem trabalho!" }
+     { key: "#dancer_low_entertainment", text: "(Bocejo) Preciso de diversão!" }
+     { key: "#dancer_city_is_good", text: "Esta cidade é tão boa quanto qualquer outra, eu acho." }
+     { key: "#dancer_city_is_amazing", text: "Esta cidade é fantástica!" }
+     { key: "#taxman_need_more_tax_collectors", text: "Esta cidade poderia arrecadar muito mais se contratassem mais alguns coletores de impostos." }
+     { key: "#taxman_high_taxes", text: "Parece que quanto melhor a casa, mais o povo resmunga na hora de pagar a sua parte." }
+     { key: "#taxman_much_pooh_houses", text: "Odeio cobrar impostos destas casas caindo aos pedaços. Mal vale o meu tempo." }
+     { key: "#taxman_desease_can_start_at_any_moment", text: "Parece que uma doença anda cobrando imposto da saúde do povo. Rezo para que não venha uma peste." }
+     { key: "#taxman_no_food_in_city", text: "Quem dera o povo pudesse pagar os impostos em comida. Estou com tanta fome!" }
+     { key: "#taxman_city_have_no_army", text: "Nossa cidade não parece capaz de se defender!" }
+     { key: "#taxman_need_workers", text: "Nem todo o dinheiro dos impostos fará esta cidade funcionar bem. Precisamos de mais trabalhadores!" }
+     { key: "#taxman_gods_are_angry", text: "Temos uma grande dívida com os deuses, e não quero estar aqui quando eles vierem cobrar!" }
+     { key: "#taxman_city_is_bad", text: "Ouvi dizer que a invasão é iminente, dada a nossa posição no Egito." }
+     { key: "#taxman_much_unemployments", text: "Em muitas destas casas há trabalhadores sem emprego! Como esperar que eles paguem impostos?" }
+     { key: "#taxman_low_entertainment", text: "Por mais que eu goste de cobrar impostos, ainda queria ver um espetáculo profissional." }
+     { key: "#taxman_city_is_good", text: "A vida aqui não é tão ruim." }
+     { key: "#taxman_city_is_amazing", text: "Prefiro morar aqui a morar em qualquer outro lugar!" }
+     { key: "#recruiter_disease_in_city", text: "Vejo doentes por toda parte. Uma peste pode começar!" }
+     { key: "#recruiter_no_food_in_city", text: "Estou morrendo de fome. Preferia procurar comida a procurar trabalhadores." }
+     { key: "#recruiter_city_not_safety", text: "As defesas da cidade são tão fracas que logo vou dar empregos a estrangeiros em vez de egípcios." }
+     { key: "#recruiter_need_workers", text: "Sem trabalhadores disponíveis, meu serviço é impossível." }
+     { key: "#recruiter_gods_are_angry", text: "Espero que os deuses não soltem a sua fúria. Precisamos dar mais atenção a eles." }
+     { key: "#recruiter_enemies_attack", text: "Os inimigos podem atacar a qualquer momento. Nossa reputação é baixa e ninguém nos respeita." }
+     { key: "#recruiter_no_jobs", text: "Com tanta gente capaz sem trabalho, meu serviço devia ser fácil." }
+     { key: "#recruiter_boring", text: "Aqui é um tédio. Bem que eu queria contratar mais artistas." }
+     { key: "#recruiter_living_here", text: "Não me incomodo de morar aqui. As coisas certamente podiam ser piores." }
+     { key: "#recruiter_city_is_amazing", text: "Esta cidade é a melhor!" }
+     { key: "#recruiter_much_unemployments", text: "Sou a pessoa mais popular da cidade. Muita gente precisa de emprego." }
+     { key: "#recruiter_need_more_workers", text: "Minha lista de vagas é enorme, e não encontro trabalhadores para preenchê-las." }
+     { key: "#engineer_extreme_damage_level", text: "Há tantos lugares em mau estado que mal dou conta." }
+     { key: "#engineer_i_am_works", text: "Espero que me deem o crédito pelo ótimo estado desta cidade." }
+     { key: "#engineer_high_damage_level", text: "Há tantos lugares em mau estado que mal dou conta." }
+     { key: "#engineer_desease_can_start_at_any_moment", text: "Muita gente está em estado bem pior que os prédios. Espero que as coisas não piorem." }
+     { key: "#engineer_no_food_in_city", text: "A fome pode não afetar a força destes prédios, mas a minha ela afeta!" }
+     { key: "#engineer_city_not_safety", text: "Como vamos nos defender? As defesas da cidade são ridículas." }
+     { key: "#engineer_need_more_workers", text: "Que importa se estes prédios desabarem? Não há mesmo trabalhadores neles." }
+     { key: "#engineer_gods_are_angry", text: "Se os deuses estão zangados, nem o melhor arquiteto conserta o estrago que eles fazem." }
+     { key: "#engineer_city_has_bad_reputation", text: "A reputação da nossa cidade é tão baixa que temo um ataque dos inimigos." }
+     { key: "#engineer_much_unemployments", text: "Pelos meus cálculos, muita gente está sem trabalho." }
+     { key: "#engineer_low_entertainment", text: "Ai, ai. Até os arquitetos gostam de um pouco de diversão de vez em quando." }
+     { key: "#engineer_city_is_good", text: "A vida aqui podia ser bem pior." }
+     { key: "#engineer_city_is_bad", text: "A vida aqui podia ser bem pior." }
+     { key: "#engineer_city_is_amazing", text: "Esta cidade tem tudo o que o coração de um arquiteto pode desejar!" }
+     { key: "#policeman_low_crime_level", text: "Todo mundo aqui é amigável. Ninguém denuncia crime algum." }
+     { key: "#policeman_usual_crime_level", text: "Um crime aqui, outro ali, mas nada fora do comum." }
+     { key: "#policeman_iam_too_busy_that_talk", text: "Estou mesmo ocupado demais para conversar agora. Pergunte de novo mais tarde." }
+     { key: "#policeman_i_hope_my_work_is_need", text: "Vou fazer a minha parte para que esta cidade seja segura!" }
+     { key: "#policeman_no_army_2", text: "Lutar contra invasores não estava na descrição do meu cargo!" }
+     { key: "#policeman_enemies_are_coming_2", text: "Esses patifes não vão tomar a cidade no meu turno!" }
+     { key: "#policeman_enemies_are_coming", text: "O inimigo pode vencer logo se eu não receber ajuda!" }
+     { key: "#policeman_desease_can_start_at_any_moment", text: "Com tanta gente tão fraca e doente, temo pelo futuro." }
+     { key: "#policeman_no_food_in_city", text: "Faz tanto tempo que não como que até eu penso em roubar comida!" }
+     { key: "#policeman_city_not_safety", text: "Se os invasores vierem, parece que vai caber a mim defender a cidade." }
+     { key: "#policeman_need_workers", text: "Se eu não gostasse do perigo do trabalho de policial, logo pegaria uma das muitas vagas disponíveis." }
+     { key: "#policeman_gods_are_angry", text: "Se eu mandasse aqui, daria mais atenção aos deuses." }
+     { key: "#policeman_city_is_bad", text: "Ouvi dizer que nossa cidade é presa fácil para invasores. Temos má reputação." }
+     { key: "#policeman_much_unemployments", text: "Não gosto de ver tanto desocupado por aí. Não consigo fazer a ronda sem tropeçar neles!" }
+     { key: "#policeman_low_entertainment", text: "Esta cidade é sem graça. Não encontro nenhum bom espetáculo para ver." }
+     { key: "#policeman_city_is_good", text: "Esta cidade não é perfeita, mas que cidade é?" }
+     { key: "#policeman_city_is_amazing", text: "Se ao menos o bazar vendesse rosquinhas, esta cidade seria perfeita." }
      { key: "#ferry_boat_need_workers", text: "As duas margens chamam por trabalhadores, e meu barco cruza meio vazio." }
      { key: "#ferry_boat_city_is_bad", text: "Meus passageiros cochicham que o faraó está descontente. Vêm águas agitadas." }
      { key: "#ferry_boat_much_unemployment", text: "Levo as pessoas para procurar trabalho na outra margem, e depois as trago de volta." }

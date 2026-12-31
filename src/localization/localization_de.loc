@@ -1056,12 +1056,12 @@ localization_de = [
   { key: "#recruiter_need_workers", text: "Ohne verfügbare Arbeiter ist mein Job unmöglich." }
   { key: "#recruiter_gods_are_angry", text: "Ich hoffe, die Götter entfesseln nicht ihre Wut. Wir müssen ihnen mehr Aufmerksamkeit schenken." }
   { key: "#recruiter_enemies_attack", text: "Feinde könnten jederzeit angreifen. Unser Ruf ist niedrig, und niemand respektiert uns." }
-  { key: "#recruiter_i_looking_for_the_workers", text: "Mit so vielen fähigen Menschen ohne Arbeit sollte mein Job einfach sein." }
+  { key: "#recruiter_no_jobs", text: "Mit so vielen fähigen Menschen ohne Arbeit sollte mein Job einfach sein." }
   { key: "#recruiter_boring", text: "Es ist langweilig hier. Ich wünschte, ich könnte mehr Unterhalter einstellen." }
   { key: "#recruiter_living_here", text: "Mir macht das Leben hier nichts aus. Es könnte sicherlich schlimmer sein." }
   { key: "#recruiter_city_is_amazing", text: "Diese Stadt ist die beste!" }
-  { key: "#recruiter_i_want_to_leave_city", text: "Ich bin die beliebteste Person in der Stadt. Viele Leute brauchen Jobs." }
-  { key: "#recruiter_much_unemployments", text: "Meine Liste offener Stellen ist riesig, und ich kann keine Arbeiter finden, um sie zu besetzen." }
+  { key: "#recruiter_much_unemployments", text: "Ich bin die beliebteste Person in der Stadt. Viele Leute brauchen Jobs." }
+  { key: "#recruiter_need_more_workers", text: "Meine Liste offener Stellen ist riesig, und ich kann keine Arbeiter finden, um sie zu besetzen." }
   
   { key: "#barge_have_no_place_for_dock", text: "Ich frage mich, ob diese Stadt Sehenswürdigkeiten hat, die ich sehen könnte, während sie mein Schiff entladen." }
   { key: "#barge_docked_wait_for_dockpushers", text: "Wir warten darauf, dass Fracht zu unserem Schiff geliefert wird." }
@@ -1069,17 +1069,17 @@ localization_de = [
   { key: "#barge_i_like_to_trage", text: "Ich liebe die Kunst des Handels! Ich kann es kaum erwarten, meine Vorräte zu handeln." }
   { key: "#barge_amazing_trades", text: "Was für eine ertragreiche Reise!" }
   
-  { key: "#dancer_i_like_festivals", text: "Viele Menschen in der Stadt sind erkrankt. Ich hoffe, ich fange mir nichts ein!" }
-  { key: "#dancer_desease_can_start_at_any_moment", text: "Ich kann nicht sehr gut hüpfen und springen ohne genug Nahrung!" }
-  { key: "#dancer_no_food_in_city", text: "Invasoren hätten kaum Probleme, unsere Stadt zu übernehmen. Nichts verteidigt sie." }
-  { key: "#dancer_city_not_safety_workers_leaving", text: "Noch ein Tanzpartner durch den Arbeitermangel verloren! Ich hasse es, alleine zu tanzen." }
-  { key: "#dancer_need_workers", text: "Wir sollten mehr tun, um die Götter zu besänftigen - und schnell!" }
-  { key: "#dancer_gods_are_angry", text: "Der Ruf dieser Stadt ist schlechter als der eines Jongleurs! Ich hoffe, wir werden nicht angegriffen." }
-  { key: "#dancer_city_is_bad", text: "Wäre ich nicht so leichtfüßig, würde ich über all diese Arbeitslosen stolpern!" }
-  { key: "#dancer_much_unemployments", text: "(Gähn) Ich muss unterhalten werden!" }
-  { key: "#dancer_salary_too_low", text: "Diese Stadt ist ungefähr so gut wie jede andere Stadt, schätze ich." }
-  { key: "#dancer_city_is_good", text: "Diese Stadt ist fantastisch!" }
-  { key: "#dancer_city_is_amazing", text: "Diese Festmenschenmengen sind so enthusiastisch, sie geben mir Lust, höher zu springen." }
+  { key: "#dancer_i_like_festivals", text: "Diese Festmenschenmengen sind so enthusiastisch, sie geben mir Lust, höher zu springen." }
+  { key: "#dancer_desease_can_start_at_any_moment", text: "Viele Menschen in der Stadt sind erkrankt. Ich hoffe, ich fange mir nichts ein!" }
+  { key: "#dancer_no_food_in_city", text: "Ich kann nicht sehr gut hüpfen und springen ohne genug Nahrung!" }
+  { key: "#dancer_city_not_safety_workers_leaving", text: "Invasoren hätten kaum Probleme, unsere Stadt zu übernehmen. Nichts verteidigt sie." }
+  { key: "#dancer_need_workers", text: "Noch ein Tanzpartner durch den Arbeitermangel verloren! Ich hasse es, alleine zu tanzen." }
+  { key: "#dancer_gods_are_angry", text: "Wir sollten mehr tun, um die Götter zu besänftigen - und schnell!" }
+  { key: "#dancer_city_is_bad", text: "Der Ruf dieser Stadt ist schlechter als der eines Jongleurs! Ich hoffe, wir werden nicht angegriffen." }
+  { key: "#dancer_much_unemployments", text: "Wäre ich nicht so leichtfüßig, würde ich über all diese Arbeitslosen stolpern!" }
+  { key: "#dancer_low_entertainment", text: "(Gähn) Ich muss unterhalten werden!" }
+  { key: "#dancer_city_is_good", text: "Diese Stadt ist ungefähr so gut wie jede andere Stadt, schätze ich." }
+  { key: "#dancer_city_is_amazing", text: "Diese Stadt ist fantastisch!" }
   
   { key: "#homeless_i_was_kicked_out_of_my_home", text: "Ich wurde aus meinem Zuhause geworfen, und das ohne meine Schuld." }
   { key: "#homeless_i_cant_find_a_place_to_live", text: "Ich kann keinen Ort zum Leben finden!" }
@@ -1088,18 +1088,22 @@ localization_de = [
   { key: "#marketboy_bossy_lady_makes_me_carry_goods", text: "Diese herrische Dame lässt mich den ganzen Tag Waren tragen!" }
   { key: "#marketboy_one_day_ill_run_the_bazaar", text: "Vielleicht trage ich jetzt nur Körbe, aber eines Tages werde ich den Basar leiten." }
   
-  { key: "#engineer_extreme_damage_level", text: "Viele Menschen sind in viel schlechterem Zustand als die Gebäude. Ich hoffe, es wird nicht schlimmer." }
+  { key: "#engineer_extreme_damage_level", text: "Es gibt so viele Orte in schlechtem Zustand, ich kann kaum mithalten." }
+  { key: "#engineer_i_am_works", text: "Ich hoffe, mir wird der großartige Zustand dieser Stadt zugeschrieben." }
   { key: "#engineer_no_food_in_city", text: "Verhungern mag die Stärke dieser Gebäude nicht beeinträchtigen, aber es beeinträchtigt sicher meine!" }
   { key: "#engineer_city_not_safety", text: "Wie sollen wir uns verteidigen? Die Verteidigungen der Stadt sind lächerlich." }
-  { key: "#engineer_high_damage_level", text: "Was macht es aus, wenn diese Gebäude einstürzen? Es sind sowieso keine Arbeiter drin." }
+  { key: "#engineer_high_damage_level", text: "Es gibt so viele Orte in schlechtem Zustand, ich kann kaum mithalten." }
+  { key: "#engineer_desease_can_start_at_any_moment", text: "Viele Menschen sind in viel schlechterem Zustand als die Gebäude. Ich hoffe, es wird nicht schlimmer." }
   { key: "#engineer_gods_are_angry", text: "Wenn die Götter zornig sind, kann nicht einmal der beste Architekt den Schaden beheben, den sie verursachen." }
   { key: "#engineer_city_has_bad_reputation", text: "Der Ruf unserer Stadt ist so niedrig, ich fürchte, unsere Feinde werden angreifen." }
-  { key: "#engineer_need_more_workers", text: "Nach meiner Schätzung sind viele Menschen arbeitslos." }
+  { key: "#engineer_much_unemployments", text: "Nach meiner Schätzung sind viele Menschen arbeitslos." }
+  { key: "#engineer_need_more_workers", text: "Was macht es aus, wenn diese Gebäude einstürzen? Es sind sowieso keine Arbeiter drin." }
   { key: "#engineer_low_entertainment", text: "Ach ja. Sogar Architekten mögen ab und zu ein bisschen Spaß." }
   { key: "#engineer_life_here_could_be_worse", text: "Das Leben hier könnte viel schlimmer sein." }
-  { key: "#engineer_city_is_good", text: "Diese Stadt hat alles, was ein Architektenherz begehren könnte!" }
+  { key: "#engineer_city_is_good", text: "Das Leben hier könnte viel schlimmer sein." }
+  { key: "#engineer_city_is_bad", text: "Das Leben hier könnte viel schlimmer sein." }
   { key: "#engineer_so_many_places_in_poor_condition", text: "Es gibt so viele Orte in schlechtem Zustand, ich kann kaum mithalten." }
-  { key: "#engineer_city_is_amazing", text: "Ich hoffe, mir wird der großartige Zustand dieser Stadt zugeschrieben." }
+  { key: "#engineer_city_is_amazing", text: "Diese Stadt hat alles, was ein Architektenherz begehren könnte!" }
   
   { key: "#fireman_desease_can_start_at_any_moment", text: "Ich hoffe, keine Seuche bricht aus. Seuchen können sich wie ein Lauffeuer ausbreiten." }
   { key: "#fireman_no_food_in_city", text: "Selbst wenn Feuer brennen, denke ich nur daran, wie hungrig ich bin." }
@@ -1134,14 +1138,13 @@ localization_de = [
   { key: "#policeman_city_not_safety", text: "Wenn Invasoren kommen, sieht es so aus, als läge es an mir, die Stadt zu verteidigen." }
   { key: "#policeman_need_workers", text: "Wenn ich nicht die Gefahr der Polizeiarbeit genießen würde, würde ich schnell einen der vielen verfügbaren Jobs annehmen." }
   { key: "#policeman_gods_are_angry", text: "Wenn ich das Sagen hätte, würde ich den Göttern mehr Aufmerksamkeit schenken." }
-  { key: "#policeman_no_army", text: "Ich hörte, unsere Stadt ist ein leichtes Ziel für Invasoren. Wir haben einen schlechten Ruf." }
+  { key: "#policeman_city_is_bad", text: "Ich hörte, unsere Stadt ist ein leichtes Ziel für Invasoren. Wir haben einen schlechten Ruf." }
   { key: "#policeman_much_unemployments", text: "Ich mag es nicht, so viele arbeitslose Herumtreiber zu sehen. Ich kann meine Runde nicht gehen, ohne über sie zu stolpern!" }
   { key: "#policeman_low_entertainment", text: "Diese Stadt ist langweilig. Ich kann keine guten Shows finden." }
   { key: "#policeman_city_is_good", text: "Diese Stadt ist nicht perfekt, aber welche Stadt ist das schon?" }
-  { key: "#policeman_very_low_crime_level", text: "Wenn nur der Basar Krapfen führen würde, wäre diese Stadt perfekt." }
+  { key: "#policeman_city_is_amazing", text: "Wenn nur der Basar Krapfen führen würde, wäre diese Stadt perfekt." }
   { key: "#policeman_low_crime_level", text: "Alle sind hier freundlich. Niemand meldet Verbrechen." }
   { key: "#policeman_usual_crime_level", text: "Ein paar Verbrechen hier, ein paar Verbrechen da, aber nichts Außergewöhnliches." }
-  { key: "#policeman_need_more_workers", text: "Sogar ich gehe nicht gerne in diesem Teil der Stadt!" }
   { key: "#policeman_iam_too_busy_that_talk", text: "Ich bin wirklich zu beschäftigt, um jetzt zu reden - fragt mich später noch einmal." }
   { key: "#policeman_i_hope_my_work_is_need", text: "Ich werde meinen Teil dazu beitragen, dass diese Stadt sicher ist!" }
   { key: "#policeman_no_army_2", text: "Invasoren bekämpfen stand nicht in meiner Stellenbeschreibung!" }
@@ -1241,14 +1244,14 @@ localization_de = [
   { key: "#taxman_desease_can_start_at_any_moment", text: "Es scheint, eine Krankheit besteuert die Gesundheit der Menschen. Ich bete, dass keine Seuche zuschlägt." }
   { key: "#taxman_no_food_in_city", text: "Ich wünschte, die Leute könnten ihre Steuern in Nahrung zahlen. Ich bin so hungrig!" }
   { key: "#taxman_city_have_no_army", text: "Unsere Stadt scheint nicht in der Lage zu sein, sich zu verteidigen!" }
-  { key: "#taxman_need_more_tax_collectors", text: "Keine Menge Steuergeld wird diese Stadt reibungslos laufen lassen. Wir brauchen mehr Arbeiter!" }
+  { key: "#taxman_need_more_tax_collectors", text: "Diese Stadt könnte so viel mehr Einnahmen erzielen, wenn sie einfach mehr Steuereintreiber einstellen würden." }
   { key: "#taxman_gods_are_angry", text: "Wir schulden den Göttern eine große Schuld, und ich möchte nicht hier sein, wenn sie sie eintreiben kommen!" }
   { key: "#taxman_city_is_bad", text: "Ich hörte, dass eine Invasion angesichts unserer Stellung in Ägypten unmittelbar bevorsteht." }
   { key: "#taxman_much_unemployments", text: "Viele dieser Häuser haben arbeitslose Arbeiter! Wie soll von ihnen erwartet werden, Steuern zu zahlen?" }
   { key: "#taxman_low_entertainment", text: "So sehr ich Steuern eintreiben mag, würde ich trotzdem gerne professionelle Unterhaltung sehen." }
   { key: "#taxman_city_is_good", text: "Das Leben ist hier nicht zu schlecht." }
   { key: "#taxman_city_is_amazing", text: "Ich würde lieber hier leben als irgendwo anders!" }
-  { key: "#taxman_need_workers", text: "Diese Stadt könnte so viel mehr Einnahmen erzielen, wenn sie einfach mehr Steuereintreiber einstellen würden." }
+  { key: "#taxman_need_workers", text: "Keine Menge Steuergeld wird diese Stadt reibungslos laufen lassen. Wir brauchen mehr Arbeiter!" }
   { key: "#taxman_high_taxes", text: "Es scheint, je schöner ihre Häuser sind, desto mehr murren die Leute über die Zahlung ihres Anteils." }
   { key: "#taxman_much_pooh_houses", text: "Ich hasse es, Steuern von diesen heruntergekommenen Häusern einzutreiben. Es ist kaum meine Zeit wert." }
   

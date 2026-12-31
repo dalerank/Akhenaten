@@ -1049,31 +1049,29 @@ localization_fr = [
   { key:"#recruiter_need_workers", text:"Sans main-d'œuvre, je ne peux pas travailler." }
   { key:"#recruiter_gods_are_angry", text:"J'espère que les dieux ne nous puniront pas. Nous devons nous préoccuper davantage d'eux." }
   { key:"#recruiter_enemies_attack", text:"Les ennemis peuvent attaquer à tout moment. Personne ne nous respecte." }
-  { key:"#recruiter_i_looking_for_the_workers", text:"Avec tous ces chômeurs, mon travail ne devrait pas être très difficile." }
   { key:"#recruiter_boring", text:"Cet endroit est ennuyeux. Je devrais embaucher plus d'artistes." }
   { key:"#recruiter_living_here", text:"J'aime cet endroit. Les choses pourraient être pires." }
   { key:"#recruiter_city_is_amazing", text:"C'est la plus belle ville au monde !" }
-  { key:"#recruiter_i_want_to_leave_city", text:"Toute la ville me connaît. Beaucoup de gens me demandent du travail." }
-  { key:"#recruiter_much_unemployments", text:"Je propose de nombreuses offres d'emploi, mais personne n'est disponible." }
-  { key:"#recruiter_no_jobs", text:"Pas de travail pour eux, pas d'ouvriers pour moi. Quelque chose cloche ici." }
+  { key:"#recruiter_much_unemployments", text:"Toute la ville me connaît. Beaucoup de gens me demandent du travail." }
+  { key:"#recruiter_no_jobs", text:"Avec tous ces chômeurs, mon travail ne devrait pas être très difficile." }
   { key:"#recruiter_no_some_workers", text:"Je cherche encore quelques ouvriers pour pourvoir les postes." }
-  { key:"#recruiter_need_more_workers", text:"Il nous faut beaucoup plus d'ouvriers. Ma liste ne cesse de s'allonger." }
+  { key:"#recruiter_need_more_workers", text:"Je propose de nombreuses offres d'emploi, mais personne n'est disponible." }
   { key:"#barge_have_no_place_for_dock", text:"Je pourrais peut-être visiter cette cité pendant que l'on décharge mon navire." }
   { key:"#barge_docked_wait_for_dockpushers", text:"Nous attendons une cargaison pour notre navire." }
   { key:"#barge_city_not_trades", text:"Je ne connais pas la raison de notre présence ici. Cette cité ne pratique aucun commerce et les environs n'offrent aucune distraction." }
   { key:"#barge_i_like_to_trage", text:"J'adore faire des affaire ! J'ai hâte de vendre mes marchandises." }
   { key:"#barge_amazing_trades", text:"Quel magnifique voyage !" }
-  { key:"#dancer_i_like_festivals", text:"Beaucoup de gens sont malades dans la cité. J'espère que je ne vais rien attraper !" }
-  { key:"#dancer_desease_can_start_at_any_moment", text:"Je ne suis pas très agile le ventre vide !" }
-  { key:"#dancer_no_food_in_city", text:"Les ennemis n'auront pas de mal à prendre notre cité. Elle n'est pas défendue." }
-  { key:"#dancer_city_not_safety_workers_leaving", text:"Encore un partenaire de moins ! J'ai horreur de danser seul." }
-  { key:"#dancer_need_workers", text:"Nous ferions mieux d'apaiser les dieux rapidement !" }
-  { key:"#dancer_gods_are_angry", text:"La réputation de cette cité est pire que celle d'un jongleur ! Pourvu que l'on ne nous attaque pas." }
-  { key:"#dancer_city_is_bad", text:"Il y a tant de personnes sans travail qu'on manque de trébucher dessus !" }
-  { key:"#dancer_much_unemployments", text:"(bâillement) Qu'on me divertisse !" }
-  { key:"#dancer_salary_too_low", text:"Cette cité est ni plus ni moins valable qu'une autre, j'imagine." }
-  { key:"#dancer_city_is_good", text:"Cette cité est fantastique !" }
-  { key:"#dancer_city_is_amazing", text:"Ces fêtards sont tellement enthousiastes qu'ils me donnent envie de sauter plus haut." }
+  { key:"#dancer_i_like_festivals", text:"Ces fêtards sont tellement enthousiastes qu'ils me donnent envie de sauter plus haut." }
+  { key:"#dancer_desease_can_start_at_any_moment", text:"Beaucoup de gens sont malades dans la cité. J'espère que je ne vais rien attraper !" }
+  { key:"#dancer_no_food_in_city", text:"Je ne suis pas très agile le ventre vide !" }
+  { key:"#dancer_city_not_safety_workers_leaving", text:"Les ennemis n'auront pas de mal à prendre notre cité. Elle n'est pas défendue." }
+  { key:"#dancer_need_workers", text:"Encore un partenaire de moins ! J'ai horreur de danser seul." }
+  { key:"#dancer_gods_are_angry", text:"Nous ferions mieux d'apaiser les dieux rapidement !" }
+  { key:"#dancer_city_is_bad", text:"La réputation de cette cité est pire que celle d'un jongleur ! Pourvu que l'on ne nous attaque pas." }
+  { key:"#dancer_much_unemployments", text:"Il y a tant de personnes sans travail qu'on manque de trébucher dessus !" }
+  { key:"#dancer_low_entertainment", text:"(bâillement) Qu'on me divertisse !" }
+  { key:"#dancer_city_is_good", text:"Cette cité est ni plus ni moins valable qu'une autre, j'imagine." }
+  { key:"#dancer_city_is_amazing", text:"Cette cité est fantastique !" }
   { key:"#homeless_i_was_kicked_out_of_my_home", text:"J'ai été expulsé de ma maison." }
   { key:"#homeless_i_cant_find_a_place_to_live", text:"Je n'ai nulle part où aller !" }
   { key:"#homeless_no_job_in_city", text:"Pas de travail et pas de toit. Cette cité n'a rien pour moi." }
@@ -1113,20 +1111,22 @@ localization_fr = [
   { key:"#marketboy_low_entertainment", text:"Pas de fête depuis une éternité. Un défilé, au moins, raccourcirait le trajet." }
   { key:"#marketboy_city_is_good", text:"Cette cité, ça va. Des routes courtes et une acheteuse qui connaît le chemin." }
   { key:"#marketboy_city_is_amazing", text:"La meilleure cité pour porter des paniers ! Un jour, j'aurai mon propre étal." }
-  { key:"#engineer_extreme_damage_level", text:"Les habitants souffrent plus que les bâtiments. J'espère que la situation va s'améliorer" }
-  { key:"#engineer_i_am_works", text:"Ces murs ne s'effondreront pas tant que je veille." }
+  { key:"#engineer_extreme_damage_level", text:"Je suis débordé ! Il y a tant d'endroits qui nécessitent des réparations." }
+  { key:"#engineer_i_am_works", text:"J'espère que l'on appréciera mon travail pour la ville." }
   { key:"#engineer_no_food_in_city", text:"Les maisons ne souffrent pas de la faim mais moi si !" }
   { key:"#engineer_city_not_safety", text:"Comment lutter contre une invasion ? Les défenses de la ville sont ridicules." }
-  { key:"#engineer_high_damage_level", text:"Qu'importe si ces bâtiments s'écroulent ! Aucun travailleur n'y habite." }
+  { key:"#engineer_high_damage_level", text:"Je suis débordé ! Il y a tant d'endroits qui nécessitent des réparations." }
+  { key:"#engineer_desease_can_start_at_any_moment", text:"Les habitants souffrent plus que les bâtiments. J'espère que la situation va s'améliorer" }
   { key:"#engineer_gods_are_angry", text:"Même le meilleur des architectes ne peut rien contre la colère des dieux." }
   { key:"#engineer_city_has_bad_reputation", text:"La réputation de la ville est faible. Je redoute une invasion." }
-  { key:"#engineer_need_more_workers", text:"Je crois que beaucoup de personnes sont sans emploi." }
+  { key:"#engineer_much_unemployments", text:"Je crois que beaucoup de personnes sont sans emploi." }
+  { key:"#engineer_need_more_workers", text:"Qu'importe si ces bâtiments s'écroulent ! Aucun travailleur n'y habite." }
   { key:"#engineer_low_entertainment", text:"Euh... Même les architectes s'amusent quelquefois." }
   { key:"#engineer_city_is_bad", text:"Les conditions de vie pourraient être pires." }
   { key:"#engineer_life_here_could_be_worse", text:"Les conditions de vie pourraient être pires." }
-  { key:"#engineer_city_is_good", text:"Cette ville propose tout ce dont rêve un architecte !" }
+  { key:"#engineer_city_is_good", text:"Les conditions de vie pourraient être pires." }
   { key:"#engineer_so_many_places_in_poor_condition", text:"Je suis débordé ! Il y a tant d'endroits qui nécessitent des réparations." }
-  { key:"#engineer_city_is_amazing", text:"J'espère que l'on appréciera mon travail pour la ville." }
+  { key:"#engineer_city_is_amazing", text:"Cette ville propose tout ce dont rêve un architecte !" }
   { key:"#brick_bricklaying_time_at_monument", text:"Tout le monde au monument pour poser des briques !" }
   { key:"#brick_monument_will_be_strong", text:"Ce monument sera solide !" }
   { key:"#brick_waiting_for_bricks", text:"J'attends toujours ces briques. Allez, les paysans, plus vite !" }
@@ -1341,15 +1341,13 @@ localization_fr = [
   { key:"#policeman_city_not_safety", text:"En cas d'invasion, je serai le seul capable de défendre la ville." }
   { key:"#policeman_need_workers", text:"Si mon métier ne me passionnait pas autant, je choisirais un des nombreux postes vacants." }
   { key:"#policeman_gods_are_angry", text:"Si je dirigeais la ville, je m'occuperais davantage des dieux." }
-  { key:"#policeman_no_army", text:"Notre ville est une proie facile pour nos ennemis. Nous avons une mauvaise réputation." }
+  { key:"#policeman_city_is_bad", text:"Notre ville est une proie facile pour nos ennemis. Nous avons une mauvaise réputation." }
   { key:"#policeman_much_unemployments", text:"Je n'aime pas tous ces gens désœuvrés. Je ne peux pas me promener sans en rencontrer !" }
   { key:"#policeman_low_entertainment", text:"Cette ville semble morte. Il n'y a aucune animation." }
   { key:"#policeman_city_is_good", text:"Cette ville n'est pas parfaite, mais elle me plaît." }
-  { key:"#policeman_city_is_amazing", text:"Je ne me suis jamais senti aussi en sécurité pendant ma ronde. Cette cité est formidable !" }
-  { key:"#policeman_very_low_crime_level", text:"Si l'on trouvait des beignets dans ce bazar, cette cité serait parfaite." }
+  { key:"#policeman_city_is_amazing", text:"Si l'on trouvait des beignets dans ce bazar, cette cité serait parfaite." }
   { key:"#policeman_low_crime_level", text:"Les gens sont sympathiques. Personne ne se plaint de violences." }
   { key:"#policeman_usual_crime_level", text:"On nous signale quelques crimes de-ci de-là, mais rien d'anormal." }
-  { key:"#policeman_need_more_workers", text:"Moi-même, je ne m'aventure pas dans cet endroit de la ville !" }
   { key:"#policeman_iam_too_busy_that_talk", text:"Je suis trop occupé pour bavarder, revenez plus tard." }
   { key:"#policeman_i_hope_my_work_is_need", text:"Je veillerai à la sécurité de la ville !" }
   { key:"#policeman_no_army_2", text:"Je ne suis pas payé pour combattre les envahisseurs !" }
@@ -1414,14 +1412,14 @@ localization_fr = [
   { key:"#taxman_desease_can_start_at_any_moment", text:"Il semble qu'une maladie affecte la population. J'espère que la peste ne va pas s'installer ." }
   { key:"#taxman_no_food_in_city", text:"Les habitants devraient payer leurs impôts en nourriture. J'ai si faim !" }
   { key:"#taxman_city_have_no_army", text:"Notre ville n'est pas en mesure de se défendre !" }
-  { key:"#taxman_need_more_tax_collectors", text:"Les impôts ne peuvent pas améliorer la situation économique. Il faut plus de travailleurs !" }
+  { key:"#taxman_need_more_tax_collectors", text:"Nous pourrions augmenter le budget de la ville en embauchant plus de percepteurs." }
   { key:"#taxman_gods_are_angry", text:"Nous avons une grande dette envers les dieux, et ils risquent de nous la faire payer très cher !" }
   { key:"#taxman_city_is_bad", text:"Notre réputation est si faible qu'une invasion semble imminente." }
   { key:"#taxman_much_unemployments", text:"Ces maisons abritent des chômeurs ! Comment pourraient-ils payer leurs impôts ?" }
   { key:"#taxman_low_entertainment", text:"J'aime percevoir les impôts, mais un peu d'amusement ne me dérangerait pas." }
   { key:"#taxman_city_is_good", text:"La vie est assez agréable ici." }
   { key:"#taxman_city_is_amazing", text:"Je ne souhaiterais pas vivre ailleurs !" }
-  { key:"#taxman_need_workers", text:"Nous pourrions augmenter le budget de la ville en embauchant plus de percepteurs." }
+  { key:"#taxman_need_workers", text:"Les impôts ne peuvent pas améliorer la situation économique. Il faut plus de travailleurs !" }
   { key:"#taxman_high_taxes", text:"Plus les gens ont de l'argent et une belle maison, plus ils rechignent à payer leurs impôts." }
   { key:"#taxman_much_pooh_houses", text:"Je déteste percevoir les impôts de ces pauvres gens. C'est une perte de temps." }
   { key:"#worker_desease_can_start_at_any_moment", text:"Beaucoup de gens tombent malades. J'espère que ça va s'améliorer." }
