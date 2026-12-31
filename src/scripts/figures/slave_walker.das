@@ -3,12 +3,25 @@ module slave_walker
 require malcontent
 require figure_config
 
+enum Action {
+    created = 158
+    attacking = 159
+}
+
+struct Config {
+    start_ticks : int = 10
+    start_spread_mask : int = 3
+}
+
+let settings = Config()
+
 [figure(type=slave)]
 struct SlaveWalker : MalcontentWalker {
     function config(var p : figure_static_params) {
         p {
             category = FigureCategory.native
             max_damage = 10
+            minimap_color = MinimapFigureColor.animal
 
             animations {
                 Anim walk { pack = Pack.spr_main; id = 45; max_frames = 12 }
@@ -32,6 +45,26 @@ struct SlaveWalker : MalcontentWalker {
                 Sound slave_city_is_amazing { file = "slave_city_is_amazing.wav"; text = "#slave_city_is_amazing" }
             }
         }
+    }
+
+    function action() {
+        if (int(f.action_state) != int(Action.created)) {
+            return
+        }
+        f.set_animation_frame(0)
+        f.wait_ticks = int16(int(f.wait_ticks) + 1)
+        if (int(f.wait_ticks) <= settings.start_ticks + (int(f.id) & settings.start_spread_mask)) {
+            return
+        }
+        f.wait_ticks = int16(0)
+        f.action_state = int16(int(Action.attacking))
+        if (!f.head_to_riot_target()) {
+            f.poof()
+        }
+    }
+
+    function animation() {
+        f.set_animation("walk")
     }
 
     function phrase_key() : string {
