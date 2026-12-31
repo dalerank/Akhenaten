@@ -119,7 +119,6 @@ grid/orientation.cpp -> building/monuments.h
 grid/orientation.cpp -> game/undo.h
 grid/orientation.cpp -> scenario/earthquake.h
 grid/road_access.cpp -> building/building.h
-grid/road_access.cpp -> building/building_roadblock.h
 grid/road_access.cpp -> building/building_static_params.h
 grid/road_access.cpp -> city/city_buildings.h
 grid/road_access.cpp -> city/map.h

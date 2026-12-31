@@ -1,11 +1,11 @@
 #pragma once
 
-#include "building/building_roadblock.h"
+#include "building/building.h"
 #include "figure/figure_type.h"
 
-class building_ferry : public building_routeblock {
+class building_ferry : public building_impl {
 public:
-    BUILDING_METAINFO(BUILDING_FERRY, building_ferry, building_routeblock)
+    BUILDING_METAINFO(BUILDING_FERRY, building_ferry, building_impl)
 
     static constexpr int FERRY_QUEUE_CAPACITY = 32;
     static constexpr int FERRY_PASSENGER_SLOTS = 4;
@@ -31,13 +31,10 @@ public:
     } BUILDING_RUNTIME_DATA_T;
 
     virtual building_ferry *dcast_ferry() override { return this; }
-    virtual building_routeblock *dcast_routeblock() override { return this; }
 
     virtual void bind_dynamic(io_buffer* iob) override;
     virtual bool draw_ornaments_and_animations_height(painter &ctx, vec2i point, tile2i tile, color color_mask) override;
     virtual bool target_route_tile_blocked(int grid_offset) const override;
-
-    virtual bool get_permission(e_permission p) override { return false; }
 
     tile2i dock_tile() const;
     building* partner();

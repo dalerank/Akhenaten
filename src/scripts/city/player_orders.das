@@ -3,6 +3,7 @@ module player_orders
 require engine_natives
 require game/script_events
 require game/buildings/recruiter_orders
+require game/buildings/roadblock
 require game/city/industry_management
 
 [on_event]
@@ -82,7 +83,7 @@ function on_dock_good(ev : event_player_dock_toggle_good) {
 
 [on_event]
 function on_roadblock(ev : event_player_roadblock_toggle_permission) {
-    roadblock_toggle_permission(ev.bid, ev.permission)
+    get_building(ev.bid).toggle_pass(ev.permission)
 }
 
 [on_event]

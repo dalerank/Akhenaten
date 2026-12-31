@@ -2,6 +2,7 @@ module orders_windows
 
 require modal_window
 require math
+require game/buildings/roadblock
 
 struct GoodsOrdersWindow : ListWindow {
     function add_orders(var ui : WindowParams; blocks : int2; title : string; list_blocks, rows : int) {
@@ -368,7 +369,7 @@ struct RoadblockOrdersWindow : ListWindow {
     }
 
     function draw_row(row : ListRow) {
-        let passes = roadblock_get_permission(object_info().bid, row.value)
+        let passes = get_building(object_info().bid).lets_through(row.value)
         self.row_label(row, 32, permission_name(row.value), Font.normal_white_on_dark, 140)
         self.row_label(row, row.size.x - 132, loc(99, passes ? 7 : 8),
             passes ? Font.normal_white_on_dark : Font.normal_black_on_dark, 120)

@@ -303,7 +303,7 @@ struct Roadblock : BuildingBase {
             labor_category = LaborCategory.government
 
             meta { text_id = 155; help_link = "message_building_roadblock" }
-            flags { no_road_access = true }
+            flags { no_road_access = true; walk_through = true }
 
             animations {
                 Anim preview { pack = Pack.general; id = 98 }
@@ -317,23 +317,24 @@ struct Roadblock : BuildingBase {
         </details>
 
         <details>
-          <summary>C++ implementation — <code>src/building/building_roadblock.h / .cpp</code></summary>
+          <summary>Permissions — <code>src/scripts/buildings/roadblock.das</code></summary>
           <div class="details-body">
-            <p><span class="file-ref">src/building/building_roadblock.h</span> declares the class hierarchy:</p>
-            <pre><code><span class="kw">class</span> <span class="ty">building_routeblock</span> : <span class="kw">public</span> <span class="ty">building_impl</span> {
-    <span class="kw">struct</span> runtime_data_t {
-        <span class="ty">short</span> exceptions;  <span class="cmt">// bitmask — 1 bit per e_permission</span>
-    };
-    <span class="kw">virtual void</span>  set_permission(<span class="ty">e_permission</span>) {}
-    <span class="kw">virtual bool</span>  get_permission(<span class="ty">e_permission</span>) { <span class="kw">return false</span>; }
-};
+            <p>The passes are the field <code>exceptions</code> of the building record. <span class="file-ref">src/scripts/buildings/roadblock.das</span> reads and turns them:</p>
+            <pre><code>function pass_bit(permission : int) : uint {
+    return 1u &lt;&lt; uint(permission)
+}
 
-<span class="kw">class</span> <span class="ty">building_roadblock</span> : <span class="kw">public</span> <span class="ty">building_routeblock</span> {
-    <span class="cmt">// set_permission XORs the bit — toggles the permission on/off</span>
-    <span class="kw">virtual bool</span> target_route_tile_blocked(<span class="ty">int</span> grid_offset) <span class="kw">const override</span>;
-};</code></pre>
-            <p>The <code>exceptions</code> bitmask stores one bit per <code>e_permission</code> value. A set bit means that permission is <em>granted</em> (the walker <em>can</em> pass). <code>set_permission()</code> XOR-flips a bit, toggling the state. <code>get_permission()</code> reads a single bit.</p>
-            <p><code>target_route_tile_blocked()</code> always returns <code>false</code> — Roadblocks never block routing or destination walkers. The filtering of roaming walkers happens in the figure movement code via <code>map_get_adjacent_road_tiles_for_roaming()</code> in <span class="file-ref">src/grid/road_access.h</span>, which passes the walker's permission category and skips tiles blocked by a Roadblock.</p>
+function lets_through(roadblock : Building; permission : int) : bool {
+    return (roadblock.exceptions &amp; pass_bit(permission)) != 0u
+}
+
+function toggle_pass(var roadblock : Building; permission : int) {
+    if (roadblock.building_type == BuildingType.roadblock) {
+        roadblock.exceptions ^= pass_bit(permission)
+    }
+}</code></pre>
+            <p>The <code>exceptions</code> bitmask stores one bit per <code>e_permission</code> value. A set bit means that permission is <em>granted</em> (the walker <em>can</em> pass). <code>toggle_pass</code> XOR-flips a bit, toggling the state. <code>lets_through</code> reads a single bit.</p>
+            <p>The flag <code>walk_through</code> answers <code>target_route_tile_blocked()</code> — Roadblocks never block routing or destination walkers. The filtering of roaming walkers happens in the figure movement code via <code>map_get_adjacent_road_tiles_for_roaming()</code> in <span class="file-ref">src/grid/road_access.h</span>, which passes the walker's permission category and skips tiles blocked by a Roadblock.</p>
             <p>The permission enum is defined in <span class="file-ref">src/city/constants.h</span>:</p>
             <pre><code><span class="kw">enum</span> <span class="ty">e_permission</span> : <span class="ty">uint8_t</span> {
     epermission_none          = <span class="num">0</span>,
@@ -356,7 +357,7 @@ struct Roadblock : BuildingBase {
             <p>Key interactive elements:</p>
             <ul style="font-size:0.82rem;line-height:1.9;padding-left:1.2rem">
               <li><strong>Orders button</strong> — opens the modal <code>roadblock_orders_window</code> (<span class="file-ref">src/scripts/windows/orders_windows.das</span>).</li>
-              <li><strong>Permission rows</strong> — seven scrollable list entries; click calls <code>roadblock_toggle_permission</code> in <span class="file-ref">src/building/building_roadblock_natives.cpp</span>, which XOR-flips the permission bit in <code>building_roadblock::set_permission</code>.</li>
+              <li><strong>Permission rows</strong> — seven scrollable list entries; click emits <code>event_player_roadblock_toggle_permission</code>; <code>on_roadblock</code> in <span class="file-ref">src/scripts/city/player_orders.das</span> calls <code>toggle_pass</code>.</li>
             </ul>
           </div>
         </details>

@@ -32,10 +32,8 @@ class building;
     X(house)                   \
     X(storage)                 \
     X(temple)                  \
-    X(roadblock)               \
     X(pyramid_entry_tile)      \
     X(bandstand)               \
-    X(routeblock)              \
     X(industry)                \
     X(guild)                   \
     X(entertainment)           \

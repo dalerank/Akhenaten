@@ -6,7 +6,6 @@
 
 #include "building/building_entertainment.h"
 #include "building/building_farm.h"
-#include "building/building_roadblock.h"
 #include "building/building_industry.h"
 #include "building/building_storage_yard.h"
 #include "city/city_buildings.h"

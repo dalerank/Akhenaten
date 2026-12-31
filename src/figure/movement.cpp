@@ -3,7 +3,6 @@
 #include "grid/road_network.h"
 #include "building/building.h"
 #include "building/building_ferry.h"
-#include "building/building_roadblock.h"
 #include "building/monuments.h"
 #include "city/city_recorded_paths.h"
 #include "core/calc.h"

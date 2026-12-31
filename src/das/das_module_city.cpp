@@ -605,6 +605,7 @@ namespace das {
               "show_on_problem_overlay");
             addField<DAS_BIND_MANAGED_FIELD(fire_duration)>("fire_duration", "fire_duration");
             addField<DAS_BIND_MANAGED_FIELD(map_random_7bit)>("map_random_7bit", "map_random_7bit");
+            addField<DAS_BIND_MANAGED_FIELD(exceptions)>("exceptions", "exceptions");
         }
     };
 

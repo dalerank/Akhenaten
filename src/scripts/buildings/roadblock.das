@@ -3,6 +3,20 @@ module roadblock
 require building_base
 require building_config
 
+function pass_bit(permission : int) : uint {
+    return 1u << uint(permission)
+}
+
+function lets_through(roadblock : Building; permission : int) : bool {
+    return (roadblock.exceptions & pass_bit(permission)) != 0u
+}
+
+function toggle_pass(var roadblock : Building; permission : int) {
+    if (roadblock.building_type == BuildingType.roadblock) {
+        roadblock.exceptions ^= pass_bit(permission)
+    }
+}
+
 [building(type=roadblock)]
 struct Roadblock : BuildingBase {
     function config(var p : building_static_params) {
@@ -14,7 +28,7 @@ struct Roadblock : BuildingBase {
             labor_category = LaborCategory.government
 
             meta { text_id = 155; help_link = "message_building_roadblock" }
-            flags { no_road_access = true }
+            flags { no_road_access = true; walk_through = true }
 
             animations {
                 Anim preview { pack = Pack.general; id = 98 }

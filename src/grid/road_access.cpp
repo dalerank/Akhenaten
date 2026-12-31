@@ -3,7 +3,6 @@
 #include "city/city_buildings.h"
 
 #include "building/building.h"
-#include "building/building_roadblock.h"
 #include "building/building_static_params.h"
 #include "building/building_type.h"
 #include "core/profiler.h"
@@ -499,6 +498,10 @@ static int terrain_is_road_like(int grid_offset) {
     return map_terrain_is(grid_offset, TERRAIN_ROAD | TERRAIN_ACCESS_RAMP) ? 1 : 0;
 }
 
+static bool is_closed_roadblock(const building& b, e_permission perm) {
+    return b.type == BUILDING_ROADBLOCK && (b.exceptions & (1u << perm)) == 0;
+}
+
 static bool is_adjacent_road_tile_for_roaming(int grid_offset, e_permission perm, bool ignore_roadblocks) {
     if (map_terrain_is(grid_offset, TERRAIN_WATER) && map_terrain_is(grid_offset, TERRAIN_FLOODPLAIN)) {
         return 0;
@@ -514,9 +517,8 @@ static bool is_adjacent_road_tile_for_roaming(int grid_offset, e_permission perm
         return false;
     }
 
-    building_routeblock *roadblock = b->dcast_roadblock();
     // Plague carriers (and similar) pass roadblocks freely — original Pharaoh behavior.
-    if (roadblock && !ignore_roadblocks && !roadblock->get_permission(perm)) {
+    if (!ignore_roadblocks && is_closed_roadblock(*b, perm)) {
         return false;
     }
 
