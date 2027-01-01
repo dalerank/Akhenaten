@@ -2313,6 +2313,7 @@ localization_fr = [
   { key:"#ai_governor_hold_funds", text:"Impôts et salaires" }
   { key:"#ai_governor_manage_trade", text:"Commerce et demandes" }
   { key:"#ai_governor_open_routes", text:"Ouvrir les routes commerciales nécessaires" }
+  { key:"#ai_governor_catch_fish", text:"Pêcher" }
   { key:"#ai_governor_target_population", text:"Population visée" }
   { key:"#ai_governor_min_funds", text:"Garder dans le trésor" }
   { key:"#ai_governor_target_funds", text:"Objectif de trésorerie" }

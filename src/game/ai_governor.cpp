@@ -26,12 +26,14 @@
 #include "figure/formation.h"
 #include "game/ai_governor_chunks.h"
 #include "game/game_events.h"
+#include "game/governor_fishery.h"
 #include "game/governor_journal.h"
 #include "game/mission.h"
 #include "game/simulation.h"
 #include "game/simulation_time.h"
 #include "grid/grid.h"
 #include "grid/road_access.h"
+#include "grid/road_network.h"
 #include "grid/routing/routing.h"
 #include "grid/terrain.h"
 #include "io/chunk_serializer.h"
@@ -70,6 +72,8 @@ void ai_governor_t::reset() {
     _last_day = -1;
     _next_house = 0;
     _next_farm_day = 0;
+    _next_wharf_day = 0;
+    _hire_until_day = 0;
     _failed_sites.clear();
     _defending = false;
     _reported_no_army = false;
@@ -99,7 +103,7 @@ ai_governor_settings_t& ai_governor_t::settings() {
     return _settings;
 }
 
-void ai_governor_t::loaded(bool active, bool has_jobs) {
+void ai_governor_t::loaded(bool active, bool has_jobs, bool has_outposts) {
     _active = active;
     const ai_governor_settings_t saved = _settings;
     load_settings();
@@ -114,6 +118,18 @@ void ai_governor_t::loaded(bool active, bool has_jobs) {
         _settings.care = fresh.care;
         _settings.needs = fresh.needs;
         _settings.food_farms = fresh.food_farms;
+        if (!has_outposts) {
+            _settings.catch_fish = fresh.catch_fish;
+            _settings.fish_months = fresh.fish_months;
+            _settings.fish_days = fresh.fish_days;
+            _settings.wharf_catch = fresh.wharf_catch;
+            _settings.wharves_per_point = fresh.wharves_per_point;
+            _settings.boat_range = fresh.boat_range;
+            _settings.spare_workers = fresh.spare_workers;
+            _settings.outpost_road = fresh.outpost_road;
+            _settings.outpost_lots = fresh.outpost_lots;
+            _settings.outpost_radius = fresh.outpost_radius;
+        }
         return;
     }
     _settings.clear_ruins = saved.clear_ruins;
@@ -251,6 +267,14 @@ bool ai_governor_t::covered(tile2i tile, e_building_type type, int radius) const
     return found;
 }
 
+void ai_governor_t::use_tool(tile2i tile) {
+    build_planner& planner = city_planner();
+    planner.update(tile);
+    planner.construction_start(tile);
+    planner.construction_update(tile);
+    planner.construction_finalize();
+}
+
 void ai_governor_t::clear_ruins() {
     if (!_settings.clear_ruins || !can_spend(false)) {
         return;
@@ -266,11 +290,7 @@ void ai_governor_t::clear_ruins() {
             if (!enter_build_mode(BUILDING_CLEAR_LAND)) {
                 return;
             }
-            build_planner& planner = city_planner();
-            planner.update(tile);
-            planner.construction_start(tile);
-            planner.construction_update(tile);
-            planner.construction_finalize();
+            use_tool(tile);
             if (!map_terrain_is(tile, TERRAIN_RUBBLE)) {
                 ++cleared;
                 governor_journal().placed(BUILDING_CLEAR_LAND, tile, true);
@@ -355,8 +375,9 @@ void ai_governor_t::build_housing() {
       {{"pop", population.current}, {"target", _settings.target_population}, {"room", population.room_in_houses},
         {"unemployment", labor.unemployment_percentage}});
 
+    const bool hiring = simtime().absolute_day(true) < _hire_until_day;
     int placed = 0;
-    for (size_t i = 0; i < houses.size() && placed < _settings.lots_per_day && can_spend(false); ++i) {
+    for (size_t i = 0; i < houses.size() && placed < _settings.lots_per_day && can_spend(hiring); ++i) {
         const tile2i center = houses[(_next_house + i) % houses.size()];
         const tile2i tile = place_near(BUILDING_HOUSE_VACANT_LOT, center, 2);
         if (tile.valid()) {
@@ -531,6 +552,140 @@ void ai_governor_t::grow_food() {
             return;
         }
         report("no farmland for %s near granary at %d,%d", what, center.x(), center.y());
+    }
+}
+
+bool ai_governor_t::find_workers(e_building_type type, int days) {
+    const auto& labor = city_labor();
+    if (labor.unemployment_percentage >= _settings.spare_workers
+        && labor.workers_unemployed >= building_static_params::get(type).laborers) {
+        return true;
+    }
+    _hire_until_day = simtime().absolute_day(true) + days;
+    governor_journal().outcome(e_journal_outcome_no_labour);
+    return false;
+}
+
+bool ai_governor_t::can_afford(e_building_type type, int road) const {
+    const int cost
+      = building_static_params::get(type).get_cost() + road * building_static_params::get(BUILDING_ROAD).get_cost();
+    return city_finance().treasury() - cost >= _settings.min_funds;
+}
+
+void ai_governor_t::chart(governor_ground_t& ground, tile2i hub, tile2i corner, int size) {
+    const int network = map_road_network_get(hub);
+    ground.survey(hub);
+    ground.spread([&](tile2i at) {
+        const bool footprint
+          = at.x() >= corner.x() && at.y() >= corner.y() && at.x() < corner.x() + size && at.y() < corner.y() + size;
+        return footprint || (governor_ground_t::road(at) && map_road_network_get(at) != network);
+    });
+}
+
+int ai_governor_t::outpost_road(const governor_ground_t& ground, e_building_type type, tile2i tile) {
+    const int size = building_static_params::get(type).building_size;
+    tile2i from = tile2i::invalid;
+    const int road = ground.link(tile, size, from);
+    if (road < 0 || road > _settings.outpost_road || !can_afford(type, road)
+        || (city_planner().build_type != type && !enter_build_mode(type))) {
+        return governor_fishery_t::NO_ROAD;
+    }
+    city_planner().update(cursor_for(tile, size));
+    return city_planner().can_be_placed() == CAN_PLACE ? road : governor_fishery_t::NO_ROAD;
+}
+
+bool ai_governor_t::build_outpost(e_building_type type, tile2i tile, tile2i hub) {
+    const int size = building_static_params::get(type).building_size;
+    governor_ground_t ground;
+    chart(ground, hub, tile, size);
+    tile2i from = tile2i::invalid;
+    const int road = ground.link(tile, size, from);
+    const bool built = road >= 0 && enter_build_mode(type) && place_at(type, tile);
+    governor_journal().placed(type, tile, built);
+    report("%s %s at %d,%d, road of %d tiles", built ? "placed" : "refused", e_building_type_tokens.name(type),
+      tile.x(), tile.y(), road);
+    if (built && road > 0 && enter_build_mode(BUILDING_ROAD)) {
+        for (const tile2i& step : ground.path(from)) {
+            use_tool(step);
+        }
+    }
+    return built;
+}
+
+bool ai_governor_t::settle_outposts(const svector<e_building_type, 8>& types) {
+    const auto houses_near = [&](tile2i tile) {
+        int houses = 0;
+        buildings_valid_do([&](building& b) {
+            houses += b.is_house() && b.is_main() && calc_maximum_distance(b.tile, tile) <= _settings.outpost_radius;
+        });
+        return houses;
+    };
+    tile2i outpost = tile2i::invalid;
+    int lots = 0;
+    for (const e_building_type type : types) {
+        buildings_valid_do(
+          [&](building& b) {
+              if (lots <= 0 && b.is_main() && !b.num_workers && b.houses_covered <= 0) {
+                  outpost = b.tile;
+                  lots = _settings.outpost_lots - houses_near(b.tile);
+              }
+          },
+          type);
+    }
+    if (lots <= 0 || !enter_build_mode(BUILDING_HOUSE_VACANT_LOT)) {
+        return false;
+    }
+    governor_journal_t::scope_t scope(e_journal_rule_housing, BUILDING_HOUSE_VACANT_LOT,
+      {{"x", outpost.x()}, {"y", outpost.y()}, {"lots", lots}});
+    int placed = 0;
+    while (placed < lots && can_spend(true)
+           && place_near(BUILDING_HOUSE_VACANT_LOT, outpost, _settings.outpost_radius).valid()) {
+        ++placed;
+    }
+    report("placed %d house lots for the workers at %d,%d", placed, outpost.x(), outpost.y());
+    return placed > 0;
+}
+
+void ai_governor_t::catch_fish() {
+    const int day = simtime().absolute_day(true);
+    if (!_settings.catch_fish || day < _next_wharf_day || !can_spend(true)) {
+        return;
+    }
+    _next_wharf_day = day + _settings.fish_days;
+    tile2i granary = tile2i::invalid;
+    tile2i hub = tile2i::invalid;
+    buildings_valid_do(
+      [&](building& b) {
+          if (!hub.valid() && b.is_main() && b.has_road_access) {
+              granary = b.tile;
+              hub = b.road_access;
+          }
+      },
+      BUILDING_GRANARY);
+    const governor_fishery_t fishery(
+      {_settings.fish_months, _settings.wharf_catch, _settings.wharves_per_point, _settings.boat_range});
+    if (!hub.valid() || settle_outposts({BUILDING_FISHING_WHARF, BUILDING_SHIPWRIGHT}) || !fishery.wanted()) {
+        return;
+    }
+    governor_journal_t::scope_t scope(e_journal_rule_food, BUILDING_FISHING_WHARF,
+      {{"food_months", city_resource().food_supply_months}, {"target_months", _settings.fish_months},
+        {"wharves_wanted", fishery.wharves_wanted()}});
+    if (!can_afford(BUILDING_FISHING_WHARF, 0)) {
+        governor_journal().outcome(e_journal_outcome_no_funds);
+        return;
+    }
+    governor_ground_t ground;
+    chart(ground, hub);
+    const governor_fishery_t::site_t next
+      = fishery.next_site(granary, [&](e_building_type type, tile2i tile) { return outpost_road(ground, type, tile); });
+    if (!next.tile.valid()) {
+        report("no shore for %s within reach of the granary at %d,%d", e_building_type_tokens.name(next.type),
+          granary.x(), granary.y());
+        governor_journal().outcome(e_journal_outcome_no_site);
+        return;
+    }
+    if (find_workers(next.type, _settings.fish_days) && build_outpost(next.type, next.tile, hub)) {
+        _next_wharf_day = day + 1;
     }
 }
 
@@ -996,6 +1151,7 @@ void ai_governor_t::after_tick() {
     please_gods();
     serve_needs();
     grow_food();
+    catch_fish();
     build_housing();
     if (city_planner().build_type != player_mode) {
         if (city_planner().in_progress) {

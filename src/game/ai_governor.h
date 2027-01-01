@@ -6,6 +6,7 @@
 #include "core/svector.h"
 #include "core/xstring.h"
 #include "game/governor_care.h"
+#include "game/governor_ground.h"
 #include "game/resource.h"
 #include "core/point.h"
 
@@ -41,6 +42,7 @@ struct ai_governor_settings_t {
     bool hold_funds;
     bool manage_trade;
     bool open_routes;
+    bool catch_fish;
     int target_population;
     int min_funds;
     int fire_risk;
@@ -70,29 +72,41 @@ struct ai_governor_settings_t {
     int export_keep;
     int route_margin;
     int route_days;
+    int fish_months;
+    int fish_days;
+    int wharf_catch;
+    int wharves_per_point;
+    int boat_range;
+    int spare_workers;
+    int outpost_road;
+    int outpost_lots;
+    int outpost_radius;
     governor_care_rules_t care;
     svector<ai_governor_need_t, 16> needs;
     svector<e_building_type, 8> food_farms;
 };
 ANK_CONFIG_STRUCT(ai_governor_settings_t, clear_ruins, cover_fire, cover_collapse, build_housing, serve_water,
   serve_food, serve_religion, serve_health, serve_entertainment, collect_taxes, defend_city, hold_funds, manage_trade,
-  open_routes, target_population, min_funds, fire_risk, collapse_risk, cover_radius, place_radius, housing_room,
-  lots_per_day, ruins_per_day, sites_per_day, needs_per_day, tax_radius, food_months, farm_radius, farm_days,
-  max_unemployment, labor_shortage, retry_days, retarget_distance, target_funds, funds_margin, max_tax_rate, wage_cut,
-  finance_days, trade_days, trade_changes, export_keep, route_margin, route_days, care, needs, food_farms)
+  open_routes, catch_fish, target_population, min_funds, fire_risk, collapse_risk, cover_radius, place_radius,
+  housing_room, lots_per_day, ruins_per_day, sites_per_day, needs_per_day, tax_radius, food_months, farm_radius,
+  farm_days, max_unemployment, labor_shortage, retry_days, retarget_distance, target_funds, funds_margin, max_tax_rate,
+  wage_cut, finance_days, trade_days, trade_changes, export_keep, route_margin, route_days, fish_months, fish_days,
+  wharf_catch, wharves_per_point, boat_range, spare_workers, outpost_road, outpost_lots, outpost_radius, care, needs,
+  food_farms)
 ANK_CONFIG_PROPERTY(ai_governor_settings_t, clear_ruins, cover_fire, cover_collapse, build_housing, serve_water,
   serve_food, serve_religion, serve_health, serve_entertainment, collect_taxes, defend_city, hold_funds, manage_trade,
-  open_routes, target_population, min_funds, fire_risk, collapse_risk, cover_radius, place_radius, housing_room,
-  lots_per_day, ruins_per_day, sites_per_day, needs_per_day, tax_radius, food_months, farm_radius, farm_days,
-  max_unemployment, labor_shortage, retry_days, retarget_distance, target_funds, funds_margin, max_tax_rate, wage_cut,
-  finance_days, trade_days, trade_changes, export_keep, route_margin, route_days)
+  open_routes, catch_fish, target_population, min_funds, fire_risk, collapse_risk, cover_radius, place_radius,
+  housing_room, lots_per_day, ruins_per_day, sites_per_day, needs_per_day, tax_radius, food_months, farm_radius,
+  farm_days, max_unemployment, labor_shortage, retry_days, retarget_distance, target_funds, funds_margin, max_tax_rate,
+  wage_cut, finance_days, trade_days, trade_changes, export_keep, route_margin, route_days, fish_months, fish_days,
+  wharf_catch, wharves_per_point, boat_range, spare_workers, outpost_road, outpost_lots, outpost_radius)
 
 class ai_governor_t {
     friend struct ai_governor_chunk;
 
 public:
     void reset();
-    void loaded(bool active, bool has_jobs);
+    void loaded(bool active, bool has_jobs, bool has_outposts);
     void after_tick();
 
     ai_governor_settings_t& settings();
@@ -125,6 +139,7 @@ private:
     tile2i place_near(e_building_type type, tile2i center, int radius, int gap = 0);
     bool covered(tile2i tile, e_building_type type) const;
     bool covered(tile2i tile, e_building_type type, int radius) const;
+    void use_tool(tile2i tile);
     void clear_ruins();
     void cover_risks(bool fire);
     void build_housing();
@@ -137,6 +152,13 @@ private:
     bool failed_near(e_building_type type, tile2i tile, int radius) const;
     void serve_needs();
     void grow_food();
+    bool find_workers(e_building_type type, int days);
+    bool can_afford(e_building_type type, int road) const;
+    static void chart(governor_ground_t& ground, tile2i hub, tile2i corner = tile2i::invalid, int size = 0);
+    int outpost_road(const governor_ground_t& ground, e_building_type type, tile2i tile);
+    bool build_outpost(e_building_type type, tile2i tile, tile2i hub);
+    bool settle_outposts(const svector<e_building_type, 8>& types);
+    void catch_fish();
     void defend();
     void hold_treasury();
     bool relieve_people();
@@ -159,6 +181,8 @@ private:
     int _last_day = -1;
     int _next_house = 0;
     int _next_farm_day = 0;
+    int _next_wharf_day = 0;
+    int _hire_until_day = 0;
     std::vector<failed_site_t> _failed_sites;
     bool _defending = false;
     bool _reported_no_army = false;

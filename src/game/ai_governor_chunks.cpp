@@ -9,6 +9,7 @@ void ai_governor_chunk::bind_data(io_buffer* iob) {
     ai_governor_settings_t& settings = governor.settings();
     bool active = governor.active();
     uint8_t jobs_layout = ai_governor_chunk::jobs_layout;
+    uint8_t outposts_layout = ai_governor_chunk::outposts_layout;
     iob->bind_bool(active);
     iob->bind_bool(settings.clear_ruins);
     iob->bind_bool(settings.cover_fire);
@@ -60,9 +61,23 @@ void ai_governor_chunk::bind_data(io_buffer* iob) {
     iob->bind_i32(governor._next_trade_day);
     iob->bind_i32(governor._next_route_day);
     governor._requests.bind(iob);
+    iob->bind_u8(outposts_layout);
+    iob->bind_bool(settings.catch_fish);
+    iob->bind_i32(settings.fish_months);
+    iob->bind_i32(settings.fish_days);
+    iob->bind_i32(settings.wharf_catch);
+    iob->bind_i32(settings.wharves_per_point);
+    iob->bind_i32(settings.boat_range);
+    iob->bind_i32(settings.spare_workers);
+    iob->bind_i32(settings.outpost_road);
+    iob->bind_i32(settings.outpost_lots);
+    iob->bind_i32(settings.outpost_radius);
+    iob->bind_i32(governor._next_wharf_day);
+    iob->bind_i32(governor._hire_until_day);
     verify_no_crash(iob->get_offset() == ai_governor_chunk::size);
     if (iob->is_read_access()) {
-        governor.loaded(active, jobs_layout == ai_governor_chunk::jobs_layout);
+        governor.loaded(active, jobs_layout == ai_governor_chunk::jobs_layout,
+          outposts_layout == ai_governor_chunk::outposts_layout);
     }
 }
 

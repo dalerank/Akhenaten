@@ -17,6 +17,7 @@ function ai_governor_defaults(var rules : ai_governor_settings_t) {
         hold_funds = true
         manage_trade = true
         open_routes = true
+        catch_fish = true
         target_population = 0
         min_funds = 300
         fire_risk = 300
@@ -46,6 +47,15 @@ function ai_governor_defaults(var rules : ai_governor_settings_t) {
         export_keep = 400
         route_margin = 500
         route_days = 180
+        fish_months = 6
+        fish_days = 30
+        wharf_catch = 100
+        wharves_per_point = 3
+        boat_range = 40
+        spare_workers = 3
+        outpost_road = 30
+        outpost_lots = 3
+        outpost_radius = 4
         with (care) {
             mood_low = 55
             mood_high = 65

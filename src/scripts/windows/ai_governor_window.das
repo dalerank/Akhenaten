@@ -5,7 +5,7 @@ require modal_window
 let JOBS = fixed_array(
     "active", "clear_ruins", "cover_fire", "cover_collapse", "build_housing", "serve_water", "serve_food",
     "serve_religion", "serve_health", "serve_entertainment", "collect_taxes", "defend_city", "hold_funds",
-    "manage_trade", "open_routes"
+    "manage_trade", "open_routes", "catch_fish"
 )
 let LEFT_COLUMN = 8
 let AMOUNT_STEP = 100

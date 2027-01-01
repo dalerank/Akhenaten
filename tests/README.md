@@ -252,6 +252,7 @@ The file loads from disk, so a changed test or a changed `tests/das/integral_tes
 | `tests/das/mission_start.das` | `events.das` and the start of a mission: its events, cities, routes, allowed buildings and monuments |
 | `tests/das/display.das`, `tests/das/city_view.das` | the same and the size and full screen of the window; a hut under the cursor, a draw that changes no state |
 | `tests/das/reference.das` | the same and `play_reference(mission)`: the AI builds the city of a mission by its reference plan until the mission is won |
+| `tests/das/governors.das` | the same and a city with a row of houses on a mission map that the AI governor runs: `start_governor(mission, center)`, `govern_until(days)` |
 | test natives | every `ANK_FUNCTION` of `src/das/test/`, without the leading underscores: `__test_set_treasury` is `test_set_treasury` |
 | engine natives | the natives of the game's scripts, named the same way: `__building_type` is `building_type` |
 | `[script_call]` functions | the functions of the game's das that C++ calls, for example `mission_goal_lines()`; they run in the context of the game |

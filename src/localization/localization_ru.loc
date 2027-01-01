@@ -2082,6 +2082,7 @@ localization_ru = [
     { key:"#ai_governor_hold_funds", text:"Налоги и жалованье" }
     { key:"#ai_governor_manage_trade", text:"Торговля и просьбы" }
     { key:"#ai_governor_open_routes", text:"Открывать нужные пути" }
+    { key:"#ai_governor_catch_fish", text:"Ловить рыбу" }
     { key:"#ai_governor_target_population", text:"Целевое население" }
     { key:"#ai_governor_min_funds", text:"Не тратить ниже" }
     { key:"#ai_governor_target_funds", text:"Держать в казне" }

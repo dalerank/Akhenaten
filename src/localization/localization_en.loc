@@ -797,6 +797,7 @@ localization_en = [
   {key:"#ai_governor_hold_funds", text:"Taxes and wages"}
   {key:"#ai_governor_manage_trade", text:"Trade and requests"}
   {key:"#ai_governor_open_routes", text:"Open needed trade routes"}
+  {key:"#ai_governor_catch_fish", text:"Catch fish"}
   {key:"#ai_governor_target_population", text:"Target population"}
   {key:"#ai_governor_min_funds", text:"Keep in treasury"}
   {key:"#ai_governor_target_funds", text:"Treasury target"}
