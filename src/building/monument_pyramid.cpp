@@ -2620,11 +2620,14 @@ building_stepped_pyramid::layer_area building_stepped_pyramid::get_layer_area(in
     return { begin_tile, end_tile, layer_size };
 }
 
+void building_stepped_pyramid::on_place_update_tiles(int, int) {
+    map_pyramid_tiles_add(id(), tile(), base.size, -1, TERRAIN_BUILDING);
+}
+
 void building_stepped_pyramid::on_place(int orientation, int variant) {
     building_pyramid::on_place(orientation, variant);
 
     base.prev_part_building_id = 0;
-    map_pyramid_tiles_add(id(), tile(), base.size, -1, TERRAIN_BUILDING);
 
     hvector<pyramid_part, 256> parts;
 

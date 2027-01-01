@@ -410,12 +410,14 @@ void building_mastaba::on_destroy() {
     building_impl::on_destroy();
 }
 
+void building_mastaba::on_place_update_tiles(int, int) {
+    map_mastaba_tiles_add(id(), tile(), base.size, -1, TERRAIN_BUILDING);
+}
+
 void building_mastaba::on_place(int orientation, int variant) {
     building_monument::on_place(orientation, variant);
 
     base.prev_part_building_id = 0;
-
-    map_mastaba_tiles_add(id(), tile(), base.size, -1, TERRAIN_BUILDING);
 
     const e_building_type main_type = type();
     const auto &bparams = get_params(main_type);
