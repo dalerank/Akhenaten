@@ -27,6 +27,7 @@
 #include "game/ai_governor_chunks.h"
 #include "game/game_events.h"
 #include "game/governor_fishery.h"
+#include "game/governor_income.h"
 #include "game/governor_journal.h"
 #include "game/mission.h"
 #include "game/simulation.h"
@@ -72,6 +73,7 @@ void ai_governor_t::reset() {
     _last_day = -1;
     _next_house = 0;
     _next_farm_day = 0;
+    _next_mine_day = 0;
     _next_wharf_day = 0;
     _hire_until_day = 0;
     _failed_sites.clear();
@@ -118,8 +120,14 @@ void ai_governor_t::loaded(bool active, bool has_jobs, bool has_outposts) {
         _settings.care = fresh.care;
         _settings.needs = fresh.needs;
         _settings.food_farms = fresh.food_farms;
+        _settings.mines = fresh.mines;
         if (!has_outposts) {
+            _settings.mine_gold = fresh.mine_gold;
             _settings.catch_fish = fresh.catch_fish;
+            _settings.mine_funds = fresh.mine_funds;
+            _settings.mine_people = fresh.mine_people;
+            _settings.mine_days = fresh.mine_days;
+            _settings.palace_radius = fresh.palace_radius;
             _settings.fish_months = fresh.fish_months;
             _settings.fish_days = fresh.fish_days;
             _settings.wharf_catch = fresh.wharf_catch;
@@ -566,9 +574,9 @@ bool ai_governor_t::find_workers(e_building_type type, int days) {
     return false;
 }
 
-bool ai_governor_t::can_afford(e_building_type type, int road) const {
-    const int cost
-      = building_static_params::get(type).get_cost() + road * building_static_params::get(BUILDING_ROAD).get_cost();
+bool ai_governor_t::can_afford(e_building_type type, int road, int reserve) const {
+    const int cost = building_static_params::get(type).get_cost()
+                     + road * building_static_params::get(BUILDING_ROAD).get_cost() + reserve;
     return city_finance().treasury() - cost >= _settings.min_funds;
 }
 
@@ -686,6 +694,92 @@ void ai_governor_t::catch_fish() {
     }
     if (find_workers(next.type, _settings.fish_days) && build_outpost(next.type, next.tile, hub)) {
         _next_wharf_day = day + 1;
+    }
+}
+
+bool ai_governor_t::house_gold(tile2i homes) {
+    for (const e_building_type mine : _settings.mines) {
+        const e_building_type palace = governor_income_t::missing_palace(mine);
+        tile2i gold = tile2i::invalid;
+        buildings_valid_do([&](building& b) { gold = !gold.valid() && b.is_main() ? b.tile : gold; }, mine);
+        if (!gold.valid() || palace == BUILDING_NONE || !can_afford(palace, 0) || !enter_build_mode(palace)) {
+            continue;
+        }
+        governor_journal_t::scope_t scope(e_journal_rule_income, palace, {{"x", gold.x()}, {"y", gold.y()}});
+        tile2i tile = place_near(palace, gold, _settings.palace_radius);
+        if (!tile.valid()) {
+            tile = place_near(palace, homes, _settings.palace_radius);
+        }
+        report("%s %s for the gold of %d,%d", tile.valid() ? "placed" : "no site for",
+          e_building_type_tokens.name(palace), gold.x(), gold.y());
+        return tile.valid();
+    }
+    return false;
+}
+
+void ai_governor_t::mine_gold() {
+    const int day = simtime().absolute_day(true);
+    if (!_settings.mine_gold || day < _next_mine_day || !can_spend(true)) {
+        return;
+    }
+    _next_mine_day = day + _settings.mine_days;
+    const governor_income_rules_t rules{
+      _settings.mine_funds, _settings.mine_people, _settings.mine_days, _settings.palace_radius, _settings.mines};
+    const governor_income_t income(rules);
+    const tile2i homes = governor_care_t::housing_center();
+    if (!homes.valid()) {
+        return;
+    }
+    if (house_gold(homes)) {
+        _next_mine_day = day + 1;
+        return;
+    }
+    const building* palace = building_get(city_building_stats().get_palace_id());
+    const bool has_palace = city_building_stats().has_palace();
+    svector<e_building_type, 8> workplaces = _settings.mines;
+    if (has_palace) {
+        workplaces.push_back(palace->type);
+    }
+    if (settle_outposts(workplaces) || !income.wanted()) {
+        return;
+    }
+    const tile2i hub
+      = has_palace ? palace->road_access : map_closest_road_within_radius(homes, 1, _settings.palace_radius);
+    if (!hub.valid()) {
+        return;
+    }
+    governor_ground_t ground;
+    chart(ground, hub);
+    for (const e_building_type mine : _settings.mines) {
+        const e_building_type missing = governor_income_t::missing_palace(mine);
+        const bool paid = missing != BUILDING_NONE || (has_palace && palace->num_workers > 0);
+        if (!paid || !scenario().building_allowed(mine) || !enter_build_mode(mine)) {
+            continue;
+        }
+        governor_journal_t::scope_t scope(e_journal_rule_income, mine,
+          {{"funds", city_finance().treasury()}, {"target_funds", _settings.mine_funds},
+            {"unemployment", city_labor().unemployment_percentage}});
+        const int palace_cost = missing != BUILDING_NONE ? building_static_params::get(missing).get_cost() : 0;
+        if (!can_afford(mine, 0, palace_cost)) {
+            governor_journal().outcome(e_journal_outcome_no_funds);
+            continue;
+        }
+        const tile2i site
+          = income.site(mine, homes, [&](tile2i tile) { return outpost_road(ground, mine, tile) >= 0; });
+        if (site.valid()) {
+            if (find_workers(mine, _settings.mine_days) && build_outpost(mine, site, hub)) {
+                _next_mine_day = day + 1;
+            }
+            return;
+        }
+        const tile2i ore = income.site(mine, homes);
+        tile2i from = tile2i::invalid;
+        const bool cut_off = ore.valid() && ground.link(ore, building_static_params::get(mine).building_size, from) < 0;
+        report("no site for %s: %s", e_building_type_tokens.name(mine),
+          cut_off       ? "the ore is across the water"
+          : ore.valid() ? "the ore is too far"
+                        : "no free ore");
+        governor_journal().outcome(cut_off ? e_journal_outcome_no_road : e_journal_outcome_no_site);
     }
 }
 
@@ -1152,6 +1246,7 @@ void ai_governor_t::after_tick() {
     serve_needs();
     grow_food();
     catch_fish();
+    mine_gold();
     build_housing();
     if (city_planner().build_type != player_mode) {
         if (city_planner().in_progress) {

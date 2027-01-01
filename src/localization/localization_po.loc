@@ -787,6 +787,7 @@ localization_po = [
   {key:"#ai_governor_hold_funds", text:"Podatki i płace"}
   {key:"#ai_governor_manage_trade", text:"Handel i prośby"}
   {key:"#ai_governor_open_routes", text:"Otwieraj potrzebne szlaki"}
+  {key:"#ai_governor_mine_gold", text:"Wydobywaj złoto"}
   {key:"#ai_governor_catch_fish", text:"Łów ryby"}
   {key:"#ai_governor_target_population", text:"Docelowa ludność"}
   {key:"#ai_governor_min_funds", text:"Rezerwa w skarbcu"}

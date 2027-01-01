@@ -17,6 +17,7 @@ function ai_governor_defaults(var rules : ai_governor_settings_t) {
         hold_funds = true
         manage_trade = true
         open_routes = true
+        mine_gold = true
         catch_fish = true
         target_population = 0
         min_funds = 300
@@ -47,6 +48,10 @@ function ai_governor_defaults(var rules : ai_governor_settings_t) {
         export_keep = 400
         route_margin = 500
         route_days = 180
+        mine_funds = 5000
+        mine_people = 100
+        mine_days = 30
+        palace_radius = 20
         fish_months = 6
         fish_days = 30
         wharf_catch = 100
@@ -119,5 +124,6 @@ function ai_governor_defaults(var rules : ai_governor_settings_t) {
                 BuildingType.pomegranates_farm, BuildingType.figs_farm)) {
             food_farms.push(farm)
         }
+        mines.push(BuildingType.gold_mine)
     }
 }

@@ -62,7 +62,12 @@ void ai_governor_chunk::bind_data(io_buffer* iob) {
     iob->bind_i32(governor._next_route_day);
     governor._requests.bind(iob);
     iob->bind_u8(outposts_layout);
+    iob->bind_bool(settings.mine_gold);
     iob->bind_bool(settings.catch_fish);
+    iob->bind_i32(settings.mine_funds);
+    iob->bind_i32(settings.mine_people);
+    iob->bind_i32(settings.mine_days);
+    iob->bind_i32(settings.palace_radius);
     iob->bind_i32(settings.fish_months);
     iob->bind_i32(settings.fish_days);
     iob->bind_i32(settings.wharf_catch);
@@ -72,6 +77,7 @@ void ai_governor_chunk::bind_data(io_buffer* iob) {
     iob->bind_i32(settings.outpost_road);
     iob->bind_i32(settings.outpost_lots);
     iob->bind_i32(settings.outpost_radius);
+    iob->bind_i32(governor._next_mine_day);
     iob->bind_i32(governor._next_wharf_day);
     iob->bind_i32(governor._hire_until_day);
     verify_no_crash(iob->get_offset() == ai_governor_chunk::size);

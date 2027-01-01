@@ -50,7 +50,7 @@ uint32_t governor_income_t::source_terrain(e_building_type type) {
     return needs.ore ? TERRAIN_ORE : needs.rock ? TERRAIN_ROCK : 0;
 }
 
-tile2i governor_income_t::site(e_building_type type, tile2i homes) const {
+tile2i governor_income_t::site(e_building_type type, tile2i homes, const std::function<bool(tile2i)>& allowed) const {
     const int size = building_static_params::get(type).building_size;
     const uint32_t source = source_terrain(type);
     const e_resource output = building_static_params::get(type).output.resource;
@@ -74,7 +74,7 @@ tile2i governor_income_t::site(e_building_type type, tile2i homes) const {
                 continue;
             }
             if (governor_site_t::fits(tile, size) && map_terrain_exists_tile_in_radius_with_type(tile, size, 1, source)
-                && (!deposits || on_deposit(tile))) {
+                && (!deposits || on_deposit(tile)) && (!allowed || allowed(tile))) {
                 best = tile;
             }
         }

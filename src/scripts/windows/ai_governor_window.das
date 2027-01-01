@@ -5,9 +5,9 @@ require modal_window
 let JOBS = fixed_array(
     "active", "clear_ruins", "cover_fire", "cover_collapse", "build_housing", "serve_water", "serve_food",
     "serve_religion", "serve_health", "serve_entertainment", "collect_taxes", "defend_city", "hold_funds",
-    "manage_trade", "open_routes", "catch_fish"
+    "manage_trade", "open_routes", "mine_gold", "catch_fish"
 )
-let LEFT_COLUMN = 8
+let LEFT_COLUMN = 9
 let AMOUNT_STEP = 100
 
 struct GovernorAmount {
@@ -30,7 +30,7 @@ struct AiGovernorWindow : ModalWindow {
             let plain = Font.normal_black_on_light
 
             for (job, i in JOBS, count()) {
-                let pos = int2(i < LEFT_COLUMN ? 24 : 330, 56 + 30 * (i % LEFT_COLUMN))
+                let pos = int2(i < LEFT_COLUMN ? 24 : 330, 52 + 28 * (i % LEFT_COLUMN))
 
                 Checkbox "{job}" {
                     pos = pos

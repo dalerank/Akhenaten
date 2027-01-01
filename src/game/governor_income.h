@@ -5,6 +5,8 @@
 #include "core/point.h"
 #include "core/svector.h"
 
+#include <functional>
+
 struct governor_income_rules_t {
     int funds;
     int people;
@@ -20,7 +22,7 @@ public:
 
     bool wanted() const;
     int distance(tile2i road) const;
-    tile2i site(e_building_type type, tile2i homes) const;
+    tile2i site(e_building_type type, tile2i homes, const std::function<bool(tile2i)>& allowed = {}) const;
     static e_building_type missing_palace(e_building_type type);
 
 private:
