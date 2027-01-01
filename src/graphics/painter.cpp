@@ -247,6 +247,13 @@ void painter::img_generic(const image_t* img, vec2i p, color color_mask, float s
     if (!!(flags & ImgFlag_InternalOffset)) {
         offset = img->animation.sprite_offset;
     }
+    if (img->offset_mirror != 0) {
+        img = img->mirrored_img;
+        if (!img) {
+            return;
+        }
+        flags |= ImgFlag_Mirrored;
+    }
 
     draw_image(img, p - offset, color_mask, scale, flags);
 }

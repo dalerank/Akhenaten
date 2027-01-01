@@ -8,9 +8,12 @@
 #include "figuretype/figure_enemy_archer.h"
 #include "figuretype/figure_enemy_spearman.h"
 #include "figuretype/figure_war_ship.h"
+#include "core/calc.h"
 #include "core/config_registry.h"
 
 missile_rules_t DAS_CONFIG_TABLE(missile_rules);
+
+constexpr int spear_image_directions = 32;
 
 figure* missile_create(figure_id fid, tile2i src, tile2i dst, e_figure_type type) {
     figure* missile = figure_create(type, src, DIR_0_TOP_RIGHT);
@@ -25,6 +28,9 @@ figure* missile_create(figure_id fid, tile2i src, tile2i dst, e_figure_type type
     missile->missile_damage = (type == FIGURE_BOLT ? 60 : 10);
     missile->destination_tile = dst;
     missile->set_cross_country_direction(missile->cc_coords.x, missile->cc_coords.y, 15 * dst.x(), 15 * dst.y(), 1);
+    if (missile->params().image_directions == spear_image_directions) {
+        missile->direction = calc_missile_angle(src, dst);
+    }
     // on_create ran inside figure_create before shooter_id existed — set then refresh.
     auto& d = missile_data_t::of(*missile);
     d.shooter_id = fid;

@@ -123,6 +123,8 @@ int calc_missile_shooter_direction(tile2i from, tile2i to);
  */
 int calc_missile_direction(int x_from, int y_from, int x_to, int y_to);
 
+int calc_missile_angle(tile2i from, tile2i to);
+
 /**
  * Make sure value is between min and max (inclusive)
  * @param value Value to bound

@@ -10,9 +10,6 @@ struct HunterFlight {
     speed : int = 3
     flight_ticks : int = 104
     directions : int = 32
-    turn_per_direction : int = 2
-    first_frame : int = 3
-    turn_per_view : int = 4
     central_frames : int = 5
 }
 
@@ -56,17 +53,6 @@ struct HunterMissile : Missile {
             f.poof()
         }
     }
-
-    function image() {
-        let turn = (hunter_flight.turn_per_direction * int(f.direction) + hunter_flight.first_frame
-            - hunter_flight.turn_per_view * view_orientation())
-        let frame = (turn + hunter_flight.directions) % hunter_flight.directions
-        f.main_image_id = uint16(f.first_image("walk") + frame)
-        let shadow = f.first_image("shadow")
-        if (shadow != 0) {
-            f.cart_image_id = shadow + frame
-        }
-    }
 }
 
 [figure(type=hunter_spear)]
@@ -79,11 +65,13 @@ struct HunterSpear : HunterMissile {
             terrain_usage = TerrainUsage.any
             flight_speed = hunter_flight.speed
             flight_ticks = hunter_flight.flight_ticks
+            image_directions = uint8(hunter_flight.directions)
+            image_shadow = true
 
             animations {
-                Anim walk { pack = Pack.spr_ambient; id = 44; max_frames = 32 }
-                Anim shadow { pack = Pack.spr_ambient; id = 43; max_frames = 32 }
-                Anim central { pack = Pack.spr_main; id = 50; max_frames = 5 }
+                Anim walk { pack = Pack.spr_main; id = 0; max_frames = 32 }
+                Anim shadow { pack = Pack.spr_main; id = 1; max_frames = 32 }
+                Anim central { pack = Pack.spr_main; id = 11; max_frames = 5 }
                 Anim big_image { pack = Pack.unloaded; id = 25; offset = int(FigureType.hunter_spear) }
             }
         }
@@ -92,7 +80,7 @@ struct HunterSpear : HunterMissile {
     function image() {
         let central = scenario_climate() == int(Climate.central) ? f.first_image("central") : 0
         if (central == 0) {
-            super.image()
+            f.set_default_image()
             return
         }
         f.main_image_id = uint16(central + int(f.progress_on_tile) % hunter_flight.central_frames)
@@ -110,10 +98,12 @@ struct AntelopeHunterJavelin : HunterMissile {
             terrain_usage = TerrainUsage.any
             flight_speed = hunter_flight.speed
             flight_ticks = hunter_flight.flight_ticks
+            image_directions = uint8(hunter_flight.directions)
+            image_shadow = true
 
             animations {
-                Anim walk { pack = Pack.spr_ambient; id = 44; max_frames = 12 }
-                Anim shadow { pack = Pack.spr_ambient; id = 43; max_frames = 12 }
+                Anim walk { pack = Pack.spr_main; id = 0; max_frames = 32 }
+                Anim shadow { pack = Pack.spr_main; id = 1; max_frames = 32 }
                 Anim big_image { pack = Pack.unloaded; id = 25; offset = int(FigureType.hunter_spear) }
             }
         }

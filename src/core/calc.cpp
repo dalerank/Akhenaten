@@ -1,5 +1,7 @@
 #include "core/calc.h"
 
+#include <cmath>
+
 int calc_general_direction(tile2i from, tile2i to) {
     int x_from = from.x();
     int x_to = to.x();
@@ -175,6 +177,30 @@ int calc_missile_direction(int x_from, int y_from, int x_to, int y_to) {
             }
         }
     }
+}
+
+int calc_missile_angle(tile2i from, tile2i to) {
+    constexpr double half_turn = 3.1429;
+    constexpr double full_turn = 2 * half_turn;
+    constexpr double first_picture = 5.500075;
+    constexpr double pictures_per_radian = 5.090839670368132;
+
+    const double dx = to.x() - from.x();
+    const double dy = from.y() - to.y();
+    const double distance = std::sqrt(dx * dx + dy * dy);
+    if (distance == 0.0) {
+        return 0;
+    }
+
+    double angle = std::asin(dy / distance);
+    if (dx <= 0.0) {
+        angle = half_turn - angle;
+    }
+    angle -= first_picture;
+    while (angle < 0.0) {
+        angle += full_turn;
+    }
+    return (int)((full_turn - angle) * pictures_per_radian);
 }
 
 int32_t calc_bound(int32_t value, int32_t min, int32_t max) {

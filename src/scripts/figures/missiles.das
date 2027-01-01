@@ -118,8 +118,7 @@ struct Arrow : Missile {
             image_offset = 16
 
             animations {
-                Anim walk { pack = Pack.spr_main; id = 0; max_frames = 12 }
-                Anim shadow { pack = Pack.spr_main; id = 1; max_frames = 12 }
+                Anim walk { pack = Pack.general; id = 1; max_frames = 16 }
                 Anim big_image { pack = Pack.unloaded; id = 25; offset = int(FigureType.arrow) }
             }
         }
@@ -153,10 +152,11 @@ struct Spear : Missile {
             flight_speed = settings.speed
             flight_ticks = settings.flight_ticks
             image_directions = 32
+            image_shadow = true
 
             animations {
-                Anim walk { pack = Pack.spr_main; id = 198; max_frames = 32 }
-                Anim shadow { pack = Pack.spr_main; id = 199; max_frames = 32 }
+                Anim walk { pack = Pack.spr_main; id = 0; max_frames = 32 }
+                Anim shadow { pack = Pack.spr_main; id = 1; max_frames = 32 }
                 Anim big_image { pack = Pack.unloaded; id = 25; offset = int(FigureType.spear) }
             }
         }
@@ -322,7 +322,7 @@ struct Bolt : Missile {
             image_offset = 32
 
             animations {
-                Anim walk { pack = Pack.spr_main; id = 0; max_frames = 16 }
+                Anim walk { pack = Pack.general; id = 1; max_frames = 16 }
                 Anim big_image { pack = Pack.unloaded; id = 25; offset = int(FigureType.bolt) }
             }
         }
