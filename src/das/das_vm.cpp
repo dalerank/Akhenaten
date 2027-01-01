@@ -28,6 +28,7 @@
 
 DECLARE_MODULE(Module_Akhenaten);
 DECLARE_MODULE(Module_AkhenatenNative);
+DECLARE_MODULE(Module_AkhenatenPrivate);
 DECLARE_MODULE(Module_AkhenatenMcp);
 DECLARE_MODULE(Module_AkhenatenTest);
 DECLARE_MODULE(Module_AkhenatenGameCalls);
@@ -322,6 +323,7 @@ e_das_load das_vm_t::init(pcstr scripts_folder) {
     NEED_MODULE(Module_UriParser);
     NEED_MODULE(Module_Akhenaten);
     NEED_MODULE(Module_AkhenatenNative);
+    NEED_MODULE(Module_AkhenatenPrivate);
     NEED_MODULE(Module_AkhenatenMcp);
     if (g_args.is_integral_tests()) {
         NEED_MODULE(Module_AkhenatenTest);

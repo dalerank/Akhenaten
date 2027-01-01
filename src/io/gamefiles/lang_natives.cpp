@@ -34,6 +34,11 @@ xstring __game_language_current() {
 }
 ANK_FUNCTION(__game_language_current)
 
+xstring __game_language_loaded() {
+    return localization().current_language().lang;
+}
+ANK_FUNCTION(__game_language_loaded)
+
 bool __game_language_set_current(xstring lang) {
     const auto& langs = localization().languages();
     const auto it = std::find_if(langs.begin(), langs.end(), [lang](auto& l) { return l.lang == lang; });

@@ -193,6 +193,9 @@ namespace {
         static bool window_has(const ui::widget& w, const char* id) { return w.contains(xstring(id ? id : "")); }
         static das::int2 window_pos(const ui::widget& w) { return {w.pos.x, w.pos.y}; }
         static void window_set_pos(ui::widget& w, das::int2 pos) { w.pos = {pos.x, pos.y}; }
+        static void window_send_after_frame(const ui::widget& w, const char* event) {
+            das_windows().send_after_frame(w.section_name, event);
+        }
 
         static char* text_copy(pcstr text, das::Context* ctx, das::LineInfoArg* at) {
             return text && *text ? ctx->allocateString(text, (uint32_t)strlen(text), at) : nullptr;
@@ -499,6 +502,10 @@ void das_bind_windows(das::Module& module, das::ModuleLibrary& lib) {
     addExtern<DAS_BIND_FUN(B::window_pos)>(module, lib, ".`pos", read, "B::window_pos")->args({"w"});
     addExtern<DAS_BIND_FUN(B::window_set_pos)>(module, lib, ".`pos`clone", write, "B::window_set_pos")
       ->args({"w", "value"});
+
+    addExtern<DAS_BIND_FUN(B::window_send_after_frame)>(module, lib, "send_after_frame", SideEffects::modifyExternal,
+      "B::window_send_after_frame")
+      ->args({"w", "event"});
 
     addExtern<DAS_BIND_FUN(B::window_object)>(module, lib, "window_object", SideEffects::modifyExternal,
       "B::window_object")

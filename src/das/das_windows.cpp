@@ -2,6 +2,7 @@
 
 #include "das/das_windows.h"
 
+#include "core/frame_hooks.h"
 #include "core/log.h"
 #include "das/das_script.h"
 #include "das/das_types.h"
@@ -252,6 +253,19 @@ void das_windows_t::game_event(const xstring& name, const bvariant_map& payload)
             event(*window, *opened, name, payload);
         }
     }
+}
+
+void das_windows_t::send(const xstring& section, const xstring& name, const bvariant_map& payload) {
+    das_window* window = find(section);
+    autoconfig_window* opened = autoconfig_window::find(section);
+    if (window && opened) {
+        event(*window, *opened, name, payload);
+    }
+}
+
+void das_windows_t::send_after_frame(const xstring& section, const xstring& name) {
+    frame_events().on_frame_end.add(
+      [section, name] { frame_events().on_frame_end.add([section, name] { das_windows().send(section, name); }); });
 }
 
 void* das_windows_t::object(const xstring& section, pcstr type, const das::Context& caller) {

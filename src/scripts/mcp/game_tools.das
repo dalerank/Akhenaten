@@ -4,6 +4,7 @@ require daslib/json_boost
 require daslib/strings_boost
 require engine_natives
 require mcp_natives
+require private_natives
 require game/script_events
 require tool_table public
 
@@ -89,7 +90,7 @@ function camera_goto(args : Arguments) : ToolReply {
 }
 
 function screenshot(args : Arguments) : ToolReply {
-    let image = screen_png()
+    let image = screen_png(INT_MAX)
     return empty(image) ? refuse("the screen has no picture now") : ToolReply(image = image)
 }
 

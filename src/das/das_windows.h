@@ -35,6 +35,8 @@ struct das_windows_t {
     void event(das_window& window, ui::widget& w, const xstring& name, const bvariant_map& payload);
     bvariant call(das_window& window, ui::widget& w, const xstring& method, const bvariant_map& payload);
     void game_event(const xstring& name, const bvariant_map& payload);
+    void send(const xstring& section, const xstring& name, const bvariant_map& payload = {});
+    void send_after_frame(const xstring& section, const xstring& name);
     void* object(const xstring& section, pcstr type, const das::Context& caller);
 
 private:

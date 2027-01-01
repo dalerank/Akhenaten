@@ -13,6 +13,11 @@ void __platform_open_url(pcstr url) {
 }
 ANK_FUNCTION(__platform_open_url)
 
+xstring __platform_name() {
+    return platform.name();
+}
+ANK_FUNCTION(__platform_name)
+
 bool __platform_is_windows() {
     return platform.is_windows();
 }

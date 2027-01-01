@@ -1,13 +1,21 @@
 module report_bug_window
 
 require window_base
+require private_natives
 
+let REPORT_URL = "https://playshhhit.com/akhenaten"
+let TIMEOUT_SECONDS = 60
+let MAX_LOG_BYTES = 1500000
+let MAX_SHOT_BYTES = 4 * 1024 * 1024
 let MIN_DESCRIPTION = 10
 let ERROR_LINES = 40
 let LOG_LINES = 80
 
 [window(kind=window)]
 struct ReportBugWindow : WindowBase {
+    report_title : string
+    report_text : string
+
     function config(var ui : WindowParams) {
         ui {
             pos = (sw(-px(32)) / 2, sh(-px(20)) / 2)
@@ -88,9 +96,42 @@ struct ReportBugWindow : WindowBase {
             w.status.text = "#report_bug_error_short_description"
             return
         }
-        let report = "{body}{self.diagnostics()}"
+        self.report_title = title
+        self.report_text = "{body}{self.diagnostics()}"
         window_go_back()
-        game_report_bug(title, report)
+        w.send_after_frame("closed")
+    }
+
+    function on_closed() {
+        if (!http_supported()) {
+            self.on_answer(0, "libcurl is not available")
+            return
+        }
+        var fields <- [
+            ("kind", "bug"),
+            ("title", self.report_title),
+            ("text", self.report_text),
+            ("build", game_version()),
+            ("platform", platform_name()),
+            ("lang", game_language_loaded()),
+            ("log", log_file_tail(MAX_LOG_BYTES))
+        ]
+        let shot = screen_png(MAX_SHOT_BYTES)
+        if (!empty(shot)) {
+            fields.push(("shot", shot))
+        }
+        w.post_json(REPORT_URL, fields, TIMEOUT_SECONDS, "answer")
+    }
+
+    function on_answer(status : int; error : string) {
+        let sent = empty(error) && status >= 200 && status < 300
+        if (sent) {
+            log_info("report_bug: submitted successfully (HTTP {status})")
+        } else {
+            let reason = empty(error) ? "HTTP {status}" : error
+            log_error("report_bug: {reason}")
+        }
+        send_city_warning(sent ? "#report_bug_sent" : "#report_bug_error")
     }
 
     function diagnostics() : string {

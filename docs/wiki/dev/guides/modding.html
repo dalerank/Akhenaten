@@ -89,7 +89,7 @@ struct MyWell : WellInfoWindow {
       <p>A file has to <code>require</code> the module of every struct it inherits from, also of the ones above it (here <code>building_info_window</code>).</p>
 
       <h3>What a script of a mod may not do</h3>
-      <p>Mods come from other people, so their files are compiled with limits: only the modules of the game, <code>math</code>, <code>strings</code> and the library files <code>algorithm</code>, <code>array_boost</code>, <code>strings_boost</code> can be required (no files, processes or threads), and <code>unsafe</code> and <code>options</code> are errors. A mod can do to the game what the game's own scripts can do.</p>
+      <p>Mods come from other people, so their files are compiled with limits: only the modules of the game, <code>math</code>, <code>strings</code> and the library files <code>algorithm</code>, <code>array_boost</code>, <code>strings_boost</code> can be required (no files, processes, threads or network), and <code>unsafe</code> and <code>options</code> are errors. The modules <code>private_natives</code> (posts to a server, the log file, pictures of the screen) and <code>mcp_natives</code> are for the game's own scripts only. A mod can do to the game what the game's own scripts can do.</p>
 
       <h2 id="order">Order and conflicts</h2>
       <p>Mods are sorted by id (case-insensitive) and applied in that order. When two enabled mods ship the same file, the mod whose id sorts later wins, whichever was enabled first; the log shows <code>[mods] conflict &lt;path&gt;: &lt;winner&gt; overrides &lt;loser&gt;</code>. To make a mod win, give it an id that sorts later. Switching a mod on or off compiles the scripts again, which takes about a second.</p>

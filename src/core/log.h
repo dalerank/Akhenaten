@@ -44,6 +44,8 @@ xstring recent_errors(int max_lines = 40);
 // Last info+ lines written this session (newest last) — session log tail for bug reports.
 xstring recent_log_tail(int max_lines = 80);
 
+std::string file_tail(size_t max_bytes);
+
 namespace detail {
 
 void critical_v(pcstr format, ...);

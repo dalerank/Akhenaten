@@ -49,6 +49,7 @@ namespace {
         static void change_next_flood(int32_t quality) { floods().adjust_next_quality(quality); }
         static void play_soundtrack(const char* key) { events::emit(event_sound_track{key ? key : ""}); }
         static void log_info(const char* text) { logs::info("%s", text ? text : ""); }
+        static void log_error(const char* text) { logs::error("%s", text ? text : ""); }
 
         static tile2i closest_road_to(const tile2i& tile, int32_t radius) {
             const tile2i road = map_closest_road_within_radius(tile, 1, radius);
@@ -169,6 +170,7 @@ void das_bind_nature(das::Module& module, das::ModuleLibrary& lib) {
     addExtern<DAS_BIND_FUN(B::play_soundtrack)>(module, lib, "play_soundtrack", change_external, "B::play_soundtrack")
       ->args({"key"});
     addExtern<DAS_BIND_FUN(B::log_info)>(module, lib, "log_info", change_external, "B::log_info")->args({"text"});
+    addExtern<DAS_BIND_FUN(B::log_error)>(module, lib, "log_error", change_external, "B::log_error")->args({"text"});
     addExtern<DAS_BIND_FUN(B::closest_road_to), SimNode_ExtFuncCallAndCopyOrMove>(module, lib, "closest_road", read,
       "B::closest_road_to")
       ->args({"tile", "radius"});

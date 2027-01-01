@@ -7,7 +7,6 @@
 #include "building/construction/clear.h"
 #include "city/city_finance.h"
 #include "cmrc/cmrc.hpp"
-#include "core/base64.h"
 #include "core/console_io.h"
 #include "core/log.h"
 #include "das/das_script.h"
@@ -15,7 +14,6 @@
 #include "das/das_vm.h"
 #include "editor/editor.h"
 #include "game/session.h"
-#include "graphics/screenshot.h"
 #include "grid/grid.h"
 #include "platform/arguments.h"
 #include "scenario/scenario.h"
@@ -123,11 +121,6 @@ namespace {
             run_debug_command(line, out);
             return ctx->allocateString(out.text.c_str(), (uint32_t)out.text.size(), at);
         }
-
-        static char* screen_png(das::Context* ctx, das::LineInfoArg* at) {
-            const std::string image = base64_encode(graphics_display_png());
-            return image.empty() ? nullptr : ctx->allocateString(image.c_str(), (uint32_t)image.size(), at);
-        }
     };
 
 } // namespace
@@ -159,8 +152,6 @@ public:
           ->args({"tile"});
         addExtern<DAS_BIND_FUN(B::console_run)>(*this, lib, "console_run", SideEffects::worstDefault, "B::console_run")
           ->args({"line", "context", "at"});
-        addExtern<DAS_BIND_FUN(B::screen_png)>(*this, lib, "screen_png", SideEffects::worstDefault, "B::screen_png")
-          ->args({"context", "at"});
         return true;
     }
 

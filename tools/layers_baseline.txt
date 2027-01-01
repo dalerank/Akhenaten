@@ -162,6 +162,5 @@ widget/sidebar/editor.cpp -> editor/tool.h
 widget/widget_city.cpp -> dev/debug.h
 widget/widget_city.cpp -> editor/tool.h
 window/editor/build_menu.cpp -> editor/tool.h
-window/report_bug.cpp -> platform/version.hpp
 window/window_building_info.cpp -> dev/debug.h
 window/window_figure_info.cpp -> dev/debug.h

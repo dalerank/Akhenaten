@@ -22,11 +22,7 @@ struct github_cache_t {
 };
 
 bool github_is_active() {
-#ifdef GAME_HAVE_CURL
-    return true;
-#else
-    return false;
-#endif
+    return http_supported();
 }
 
 namespace {

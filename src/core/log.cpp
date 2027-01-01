@@ -456,6 +456,24 @@ xstring recent_log_tail(int max_lines) {
     return Logger::instance().recent_log_tail(max_lines);
 }
 
+std::string file_tail(size_t max_bytes) {
+    flush();
+    std::ifstream in(output_path(), std::ios::binary | std::ios::ate);
+    const std::streamoff size = in ? (std::streamoff)in.tellg() : 0;
+    if (size <= 0) {
+        return {};
+    }
+    const std::streamoff start = std::max<std::streamoff>(size - (std::streamoff)max_bytes, 0);
+    std::string text((size_t)(size - start), '\0');
+    in.seekg(start);
+    in.read(text.data(), (std::streamsize)text.size());
+    text.resize((size_t)in.gcount());
+    if (start > 0) {
+        text.erase(0, text.find('\n') + 1);
+    }
+    return text;
+}
+
 namespace detail {
 
 void critical_v(pcstr format, ...) {
