@@ -489,7 +489,7 @@ localization_sp = [
   {key:"#report_bug_error_short_description", text:"Por favor, escribe una descripción (al menos 10 caracteres)."},
   {key:"#report_bug_sending", text:"Enviando..."},
   {key:"#report_bug_sent", text:"¡Reportado! Gracias."},
-  {key:"#report_bug_error", text:"Error:"},
+  {key:"#report_bug_error", text:"No se ha podido enviar el informe. Inténtalo más tarde."},
   {key:"#report_bug_tooltip", text:"Reportar error"},
   {key:"#scenario_selection_file_schema", text:"Esquema de archivo:"},
   {key:"#features_god_enabled", text:"Dioses activados"},

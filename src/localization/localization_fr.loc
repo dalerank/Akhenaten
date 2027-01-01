@@ -566,7 +566,7 @@ localization_fr = [
   { key:"#report_bug_error_short_description", text:"Veuillez rédiger une description (au moins 10 caractères)." }
   { key:"#report_bug_sending", text:"Envoi..." }
   { key:"#report_bug_sent", text:"Signalé ! Merci." }
-  { key:"#report_bug_error", text:"Erreur :" }
+  { key:"#report_bug_error", text:"Le rapport n'a pas été envoyé. Réessayez plus tard." }
   { key:"#report_bug_tooltip", text:"Signaler un bug" }
   { key:"#scenario_selection_file_schema", text:"Schéma de fichier :" }
   { key:"#features_god_enabled", text:"Dieu activé" }

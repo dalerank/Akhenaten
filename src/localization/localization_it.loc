@@ -436,7 +436,7 @@ localization_it = [
   {key:"#report_bug_error_short_description", text:"Serve una descrizione (almeno 10 caratteri)."}
   {key:"#report_bug_sending", text:"Invio in corso..."}
   {key:"#report_bug_sent", text:"Segnalato, grazie."}
-  {key:"#report_bug_error", text:"Errore:"}
+  {key:"#report_bug_error", text:"Segnalazione non inviata. Riprova più tardi."}
   {key:"#report_bug_tooltip", text:"Segnala un problema"}
   {key:"#scenario_selection_file_schema", text:"Schema del file:"}
   {key:"#features_god_enabled", text:"Dio attivo"}

@@ -502,7 +502,7 @@ localization_zh = [
     { key:"#report_bug_error_short_description", text:"请填写描述（至少 10 个字符）。" }
     { key:"#report_bug_sending", text:"正在发送…" }
     { key:"#report_bug_sent", text:"已提交！感谢反馈。" }
-    { key:"#report_bug_error", text:"错误：" }
+    { key:"#report_bug_error", text:"报告未能发送，请稍后再试。" }
     { key:"#report_bug_tooltip", text:"报告问题" }
     { key:"#scenario_selection_file_schema", text:"文件架构：" }
     { key:"#features_god_enabled", text:"神明已启用" }

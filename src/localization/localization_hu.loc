@@ -453,7 +453,7 @@ localization_hu = [
   {key:"#report_bug_error_short_description", text:"Kérjük, írjon leírást (legalább 10 karakterben)."}
   {key:"#report_bug_sending", text:"Küldés..."}
   {key:"#report_bug_sent", text:"Hiba jelentve! Köszönjük."}
-  {key:"#report_bug_error", text:"Hiba:"}
+  {key:"#report_bug_error", text:"A jelentést nem sikerült elküldeni. Próbálja újra később."}
   {key:"#report_bug_tooltip", text:"Hiba jelentése"}
   {key:"#scenario_selection_file_schema", text:"Fájlséma:"}
   {key:"#features_god_enabled", text:"Isten mód engedélyezve"}

@@ -768,7 +768,7 @@ localization_po = [
   {key:"#report_bug_error_short_description", text:"Wpisz opis (co najmniej 10 znaków)."}
   {key:"#report_bug_sending", text:"Wysyłanie..."}
   {key:"#report_bug_sent", text:"Zgłoszono! Dziękujemy."}
-  {key:"#report_bug_error", text:"Błąd:"}
+  {key:"#report_bug_error", text:"Nie udało się wysłać zgłoszenia. Spróbuj ponownie później."}
   {key:"#report_bug_tooltip", text:"Zgłoś błąd"}
   {key:"#ai_governor_tooltip", text:"Ustawienia zarządcy SI: usuwa ruiny, zabezpiecza przed pożarami i zawaleniem, dba o potrzeby domów, dobudowuje mieszkania, broni miasta, pilnuje skarbca i zarządza handlem"}
   {key:"#ai_governor_title", text:"Zarządca SI"}

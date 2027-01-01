@@ -778,7 +778,7 @@ localization_en = [
   {key:"#report_bug_error_short_description", text:"Please write a description (at least 10 characters)."}
   {key:"#report_bug_sending", text:"Sending..."}
   {key:"#report_bug_sent", text:"Reported! Thank you."}
-  {key:"#report_bug_error", text:"Error:"}
+  {key:"#report_bug_error", text:"The report was not sent. Please try again later."}
   {key:"#report_bug_tooltip", text:"Report bug"}
   {key:"#ai_governor_tooltip", text:"AI governor settings: clears ruins, covers fire and collapse risks, serves house needs, adds housing, defends the city, holds the treasury and manages trade"}
   {key:"#ai_governor_title", text:"AI governor"}
