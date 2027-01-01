@@ -431,10 +431,13 @@ bool Arguments::should_show_startup_config_window() const {
     return !config_file_exists();
 }
 
-int Arguments::get_das_debug_port() const {
-    constexpr int default_port = 10000;
-    const int port = std::atoi(get_str("das_debug_port").c_str());
+static int port_or(const xstring& text, int default_port) {
+    const int port = text.empty() ? 0 : std::atoi(text.c_str());
     return port > 0 && port < 65536 ? port : default_port;
+}
+
+int Arguments::get_das_debug_port() const {
+    return port_or(get_str("das_debug_port"), 10000);
 }
 
 int Arguments::get_display_scale_percentage() const {
