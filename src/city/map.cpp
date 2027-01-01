@@ -79,7 +79,10 @@ public:
         city_map().reset();
         routing().clear_stats();
     }
-    void push_save_sections() override { g_chunk_io.push_chunk<city_map_chunk>(city_map_chunk::size, false); }
+    void push_save_sections() override {
+        g_chunk_io.push_chunk<city_map_chunk>(city_map_chunk::size, false);
+        g_chunk_io.push_chunk<city_map_flags_chunk>(city_map_flags_chunk::size, false);
+    }
     void register_steps(sim_schedule_t& schedule) override {
         schedule.add({sim_step_tree_growth, SIM_PHASE_TICK, [](int) { map_tree_growth_update(); }, 2});
         schedule.add({sim_step_irrigation_value, SIM_PHASE_TICK, [](int) { irrigation_value().update(); }, 5});

@@ -95,6 +95,10 @@ namespace og {
         assign(city_migration().newcomers, p.migration_newcomers);
         city_map().entry_point = tile2i(p.entry_point_x, p.entry_point_y);
         city_map().exit_point = tile2i(p.exit_point_x, p.exit_point_y);
+        city_map().set_entry_flag(
+          tile2i(s.value<int32_t>(CHUNK_CITY_ENTRY_FLAG_X), s.value<int32_t>(CHUNK_CITY_ENTRY_FLAG_Y)));
+        city_map().set_exit_flag(
+          tile2i(s.value<int32_t>(CHUNK_CITY_EXIT_FLAG_X), s.value<int32_t>(CHUNK_CITY_EXIT_FLAG_Y)));
         for (int i = 0; i < 36; i++) {
             assign(city_resource().trade_status[i], p.trade_status[i]);
         }

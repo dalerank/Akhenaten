@@ -813,6 +813,28 @@ void map_tiles_remove_entry_exit_flags(void) {
     remove_entry_exit_flag(city_map().exit_flag);
 }
 
+static tile2i find_flag_by_image(tile2i point, int first_image) {
+    const int image = image_id_from_group(GROUP_TERRAIN_ENTRY_EXIT_FLAGS, first_image);
+    if (image == IMAGE_ID_MISSING) {
+        return tile2i::invalid;
+    }
+    const grid_area area = map_grid_get_area(point, 1, 9);
+    for (int y = area.tmin_y; y <= area.tmax_y; y++) {
+        for (int x = area.tmin_x; x <= area.tmax_x; x++) {
+            const int shown = map_image_at(MAP_OFFSET(x, y));
+            if (shown >= image && shown < image + 4) {
+                return tile2i(x, y);
+            }
+        }
+    }
+    return tile2i::invalid;
+}
+
+void map_tiles_find_entry_exit_flags() {
+    city_map().set_entry_flag(find_flag_by_image(scenario_map_data()->entry_point, 0));
+    city_map().set_exit_flag(find_flag_by_image(scenario_map_data()->exit_point, 4));
+}
+
 static bool map_has_nonfull_grassland_in_radius(int x, int y, int size, int radius, int terrain) {
     grid_area area = map_grid_get_area(tile2i(x, y), size, radius);
 
