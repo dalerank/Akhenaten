@@ -1579,7 +1579,7 @@ int building_stepped_pyramid::get_image(const building_static_params& params, in
     int base_image_id = image_id - 7;
     bool insidex = (tile.x() > start.x() && tile.x() < end.x());
     bool insidey = (tile.y() > start.y() && tile.y() < end.y());
-    int random = params.first_img(animkeys().ground_phase_0) + ((tile.x() + tile.y()) % 7);
+    int random = params.first_img(animkeys().ground_phase_0) + (map_random_get(tile) & 7);
     int result = random;
     if (tile == start) { // top corner
         result = image_id;
@@ -1781,7 +1781,7 @@ bool building_stepped_pyramid::draw_ornaments_and_animations_flat_impl(painter &
 
                 if (progress > 0 && progress <= 200) {
                     auto& command = render_queue().push(ctx, render_command_t::ert_drawtile);
-                    command.image_id = image_grounded + ((dy * 4 + dx) & 7);
+                    command.image_id = image_grounded + (map_random_get(ntile) & 7);
                     command.pixel = offset;
                     command.mask = ((0xff * progress / 200) << COLOR_BITSHIFT_ALPHA) | (color_mask & 0x00ffffff);
                     command.flags = ImgFlag_Alpha;
@@ -1849,7 +1849,7 @@ bool building_stepped_pyramid::draw_ornaments_and_animations_flat_impl(painter &
                 uint32_t progress = map_monuments_get_progress(ntile);
                 if (progress < 200) {
                     auto& command = render_queue().push(ctx, render_command_t::ert_drawtile);
-                    command.image_id = image_grounded + ((dy * 4 + dx) & 7);
+                    command.image_id = image_grounded + (map_random_get(ntile) & 7);
                     command.pixel = offset;
                     command.mask = color_mask;
                     command.use_sort_pixel = true;

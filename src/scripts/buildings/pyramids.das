@@ -476,7 +476,7 @@ struct Pyramid : Monument {
                     Anim corner_polish { path = image_path(art.sheet, art.polish) }
                     Anim wall_polish { path = image_path(art.sheet, art.polish + 4) }
                 }
-                Anim base_grounded { path = image_path(site, 13) }
+                Anim base_grounded { pack = Pack.terrain; id = 3 }
                 Anim ground_phase_0 { path = image_path(site, 13) }
                 Anim image_stick { path = image_path(site, 21) }
                 Anim ditches_phase_1 { path = image_path(site, 22) }

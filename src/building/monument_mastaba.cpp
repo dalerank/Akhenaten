@@ -340,7 +340,7 @@ int building_mastaba::get_image(int orientation, tile2i tile, tile2i start, tile
     int base_image_id = image_id - 7;
     bool insidex = (tile.x() > start.x() && tile.x() < end.x());
     bool insidey = (tile.y() > start.y() && tile.y() < end.y());
-    int random = (image_id + 5 + (tile.x() + tile.y()) % 7);
+    int random = image_id + 5 + (map_random_get(tile) & 7);
     int result = random;
     if (tile == start) { // top corner
         result = image_id;
@@ -497,7 +497,7 @@ void building_mastaba::draw_flat_phase_site(painter &ctx, color color_mask, cons
 
             vec2i offset = ctx.view->lookup_tile_to_pixel(ntile);
             auto& command = render_queue().push(ctx, render_command_t::ert_drawtile);
-            command.image_id = image_grounded + ((dy * 4 + dx) & 7);
+            command.image_id = image_grounded + (map_random_get(ntile) & 7);
             command.pixel = offset;
             command.mask = mastaba_progress_alpha_mask(progress, color_mask);
             command.flags = ImgFlag_Alpha;
@@ -524,7 +524,7 @@ void building_mastaba::draw_flat_phase_foundation(painter &ctx, color color_mask
 
             if (progress < 200) {
                 auto& command = render_queue().push(ctx, render_command_t::ert_drawtile);
-                command.image_id = image_grounded + ((dy * 4 + dx) & 7);
+                command.image_id = image_grounded + (map_random_get(ntile) & 7);
                 command.pixel = offset;
                 command.mask = color_mask;
                 command.use_sort_pixel = true;

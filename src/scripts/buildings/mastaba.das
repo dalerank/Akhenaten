@@ -113,7 +113,7 @@ struct Mastaba : MastabaBlock {
                 Anim preview { pack = Pack.mastaba; id = 2; offset = 7 }
                 Anim base { pack = Pack.mastaba; id = 2; offset = 7 }
                 Anim base_bricks { pack = Pack.mastaba; id = 1 }
-                Anim base_grounded { path = "mastaba/pyramid_phase_one_00013" }
+                Anim base_grounded { pack = Pack.terrain; id = 3 }
                 Anim clear_land { pack = Pack.mastaba; id = 2; offset = 12 }
                 Anim image_stick { path = "pharaoh_general/plazatiles_00064" }
                 Anim empty_land { path = "mastaba/mastaba_00109" }
