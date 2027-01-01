@@ -2,10 +2,15 @@
 
 #include "core/log.h"
 
+#include <atomic>
+
 #ifdef GAME_HAVE_CURL
 #include <curl/curl.h>
+#include <chrono>
 #include <cstdio>
 #endif
+
+static std::atomic<bool> g_http_closed{false};
 
 #ifdef GAME_HAVE_CURL
 static size_t http_write_body_callback(void* contents, size_t size, size_t nmemb, std::string* data) {
@@ -20,17 +25,39 @@ static size_t http_write_header_callback(char* buffer, size_t size, size_t nitem
     return total_size;
 }
 
-static int http_progress_callback(void* data, curl_off_t dltotal, curl_off_t dlnow, curl_off_t, curl_off_t) {
-    http_progress* progress = (http_progress*)data;
-    const bool received_changed = progress->received.exchange((int64_t)dlnow) != (int64_t)dlnow;
-    const bool total_changed = progress->total.exchange((int64_t)dltotal) != (int64_t)dltotal;
-    if (received_changed || total_changed) {
-        if (progress->changed) {
+struct http_transfer {
+    using clock = std::chrono::steady_clock;
+    static constexpr std::chrono::seconds silence_after_close{5};
+
+    http_progress* progress = nullptr;
+    bool outlives_close = false;
+    curl_off_t moved = 0;
+    clock::time_point moved_at = clock::now();
+
+    void report(curl_off_t total, curl_off_t received) {
+        const bool received_changed = progress->received.exchange((int64_t)received) != (int64_t)received;
+        const bool total_changed = progress->total.exchange((int64_t)total) != (int64_t)total;
+        if ((received_changed || total_changed) && progress->changed) {
             progress->changed();
         }
     }
-    return 0;
-}
+
+    bool must_stop(curl_off_t moved_now) {
+        if (moved_now != moved) {
+            moved = moved_now;
+            moved_at = clock::now();
+        }
+        return g_http_closed && (!outlives_close || clock::now() - moved_at > silence_after_close);
+    }
+
+    static int on_progress(void* data, curl_off_t dltotal, curl_off_t dlnow, curl_off_t, curl_off_t ulnow) {
+        http_transfer& transfer = *(http_transfer*)data;
+        if (transfer.progress) {
+            transfer.report(dltotal, dlnow);
+        }
+        return transfer.must_stop(dlnow + ulnow) ? 1 : 0;
+    }
+};
 
 static bool http_is_readable(pcstr path) {
     std::FILE* fp = path && *path ? std::fopen(path, "r") : nullptr;
@@ -40,7 +67,8 @@ static bool http_is_readable(pcstr path) {
     return fp != nullptr;
 }
 
-static void http_setup_request(CURL* curl, pcstr url, long timeout_sec, std::string& response) {
+static void http_setup_request(CURL* curl, pcstr url, long timeout_sec, std::string& response,
+  http_transfer& transfer) {
     curl_easy_setopt(curl, CURLOPT_URL, url);
     curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, http_write_body_callback);
     curl_easy_setopt(curl, CURLOPT_WRITEDATA, &response);
@@ -49,6 +77,9 @@ static void http_setup_request(CURL* curl, pcstr url, long timeout_sec, std::str
     curl_easy_setopt(curl, CURLOPT_SSL_VERIFYHOST, 2L);
     curl_easy_setopt(curl, CURLOPT_NOSIGNAL, 1L);
     curl_easy_setopt(curl, CURLOPT_TIMEOUT, timeout_sec);
+    curl_easy_setopt(curl, CURLOPT_XFERINFOFUNCTION, http_transfer::on_progress);
+    curl_easy_setopt(curl, CURLOPT_XFERINFODATA, &transfer);
+    curl_easy_setopt(curl, CURLOPT_NOPROGRESS, 0L);
 
     // Some platforms (e.g. Ubuntu/Debian) store CA certificates in locations
     // that libcurl's built-in auto-detection does not check, causing SSL
@@ -68,6 +99,10 @@ static void http_setup_request(CURL* curl, pcstr url, long timeout_sec, std::str
     }
 }
 #endif
+
+void http_close() {
+    g_http_closed = true;
+}
 
 bool http_supported() {
 #ifdef GAME_HAVE_CURL
@@ -92,15 +127,11 @@ http_get_result http_get(pcstr url, long timeout_sec, bool capture_headers, http
         return result;
     }
 
-    http_setup_request(curl, url, timeout_sec, result.body);
+    http_transfer transfer{progress};
+    http_setup_request(curl, url, timeout_sec, result.body, transfer);
     if (capture_headers) {
         curl_easy_setopt(curl, CURLOPT_HEADERFUNCTION, http_write_header_callback);
         curl_easy_setopt(curl, CURLOPT_HEADERDATA, &result.headers);
-    }
-    if (progress) {
-        curl_easy_setopt(curl, CURLOPT_XFERINFOFUNCTION, http_progress_callback);
-        curl_easy_setopt(curl, CURLOPT_XFERINFODATA, progress);
-        curl_easy_setopt(curl, CURLOPT_NOPROGRESS, 0L);
     }
     curl_easy_setopt(curl, CURLOPT_USERAGENT, "Akhenaten/1.0");
 
@@ -135,7 +166,8 @@ http_post_result http_post(pcstr url, const std::string& body, pcstr content_typ
     }
 
     std::string response;
-    http_setup_request(curl, url, timeout_sec, response);
+    http_transfer transfer{nullptr, true};
+    http_setup_request(curl, url, timeout_sec, response, transfer);
 
     curl_slist* headers = curl_slist_append(nullptr, bstring256("Content-Type: ", content_type).c_str());
     headers = curl_slist_append(headers, "User-Agent: Akhenaten/1.0");

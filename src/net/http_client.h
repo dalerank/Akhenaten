@@ -25,6 +25,7 @@ struct http_post_result {
 };
 
 bool http_supported();
+void http_close();
 
 http_get_result http_get(pcstr url, long timeout_sec = 10, bool capture_headers = false,
   http_progress* progress = nullptr);

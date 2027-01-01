@@ -18,6 +18,7 @@
 #include "core/calc.h"
 #include "game/game_config.h"
 #include "game/localization.h"
+#include "net/http_client.h"
 #include "platform/app_updater.h"
 #include "platform/arguments.h"
 #include "platform/integral_tests.h"
@@ -683,6 +684,7 @@ bool akhenaten_launcher_t::setup() {
 
 void akhenaten_launcher_t::teardown() {
     logs::info("Exiting game");
+    http_close();
     game.exit();
     das_vm().shutdown();
     platform_screen().destroy();
