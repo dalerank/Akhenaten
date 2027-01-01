@@ -16,7 +16,7 @@ struct Courthouse : AnimatedServiceBuilding {
             labor_category = LaborCategory.infrastructure
             overlay = Overlay.couthouse
             min_houses_coverage = 100
-            info_sound = "Wavs/forum.WAV"
+            info_sound = "Wavs/court_r.wav"
 
             meta { text_id = 176; help_link = "message_building_courthouse" }
             flags { is_administration = true; draw_normal_anim = true }

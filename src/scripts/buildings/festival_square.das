@@ -25,7 +25,6 @@ struct FestivalSquare : BuildingBase {
         p {
             building_size = 5
             cost = (100, 250, 500, 1000, 1500)
-            info_sound = "Wavs/prefecture.wav"
             fire_proof = true
             damage_proof = true
 

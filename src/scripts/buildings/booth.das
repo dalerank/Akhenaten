@@ -22,7 +22,7 @@ struct Booth : Venue {
             city_sound = "booth"
             min_houses_coverage = 100
             labor_category = LaborCategory.entertainment
-            info_sound = "Wavs/jugger_r.wav"
+            info_sound = "Wavs/juggler_r.wav"
 
             meta { text_id = 72; help_link = "message_building_booth" }
             flags { no_map_edge_margin = true; is_entertainment = true; keeps_visitor_paths = true }

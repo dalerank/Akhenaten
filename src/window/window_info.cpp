@@ -104,7 +104,7 @@ void info_windows_t::load_configs() {
     }
 
     if (object.ui && window_manager().window_is("window_building_info")) {
-        show(tile2i(object.grid_offset), true, object.terrain_type == terrain_info_none);
+        show(tile2i(object.grid_offset), true, !object.figure_ids.empty());
     }
 }
 

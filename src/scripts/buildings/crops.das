@@ -69,7 +69,7 @@ let figs = Crop(
     picture = 6,
     harvest = Month.september,
     city_sound = "fig_farm",
-    info_sound = "Wavs/figs_farm.wav",
+    info_sound = "Wavs/figfarm_r.wav",
     help_link = "message_building_fruit_vegetables_farm"
 )
 

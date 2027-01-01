@@ -16,7 +16,7 @@ struct Firehouse : AnimatedServiceBuilding {
             labor_category = LaborCategory.infrastructure
             overlay = Overlay.fire
             min_houses_coverage = 101
-            info_sound = "Wavs/prefecture.wav"
+            info_sound = "Wavs/fireman_r.wav"
 
             meta { text_id = 164; help_link = "message_building_firehouse" }
             flags { is_infrastructure = true; keeps_visitor_paths = true; draw_normal_anim = true }

@@ -22,7 +22,7 @@ struct IndustryOffice : BuildingBase {
             damage_risk = 2
             max_storage_amount = 100
             labor_category = LaborCategory.government
-            info_sound = "Wavs/forum.WAV"
+            info_sound = "Wavs/court_r.wav"
             build_menu_text = "#building_industry_office"
             info_title_id = "#building_industry_office"
 
