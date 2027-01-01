@@ -30,6 +30,26 @@ void __game_set_debug_terrain_paint(bool v) {
 }
 ANK_FUNCTION(__game_set_debug_terrain_paint)
 
+bool __game_perfmon() {
+    return debug_windows().perfmon;
+}
+ANK_FUNCTION(__game_perfmon)
+
+void __game_set_perfmon(bool v) {
+    debug_windows().perfmon = v;
+}
+ANK_FUNCTION(__game_set_perfmon)
+
+bool __game_memorymon() {
+    return debug_windows().memorymon;
+}
+ANK_FUNCTION(__game_memorymon)
+
+void __game_set_memorymon(bool v) {
+    debug_windows().memorymon = v;
+}
+ANK_FUNCTION(__game_set_memorymon)
+
 bool __game_das_debugger_available() {
     return das_debugger_t::available();
 }

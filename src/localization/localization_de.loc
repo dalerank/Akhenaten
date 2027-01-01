@@ -1885,6 +1885,15 @@ localization_de = [
   { key: "#top_menu_das_debugger_off", text: "das-Debugger AUS" }
   { key: "#top_menu_mcp_on", text: "MCP-Server AN" }
   { key: "#top_menu_mcp_off", text: "MCP-Server AUS" }
+  { key: "#top_menu_das_profiler_on", text: "das-Profiler AN" }
+  { key: "#top_menu_das_profiler_off", text: "das-Profiler AUS" }
+  { key: "#top_menu_perfmon_on", text: "Leistungsmonitor AN" }
+  { key: "#top_menu_perfmon_off", text: "Leistungsmonitor AUS" }
+  { key: "#top_menu_memorymon_on", text: "Speichermonitor AN" }
+  { key: "#top_menu_memorymon_off", text: "Speichermonitor AUS" }
+  { key: "#das_profiler_started", text: "Der das-Profiler läuft, beim Ausschalten entsteht der Bericht" }
+  { key: "#das_profiler_saved", text: "Bericht des das-Profilers: [file]" }
+  { key: "#das_profiler_failed", text: "Der Bericht des das-Profilers kann nicht geschrieben werden: [file]" }
   { key: "#top_menu_write_video_on", text: "Video schreiben AN" }
   { key: "#top_menu_write_video_off", text: "Video schreiben AUS" }
   { key: "#video_recording_started", text: "Videoaufnahme gestartet" }

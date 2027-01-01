@@ -2416,6 +2416,15 @@ localization_hu = [
   { key: "#top_menu_das_debugger_off", text: "das hibakereső KI" }
   { key: "#top_menu_mcp_on", text: "MCP-kiszolgáló BE" }
   { key: "#top_menu_mcp_off", text: "MCP-kiszolgáló KI" }
+  { key: "#top_menu_das_profiler_on", text: "das profilozó BE" }
+  { key: "#top_menu_das_profiler_off", text: "das profilozó KI" }
+  { key: "#top_menu_perfmon_on", text: "Teljesítményfigyelő BE" }
+  { key: "#top_menu_perfmon_off", text: "Teljesítményfigyelő KI" }
+  { key: "#top_menu_memorymon_on", text: "Memóriafigyelő BE" }
+  { key: "#top_menu_memorymon_off", text: "Memóriafigyelő KI" }
+  { key: "#das_profiler_started", text: "A das profilozó fut, a jelentés a kikapcsoláskor készül el" }
+  { key: "#das_profiler_saved", text: "A das profilozó jelentése: [file]" }
+  { key: "#das_profiler_failed", text: "A das profilozó jelentése nem írható ide: [file]" }
   { key: "#top_menu_write_video_on", text: "Videóírás BE" }
   { key: "#top_menu_write_video_off", text: "Videóírás KI" }
   { key: "#video_recording_started", text: "A videófelvétel elindult" }

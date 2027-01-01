@@ -992,6 +992,15 @@ localization_zh = [
     { key:"#top_menu_das_debugger_off", text:"das 调试器 关" }
     { key:"#top_menu_mcp_on", text:"MCP 服务器 开" }
     { key:"#top_menu_mcp_off", text:"MCP 服务器 关" }
+    { key:"#top_menu_das_profiler_on", text:"das 性能分析器 开" }
+    { key:"#top_menu_das_profiler_off", text:"das 性能分析器 关" }
+    { key:"#top_menu_perfmon_on", text:"性能监视器 开" }
+    { key:"#top_menu_perfmon_off", text:"性能监视器 关" }
+    { key:"#top_menu_memorymon_on", text:"内存监视器 开" }
+    { key:"#top_menu_memorymon_off", text:"内存监视器 关" }
+    { key:"#das_profiler_started", text:"das 性能分析器已开启，关闭时生成报告" }
+    { key:"#das_profiler_saved", text:"das 性能分析报告：[file]" }
+    { key:"#das_profiler_failed", text:"无法写入 das 性能分析报告 [file]" }
     { key:"#figure_roman_archer", text:"敌方罗马弓箭手" }
     { key:"#fireman_city_is_amazing", text:"这座城市真棒。" }
     { key:"#top_menu_advisor_imperial", text:"政务总管" }

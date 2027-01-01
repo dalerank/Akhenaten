@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Profilers — Akhenaten Wiki</title>
+  <link rel="stylesheet" href="../../../style.css" />
+</head>
+<body>
+  <header>
+    <nav>
+      <a href="../../../index.html" class="nav-logo">Akhenaten</a>
+      <ul>
+        <li><a href="../../../about.html">About</a></li>
+        <li><a href="../../../devblog.html">Devblog</a></li>
+        <li><a href="../../index.html" class="active">Wiki</a></li>
+        <li><a href="../../../screenshots.html">Screenshots</a></li>
+        <li><a href="../../../downloads.html">Downloads</a></li>
+        <li><a href="../../../contributors.html">Contributors</a></li>
+        <li><a href="../../../contact.html">Join us</a></li>
+        <li><a href="../../../reportbug.html">Report Bug</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="wiki-layout">
+    <aside class="wiki-sidebar">
+      <div class="wiki-sidebar-section">
+        <div class="wiki-sidebar-title"><a href="../index.html">← Developer Docs</a></div>
+      </div>
+      <div class="wiki-sidebar-section">
+        <div class="wiki-sidebar-title">On this page</div>
+        <ul>
+          <li><a href="#menu">In the Debug menu</a></li>
+          <li><a href="#das">Das profiler</a></li>
+          <li><a href="#perfmon">Performance monitor</a></li>
+          <li><a href="#memorymon">Memory monitor</a></li>
+          <li><a href="#tracy">Tracy</a></li>
+        </ul>
+      </div>
+    </aside>
+
+    <div class="wiki-content">
+      <div class="wiki-breadcrumb"><a href="../../index.html">Wiki</a> / <a href="../index.html">Developer Docs</a> / Profilers</div>
+      <h1>Profilers</h1>
+      <p class="section-intro">What the game can measure about itself, how to switch it on while a city runs, and where the result goes.</p>
+
+      <h2 id="menu">In the Debug menu</h2>
+      <p>Each of them is a row of the top menu <strong>Debug</strong> that shows its state; the next click switches it back. Switched off they add nothing to a frame.</p>
+      <ul class="wiki-list">
+        <li><strong>Das profiler ON / OFF</strong>: which script functions take the time. The result is a text file.</li>
+        <li><strong>Performance monitor ON / OFF</strong>: a window with the frame time and its parts. Console: <code>perfmon</code>.</li>
+        <li><strong>Memory monitor ON / OFF</strong>: a window with the memory of the image packs. Console: <code>memorymon</code>.</li>
+      </ul>
+      <p>The two monitor windows are not part of the Android build, there the rows are not shown.</p>
+
+      <h2 id="das">Das profiler</h2>
+      <p>Switch it on, let the game do what is slow, switch it off. The game writes <code>das-profile-&lt;date&gt;-&lt;time&gt;.txt</code> next to the screenshots (the working directory or <code>--screenshot-dir</code>; the user folder when that is read-only), shows the full path on the screen, and puts the ten most expensive functions into the log. Leaving the game with the profiler on writes the report too.</p>
+      <pre class="wiki-code">15.1 s, 562 frames, 1.587 ms of das a frame (with the cost of the measuring)
+   self ms  self %   total ms      calls  us a call  function (milliseconds and calls a frame)
+    0.0300    1.89     0.0963        1.0      96.35  SidebarExpanded`draw  das_scripts/windows/sidebar.das:295
+    0.0277    1.75     0.0603        1.0      60.30  Sidebar`draw_menus  das_scripts/windows/sidebar.das:47</pre>
+      <ul class="wiki-list">
+        <li><em>self</em> is the time inside the function without the script functions it calls, <em>total</em> is the time with them. Engine functions count for the script function that called them.</li>
+        <li>Milliseconds and calls are averages for one frame, so reports of different length can be compared.</li>
+        <li>Measuring a call costs a fraction of a microsecond: small functions that run thousands of times a frame look slower than they are, and the game itself is slower while the profiler is on.</li>
+        <li>All scripts are covered: figures, buildings, windows, missions, overlays. Reloading the scripts while it is on is fine. Scripts on other threads are not counted.</li>
+      </ul>
+      <p>The code is <code>src/das/das_profiler.{h,cpp}</code>. It puts an instrument node in front of every function of the running scripts and takes them out again, so no reload is needed and nothing is left behind when it is off.</p>
+
+      <h2 id="perfmon">Performance monitor</h2>
+      <p>Graphs of the frame time, of the game update and the drawing, of the parts of a frame, and of the sprite batches, with the history of the built-in scopes (<code>NANO_PROFILE_SCOPE</code>). The console command <code>render_stats [name]</code> prints the averages since its last call to the console and the log, which is the way to compare two versions.</p>
+
+      <h2 id="memorymon">Memory monitor</h2>
+      <p>How much memory the textures of the loaded image packs take, in all and for each pack, the largest first. Nothing else is counted: for the whole process use the task manager of the system.</p>
+
+      <h2 id="tracy">Tracy</h2>
+      <p>Tracy is chosen at build time (<code>OPTION_ENABLE_TRACY</code>, on by default) and has no menu row, because there is nothing to switch: the game waits for a viewer on port 8086 and records nothing until one connects. Start the Tracy viewer <strong>0.13.1</strong> (other versions do not understand the protocol), pick <em>akhenaten</em> in its list or type <code>127.0.0.1</code>, and the recording starts; disconnecting ends it.</p>
+
+    </div>
+  </main>
+
+  <footer>
+    <p>Akhenaten is an open-source, non-commercial project. All rights to Pharaoh, its mechanics and setting belong to their respective copyright owners.</p>
+    <p><a href="https://github.com/dalerank/Akhenaten" target="_blank">github.com/dalerank/Akhenaten</a></p>
+  </footer>
+</body>
+</html>

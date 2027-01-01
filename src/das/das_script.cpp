@@ -6,6 +6,7 @@
 #include "content/mods.h"
 #include "core/log.h"
 #include "das/das_debugger.h"
+#include "das/das_profiler.h"
 #include "das/das_test.h"
 #include "das/das_types.h"
 #include "das/das_value.h"
@@ -259,7 +260,11 @@ bool das_mod_files::blame(const das::string& file, pcstr reason) {
 }
 
 das_script::das_script() = default;
-das_script::~das_script() = default;
+das_script::~das_script() {
+    if (ctx) {
+        das_profiler().detach(*ctx);
+    }
+}
 
 bool das_script::load(pcstr path, pcstr scripts_folder, uint32_t load_flags) {
     das::TextWriter tout;
@@ -289,12 +294,16 @@ bool das_script::load(pcstr path, pcstr scripts_folder, uint32_t load_flags) {
     }
 
     t0 = das_clock::now();
+    if (ctx) {
+        das_profiler().detach(*ctx);
+    }
     ctx = std::make_unique<das_log_context>(program->getContextStackSize());
     if (!program->simulate(*ctx, tout)) {
         logs::error("[das] simulate failed: %s", path);
         log_compile_output(tout);
         return false;
     }
+    das_profiler().attach(*ctx);
     logs::info("[das] compiled %s in %.1f ms, simulated in %.1f ms (%s)", path, compile_ms, ms_since(t0),
       cache.summary().c_str());
     return true;

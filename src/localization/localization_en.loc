@@ -2855,6 +2855,15 @@ localization_en = [
   { key: "#top_menu_das_debugger_off", text: "Das debugger OFF" }
   { key: "#top_menu_mcp_on", text: "MCP server ON" }
   { key: "#top_menu_mcp_off", text: "MCP server OFF" }
+  { key: "#top_menu_das_profiler_on", text: "Das profiler ON" }
+  { key: "#top_menu_das_profiler_off", text: "Das profiler OFF" }
+  { key: "#top_menu_perfmon_on", text: "Performance monitor ON" }
+  { key: "#top_menu_perfmon_off", text: "Performance monitor OFF" }
+  { key: "#top_menu_memorymon_on", text: "Memory monitor ON" }
+  { key: "#top_menu_memorymon_off", text: "Memory monitor OFF" }
+  { key: "#das_profiler_started", text: "Das profiler is on, switch it off to get the report" }
+  { key: "#das_profiler_saved", text: "Das profiler report: [file]" }
+  { key: "#das_profiler_failed", text: "The das profiler report cannot be written to [file]" }
   { key: "#top_menu_write_video_on", text: "Write Video ON" }
   { key: "#top_menu_write_video_off", text: "Write Video OFF" }
   { key: "#video_recording_started", text: "Video recording started" }

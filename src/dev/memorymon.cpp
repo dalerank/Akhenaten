@@ -16,17 +16,18 @@
 #include <vector>
 
 struct game_memorymon_t {
-    bool visible = false;
     void draw();
 };
 
 void game_memorymon_t::draw() {
-    if (!visible) {
+    if (!debug_windows().memorymon) {
         return;
     }
 
+    const float screen_width = ImGui::GetIO().DisplaySize.x;
+    ImGui::SetNextWindowPos(ImVec2(std::clamp(screen_width - 460, 0.0f, 540.0f), 100), ImGuiCond_FirstUseEver);
     ImGui::SetNextWindowSize(ImVec2(460, 420), ImGuiCond_FirstUseEver);
-    if (ImGui::Begin("Memory##memorymon", &visible)) {
+    if (ImGui::Begin("Memory##memorymon", &debug_windows().memorymon)) {
         const double inv_mib = 1.0 / (1024.0 * 1024.0);
         const int64_t total_bytes = g_memory.total();
         const auto &allocs = g_memory.pack_texture_allocs();
@@ -126,9 +127,10 @@ void ANK_REGISTER_APPLICATION_MODULE(register_memorymon_module) {
     auto &module = xvalue<game_memorymon_t>::ref();
     frame_events().on_debug_ui_draw.add([&module]() { module.draw(); });
 
-    bind_debug_command("memorymon", [&module](console_args &, console_output &out) {
-        module.visible = !module.visible;
-        out.println(module.visible ? "memorymon on" : "memorymon off");
+    bind_debug_command("memorymon", [](console_args&, console_output& out) {
+        bool& visible = debug_windows().memorymon;
+        visible = !visible;
+        out.println(visible ? "memorymon on" : "memorymon off");
     });
 }
 

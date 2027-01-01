@@ -3,6 +3,7 @@
 #include "das/das_debugger.h"
 #include "das/das_mcp.h"
 #include "das/das_missions.h"
+#include "das/das_profiler.h"
 #include "das/das_script.h"
 #include "das/das_test.h"
 #include "das/das_types.h"
@@ -397,6 +398,7 @@ void das_vm_t::shutdown() {
     if (!game) {
         return;
     }
+    das_profiler().shutdown();
     das_mcp().shutdown();
     das_missions().shutdown();
     das_windows().shutdown();

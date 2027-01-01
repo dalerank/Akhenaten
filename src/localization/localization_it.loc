@@ -1866,6 +1866,15 @@ localization_it = [
   {key:"#top_menu_das_debugger_off", text:"Debugger das NO"}
   {key:"#top_menu_mcp_on", text:"Server MCP ON"}
   {key:"#top_menu_mcp_off", text:"Server MCP NO"}
+  {key:"#top_menu_das_profiler_on", text:"Profiler das ON"}
+  {key:"#top_menu_das_profiler_off", text:"Profiler das NO"}
+  {key:"#top_menu_perfmon_on", text:"Monitor delle prestazioni ON"}
+  {key:"#top_menu_perfmon_off", text:"Monitor delle prestazioni NO"}
+  {key:"#top_menu_memorymon_on", text:"Monitor della memoria ON"}
+  {key:"#top_menu_memorymon_off", text:"Monitor della memoria NO"}
+  {key:"#das_profiler_started", text:"Il profiler das è attivo, disattivalo per avere il rapporto"}
+  {key:"#das_profiler_saved", text:"Rapporto del profiler das: [file]"}
+  {key:"#das_profiler_failed", text:"Impossibile scrivere il rapporto del profiler das in [file]"}
   {key:"#top_menu_write_video_on", text:"Registrazione video ATTIVA"}
   {key:"#top_menu_write_video_off", text:"Registrazione video OFF"}
   {key:"#video_recording_started", text:"Registrazione video avviata"}

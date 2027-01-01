@@ -1966,6 +1966,15 @@ localization_fr = [
   { key:"#top_menu_das_debugger_off", text:"Débogueur das OFF" }
   { key:"#top_menu_mcp_on", text:"Serveur MCP ON" }
   { key:"#top_menu_mcp_off", text:"Serveur MCP OFF" }
+  { key:"#top_menu_das_profiler_on", text:"Profileur das ON" }
+  { key:"#top_menu_das_profiler_off", text:"Profileur das OFF" }
+  { key:"#top_menu_perfmon_on", text:"Moniteur de performances ON" }
+  { key:"#top_menu_perfmon_off", text:"Moniteur de performances OFF" }
+  { key:"#top_menu_memorymon_on", text:"Moniteur de mémoire ON" }
+  { key:"#top_menu_memorymon_off", text:"Moniteur de mémoire OFF" }
+  { key:"#das_profiler_started", text:"Le profileur das est actif, désactivez-le pour obtenir le rapport" }
+  { key:"#das_profiler_saved", text:"Rapport du profileur das : [file]" }
+  { key:"#das_profiler_failed", text:"Impossible d'écrire le rapport du profileur das dans [file]" }
   { key:"#top_menu_write_video_on", text:"Enregistrer la vidéo ON" }
   { key:"#top_menu_write_video_off", text:"Enregistrer la vidéo OFF" }
   { key:"#video_recording_started", text:"Enregistrement vidéo démarré" }

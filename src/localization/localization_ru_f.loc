@@ -1281,6 +1281,15 @@ localization_ru_f = [
     { key: "#top_menu_das_debugger_off", text: "Отладчик das ВЫКЛ" }
     { key: "#top_menu_mcp_on", text: "Сервер MCP ВКЛ" }
     { key: "#top_menu_mcp_off", text: "Сервер MCP ВЫКЛ" }
+    { key: "#top_menu_das_profiler_on", text: "Профайлер das ВКЛ" }
+    { key: "#top_menu_das_profiler_off", text: "Профайлер das ВЫКЛ" }
+    { key: "#top_menu_perfmon_on", text: "Монитор скорости ВКЛ" }
+    { key: "#top_menu_perfmon_off", text: "Монитор скорости ВЫКЛ" }
+    { key: "#top_menu_memorymon_on", text: "Монитор памяти ВКЛ" }
+    { key: "#top_menu_memorymon_off", text: "Монитор памяти ВЫКЛ" }
+    { key: "#das_profiler_started", text: "Профайлер das включён, отчёт появится при выключении" }
+    { key: "#das_profiler_saved", text: "Отчёт профайлера das: [file]" }
+    { key: "#das_profiler_failed", text: "Не удаётся записать отчёт профайлера das: [file]" }
     { key: "#top_menu_write_video_on", text: "Запись видео ВКЛ" }
     { key: "#top_menu_write_video_off", text: "Запись видео ВЫКЛ" }
     { key: "#video_recording_started", text: "Запись видео началась" }

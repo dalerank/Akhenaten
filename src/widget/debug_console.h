@@ -17,6 +17,8 @@ struct debug_windows_t {
     bool console = false;
     bool properties = false;
     bool terrain_paint = false;
+    bool perfmon = false;
+    bool memorymon = false;
     std::unordered_map<xstring, xstring> texts;
 };
 

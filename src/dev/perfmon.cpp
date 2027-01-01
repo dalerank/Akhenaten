@@ -1,3 +1,4 @@
+#include "core/script_native.h"
 #include "platform/platform.h"
 
 #ifndef GAME_PLATFORM_ANDROID
@@ -16,11 +17,11 @@
 
 #include "imgui.h"
 
+#include <algorithm>
 
 struct game_perfmon_t {
     Perfmon::PerfmonWidget widget;
     bool metrics_registered = false;
-    bool visible = false;
     double game_update_ms = 0.0;
     double draw_ms = 0.0;
 
@@ -130,7 +131,7 @@ void game_perfmon_t::set_phase_ms(double update_ms, double draw_phase_ms) {
 }
 
 void game_perfmon_t::draw() {
-    if (!visible) {
+    if (!debug_windows().perfmon) {
         return;
     }
 
@@ -139,8 +140,9 @@ void game_perfmon_t::draw() {
     ImGuiIO &io = ImGui::GetIO();
     widget.Update(io.DeltaTime);
 
+    ImGui::SetNextWindowPos(ImVec2(std::clamp(io.DisplaySize.x - 520, 0.0f, 500.0f), 60), ImGuiCond_FirstUseEver);
     ImGui::SetNextWindowSize(ImVec2(520, 400), ImGuiCond_FirstUseEver);
-    if (ImGui::Begin("Performance##perfmon", &visible)) {
+    if (ImGui::Begin("Performance##perfmon", &debug_windows().perfmon)) {
         widget.DrawGUI();
     }
     ImGui::End();
@@ -153,9 +155,10 @@ void ANK_REGISTER_APPLICATION_MODULE(register_perfmon_module) {
     frame_events().on_debug_ui_draw.add([&module]() { module.draw(); });
     frame_events().on_serial_part.add([]() { Perfmon::NanoProfiler::Clear(); });
 
-    bind_debug_command("perfmon", [&module](console_args &, console_output &out) {
-        module.visible = !module.visible;
-        out.println(module.visible ? "perfmon on" : "perfmon off");
+    bind_debug_command("perfmon", [](console_args&, console_output& out) {
+        bool& visible = debug_windows().perfmon;
+        visible = !visible;
+        out.println(visible ? "perfmon on" : "perfmon off");
     });
 
     bind_debug_command("render_stats", [](console_args& args, console_output& out) {
@@ -184,3 +187,12 @@ void ANK_REGISTER_APPLICATION_MODULE(register_perfmon_module) {
 }
 
 #endif // !GAME_PLATFORM_ANDROID
+
+static bool __game_monitors_available() {
+#ifdef GAME_PLATFORM_ANDROID
+    return false;
+#else
+    return true;
+#endif
+}
+ANK_FUNCTION(__game_monitors_available)

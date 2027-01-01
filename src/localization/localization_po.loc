@@ -2810,6 +2810,15 @@ localization_po = [
   { key: "#top_menu_das_debugger_off", text: "Debuger das WYŁ." }
   { key: "#top_menu_mcp_on", text: "Serwer MCP WŁ." }
   { key: "#top_menu_mcp_off", text: "Serwer MCP WYŁ." }
+  { key: "#top_menu_das_profiler_on", text: "Profiler das WŁ." }
+  { key: "#top_menu_das_profiler_off", text: "Profiler das WYŁ." }
+  { key: "#top_menu_perfmon_on", text: "Monitor wydajności WŁ." }
+  { key: "#top_menu_perfmon_off", text: "Monitor wydajności WYŁ." }
+  { key: "#top_menu_memorymon_on", text: "Monitor pamięci WŁ." }
+  { key: "#top_menu_memorymon_off", text: "Monitor pamięci WYŁ." }
+  { key: "#das_profiler_started", text: "Profiler das działa, wyłącz go, aby otrzymać raport" }
+  { key: "#das_profiler_saved", text: "Raport profilera das: [file]" }
+  { key: "#das_profiler_failed", text: "Nie można zapisać raportu profilera das w [file]" }
   { key: "#top_menu_write_video_on", text: "Nagrywanie wideo WŁ." }
   { key: "#top_menu_write_video_off", text: "Nagrywanie wideo WYŁ." }
   { key: "#video_recording_started", text: "Rozpoczęto nagrywanie wideo" }

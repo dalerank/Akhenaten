@@ -82,6 +82,9 @@ let ITEMS = fixed_array(
     TopMenuItem(tab = TopMenuTab.debug, event = "terrain_paint"),
     TopMenuItem(tab = TopMenuTab.debug, event = "das_debugger"),
     TopMenuItem(tab = TopMenuTab.debug, event = "mcp"),
+    TopMenuItem(tab = TopMenuTab.debug, event = "das_profiler"),
+    TopMenuItem(tab = TopMenuTab.debug, event = "perfmon"),
+    TopMenuItem(tab = TopMenuTab.debug, event = "memorymon"),
     TopMenuItem(tab = TopMenuTab.debug, event = "make_screenshot", text = "#TR_HOTKEY_SAVE_SCREENSHOT"),
     TopMenuItem(tab = TopMenuTab.debug, event = "make_full_screenshot", text = "#TR_HOTKEY_SAVE_CITY_SCREENSHOT"),
     TopMenuItem(tab = TopMenuTab.debug, event = "write_video"),
@@ -285,6 +288,7 @@ struct TopMenu : DropMenu {
             : item.event == "display_options" ? !game_is_fullscreen_only() || platform_is_android()
             : item.event == "das_debugger" ? game_das_debugger_available()
             : item.event == "mcp" ? game_mcp_available()
+            : item.event == "perfmon" || item.event == "memorymon" ? game_monitors_available()
             : item.event == "write_video" ? video_capture_available()
             : true
         )
@@ -469,6 +473,21 @@ struct TopMenu : DropMenu {
         self.dismiss()
     }
 
+    function on_das_profiler() {
+        game_set_das_profiler(!game_das_profiler())
+        self.dismiss()
+    }
+
+    function on_perfmon() {
+        game_set_perfmon(!game_perfmon())
+        self.dismiss()
+    }
+
+    function on_memorymon() {
+        game_set_memorymon(!game_memorymon())
+        self.dismiss()
+    }
+
     function on_make_screenshot() {
         self.dismiss()
         game_save_screenshot(SCREENSHOT_DISPLAY)
@@ -550,6 +569,9 @@ function item_text(item : TopMenuItem) : string {
         : event == "terrain_paint" ? on_or_off("#top_menu_terrain_paint", game_debug_terrain_paint())
         : event == "das_debugger" ? on_or_off("#top_menu_das_debugger", game_das_debugger())
         : event == "mcp" ? on_or_off("#top_menu_mcp", game_mcp())
+        : event == "das_profiler" ? on_or_off("#top_menu_das_profiler", game_das_profiler())
+        : event == "perfmon" ? on_or_off("#top_menu_perfmon", game_perfmon())
+        : event == "memorymon" ? on_or_off("#top_menu_memorymon", game_memorymon())
         : event == "write_video" ? on_or_off("#top_menu_write_video", video_capture_active())
         : on_or_off("#top_menu_buildings", game_debug_render_mode_name() == "building")
     )
