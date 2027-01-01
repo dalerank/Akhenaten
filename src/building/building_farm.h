@@ -40,6 +40,7 @@ public:
     virtual bool force_draw_flat_tile(painter &ctx, tile2i tile, vec2i pixel, color mask) override;
     virtual bool draw_ornaments_and_animations_height(painter &ctx, vec2i point, tile2i tile, color mask) override;
     virtual void draw_normal_anim(painter& ctx, vec2i point, tile2i tile, color mask) override;
+    virtual color tint() const override;
     virtual void on_undo() override;
     virtual void on_tick(bool refresh) override;
     virtual bool allow_demolish() const override;
@@ -58,6 +59,7 @@ public:
     void deplete_soil();
     void update_tiles_image();
     bool is_currently_flooded() const;
+    bool is_cursed_by_osiris() const;
     void restore_tiles_if_emerged();
     int expected_produce() const;
     inline bool is_floodplain_farm() const { return base.is_floodplain_farm(); }

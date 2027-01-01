@@ -723,6 +723,9 @@ void screen_city_t::draw_isometric_flat(vec2i pixel, tile2i tile, painter &ctx) 
     if (is_green_tile && (color_mask == COLOR_MASK_NONE)) {
         color_mask = COLOR_MASK_GREEN;
     }
+    if (tile_building && (color_mask == COLOR_MASK_NONE)) {
+        color_mask = tile_building->dcast()->tint();
+    }
 
     if (!flatten && render_ctx.is_raised_cliff_ground(image_id)) {
         map_render_set(tile, RENDER_RAISED_TILE);

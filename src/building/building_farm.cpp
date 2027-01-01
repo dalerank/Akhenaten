@@ -24,6 +24,8 @@ BUILDING_RUNTIME_DATA_IMPL(building_farm)
 
 farm_fields_t DAS_CONFIG_TABLE(farm_fields);
 
+static constexpr color CURSED_FARM_TINT = COLOR_MASK_GRAY;
+
 void building_farm::map_building_tiles_add_farm(e_building_type type, int building_id, tile2i tile, int progress) {
     building *b = building_get(building_id);
     map_building_tiles_add(building_id, tile, b->size, get_farm_image(type, tile), TERRAIN_BUILDING);
@@ -159,10 +161,14 @@ bool building_farm::draw_ornaments_and_animations_height(painter &ctx, vec2i poi
     if (is_currently_flooded()) {
         return true;
     }
-    draw_crops(ctx, type(), base.progress, tile(), point, mask);
+    draw_crops(ctx, type(), base.progress, tile(), point, mask ? mask : tint());
     draw_workers(ctx, &base, t, point);
 
     return true;
+}
+
+color building_farm::tint() const {
+    return is_cursed_by_osiris() ? CURSED_FARM_TINT : COLOR_MASK_NONE;
 }
 
 void building_farm::draw_normal_anim(painter &ctx, vec2i pixel, tile2i tile, color mask) {
@@ -240,6 +246,11 @@ bool building_farm::is_currently_flooded() const {
     }
 
     return false;
+}
+
+bool building_farm::is_cursed_by_osiris() const {
+    return is_valid() && is_floodplain_farm() && map_terrain_is(tile(), TERRAIN_BUILDING)
+           && floods().osiris_destroys_farms();
 }
 
 bool building_farm::allow_demolish() const {

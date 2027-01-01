@@ -130,7 +130,7 @@ static void map_floodplain_update_inundation_row(int floodplain_is_flooding, int
 
         // hide / destroy farm
         if (farm && farm->is_valid() && map_terrain_is(grid_offset, TERRAIN_BUILDING)) {
-            if (floods().osiris_destroys_farms()) { // destroy farm
+            if (farm->is_cursed_by_osiris()) { // destroy farm
                 farm->deplete_soil();
                 farm->destroy_by_poof(/*clouds*/false);
                 floods().osiris_farm_destroyed();
