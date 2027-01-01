@@ -224,6 +224,11 @@ namespace das {
         server->tick();
     }
 
+    void server_disconnect ( Server * server, Context * context, LineInfoArg * at ) {
+        if ( !server ) context->throw_error_at(at, "null server");
+        server->disconnect();
+    }
+
     void server_restore ( Server * server, const void * pClass, const StructInfo * info, Context * context, LineInfoArg * at ) {
         if ( !server ) context->throw_error_at(at, "null server");
         auto adapter = (ServerAdapter *) server;
@@ -258,6 +263,9 @@ namespace das {
             addExtern<DAS_BIND_FUN(server_send)>(*this, lib,  "server_send",
                 SideEffects::modifyArgumentAndExternal, "server_send")
                     ->args({"server","data","size","context","at"});
+            addExtern<DAS_BIND_FUN(server_disconnect)>(*this, lib,  "server_disconnect",
+                SideEffects::modifyArgumentAndExternal, "server_disconnect")
+                    ->args({"server","context","at"});
             addExtern<DAS_BIND_FUN(server_restore)>(*this, lib,  "server_restore",
                 SideEffects::modifyArgumentAndExternal, "server_restore")
                     ->args({"server","class","info","context","at"});

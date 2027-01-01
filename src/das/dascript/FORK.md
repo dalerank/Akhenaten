@@ -123,7 +123,7 @@ Host interface:
   the entry file only, which is still the default.
 - The lint pass lets a generated constant of a struct type hold null pointers (`isRecordPattern` in `ast_lint.cpp`), so a
   host macro can copy a prepared record instead of running the struct initializers on every call.
-- `daslib/ast`, `daslib/quote` and `daslib/rtti` opt out of `no_global_variables` / `no_global_heap`, so a host can set
+- `daslib/ast`, `daslib/quote`, `daslib/rtti` and `daslib/json` opt out of `no_global_variables` / `no_global_heap`, so a host can set
   these policies for every compile.
 
 Network:
@@ -132,6 +132,9 @@ Network:
   another IPv4 address; upstream listens on every address. `"0.0.0.0"` is every address, as before. The debugger
   (`daslib/debug`) takes the address from `--das-debug-host`: it has no password, so a debugger on another machine has
   to be let in by name. `probe_local_port` sees a server on 127.0.0.1 on Windows too.
+- `Server.disconnect` of `daslib/network` (`server_disconnect`) drops the client, so that a server can end a connection
+  itself, as HTTP needs it. A client that does not read is dropped after ten seconds; upstream waits for it forever.
+  The listening socket has the longest queue the system allows, and `SO_REUSEADDR` on every system but Windows.
 
 Platforms:
 

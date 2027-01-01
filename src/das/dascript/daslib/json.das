@@ -1,4 +1,5 @@
 options no_global_variables = false
+options no_global_heap = false
 options indenting = 4
 options strict_smart_pointers = true
 

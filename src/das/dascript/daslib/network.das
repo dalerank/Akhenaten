@@ -40,6 +40,12 @@ class Server {
         }
     }
     def send(data : uint8?; size : int) : bool => server_send(_server, data, size)
+    //! drops the client, the next `tick` accepts another one
+    def disconnect : void {
+        if (_server != null) {
+            server_disconnect(_server)
+        }
+    }
     def operator delete {
         unsafe {
             delete _server

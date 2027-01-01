@@ -135,7 +135,7 @@ namespace das {
             return false;
         }
         address.sin_port = htons(uint16_t(port) );
-#if defined(__APPLE__)
+#if !defined(_WIN32)
         int val = 1;
         setsockopt(server_fd, SOL_SOCKET, SO_REUSEADDR, &val, sizeof(val));
 #endif
@@ -144,7 +144,7 @@ namespace das {
             closesocket(server_fd);
             return false;
         }
-        if ( listen(server_fd, 3) < 0) {
+        if ( listen(server_fd, SOMAXCONN) < 0) {
             onError("can't listen", last_socket_error());
             closesocket(server_fd);
             return false;
@@ -176,37 +176,28 @@ namespace das {
         // printf("server log %s\n", msg);
     }
 
+    static int send_all ( socket_t sock, const char * data, int size );
+
     bool Server::send_msg ( char * data, int size ) {
         errno = 0;
-        if ( client_fd <= 0 ) {
+        if ( !is_connected() ) {
             onError("can't send, not connected", -1);
             return false;
         }
-        int res = 0;
-#ifdef MSG_NOSIGNAL
-        const int sendFlags = MSG_NOSIGNAL;
-#else
-        const int sendFlags = 0;
-#endif
-        for ( ;; ) {
-            res = send(client_fd, data, size, sendFlags);
-            if ( res>0 ) {
-                DAS_ASSERT(size>=res);
-                data += res;
-                size -= res;
-                if ( size==0 ) {
-                    return true;
-                }
-            } else {
-                res = last_socket_error();
-                if ( !socket_would_block(res) ) {
-                    onError ( "can't send", res);
-                    closesocket(client_fd);
-                    client_fd = 0;
-                    return false;
-                }
-            }
+        int res = send_all(client_fd, data, size);
+        if ( res != 0 ) {
+            onError(res<0 ? "send timed out" : "can't send", res);
+            disconnect();
+            return false;
         }
+        return true;
+    }
+
+    void Server::disconnect() {
+        if ( is_connected() ) {
+            closesocket(client_fd);
+        }
+        client_fd = 0;
     }
 
     void Server::tick() {
@@ -350,6 +341,28 @@ namespace das {
 #endif
     }
 
+    // 0 when all of it is sent, -1 when the peer does not read it in time, else the error of the socket
+    static int send_all ( socket_t sock, const char * data, int size ) {
+#ifdef MSG_NOSIGNAL
+        const int sendFlags = MSG_NOSIGNAL;
+#else
+        const int sendFlags = 0;
+#endif
+        while ( size > 0 ) {
+            int res = send(sock, data, size, sendFlags);
+            if ( res > 0 ) {
+                data += res;
+                size -= res;
+                continue;
+            }
+            res = last_socket_error();
+            if ( !socket_would_block(res) ) return res;
+            int waited = wait_writable_until(sock, deadline_after_ms(SEND_WAIT_MS));
+            if ( waited != 0 ) return waited;
+        }
+        return 0;
+    }
+
     Client::Client() {
     }
 
@@ -463,34 +476,12 @@ namespace das {
             onError("can't send, not connected", -1);
             return false;
         }
-#ifdef MSG_NOSIGNAL
-        const int sendFlags = MSG_NOSIGNAL;
-#else
-        const int sendFlags = 0;
-#endif
-        while ( size > 0 ) {
-            int res = send(fd, data, size, sendFlags);
-            if ( res > 0 ) {
-                data += res;
-                size -= res;
-            } else {
-                res = last_socket_error();
-                const char * failure = "can't send";
-                if ( socket_would_block(res) ) {
-                    int waited = wait_writable_until(fd, deadline_after_ms(SEND_WAIT_MS));
-                    if ( waited == 0 ) continue;
-                    if ( waited < 0 ) {
-                        failure = "send timed out";
-                        res = -1;
-                    } else {
-                        res = waited;
-                    }
-                }
-                onError(failure, res);
-                disconnect();
-                onDisconnect();
-                return false;
-            }
+        int res = send_all(fd, data, size);
+        if ( res != 0 ) {
+            onError(res<0 ? "send timed out" : "can't send", res);
+            disconnect();
+            onDisconnect();
+            return false;
         }
         return true;
     }
