@@ -35,6 +35,7 @@ struct sidebar_button_t {
     int image_offset;
     e_sidebar_action action;
     int param;
+    image_desc group{GROUP_EDITOR_SIDEBAR_BUTTONS};
 };
 
 static const sidebar_button_t sidebar_buttons[] = {
@@ -54,7 +55,7 @@ static const sidebar_button_t sidebar_buttons[] = {
   {{113, 375}, {39, 26}, 42, SIDEBAR_MENU, MENU_PEOPLE_POINTS},
   {{13, 411}, {39, 26}, 33, SIDEBAR_MENU, MENU_RIVER_POINTS},
   {{63, 411}, {39, 26}, 27, SIDEBAR_MENU, MENU_NATIVE_BUILDINGS},
-  {{113, 411}, {39, 26}, 51, SIDEBAR_MENU, MENU_ANIMAL_POINTS},
+  {{113, 411}, {39, 26}, 0, SIDEBAR_MENU, MENU_ANIMAL_POINTS, {GROUP_SCORPION_ICON}},
 };
 
 int sidebar_common_get_x_offset_expanded() {
@@ -66,7 +67,7 @@ void widget_sidebar_editor_buttons(int interactive_count) {
     const int open_submenu = window_editor_build_menu_open_submenu();
     int index = 0;
     for (const sidebar_button_t& b : sidebar_buttons) {
-        const image_desc image{GROUP_EDITOR_SIDEBAR_BUTTONS, (int16_t)b.image_offset};
+        const image_desc image = b.group + (int16_t)b.image_offset;
         if (index++ >= interactive_count) {
             ui::image_abs(image.tid(), base + b.pos);
             continue;
