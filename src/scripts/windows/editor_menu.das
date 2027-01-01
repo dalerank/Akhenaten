@@ -104,7 +104,7 @@ struct EditorMenu : DropMenu {
 
     function open_window(id : string) {
         self.dismiss()
-        ui_window_editor_map_show()
+        window_show_by_id("window_editor_map")
         window_show_by_id(id)
     }
 
@@ -117,7 +117,7 @@ struct EditorMenu : DropMenu {
         self.clear()
         if (value >= 0 && value <= LAST_MAP_SIZE) {
             game_editor_create_scenario(value)
-            ui_window_editor_map_show()
+            window_show_by_id("window_editor_map")
         } else {
             window_go_back()
         }
@@ -133,7 +133,7 @@ struct EditorMenu : DropMenu {
 
     function on_exit() {
         self.dismiss()
-        ui_window_editor_map_show()
+        window_show_by_id("window_editor_map")
         if (scenario_is_saved()) {
             game_exit_editor()
         } else {
@@ -194,4 +194,8 @@ struct EditorMenu : DropMenu {
             window_show_by_id("file_dialog_save_scenario")
         }
     }
+}
+
+function editor_menu() : EditorMenu? {
+    return window_object("top_menu_editor_submenu", type<EditorMenu>)
 }

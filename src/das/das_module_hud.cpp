@@ -4,8 +4,10 @@
 #include "city/city_floods.h"
 #include "das/das_types.h"
 #include "das/das_windows.h"
+#include "editor/tool.h"
 #include "game/ai_governor.h"
 #include "graphics/elements/ui.h"
+#include "graphics/render_device.h"
 #include "graphics/screenshot.h"
 #include "graphics/view/view.h"
 #include "input/scroll.h"
@@ -15,6 +17,8 @@
 #include "scenario/scenario.h"
 #include "sound/sound_city.h"
 #include "sound/sound_music.h"
+#include "widget/map_editor.h"
+#include "widget/sidebar/editor.h"
 #include "widget/widget_city.h"
 #include "window/select_list.h"
 #include "window/window_city.h"
@@ -49,6 +53,14 @@ namespace {
                 }
             });
         }
+
+        static void hud_layer(const char* name, das::int2 pos, das::int2 size, const das::TBlock<void>& draw,
+          das::Context* context, das::LineInfoArg* at) {
+            ui::hud_scope hud(name ? name : "", {pos.x, pos.y}, {size.x, size.y});
+            das::das_invoke<void>::invoke(context, at, draw);
+        }
+        static void clear_screen() { g_render.clear_screen(); }
+        static bool editor_tool_is_active() { return editor_tool().is_active(); }
 
         static das::int4 camera_view_rect() {
             const viewport_t& view = camera();
@@ -112,12 +124,29 @@ void das_bind_hud(das::Module& module, das::ModuleLibrary& lib) {
 
     addConstant(module, "UI_PANEL_SMALL", (int32_t)UiFlags_PanelSmall);
     addConstant(module, "UI_PANEL_OUTER", (int32_t)UiFlags_PanelOuter);
+    addConstant(module, "UI_PANEL_INNER", (int32_t)UiFlags_PanelInner);
     addConstant(module, "SCREENSHOT_DISPLAY", (int32_t)SCREENSHOT_DISPLAY);
     addConstant(module, "SCREENSHOT_FULL_CITY", (int32_t)SCREENSHOT_FULL_CITY);
 
     addExtern<DAS_BIND_FUN(B::fire)>(module, lib, "fire", action, "B::fire")->args({"w", "event"});
     addExtern<DAS_BIND_FUN(B::pick_from_list)>(module, lib, "pick_from_list", action, "B::pick_from_list")
       ->args({"w", "pos", "group", "count", "event"});
+    addExtern<DAS_BIND_FUN(B::hud_layer)>(module, lib, "ui_hud_layer", action, "B::hud_layer")
+      ->args({"name", "pos", "size", "draw", "context", "at"});
+    addExtern<DAS_BIND_FUN(B::clear_screen)>(module, lib, "ui_clear_screen", action, "B::clear_screen");
+    addExtern<DAS_BIND_FUN(ui::world_item)>(module, lib, "ui_world_item", action, "ui::world_item");
+    addExtern<DAS_BIND_FUN(sidebar_common_get_x_offset_expanded)>(module, lib, "ui_widget_sidebar_editor_offset_x",
+      read, "sidebar_common_get_x_offset_expanded");
+    addExtern<DAS_BIND_FUN(widget_sidebar_editor_draw_background)>(module, lib,
+      "ui_widget_sidebar_editor_draw_background", action, "widget_sidebar_editor_draw_background");
+    addExtern<DAS_BIND_FUN(widget_sidebar_editor_draw_foreground)>(module, lib,
+      "ui_widget_sidebar_editor_draw_foreground", action, "widget_sidebar_editor_draw_foreground");
+    addExtern<DAS_BIND_FUN(widget_map_editor_draw)>(module, lib, "ui_widget_map_editor_draw", action,
+      "widget_map_editor_draw");
+    addExtern<DAS_BIND_FUN(widget_map_editor_handle_input)>(module, lib, "ui_widget_map_editor_handle_input", action,
+      "widget_map_editor_handle_input");
+    addExtern<DAS_BIND_FUN(B::editor_tool_is_active)>(module, lib, "editor_tool_is_active", read,
+      "B::editor_tool_is_active");
     addExtern<DAS_BIND_FUN(B::camera_view_rect)>(module, lib, "camera_view_rect", read, "B::camera_view_rect");
     addExtern<DAS_BIND_FUN(B::camera_position)>(module, lib, "camera_position", read, "B::camera_position");
     addExtern<DAS_BIND_FUN(B::camera_view_center)>(module, lib, "camera_view_center", read, "B::camera_view_center");

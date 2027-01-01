@@ -367,7 +367,7 @@ struct FileDialogLoadScenario : LoadDialog {
         if (!game_editor_load_scenario(path)) {
             return TEXT_NOT_LOADED
         }
-        ui_window_editor_map_show()
+        window_show_by_id("window_editor_map")
         set_last_loaded_utf8(FILE_SCENARIO, self.plain_name(name))
         return 0
     }
@@ -403,7 +403,7 @@ struct FileDialogSaveScenario : FileDialog {
         }
         let name = self.plain_name(source)
         game_editor_write_scenario("Maps/{name}.map")
-        ui_window_editor_map_show()
+        window_show_by_id("window_editor_map")
         set_last_loaded_utf8(FILE_SCENARIO, name)
     }
 }

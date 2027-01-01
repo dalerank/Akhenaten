@@ -280,10 +280,6 @@ void __ui_window_city_show() {
     window_city_show();
 }
 ANK_FUNCTION(__ui_window_city_show)
-void __ui_window_editor_map_show() {
-    window_editor_map_show();
-}
-ANK_FUNCTION(__ui_window_editor_map_show)
 
 void __ui_window_editor_map_draw_all() {
     window_editor_map_draw_all();

@@ -78,8 +78,11 @@ struct DifficultyOptionsWindow : ModalWindow {
   whether the window is open or not. Parameters are taken from the event payload by name.
 - `w.<element>` is an element of the live window: `w.title.text = ...`, `w.btn.enabled = false`.
 - Another window's struct is `window_object("section", type<Struct>)`, null when the window is not that struct:
-  `top_menu()` in `top_menu.das` is the menu that `window_city.das`, the build menu and the overlay menu draw. From C++
-  the same goes through an event of the window: `window_city::instance().draw_top_menu()`.
+  `top_menu()` in `top_menu.das` is the menu that `window_city.das`, the build menu and the overlay menu draw,
+  `editor_menu()` in `editor_menu.das` the one of `window_editor_map.das`. From C++ the same goes through an event of
+  the window: `window_city::instance().draw_top_menu()`.
+- `ui_hud_layer("name", pos, size) $() { ... }` draws its block in an own layer over the map (`ui::hud_scope`): the bar
+  and the sidebar of `window_editor_map.das`.
 - Shared behaviour is inheritance: a parent struct without `[window]` (`BuildingInfoWindow`, `AdvisorWindow`,
   `ModalWindow`) gives its children the frame, the common buttons and their handlers; `super.config(ui)` calls the parent.
 - Adding a panel under a name that is already there replaces it and drops its children.

@@ -102,7 +102,7 @@ static void draw_menu_buttons(void) {
 }
 
 void window_editor_build_menu::draw_foreground(int) {
-    window_editor_map_draw();
+    widget_map_editor_draw();
     draw_menu_buttons();
 }
 

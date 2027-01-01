@@ -100,6 +100,7 @@ require windows/water_windows
 require windows/well_info_window
 require windows/wharf_info_windows
 require windows/window_city
+require windows/window_editor_map
 require windows/window_features
 require windows/work_camp_window
 require windows/workshop_window
