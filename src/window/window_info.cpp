@@ -104,7 +104,7 @@ void info_windows_t::load_configs() {
     }
 
     if (object.ui && window_manager().window_is("window_building_info")) {
-        show(tile2i(object.grid_offset), true);
+        show(tile2i(object.grid_offset), true, object.terrain_type == terrain_info_none);
     }
 }
 
@@ -237,8 +237,9 @@ void info_windows_t::update(bool avoid_mouse) {
     context.offset = window_building_set_possible_position(input::mouse_pos(), context.bgsize);
 }
 
-void info_windows_t::init(tile2i tile, bool avoid_mouse) {
+void info_windows_t::init(tile2i tile, bool avoid_mouse, bool with_sound) {
     object.reset(tile);
+    object.can_play_sound = with_sound;
     object.fill_figures_info(tile);
 
     city_resource().determine_available();
@@ -246,8 +247,8 @@ void info_windows_t::init(tile2i tile, bool avoid_mouse) {
     update(avoid_mouse);
 }
 
-void info_windows_t::show(tile2i tile, bool avoid_mouse) {
-    init(tile, avoid_mouse);
+void info_windows_t::show(tile2i tile, bool avoid_mouse, bool with_sound) {
+    init(tile, avoid_mouse, with_sound);
     window_manager().show(window->stack_ref());
 }
 

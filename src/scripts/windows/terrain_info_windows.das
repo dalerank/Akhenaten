@@ -14,7 +14,6 @@ struct TerrainInfoWindow : InfoWindow {
 
     function play_open_sound(var info : ObjectInfo) {
         if (info.can_play_sound && info.open_sound_count > 0) {
-            info.can_play_sound = false
             info.play_sound(info.open_sound(crt_random(info.open_sound_count)))
         }
     }

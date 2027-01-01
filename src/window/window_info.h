@@ -68,8 +68,8 @@ struct info_windows_t {
     void load_configs();
     void find_handler(object_info& context);
     void update(bool avoid_mouse);
-    void init(tile2i tile, bool avoid_mouse);
-    void show(tile2i tile, bool avoid_mouse);
+    void init(tile2i tile, bool avoid_mouse, bool with_sound = true);
+    void show(tile2i tile, bool avoid_mouse, bool with_sound = true);
 };
 
 info_windows_t& info_windows();
