@@ -12,6 +12,7 @@
 #include "platform/screen.h"
 #include "platform/arguments.h"
 #include "platform/renderer.h"
+#include "das/das_mcp.h"
 #include "widget/debug_console.h"
 #include "graphics/screenshot.h"
 #include "graphics/elements/ui.h"
@@ -24,6 +25,8 @@
 #include <SDL.h>
 
 #include <cstdint>
+
+static constexpr int hidden_frame_ms = 15;
 
 application_t g_app;
 
@@ -280,11 +283,16 @@ void application_t::pump_one_frame() {
     // fires spurious SDL_WINDOWEVENT_HIDDEN events that flip `active` to false;
     // skipping run_and_draw() there would stop processing simulated input (so
     // clicks never reach the UI) and SDL_WaitEvent() could block the run.
-    if (active || g_args.is_integral_tests()) {
-        if (run_frame) {
-            run_frame();
-        }
-    } else {
+    const bool hidden = !active && !g_args.is_integral_tests();
+    if (hidden && !das_mcp().is_on()) {
         SDL_WaitEvent(NULL);
+        return;
+    }
+    if (hidden) {
+        SDL_WaitEventTimeout(NULL, hidden_frame_ms);
+    }
+    das_mcp().update();
+    if (run_frame) {
+        run_frame();
     }
 }

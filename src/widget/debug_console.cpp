@@ -521,12 +521,15 @@ void bind_debug_command(pcstr cmd, console_command_fn f) {
 }
 
 void run_debug_command(pcstr line) {
-    if (!line || !*line) {
-        return;
-    }
 #if !defined(GAME_PLATFORM_ANDROID)
-    debug_qconsole_core().execute(line, debug_console());
+    run_debug_command(line, debug_console());
 #else
-    debug_qconsole_core().execute(line, g_log_console_out);
+    run_debug_command(line, g_log_console_out);
 #endif
+}
+
+void run_debug_command(pcstr line, console_output& out) {
+    if (line && *line) {
+        debug_qconsole_core().execute(line, out);
+    }
 }

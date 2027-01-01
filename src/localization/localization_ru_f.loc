@@ -1279,6 +1279,8 @@ localization_ru_f = [
     { key: "#top_menu_terrain_paint_off", text: "Рисование местности ВЫКЛ" }
     { key: "#top_menu_das_debugger_on", text: "Отладчик das ВКЛ" }
     { key: "#top_menu_das_debugger_off", text: "Отладчик das ВЫКЛ" }
+    { key: "#top_menu_mcp_on", text: "Сервер MCP ВКЛ" }
+    { key: "#top_menu_mcp_off", text: "Сервер MCP ВЫКЛ" }
     { key: "#top_menu_write_video_on", text: "Запись видео ВКЛ" }
     { key: "#top_menu_write_video_off", text: "Запись видео ВЫКЛ" }
     { key: "#top_menu_buildings_on", text: "Здания ВКЛ" }

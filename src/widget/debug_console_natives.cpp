@@ -1,6 +1,7 @@
 #include "debug_console.h"
 
 #include "das/das_debugger.h"
+#include "das/das_mcp.h"
 #include "das/das_vm.h"
 #include "game/script_event.h"
 #include "core/script_native.h"
@@ -43,6 +44,21 @@ void __game_set_das_debugger(bool v) {
     das_vm().request_debugger(v);
 }
 ANK_FUNCTION(__game_set_das_debugger)
+
+bool __game_mcp_available() {
+    return das_mcp_t::available();
+}
+ANK_FUNCTION(__game_mcp_available)
+
+bool __game_mcp() {
+    return das_mcp().is_on();
+}
+ANK_FUNCTION(__game_mcp)
+
+void __game_set_mcp(bool v) {
+    das_mcp().request(v);
+}
+ANK_FUNCTION(__game_set_mcp)
 
 ANK_REGISTER_PROPS_ITERATOR(draw_debug_properties_handler);
 void draw_debug_properties_handler(bool header) {

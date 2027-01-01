@@ -224,6 +224,12 @@ ANK_REGISTER_BOOL_ARGUMENT_HANDLER("--das-debug", "das_debug", true,
 ANK_REGISTER_STRING_ARGUMENT_HANDLER("--das-debug-port", "das_debug_port",
   "Option --das-debug-port must be followed by a port number", "--das-debug-port PORT",
   "port of the das debugger (default 10000)");
+ANK_REGISTER_BOOL_ARGUMENT_HANDLER("--mcp", "mcp", true,
+  "start with the MCP server on: an AI agent on this computer connects to http://127.0.0.1:7811/mcp");
+ANK_REGISTER_STRING_ARGUMENT_HANDLER("--mcp-port", "mcp_port", "Option --mcp-port must be followed by a port number",
+  "--mcp-port PORT", "port of the MCP server (default 7811)");
+ANK_REGISTER_STRING_ARGUMENT_HANDLER("--mcp-token", "mcp_token", "Option --mcp-token must be followed by a text",
+  "--mcp-token TEXT", "the MCP server answers only requests with the header Authorization: Bearer TEXT");
 ANK_REGISTER_STRING_ARGUMENT_HANDLER("--check-texts", "check_texts",
   "Option --check-texts must be followed by a language code or all", "--check-texts LANG",
   "check the text files of a language (or all) against the English ones: broken rows, repeated keys, lost [names], how "
@@ -438,6 +444,10 @@ static int port_or(const xstring& text, int default_port) {
 
 int Arguments::get_das_debug_port() const {
     return port_or(get_str("das_debug_port"), 10000);
+}
+
+int Arguments::get_mcp_port() const {
+    return port_or(get_str("mcp_port"), 7811);
 }
 
 int Arguments::get_display_scale_percentage() const {

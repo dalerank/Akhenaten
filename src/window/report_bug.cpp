@@ -1,6 +1,7 @@
 #include "report_bug.h"
 
 #include "city/city_warnings.h"
+#include "core/base64.h"
 #include "core/log.h"
 #include "core/profiler.h"
 #include "core/frame_hooks.h"
@@ -65,70 +66,6 @@ static std::string read_log_tail(pcstr path, size_t max_bytes) {
 
 static constexpr size_t k_shot_max = 4 * 1024 * 1024;
 
-static std::string report_shot_path() {
-    const pcstr log_path = logs::output_path();
-    if (!log_path || !*log_path) {
-        return "akhenaten-report.png";
-    }
-    std::string path(log_path);
-    const auto slash = path.find_last_of("\\/");
-    if (slash == std::string::npos) {
-        return "akhenaten-report.png";
-    }
-    return path.substr(0, slash + 1) + "akhenaten-report.png";
-}
-
-static std::string base64_encode(const std::string& raw) {
-    static const char table[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-    std::string out;
-    out.reserve(((raw.size() + 2) / 3) * 4);
-    size_t i = 0;
-    while (i + 3 <= raw.size()) {
-        const unsigned n = ((unsigned char)raw[i] << 16) | ((unsigned char)raw[i + 1] << 8) | (unsigned char)raw[i + 2];
-        out.push_back(table[(n >> 18) & 63]);
-        out.push_back(table[(n >> 12) & 63]);
-        out.push_back(table[(n >> 6) & 63]);
-        out.push_back(table[n & 63]);
-        i += 3;
-    }
-    if (i < raw.size()) {
-        unsigned n = (unsigned char)raw[i] << 16;
-        if (i + 1 < raw.size()) {
-            n |= (unsigned char)raw[i + 1] << 8;
-        }
-        out.push_back(table[(n >> 18) & 63]);
-        out.push_back(table[(n >> 12) & 63]);
-        out.push_back(i + 1 < raw.size() ? table[(n >> 6) & 63] : '=');
-        out.push_back('=');
-    }
-    return out;
-}
-
-static std::string read_shot_base64(pcstr path) {
-    FILE* f = std::fopen(path, "rb");
-    if (!f) {
-        return {};
-    }
-    if (std::fseek(f, 0, SEEK_END) != 0) {
-        std::fclose(f);
-        return {};
-    }
-    const long end = std::ftell(f);
-    if (end <= 0 || (size_t)end > k_shot_max) {
-        std::fclose(f);
-        return {};
-    }
-    if (std::fseek(f, 0, SEEK_SET) != 0) {
-        std::fclose(f);
-        return {};
-    }
-    std::string raw((size_t)end, '\0');
-    const size_t n = std::fread(raw.data(), 1, (size_t)end, f);
-    std::fclose(f);
-    raw.resize(n);
-    return base64_encode(raw);
-}
-
 struct report_bug_pending {
     std::string title;
     std::string body;
@@ -188,12 +125,8 @@ void report_bug_http_post(const char* title, const char* body) {
 
 #ifdef GAME_HAVE_CURL
 static void report_bug_post_now() {
-    const std::string shot_path = report_shot_path();
-    std::string shot;
-    if (graphics_write_display_png(shot_path.c_str())) {
-        shot = read_shot_base64(shot_path.c_str());
-        std::remove(shot_path.c_str());
-    }
+    const std::string png = graphics_display_png();
+    const std::string shot = png.size() <= k_shot_max ? base64_encode(png) : std::string();
     std::string title_str = std::move(g_report_bug.title);
     std::string body_str = std::move(g_report_bug.body);
     std::string build = std::move(g_report_bug.build);

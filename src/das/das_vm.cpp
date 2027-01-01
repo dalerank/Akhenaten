@@ -1,6 +1,7 @@
 #include "daScript/daScript.h"
 
 #include "das/das_debugger.h"
+#include "das/das_mcp.h"
 #include "das/das_missions.h"
 #include "das/das_script.h"
 #include "das/das_test.h"
@@ -27,6 +28,7 @@
 
 DECLARE_MODULE(Module_Akhenaten);
 DECLARE_MODULE(Module_AkhenatenNative);
+DECLARE_MODULE(Module_AkhenatenMcp);
 DECLARE_MODULE(Module_AkhenatenTest);
 DECLARE_MODULE(Module_AkhenatenGameCalls);
 
@@ -320,6 +322,7 @@ e_das_load das_vm_t::init(pcstr scripts_folder) {
     NEED_MODULE(Module_UriParser);
     NEED_MODULE(Module_Akhenaten);
     NEED_MODULE(Module_AkhenatenNative);
+    NEED_MODULE(Module_AkhenatenMcp);
     if (g_args.is_integral_tests()) {
         NEED_MODULE(Module_AkhenatenTest);
     }
@@ -327,6 +330,7 @@ e_das_load das_vm_t::init(pcstr scripts_folder) {
     das::setDasRoot(embedded_das_root);
     logs::info("[das] daScript runtime initialized in %.1f ms", das_script::ms_since(t0));
 
+    das_mcp().request(g_args.is_mcp());
     das_debugger().request(g_args.is_das_debug());
     das_debugger().apply();
     game = load_game(scripts_folder).release();
@@ -391,6 +395,7 @@ void das_vm_t::shutdown() {
     if (!game) {
         return;
     }
+    das_mcp().shutdown();
     das_missions().shutdown();
     das_windows().shutdown();
     delete game;

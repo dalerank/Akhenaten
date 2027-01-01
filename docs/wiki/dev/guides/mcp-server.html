@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MCP Server — Akhenaten Wiki</title>
+  <link rel="stylesheet" href="../../../style.css" />
+</head>
+<body>
+  <header>
+    <nav>
+      <a href="../../../index.html" class="nav-logo">Akhenaten</a>
+      <ul>
+        <li><a href="../../../about.html">About</a></li>
+        <li><a href="../../../devblog.html">Devblog</a></li>
+        <li><a href="../../index.html" class="active">Wiki</a></li>
+        <li><a href="../../../screenshots.html">Screenshots</a></li>
+        <li><a href="../../../downloads.html">Downloads</a></li>
+        <li><a href="../../../contributors.html">Contributors</a></li>
+        <li><a href="../../../contact.html">Join us</a></li>
+        <li><a href="../../../reportbug.html">Report Bug</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="wiki-layout">
+    <aside class="wiki-sidebar">
+      <div class="wiki-sidebar-section">
+        <div class="wiki-sidebar-title"><a href="../index.html">← Developer Docs</a></div>
+      </div>
+      <div class="wiki-sidebar-section">
+        <div class="wiki-sidebar-title">On this page</div>
+        <ul>
+          <li><a href="#on">Switching it on</a></li>
+          <li><a href="#connect">Connecting an agent</a></li>
+          <li><a href="#tools">Tools</a></li>
+          <li><a href="#safety">Who may connect</a></li>
+          <li><a href="#limits">Limits</a></li>
+          <li><a href="#code">Adding a tool</a></li>
+        </ul>
+      </div>
+    </aside>
+
+    <div class="wiki-content">
+      <div class="wiki-breadcrumb"><a href="../../index.html">Wiki</a> / <a href="../index.html">Developer Docs</a> / MCP Server</div>
+      <h1>MCP Server</h1>
+      <p class="section-intro">An AI agent (Claude Code, a local model, any program that speaks the <a href="https://modelcontextprotocol.io" target="_blank">Model Context Protocol</a>) can look into the running game and act in it: read the city, find buildings and people, run the time forward, build, take a screenshot, use the developer console. The game itself is the server, nothing has to be installed.</p>
+
+      <h2 id="on">Switching it on</h2>
+      <ul class="wiki-list">
+        <li>In a running game: top menu <strong>Debug → MCP server ON / OFF</strong>.</li>
+        <li>From the start: <code>--mcp</code>.</li>
+        <li>The address is <code>http://127.0.0.1:7811/mcp</code>, <code>--mcp-port PORT</code> changes the port.</li>
+        <li><code>--mcp-token TEXT</code> lets in only requests with the header <code>Authorization: Bearer TEXT</code>.</li>
+        <li>The log says <code>[mcp] on, http://127.0.0.1:7811/mcp</code>, and it has a line for each call that changes the game.</li>
+      </ul>
+      <p>The server is part of the Windows, Linux and macOS builds; on phones and in the browser the menu row is not shown. While it is off it costs nothing. While it is on, the game goes on when its window is minimised.</p>
+
+      <h2 id="connect">Connecting an agent</h2>
+      <p>Claude Code:</p>
+      <pre class="wiki-code">claude mcp add --transport http akhenaten http://127.0.0.1:7811/mcp</pre>
+      <p>Other programs take the same address as an HTTP server (“Streamable HTTP”), usually in a JSON file:</p>
+      <pre class="wiki-code">{
+    "mcpServers": {
+        "akhenaten": { "type": "http", "url": "http://127.0.0.1:7811/mcp" }
+    }
+}</pre>
+      <p>The server answers the protocol versions 2026-07-28, 2025-11-25, 2025-06-18 and 2025-03-26.</p>
+
+      <h2 id="tools">Tools</h2>
+      <div class="wiki-table-wrap">
+        <table class="wiki-table">
+          <thead><tr><th>Tool</th><th>What it does</th></tr></thead>
+          <tbody>
+            <tr><td><code>game_status</code></td><td>Is a city open, the date, pause, speed, treasury, population, the window on the screen (<code>window_city</code> is the city itself).</td></tr>
+            <tr><td><code>game_pause</code>, <code>game_speed</code></td><td>Stops the time or sets its speed.</td></tr>
+            <tr><td><code>game_step</code></td><td>Runs the given number of days or ticks at once, in a paused game too.</td></tr>
+            <tr><td><code>city_report</code>, <code>city_finance</code></td><td>Ratings and goals, money, people, workers, army, goods, gods, requests of the kingdom; income and expenses of two years.</td></tr>
+            <tr><td><code>messages</code></td><td>The messages the player got.</td></tr>
+            <tr><td><code>buildings_find</code>, <code>building_get</code></td><td>A list of buildings by kind and place; everything about one of them, for a house also what it lacks to become better.</td></tr>
+            <tr><td><code>figures_find</code>, <code>figure_get</code></td><td>The same for people, carts, animals and ships.</td></tr>
+            <tr><td><code>tile_get</code>, <code>map_area</code></td><td>All map layers of one tile; one layer in a rectangle, with the names of the terrain bits.</td></tr>
+            <tr><td><code>build_kinds</code>, <code>build</code></td><td>What the mission allows and its price; builds or clears by the rules and prices of the player.</td></tr>
+            <tr><td><code>camera_goto</code>, <code>screenshot</code></td><td>Moves the camera; returns the window as a PNG.</td></tr>
+            <tr><td><code>game_save</code>, <code>game_load</code></td><td>Saves the city as <code>mcp_NAME.svx</code> in the folder of the player and loads it back.</td></tr>
+            <tr><td><code>console_run</code></td><td>A command of the developer console, with what it printed.</td></tr>
+            <tr><td><code>log_tail</code></td><td>The last lines of the log, or only the errors.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="safety">Who may connect</h2>
+      <ul class="wiki-list">
+        <li>Only programs on the same computer: the port is open on 127.0.0.1 alone. Pages in a browser are turned away by their <code>Origin</code> and <code>Host</code>.</li>
+        <li>Any program of yours can connect while the server is on; <code>--mcp-token</code> closes it to those that do not know the word.</li>
+        <li>No tool takes a path of a file. In a city played in the Ironwill mode the tools that change something refuse.</li>
+      </ul>
+
+      <h2 id="limits">Limits</h2>
+      <ul class="wiki-list">
+        <li>Calls are answered between two frames, one after another. After a call that changes something the next one waits for the next frame, so a screenshot shows the change.</li>
+        <li><code>game_step</code> stops after 20 seconds and says how many ticks are done; the window does not answer meanwhile.</li>
+        <li>A screenshot needs the data files of the game.</li>
+        <li>There are no sessions, no events sent by the game and no batches; a request has at most 1 MB.</li>
+      </ul>
+
+      <h2 id="code">Adding a tool</h2>
+      <p>The server is a daScript program of its own, <code>src/scripts/mcp.das</code> with the folder <code>src/scripts/mcp/</code>; the game loads it when the server is switched on (<code>src/das/das_mcp.cpp</code>). A tool is a function and a row in the list of its file:</p>
+      <pre class="wiki-code">function camera_goto(args : Arguments) : ToolReply {
+    let tile = args.tile()
+    if (!on_map(Tile(tile.x, tile.y))) {
+        return refuse("the tile {tile.x}, {tile.y} is outside the map")
+    }
+    city_camera_go_to(tile)
+    return done("the camera shows the tile {tile.x}, {tile.y}")
+}
+
+Tool camera_goto {
+    about = "Moves the camera to a tile, for a screenshot of that place."
+    city = true
+    changes = true
+    run = @@camera_goto
+    Argument x { kind = ArgumentKind.integer; about = "x of the tile"; required = true }
+    Argument y { kind = ArgumentKind.integer; about = "y of the tile"; required = true }
+}</pre>
+      <p><code>city</code> refuses the call when no city is open, <code>changes</code> marks a tool that is not read-only. The arguments are checked against the list before the function runs. With <code>--mixed src/scripts</code> the program is read from disk each time the server is switched on.</p>
+    </div>
+  </main>
+
+  <footer>
+    <p>Akhenaten is an open-source, non-commercial project. All rights to Pharaoh, its mechanics and setting belong to their respective copyright owners.</p>
+    <p><a href="https://github.com/dalerank/Akhenaten" target="_blank">github.com/dalerank/Akhenaten</a></p>
+  </footer>
+</body>
+</html>

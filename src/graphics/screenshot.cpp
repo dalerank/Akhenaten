@@ -163,6 +163,16 @@ static int image_begin_io(pcstr filename) {
     return 1;
 }
 
+static int image_begin_memory(std::string& bytes) {
+    png_set_write_fn(
+      screenshot.png_ptr, &bytes,
+      [](png_structp png, png_bytep data, png_size_t size) {
+          ((std::string*)png_get_io_ptr(png))->append((const char*)data, size);
+      },
+      nullptr);
+    return 1;
+}
+
 static int image_write_header() {
     if (setjmp(png_jmpbuf(screenshot.png_ptr))) {
         return 0;
@@ -249,16 +259,14 @@ static void show_saved_notice(const char *filename) {
     events::emit(event_city_warning{ notice_text });
 }
 
-static bool write_display_png(pcstr filename, bool notify) {
-    if (!filename || !*filename) {
-        return false;
-    }
+template <typename T>
+static bool write_display_png(T&& begin_output) {
     if (!image_create(screen_state().size(), 0, 1)) {
         logs::error("Unable to create memory for screenshot");
         return false;
     }
-    if (!image_begin_io(filename) || !image_write_header()) {
-        logs::error("Unable to write screenshot to: %s", filename);
+    if (!begin_output() || !image_write_header()) {
+        logs::error("Unable to write screenshot");
         image_free();
         return false;
     }
@@ -270,24 +278,26 @@ static bool write_display_png(pcstr filename, bool notify) {
     }
 
     image_finish();
-    logs::info("Saved screenshot: %s", filename);
-    if (notify) {
-        show_saved_notice(filename);
-    }
     image_free();
     return true;
 }
 
 static void create_window_screenshot() {
-    write_display_png(generate_filename(SCREENSHOT_DISPLAY), true);
+    pcstr filename = generate_filename(SCREENSHOT_DISPLAY);
+    if (write_display_png([filename] { return image_begin_io(filename); })) {
+        logs::info("Saved screenshot: %s", filename);
+        show_saved_notice(filename);
+    }
 }
 
-bool graphics_write_display_png(pcstr path) {
+std::string graphics_display_png() {
+    std::string bytes;
     if (images().options().no_resource) {
         logs::info("Screenshot skipped (--no-resource)");
-        return false;
+    } else if (!write_display_png([&bytes] { return image_begin_memory(bytes); })) {
+        bytes.clear();
     }
-    return write_display_png(path, false);
+    return bytes;
 }
 
 static void create_full_city_screenshot() {

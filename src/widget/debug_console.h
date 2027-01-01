@@ -24,6 +24,7 @@ debug_windows_t& debug_windows();
 
 void bind_debug_command(pcstr cmd, console_command_fn f);
 void run_debug_command(pcstr line);
+void run_debug_command(pcstr line, console_output& out);
 
 #if !defined(GAME_PLATFORM_ANDROID)
 

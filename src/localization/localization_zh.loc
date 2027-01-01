@@ -987,6 +987,8 @@ localization_zh = [
     { key:"#top_menu_terrain_paint_off", text:"地形绘制 关" }
     { key:"#top_menu_das_debugger_on", text:"das 调试器 开" }
     { key:"#top_menu_das_debugger_off", text:"das 调试器 关" }
+    { key:"#top_menu_mcp_on", text:"MCP 服务器 开" }
+    { key:"#top_menu_mcp_off", text:"MCP 服务器 关" }
     { key:"#figure_roman_archer", text:"敌方罗马弓箭手" }
     { key:"#fireman_city_is_amazing", text:"这座城市真棒。" }
     { key:"#top_menu_advisor_imperial", text:"政务总管" }

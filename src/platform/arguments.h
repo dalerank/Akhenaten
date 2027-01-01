@@ -120,6 +120,9 @@ public:
     [[nodiscard]] const xstring& get_das_run() const { return get_str("das_run"); }
     [[nodiscard]] bool is_das_debug() const { return is("das_debug", false); }
     [[nodiscard]] int get_das_debug_port() const;
+    [[nodiscard]] bool is_mcp() const { return is("mcp", false); }
+    [[nodiscard]] int get_mcp_port() const;
+    [[nodiscard]] const xstring& get_mcp_token() const { return get_str("mcp_token"); }
     [[nodiscard]] const xstring& get_check_texts() const { return get_str("check_texts"); }
     [[nodiscard]] bool is_report_run() const { return !get_das_run().empty() || !get_check_texts().empty(); }
 

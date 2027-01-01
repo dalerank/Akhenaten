@@ -194,10 +194,7 @@ public:
     void subscribe_events();
     void reset();
 
-private:
     void setup_build(e_building_type type);
-
-public:
     void construction_start(tile2i tile);
     void construction_update(tile2i tile);
     bool construction_active() const { return build_type != BUILDING_NONE; }

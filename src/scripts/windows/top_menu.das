@@ -81,6 +81,7 @@ let ITEMS = fixed_array(
     TopMenuItem(tab = TopMenuTab.debug, event = "properties"),
     TopMenuItem(tab = TopMenuTab.debug, event = "terrain_paint"),
     TopMenuItem(tab = TopMenuTab.debug, event = "das_debugger"),
+    TopMenuItem(tab = TopMenuTab.debug, event = "mcp"),
     TopMenuItem(tab = TopMenuTab.debug, event = "make_screenshot", text = "#TR_HOTKEY_SAVE_SCREENSHOT"),
     TopMenuItem(tab = TopMenuTab.debug, event = "make_full_screenshot", text = "#TR_HOTKEY_SAVE_CITY_SCREENSHOT"),
     TopMenuItem(tab = TopMenuTab.debug, event = "write_video"),
@@ -283,6 +284,7 @@ struct TopMenu : DropMenu {
             : item.event == "new_game" ? !game_feature.gameui_hide_new_game_top_menu
             : item.event == "display_options" ? !game_is_fullscreen_only() || platform_is_android()
             : item.event == "das_debugger" ? game_das_debugger_available()
+            : item.event == "mcp" ? game_mcp_available()
             : true
         )
     }
@@ -461,6 +463,11 @@ struct TopMenu : DropMenu {
         self.dismiss()
     }
 
+    function on_mcp() {
+        game_set_mcp(!game_mcp())
+        self.dismiss()
+    }
+
     function on_make_screenshot() {
         self.dismiss()
         game_save_screenshot(SCREENSHOT_DISPLAY)
@@ -540,6 +547,7 @@ function item_text(item : TopMenuItem) : string {
         : event == "properties" ? on_or_off("#top_menu_properties", game_debug_properties())
         : event == "terrain_paint" ? on_or_off("#top_menu_terrain_paint", game_debug_terrain_paint())
         : event == "das_debugger" ? on_or_off("#top_menu_das_debugger", game_das_debugger())
+        : event == "mcp" ? on_or_off("#top_menu_mcp", game_mcp())
         : event == "write_video" ? on_or_off("#top_menu_write_video", video_capture_active())
         : on_or_off("#top_menu_buildings", game_debug_render_mode_name() == "building")
     )

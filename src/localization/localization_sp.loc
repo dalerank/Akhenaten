@@ -2436,6 +2436,8 @@ localization_sp = [
   {key:"#top_menu_terrain_paint_off", text:"Pintura de terreno DESACTIVADA"},
   {key:"#top_menu_das_debugger_on", text:"Depurador das ACTIVADO"},
   {key:"#top_menu_das_debugger_off", text:"Depurador das DESACTIVADO"},
+  {key:"#top_menu_mcp_on", text:"Servidor MCP ACTIVADO"},
+  {key:"#top_menu_mcp_off", text:"Servidor MCP DESACTIVADO"},
   {key:"#top_menu_write_video_on", text:"Grabar vídeo ACTIVADO"},
   {key:"#top_menu_write_video_off", text:"Grabar vídeo DESACTIVADO"},
   {key:"#top_menu_buildings_on", text:"Edificios ACTIVADOS"},

@@ -108,6 +108,10 @@ Sources are collected via `file(GLOB ...)` with **no `CONFIGURE_DEPENDS`**, so a
 --das-debug           start with the das debugger on (top menu Debug > Das debugger does the same in a running game);
                       VS Code attaches to 127.0.0.1, see docs/wiki/dev/guides/das-debugger.html
 --das-debug-port PORT port of the das debugger (default 10000)
+--mcp                 start with the MCP server on: an AI agent on this computer connects to http://127.0.0.1:7811/mcp
+                      (top menu Debug > MCP server does the same in a running game), see docs/wiki/dev/guides/mcp-server.html
+--mcp-port PORT       port of the MCP server (default 7811)
+--mcp-token TEXT      the MCP server answers only requests with the header "Authorization: Bearer TEXT"
 --check-texts LANG    check the text files of a language (or all) against the English ones: broken rows, repeated keys,
                       lost [names], how much is translated; with one language also log every text left to translate;
                       exits with 1 on errors
