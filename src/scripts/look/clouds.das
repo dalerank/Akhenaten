@@ -271,8 +271,8 @@ function cloud_speed() : double {
 }
 
 function city_cloud_view() : CloudView {
-    let size = float2(camera_view_rect().zw) / zoom_scale()
-    return CloudView(offset = camera_position() - camera_scroll_min(), size = max(int2(size), int2(1)))
+    let view = float4(camera_view_rect()) / zoom_scale()
+    return CloudView(offset = camera_position() - camera_scroll_min() - int2(view.xy), size = max(int2(view.zw), int2(1)))
 }
 
 function next_way(var sky : Sky) : double {
