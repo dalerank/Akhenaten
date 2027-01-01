@@ -11,6 +11,7 @@ struct WindowEditorMap : WindowBase {
 
     function config(var ui : WindowParams) {
         ui {
+            stack_root = true
             sim_time_runs = true
 
             Dummy background {}
