@@ -4,6 +4,21 @@ require info_window
 require floods_text
 
 struct TerrainInfoWindow : InfoWindow {
+    function on_open(help_id : string) {
+        var info & = object_info()
+        self.play_open_sound(info)
+        info.help_link = help_id
+        info.help_id = 0
+        window_message_setup_help_id(empty(help_id) ? "message_table_of_contents" : help_id)
+    }
+
+    function play_open_sound(var info : ObjectInfo) {
+        if (info.can_play_sound && info.open_sound_count > 0) {
+            info.can_play_sound = false
+            info.play_sound(info.open_sound(crt_random(info.open_sound_count)))
+        }
+    }
+
     function add_frame(var ui : WindowParams; title : string; description : string = "") {
         ui {
             OuterPanel background { size = (29, 20) }

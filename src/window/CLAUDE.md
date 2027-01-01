@@ -67,7 +67,12 @@ struct DifficultyOptionsWindow : ModalWindow {
 ```
 
 - The section is the struct name in snake case (`difficulty_options_window`) unless `name=` gives one. `kind` picks the
-  C++ class: `modal_window`, `building_info_window`, `advisor_window`, `figure_info_window`, `popup_dialog`, `hud`, …
+  C++ class: `modal_window`, `building_info_window`, `advisor_window`, `figure_info_window`, `terrain_info_window`,
+  `popup_dialog`, `hud`, …
+- An info window names in `config` what it is for: `ui.add_related(BuildingType.x)`, `FigureType.x` or
+  `TerrainInfoType.x`. What kind of terrain a clicked tile is, `terrain_info_kind` in
+  `src/scripts/rules/terrain_info_rules.das` decides; the sound and the help link of these windows are
+  `TerrainInfoWindow.on_open`, which runs before `init`.
 - `config` builds the element tree; it runs again when the UI relayouts, so it reads no state that `init` should set.
   `Type name { field = value }` in the `ui { }` block adds an element, a nested one gets the outer one as its `parent`
   and a position relative to it. `for`, `if`, `let` and calls work in between; a name made at run time is a string:

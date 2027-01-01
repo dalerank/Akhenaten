@@ -12,6 +12,7 @@
 #include "graphics/elements/ui_params.h"
 #include "graphics/image.h"
 #include "core/script_native.h"
+#include "window/building/common.h"
 #include "window/window_info.h"
 
 #include <cctype>
@@ -287,6 +288,21 @@ namespace {
         static object_info& get_object_info() { return common_info_window::get_object_info(); }
         static char* object_info_help_link(const object_info& info, das::Context* ctx, das::LineInfoArg* at) {
             return text_copy(info.help_link.c_str(), ctx, at);
+        }
+        static void object_info_set_help_link(object_info& info, const char* link) {
+            info.help_link = link ? link : "";
+        }
+        static int32_t object_info_open_sound_count(const object_info& info) {
+            return info.ui ? (int32_t)info.ui->open_sounds.size() : 0;
+        }
+        static char* object_info_open_sound(const object_info& info, int32_t index, das::Context* ctx,
+          das::LineInfoArg* at) {
+            return index >= 0 && index < object_info_open_sound_count(info)
+                     ? text_copy(info.ui->open_sounds[index].c_str(), ctx, at)
+                     : nullptr;
+        }
+        static void object_info_play_sound(object_info& info, const char* path) {
+            window_building_play_sound(&info, path ? path : "");
         }
         static int32_t object_info_bid(const object_info& info) { return info.bid; }
         static building& object_info_building(const object_info& info) { return *building_get(info.bid); }
@@ -590,6 +606,17 @@ void das_bind_windows(das::Module& module, das::ModuleLibrary& lib) {
       ->args({"info"});
     addExtern<DAS_BIND_FUN(B::object_info_help_link)>(module, lib, ".`help_link", read, "B::object_info_help_link")
       ->args({"info", "context", "at"});
+    addExtern<DAS_BIND_FUN(B::object_info_set_help_link)>(module, lib, ".`help_link`clone", write,
+      "B::object_info_set_help_link")
+      ->args({"info", "value"});
+    addExtern<DAS_BIND_FUN(B::object_info_open_sound_count)>(module, lib, ".`open_sound_count", read,
+      "B::object_info_open_sound_count")
+      ->args({"info"});
+    addExtern<DAS_BIND_FUN(B::object_info_open_sound)>(module, lib, "open_sound", read, "B::object_info_open_sound")
+      ->args({"info", "index", "context", "at"});
+    addExtern<DAS_BIND_FUN(B::object_info_play_sound)>(module, lib, "play_sound",
+      SideEffects::modifyArgumentAndExternal, "B::object_info_play_sound")
+      ->args({"info", "path"});
     addExtern<DAS_BIND_FUN(B::object_info_offset)>(module, lib, ".`offset", read, "B::object_info_offset")
       ->args({"info"});
     addExtern<DAS_BIND_FUN(B::get_object_info), SimNode_ExtFuncCallRef>(module, lib, "object_info", read,

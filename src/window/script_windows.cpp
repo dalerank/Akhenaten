@@ -3,16 +3,26 @@
 #include "core/log.h"
 #include "core/xvalue.h"
 #include "das/das_windows.h"
+#include "graphics/elements/ui_event.h"
+#include "graphics/elements/ui_params.h"
 #include "graphics/elements/ui_scope_property.h"
 #include "core/script_native.h"
+#include "core/script_struct.h"
 #include "window/autoconfig_window.h"
 #include "window/window_advisors.h"
 #include "window/window_building_info.h"
 #include "window/window_figure_info.h"
 #include "window/window_info.h"
-#include "window/window_terrain_info.h"
 
 #include <algorithm>
+
+struct terrain_info_window_init {
+    vec2i pos;
+    int grid_offset;
+    int terrain_type;
+    xstring help_id;
+};
+ANK_REGISTER_STRUCT_WRITER(terrain_info_window_init, pos, grid_offset, terrain_type, help_id);
 
 namespace {
 
@@ -22,6 +32,31 @@ namespace {
 
         explicit script_info_window(const xstring& window_name) : name(window_name) {}
         xstring section() const override { return name; }
+    };
+
+    struct terrain_info_window : common_info_window {
+        svector<terrain_info_type, 8> related_terrain;
+        xstring help_id;
+
+        void setup(const ui::window_params& p) override {
+            common_info_window::setup(p);
+            related_terrain = p.related_terrain;
+            help_id = p.help_id;
+        }
+        bool check(object_info& c) override {
+            return std::find(related_terrain.begin(), related_terrain.end(), c.terrain_type) != related_terrain.end();
+        }
+        void init(object_info& c) override {
+            const terrain_info_window_init opened{pos, c.grid_offset, c.terrain_type, help_id};
+            ui.begin_widget(pos);
+            ui.event(opened, "open");
+            ui.event(opened, __func__);
+            ui.end_widget();
+        }
+        void window_info_background(object_info&) override {
+            ui_scope_property holder;
+            ui.format_all(&holder);
+        }
     };
 
     struct script_advisor_window : advisor_window {

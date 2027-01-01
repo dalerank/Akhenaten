@@ -98,6 +98,8 @@ namespace {
         static void count_crime() { city_finance().crimes_this_month++; }
         static void raise_alarm(int32_t ticks) { city_figures().security_breach_duration = ticks; }
         static tile2i city_exit_point() { return city_map().exit_point; }
+        static tile2i city_entry_flag() { return city_map().entry_flag; }
+        static tile2i city_exit_flag() { return city_map().exit_flag; }
 
         static tile2i city_exit_tile() {
             if (city_map().exit_point.valid()) {
@@ -203,6 +205,10 @@ void das_bind_crime(das::Module& module, das::ModuleLibrary& lib) {
     addExtern<DAS_BIND_FUN(B::raise_alarm)>(module, lib, "raise_alarm", act, "B::raise_alarm")->args({"ticks"});
     addExtern<DAS_BIND_FUN(B::city_exit_point), SimNode_ExtFuncCallAndCopyOrMove>(module, lib, "city_exit_point", read,
       "B::city_exit_point");
+    addExtern<DAS_BIND_FUN(B::city_entry_flag), SimNode_ExtFuncCallAndCopyOrMove>(module, lib, "city_entry_flag", read,
+      "B::city_entry_flag");
+    addExtern<DAS_BIND_FUN(B::city_exit_flag), SimNode_ExtFuncCallAndCopyOrMove>(module, lib, "city_exit_flag", read,
+      "B::city_exit_flag");
     addExtern<DAS_BIND_FUN(B::city_exit_tile), SimNode_ExtFuncCallAndCopyOrMove>(module, lib, "city_exit_tile", act,
       "B::city_exit_tile");
     addExtern<DAS_BIND_FUN(B::building_is_tomb)>(module, lib, ".`is_tomb", read, "B::building_is_tomb")->args({"b"});

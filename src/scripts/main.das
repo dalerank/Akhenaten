@@ -145,6 +145,7 @@ require reference/plans
 require rules/advisor_rules
 require rules/info_window_rules
 require rules/sidebar_rules
+require rules/terrain_info_rules
 require buildings/clay_pit
 require buildings/apothecary
 require buildings/dentist

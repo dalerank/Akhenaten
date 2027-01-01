@@ -208,6 +208,9 @@ void info_windows_t::find_handler(object_info& context) {
     }
 
     if (!context.ui) {
+        const bvariant kind = das_vm().script_call("terrain_info_kind",
+          {bvariant(tile2i(context.grid_offset)), bvariant(context.bid != 0)});
+        context.terrain_type = (terrain_info_type)kind.int32_or_def(terrain_info_empty);
         find_in(terrain_handlers);
     }
 
