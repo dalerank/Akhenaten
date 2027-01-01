@@ -3,6 +3,7 @@ module main_menu
 require window_base
 require file_dialogs
 require popup_dialogs
+require private_natives
 require scenario_selection_window
 
 struct MenuEntry {

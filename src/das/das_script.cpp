@@ -23,6 +23,7 @@ namespace {
     constexpr const char* game_scripts_folder = "das_scripts";
     constexpr const char* game_scripts_root = das_mod_files::scripts_root;
     constexpr const char* script_events_file = "das_scripts/script_events.das";
+    constexpr const char* mcp_scripts = "das_scripts/mcp/";
     constexpr const char* test_events_file = "/test_events.das";
 
     class das_embedded_fs : public das::AnyFileSystem {
@@ -162,7 +163,14 @@ namespace {
         bool canBeRequired(const das::string& name, const das::string& from, bool) const override {
             static const std::set<das::string> open_to_mods
               = {"daslib/algorithm", "daslib/array_boost", "daslib/strings_boost"};
-            return name.compare(0, strlen("daslib/"), "daslib/") != 0 || open_to_mods.count(name) || !is_mod_file(from);
+            if (!is_mod_file(from)) {
+                return true;
+            }
+            if (name.compare(0, strlen("daslib/"), "daslib/") == 0) {
+                return open_to_mods.count(name) != 0;
+            }
+            const std::filesystem::path file = getModuleInfo(name, from).fileName.c_str();
+            return file.lexically_normal().generic_string().compare(0, strlen(mcp_scripts), mcp_scripts) != 0;
         }
 
         bool canModuleBeUnsafe(const das::string&, const das::string& file_name) const override {

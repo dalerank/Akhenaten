@@ -9,6 +9,7 @@
 #include "graphics/elements/ui.h"
 #include "graphics/screenshot.h"
 #include "net/http_client.h"
+#include "platform/platform.h"
 
 #include <cstdio>
 #include <string>
@@ -103,6 +104,8 @@ namespace {
             });
         }
 
+        static void open_url(const char* url) { platform.open_url(url ? url : ""); }
+
         static char* log_file_tail(int32_t max_bytes, das::Context* ctx, das::LineInfoArg* at) {
             return new_text(logs::file_tail(max_bytes > 0 ? (size_t)max_bytes : 0), ctx, at);
         }
@@ -138,6 +141,8 @@ public:
           "http_supported");
         addExtern<DAS_BIND_FUN(B::post_json)>(*this, lib, "post_json", SideEffects::worstDefault, "B::post_json")
           ->args({"w", "url", "fields", "timeout_sec", "answer"});
+        addExtern<DAS_BIND_FUN(B::open_url)>(*this, lib, "platform_open_url", SideEffects::worstDefault, "B::open_url")
+          ->args({"url"});
         addExtern<DAS_BIND_FUN(B::log_file_tail)>(*this, lib, "log_file_tail", SideEffects::worstDefault,
           "B::log_file_tail")
           ->args({"max_bytes", "context", "at"});

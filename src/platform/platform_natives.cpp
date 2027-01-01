@@ -8,11 +8,6 @@
 #include "platform/renderer.h"
 #include "platform/screen.h"
 
-void __platform_open_url(pcstr url) {
-    platform.open_url(url);
-}
-ANK_FUNCTION(__platform_open_url)
-
 xstring __platform_name() {
     return platform.name();
 }
