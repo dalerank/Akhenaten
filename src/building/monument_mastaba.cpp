@@ -496,7 +496,7 @@ void building_mastaba::draw_flat_phase_site(painter &ctx, color color_mask, cons
             }
 
             vec2i offset = ctx.view->lookup_tile_to_pixel(ntile);
-            auto& command = render_queue().push_sub(ctx, render_command_t::ert_drawtile);
+            auto& command = render_queue().push(ctx, render_command_t::ert_drawtile);
             command.image_id = image_grounded + ((dy * 4 + dx) & 7);
             command.pixel = offset;
             command.mask = mastaba_progress_alpha_mask(progress, color_mask);
@@ -523,18 +523,22 @@ void building_mastaba::draw_flat_phase_foundation(painter &ctx, color color_mask
             uint32_t progress = map_monuments_get_progress(ntile);
 
             if (progress < 200) {
-                auto& command = render_queue().push_sub(ctx, render_command_t::ert_drawtile);
+                auto& command = render_queue().push(ctx, render_command_t::ert_drawtile);
                 command.image_id = image_grounded + ((dy * 4 + dx) & 7);
                 command.pixel = offset;
                 command.mask = color_mask;
+                command.use_sort_pixel = true;
+                command.sort_pixel = offset + vec2i(0, 1);
             }
 
             if (progress > 0 && progress <= 200) {
-                auto& command = render_queue().push_sub(ctx, render_command_t::ert_drawtile);
+                auto& command = render_queue().push(ctx, render_command_t::ert_drawtile);
                 command.image_id = get_image(base.orientation, ntile, main->tile, end);
                 command.pixel = offset;
                 command.mask = mastaba_progress_alpha_mask(progress, color_mask);
                 command.flags = ImgFlag_Alpha;
+                command.use_sort_pixel = true;
+                command.sort_pixel = offset + vec2i(0, 1);
             }
         }
     }

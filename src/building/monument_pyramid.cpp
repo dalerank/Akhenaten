@@ -1860,11 +1860,13 @@ bool building_stepped_pyramid::draw_ornaments_and_animations_flat_impl(painter &
                 if (progress > 0 && progress <= 200) {
                     int img = get_image(current_params(), base.orientation, base.tile.shifted(dx, dy), fnw, fnw.shifted(tiles_size.y - 1, tiles_size.x - 1));
 
-                    auto& command = render_queue().push_sub(ctx, render_command_t::ert_drawtile);
+                    auto& command = render_queue().push(ctx, render_command_t::ert_drawtile);
                     command.image_id = img;
                     command.pixel = offset;
                     command.mask = ((0xff * progress / 200) << COLOR_BITSHIFT_ALPHA) | (color_mask & 0x00ffffff);
                     command.flags = ImgFlag_Alpha;
+                    command.use_sort_pixel = true;
+                    command.sort_pixel = offset + vec2i(0, 1);
                     command.set_location(SOURCE_LOCATION);
                 }
             }
