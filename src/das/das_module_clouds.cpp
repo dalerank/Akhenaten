@@ -6,6 +6,7 @@
 #include "graphics/img_flags.h"
 #include "graphics/painter.h"
 #include "graphics/render_device.h"
+#include "graphics/view/zoom.h"
 
 namespace {
 
@@ -30,6 +31,7 @@ namespace {
 
         static void draw_shadow(das::int2 from, das::int2 size, das::int2 at, das::float2 scale, float angle) {
             painter ctx = make_painter();
+            set_render_scale(ctx, camera_zoom().get_scale());
             ctx.draw(sprite_request{texture, {from.x, from.y}, {size.x, size.y}, {at.x, at.y}, scale.x, scale.y,
               COLOR_MASK_NONE, angle, ImgFlag_Alpha | ImgFlag_Linear});
         }
