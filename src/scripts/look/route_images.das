@@ -9,6 +9,8 @@ let ROUTE_NODE = 3
 let ROUTE_CORNER = 10
 
 function route_image(direction : int) : int {
-    return (direction == 0 || direction == 4 ? ROUTE_ALONG_Y
-        : direction == 2 || direction == 6 ? ROUTE_ALONG_X : ROUTE_CORNER)
+    if (direction % 2 != 0 || direction == DIR_FIGURE_NONE) {
+        return ROUTE_CORNER
+    }
+    return (direction + view_orientation()) % 4 == 0 ? ROUTE_ALONG_Y : ROUTE_ALONG_X
 }

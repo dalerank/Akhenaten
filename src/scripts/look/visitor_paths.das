@@ -4,6 +4,7 @@ require engine_natives
 require game/look/route_images
 
 let RECORDED_COLORS = fixed_array(COLOR_MASK_AMBER, COLOR_MASK_GREEN, COLOR_MASK_BLUE, COLOR_MASK_RED)
+let OFF_SCREEN = int2(0)
 
 struct PathLook {
     walker : FigureType
@@ -47,6 +48,10 @@ function draw_path(tiles : array<Tile>#; look : PathLook) {
         if (!tiles[index].valid) {
             continue
         }
+        let at = pixel(tiles[index])
+        if (at == OFF_SCREEN) {
+            continue
+        }
         var image = ROUTE_NODE
         if (index > 0 && !look.dots) {
             if (!tiles[index - 1].valid) {
@@ -54,6 +59,6 @@ function draw_path(tiles : array<Tile>#; look : PathLook) {
             }
             image = route_image(tiles[index - 1].direction_to(tiles[index]))
         }
-        draw_map_ghost(images + image, pixel(tiles[index]) + int2(look.shift, 0), look.color)
+        draw_map_ghost(images + image, at + int2(look.shift, 0), look.color)
     }
 }
