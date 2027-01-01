@@ -120,6 +120,7 @@ private:
     bool saving_funds() const;
     bool can_spend(bool urgent) const;
     bool enter_build_mode(e_building_type type);
+    static tile2i cursor_for(tile2i corner, int size);
     bool place_at(e_building_type type, tile2i tile);
     tile2i place_near(e_building_type type, tile2i center, int radius, int gap = 0);
     bool covered(tile2i tile, e_building_type type) const;

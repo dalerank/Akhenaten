@@ -171,15 +171,30 @@ bool ai_governor_t::enter_build_mode(e_building_type type) {
     return city_planner().build_type == type;
 }
 
+tile2i ai_governor_t::cursor_for(tile2i corner, int size) {
+    const int last = std::max(1, size) - 1;
+    switch (map_view_orientation()) {
+    case DIR_2_BOTTOM_RIGHT:
+        return tile2i(corner.x() + last, corner.y());
+    case DIR_4_BOTTOM_LEFT:
+        return tile2i(corner.x() + last, corner.y() + last);
+    case DIR_6_TOP_LEFT:
+        return tile2i(corner.x(), corner.y() + last);
+    default:
+        return corner;
+    }
+}
+
 bool ai_governor_t::place_at(e_building_type type, tile2i tile) {
     build_planner& planner = city_planner();
-    planner.update(tile);
+    const tile2i cursor = cursor_for(tile, building_static_params::get(type).building_size);
+    planner.update(cursor);
     if (planner.can_be_placed() != CAN_PLACE) {
         return false;
     }
     const int before = city_building_stats().count_total(type);
-    planner.construction_start(tile);
-    planner.construction_update(tile);
+    planner.construction_start(cursor);
+    planner.construction_update(cursor);
     planner.construction_finalize();
     planner.validate_last_created();
     return city_building_stats().count_total(type) > before;
