@@ -1868,6 +1868,9 @@ localization_it = [
   {key:"#top_menu_mcp_off", text:"Server MCP NO"}
   {key:"#top_menu_write_video_on", text:"Registrazione video ATTIVA"}
   {key:"#top_menu_write_video_off", text:"Registrazione video OFF"}
+  {key:"#video_recording_started", text:"Registrazione video avviata"}
+  {key:"#video_recording_saved", text:"Video salvato in [file]"}
+  {key:"#video_recording_failed", text:"Impossibile scrivere il video in [file]"}
   {key:"#top_menu_buildings_on", text:"Costruzioni ON"}
   {key:"#top_menu_buildings_off", text:"Costruzioni OFF"}
   {key:"#top_menu_editor_new_map", text:"Nuova mappa"}

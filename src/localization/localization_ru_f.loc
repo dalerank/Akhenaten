@@ -1283,6 +1283,9 @@ localization_ru_f = [
     { key: "#top_menu_mcp_off", text: "Сервер MCP ВЫКЛ" }
     { key: "#top_menu_write_video_on", text: "Запись видео ВКЛ" }
     { key: "#top_menu_write_video_off", text: "Запись видео ВЫКЛ" }
+    { key: "#video_recording_started", text: "Запись видео началась" }
+    { key: "#video_recording_saved", text: "Видео сохранено: [file]" }
+    { key: "#video_recording_failed", text: "Не удаётся записать видео: [file]" }
     { key: "#top_menu_buildings_on", text: "Здания ВКЛ" }
     { key: "#top_menu_buildings_off", text: "Здания ВЫКЛ" }
     { key: "#top_menu_editor_new_map", text: "Hoвaя кapтa" }

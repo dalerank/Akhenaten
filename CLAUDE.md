@@ -42,7 +42,7 @@ bash packaging/ios/build_ios.sh build/ios     # CMake -G Xcode -DCMAKE_SYSTEM_NA
 Produces `build/ios/Akhenaten.ipa` (arm64, iPhone + iPad, landscape, iOS 13.0+), unsigned unless
 `AKHENATEN_IOS_TEAM=<team ID>` is set (Xcode automatic signing). CI: `.github/workflows/akhenaten_ios.yml`.
 The bundle id is the cache variable `AKHENATEN_IOS_BUNDLE_ID`. On iOS, Tracy, curl (mods download, bug report,
-GitHub module), cpptrace, innoextract/unshield, OpenH264 recording, the updater, Discord RPC and the startup options
+GitHub module), cpptrace, innoextract/unshield, video recording, the updater, Discord RPC and the startup options
 window are off. The player copies the Pharaoh folder into the app's Documents through the Files app
 (On My iPhone / iPad > Akhenaten); Documents itself and each folder in it are searched for `campaign.txt`.
 Engine `data/` ships inside the app bundle. The iOS build cannot be built or run on Windows/Linux, only CI checks it.

@@ -2418,6 +2418,9 @@ localization_hu = [
   { key: "#top_menu_mcp_off", text: "MCP-kiszolgáló KI" }
   { key: "#top_menu_write_video_on", text: "Videóírás BE" }
   { key: "#top_menu_write_video_off", text: "Videóírás KI" }
+  { key: "#video_recording_started", text: "A videófelvétel elindult" }
+  { key: "#video_recording_saved", text: "A videó mentve ide: [file]" }
+  { key: "#video_recording_failed", text: "A videó nem írható ide: [file]" }
   { key: "#top_menu_buildings_on", text: "Épületek BE" }
   { key: "#top_menu_buildings_off", text: "Épületek KI" }
   { key: "#top_menu_editor_new_map", text: "Új térkép" }

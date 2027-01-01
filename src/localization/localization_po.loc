@@ -2812,6 +2812,9 @@ localization_po = [
   { key: "#top_menu_mcp_off", text: "Serwer MCP WYŁ." }
   { key: "#top_menu_write_video_on", text: "Nagrywanie wideo WŁ." }
   { key: "#top_menu_write_video_off", text: "Nagrywanie wideo WYŁ." }
+  { key: "#video_recording_started", text: "Rozpoczęto nagrywanie wideo" }
+  { key: "#video_recording_saved", text: "Wideo zapisano w [file]" }
+  { key: "#video_recording_failed", text: "Nie można zapisać wideo w [file]" }
   { key: "#top_menu_buildings_on", text: "Budynki WŁ." }
   { key: "#top_menu_buildings_off", text: "Budynki WYŁ." }
   { key: "#top_menu_editor_new_map", text: "Nowa mapa" }

@@ -19,8 +19,6 @@ jobs:
       with:
         fetch-depth: 0
 
-    # OpenH264 is skipped on this job: meson builds libopenh264.a for the architecture of the
-    # runner, and on an arm64 one it fails to link into the x86_64 binary.
     - name: update-workspace
       run: |
         export CXXFLAGS=-stdlib=libc++
@@ -28,7 +26,6 @@ jobs:
           -DCMAKE_OSX_DEPLOYMENT_TARGET=10.15 \
           -DOPTION_SYSTEM_LIBPNG=OFF \
           -DOPTION_BUILD_LIBPNG=ON \
-          -DOPTION_ENABLE_VIDEO_RECORDING=OFF \
           -DCMAKE_INSTALL_PREFIX="$PWD/build/install"
 
     - name: build

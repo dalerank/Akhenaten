@@ -1887,6 +1887,9 @@ localization_de = [
   { key: "#top_menu_mcp_off", text: "MCP-Server AUS" }
   { key: "#top_menu_write_video_on", text: "Video schreiben AN" }
   { key: "#top_menu_write_video_off", text: "Video schreiben AUS" }
+  { key: "#video_recording_started", text: "Videoaufnahme gestartet" }
+  { key: "#video_recording_saved", text: "Video gespeichert in [file]" }
+  { key: "#video_recording_failed", text: "Das Video kann nicht geschrieben werden: [file]" }
   { key: "#top_menu_buildings_on", text: "Gebäude AN" }
   { key: "#top_menu_buildings_off", text: "Gebäude AUS" }
   { key: "#top_menu_editor_new_map", text: "Neue Karte" }

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Video Recording — Akhenaten Wiki</title>
+  <link rel="stylesheet" href="../../../style.css" />
+</head>
+<body>
+  <header>
+    <nav>
+      <a href="../../../index.html" class="nav-logo">Akhenaten</a>
+      <ul>
+        <li><a href="../../../about.html">About</a></li>
+        <li><a href="../../../devblog.html">Devblog</a></li>
+        <li><a href="../../index.html" class="active">Wiki</a></li>
+        <li><a href="../../../screenshots.html">Screenshots</a></li>
+        <li><a href="../../../downloads.html">Downloads</a></li>
+        <li><a href="../../../contributors.html">Contributors</a></li>
+        <li><a href="../../../contact.html">Join us</a></li>
+        <li><a href="../../../reportbug.html">Report Bug</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="wiki-layout">
+    <aside class="wiki-sidebar">
+      <div class="wiki-sidebar-section">
+        <div class="wiki-sidebar-title"><a href="../index.html">← Developer Docs</a></div>
+      </div>
+      <div class="wiki-sidebar-section">
+        <div class="wiki-sidebar-title">On this page</div>
+        <ul>
+          <li><a href="#use">Recording</a></li>
+          <li><a href="#file">The file</a></li>
+          <li><a href="#limits">Limits</a></li>
+          <li><a href="#code">How it works</a></li>
+        </ul>
+      </div>
+    </aside>
+
+    <div class="wiki-content">
+      <div class="wiki-breadcrumb"><a href="../../index.html">Wiki</a> / <a href="../index.html">Developer Docs</a> / Video Recording</div>
+      <h1>Video Recording</h1>
+      <p class="section-intro">The game records its own picture to an mp4 file, for example a whole playthrough. Nothing has to be installed.</p>
+
+      <h2 id="use">Recording</h2>
+      <ul class="wiki-list">
+        <li>In a running city: top menu <strong>Debug → Write Video ON / OFF</strong>. The second click ends the recording and shows the full path of the file.</li>
+        <li>The file is <code>video-&lt;date&gt;-&lt;time&gt;.mp4</code> next to the screenshots: in the working directory or in <code>--screenshot-dir</code>. When that folder is read-only, the file goes to the user folder. When neither can be written, the game says so.</li>
+        <li>A reference playthrough can be recorded too: run it with <code>--integraltests --integraltest-realtime --integraltest-only 563 --integraltest-keep</code> and use the same menu row.</li>
+      </ul>
+
+      <h2 id="file">The file</h2>
+      <ul class="wiki-list">
+        <li>H.264 in mp4, 30 frames a second, the size of the window, at most 1920×1080. Ordinary players, browsers and video sites open it.</li>
+        <li>The size depends on how much moves: a running city takes about 2.5 GB an hour at 1920×1080 and about 1 GB at 1280×720.</li>
+        <li>If the game crashes or is killed, the file still plays; only about the last second is lost.</li>
+        <li>When the window changes its size during the recording, the video keeps its size and the picture is fitted into it.</li>
+      </ul>
+
+      <h2 id="limits">Limits</h2>
+      <ul class="wiki-list">
+        <li>No sound and no mouse pointer.</li>
+        <li>When the encoder cannot keep up, frames are left out; the game does not wait, and the video keeps its real speed.</li>
+        <li>Windows, Linux and macOS only. On phones and in the browser the menu row is not shown. <code>-DOPTION_ENABLE_VIDEO_RECORDING=OFF</code> leaves the recorder out of a build.</li>
+      </ul>
+
+      <h2 id="code">How it works</h2>
+      <p><code>src/app/video_capture_module.cpp</code> reads the finished frame and hands it to a thread of its own. <code>src/io/movie_writer.cpp</code> converts it to YUV and encodes it with <code>ext/minih264</code>, a single-file encoder. <code>src/io/mp4_writer.cpp</code> writes one fragment a second, and when the recording ends it adds an index of the whole file, so that players can seek at once. The index is the only thing that grows with the length, by less than one megabyte an hour. The log says at the end how many frames were written and dropped and what a frame cost the game and the encoder.</p>
+
+    </div>
+  </main>
+
+  <footer>
+    <p>Akhenaten is an open-source, non-commercial project. All rights to Pharaoh, its mechanics and setting belong to their respective copyright owners.</p>
+    <p><a href="https://github.com/dalerank/Akhenaten" target="_blank">github.com/dalerank/Akhenaten</a></p>
+  </footer>
+</body>
+</html>

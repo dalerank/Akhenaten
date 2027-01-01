@@ -285,6 +285,7 @@ struct TopMenu : DropMenu {
             : item.event == "display_options" ? !game_is_fullscreen_only() || platform_is_android()
             : item.event == "das_debugger" ? game_das_debugger_available()
             : item.event == "mcp" ? game_mcp_available()
+            : item.event == "write_video" ? video_capture_available()
             : true
         )
     }
@@ -479,6 +480,7 @@ struct TopMenu : DropMenu {
     }
 
     function on_write_video() {
+        self.dismiss()
         emit(event_video_capture_toggle(reserved = 0))
     }
 

@@ -971,6 +971,9 @@ localization_zh = [
     { key:"#overlay_architect_reach", text:"建筑师覆盖" }
     { key:"#top_menu_editor_clear_invasions", text:"清除入侵" }
     { key:"#top_menu_write_video_off", text:"录制视频 关" }
+    { key:"#video_recording_started", text:"开始录制视频" }
+    { key:"#video_recording_saved", text:"视频已保存到 [file]" }
+    { key:"#video_recording_failed", text:"无法写入视频 [file]" }
     { key:"#difficulty_gods_effects_off", text:"神明影响 关" }
     { key:"#fireman_fighting_fire_also", text:"喔，好烫！" }
     { key:"#hold_festival_to", text:"举办庆典敬奉" }

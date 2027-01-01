@@ -16,7 +16,7 @@ if(CMAKE_SYSTEM_NAME STREQUAL "iOS")
     set(CMAKE_OSX_ARCHITECTURES "arm64" CACHE STRING "iOS architecture")
     set(OPTION_ENABLE_TRACY OFF CACHE BOOL "Enable Tracy profiler support")
     set(OPTION_ENABLE_INNOEXTRACT OFF CACHE BOOL "Download innoextract helper for GOG/Inno Setup installers")
-    set(OPTION_ENABLE_VIDEO_RECORDING OFF CACHE BOOL "Build OpenH264 screen capture to MP4")
+    set(OPTION_ENABLE_VIDEO_RECORDING OFF CACHE BOOL "Record the screen to an mp4 file")
     set(AKHENATEN_UPDATER OFF CACHE BOOL "The game updates itself from the nightly.link master builds (Windows, Linux, macOS)")
     set(AKHENATEN_IOS_TEAM "" CACHE STRING "Apple developer team ID that signs the iOS app (empty: unsigned)")
     set(AKHENATEN_IOS_BUNDLE_ID "mt.dalerank.akhenaten" CACHE STRING "iOS bundle identifier")
@@ -48,9 +48,9 @@ else()
 endif()
 
 if((WIN32 OR UNIX) AND NOT ANDROID AND NOT EMSCRIPTEN AND NOT WIN_EMSCRIPTEN)
-    option(OPTION_ENABLE_VIDEO_RECORDING "Build OpenH264 screen capture to MP4" ON)
+    option(OPTION_ENABLE_VIDEO_RECORDING "Record the screen to an mp4 file" ON)
 else()
-    option(OPTION_ENABLE_VIDEO_RECORDING "Build OpenH264 screen capture to MP4" OFF)
+    option(OPTION_ENABLE_VIDEO_RECORDING "Record the screen to an mp4 file" OFF)
 endif()
 message(STATUS "OPTION_ENABLE_VIDEO_RECORDING: ${OPTION_ENABLE_VIDEO_RECORDING}")
 
@@ -1450,18 +1450,14 @@ if(MSVC)
 endif()
 
 if(OPTION_ENABLE_VIDEO_RECORDING)
-    include(${CMAKE_SOURCE_DIR}/cmake/BuildOpenH264.cmake)
-    if(AKHENATEN_HAS_OPENH264)
-        target_link_libraries(${GAME} openh264)
-        target_compile_definitions(${GAME} PRIVATE GAME_HAS_VIDEO_RECORDING=1)
-        target_include_directories(${GAME} PRIVATE
-            "${OPENH264_INCLUDE_DIR}"
-            "${CMAKE_SOURCE_DIR}/ext/minimp4"
-        )
-        message(STATUS "video recording: OpenH264 + minimp4 enabled")
-    else()
-        message(WARNING "video recording: OpenH264 unavailable - GAME_HAS_VIDEO_RECORDING off")
-    endif()
+    target_sources(${GAME} PRIVATE "${CMAKE_SOURCE_DIR}/ext/minih264/minih264.c")
+    set_source_files_properties(
+        "${PROJECT_SOURCE_DIR}/src/io/movie_writer.cpp"
+        "${PROJECT_SOURCE_DIR}/src/app/video_capture_module.cpp"
+        PROPERTIES
+        COMPILE_DEFINITIONS GAME_HAS_VIDEO_RECORDING=1
+        INCLUDE_DIRECTORIES "${CMAKE_SOURCE_DIR}/ext/minih264"
+    )
 endif()
 
 if(NOT WIN_EMSCRIPTEN AND NOT MACOS_X64_BUILD AND NOT IOS)

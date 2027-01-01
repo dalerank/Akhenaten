@@ -1968,6 +1968,9 @@ localization_fr = [
   { key:"#top_menu_mcp_off", text:"Serveur MCP OFF" }
   { key:"#top_menu_write_video_on", text:"Enregistrer la vidéo ON" }
   { key:"#top_menu_write_video_off", text:"Enregistrer la vidéo OFF" }
+  { key:"#video_recording_started", text:"Enregistrement vidéo démarré" }
+  { key:"#video_recording_saved", text:"Vidéo enregistrée dans [file]" }
+  { key:"#video_recording_failed", text:"Impossible d'écrire la vidéo dans [file]" }
   { key:"#top_menu_buildings_on", text:"Bâtiments ON" }
   { key:"#top_menu_buildings_off", text:"Bâtiments OFF" }
   { key:"#top_menu_editor_new_map", text:"Nouvelle carte" }

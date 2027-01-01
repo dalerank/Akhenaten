@@ -108,7 +108,10 @@ void graphics_set_screenshot_dir(const char *dir) {
     g_screenshot_dir = (dir && *dir) ? dir : "";
 }
 
-static const char *screenshot_dir() {
+const char* graphics_screenshot_dir() {
+    if (!g_screenshot_dir.empty()) {
+        vfs::create_folders(g_screenshot_dir.c_str());
+    }
     return g_screenshot_dir.c_str();
 }
 
@@ -141,9 +144,8 @@ static const char *generate_filename(screenshot_type type) {
         }
     }
 
-    const char *dir = screenshot_dir();
-    if (dir && *dir) {
-        vfs::create_folders(dir);
+    const char* dir = graphics_screenshot_dir();
+    if (*dir) {
         filename.printf("%s/%s", dir, base.c_str());
     } else {
         filename.printf("%s", base.c_str());

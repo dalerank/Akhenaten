@@ -1,345 +1,230 @@
 #include "video_capture_module.h"
 
+#include "app/capture_file.h"
 #include "core/app_module.h"
-#include "core/log.h"
-#include "core/system_time.h"
-#include "core/xvalue.h"
-#include "graphics/painter.h"
 #include "core/frame_hooks.h"
-#include "core/thread_pools.h"
+#include "core/log.h"
+#include "core/script_native.h"
+#include "core/xvalue.h"
 #include "game/game_events.h"
-#include "core/color.h"
+#include "game/script_event.h"
 #include "graphics/screen.h"
 #include "io/movie_writer.h"
-#include "game/script_event.h"
-#include "core/script_native.h"
 #include "platform/renderer.h"
 
 #include <algorithm>
-#include <atomic>
+#include <array>
+#include <chrono>
 #include <condition_variable>
+#include <memory>
 #include <mutex>
-#include <queue>
+#include <thread>
 #include <vector>
 
-struct video_writer_t {
-    static constexpr int k_slot_count = 3;
-    static constexpr int k_capture_fps = 4;
-    static constexpr unsigned k_max_dst_w = 1280;
-    static constexpr unsigned k_max_dst_h = 720;
+#ifdef GAME_HAS_VIDEO_RECORDING
 
-    std::mutex queue_mu;
-    std::condition_variable idle_cv;
-    std::queue<int> filled;
-    bool slot_free[k_slot_count] = {true, true, true};
-    std::vector<color> slots[k_slot_count];
-    std::vector<color> scratch;
+class video_recorder {
+public:
+    ~video_recorder() { finish_movie(); }
 
-    std::atomic<bool> pump_scheduled{false};
-    std::atomic<bool> in_pump{false};
-    std::atomic<bool> stopping{false};
-    std::atomic<bool> active_flag{false};
+    bool active() const { return _movie != nullptr; }
 
-    MovieWriter *writer = nullptr;
-    unsigned src_w = 0;
-    unsigned src_h = 0;
-    unsigned dst_w = 0;
-    unsigned dst_h = 0;
-    time_millis last_capture_ms = 0;
-    unsigned encoded = 0;
-    unsigned dropped = 0;
-
-    static void compute_dst_size(unsigned src_w, unsigned src_h, unsigned &dst_w, unsigned &dst_h) {
-        const double scale = std::min({k_max_dst_w / double(src_w), k_max_dst_h / double(src_h), 1.0});
-        dst_w = (unsigned(src_w * scale) & ~1u);
-        dst_h = (unsigned(src_h * scale) & ~1u);
-    }
-
-    void register_callbacks() {
-        events::subscribe_permanent([this](event_video_capture_start) {
-            start();
-        });
-        events::subscribe_permanent([this](event_video_capture_stop) {
-            stop();
-        });
-        events::subscribe_permanent([this](event_game_exit_requested) {
-            stop();
-        });
-        events::subscribe_permanent([this](event_video_capture_toggle) {
-            if (active()) {
-                stop();
-            } else {
-                start();
-            }
-        });
-
-        frame_events().on_pre_present.add([this]() {
-            on_frame_end();
-        });
-    }
-
-    void free_resources_unlocked() {
-        for (int i = 0; i < k_slot_count; ++i) {
-            slots[i].clear();
-            slots[i].shrink_to_fit();
-            slot_free[i] = true;
-        }
-        while (!filled.empty()) {
-            filled.pop();
-        }
-        scratch.clear();
-        scratch.shrink_to_fit();
-        src_w = src_h = dst_w = dst_h = 0;
-        last_capture_ms = 0;
-    }
-
-    int claim_free_slot_unlocked() {
-        for (int i = 0; i < k_slot_count; ++i) {
-            if (slot_free[i]) {
-                slot_free[i] = false;
-                return i;
-            }
-        }
-        return -1;
-    }
-
-    void recycle_slot_unlocked(int slot) {
-        if (slot < 0 || slot >= k_slot_count) {
-            return;
-        }
-        slot_free[slot] = true;
-    }
-
-    bool is_idle_unlocked() const {
-        return !in_pump.load(std::memory_order_acquire) && !pump_scheduled.load(std::memory_order_acquire) && filled.empty();
-    }
-
-    bool active() const {
-        return active_flag.load(std::memory_order_acquire);
-    }
-
-    void pump();
-    bool start();
+    void start();
     void stop();
-    void on_frame_end();
+    void capture_frame();
 
-    static void downscale_bgra_nearest(const color *src, unsigned src_w, unsigned src_h, color *dst, unsigned dst_w,
-                                       unsigned dst_h) {
-        for (unsigned y = 0; y < dst_h; ++y) {
-            const unsigned sy = y * src_h / dst_h;
-            const color *src_row = src + sy * src_w;
-            color *dst_row = dst + y * dst_w;
-            for (unsigned x = 0; x < dst_w; ++x) {
-                dst_row[x] = src_row[x * src_w / dst_w];
-            }
-        }
-    }
+private:
+    static constexpr int FRAMES_PER_SECOND = 30;
+    static constexpr int QUEUE_SIZE = 3;
+    using steady_clock = std::chrono::steady_clock;
+    using milliseconds_t = std::chrono::duration<double, std::milli>;
+
+    struct frame_t {
+        std::vector<color> pixels;
+        vec2i size;
+        int64_t number = 0;
+    };
+
+    int64_t current_frame() const;
+    void encode_frames();
+    bool finish_movie();
+
+    std::unique_ptr<movie_writer> _movie;
+    capture_file _target;
+    steady_clock::time_point _start_time;
+    int64_t _last_frame = -1;
+    milliseconds_t _capture_time{};
+    milliseconds_t _encode_time{};
+    int64_t _dropped = 0;
+
+    std::thread _encoder;
+    std::mutex _mutex;
+    std::condition_variable _wake;
+    std::array<frame_t, QUEUE_SIZE> _frames;
+    int64_t _queued = 0;
+    int64_t _encoded = 0;
+    bool _stopping = false;
+    bool _failed = false;
 };
 
-void video_writer_t::pump() {
-    in_pump.store(true, std::memory_order_release);
-    for (;;) {
-        int slot = -1;
-        {
-            std::unique_lock<std::mutex> lock(queue_mu);
-            if (filled.empty()) {
-                pump_scheduled.store(false, std::memory_order_release);
-                if (!filled.empty()) {
-                    pump_scheduled.store(true, std::memory_order_release);
-                    continue;
-                }
-                break;
-            }
-            slot = filled.front();
-            filled.pop();
-        }
-
-        if (writer && slot >= 0) {
-            downscale_bgra_nearest(slots[slot].data(), src_w, src_h, scratch.data(), dst_w, dst_h);
-            writer->addFrame(reinterpret_cast<const uint8_t *>(scratch.data()));
-            ++encoded;
-        }
-
-        {
-            std::lock_guard<std::mutex> lock(queue_mu);
-            recycle_slot_unlocked(slot);
-        }
-    }
-    in_pump.store(false, std::memory_order_release);
-    idle_cv.notify_all();
+int64_t video_recorder::current_frame() const {
+    const auto elapsed = std::chrono::duration_cast<std::chrono::microseconds>(steady_clock::now() - _start_time);
+    return int64_t(elapsed.count()) * FRAMES_PER_SECOND / 1000000;
 }
 
-bool video_writer_t::start() {
-#ifndef GAME_HAS_VIDEO_RECORDING
-    logs::info("VideoCapture: recording disabled at build time");
-    return false;
-#else
+void video_recorder::start() {
     if (active()) {
-        return true;
-    }
-
-    const unsigned sw = (unsigned)screen_width();
-    const unsigned sh = (unsigned)screen_height();
-    if (sw < 2 || sh < 2) {
-        logs::error("VideoCapture: invalid screen size %ux%u", sw, sh);
-        return false;
-    }
-
-    unsigned dw = 0;
-    unsigned dh = 0;
-    compute_dst_size(sw, sh, dw, dh);
-    if (dw < 2 || dh < 2) {
-        logs::error("VideoCapture: invalid dst size %ux%u", dw, dh);
-        return false;
-    }
-
-    std::vector<color> new_slots[k_slot_count];
-    std::vector<color> new_scratch;
-    for (int i = 0; i < k_slot_count; ++i) {
-        new_slots[i].resize(size_t(sw) * sh);
-    }
-    new_scratch.resize(size_t(dw) * dh);
-
-    MovieWriter *mw = new MovieWriter("akhenaten_capture.mp4", dw, dh, k_capture_fps);
-    if (!mw->ok()) {
-        logs::error("VideoCapture: MovieWriter failed to initialize");
-        delete mw;
-        return false;
-    }
-
-    {
-        std::lock_guard<std::mutex> lock(queue_mu);
-        free_resources_unlocked();
-        for (int i = 0; i < k_slot_count; ++i) {
-            slots[i].swap(new_slots[i]);
-            slot_free[i] = true;
-        }
-        scratch.swap(new_scratch);
-        src_w = sw;
-        src_h = sh;
-        dst_w = dw;
-        dst_h = dh;
-        encoded = 0;
-        dropped = 0;
-        writer = mw;
-        stopping.store(false, std::memory_order_release);
-        pump_scheduled.store(false, std::memory_order_release);
-        in_pump.store(false, std::memory_order_release);
-    }
-
-    last_capture_ms = 0;
-    active_flag.store(true, std::memory_order_release);
-    logs::info("VideoCapture: started %ux%u -> %ux%u @ %d fps", sw, sh, dw, dh, k_capture_fps);
-    return true;
-#endif
-}
-
-void video_writer_t::stop() {
-    if (!active() && !writer) {
         return;
     }
 
-    stopping.store(true, std::memory_order_release);
-
-    {
-        std::lock_guard<std::mutex> lock(queue_mu);
-        if (!filled.empty() && !pump_scheduled.exchange(true, std::memory_order_acq_rel)) {
-            threading::rpc_pool().detach_task([this]() {
-                pump();
-            });
-        }
+    _target = capture_file::create("video-%Y-%m-%d-%H-%M-%S.mp4");
+    const vec2i size = movie_writer::fit_size({screen_width(), screen_height()});
+    auto movie = std::make_unique<movie_writer>();
+    if (!movie->open(_target.file, size, FRAMES_PER_SECOND)) {
+        _target.notify("#video_recording_failed");
+        return;
     }
 
-    {
-        std::unique_lock<std::mutex> lock(queue_mu);
-        idle_cv.wait(lock, [this] {
-            return is_idle_unlocked();
-        });
+    _movie = std::move(movie);
+    _start_time = steady_clock::now();
+    _last_frame = -1;
+    _capture_time = _encode_time = {};
+    _dropped = _queued = _encoded = 0;
+    _stopping = _failed = false;
+    _encoder = std::thread([this] { encode_frames(); });
+    logs::info("Video: recording %dx%d to %s", size.x, size.y, _target.path.c_str());
+    _target.notify("#video_recording_started");
+}
 
-        MovieWriter *mw = writer;
-        writer = nullptr;
-        const unsigned enc = encoded;
-        const unsigned drop = dropped;
-        free_resources_unlocked();
-        active_flag.store(false, std::memory_order_release);
-        stopping.store(false, std::memory_order_release);
+void video_recorder::encode_frames() {
+    std::unique_lock<std::mutex> lock(_mutex);
+    while (true) {
+        _wake.wait(lock, [this] { return _stopping || _encoded != _queued; });
+        if (_encoded == _queued) {
+            return;
+        }
+        const frame_t& frame = _frames[_encoded % QUEUE_SIZE];
         lock.unlock();
-
-        delete mw;
-        logs::info("VideoCapture: stopped (%u encoded, %u dropped)", enc, drop);
-        logs::flush();
+        const auto begin = steady_clock::now();
+        _movie->add_frame(frame.pixels.data(), frame.size, frame.number);
+        const auto end = steady_clock::now();
+        lock.lock();
+        _encode_time += end - begin;
+        _failed = _movie->failed();
+        ++_encoded;
     }
 }
 
-void video_writer_t::on_frame_end() {
-#ifndef GAME_HAS_VIDEO_RECORDING
-    return;
+void video_recorder::capture_frame() {
+    if (!active()) {
+        return;
+    }
+    const int64_t number = current_frame();
+    if (number == _last_frame) {
+        return;
+    }
+    _last_frame = number;
+
+    bool failed = false;
+    bool full = false;
+    {
+        std::lock_guard<std::mutex> lock(_mutex);
+        failed = _failed;
+        full = _queued - _encoded == QUEUE_SIZE;
+    }
+    if (failed) {
+        stop();
+        return;
+    }
+    if (full) {
+        ++_dropped;
+        return;
+    }
+
+    const auto begin = steady_clock::now();
+    frame_t& frame = _frames[_queued % QUEUE_SIZE];
+    frame.size = {screen_width(), screen_height()};
+    frame.number = number;
+    frame.pixels.resize(size_t(frame.size.x) * frame.size.y);
+    if (!g_render.save_screen_buffer(frame.pixels.data(), 0, 0, frame.size.x, frame.size.y, frame.size.x)) {
+        ++_dropped;
+        return;
+    }
+    _capture_time += steady_clock::now() - begin;
+    {
+        std::lock_guard<std::mutex> lock(_mutex);
+        ++_queued;
+    }
+    _wake.notify_one();
+}
+
+bool video_recorder::finish_movie() {
+    if (!active()) {
+        return false;
+    }
+    {
+        std::lock_guard<std::mutex> lock(_mutex);
+        _stopping = true;
+    }
+    _wake.notify_one();
+    _encoder.join();
+    const bool saved = _movie->close(current_frame() + 1);
+    _movie.reset();
+    _frames = {};
+    return saved;
+}
+
+void video_recorder::stop() {
+    if (!active()) {
+        return;
+    }
+    const bool saved = finish_movie();
+    const double frames = double(std::max<int64_t>(_encoded, 1));
+    logs::info("Video: %s %s, %lld frames, %lld dropped, a frame took the game %.1f ms and the encoder %.1f ms",
+      saved ? "saved" : "cannot write", _target.path.c_str(), (long long)_encoded, (long long)_dropped,
+      _capture_time.count() / frames, _encode_time.count() / frames);
+    _target.notify(saved ? "#video_recording_saved" : "#video_recording_failed");
+}
+
+static video_recorder& recorder() {
+    return xvalue<video_recorder>::ref();
+}
+
+static bool __video_capture_available() {
+    return true;
+}
+
+static bool __video_capture_active() {
+    return recorder().active();
+}
+
+void ANK_REGISTER_APPLICATION_MODULE(register_video_capture_module) {
+    events::subscribe_permanent([](event_video_capture_start) { recorder().start(); });
+    events::subscribe_permanent([](event_video_capture_stop) { recorder().stop(); });
+    events::subscribe_permanent([](event_game_exit_requested) { recorder().stop(); });
+    events::subscribe_permanent([](event_video_capture_toggle) {
+        if (recorder().active()) {
+            recorder().stop();
+        } else {
+            recorder().start();
+        }
+    });
+    frame_events().on_pre_present.add([] { recorder().capture_frame(); });
+}
+
 #else
-    if (!active() || stopping.load(std::memory_order_acquire)) {
-        return;
-    }
 
-    const unsigned sw = (unsigned)screen_width();
-    const unsigned sh = (unsigned)screen_height();
-    if (sw != src_w || sh != src_h) {
-        ++dropped;
-        return;
-    }
-
-    const time_millis now = time_get_millis();
-    constexpr time_millis interval_ms = 1000 / k_capture_fps;
-    if (last_capture_ms != 0 && (now - last_capture_ms) < interval_ms) {
-        return;
-    }
-
-    int slot = -1;
-    {
-        std::lock_guard<std::mutex> lock(queue_mu);
-        if (stopping.load(std::memory_order_acquire)) {
-            return;
-        }
-        slot = claim_free_slot_unlocked();
-        if (slot < 0) {
-            ++dropped;
-            return;
-        }
-    }
-
-    last_capture_ms = now;
-
-    if (!g_render.save_screen_buffer(slots[slot].data(), 0, 0, (int)sw, (int)sh, (int)sw)) {
-        logs::error("VideoCapture: save_screen_buffer failed");
-        last_capture_ms = 0;
-        std::lock_guard<std::mutex> lock(queue_mu);
-        recycle_slot_unlocked(slot);
-        return;
-    }
-
-    {
-        std::lock_guard<std::mutex> lock(queue_mu);
-        if (stopping.load(std::memory_order_acquire)) {
-            recycle_slot_unlocked(slot);
-            return;
-        }
-        filled.push(slot);
-    }
-
-    if (!pump_scheduled.exchange(true, std::memory_order_acq_rel)) {
-        threading::rpc_pool().detach_task([this]() {
-            pump();
-        });
-    }
-#endif
+static bool __video_capture_available() {
+    return false;
 }
 
-bool __video_capture_active() {
-    return xvalue<video_writer_t>::ref().active();
+static bool __video_capture_active() {
+    return false;
 }
+
+#endif // GAME_HAS_VIDEO_RECORDING
+
+ANK_FUNCTION(__video_capture_available)
 ANK_FUNCTION(__video_capture_active)
 
 ANK_SCRIPT_EVENT(event_video_capture_toggle, reserved)
-
-void ANK_REGISTER_APPLICATION_MODULE(register_video_capture_module) {
-    auto &writer = xvalue<video_writer_t>::ref();
-    writer.register_callbacks();
-}

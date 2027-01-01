@@ -1,0 +1,6 @@
+# minih264
+
+Vendored single-header H.264 encoder from https://github.com/lieff/minih264
+commit 5d2b0058143ae225a7eb9664bba1f7324ab4a098 (minih264e.h and LICENSE, unchanged)
+
+License: Creative Commons Zero v1.0 Universal (CC0)

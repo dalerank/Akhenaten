@@ -72,7 +72,7 @@ CI 用的是 `linux-gcc-release-make` preset（GCC + Unix Makefiles）：
 
 ```bash
 sudo apt install cmake build-essential libgl1-mesa-dev libssl-dev \
-                 libasound2-dev libpulse-dev meson ninja-build nasm
+                 libasound2-dev libpulse-dev
 cmake --preset linux-gcc-release-make
 cmake --build --preset linux-gcc-release-make --target akhenaten -- -j$(nproc)
 ```
