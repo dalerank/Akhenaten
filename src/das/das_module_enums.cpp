@@ -4,6 +4,7 @@
 #include "building/building_house.h"
 #include "building/construction/build_planner.h"
 #include "city/city_floods.h"
+#include "city/city_religion.h"
 #include "city/city_victory.h"
 #include "city/constants.h"
 #include "city/labor_category.h"
@@ -253,6 +254,7 @@ namespace {
             add_range<e_empire_access, EMPIRE_ACCESS_UNCHANGED, EMPIRE_ACCESS_OPEN>("e_empire_access");
             add_range<e_labor_state, LABOR_STATE_NONE, LABOR_STATE_JUST_ENTERED>("e_labor_state");
             add_range<e_flood_state, FLOOD_STATE_IMMINENT, FLOOD_STATE_FARMABLE>("e_flood_state");
+            add_range<e_osiris_curse, OSIRIS_CURSE_NONE, OSIRIS_CURSE_PENDING>("e_osiris_curse");
             add_range<e_ferry_placement, FERRY_PLACEMENT_NONE, FERRY_PLACEMENT_FIRST_EXISTING>("e_ferry_placement");
             add_range<e_terrain_image_context, CONTEXT_WATER, CONTEXT_GRASSCORNERS>("e_terrain_image_context");
             add_range<e_cursor_look, CURSOR_LOOK_ARROW, CURSOR_LOOK_TRADE>("e_cursor_look");

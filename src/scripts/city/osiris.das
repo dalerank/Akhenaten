@@ -35,7 +35,7 @@ function osiris_major_curse() {
 [script_call]
 function osiris_minor_curse() {
     if (random_crt() % 2 == 0) {
-        religion().osiris_flood_will_destroy_active = true
+        religion().osiris_flood_will_destroy_active = int(OsirisCurse.pending)
         show_god_text(int(God.god_osiris), "message_osiris_is_upset")
     } else {
         change_next_flood(-5 - random_crt() % 4 * 5)

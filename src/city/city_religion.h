@@ -70,6 +70,12 @@ enum e_god_mood {
     GOD_MOOD_EXALTED = 3
 };
 
+enum e_osiris_curse : uint8_t {
+    OSIRIS_CURSE_NONE = 0,
+    OSIRIS_CURSE_FARMS_DESTROYED = 1,
+    OSIRIS_CURSE_PENDING = 2,
+};
+
 enum e_god_event {
     GED_EVENT_UNKNOWN = -1,
     GOD_EVENT_MAJOR_BLESSING = 1,
@@ -92,7 +98,7 @@ struct city_gods_t {
     uint8_t seth_protect_player_troops_months;
     uint8_t osiris_double_farm_yield_days;
     bool osiris_double_farm_yield_used;
-    bool osiris_flood_will_destroy_active;
+    uint8_t osiris_flood_will_destroy_active;
 
     uint8_t coverage[MAX_GODS];
     uint8_t coverage_common;

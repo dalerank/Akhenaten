@@ -25,6 +25,7 @@
 #include "city/city_festival.h"
 #include "scenario/scenario.h"
 
+#include <algorithm>
 #include <type_traits>
 
 // City state of the human player (OG city_players[1], tutankhamun city_player_types.h). Field order follows the
@@ -322,7 +323,9 @@ namespace og {
         assign(city_gods().ra_slightly_reduced_trading_months_left, p.ra_trade_minor_penalty_months);
         assign(city_gods().seth_protect_player_troops_months, p.seth_minor_blessing_months);
         assign(city_gods().osiris_double_farm_yield_days, p.osiris_double_farm_yield);
-        assign(city_gods().osiris_flood_will_destroy_active, p.osiris_flood_destroys_farms);
+        const uint8_t osiris_curses[] = {OSIRIS_CURSE_NONE, OSIRIS_CURSE_PENDING, OSIRIS_CURSE_FARMS_DESTROYED};
+        city_gods().osiris_flood_will_destroy_active
+          = osiris_curses[std::clamp<int32_t>(p.osiris_flood_destroys_farms, 0, 2)];
     }
 
 } // namespace og

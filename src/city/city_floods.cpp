@@ -342,11 +342,9 @@ void floods_t::tick_update(bool calc_only) {
         }
     }
 
-    // update at the end of each day
-    if (simtime().tick == 50) {
-        if (state_is(FLOOD_STATE_INUNDATED)) {
-            city_gods().osiris_flood_will_destroy_active = 0;
-        }
+    const bool water_rises = state_is(FLOOD_STATE_FLOODING) || state_is(FLOOD_STATE_INUNDATED);
+    if (!water_rises && city_gods().osiris_flood_will_destroy_active == OSIRIS_CURSE_FARMS_DESTROYED) {
+        city_gods().osiris_flood_will_destroy_active = OSIRIS_CURSE_NONE;
     }
 
     // update tiles!!
@@ -375,5 +373,5 @@ bool floods_t::osiris_destroys_farms() const {
 }
 
 void floods_t::osiris_farm_destroyed() {
-    city_gods().osiris_flood_will_destroy_active = 2;
+    city_gods().osiris_flood_will_destroy_active = OSIRIS_CURSE_FARMS_DESTROYED;
 }
